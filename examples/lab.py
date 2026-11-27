@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
+from practice_data import PROVIDER, SCENARIO, practice_frame
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,9 +34,12 @@ def daily_panel(frame):
     return panel.sort_index()
 
 
-def evaluate(path, fetch, explore, *, live=False, record=False):
+def evaluate(path, fetch, explore, *, live=False, record=False, practice=False):
     sample = ROOT / "samples" / (Path(path).stem + ".json")
-    if live or record:
+    if practice:
+        frame = practice_frame(int(sample.stem.split("_")[0]))
+        stamp, mode = SCENARIO, PROVIDER
+    elif live or record:
         yf.set_tz_cache_location(str(ROOT / ".cache" / "yfinance"))
         frame = check(fetch())
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -43,7 +47,12 @@ def evaluate(path, fetch, explore, *, live=False, record=False):
     else:
         data = json.loads(sample.read_text())
         frame = pd.DataFrame(data["rows"], columns=data["columns"])
-        stamp, mode = data["captured_utc"], "Saved Yahoo sample"
+        if data["provider"] == PROVIDER:
+            stamp, mode = data["scenario"], PROVIDER
+        elif data["provider"] == "Yahoo Finance via yfinance":
+            stamp, mode = data["captured_utc"], "Saved Yahoo sample"
+        else:
+            raise ValueError(f"unrecognized sample provider in {sample.name}")
     result = check(explore(frame.copy()))
     if record:
         payload = {"captured_utc": stamp, "provider": "Yahoo Finance via yfinance",
@@ -60,18 +69,32 @@ def evaluate(path, fetch, explore, *, live=False, record=False):
 def run(path, fetch, explore):
     parser = argparse.ArgumentParser(description="Replay the saved sample unless live access is requested.")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--practice", action="store_true", help="generate the original synthetic classroom scenario")
     mode.add_argument("--live", action="store_true", help="fetch from Yahoo; keep the saved sample unchanged")
     mode.add_argument("--record", action="store_true", help="fetch and replace this lesson’s personal sample")
+    if 112 <= int(Path(path).stem.split('_')[0]) <= 150 and (ROOT / "examples/sector_replay.py").is_file():
+        mode.add_argument('--sectors', action='store_true', help='compare the same method on saved ETFs from distinct sectors')
     parser.add_argument("--csv", type=Path, help="write all result rows, source mode and capture time")
     args = parser.parse_args()
     try:
-        result, stamp, origin = evaluate(path, fetch, explore, live=args.live, record=args.record)
+        if getattr(args, 'sectors', False):
+            import sector_replay as sectors
+
+            frame, stamp = sectors.load_panel()
+            result, _ = sectors.compare(Path(path), explore, frame, stamp)
+            origin = 'Saved Yahoo sector comparison'
+            preview = sectors.display_rows(result)
+        else:
+            result, stamp, origin = evaluate(path, fetch, explore, live=args.live, record=args.record, practice=args.practice)
+            preview = result.head(8)
     except Exception as exc:
         prefix = "Live data unavailable" if args.live or args.record else "Cannot replay sample"
         parser.exit(1, f"{prefix}: {exc}\nNo fallback data was substituted.\n")
-    print(f"{origin} | captured {stamp} | {len(result)} result rows")
-    print(result.head(8).to_string(index=False, na_rep="—", float_format=lambda x: f"{x:,.3f}"))
+    source_field = "Scenario" if origin == PROVIDER else "Captured UTC"
+    label = "scenario" if origin == PROVIDER else "captured"
+    print(f"{origin} | {label} {stamp} | {len(result)} result rows")
+    print(preview.to_string(index=False, na_rep="—", float_format=lambda x: f"{x:,.3f}"))
     if args.csv:
         args.csv.parent.mkdir(parents=True, exist_ok=True)
-        result.assign(**{"Source mode": origin, "Captured UTC": stamp}).to_csv(args.csv, index=False)
+        result.assign(**{"Source mode": origin, source_field: stamp}).to_csv(args.csv, index=False)
         print(f"CSV: {args.csv.resolve()}")

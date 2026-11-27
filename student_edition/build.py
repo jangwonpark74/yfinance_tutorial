@@ -1,0 +1,143 @@
+"""Build a standalone, offline student ZIP from teaching source and invented inputs."""
+from html import escape
+import json
+from pathlib import Path
+import sys
+from tempfile import NamedTemporaryFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import build_site as guide  # noqa: E402 - direct script execution needs the checkout root above
+from examples.practice_data import PROVIDER, SCENARIO  # noqa: E402 - same checkout root
+
+DEST = ROOT / "output" / "quant-research-student.zip"
+FILES = (
+    "pyproject.toml", "uv.lock", "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
+    "examples/lab.py", "examples/practice_data.py", "examples/quant_input.py", "examples/ml_input.py",
+    "examples/equity_input.py", "examples/chain_input.py", "examples/trade_replay.py", "examples/strategy_replay.py",
+    "examples/holding_period.py",
+    "student_edition/workbook.html", "student_edition/capstone.py",
+)
+
+# These API exercises in the historical edition use live queries or a larger snapshot.
+OFFLINE_EXERCISES = {
+    3: "Locate the gap in QQQ. How many adjacent return rows does one missing price affect?",
+    5: "Add a fictional quarter of P/E observations. Which value still represents Current?",
+    6: "Add a third invented constituent with market weight 0.05. What can the three weights establish about omitted companies?",
+    7: "Add a fictional row with an absent shortName. Which fields still identify a listing?",
+    10: "Remove one event date. How does the count change, and why would a filled zero mislead?",
+    20: "Compare the two horizons. Can a seven-day revision reverse the sign of the thirty-day change?",
+    24: "Add a median target of 100 to the example. What is its distance from the current price?",
+    25: "Construct a second fund with 85% bonds and 10% stocks. Which allocations change?",
+    26: "Reconcile the final cumulative percentage to the two holdings. What would normalizing the list to 100% hide?",
+    29: "Double the smaller company’s weight. What happens to the ratio against the leader?",
+    31: "Round-trip the identifiers through a text column. What listing information would an integer discard?",
+    46: "Raise only the far expiry’s call IV by 0.02. By how many percentage points does its reading change?",
+    101: "Replace one peer’s earnings with a loss. Which premium comparisons still have two usable peers?",
+}
+
+
+def shell(title, body, prefix="", home=False):
+    theme = f'<link rel="stylesheet" href="{prefix}assets/guide.css">' if home else ""
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · Quant Research Field Guide</title>
+<link rel="stylesheet" href="{prefix}assets/course.css"><link rel="stylesheet" href="{prefix}assets/lab.css">{theme}</head>
+<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Course"><a class="brand" href="{prefix}index.html">Quant Research Field Guide</a>
+<a href="{prefix}student_edition/workbook.html">Mastery workbook</a></nav></header><main id="main">{body}</main>
+<footer>Student edition · Original synthetic data · {SCENARIO} · {guide.ref(1)}</footer></body></html>'''
+
+
+def start_page(course):
+    route, directory = guide.course_directory(course)
+    return shell("Start here", f'''<div class="guide-home"><div class="guide-intro"><div class="intro-copy">
+<p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
+<p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
+All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="{course[0].url}">Try the first lab</a></div></div>
+{guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
+<nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
+<section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
+<label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
+<p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section></div>
+<script src="assets/guide.js" defer></script>''', home=True)
+
+
+def lesson_page(lab, course):
+    stem = lab.path.stem
+    meaning = ''.join(f"<p>{escape(p)}</p>" for p in guide.FINANCIAL_MEANING[stem])
+    terms = ''.join(f"<dt>{escape(k)}</dt><dd>{guide.annotated(v)}</dd>" for k, v in lab.model_terms)
+    field, question = guide.CHECKS[stem]
+    prompt = OFFLINE_EXERCISES.get(lab.number, lab.exercise)
+    source = guide.python_block(lab.explore_code, lab.path.name) + guide.holding_period_detail(lab)
+    if lab.decision_code:
+        source += guide.python_block(lab.decision_code, lab.path.name)
+        explanation = lab.steps.splitlines()[0]
+        worked = guide.trading_ticket(lab)
+    else:
+        if stem in guide.QUANT_READINGS:
+            notes = guide.Reading("", *guide.QUANT_READINGS[stem])
+        else:
+            notes = guide.READINGS[stem]
+        explanation = notes.explore
+        worked = guide.worked_reading(lab, notes)
+    command = f"uv run --offline --no-sync python examples/{lab.path.name}"
+    previous = course[lab.number - 2] if lab.number > 1 else None
+    following = course[lab.number] if lab.number < len(course) else None
+    back = guide.link("../" + previous.url, "← Previous lab") if previous else guide.link("../index.html", "← Lesson index")
+    onward = guide.link("../" + following.url, "Next lab →") if following else guide.link("../student_edition/workbook.html#capstone", "Submit the capstone →")
+    return shell(lab.title, f'''<p class="kicker">Lab {lab.number:02d} · {escape(lab.track)} · Synthetic scenario</p>
+<h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>{meaning}
+<details><summary>Terms and units</summary><dl>{terms}</dl></details>
+<section><h2>Work with the input</h2><p>The dates, symbols and values below belong to the classroom scenario.
+Predict the first output before running the calculation.</p>
+{guide.table(lab.sample.head(5), "First synthetic input rows")}
+<p>{guide.link("../samples/" + stem + ".json", "Full synthetic input (JSON)")} · {guide.link("../examples/" + lab.path.name, "Runnable Python file")}</p>
+{guide.block(command)}</section><section><h2>Trace the calculation</h2><p>{guide.annotated(explanation)}</p>{source}
+<details><summary>Read the yfinance API example</summary><p>This function illustrates the data interface. The classroom replay uses the supplied JSON.</p>
+{guide.python_block(lab.fetch_code, lab.path.name)}{guide.ref(lab.source)}</details></section>
+{guide.visual_section(lab, guide.table)}
+<section><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
+Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}
+<p>Export every result row and the scenario label:</p>{guide.block(command + " --csv output/" + stem + ".csv")}</section>
+<section class="callout"><h2>Try it yourself</h2><p>{escape(prompt)}</p>
+<details><summary>Review your interpretation</summary><p>{escape(question)}</p></details></section>
+<nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>''', "../")
+
+
+def add(archive, name, data):
+    entry = ZipInfo(name, date_time=(2025, 1, 1, 0, 0, 0))
+    entry.external_attr = 0o100644 << 16
+    archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+
+
+def build(destination=DEST):
+    course = guide.load_course(practice=True)
+    if len(course) != 153 or {lab.path.stem for lab in course} != set(guide.CHECKS):
+        raise ValueError("student edition requires a reviewed lesson for each of the 153 examples")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=destination.parent, delete=False) as temp:
+        scratch = Path(temp.name)
+    try:
+        with ZipFile(scratch, "w") as archive:
+            for name in FILES:
+                add(archive, name, (ROOT / name).read_bytes())
+            add(archive, "index.html", start_page(course))
+            for lab in course:
+                add(archive, "examples/" + lab.path.name, lab.path.read_bytes())
+                data = {"lesson": lab.path.stem, "provider": PROVIDER, "scenario": SCENARIO,
+                        "columns": list(lab.sample.columns),
+                        "rows": json.loads(lab.sample.to_json(orient="values", double_precision=15))}
+                add(archive, "samples/" + lab.path.stem + ".json", json.dumps(data, allow_nan=False, indent=1) + "\n")
+                add(archive, lab.url, lesson_page(lab, course))
+            add(archive, "START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
+                "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
+                "Source and design: examples/practice_data.py. No market-data subscription is included.\n")
+        scratch.replace(destination)
+    finally:
+        scratch.unlink(missing_ok=True)
+    return destination
+
+
+if __name__ == "__main__":
+    print(build())

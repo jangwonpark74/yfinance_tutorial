@@ -601,4 +601,16 @@ CHECKS = {
         'Branch',
         'Sum fills, fees and net dollars separately for breakout and reversal dates, then reconcile to the single account. Switching branches changes exposure; the better-looking branch in this year has not been independently validated.',
     ),
+    '151_execution_labels': (
+        'Session bp',
+        'Divide the ordinary exit by the ordinary entry. If the adjusted close-to-close label has a different sign, identify which part came before the opening buyer held the share.',
+    ),
+    '152_trend_tickets': (
+        'Trailing 5d bp',
+        'Raise only the next open above the order limit. The previous close’s signal and requested shares must stay fixed, but executed shares and both fees should become zero.',
+    ),
+    '153_forecast_target_audit': (
+        'Net return %',
+        'Check that both ridge rows use the same first signal, last fit outcome and session count. Compare their session error with the training mean before explaining any difference in net dollars by fills and fees.',
+    ),
 }

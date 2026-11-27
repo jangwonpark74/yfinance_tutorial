@@ -744,4 +744,19 @@ TERMINOLOGY = {
         ('Moving-average slope', 'Here the percentage change of the 100-session simple moving average over 20 sessions, not the coefficient of a fitted trend line.'),
         ('Branch attribution', 'Separate trade outcomes by the rule active on the signal date. Summing the branches’ dollar P/L recovers the combined account P/L.'),
     ),
+    '151_execution_labels': (
+        ('Named column level', 'With this download shape, Price identifies a field and Ticker identifies the instrument. Selecting SPY by its level does not depend on column order.'),
+        ('Adjusted overnight leg', 'Compare tomorrow’s open multiplied by tomorrow’s Adj Close / Close factor with today’s adjusted close. This isolates the overnight part on a consistent basis; it is not an auction price.'),
+        ('Basis point (bp)', 'One hundredth of a percentage point. Divide a return in basis points by 10,000 before using it as a decimal return.'),
+    ),
+    '152_trend_tickets': (
+        ('Signal date vs trade date', 'The five-session return is known at the signal close. Only the next observed session is eligible for a simulated fill and exit.'),
+        ('Opening limit', 'The maximum acceptable opening price. It is set before the open, used to size whole shares including the buy fee, and expires if the open is too high.'),
+        ('Matched daily entry', 'A separate account that submits every day but uses the same cash, limit, prices and fee rules. It does not hold the fund overnight.'),
+    ),
+    '153_forecast_target_audit': (
+        ('Target comparison', 'Fit the same predictor twice. The only changed training input is the outcome column: adjusted close-to-close versus open-to-close return.'),
+        ('Session RMSE', 'Root mean squared error in basis points against the actual open-to-close return on every evaluation date. A yes/no entry rule does not supply a numeric forecast to score.'),
+        ('Fee hurdle', 'The return needed for selling proceeds after the sell fee to exceed entry cost including the buy fee. For one-way decimal fee f the threshold is (1+f)/(1−f) − 1, not simply f.'),
+    ),
 }

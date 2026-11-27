@@ -1,13 +1,29 @@
 # yfinance Field Guide
 
-A local, executable course with **150 labs**, including **30 financial machine-learning labs** and **15 rule-based trading strategy labs**, for yfinance **1.8.0**. Open [the start page](index.html), [the first ML trading replay](lessons/112_ridge_cost_hurdle.html), or [the mean-reversion lab](lessons/136_mean_reversion_zscore.html). The [capability map](capabilities.html), HTML lessons, styles, sample results and Python source are local files: no server, CDN, browser extension or API key is needed to read them.
+A local, executable course with **153 labs** for yfinance **1.8.0**. [Choose labs by goal](index.html#shortlist), browse the [complete lesson index](index.html#course), or start with the [three-lab SPY case study](lessons/151_execution_labels.html). The [capability map](capabilities.html), lessons, samples and Python source work from disk; reading them needs no server or API key.
+
+## Which labs should I take?
+
+| Goal | Recommended order | What you should be able to show |
+|---|---|---|
+| **Learn yfinance** | [01 Bars](lessons/01_first_bars.html) → [02 Dividends](lessons/02_prices_and_dividends.html) → [03 Batch downloads](lessons/03_batch_returns.html) → [47 Bar quality](lessons/47_bar_audit.html) → [151 Return labels](lessons/151_execution_labels.html) | Take a field-by-ticker download and explain which prices measure a holder’s return and which prices can stand in for an entry and exit. |
+| **Backtest a quantitative rule** | [38 Drawdown](lessons/38_drawdown.html) → [42 Overnight vs session](lessons/42_overnight_session.html) → [84 Signal delay](lessons/84_trend_delay.html) → [95 Turnover](lessons/95_drift_turnover.html) → [152 Trend tickets](lessons/152_trend_tickets.html) | Reconcile one dated order to closing cash, including both fees. Compare the account with cash and a daily-entry account using identical execution. |
+| **Evaluate ML for trading** | [93 Purged labels](lessons/93_purged_labels.html) → [107 Ridge vs a baseline](lessons/107_ridge_returns.html) → [111 Walk-forward scores](lessons/111_walkforward_probabilities.html) → [112 Fee hurdle](lessons/112_ridge_cost_hurdle.html) → [153 Forecast target audit](lessons/153_forecast_target_audit.html) | Using Lab 152’s execution convention, compare two forecasts against the *same* daytime outcomes, then check whether the more accurate forecast earned more after fees. |
+
+**Why this shortlist?** The statements, estimates and option chains in Labs 05–46 are useful API references, but a snapshot retrieved today is not a record of what traders knew then. Lab 107 forecasts adjusted close-to-close returns; Lab 112’s orders can earn only the next open-to-close move. A good result in one does not imply a good result in the other. Labs 151–153 isolate that difference on SPY. Keep the 24 ML replays in 112–135 and 15 fixed rules in 136–150 as electives, not 39 independent tests from which to pick the best ending balance.
+
+## Student edition and teaching workbook
+
+Use the [mastery workbook](student_edition/workbook.html) to work from one price bar to a graded research memo. Its five assignments use original synthetic observations. Every numbered example supports `--practice` to reproduce them. For example, `uv run python examples/01_first_bars.py --practice` gives a first-session range of $8 per share. The [capstone solution](student_edition/capstone.py) reconciles simulated accounts, stresses costs and estimates paired uncertainty.
+
+After installing the locked environment, run `make student-edition` to create **`output/quant-research-student.zip`**. The extracted ZIP includes its own illustrated lesson index, 153 runnable labs, editable synthetic inputs and the workbook. The historical guide in this checkout has a separate data-use scope. See the [publisher’s review and product description](docs/student-edition-review.md) and [six reusable authoring prompts](docs/course-author-prompts.md).
 
 ## First five minutes
 
 From a terminal on macOS or Linux, with Python 3.11–3.14 and [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
-cd ~/Project/yfinance_tutorial
+# In the project folder containing pyproject.toml
 uv sync --locked
 open index.html                         # macOS; elsewhere open it in a browser
 uv run python examples/01_first_bars.py
@@ -19,9 +35,10 @@ Run `make run` to replay all numbered examples in order from their saved samples
 
 ## How the labs work
 
-The [financial review of all 150 labs](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
+The [financial review of all 153 labs](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
 
 - **No flags:** load the saved, small Yahoo input in `samples/` and execute the real `explore()` calculation. This is not a mock API or a canned stdout transcript.
+- **`--practice`:** generate this lesson’s original classroom input and execute the same calculation. A CSV from this mode records the scenario version. In the student ZIP the default saved input is also synthetic.
 - **`--live`:** execute that example’s `fetch()` against Yahoo, then run the same calculation. Results can change and the service can throttle. Failure exits nonzero; there is no silent fallback or overwrite of the sample. Local yfinance transport/cache state lives under `.cache/`.
 - **`--csv PATH`:** export all result rows, source mode and UTC capture time. It works with either input mode; an existing destination file is replaced.
 - **`--record`:** deliberately replace *only this lab’s* saved input after a successful live fetch and calculation. Rebuild the HTML with `make guide` to display the new result. Do not combine with `--live`.
@@ -74,10 +91,36 @@ The Python panels highlight the runnable source and keep line numbers outside th
 | **[128–135 · Regimes, refits and costs](index.html#track-128)** | Veto unusual sessions, freeze a state policy, refresh models without future labels, select a gate in validation, then [replay identical allocations at two fee levels](lessons/135_execution_stress.html). |
 | **[136–145 · Mean reversion](index.html#track-136)** | Prior-window z-score, simple RSI(2), three down closes, lower-band re-entry, weak range close, half-gap recovery, volume-weighted discount, failed breakdown, uptrend pullback and high-volume selloff. |
 | **[146–150 · Trend and regime strategies](index.html#track-146)** | Prior-channel breakout, bullish EMA crossover, narrow-range release, dual-horizon momentum and a [reversion/breakout regime switch](lessons/150_regime_switch.html). |
+| **[151–153 · From prices to a fair trading-model comparison](index.html#track-151)** | Build a label from SPY price fields, follow a fixed signal into a costed account, then change the ridge training label without changing the order convention. |
+
+**Run the connected case study offline:**
+
+```sh
+.venv/bin/python examples/151_execution_labels.py
+.venv/bin/python examples/152_trend_tickets.py --csv output/152_trend_tickets.csv
+.venv/bin/python examples/153_forecast_target_audit.py --csv output/153_forecast_target_audit.csv
+```
+
+The shipped inputs select `Open`, `Close` and `Adj Close` from [Lab 112’s saved SPY capture](samples/112_ridge_cost_hurdle.json), retaining its version and collection time. Lab 151 uses a short slice around year-end; 152 and 153 share the 2022–2025 bars. The [timing code](examples/holding_period.py) separates features available at the signal close from next-session labels. Lab 153 fits only on labels ending **before** the first evaluation signal. Its error metric includes every evaluation session; its net account includes fees only on fills. This is a comparison on the course’s familiar 2025 sample, not evidence about a genuinely unseen year.
 
 **Strategy lab protocol (136–150).** Compare different entry hypotheses on the same instrument rather than different stocks picked after the fact. Each rule uses trailing SPY observations available at the signal close; none fits a model or optimizes thresholds on the 2025 replay. All 15 use the same cash sizing, next-session execution, costs and daily-entry benchmark as the ML replays below. The [side-by-side comparison](lessons/150_regime_switch.html#strategy-comparison) and [summary CSV](assets/strategy_trading_summary.csv) retain losing rules as well as winning ones. Each lesson has a [dated indicator and trade ledger](assets/strategy_ledgers/). Cash with zero interest is also a reference: beating a losing benchmark need not preserve the starting $10,000.
 
+### Compare one trading method across sectors (Labs 112–150)
+
+Open **Sector comparison** in any of the 39 trading lessons. Each runs its own `explore()` on all 11 [Select Sector SPDR ETFs](https://www.ssga.com/us/en/intermediary/capabilities/equities/sector-investing/select-sector-etfs): XLC communication services, XLY consumer discretionary, XLP consumer staples, XLE energy, XLF financials, XLV health care, XLI industrials, XLK information technology, XLB materials, XLRE real estate and XLU utilities. No sector is chosen or omitted based on performance. The single-ticker worked example is unchanged.
+
+```sh
+.venv/bin/python examples/136_mean_reversion_zscore.py --sectors
+.venv/bin/python examples/132_validation_gate.py --sectors --csv output/132_sectors.csv
+```
+
+These commands use the [shared saved Yahoo daily bars](samples/sectors/us_sector_bars.json); no network is needed. Each sector gets a separate $10,000 account. A fixed rule keeps its parameters; a learned method fits separately to that ETF's own prior observations, with the original refit schedule. All methods trade the same observed 2025 sessions. The input requires the full 2022–2025 session history from the course's SPY calendar: gaps, invalid prices or omitted ETFs fail the comparison rather than being filled or silently dropped. To deliberately replace **only** the sector sample, run `.venv/bin/python examples/sector_replay.py --record` and then `make guide`.
+
+Read three numbers together: **net return** (did the account make money?), **excess over daily entry** (did the rule beat trading that ETF every session under identical execution assumptions?), and **passive hold** (how did owning the ETF continuously compare, including nights and distributions but before investor trading costs?). Check filled trades and closing-equity drawdown before interpreting any lead. The [full comparison CSV](assets/sector_trading_summary.csv) and [per-method dated ledgers](assets/sector_ledgers/) retain losses and no-fill cases. All sectors share a market and a test year: this compares historical behavior, not independent confirmations or future performance.
+
 **ML foundations (106–111).** Each lab has a Yahoo capture of SPY and TLT daily adjusted closes for 2023–2024. `--live` re-fetches this historical window; it does not issue a forecast for today. At close *t*, construct features using observations through *t*. The supervised outcome is SPY’s adjusted return from *t* to the next observed close. Train only on outcomes ending **before** the first evaluation close; never fit a scaler or cluster center on later rows. Labs 106–110 use the last quarter of eligible dates for evaluation; Lab 111 refits at successive block boundaries. Compare errors to the stated baseline on identical dates rather than interpreting an error reduction as a trading profit. [Shared feature and timing code](examples/ml_input.py).
+
+**Advanced ML experiment: [sector forecasting in Lab 107](lessons/107_ridge_returns.html#paper-lab).** Does allowing predictors to interact improve forecasts, and does a lower forecast error translate into a better portfolio? Run `make ml-research` offline. Compare ridge, additive boosted stumps and depth-two boosting on the same 11 ETFs and future holding periods, alongside momentum and equal weight. The [research note](docs/ml-sector-research.md) maps three primary papers to the design, explains the paired uncertainty intervals, and shows how to audit a forecast against the dated CSVs written to `output/ml_research/`.
 
 **Historical trading replays (112–135).** These use **observed Yahoo prices but simulated orders**. Each example studies one of SPY, QQQ, IWM, AAPL, MSFT or NVDA. It learns from daily bars starting in 2022 and evaluates the next observed session’s **open-to-close** return during 2025. The signal date, last eligible training outcome and trade date appear separately. A refit only uses outcomes that ended before the first signal close of its new block. These are later-retrieved, split-normalized data, not a point-in-time quote archive.
 
@@ -93,7 +136,7 @@ Every HTML lesson links to its runnable `.py` file, the captured JSON input, ups
 
 ## Validation
 
-`make check` rebuilds all 152 HTML pages and runs the offline tests, including a real CLI replay of all 150 examples in numeric order. The review regressions in [tests/test_review_regressions.py](tests/test_review_regressions.py) use small counterexamples to check ticker alignment, date and return validation, trade costs and allocations, the 2025 evaluation boundary, option quotes and counts, valuation inputs, and insufficient training histories.
+`make check` rebuilds all 155 historical-guide HTML pages and runs the offline tests, including a real CLI replay of all 153 examples in numeric order. The review regressions in [tests/test_review_regressions.py](tests/test_review_regressions.py) use small counterexamples to check ticker alignment, date and return validation, trade costs and allocations, the 2025 evaluation boundary, option quotes and counts, valuation inputs, and insufficient training histories. The [holding-period cases](tests/test_holding_period_labs.py) include an overnight-only gain that an opening buyer cannot collect.
 
 Weekly OHLCV fields stay unknown when any supplied daily value for that field is missing. Quarterly distribution totals stay unknown when any supplied dividend field is missing; the ledger also shows how many fields were missing. Neither check detects sessions absent entirely from the input. Option activity remains separate by expiry and side, and nonfinite quotes, IV and activity counts are unavailable rather than usable observations.
 
@@ -101,4 +144,4 @@ Quant price panels require unique ISO date labels and unique asset columns. Retu
 
 ## Data and use limits
 
-Personal educational use. The site does not contact Yahoo when opened. Captured data may be delayed, partial, revised, or missing; a live session can be incomplete. Today's screen, constituent list, calendar, valuation table and option chain are not point-in-time backtest datasets. The project does not grant redistribution or commercial market-data rights. Consult the [upstream data-use notice](https://ranaroussi.github.io/yfinance/) and the terms it links to before sharing market data. Reference: [pinned changelog](https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst).
+The historical Yahoo captures and the pages built from them are for personal educational use. The site does not contact Yahoo when opened. Captured data may be delayed, partial, revised, or missing; a live session can be incomplete. Today's screen, constituent list, calendar, valuation table and option chain are not point-in-time backtest datasets. The project does not grant redistribution or commercial market-data rights. Consult the [upstream data-use notice](https://ranaroussi.github.io/yfinance/) and the terms it links to before sharing market data. Reference: [pinned changelog](https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst).

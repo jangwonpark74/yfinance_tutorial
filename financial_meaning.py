@@ -1279,4 +1279,16 @@ FINANCIAL_MEANING = {
         'cannot be averaged as if they had the same units. Compare each branch’s actual '
         'contribution to simulated net profit instead.',
     ),
+    '151_execution_labels': (
+        'Suppose a fund jumps overnight, then falls from the open to the close. Yesterday’s shareholder and this morning’s buyer can honestly report opposite returns. Before forecasting a return, specify which of those people the model is supposed to help.',
+        'Use the adjusted series to compare ownership across dates. Use the ordinary open and close to measure a same-session trade before fees. Multiplying the overnight and session factors should recover the adjusted holding return; it does not turn the overnight gain into money the opening buyer received.',
+    ),
+    '152_trend_tickets': (
+        'A positive week is observable after the fifth price change. It does not entitle a trend follower to that week’s profit. The first question is what happens to the money put at risk in the following session.',
+        'Follow one signal through requested shares, filled shares and closing cash. Compare the ending balance with doing nothing and with entering every session. Losing less than a busy trader is different from making money.',
+    ),
+    '153_forecast_target_audit': (
+        'Changing both the market and the model makes it hard to tell why two backtests differ. Here the same ridge regression answers two questions about SPY: where does the fund finish relative to yesterday’s close, and where does it finish relative to today’s open?',
+        'The opening buyer can capture only the second move. Compare both forecasts against that move on all evaluation dates, not just fills. Then compare the accounts: a small error on many days can matter less to profit than a large miss on one day the forecast actually triggered a trade.',
+    ),
 }

@@ -34,9 +34,7 @@ def fetch():
 
 def explore(frame):
     symbols = ["SPY", "QQQ", "IWM", "TLT"]
-    prices = frame.set_index("Date").sort_index().reindex(columns=symbols).tail(21)
-    if prices.empty or prices.index.has_duplicates:
-        raise ValueError("need a nonempty panel with unique date labels")
+    prices = lab.daily_panel(frame).reindex(columns=symbols).tail(21)
     rows = []
     for ticker, price in prices.items():
         good = price.gt(0) & price.lt(float("inf"))

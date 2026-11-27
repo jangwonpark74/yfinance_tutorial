@@ -15,9 +15,9 @@ class MakeRun(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True, timeout=180,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count('Saved Yahoo sample | captured '), 150)
+        self.assertEqual(result.stdout.count('Saved Yahoo sample | captured '), 153)
         numbers = [int(Path(s[4:]).name.split('_')[0]) for s in result.stdout.splitlines() if s.startswith('==> ')]
-        self.assertEqual(numbers, list(range(1, 151)))
+        self.assertEqual(numbers, list(range(1, 154)))
 
     def test_run_stops_and_reports_a_failed_example(self):
         with TemporaryDirectory() as directory:

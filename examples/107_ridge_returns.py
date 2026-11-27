@@ -3,7 +3,7 @@
 Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?
 
 Fit a scaler and a ridge regression on the earlier dates only. The fixed penalty shrinks the coefficients of correlated inputs.
-Freeze the fit. Compare the model with a zero forecast and the training mean on exactly the same later sessions, in percentage points of return.
+Freeze the fit. Compare the model with zero and the training mean on identical later sessions. OOS R2 vs zero measures the percentage reduction in squared error: negative means the model did worse than forecasting no change.
 
 Increase the ridge penalty substantially. Which baseline does the prediction approach, and why is the intercept important?
 
@@ -37,6 +37,7 @@ def explore(frame):
         "Ridge": model.predict(test[ml.FEATURES]),
     }
     scores = []
+    zero_mse = test[ml.TARGET].pow(2).mean()
     for name, forecast in forecasts.items():
         error = test[ml.TARGET] - forecast
         scores.append(
@@ -47,6 +48,7 @@ def explore(frame):
                 "Test N": len(test),
                 "MAE pp": error.abs().mean(),
                 "RMSE pp": np.sqrt(error.pow(2).mean()),
+                "OOS R2 vs zero %": 100 * (1 - error.pow(2).mean() / zero_mse) if zero_mse > 0 else np.nan,
             }
         )
     return pd.DataFrame(scores)

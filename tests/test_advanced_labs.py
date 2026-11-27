@@ -63,6 +63,12 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(rows.loc['QQQ','Status'], 'complete')
         self.assertAlmostEqual(rows.loc['QQQ','20-interval return %'], 40.0)
 
+    def test_scorecard_detects_duplicate_on_window_boundary(self):
+        dates = pd.bdate_range('2025-01-02', periods=21).strftime('%Y-%m-%d').tolist()
+        duplicated = pd.DataFrame({'Date': [dates[0], *dates], 'SPY': 100.0})
+        with self.assertRaisesRegex(ValueError, 'unique'):
+            explore(50, duplicated)
+
     def test_near_zero_iv_is_visible_but_not_a_comparable_estimate(self):
         f = pd.DataFrame({'Expiry': 'A', 'Side': ['call','put'] * 3,
                           'strike': [100,100,101,101,102,102], 'Spot': 100, 'Days': 7,

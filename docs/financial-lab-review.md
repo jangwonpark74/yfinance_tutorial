@@ -1549,3 +1549,35 @@ Can one explicit regime rule decide when to buy strength and when to buy weaknes
 **Financial cross-check:** Sum fills, fees and net dollars separately for breakout and reversal dates, then reconcile to the single account. Switching branches changes exposure; the better-looking branch in this year has not been independently validated.
 
 **Limit:** Branch choices and thresholds are teaching assumptions. Comparing them on the same year is not an independent validation.
+
+## From Yahoo prices to a fair trading-model comparison
+
+### 151. Build the return a next-open order could earn
+
+SPY can show a positive adjusted close-to-close return while someone who buys at the open loses money. Which return should a daytime trading model learn?
+
+**Saved evidence:** `Session bp` = **-88.948** (row 1 of 13; captured 2026-11-27T16:19:53+00:00). [Lesson](../lessons/151_execution_labels.html) · [Calculation](../examples/151_execution_labels.py)
+
+**Financial cross-check:** Divide the ordinary exit by the ordinary entry. If the adjusted close-to-close label has a different sign, identify which part came before the opening buyer held the share.
+
+**Limit:** An adjusted open is a comparison value, not a quoted fill. The opening buyer does not earn the preceding overnight move. Revised bars are not a point-in-time tape.
+
+### 152. Follow a five-day trend signal into a cash account
+
+If SPY rose over the last five sessions, what would a next-open order actually have earned after both fees?
+
+**Saved evidence:** `Trailing 5d bp` = **-144.779** (row 1 of 250; captured 2026-11-27T16:19:53+00:00). [Lesson](../lessons/152_trend_tickets.html) · [Calculation](../examples/152_trend_tickets.py)
+
+**Financial cross-check:** Raise only the next open above the order limit. The previous close’s signal and requested shares must stay fixed, but executed shares and both fees should become zero.
+
+**Limit:** These later-retrieved daily bars do not establish that an auction would have filled the requested size. Both trading accounts are flat overnight; daily entry is not buy-and-hold.
+
+### 153. Change the forecast target, not the trading rules
+
+Does a ridge model trained on the return an opening buyer can earn beat the same model trained on the whole day? Does either improve on the five-day rule?
+
+**Saved evidence:** `Net return %` = **-16.066** (row 1 of 4; captured 2026-11-27T16:19:53+00:00). [Lesson](../lessons/153_forecast_target_audit.html) · [Calculation](../examples/153_forecast_target_audit.py)
+
+**Financial cross-check:** Check that both ridge rows use the same first signal, last fit outcome and session count. Compare their session error with the training mean before explaining any difference in net dollars by fills and fees.
+
+**Limit:** One familiar SPY year is a teaching holdout, not a new market trial. A smaller forecast error can coexist with a worse account. An unfilled opening order earns nothing, regardless of the label.

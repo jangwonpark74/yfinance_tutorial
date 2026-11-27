@@ -189,3 +189,17 @@ def settle(result, *, stress=False):
             "Equity USD"
         ]
     return result.rename_axis("Signal date").reset_index()
+
+
+def account_summary(r):
+    """Absolute return, benchmark-relative result and risk for one funded account."""
+    peak = r['Equity USD'].cummax().clip(lower=START_USD)
+    ending, benchmark = r['Equity USD'].iloc[-1], r['Benchmark USD'].iloc[-1]
+    filled = r.Shares.gt(0)
+    return {'Ticker': r.Ticker.iloc[0], 'From': r['Trade date'].iloc[0],
+            'Through': r['Trade date'].iloc[-1], 'Sessions': len(r), 'Filled round trips': int(filled.sum()),
+            'Sessions invested %': 100 * filled.mean(),
+            'Starting USD': START_USD, 'Gross USD': r['Gross USD'].sum(), 'Costs USD': r['Costs USD'].sum(),
+            'Net USD': r['Net USD'].sum(), 'Ending USD': ending, 'Net return %': 100 * (ending / START_USD - 1),
+            'Worst drawdown %': 100 * (r['Equity USD'] / peak - 1).min(),
+            'Benchmark ending USD': benchmark, 'Excess vs daily entry pp': 100 * (ending - benchmark) / START_USD}

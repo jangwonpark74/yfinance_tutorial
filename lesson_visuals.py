@@ -444,9 +444,21 @@ VIEWS = {
     105: View("bars", "How much can one gap change the paper result?", "Exit case",
               ("Net P/L USD",), "Hypothetical net profit or loss · USD",
               "Every bar assumes the same entry price and share count. Compare the gap loss with the stop loss and the $50 budget; none of these exits was observed."),
+    151: View("lines", "Which part of the move could the opening buyer earn?", "Trade date",
+              ("Adjusted overnight bp", "Session bp", "Next adjusted bp"), "Return · bp",
+              "Read down one trade date. Only the session move occurs after the open. The adjusted whole-day return compounds both legs rather than adding them."),
+    152: View("lines", "Did the trend account beat both alternatives?", "Trade date",
+              ("Equity USD", "Daily entry USD", "Cash USD"), "Closing account value · USD",
+              "All three start with the same cash. A lead over daily entry can still be a loss; check the cash line and the number of shares actually filled."),
+    153: View("bars", "Which accounts preserved capital after fees?", "Policy",
+              ("Net return %",), "Net return on starting cash · %",
+              "Zero is unchanged cash. Compare the two ridge rows to isolate the choice of training label, then check both against the fixed rule and the training mean."),
 }
 
 SECOND_VIEWS = {
+    153: View("bars", "Which forecast missed the daytime return by less?", "Policy",
+              ("Session RMSE bp",), "Open-to-close RMSE · bp",
+              "Shorter is better on this axis. The fixed rule has no numeric prediction, so its error is unavailable, not zero. The most accurate forecast need not produce the best account."),
     4: View(
         "bars",
         "How many sessions formed each bar?",

@@ -1,0 +1,68 @@
+# Lab 107 research extension: does a better forecast buy a better portfolio?
+
+A fund manager can get two things right or wrong: **how much** a sector will outperform, and **which sectors** will lead. A forecast can reduce average error across all eleven sectors yet misrank the three that the portfolio actually buys. This lab tests those questions separately, on the same dates and assets.
+
+Run `make ml-research` from the project root after installing the locked environment. It fits the models locally to the [saved sector panel](../samples/sectors/us_sector_bars.json); it neither requests quotes nor places trades. See the [lesson and current results](../lessons/107_ridge_returns.html#paper-lab) or [read the implementation](../examples/ml_research.py). The original SPY ridge exercise remains the shorter introduction.
+
+## Three research decisions, three sources
+
+| Research decision | What the paper contributes | What changes here |
+|---|---|---|
+| Give a nonlinear model a linear and an additive rival. | Gu, Kelly & Xiu, *Review of Financial Studies* (2020), compare models of stock excess returns, find gains associated with nonlinear predictor interactions, and evaluate squared errors against a zero forecast.[1] | Our target is weekly **sector-relative** return, not a monthly stock return above a risk-free rate. We have four price/volume features, no point-in-time fundamentals or macroeconomic instruments. |
+| Ask whether a model adds anything beyond buying past leaders. | Moskowitz & Grinblatt, *Journal of Finance* (1999), document momentum in industry portfolios.[2] | Our comparator ranks eleven broad sector ETFs by lagged momentum and holds the leaders long-only. The industries, holding periods and portfolio construction are not theirs. |
+| Treat a week, not a sector-week row, as the unit of inference. | Politis & Romano, *Journal of the American Statistical Association* (1994), propose resampling random-length blocks for weakly dependent stationary observations.[3] | First average paired errors across sectors within each week, then resample the resulting weekly differences. The four-week mean block length is a teaching choice, not an estimate of optimal block length. |
+
+## What the model could know
+
+1. **Signal:** At the final observed close of a Friday-ending week, compute four features per ETF: adjusted return from session $t-126$ to $t-21$ (prior momentum), 21-session adjusted return, standard deviation of the last 21 daily adjusted returns, and today's share volume divided by its own trailing 21-session median. Relative volume is an activity proxy, not a bid–ask spread or a measure of executable depth.
+2. **Scale:** Rank each feature across sectors *on that date*; map rank 1 to −0.5 and rank 11 to +0.5, averaging ties. This asks about relative characteristics and avoids fitting a scaler on evaluation dates. It also discards magnitude: a small volatility gap can move a sector one rank just as a large gap can.
+3. **Enter and label:** Form weights after the signal close. Let $e_t$ be the next observed close and $e_{t+1}$ the next week's entry close. Using adjusted prices $P$, the actual return and the forecast target in basis points are
+
+   $$r_{i,t}=P_{i,e_{t+1}}/P_{i,e_t}-1,\qquad y_{i,t}=10{,}000\left(r_{i,t}-\frac{1}{11}\sum_{j=1}^{11}r_{j,t}\right).$$
+
+   The future sector average is part of the **outcome only**. Zero means “this sector will match the basket,” not “the market will be flat.” The signal-to-entry move is never earned. A missing future exit is an unlabeled observation, not a zero return.
+4. **Fit:** Pool all sectors from previously labeled weeks. Refit on an expanding window every 13 evaluation signals, with at least 52 training weeks. Require each training exit to be **strictly earlier** than the fit date. Freeze parameters between refits. Earlier evaluation periods may become training data only after they finish. There is no random row split and no search over test-year scores.
+
+## What the comparison identifies
+
+**Ridge** fits an additive linear forecast on the ranked inputs, with a fixed penalty of 10. **Stumps** sum one-split trees: the effect of a signal can be nonlinear, but the trees cannot condition a split on another feature. **Boosting** uses depth-two trees, so it *can* condition on a second signal. Both tree models use 60 stages, learning rate 0.03, minimum 25 observations per leaf, and the same seed. Subtract each date's mean predicted return from each model's forecasts to match the relative target. This leaves its ranking unchanged. Depth also changes model capacity: a depth-two win would not prove that any particular economic interaction exists.
+
+**Forecast score.** Pool all later sector errors, rather than averaging eleven sector R² values. Following the zero-benchmark logic of [1], adapted to our relative target:
+
+$$R^2_{\mathrm{OOS}}=1-\frac{\sum_{t,i}(y_{i,t}-\hat y_{i,t})^2}{\sum_{t,i}y_{i,t}^2}.$$
+
+The report prints $100 R^2_{\mathrm{OOS}}$. A value of 0.399% means 0.399% less squared error than zero, **not** a 0.399% portfolio return or a 39.9% improvement. The weekly **rank IC** is the Spearman correlation across sectors between forecast and outcome; average only weeks with a defined correlation and report their count. The momentum comparator predicts an ordering only, so it gets an IC but no squared-error score.
+
+**Portfolio score.** The momentum and fitted methods give one-third weight to each of the three highest scores, splitting any tied boundary slots. The equal-weight comparator rebalances all eleven. Each starts in cash, has fractional long-only weights, pays 5 bp per dollar bought or sold, and ends marked to market without a forced sale. Targets apply from the entry close, not the signal close. If $w_t^-$ are weights after the prior period's market drift, traded notional is $T_t=\sum_i|w_{i,t}-w^-_{i,t}|$. The shared [account helper](../examples/quant_input.py) approximates fees against pre-fee wealth:
+
+$$1+R^{\mathrm{net}}_t=(1-0.0005\,T_t)\left(1+\sum_i w_{i,t}r_{i,t}\right).$$
+
+Leaving one fully invested basket for a disjoint basket counts both a sale and a purchase. Weekly drawdown includes starting capital, but misses losses and recoveries between weekly marks. No tax, market impact, liquidity constraint or guaranteed auction fill is modeled. The constant cost is an assumption; adjusted prices approximate reinvested-distribution returns, not a historical execution tape.
+
+## Read the result as evidence
+
+In the saved 2025 replay, 51 complete holding periods produce 561 sector forecasts **per fitted method**, but only 51 paired weekly observations. The portfolios span the January 6 to December 29 closes, not the entire calendar year. Depth-two boosting improves pooled squared error versus zero by **0.399%**, against **0.277%** for ridge. Yet its simulated net return is **12.283%**, against **18.377%** for ridge and **13.494%** for equal weight. It trades more than ridge **and** its gross return is lower: fees alone do not explain the reversal.
+
+For the first signal, January 3, ridge ranked consumer discretionary (XLY) highest at **+13.772 bp** relative to the basket. The last training exit was December 30, 2024. From the January 6 entry close to the January 13 exit close, XLY actually returned **−124.871 bp relative**. This is a ranking error; it is not a statement that XLY's absolute return was −1.249%. The dated file retains every forecast, not just this miss.
+
+For inference, compute one difference per week on exactly matched outcomes. The stationary bootstrap draws 2,000 circular resamples, restarting at a random week with probability 0.25 and otherwise advancing one week. Take the 2.5th and 97.5th percentiles of the resampled means. Ridge MSE minus depth-two MSE is **+36.408 bp²** with interval **[−96.758, +173.147]**. Boosting minus ridge net return is **−9.833 bp/week** with interval **[−35.539, +12.977]**. Both signs remain plausible on these short data. These intervals describe paired historical differences, conditional on the fitted forecasts and block assumption. They do not refit the models, correct for trying many strategies, or predict next year's return.
+
+## Audit it yourself
+
+The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
+
+| File | Task |
+|---|---|
+| `predictions.csv` | Select one signal date. Verify that the eleven relative outcomes sum to approximately zero and that each method's target weights sum to one. Follow `Last training exit`, `Fit as of`, `Signal date`, `Entry`, `Exit` in order. |
+| `weekly.csv` | Compare the same `Exit` across methods. Rebuild net returns using `Gross` and `Traded` (decimal fractions). Stress the cost to 15 bp **without changing the forecasts**; then compound, do not sum. |
+| `summary.csv` | Before looking at returns, choose whether your question concerns squared error, rank ordering or net wealth. Does your conclusion change when you ask a different question? |
+| `sectors.csv` | Find a sector often selected despite weak sector-specific R². Why can a top-three rule buy it? Do not interpret an ETF's average portfolio weight as its own portfolio return. |
+| `uncertainty.csv` | Compare depth two to stumps first (does permitting interactions help?) and then to ridge. Positive differences favor depth two. Check whether zero is excluded before calling either comparison decisive. |
+
+**What would change the conclusion?** Fix the universe, costs, features, model settings and primary contrast before examining another period. Test on a longer, genuinely unseen sequence with point-in-time data and realistic costs. This is a later-retrieved Yahoo panel of eleven related US equity sectors and one repeatedly studied year, not eleven independent tests or a reproduction of published stock-level results.
+
+## Sources
+
+[1] https://doi.org/10.1093/rfs/hhaa009 — Empirical Asset Pricing via Machine Learning
+[2] https://doi.org/10.1111/0022-1082.00146 — Do Industries Explain Momentum?
+[3] https://doi.org/10.1080/01621459.1994.10476870 — The Stationary Bootstrap

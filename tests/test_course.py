@@ -42,7 +42,7 @@ class Course(unittest.TestCase):
     def test_course_replays_each_sample_without_fetching(self):
         import lab
         scripts = sorted(EXAMPLES.glob('[0-9]*_*.py'), key=lambda p: int(p.stem.split('_')[0]))
-        self.assertEqual([p.stem.split('_')[0] for p in scripts], [f'{n:02d}' for n in range(1, 151)])
+        self.assertEqual([p.stem.split('_')[0] for p in scripts], [f'{n:02d}' for n in range(1, 154)])
         for folder, ext in [('lessons', 'html'), ('samples', 'json')]:
             self.assertEqual({p.stem for p in scripts}, {p.stem for p in (ROOT/folder).glob(f'*.{ext}')})
         for p in scripts:
@@ -95,7 +95,7 @@ class Course(unittest.TestCase):
 
     def test_site_navigation_and_local_assets(self):
         docs = [ROOT / 'index.html', ROOT / 'capabilities.html', *sorted((ROOT/'lessons').glob('*.html'))]
-        self.assertEqual(len(docs), 152)
+        self.assertEqual(len(docs), 155)
         pages = {}
         for doc in docs:
             node = Links()

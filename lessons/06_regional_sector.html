@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
-<main id="main"><p class="kicker">LAB 06 / 150 &nbsp; · &nbsp; Research tools</p>
+<main id="main"><p class="kicker">LAB 06 / 153 &nbsp; · &nbsp; Research tools</p>
 <h1>Scope a sector to one market</h1><p class="lede">Which companies does Yahoo list in its UK technology sector view?</p>
 <div class="tags"><code>yf.Sector</code><span>Regional constituents</span></div>
 <nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
@@ -104,7 +104,7 @@ uv run python examples/06_regional_sector.py --live</code></pre></div>
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>reindex(columns=...)</code> requests a consistent layout even if a descriptive field is missing. <code>pop()</code> removes the fractional weight column and returns its values; multiplying those by 100 creates a clearly labelled percent column. The denominator stays the provider’s sector universe, not the eight displayed companies.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>06_regional_sector.py</span></div>
+<p><code>reindex(columns=...)</code> requests a consistent layout even if a descriptive field is missing. <code>pop()</code> removes the fractional weight column and returns its values. Multiplying by 100 converts the weights to percentages. Each weight uses the entire regional sector as its denominator.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>06_regional_sector.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -154,7 +154,7 @@ uv run python examples/06_regional_sector.py --live</code></pre></div>
       <td>3.009</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> Look up SGE.L by its symbol even if the name is blank. Its reported market weight is 23.281% of the regional sector view, not that percentage of an equal-weight eight-stock portfolio.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> Look up SGE.L by its symbol even if the name is blank. Its market weight is 23.281% of the regional sector view. Omitted companies can account for the rest.</p></section>
 
 <details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>06_regional_sector.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1

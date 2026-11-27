@@ -1,0 +1,189 @@
+"""Original, deterministic classroom inputs. This module reads no files or services.
+
+Symbol names are interface labels. Weekdays are a fictional session calendar.
+Prices, statements, estimates, chains and events have no empirical calibration.
+"""
+from functools import lru_cache
+
+import numpy as np
+import pandas as pd
+
+SCENARIO = "classroom-v1"
+PROVIDER = "Original synthetic teaching data"
+
+
+@lru_cache(maxsize=8)
+def _bars(symbol):
+    symbols = ("SPY", "QQQ", "IWM", "TLT", "GLD", "AAPL", "MSFT", "NVDA")
+    dates = pd.bdate_range("2022-01-03", "2025-12-31")
+    n = len(dates)
+    common = np.random.default_rng(410).normal(0, 0.006, n)
+    instrument = symbols.index(symbol)
+    rng = np.random.default_rng(700 + instrument)
+    gap = rng.normal(0, 0.005, n)
+    intraday = common * (1 - 0.16 * instrument) + rng.normal(0, 0.009, n)
+    close = (100 + 8 * instrument) * np.exp(np.cumsum(gap + intraday))
+    opening = close / np.exp(intraday)
+    high = np.maximum(opening, close) * (1 + rng.uniform(0.001, 0.009, n))
+    low = np.minimum(opening, close) * (1 - rng.uniform(0.001, 0.009, n))
+    return pd.DataFrame({
+        "Date": dates.strftime("%Y-%m-%d"), "Open": opening.round(2),
+        "High": high.round(2), "Low": low.round(2), "Close": close.round(2),
+        "Adj Close": close.round(2), "Volume": rng.integers(20_000, 150_000, n), "Ticker": symbol,
+    })
+
+
+def _panel(*symbols):
+    annual = pd.DataFrame({s: _bars(s).set_index("Date")["Adj Close"] for s in symbols})
+    return annual.loc["2023-01-01":"2024-12-31"].rename_axis("Date").reset_index()
+
+
+def _table(columns, *rows):
+    return pd.DataFrame(rows, columns=columns.split("|"))
+
+
+def _fundamentals(number):
+    # Deliberately simple numbers for hand checks, with zero and absent denominators.
+    fiscal = pd.DataFrame({
+        "Fiscal end": ["2021-06-30", "2022-06-30", "2023-06-30", "2024-06-30"],
+        **{name: np.array(values) * 1e9 for name, values in {
+            "TotalRevenue": [8, 10, 12, 15], "GrossProfit": [4, 5, 6.6, 8.1],
+            "OperatingIncome": [1, 1.5, 2, 2.2], "CurrentAssets": [5, 6, 6.2, 7],
+            "CurrentLiabilities": [2, 3, 4, 4], "OperatingCashFlow": [2, 3, 2.6, 4],
+            "CapitalExpenditure": [-1, -1, -1.8, -2], "FreeCashFlow": [1, 2, 0.8, 2],
+            "BasicAverageShares": [0.9, 0.9, 1, 1], "DilutedAverageShares": [0.92, 0.95, 1.02, 1.04],
+            "NetIncome": [1, 1.5, 0, 2], "CashDividendsPaid": [-0.4, -0.5, -0.5, -0.6],
+            "RepurchaseOfCapitalStock": [-0.2, -0.7, -0.6, -0.8],
+        }.items()},
+    })
+    fields = {
+        13: ["TotalRevenue"], 14: ["TotalRevenue", "GrossProfit", "OperatingIncome"],
+        15: ["CurrentAssets", "CurrentLiabilities"], 16: ["OperatingCashFlow", "CapitalExpenditure", "FreeCashFlow"],
+        17: ["BasicAverageShares", "DilutedAverageShares"], 18: ["NetIncome", "OperatingCashFlow"],
+        103: ["FreeCashFlow", "CashDividendsPaid", "RepurchaseOfCapitalStock"],
+    }
+    return fiscal[["Fiscal end", *fields[number]]]
+
+
+def _chain(number):
+    rows = []
+    for side in ("call", "put"):
+        for i, strike in enumerate((95, 100, 105)):
+            premium = (max(100 - strike, 0) if side == "call" else max(strike - 100, 0)) + 2
+            rows.append([strike, 0 if i == 2 else premium - 0.1, premium + 0.1, 10 + i, 80 - i,
+                         1e-5 if i == 0 and side == "call" else 0.20 + 0.01 * i + 0.02 * (side == "put"),
+                         side, "2025-03-14", 100])
+    frame = _table("strike|bid|ask|volume|openInterest|impliedVolatility|Side|Expiry|Spot", *rows)
+    if number == 11:
+        calls = frame.loc[frame.Side == "call"].copy()
+        return calls.assign(contractSymbol="DEMO-C-" + calls.strike.astype(str))
+    if number == 46:
+        atm = frame.loc[frame.strike == 100]
+        near = atm.assign(Days=7, Target=7)
+        far = atm.assign(Days=28, Target=30, Expiry="2025-04-04", impliedVolatility=0.24)
+        return pd.concat([near, far], ignore_index=True)
+    return frame
+
+
+def _snapshots(number):
+    # Role labels in the calculation may name real APIs or symbols. All values here are invented.
+    cases = {
+        5: ("Measure|Current|12/31/2024|9/30/2024", ("Trailing P/E", 20, 18, 16), ("Forward P/E", 16, 15, 14)),
+        6: ("Symbol|name|market weight", ("DEMO-A.L", "Aster Works", 0.2), ("DEMO-B.L", "Birch Works", 0.12)),
+        7: ("symbol|shortName|exchange", ("DEMO-A", "Aster Works", "NYQ"), ("DEMO-B", "Birch Works", "NMS")),
+        8: ("Date|start|end|Zone",
+            ("2025-02-03", "2025-02-03T09:30:00-05:00", "2025-02-03T16:00:00-05:00", "America/New_York"),
+            ("2025-02-04", "2025-02-04T09:30:00-05:00", "2025-02-04T13:00:00-05:00", "America/New_York")),
+        9: ("Period|gaap|normalized", ("0q", 1.8, 2), ("+1q", 2.1, 2.05)),
+        10: ("Ticker|Earnings Date|Ex-Dividend Date|Dividend Date",
+             ("MSFT", "2025-02-12", "2025-02-20", "2025-03-04"), ("AMZN", "2025-03-03", None, None)),
+        19: ("Horizon|low|avg|high|numberOfAnalysts", ("0q", 3e9, 4e9, 5e9, 8), ("+1q", 4e9, 5e9, 6.5e9, 6)),
+        20: ("Horizon|30daysAgo|7daysAgo|current", ("0q", 2.2, 2.1, 2.3), ("+1q", 2.4, 2.5, 2.4)),
+        21: ("Horizon|upLast30days|downLast30days", ("0q", 3, 1), ("+1q", 0, 0)),
+        22: ("Quarter|epsActual|epsEstimate", ("2024-09-30", 2, 1.8), ("2024-12-31", -0.2, -0.3)),
+        23: ("period|strongBuy|buy|hold|sell|strongSell", ("0m", 2, 4, 3, 1, 0), ("-1m", 1, 3, 5, 1, 0)),
+        24: ("Statistic|Target|Current", ("low", 84, 100), ("mean", 105, 100), ("high", 126, 100)),
+        25: ("Asset class|Weight", ("stockPosition", 0.85), ("bondPosition", 0.10), ("cashPosition", 0.05)),
+        26: ("Ticker|Name|Holding Percent", ("DEMO-A", "Aster Works", 0.12), ("DEMO-B", "Birch Works", 0.05)),
+        27: ("Sector|SPY|QQQ", ("technology", 0.2, 0.4), ("industrials", 0.25, 0.1)),
+        28: ("symbol|shortname|exchange|quoteType", ("DEMO.T", "Example Motors", "JPX", "EQUITY"),
+             ("DEMO", "Example Motors ADR", "NYQ", "EQUITY"), ("DEMO-F", "Example Fund", "NYQ", "ETF")),
+        29: ("Symbol|name|market weight", ("DEMO-A", "Aster Works", 0.4), ("DEMO-B", "Birch Works", 0.15)),
+        30: ("Symbol|SPY|QQQ", ("DEMO-A", 0.10, 0.04), ("DEMO-B", 0.03, 0.06), ("DEMO-C", None, 0.12)),
+    }
+    return _table(*cases[number])
+
+
+def practice_frame(number):
+    """Make a fresh input so a learner can mutate one observation and replay it."""
+    if number == 151:
+        # Deliberately different bases: the opening buyer can lose on an up adjusted day.
+        return _table("Date|Open|Close|Adj Close", ("2024-12-19", 98, 100, 90),
+                      ("2024-12-20", 104, 100, 100), ("2024-12-23", 97, 101, 101))
+    if number in (152, 153):
+        return _bars("SPY")[["Date", "Open", "Close", "Adj Close"]].copy()
+    if 13 <= number <= 18 or number == 103:
+        return _fundamentals(number)
+    if number in {11, 43, 44, 45, 46}:
+        return _chain(number)
+    if 5 <= number <= 10 or 19 <= number <= 30:
+        return _snapshots(number)
+    if number in {101, 102}:
+        rows = _table("Ticker|Close|low|avg|high", ("MSFT", 100, 3, 4, 5),
+                      ("AAPL", 120, 4, 5, 6), ("GOOGL", 80, 2, 3, 4))
+        return rows.assign(Session="2024-12-30", Horizon="+1y", Basis="normalized USD").head(3 if number == 101 else 1)
+    if number == 104:
+        return _table("Date|MSFT Open|MSFT Close|QQQ Open|QQQ Close|Event time|EPS Estimate|Reported EPS",
+                      ("2025-02-03", 100, 102, 80, 80, "2025-02-03T16:05:00-05:00", 2, 2.2),
+                      ("2025-02-04", 100, 103, 82, 81, None, None, None))
+    if 112 <= number <= 150:
+        groups = {"QQQ": {116, 121, 126, 130}, "NVDA": {114, 123, 128, 134},
+                  "MSFT": {117, 120, 127, 131}, "IWM": {115, 122, 129}, "AAPL": {113, 119, 124, 133}}
+        symbol = next((s for s, ids in groups.items() if number in ids), "SPY")
+        return _bars(symbol).copy()
+    if 51 <= number <= 100 or 106 <= number <= 111:
+        if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
+            return _panel("SPY")
+        if number in {69, 70, 82}:
+            return _panel("SPY", "QQQ")
+        if number in {75, 78, 95, 96} or number >= 106:
+            return _panel("SPY", "TLT")
+        return _panel("SPY", "QQQ", "TLT", "GLD")
+
+    bars = _bars("SPY").tail(65).reset_index(drop=True)
+    if number == 1:
+        return _table("Date|Open|High|Low|Close|Volume",
+                      ("2025-03-03", 100, 106, 98, 102, 1000), ("2025-03-04", 102, 104, 99, 100, 1400))
+    if number == 2:
+        return _table("Date|Close|Adj Close|Dividends|Stock Splits",
+                      ("2025-03-18", 100, 98, 0, 0), ("2025-03-19", 98, 98, 2, 0), ("2025-03-20", 99, 99, 0, 0))
+    if number in {3, 12}:
+        panel = _panel("SPY", "QQQ", "IWM").tail(5).reset_index(drop=True)
+        panel.loc[2, "QQQ"] = np.nan
+        panel.loc[4, "IWM"] = np.nan
+        return panel if number == 12 else panel.drop(columns="IWM")
+    if number in {4, 47}:
+        frame = bars[["Date", "Open", "High", "Low", "Close", "Volume"]].tail(20).copy()
+        if number == 47:
+            frame.iloc[-1, frame.columns.get_loc("High")] = 0
+        return frame
+    if number in {31, 32, 48}:
+        dates = ["2025-03-03", "2025-03-04", "2025-03-05"]
+        if number == 48:
+            return pd.DataFrame({"Date": dates, "SPY": [100, None, 102], "069500.KS": [None, 5000, 5050]})
+        panel = pd.DataFrame({"Date": dates, "005930.KS": [10000, 10100, 10200],
+                              "069500.KS": [5000, 5000, 5050], "KRW=X": [1000, 1010, 1020]})
+        return panel.drop(columns="KRW=X" if number == 31 else "069500.KS")
+    if number == 33:
+        return _table("Date|Close|Stock Splits", ("2024-06-03", 50, 0), ("2024-06-04", 51, 2), ("2024-06-05", 50, 0))
+    if number == 34:
+        return _table("Bar start|High|Low|Close|Volume", ("2025-04-07T09:30:00-04:00", 11, 9, 10, 3),
+                      ("2025-04-07T09:45:00-04:00", 15, 13, 14, 1), ("2025-04-08T09:30:00-04:00", 10, 8, 9, 2))
+    if number == 35:
+        return bars[["Date"]].assign(Dividends=np.where(np.arange(len(bars)) % 32 == 0, 0.5, 0))
+    panels = {36: ("SPY", "IWM"), 40: ("SPY", "TLT", "GLD"), 41: ("QQQ", "SPY"), 50: ("SPY", "QQQ", "IWM", "TLT")}
+    if number in panels:
+        return _panel(*panels[number]).tail(65).reset_index(drop=True)
+    fields = {37: ["Adj Close"], 38: ["Adj Close"], 39: ["High", "Low", "Close"],
+              42: ["Open", "Close"], 49: ["Volume"], 105: ["High", "Low", "Close"]}
+    return bars[["Date", *fields[number]]].tail(21 if number == 105 else 65).copy()

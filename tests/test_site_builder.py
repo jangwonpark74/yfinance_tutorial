@@ -10,6 +10,20 @@ sys.path.insert(0, str(ROOT))
 
 class SiteBuilder(unittest.TestCase):
 
+    def test_home_offers_three_short_routes_into_the_connected_labs(self):
+        from test_course import Links
+
+        home = (ROOT / 'index.html').read_text()
+        shortlist = home.split('id="shortlist"', 1)[1].split('</section>', 1)[0]
+        routes = re.findall(r'<h3>[^<]+</h3>(.*?)</div>', shortlist, re.S)
+        self.assertEqual(len(routes), 3)
+        for route, last in zip(routes, (151, 152, 153), strict=True):
+            node = Links()
+            node.feed(route)
+            self.assertGreater(len(node.targets), 1)
+            self.assertEqual(len(set(node.targets)), len(node.targets))
+            self.assertEqual(int(Path(node.targets[-1]).stem.split('_')[0]), last)
+
     def test_review_matches_every_executable_lesson_and_output_field(self):
         import build_site
         from financial_checks import CHECKS
@@ -32,7 +46,7 @@ class SiteBuilder(unittest.TestCase):
 
         course = build_site.load_course()
 
-        self.assertEqual([lesson.number for lesson in course], list(range(1, 151)))
+        self.assertEqual([lesson.number for lesson in course], list(range(1, 154)))
         expected = {
             1: ("Ticker.history", "OHLCV bars", 2),
             12: ("yf.download + to_csv", "Dated watchlist CSV", 3),
