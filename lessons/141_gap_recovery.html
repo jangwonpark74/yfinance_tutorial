@@ -1,0 +1,1778 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Buy after a downside gap is partly reclaimed · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><p class="kicker">LAB 141 / 150 &nbsp; · &nbsp; Trading strategies: ten ways to test mean reversion</p>
+<h1>Buy after a downside gap is partly reclaimed</h1><p class="lede">Does an overnight selloff followed by a partial same-day recovery carry into the next session?</p>
+<div class="tags"><code>yf.download + gap recovery</code><span>SPY rule readings and trade ledger</span></div>
+<nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A large overnight drop followed by a recovery during trading suggests that buyers absorbed at least some selling. The lesson asks whether that recovery continues into the following session. It does not pretend that the later investor bought at the already observed gap low.</p><p><strong>How to read this example.</strong> Compare the signal-day close with the halfway point between the preceding close and the gap open. Reclaiming half describes how far the recovery went. Some gaps reflect dividend payments or lasting news, so the pattern alone does not identify why the price fell.</p></section>
+<div class="spread"><section><h2>What you’ll do</h2><ol class="steps"><li>Require the signal-day open to be at least 1% below the preceding ordinary close. Require the signal-day close to reclaim at least half that gap, measured against the midpoint of those two prices.</li><li>If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.</li></ol></section>
+<aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run python examples/141_gap_recovery.py
+uv run python examples/141_gap_recovery.py --live
+uv run python examples/141_gap_recovery.py --csv output/141_gap_recovery.csv</code></pre></div>
+<a class="" href="../examples/141_gap_recovery.py">Open Python file ↗</a> · <a class="" href="../samples/141_gap_recovery.json">Inspect saved input ↗</a> · <a class="" href="../examples/trade_replay.py">Trading and cash-account assumptions ↗</a> · <a class="" href="../assets/strategy_ledgers/141_gap_recovery.csv">Open the full dated ledger (CSV)</a> · <a class="" href="../examples/strategy_replay.py">Rule timing and missing indicators ↗</a></aside></div>
+<section id="terminology" aria-labelledby="terminology-title"><p class="kicker">VOCABULARY / THIS EXAMPLE</p><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Opening gap</dt><dd>The percentage difference between today’s opening price and the previous observed closing price. This happens before today’s intraday trading.</dd><dt>Half-gap reclaim</dt><dd>On a gap down, closing at the midpoint between the prior close and today’s open recovers half the dollar gap.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 141</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>SPY: what happened to the $10,000?</h3><p>Compare equity after costs with an opening order every session. A flat stretch can mean the signal stayed in cash or the opening price exceeded its limit. Compare Requested with Shares in the ledger to tell which.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Equity USD</li><li><i class="series-1"></i>Benchmark USD</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="SPY: what happened to the $10,000?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="SPY: what happened to the $10,000?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA1OC45OTQ3NzEgMTkwLjE5ODk3OSAKTCA0MTEuNjMwMzQzIDE5MC4xOTg5NzkgCkwgNDExLjYzMDM0MyAzLjAwMDI0IApMIDU4Ljk5NDc3MSAzLjAwMDI0IAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im04ZGM4NzJkY2ZkIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThkYzg3MmRjZmQiIHg9Ijc1LjAyMzY2MSIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNzUuMDIzNjYxIiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA3NS4wMjM2NjEgMjA0LjAzNjg2OSkiPjIwMjUtMDEtMDI8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThkYzg3MmRjZmQiIHg9IjE4MS44ODI5MjUiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE4MS44ODI5MjUiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE4MS44ODI5MjUgMjA0LjAzNjg2OSkiPjIwMjUtMDUtMDU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThkYzg3MmRjZmQiIHg9IjI4OC43NDIxODkiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI4OC43NDIxODkiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI4OC43NDIxODkgMjA0LjAzNjg2OSkiPjIwMjUtMDktMDM8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThkYzg3MmRjZmQiIHg9IjM5NS42MDE0NTMiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM5NS42MDE0NTMiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM5NS42MDE0NTMgMjA0LjAzNjg2OSkiPjIwMjUtMTItMzE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzNS4zMTI1NTciIHk9IjIxNy43OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzNS4zMTI1NTcgMjE3Ljc5NzQxNikiPlRyYWRlIGRhdGUgwrcgb2JzZXJ2YXRpb24gb3JkZXI8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8cGF0aCBkPSJNIDU4Ljk5NDc3MSAxNzQuNDE2OTk0IApMIDQxMS42MzAzNDMgMTc0LjQxNjk5NCAKIiBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtZTg0MjM1MzZhZCIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZTg0MjM1MzZhZCIgeD0iNTguOTk0NzcxIiB5PSIxNzQuNDE2OTk0IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTEuOTk0NzcxIiB5PSIxNzguNTk1NzA1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1MS45OTQ3NzEgMTc4LjU5NTcwNSkiPjkwMDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxwYXRoIGQ9Ik0gNTguOTk0NzcxIDE0Ny4xODk5MzUgCkwgNDExLjYzMDM0MyAxNDcuMTg5OTM1IAoiIGNsaXAtcGF0aD0idXJsKCNwOGRkMjllMmMyOSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWU4NDIzNTM2YWQiIHg9IjU4Ljk5NDc3MSIgeT0iMTQ3LjE4OTkzNSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjUxLjk5NDc3MSIgeT0iMTUxLjM2ODY0NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTEuOTk0NzcxIDE1MS4zNjg2NDUpIj45MjUwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8cGF0aCBkPSJNIDU4Ljk5NDc3MSAxMTkuOTYyODc1IApMIDQxMS42MzAzNDMgMTE5Ljk2Mjg3NSAKIiBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZTg0MjM1MzZhZCIgeD0iNTguOTk0NzcxIiB5PSIxMTkuOTYyODc1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTEuOTk0NzcxIiB5PSIxMjQuMTQxNTg2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1MS45OTQ3NzEgMTI0LjE0MTU4NikiPjk1MDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8cGF0aCBkPSJNIDU4Ljk5NDc3MSA5Mi43MzU4MTUgCkwgNDExLjYzMDM0MyA5Mi43MzU4MTUgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4ZGQyOWUyYzI5KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWU4NDIzNTM2YWQiIHg9IjU4Ljk5NDc3MSIgeT0iOTIuNzM1ODE1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTEuOTk0NzcxIiB5PSI5Ni45MTQ1MjYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDUxLjk5NDc3MSA5Ni45MTQ1MjYpIj45NzUwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPHBhdGggZD0iTSA1OC45OTQ3NzEgNjUuNTA4NzU2IApMIDQxMS42MzAzNDMgNjUuNTA4NzU2IAoiIGNsaXAtcGF0aD0idXJsKCNwOGRkMjllMmMyOSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21lODQyMzUzNmFkIiB4PSI1OC45OTQ3NzEiIHk9IjY1LjUwODc1NiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1MS45OTQ3NzEiIHk9IjY5LjY4NzQ2NyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTEuOTk0NzcxIDY5LjY4NzQ2NykiPjEwMDAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPHBhdGggZD0iTSA1OC45OTQ3NzEgMzguMjgxNjk2IApMIDQxMS42MzAzNDMgMzguMjgxNjk2IAoiIGNsaXAtcGF0aD0idXJsKCNwOGRkMjllMmMyOSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTYiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21lODQyMzUzNmFkIiB4PSI1OC45OTQ3NzEiIHk9IjM4LjI4MTY5NiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1MS45OTQ3NzEiIHk9IjQyLjQ2MDQwNyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTEuOTk0NzcxIDQyLjQ2MDQwNykiPjEwMjUwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja183Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPHBhdGggZD0iTSA1OC45OTQ3NzEgMTEuMDU0NjM2IApMIDQxMS42MzAzNDMgMTEuMDU0NjM2IAoiIGNsaXAtcGF0aD0idXJsKCNwOGRkMjllMmMyOSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTgiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21lODQyMzUzNmFkIiB4PSI1OC45OTQ3NzEiIHk9IjExLjA1NDYzNiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1MS45OTQ3NzEiIHk9IjE1LjIzMzM0NyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTEuOTk0NzcxIDE1LjIzMzM0NykiPjEwNTAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzEzIj4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMTAuNTk4Njc4IiB5PSI5Ni41OTk2MDkiIHRyYW5zZm9ybT0icm90YXRlKC05MCAxMC41OTg2NzggOTYuNTk5NjA5KSI+Q2xvc2luZyBhY2NvdW50IHZhbHVlIMK3IFVTRDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzE5Ij4KICAgIDxwYXRoIGQ9Ik0gNzUuMDIzNjYxIDY1LjUwODc1NiAKTCAxMDAuNzcyODgxIDY1LjUwODc1NiAKTCAxMDIuMDYwMzQyIDU5LjY3MDkxMyAKTCAxMDkuNzg1MTA4IDU5LjY3MDkxMyAKTCAxMTEuMDcyNTY5IDUxLjU4MDUyMSAKTCAxNDMuMjU5MDk1IDUxLjU4MDUyMSAKTCAxNDQuNTQ2NTU2IDQ2LjU2NzU4MiAKTCAxNTAuOTgzODYxIDQ2LjU2NzU4MiAKTCAxNTIuMjcxMzIyIDQxLjA4NTkzMyAKTCAxNTMuNTU4NzgzIDQxLjA4NTkzMyAKTCAxNTQuODQ2MjQ0IDU3LjY1Nzk0NyAKTCAxNzguMDIwNTQyIDU3LjY1Nzk0NyAKTCAxNzkuMzA4MDAzIDYyLjIxMTQ2MSAKTCAxOTQuNzU3NTM1IDYyLjIxMTQ2MSAKTCAxOTYuMDQ0OTk2IDYzLjY2MzAyNyAKTCAzOTUuNjAxNDUzIDYzLjY2MzAyNyAKTCAzOTUuNjAxNDUzIDYzLjY2MzAyNyAKIiBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDEuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgPGRlZnM+CiAgICAgPHBhdGggaWQ9Im0zZTcyZDBjYjM3IiBkPSJNIDAgMiAKQyAwLjUzMDQwNiAyIDEuMDM5MTYgMS43ODkyNjcgMS40MTQyMTQgMS40MTQyMTQgCkMgMS43ODkyNjcgMS4wMzkxNiAyIDAuNTMwNDA2IDIgMCAKQyAyIC0wLjUzMDQwNiAxLjc4OTI2NyAtMS4wMzkxNiAxLjQxNDIxNCAtMS40MTQyMTQgCkMgMS4wMzkxNiAtMS43ODkyNjcgMC41MzA0MDYgLTIgMCAtMiAKQyAtMC41MzA0MDYgLTIgLTEuMDM5MTYgLTEuNzg5MjY3IC0xLjQxNDIxNCAtMS40MTQyMTQgCkMgLTEuNzg5MjY3IC0xLjAzOTE2IC0yIC0wLjUzMDQwNiAtMiAwIApDIC0yIDAuNTMwNDA2IC0xLjc4OTI2NyAxLjAzOTE2IC0xLjQxNDIxNCAxLjQxNDIxNCAKQyAtMS4wMzkxNiAxLjc4OTI2NyAtMC41MzA0MDYgMiAwIDIgCnoKIiBzdHlsZT0ic3Ryb2tlOiAjMTI2NjUzIi8+CiAgICA8L2RlZnM+CiAgICA8ZyBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIj4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2U3MmQwY2IzNyIgeD0iNzUuMDIzNjYxIiB5PSI2NS41MDg3NTYiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2U3MmQwY2IzNyIgeD0iMTAwLjc3Mjg4MSIgeT0iNjUuNTA4NzU2IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTNlNzJkMGNiMzciIHg9IjEyNi41MjIxMDEiIHk9IjUxLjU4MDUyMSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20zZTcyZDBjYjM3IiB4PSIxNTIuMjcxMzIyIiB5PSI0MS4wODU5MzMiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2U3MmQwY2IzNyIgeD0iMTc4LjAyMDU0MiIgeT0iNTcuNjU3OTQ3IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTNlNzJkMGNiMzciIHg9IjIwMy43Njk3NjIiIHk9IjYzLjY2MzAyNyIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20zZTcyZDBjYjM3IiB4PSIyMjkuNTE4OTgyIiB5PSI2My42NjMwMjciIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2U3MmQwY2IzNyIgeD0iMjU1LjI2ODIwMyIgeT0iNjMuNjYzMDI3IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTNlNzJkMGNiMzciIHg9IjI4MS4wMTc0MjMiIHk9IjYzLjY2MzAyNyIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20zZTcyZDBjYjM3IiB4PSIzMDYuNzY2NjQzIiB5PSI2My42NjMwMjciIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2U3MmQwY2IzNyIgeD0iMzMyLjUxNTg2MyIgeT0iNjMuNjYzMDI3IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTNlNzJkMGNiMzciIHg9IjM1OC4yNjUwODQiIHk9IjYzLjY2MzAyNyIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20zZTcyZDBjYjM3IiB4PSIzODQuMDE0MzA0IiB5PSI2My42NjMwMjciIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzIwIj4KICAgIDxwYXRoIGQ9Ik0gNzUuMDIzNjYxIDc0LjgwODY3NCAKTCA3Ni4zMTExMjIgNjguMTM0MzU0IApMIDc3LjU5ODU4MyA3MC43NTgzNDQgCkwgNzguODg2MDQ0IDg3LjEwODUyNSAKTCA4MC4xNzM1MDUgODYuNzU4NDggCkwgODEuNDYwOTY2IDk3LjE2Njk3MSAKTCA4Mi43NDg0MjcgODguMzgyMTQ1IApMIDg0LjAzNTg4OCA5My4xNzk3ODQgCkwgODUuMzIzMzQ5IDg5Ljk0MTM2MyAKTCA4Ni42MTA4MSA5NS4zODMwNjkgCkwgODcuODk4MjcxIDk1LjM0MzQ3IApMIDg5LjE4NTczMiA5Mi40Mzg2NTEgCkwgOTAuNDczMTkzIDkyLjU3OTQwNCAKTCA5MS43NjA2NTQgODcuMTE5NDQ3IApMIDkzLjA0ODExNSA5MS4xMjAwNTUgCkwgOTQuMzM1NTc2IDg0LjY0NjE1NiAKTCA5NS42MjMwMzcgNzguOTAwMjM3IApMIDk2LjkxMDQ5OCA4My4yNzg3NjMgCkwgOTguMTk3OTU5IDgyLjQ1MDI2NiAKTCA5OS40ODU0MiA5Mi43MTcwMjIgCkwgMTAwLjc3Mjg4MSA4NS4zNTc4NDggCkwgMTAyLjA2MDM0MiA3OS41MjAwMDUgCkwgMTAzLjM0NzgwMyA3NC4zMzE1NzEgCkwgMTA0LjYzNTI2NCA3NC44MTI3NSAKTCAxMDUuOTIyNzI1IDg2LjUyOTIzIApMIDEwNy4yMTAxODYgODYuMTc3MTczIApMIDEwOC40OTc2NDcgODIuNjU0OTUxIApMIDEwOS43ODUxMDggNzYuODQxMzg2IApMIDExMS4wNzI1NjkgNjguNzUwOTkzIApMIDExMi4zNjAwMyA3MC4yMzE4MTUgCkwgMTEzLjY0NzQ5MSA3MC4yMzM5MDUgCkwgMTE0LjkzNDk1MiA2Ni41NzcwODcgCkwgMTE2LjIyMjQxMyA2OS40NzAxMjUgCkwgMTE3LjUwOTg3NCA4Ny4xNTQxMzQgCkwgMTE4Ljc5NzMzNSA5Ni41ODA1NTYgCkwgMTIwLjA4NDc5NiAxMDIuMzA3NTk4IApMIDEyMS4zNzIyNTcgMTA1LjU1MDc0OSAKTCAxMjIuNjU5NzE4IDEyNS43OTI4NzcgCkwgMTIzLjk0NzE3OSAxMTIuNjc0Njc1IApMIDEyNS4yMzQ2NCAxMzMuOTExNjk3IApMIDEyNi41MjIxMDEgMTM5LjUxMjI4NCAKTCAxMjcuODA5NTYyIDEzMC4wNTM0MDcgCkwgMTI5LjA5NzAyMyAxMzUuNTE2MzMyIApMIDEzMC4zODQ0ODQgMTI3Ljc2ODA3OSAKTCAxMzEuNjcxOTQ1IDE0MC45NjYxODEgCkwgMTM0LjI0Njg2NyAxNTQuNzI5MDYxIApMIDEzNS41MzQzMjggMTY4LjAxNTgwMSAKTCAxMzYuODIxNzg5IDE1Ny4zMTU2OTMgCkwgMTM4LjEwOTI1IDE1MS4xMTU5NjcgCkwgMTM5LjM5NjcxMSAxNTguMjEwNTk1IApMIDE0MC42ODQxNzIgMTUyLjEwODk5OSAKTCAxNDEuOTcxNjMzIDE0OS41MDI0NDkgCkwgMTQzLjI1OTA5NSAxNDIuNzQxOTkgCkwgMTQ0LjU0NjU1NiAxMzguMDIzOTMgCkwgMTQ1LjgzNDAxNyAxMzguNzAyNDQ4IApMIDE0Ny4xMjE0NzggMTUwLjQxODU3NyAKTCAxNDguNDA4OTM5IDE1MS41MDgzNzYgCkwgMTQ5LjY5NjQgMTY4LjU0ODEzNCAKTCAxNTAuOTgzODYxIDE1My44MzY3MjEgCkwgMTUyLjI3MTMyMiAxNDguNjc3NTIyIApMIDE1My41NTg3ODMgMTMzLjE1MTEzNCAKTCAxNTQuODQ2MjQ0IDE0OC43NDgzMjQgCkwgMTU2LjEzMzcwNSAxODEuNjg5OTQ1IApMIDE1Ny40MjExNjYgMTU0LjQ4NjMzNCAKTCAxNTguNzA4NjI3IDE1NC40ODYzMzQgCkwgMTU5Ljk5NjA4OCA0Ny4zMzU3MyAKTCAxNjEuMjgzNTQ5IDYzLjI1MDUwNSAKTCAxNjIuNTcxMDEgNDIuODU5OTA4IApMIDE2My44NTg0NzEgNTMuNTg2MTA2IApMIDE2NS4xNDU5MzIgNTguNjgwMzQxIApMIDE2Ni40MzMzOTMgNzEuNTE4MDUzIApMIDE2Ny43MjA4NTQgNzQuOTYyNTE1IApMIDE2OS4wMDgzMTUgOTAuMjQ4MzA4IApMIDE3MC4yOTU3NzYgNzcuMzM2ODg1IApMIDE3MS41ODMyMzcgNzcuMzM2ODg1IApMIDE3Mi44NzA2OTggNTguODU0MDgxIApMIDE3NC4xNTgxNTkgNTIuMTA3ODQ1IApMIDE3NS40NDU2MiA1NC4yNDY4OTcgCkwgMTc2LjczMzA4MSA0NS4yNTE4MjUgCkwgMTc4LjAyMDU0MiAzMi42Njg1MTUgCkwgMTc5LjMwODAwMyAzNy40ODk4ODMgCkwgMTgwLjU5NTQ2NCAzNC43Nzg4NDggCkwgMTg0LjQ1Nzg0NyAzMi42NDI2ODEgCkwgMTg1Ljc0NTMwOCAzNC4wMjIyNjggCkwgMTg3LjAzMjc2OSAzOS4wMzEwODcgCkwgMTg4LjMyMDIzIDM5LjAzMTA4NyAKTCAxODkuNjA3NjkxIDMzLjc2Mzg3MiAKTCAxOTAuODk1MTUyIDM1LjI1OTIyNiAKTCAxOTIuMTgyNjEzIDI3LjI3NTc4OSAKTCAxOTMuNDcwMDc0IDIyLjkxMTQxMyAKTCAxOTQuNzU3NTM1IDExLjUwOTI3NCAKTCAxOTYuMDQ0OTk2IDEzLjA1MTU2MyAKTCAxOTcuMzMyNDU3IDI0LjQ2NjkyNiAKTCAxOTguNjE5OTE4IDI0Ljc0OTg2NSAKTCAxOTkuOTA3Mzc5IDIwLjAyNDEzOCAKTCAyMDEuMTk0ODQgMTEuNzA4NTY4IApMIDIwMi40ODIzMDEgMTkuODkxMzA3IApMIDIwMy43Njk3NjIgMjYuNTU5Mzg4IApMIDIwNS4wNTcyMjMgMjYuNzk4NDc5IApMIDIwNi4zNDQ2ODQgMTguNzI2NjEzIApMIDIwNy42MzIxNDUgMTIuODgzODY3IApMIDIwOC45MTk2MDYgMTUuODk1MTg2IApMIDIxMC4yMDcwNjcgMjUuNDc3MDUgCkwgMjExLjQ5NDUyOCAyNS42OTcxMDkgCkwgMjEyLjc4MTk4OSAyNi44MTE3NjggCkwgMjE0LjA2OTQ1IDIyLjg3NjQ0MSAKTCAyMTUuMzU2OTExIDI4Ljg1ODE5IApMIDIxNi42NDQzNzIgMjMuMzg5OTMzIApMIDIxNy45MzE4MzMgMjcuMDQ1MzI5IApMIDIxOS4yMTkyOTQgMjQuMTIwNjE1IApMIDIyMC41MDY3NTUgMjkuODM0MTM3IApMIDIyMS43OTQyMTYgMzIuNjE4NTk5IApMIDIyMy4wODE2NzcgNDAuODAyMDYxIApMIDIyNC4zNjkxMzggMzIuOTM4OTcxIApMIDIyNS42NTY1OTkgMjkuNzI0OTQ1IApMIDIyNi45NDQwNiAzMi4xNjAxMjEgCkwgMjI4LjIzMTUyMSAyOC4yMDUzMTUgCkwgMjI5LjUxODk4MiAyNS43Mzc3NjIgCkwgMjMwLjgwNjQ0MyAyNS45OTUwMzcgCkwgMjMyLjA5MzkwNCAyNC44MjIyNTQgCkwgMjMzLjM4MTM2NSAyMC4zMDcwNDUgCkwgMjM0LjY2ODgyNiAxNi4zNTgyNiAKTCAyMzUuOTU2Mjg3IDIyLjExMjEyMiAKTCAyMzcuMjQzNzQ4IDI0Ljk1MzgzMiAKTCAyMzguNTMxMjA5IDIzLjc5MjMyNSAKTCAyMzkuODE4NjcgMjIuMDU4NTMxIApMIDI0MS4xMDYxMzEgMjEuNjExMDA2IApMIDI0Mi4zOTM1OTIgMTkuODIzMSAKTCAyNDMuNjgxMDUzIDMwLjI4NjcxNSAKTCAyNDQuOTY4NTE0IDMwLjUzNzYzOSAKTCAyNDYuMjU1OTc1IDI1LjI4NjExMiAKTCAyNDcuNTQzNDM3IDI5LjM3ODI5MyAKTCAyNDguODMwODk4IDMwLjQ3Mzk0NSAKTCAyNTAuMTE4MzU5IDMxLjk4ODE1MyAKTCAyNTEuNDA1ODIgMjguNDU1NzcyIApMIDI1Mi42OTMyODEgMjkuNzg2MzYzIApMIDI1My45ODA3NDIgMjcuNTQyMDAzIApMIDI1NS4yNjgyMDMgMjkuNDY1MDg1IApMIDI1Ni41NTU2NjQgMzUuNTUzMjI2IApMIDI1Ny44NDMxMjUgMzguOTc1OTE0IApMIDI1OS4xMzA1ODYgNTIuMDcwNjczIApMIDI2MC40MTgwNDcgNjAuNTcyMDk0IApMIDI2MS43MDU1MDggNTIuNjEzNzY2IApMIDI2Mi45OTI5NjkgNTkuODgzMjA3IApMIDI2NC4yODA0MyA1NC44MjA0MDEgCkwgMjY1LjU2Nzg5MSA2Mi4zNzQ2NiAKTCAyNjYuODU1MzUyIDU4LjMxNjEyNyAKTCAyNjguMTQyODEzIDYxLjg3MjA4MyAKTCAyNjkuNDMwMjc0IDU1LjczMDQxOCAKTCAyNzAuNzE3NzM1IDU2LjgxNjU0NyAKTCAyNzIuMDA1MTk2IDU0LjMzOTcwNSAKTCAyNzMuMjkyNjU3IDU5LjU1ODY0NyAKTCAyNzQuNTgwMTE4IDU5Ljg5MDM5OSAKTCAyNzUuODY3NTc5IDY2LjM0NTYwMiAKTCAyNzcuMTU1MDQgNjkuNDk2NTI1IApMIDI3OC40NDI1MDEgNzEuNzI3OTg0IApMIDI3OS43Mjk5NjIgNjAuNDQyMTczIApMIDI4MS4wMTc0MjMgNjQuMDU3ODEgCkwgMjgyLjMwNDg4NCA2MC4yNzM4NzkgCkwgMjgzLjU5MjM0NSA1Ny45NjMyODYgCkwgMjg0Ljg3OTgwNiA1Ni4yNzc1MjkgCkwgMjg2LjE2NzI2NyA2MS4yODY2MTYgCkwgMjg3LjQ1NDcyOCA1Ny44MDUxNDQgCkwgMjg4Ljc0MjE4OSA1Ny4xMDc5MSAKTCAyOTAuMDI5NjUgNTAuNDg2NDM4IApMIDI5MS4zMTcxMTEgNTguNDczNzk1IApMIDI5Mi42MDQ1NzIgNTkuMTkwNDcxIApMIDI5My44OTIwMzMgNTguMDI5OTUxIApMIDI5NS4xNzk0OTQgNjEuMzk5OTMzIApMIDI5Ni40NjY5NTUgNTYuODM1NDE0IApMIDI5Ny43NTQ0MTYgNTguMjE5OTIyIApMIDI5OS4wNDE4NzcgNTcuMjIzOTI5IApMIDMwMC4zMjkzMzggNjAuNDcyNjQ4IApMIDMwMS42MTY3OTkgNjIuNzQzODgzIApMIDMwMi45MDQyNiA2My4xODkyMjIgCkwgMzA0LjE5MTcyMSA2Mi4xMTEyNzggCkwgMzA1LjQ3OTE4MiA1Ni4wNDk3OCAKTCAzMDguMDU0MTA0IDY4LjYyNTI1NiAKTCAzMDkuMzQxNTY1IDY5LjQ2MDgxNSAKTCAzMTAuNjI5MDI2IDY2Ljk0NjA1MiAKTCAzMTEuOTE2NDg3IDY4Ljk5NTI4OSAKTCAzMTMuMjAzOTQ4IDY1LjA1MzIyMSAKTCAzMTQuNDkxNDA5IDU4LjAxNzg1IApMIDMxNS43Nzg4NyA2MC45MTQ2MjEgCkwgMzE3LjA2NjMzMSA2My4xMjQ4IApMIDMxOC4zNTM3OTIgNjQuMTY0MDg0IApMIDMxOS42NDEyNTMgNzAuNDAxNDA5IApMIDMyMC45Mjg3MTQgNjcuMDY0ODY2IApMIDMyMi4yMTYxNzUgNzEuNzAzNjYyIApMIDMyMy41MDM2MzYgMTAxLjg1MTE4OCAKTCAzMjQuNzkxMDk3IDk5LjIxNjMxNCAKTCAzMjYuMDc4NTU4IDkyLjUwNzExMyAKTCAzMjcuMzY2MDE5IDk2LjAzODM4MyAKTCAzMjguNjUzNDggMTA2LjQ3MzExMiAKTCAzMjkuOTQwOTQxIDEwMC4wMjY1MDkgCkwgMzMxLjIyODQwMiA5NC45Nzg2NzkgCkwgMzMyLjUxNTg2MyA5Ni4yMzEwNjQgCkwgMzMzLjgwMzMyNCAxMDMuNjU2Mjk0IApMIDMzNS4wOTA3ODUgOTkuMTI3Nzc2IApMIDMzNi4zNzgyNDYgOTguOTU1Mjk2IApMIDMzNy42NjU3MDcgOTYuMTcxMTI4IApMIDMzOC45NTMxNjggOTcuMTI5NjkzIApMIDM0MC4yNDA2MjkgOTkuOTg2ODA3IApMIDM0MS41MjgwOSAxMDYuNzE0NTQyIApMIDM0Mi44MTU1NTEgMTExLjkwMTM5NCAKTCAzNDQuMTAzMDEyIDExNi4xNjkyOSAKTCAzNDUuMzkwNDczIDExOC4zNTc2NiAKTCAzNDYuNjc3OTM0IDExNS42MzM5OTIgCkwgMzQ3Ljk2NTM5NSAxMjUuMzA4NzE2IApMIDM0OS4yNTI4NTYgMTIxLjkyNDE0OCAKTCAzNTAuNTQwMzE3IDExNi45Mzk1NTUgCkwgMzUxLjgyNzc3OCAxMTMuNTg2MTk4IApMIDM1My4xMTUyNCAxMTYuNTUwOTggCkwgMzU0LjQwMjcwMSAxMjkuNDg2MjA3IApMIDM1NS42OTAxNjIgMTIxLjE1OTM3NSAKTCAzNTYuOTc3NjIzIDEyNy44MTA0MzIgCkwgMzU4LjI2NTA4NCAxMzEuNjA2Mjc5IApMIDM1OS41NTI1NDUgMTI5LjkyMzkxNyAKTCAzNjAuODQwMDA2IDE1OS43MTYyNyAKTCAzNjIuMTI3NDY3IDE1NS4wMTE1NDEgCkwgMzY0LjcwMjM4OSAxMzkuMzA2NzYxIApMIDM2NS45ODk4NSAxMzcuMzY1MjE4IApMIDM2Ny4yNzczMTEgMTM0Ljc0ODk0MiAKTCAzNjguNTY0NzcyIDEzMy42NDM5MyAKTCAzNjkuODUyMjMzIDEzNS4xNjEyMiAKTCAzNzEuMTM5Njk0IDEzMS40MjY2MzcgCkwgMzcyLjQyNzE1NSAxMzMuNjg0NTkxIApMIDM3My43MTQ2MTYgMTM0LjM0MzcxOCAKTCAzNzUuMDAyMDc3IDEzOS41MDQ1MjIgCkwgMzc2LjI4OTUzOCAxNDAuNjI3NDU3IApMIDM3Ny41NzY5OTkgMTM0LjUwNDE2OSAKTCAzNzguODY0NDYgMTI5Ljc3MTM5MSAKTCAzODAuMTUxOTIxIDEzOS44MTY0NTQgCkwgMzgxLjQzOTM4MiAxNDcuODc2OTkxIApMIDM4Mi43MjY4NDMgMTQ5LjM0ODA2NCAKTCAzODQuMDE0MzA0IDE2Mi4zMjQ4MzYgCkwgMzg1LjMwMTc2NSAxNjQuODgzMjU2IApMIDM4Ni41ODkyMjYgMTYwLjE4MDc4IApMIDM4Ny44NzY2ODcgMTU5Ljg4OTY0OCAKTCAzODkuMTY0MTQ4IDE1NS4xNDA4OTEgCkwgMzkwLjQ1MTYwOSAxNTIuNjc2MjE0IApMIDM5MS43MzkwNyAxNTQuMTIxMDM0IApMIDM5My4wMjY1MzEgMTU0LjY1NTc4MSAKTCAzOTQuMzEzOTkyIDE1Ni4yNTE3MjUgCkwgMzk1LjYwMTQ1MyAxNjQuNjExNDQ1IApMIDM5NS42MDE0NTMgMTY0LjYxMTQ0NSAKIiBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlLWRhc2hhcnJheTogNi42NiwyLjg4OyBzdHJva2UtZGFzaG9mZnNldDogMDsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2Utd2lkdGg6IDEuOCIvPgogICAgPGRlZnM+CiAgICAgPHBhdGggaWQ9Im0wZjAzYmJiZTg1IiBkPSJNIC0yIDIgCkwgMiAyIApMIDIgLTIgCkwgLTIgLTIgCnoKIiBzdHlsZT0ic3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICA8L2RlZnM+CiAgICA8ZyBjbGlwLXBhdGg9InVybCgjcDhkZDI5ZTJjMjkpIj4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iNzUuMDIzNjYxIiB5PSI3NC44MDg2NzQiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iMTAwLjc3Mjg4MSIgeT0iODUuMzU3ODQ4IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBmMDNiYmJlODUiIHg9IjEyNi41MjIxMDEiIHk9IjEzOS41MTIyODQiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iMTUyLjI3MTMyMiIgeT0iMTQ4LjY3NzUyMiIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZjAzYmJiZTg1IiB4PSIxNzguMDIwNTQyIiB5PSIzMi42Njg1MTUiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iMjAzLjc2OTc2MiIgeT0iMjYuNTU5Mzg4IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBmMDNiYmJlODUiIHg9IjIyOS41MTg5ODIiIHk9IjI1LjczNzc2MiIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZjAzYmJiZTg1IiB4PSIyNTUuMjY4MjAzIiB5PSIyOS40NjUwODUiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iMjgxLjAxNzQyMyIgeT0iNjQuMDU3ODEiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGYwM2JiYmU4NSIgeD0iMzA2Ljc2NjY0MyIgeT0iNjIuNDE1MzM1IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBmMDNiYmJlODUiIHg9IjMzMi41MTU4NjMiIHk9Ijk2LjIzMTA2NCIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZjAzYmJiZTg1IiB4PSIzNTguMjY1MDg0IiB5PSIxMzEuNjA2Mjc5IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBmMDNiYmJlODUiIHg9IjM4NC4wMTQzMDQiIHk9IjE2Mi4zMjQ4MzYiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDU4Ljk5NDc3MSAxOTAuMTk4OTc5IApMIDU4Ljk5NDc3MSAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzQiPgogICAgPHBhdGggZD0iTSA1OC45OTQ3NzEgMTkwLjE5ODk3OSAKTCA0MTEuNjMwMzQzIDE5MC4xOTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDhkZDI5ZTJjMjkiPgogICA8cmVjdCB4PSI1OC45OTQ3NzEiIHk9IjMuMDAwMjQiIHdpZHRoPSIzNTIuNjM1NTcxIiBoZWlnaHQ9IjE4Ny4xOTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 250 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="SPY: what happened to the $10,000?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Trade date</th>
+      <th>Equity USD</th>
+      <th>Benchmark USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025-01-02</td>
+      <td>10,000.000</td>
+      <td>9,914.608</td>
+    </tr>
+    <tr>
+      <td>2025-01-03</td>
+      <td>10,000.000</td>
+      <td>9,975.892</td>
+    </tr>
+    <tr>
+      <td>2025-01-06</td>
+      <td>10,000.000</td>
+      <td>9,951.798</td>
+    </tr>
+    <tr>
+      <td>2025-01-07</td>
+      <td>10,000.000</td>
+      <td>9,801.670</td>
+    </tr>
+    <tr>
+      <td>2025-01-08</td>
+      <td>10,000.000</td>
+      <td>9,804.884</td>
+    </tr>
+    <tr>
+      <td>2025-01-10</td>
+      <td>10,000.000</td>
+      <td>9,709.313</td>
+    </tr>
+    <tr>
+      <td>2025-01-13</td>
+      <td>10,000.000</td>
+      <td>9,789.976</td>
+    </tr>
+    <tr>
+      <td>2025-01-14</td>
+      <td>10,000.000</td>
+      <td>9,745.923</td>
+    </tr>
+    <tr>
+      <td>2025-01-15</td>
+      <td>10,000.000</td>
+      <td>9,775.659</td>
+    </tr>
+    <tr>
+      <td>2025-01-16</td>
+      <td>10,000.000</td>
+      <td>9,725.693</td>
+    </tr>
+    <tr>
+      <td>2025-01-17</td>
+      <td>10,000.000</td>
+      <td>9,726.056</td>
+    </tr>
+    <tr>
+      <td>2025-01-21</td>
+      <td>10,000.000</td>
+      <td>9,752.729</td>
+    </tr>
+    <tr>
+      <td>2025-01-22</td>
+      <td>10,000.000</td>
+      <td>9,751.436</td>
+    </tr>
+    <tr>
+      <td>2025-01-23</td>
+      <td>10,000.000</td>
+      <td>9,801.570</td>
+    </tr>
+    <tr>
+      <td>2025-01-24</td>
+      <td>10,000.000</td>
+      <td>9,764.836</td>
+    </tr>
+    <tr>
+      <td>2025-01-27</td>
+      <td>10,000.000</td>
+      <td>9,824.280</td>
+    </tr>
+    <tr>
+      <td>2025-01-28</td>
+      <td>10,000.000</td>
+      <td>9,877.039</td>
+    </tr>
+    <tr>
+      <td>2025-01-29</td>
+      <td>10,000.000</td>
+      <td>9,836.835</td>
+    </tr>
+    <tr>
+      <td>2025-01-30</td>
+      <td>10,000.000</td>
+      <td>9,844.442</td>
+    </tr>
+    <tr>
+      <td>2025-01-31</td>
+      <td>10,000.000</td>
+      <td>9,750.173</td>
+    </tr>
+    <tr>
+      <td>2025-02-03</td>
+      <td>10,000.000</td>
+      <td>9,817.745</td>
+    </tr>
+    <tr>
+      <td>2025-02-04</td>
+      <td>10,053.603</td>
+      <td>9,871.348</td>
+    </tr>
+    <tr>
+      <td>2025-02-05</td>
+      <td>10,053.603</td>
+      <td>9,918.989</td>
+    </tr>
+    <tr>
+      <td>2025-02-06</td>
+      <td>10,053.603</td>
+      <td>9,914.570</td>
+    </tr>
+    <tr>
+      <td>2025-02-07</td>
+      <td>10,053.603</td>
+      <td>9,806.989</td>
+    </tr>
+    <tr>
+      <td>2025-02-10</td>
+      <td>10,053.603</td>
+      <td>9,810.222</td>
+    </tr>
+    <tr>
+      <td>2025-02-11</td>
+      <td>10,053.603</td>
+      <td>9,842.563</td>
+    </tr>
+    <tr>
+      <td>2025-02-12</td>
+      <td>10,053.603</td>
+      <td>9,895.943</td>
+    </tr>
+    <tr>
+      <td>2025-02-13</td>
+      <td>10,127.890</td>
+      <td>9,970.230</td>
+    </tr>
+    <tr>
+      <td>2025-02-14</td>
+      <td>10,127.890</td>
+      <td>9,956.633</td>
+    </tr>
+    <tr>
+      <td>2025-02-18</td>
+      <td>10,127.890</td>
+      <td>9,956.613</td>
+    </tr>
+    <tr>
+      <td>2025-02-19</td>
+      <td>10,127.890</td>
+      <td>9,990.191</td>
+    </tr>
+    <tr>
+      <td>2025-02-20</td>
+      <td>10,127.890</td>
+      <td>9,963.627</td>
+    </tr>
+    <tr>
+      <td>2025-02-21</td>
+      <td>10,127.890</td>
+      <td>9,801.251</td>
+    </tr>
+    <tr>
+      <td>2025-02-24</td>
+      <td>10,127.890</td>
+      <td>9,714.697</td>
+    </tr>
+    <tr>
+      <td>2025-02-25</td>
+      <td>10,127.890</td>
+      <td>9,662.111</td>
+    </tr>
+    <tr>
+      <td>2025-02-26</td>
+      <td>10,127.890</td>
+      <td>9,632.333</td>
+    </tr>
+    <tr>
+      <td>2025-02-27</td>
+      <td>10,127.890</td>
+      <td>9,446.469</td>
+    </tr>
+    <tr>
+      <td>2025-02-28</td>
+      <td>10,127.890</td>
+      <td>9,566.921</td>
+    </tr>
+    <tr>
+      <td>2025-03-03</td>
+      <td>10,127.890</td>
+      <td>9,371.921</td>
+    </tr>
+    <tr>
+      <td>2025-03-04</td>
+      <td>10,127.890</td>
+      <td>9,320.497</td>
+    </tr>
+    <tr>
+      <td>2025-03-05</td>
+      <td>10,127.890</td>
+      <td>9,407.348</td>
+    </tr>
+    <tr>
+      <td>2025-03-06</td>
+      <td>10,127.890</td>
+      <td>9,357.188</td>
+    </tr>
+    <tr>
+      <td>2025-03-07</td>
+      <td>10,127.890</td>
+      <td>9,428.332</td>
+    </tr>
+    <tr>
+      <td>2025-03-10</td>
+      <td>10,127.890</td>
+      <td>9,307.147</td>
+    </tr>
+    <tr>
+      <td>2025-03-11</td>
+      <td>10,127.890</td>
+      <td>9,242.544</td>
+    </tr>
+    <tr>
+      <td>2025-03-12</td>
+      <td>10,127.890</td>
+      <td>9,180.775</td>
+    </tr>
+    <tr>
+      <td>2025-03-13</td>
+      <td>10,127.890</td>
+      <td>9,058.776</td>
+    </tr>
+    <tr>
+      <td>2025-03-14</td>
+      <td>10,127.890</td>
+      <td>9,157.025</td>
+    </tr>
+    <tr>
+      <td>2025-03-17</td>
+      <td>10,127.890</td>
+      <td>9,213.951</td>
+    </tr>
+    <tr>
+      <td>2025-03-18</td>
+      <td>10,127.890</td>
+      <td>9,148.808</td>
+    </tr>
+    <tr>
+      <td>2025-03-19</td>
+      <td>10,127.890</td>
+      <td>9,204.833</td>
+    </tr>
+    <tr>
+      <td>2025-03-20</td>
+      <td>10,127.890</td>
+      <td>9,228.766</td>
+    </tr>
+    <tr>
+      <td>2025-03-21</td>
+      <td>10,127.890</td>
+      <td>9,290.841</td>
+    </tr>
+    <tr>
+      <td>2025-03-24</td>
+      <td>10,173.919</td>
+      <td>9,334.163</td>
+    </tr>
+    <tr>
+      <td>2025-03-25</td>
+      <td>10,173.919</td>
+      <td>9,327.932</td>
+    </tr>
+    <tr>
+      <td>2025-03-26</td>
+      <td>10,173.919</td>
+      <td>9,220.354</td>
+    </tr>
+    <tr>
+      <td>2025-03-27</td>
+      <td>10,173.919</td>
+      <td>9,210.348</td>
+    </tr>
+    <tr>
+      <td>2025-03-28</td>
+      <td>10,173.919</td>
+      <td>9,053.888</td>
+    </tr>
+    <tr>
+      <td>2025-03-31</td>
+      <td>10,173.919</td>
+      <td>9,188.969</td>
+    </tr>
+    <tr>
+      <td>2025-04-01</td>
+      <td>10,224.251</td>
+      <td>9,236.341</td>
+    </tr>
+    <tr>
+      <td>2025-04-02</td>
+      <td>10,224.251</td>
+      <td>9,378.905</td>
+    </tr>
+    <tr>
+      <td>2025-04-03</td>
+      <td>10,072.086</td>
+      <td>9,235.691</td>
+    </tr>
+    <tr>
+      <td>2025-04-04</td>
+      <td>10,072.086</td>
+      <td>8,933.219</td>
+    </tr>
+    <tr>
+      <td>2025-04-07</td>
+      <td>10,072.086</td>
+      <td>9,183.004</td>
+    </tr>
+    <tr>
+      <td>2025-04-08</td>
+      <td>10,072.086</td>
+      <td>9,183.004</td>
+    </tr>
+    <tr>
+      <td>2025-04-09</td>
+      <td>10,072.086</td>
+      <td>10,166.865</td>
+    </tr>
+    <tr>
+      <td>2025-04-10</td>
+      <td>10,072.086</td>
+      <td>10,020.735</td>
+    </tr>
+    <tr>
+      <td>2025-04-11</td>
+      <td>10,072.086</td>
+      <td>10,207.963</td>
+    </tr>
+    <tr>
+      <td>2025-04-14</td>
+      <td>10,072.086</td>
+      <td>10,109.474</td>
+    </tr>
+    <tr>
+      <td>2025-04-15</td>
+      <td>10,072.086</td>
+      <td>10,062.699</td>
+    </tr>
+    <tr>
+      <td>2025-04-16</td>
+      <td>10,072.086</td>
+      <td>9,944.822</td>
+    </tr>
+    <tr>
+      <td>2025-04-17</td>
+      <td>10,072.086</td>
+      <td>9,913.195</td>
+    </tr>
+    <tr>
+      <td>2025-04-21</td>
+      <td>10,072.086</td>
+      <td>9,772.840</td>
+    </tr>
+    <tr>
+      <td>2025-04-22</td>
+      <td>10,072.086</td>
+      <td>9,891.394</td>
+    </tr>
+    <tr>
+      <td>2025-04-23</td>
+      <td>10,072.086</td>
+      <td>9,891.394</td>
+    </tr>
+    <tr>
+      <td>2025-04-24</td>
+      <td>10,072.086</td>
+      <td>10,061.104</td>
+    </tr>
+    <tr>
+      <td>2025-04-25</td>
+      <td>10,072.086</td>
+      <td>10,123.048</td>
+    </tr>
+    <tr>
+      <td>2025-04-28</td>
+      <td>10,072.086</td>
+      <td>10,103.407</td>
+    </tr>
+    <tr>
+      <td>2025-04-29</td>
+      <td>10,072.086</td>
+      <td>10,186.000</td>
+    </tr>
+    <tr>
+      <td>2025-04-30</td>
+      <td>10,072.086</td>
+      <td>10,301.540</td>
+    </tr>
+    <tr>
+      <td>2025-05-01</td>
+      <td>10,030.276</td>
+      <td>10,257.270</td>
+    </tr>
+    <tr>
+      <td>2025-05-02</td>
+      <td>10,030.276</td>
+      <td>10,282.163</td>
+    </tr>
+    <tr>
+      <td>2025-05-05</td>
+      <td>10,030.276</td>
+      <td>10,288.572</td>
+    </tr>
+    <tr>
+      <td>2025-05-06</td>
+      <td>10,030.276</td>
+      <td>10,293.869</td>
+    </tr>
+    <tr>
+      <td>2025-05-07</td>
+      <td>10,030.276</td>
+      <td>10,301.778</td>
+    </tr>
+    <tr>
+      <td>2025-05-08</td>
+      <td>10,030.276</td>
+      <td>10,289.110</td>
+    </tr>
+    <tr>
+      <td>2025-05-09</td>
+      <td>10,030.276</td>
+      <td>10,243.119</td>
+    </tr>
+    <tr>
+      <td>2025-05-12</td>
+      <td>10,030.276</td>
+      <td>10,243.119</td>
+    </tr>
+    <tr>
+      <td>2025-05-13</td>
+      <td>10,030.276</td>
+      <td>10,291.483</td>
+    </tr>
+    <tr>
+      <td>2025-05-14</td>
+      <td>10,030.276</td>
+      <td>10,277.752</td>
+    </tr>
+    <tr>
+      <td>2025-05-15</td>
+      <td>10,030.276</td>
+      <td>10,351.057</td>
+    </tr>
+    <tr>
+      <td>2025-05-16</td>
+      <td>10,030.276</td>
+      <td>10,391.131</td>
+    </tr>
+    <tr>
+      <td>2025-05-19</td>
+      <td>10,030.276</td>
+      <td>10,495.826</td>
+    </tr>
+    <tr>
+      <td>2025-05-20</td>
+      <td>10,016.948</td>
+      <td>10,481.664</td>
+    </tr>
+    <tr>
+      <td>2025-05-21</td>
+      <td>10,016.948</td>
+      <td>10,376.848</td>
+    </tr>
+    <tr>
+      <td>2025-05-22</td>
+      <td>10,016.948</td>
+      <td>10,374.250</td>
+    </tr>
+    <tr>
+      <td>2025-05-23</td>
+      <td>10,016.948</td>
+      <td>10,417.642</td>
+    </tr>
+    <tr>
+      <td>2025-05-27</td>
+      <td>10,016.948</td>
+      <td>10,493.996</td>
+    </tr>
+    <tr>
+      <td>2025-05-28</td>
+      <td>10,016.948</td>
+      <td>10,418.861</td>
+    </tr>
+    <tr>
+      <td>2025-05-29</td>
+      <td>10,016.948</td>
+      <td>10,357.635</td>
+    </tr>
+    <tr>
+      <td>2025-05-30</td>
+      <td>10,016.948</td>
+      <td>10,355.439</td>
+    </tr>
+    <tr>
+      <td>2025-06-02</td>
+      <td>10,016.948</td>
+      <td>10,429.556</td>
+    </tr>
+    <tr>
+      <td>2025-06-03</td>
+      <td>10,016.948</td>
+      <td>10,483.204</td>
+    </tr>
+    <tr>
+      <td>2025-06-04</td>
+      <td>10,016.948</td>
+      <td>10,455.554</td>
+    </tr>
+    <tr>
+      <td>2025-06-05</td>
+      <td>10,016.948</td>
+      <td>10,367.573</td>
+    </tr>
+    <tr>
+      <td>2025-06-06</td>
+      <td>10,016.948</td>
+      <td>10,365.552</td>
+    </tr>
+    <tr>
+      <td>2025-06-09</td>
+      <td>10,016.948</td>
+      <td>10,355.317</td>
+    </tr>
+    <tr>
+      <td>2025-06-10</td>
+      <td>10,016.948</td>
+      <td>10,391.452</td>
+    </tr>
+    <tr>
+      <td>2025-06-11</td>
+      <td>10,016.948</td>
+      <td>10,336.527</td>
+    </tr>
+    <tr>
+      <td>2025-06-12</td>
+      <td>10,016.948</td>
+      <td>10,386.737</td>
+    </tr>
+    <tr>
+      <td>2025-06-13</td>
+      <td>10,016.948</td>
+      <td>10,353.173</td>
+    </tr>
+    <tr>
+      <td>2025-06-16</td>
+      <td>10,016.948</td>
+      <td>10,380.028</td>
+    </tr>
+    <tr>
+      <td>2025-06-17</td>
+      <td>10,016.948</td>
+      <td>10,327.566</td>
+    </tr>
+    <tr>
+      <td>2025-06-18</td>
+      <td>10,016.948</td>
+      <td>10,301.999</td>
+    </tr>
+    <tr>
+      <td>2025-06-20</td>
+      <td>10,016.948</td>
+      <td>10,226.858</td>
+    </tr>
+    <tr>
+      <td>2025-06-23</td>
+      <td>10,016.948</td>
+      <td>10,299.057</td>
+    </tr>
+    <tr>
+      <td>2025-06-24</td>
+      <td>10,016.948</td>
+      <td>10,328.568</td>
+    </tr>
+    <tr>
+      <td>2025-06-25</td>
+      <td>10,016.948</td>
+      <td>10,306.209</td>
+    </tr>
+    <tr>
+      <td>2025-06-26</td>
+      <td>10,016.948</td>
+      <td>10,342.522</td>
+    </tr>
+    <tr>
+      <td>2025-06-27</td>
+      <td>10,016.948</td>
+      <td>10,365.179</td>
+    </tr>
+    <tr>
+      <td>2025-06-30</td>
+      <td>10,016.948</td>
+      <td>10,362.817</td>
+    </tr>
+    <tr>
+      <td>2025-07-01</td>
+      <td>10,016.948</td>
+      <td>10,373.585</td>
+    </tr>
+    <tr>
+      <td>2025-07-02</td>
+      <td>10,016.948</td>
+      <td>10,415.044</td>
+    </tr>
+    <tr>
+      <td>2025-07-03</td>
+      <td>10,016.948</td>
+      <td>10,451.302</td>
+    </tr>
+    <tr>
+      <td>2025-07-07</td>
+      <td>10,016.948</td>
+      <td>10,398.470</td>
+    </tr>
+    <tr>
+      <td>2025-07-08</td>
+      <td>10,016.948</td>
+      <td>10,372.377</td>
+    </tr>
+    <tr>
+      <td>2025-07-09</td>
+      <td>10,016.948</td>
+      <td>10,383.042</td>
+    </tr>
+    <tr>
+      <td>2025-07-10</td>
+      <td>10,016.948</td>
+      <td>10,398.962</td>
+    </tr>
+    <tr>
+      <td>2025-07-11</td>
+      <td>10,016.948</td>
+      <td>10,403.071</td>
+    </tr>
+    <tr>
+      <td>2025-07-14</td>
+      <td>10,016.948</td>
+      <td>10,419.488</td>
+    </tr>
+    <tr>
+      <td>2025-07-15</td>
+      <td>10,016.948</td>
+      <td>10,323.410</td>
+    </tr>
+    <tr>
+      <td>2025-07-16</td>
+      <td>10,016.948</td>
+      <td>10,321.106</td>
+    </tr>
+    <tr>
+      <td>2025-07-17</td>
+      <td>10,016.948</td>
+      <td>10,369.326</td>
+    </tr>
+    <tr>
+      <td>2025-07-18</td>
+      <td>10,016.948</td>
+      <td>10,331.751</td>
+    </tr>
+    <tr>
+      <td>2025-07-21</td>
+      <td>10,016.948</td>
+      <td>10,321.691</td>
+    </tr>
+    <tr>
+      <td>2025-07-22</td>
+      <td>10,016.948</td>
+      <td>10,307.788</td>
+    </tr>
+    <tr>
+      <td>2025-07-23</td>
+      <td>10,016.948</td>
+      <td>10,340.222</td>
+    </tr>
+    <tr>
+      <td>2025-07-24</td>
+      <td>10,016.948</td>
+      <td>10,328.005</td>
+    </tr>
+    <tr>
+      <td>2025-07-25</td>
+      <td>10,016.948</td>
+      <td>10,348.612</td>
+    </tr>
+    <tr>
+      <td>2025-07-28</td>
+      <td>10,016.948</td>
+      <td>10,330.954</td>
+    </tr>
+    <tr>
+      <td>2025-07-29</td>
+      <td>10,016.948</td>
+      <td>10,275.053</td>
+    </tr>
+    <tr>
+      <td>2025-07-30</td>
+      <td>10,016.948</td>
+      <td>10,243.626</td>
+    </tr>
+    <tr>
+      <td>2025-07-31</td>
+      <td>10,016.948</td>
+      <td>10,123.389</td>
+    </tr>
+    <tr>
+      <td>2025-08-01</td>
+      <td>10,016.948</td>
+      <td>10,045.329</td>
+    </tr>
+    <tr>
+      <td>2025-08-04</td>
+      <td>10,016.948</td>
+      <td>10,118.402</td>
+    </tr>
+    <tr>
+      <td>2025-08-05</td>
+      <td>10,016.948</td>
+      <td>10,051.654</td>
+    </tr>
+    <tr>
+      <td>2025-08-06</td>
+      <td>10,016.948</td>
+      <td>10,098.141</td>
+    </tr>
+    <tr>
+      <td>2025-08-07</td>
+      <td>10,016.948</td>
+      <td>10,028.777</td>
+    </tr>
+    <tr>
+      <td>2025-08-08</td>
+      <td>10,016.948</td>
+      <td>10,066.043</td>
+    </tr>
+    <tr>
+      <td>2025-08-11</td>
+      <td>10,016.948</td>
+      <td>10,033.392</td>
+    </tr>
+    <tr>
+      <td>2025-08-12</td>
+      <td>10,016.948</td>
+      <td>10,089.785</td>
+    </tr>
+    <tr>
+      <td>2025-08-13</td>
+      <td>10,016.948</td>
+      <td>10,079.812</td>
+    </tr>
+    <tr>
+      <td>2025-08-14</td>
+      <td>10,016.948</td>
+      <td>10,102.555</td>
+    </tr>
+    <tr>
+      <td>2025-08-15</td>
+      <td>10,016.948</td>
+      <td>10,054.634</td>
+    </tr>
+    <tr>
+      <td>2025-08-18</td>
+      <td>10,016.948</td>
+      <td>10,051.588</td>
+    </tr>
+    <tr>
+      <td>2025-08-19</td>
+      <td>10,016.948</td>
+      <td>9,992.316</td>
+    </tr>
+    <tr>
+      <td>2025-08-20</td>
+      <td>10,016.948</td>
+      <td>9,963.384</td>
+    </tr>
+    <tr>
+      <td>2025-08-21</td>
+      <td>10,016.948</td>
+      <td>9,942.895</td>
+    </tr>
+    <tr>
+      <td>2025-08-22</td>
+      <td>10,016.948</td>
+      <td>10,046.522</td>
+    </tr>
+    <tr>
+      <td>2025-08-25</td>
+      <td>10,016.948</td>
+      <td>10,013.323</td>
+    </tr>
+    <tr>
+      <td>2025-08-26</td>
+      <td>10,016.948</td>
+      <td>10,048.067</td>
+    </tr>
+    <tr>
+      <td>2025-08-27</td>
+      <td>10,016.948</td>
+      <td>10,069.283</td>
+    </tr>
+    <tr>
+      <td>2025-08-28</td>
+      <td>10,016.948</td>
+      <td>10,084.762</td>
+    </tr>
+    <tr>
+      <td>2025-08-29</td>
+      <td>10,016.948</td>
+      <td>10,038.768</td>
+    </tr>
+    <tr>
+      <td>2025-09-02</td>
+      <td>10,016.948</td>
+      <td>10,070.735</td>
+    </tr>
+    <tr>
+      <td>2025-09-03</td>
+      <td>10,016.948</td>
+      <td>10,077.137</td>
+    </tr>
+    <tr>
+      <td>2025-09-04</td>
+      <td>10,016.948</td>
+      <td>10,137.936</td>
+    </tr>
+    <tr>
+      <td>2025-09-05</td>
+      <td>10,016.948</td>
+      <td>10,064.595</td>
+    </tr>
+    <tr>
+      <td>2025-09-08</td>
+      <td>10,016.948</td>
+      <td>10,058.015</td>
+    </tr>
+    <tr>
+      <td>2025-09-09</td>
+      <td>10,016.948</td>
+      <td>10,068.671</td>
+    </tr>
+    <tr>
+      <td>2025-09-10</td>
+      <td>10,016.948</td>
+      <td>10,037.727</td>
+    </tr>
+    <tr>
+      <td>2025-09-11</td>
+      <td>10,016.948</td>
+      <td>10,079.639</td>
+    </tr>
+    <tr>
+      <td>2025-09-12</td>
+      <td>10,016.948</td>
+      <td>10,066.926</td>
+    </tr>
+    <tr>
+      <td>2025-09-15</td>
+      <td>10,016.948</td>
+      <td>10,076.072</td>
+    </tr>
+    <tr>
+      <td>2025-09-16</td>
+      <td>10,016.948</td>
+      <td>10,046.242</td>
+    </tr>
+    <tr>
+      <td>2025-09-17</td>
+      <td>10,016.948</td>
+      <td>10,025.387</td>
+    </tr>
+    <tr>
+      <td>2025-09-18</td>
+      <td>10,016.948</td>
+      <td>10,021.298</td>
+    </tr>
+    <tr>
+      <td>2025-09-19</td>
+      <td>10,016.948</td>
+      <td>10,031.196</td>
+    </tr>
+    <tr>
+      <td>2025-09-22</td>
+      <td>10,016.948</td>
+      <td>10,086.853</td>
+    </tr>
+    <tr>
+      <td>2025-09-23</td>
+      <td>10,016.948</td>
+      <td>10,028.404</td>
+    </tr>
+    <tr>
+      <td>2025-09-24</td>
+      <td>10,016.948</td>
+      <td>9,971.384</td>
+    </tr>
+    <tr>
+      <td>2025-09-25</td>
+      <td>10,016.948</td>
+      <td>9,963.712</td>
+    </tr>
+    <tr>
+      <td>2025-09-26</td>
+      <td>10,016.948</td>
+      <td>9,986.803</td>
+    </tr>
+    <tr>
+      <td>2025-09-29</td>
+      <td>10,016.948</td>
+      <td>9,967.987</td>
+    </tr>
+    <tr>
+      <td>2025-09-30</td>
+      <td>10,016.948</td>
+      <td>10,004.183</td>
+    </tr>
+    <tr>
+      <td>2025-10-01</td>
+      <td>10,016.948</td>
+      <td>10,068.782</td>
+    </tr>
+    <tr>
+      <td>2025-10-02</td>
+      <td>10,016.948</td>
+      <td>10,042.184</td>
+    </tr>
+    <tr>
+      <td>2025-10-03</td>
+      <td>10,016.948</td>
+      <td>10,021.890</td>
+    </tr>
+    <tr>
+      <td>2025-10-06</td>
+      <td>10,016.948</td>
+      <td>10,012.347</td>
+    </tr>
+    <tr>
+      <td>2025-10-07</td>
+      <td>10,016.948</td>
+      <td>9,955.075</td>
+    </tr>
+    <tr>
+      <td>2025-10-08</td>
+      <td>10,016.948</td>
+      <td>9,985.712</td>
+    </tr>
+    <tr>
+      <td>2025-10-09</td>
+      <td>10,016.948</td>
+      <td>9,943.118</td>
+    </tr>
+    <tr>
+      <td>2025-10-10</td>
+      <td>10,016.948</td>
+      <td>9,666.302</td>
+    </tr>
+    <tr>
+      <td>2025-10-13</td>
+      <td>10,016.948</td>
+      <td>9,690.496</td>
+    </tr>
+    <tr>
+      <td>2025-10-14</td>
+      <td>10,016.948</td>
+      <td>9,752.100</td>
+    </tr>
+    <tr>
+      <td>2025-10-15</td>
+      <td>10,016.948</td>
+      <td>9,719.676</td>
+    </tr>
+    <tr>
+      <td>2025-10-16</td>
+      <td>10,016.948</td>
+      <td>9,623.864</td>
+    </tr>
+    <tr>
+      <td>2025-10-17</td>
+      <td>10,016.948</td>
+      <td>9,683.057</td>
+    </tr>
+    <tr>
+      <td>2025-10-20</td>
+      <td>10,016.948</td>
+      <td>9,729.406</td>
+    </tr>
+    <tr>
+      <td>2025-10-21</td>
+      <td>10,016.948</td>
+      <td>9,717.906</td>
+    </tr>
+    <tr>
+      <td>2025-10-22</td>
+      <td>10,016.948</td>
+      <td>9,649.728</td>
+    </tr>
+    <tr>
+      <td>2025-10-23</td>
+      <td>10,016.948</td>
+      <td>9,691.309</td>
+    </tr>
+    <tr>
+      <td>2025-10-24</td>
+      <td>10,016.948</td>
+      <td>9,692.892</td>
+    </tr>
+    <tr>
+      <td>2025-10-27</td>
+      <td>10,016.948</td>
+      <td>9,718.457</td>
+    </tr>
+    <tr>
+      <td>2025-10-28</td>
+      <td>10,016.948</td>
+      <td>9,709.655</td>
+    </tr>
+    <tr>
+      <td>2025-10-29</td>
+      <td>10,016.948</td>
+      <td>9,683.421</td>
+    </tr>
+    <tr>
+      <td>2025-10-30</td>
+      <td>10,016.948</td>
+      <td>9,621.647</td>
+    </tr>
+    <tr>
+      <td>2025-10-31</td>
+      <td>10,016.948</td>
+      <td>9,574.021</td>
+    </tr>
+    <tr>
+      <td>2025-11-03</td>
+      <td>10,016.948</td>
+      <td>9,534.833</td>
+    </tr>
+    <tr>
+      <td>2025-11-04</td>
+      <td>10,016.948</td>
+      <td>9,514.739</td>
+    </tr>
+    <tr>
+      <td>2025-11-05</td>
+      <td>10,016.948</td>
+      <td>9,539.748</td>
+    </tr>
+    <tr>
+      <td>2025-11-06</td>
+      <td>10,016.948</td>
+      <td>9,450.914</td>
+    </tr>
+    <tr>
+      <td>2025-11-07</td>
+      <td>10,016.948</td>
+      <td>9,481.992</td>
+    </tr>
+    <tr>
+      <td>2025-11-10</td>
+      <td>10,016.948</td>
+      <td>9,527.760</td>
+    </tr>
+    <tr>
+      <td>2025-11-11</td>
+      <td>10,016.948</td>
+      <td>9,558.551</td>
+    </tr>
+    <tr>
+      <td>2025-11-12</td>
+      <td>10,016.948</td>
+      <td>9,531.328</td>
+    </tr>
+    <tr>
+      <td>2025-11-13</td>
+      <td>10,016.948</td>
+      <td>9,412.556</td>
+    </tr>
+    <tr>
+      <td>2025-11-14</td>
+      <td>10,016.948</td>
+      <td>9,489.014</td>
+    </tr>
+    <tr>
+      <td>2025-11-17</td>
+      <td>10,016.948</td>
+      <td>9,427.943</td>
+    </tr>
+    <tr>
+      <td>2025-11-18</td>
+      <td>10,016.948</td>
+      <td>9,393.090</td>
+    </tr>
+    <tr>
+      <td>2025-11-19</td>
+      <td>10,016.948</td>
+      <td>9,408.537</td>
+    </tr>
+    <tr>
+      <td>2025-11-20</td>
+      <td>10,016.948</td>
+      <td>9,134.983</td>
+    </tr>
+    <tr>
+      <td>2025-11-21</td>
+      <td>10,016.948</td>
+      <td>9,178.182</td>
+    </tr>
+    <tr>
+      <td>2025-11-24</td>
+      <td>10,016.948</td>
+      <td>9,248.047</td>
+    </tr>
+    <tr>
+      <td>2025-11-25</td>
+      <td>10,016.948</td>
+      <td>9,322.384</td>
+    </tr>
+    <tr>
+      <td>2025-11-26</td>
+      <td>10,016.948</td>
+      <td>9,340.211</td>
+    </tr>
+    <tr>
+      <td>2025-11-28</td>
+      <td>10,016.948</td>
+      <td>9,364.234</td>
+    </tr>
+    <tr>
+      <td>2025-12-01</td>
+      <td>10,016.948</td>
+      <td>9,374.380</td>
+    </tr>
+    <tr>
+      <td>2025-12-02</td>
+      <td>10,016.948</td>
+      <td>9,360.448</td>
+    </tr>
+    <tr>
+      <td>2025-12-03</td>
+      <td>10,016.948</td>
+      <td>9,394.739</td>
+    </tr>
+    <tr>
+      <td>2025-12-04</td>
+      <td>10,016.948</td>
+      <td>9,374.007</td>
+    </tr>
+    <tr>
+      <td>2025-12-05</td>
+      <td>10,016.948</td>
+      <td>9,367.954</td>
+    </tr>
+    <tr>
+      <td>2025-12-08</td>
+      <td>10,016.948</td>
+      <td>9,320.568</td>
+    </tr>
+    <tr>
+      <td>2025-12-09</td>
+      <td>10,016.948</td>
+      <td>9,310.257</td>
+    </tr>
+    <tr>
+      <td>2025-12-10</td>
+      <td>10,016.948</td>
+      <td>9,366.481</td>
+    </tr>
+    <tr>
+      <td>2025-12-11</td>
+      <td>10,016.948</td>
+      <td>9,409.938</td>
+    </tr>
+    <tr>
+      <td>2025-12-12</td>
+      <td>10,016.948</td>
+      <td>9,317.704</td>
+    </tr>
+    <tr>
+      <td>2025-12-15</td>
+      <td>10,016.948</td>
+      <td>9,243.691</td>
+    </tr>
+    <tr>
+      <td>2025-12-16</td>
+      <td>10,016.948</td>
+      <td>9,230.184</td>
+    </tr>
+    <tr>
+      <td>2025-12-17</td>
+      <td>10,016.948</td>
+      <td>9,111.031</td>
+    </tr>
+    <tr>
+      <td>2025-12-18</td>
+      <td>10,016.948</td>
+      <td>9,087.539</td>
+    </tr>
+    <tr>
+      <td>2025-12-19</td>
+      <td>10,016.948</td>
+      <td>9,130.718</td>
+    </tr>
+    <tr>
+      <td>2025-12-22</td>
+      <td>10,016.948</td>
+      <td>9,133.391</td>
+    </tr>
+    <tr>
+      <td>2025-12-23</td>
+      <td>10,016.948</td>
+      <td>9,176.994</td>
+    </tr>
+    <tr>
+      <td>2025-12-24</td>
+      <td>10,016.948</td>
+      <td>9,199.625</td>
+    </tr>
+    <tr>
+      <td>2025-12-26</td>
+      <td>10,016.948</td>
+      <td>9,186.358</td>
+    </tr>
+    <tr>
+      <td>2025-12-29</td>
+      <td>10,016.948</td>
+      <td>9,181.448</td>
+    </tr>
+    <tr>
+      <td>2025-12-30</td>
+      <td>10,016.948</td>
+      <td>9,166.794</td>
+    </tr>
+    <tr>
+      <td>2025-12-31</td>
+      <td>10,016.948</td>
+      <td>9,090.035</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><p class="kicker">FROM INPUT TO ANSWER</p><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>The saved input contains Yahoo daily OHLC, adjusted close and volume. Ticket prices use the ordinary, split-normalized USD open and close; adjusted prices used by a signal are not executable prices. The capture timestamp is not the trade date.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>141_gap_recovery.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">bars</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span></code></pre></div><details><summary>Trace the download and feature dates</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">bars</span><span class="p">(</span><span class="n">symbol</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="n">symbol</span><span class="p">,</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2022-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2026-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">xs</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">"Ticker"</span><span class="p">)[</span><span class="n">FIELDS</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Ticker</span><span class="o">=</span><span class="n">symbol</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">checked_bars</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">Ticker</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">frame</span><span class="o">.</span><span class="n">Ticker</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected one identified ticker"</span><span class="p">)</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">FIELDS</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">FIELDS</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique dates and complete positive market bars"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">Low</span> <span class="o">&gt;</span> <span class="n">p</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+        <span class="o">|</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">High</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid OHLC range"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 1003 rows × 8 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Open</th>
+      <th>High</th>
+      <th>Low</th>
+      <th>Close</th>
+      <th>Adj Close</th>
+      <th>Volume</th>
+      <th>Ticker</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2022-01-03</td>
+      <td>476.300</td>
+      <td>477.850</td>
+      <td>473.850</td>
+      <td>477.710</td>
+      <td>448.373</td>
+      <td>72668200</td>
+      <td>SPY</td>
+    </tr>
+    <tr>
+      <td>2022-01-04</td>
+      <td>479.220</td>
+      <td>479.980</td>
+      <td>475.580</td>
+      <td>477.550</td>
+      <td>448.223</td>
+      <td>71178700</td>
+      <td>SPY</td>
+    </tr>
+    <tr>
+      <td>2022-01-05</td>
+      <td>477.160</td>
+      <td>477.980</td>
+      <td>468.280</td>
+      <td>468.380</td>
+      <td>439.616</td>
+      <td>104538900</td>
+      <td>SPY</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Require the signal-day open to be at least 1% below the preceding ordinary close. Require the signal-day close to reclaim at least half that gap, measured against the midpoint of those two prices.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>141_gap_recovery.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>141_gap_recovery.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+    <span class="n">prev</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Open</span> <span class="o">/</span> <span class="n">prev</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">reclaim</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">-</span> <span class="p">(</span><span class="n">prev</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">Open</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">gap</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">reclaim</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span> <span class="s2">"Above midpoint USD"</span><span class="p">:</span> <span class="n">reclaim</span><span class="p">}</span>
+    <span class="p">)</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>strategy_replay.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">signal</span><span class="p">(</span><span class="n">enter</span><span class="p">,</span> <span class="o">**</span><span class="n">evidence</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep the indicator readings, including unavailable rolling windows."""</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+    <span class="n">ready</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">enter</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">take</span> <span class="o">=</span> <span class="n">ready</span> <span class="o">&amp;</span> <span class="n">enter</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"Rule state"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="p">[</span><span class="o">~</span><span class="n">ready</span><span class="p">,</span> <span class="n">take</span><span class="p">],</span> <span class="p">[</span><span class="s2">"Unavailable"</span><span class="p">,</span> <span class="s2">"Enter"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="s2">"Cash"</span>
+    <span class="p">)</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"Allocation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">take</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">):</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">checked_bars</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">signal_rows</span> <span class="o">=</span> <span class="n">decide</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span>  <span class="c1"># only backward-looking operations in each rule</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">signal_rows</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">bars</span><span class="o">.</span><span class="n">index</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"rule must retain every observed date, including warm-up"</span><span class="p">)</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Ticker"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">Ticker</span><span class="p">,</span>
+            <span class="s2">"Trade date"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"Signal close USD"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span>
+            <span class="s2">"Open USD"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">Open</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"Close USD"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">signal_rows</span><span class="p">)</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">days</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">days</span><span class="p">[</span><span class="s2">"Trade date"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2025-01-01"</span><span class="p">,</span> <span class="s2">"2025-12-31"</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">test</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no observed trading sessions in the evaluation year"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">settle</span><span class="p">(</span><span class="n">test</span><span class="p">)</span></code></pre></div><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fee_bp</span><span class="o">=</span><span class="n">FEE_BP</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Pre-size a 2%-above-close opening limit; unfilled orders expire. Flat each night."""</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">days</span><span class="p">[[</span><span class="s2">"Signal close USD"</span><span class="p">,</span> <span class="s2">"Open USD"</span><span class="p">,</span> <span class="s2">"Close USD"</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">prices</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need finite positive signal and execution prices"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fractions</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fractions</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">days</span><span class="o">.</span><span class="n">index</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"allocation dates must match the execution rows in order"</span><span class="p">)</span>
+    <span class="n">fractions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fractions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">fractions</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">days</span><span class="p">),)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="p">((</span><span class="n">fractions</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">fractions</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need one finite allocation between zero and one per session"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">fee_bp</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">fee_bp</span> <span class="o">&lt;</span> <span class="mi">10_000</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"fee must be finite and between zero and 10000 bp, exclusive"</span><span class="p">)</span>
+    <span class="n">fee</span> <span class="o">=</span> <span class="n">fee_bp</span> <span class="o">/</span> <span class="mi">10000</span>
+    <span class="n">cash</span> <span class="o">=</span> <span class="n">START_USD</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">prev</span><span class="p">,</span> <span class="n">opening</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+        <span class="n">days</span><span class="p">[</span><span class="s2">"Signal close USD"</span><span class="p">],</span>
+        <span class="n">days</span><span class="p">[</span><span class="s2">"Open USD"</span><span class="p">],</span>
+        <span class="n">days</span><span class="p">[</span><span class="s2">"Close USD"</span><span class="p">],</span>
+        <span class="n">fractions</span><span class="p">,</span>
+        <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">limit</span> <span class="o">=</span> <span class="n">floor</span><span class="p">(</span><span class="n">prev</span> <span class="o">*</span> <span class="mf">1.02</span> <span class="o">*</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">1e-8</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span>
+        <span class="k">if</span> <span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"signal price is too small for a positive cent-rounded limit"</span><span class="p">)</span>
+        <span class="n">requested</span> <span class="o">=</span> <span class="n">floor</span><span class="p">(</span><span class="n">cash</span> <span class="o">*</span> <span class="n">weight</span> <span class="o">/</span> <span class="p">(</span><span class="n">limit</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">)))</span>
+        <span class="n">shares</span> <span class="o">=</span> <span class="n">requested</span> <span class="k">if</span> <span class="n">opening</span> <span class="o">&lt;=</span> <span class="n">limit</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">gross</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">close</span> <span class="o">-</span> <span class="n">opening</span><span class="p">)</span>
+        <span class="n">costs</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">opening</span> <span class="o">+</span> <span class="n">close</span><span class="p">)</span> <span class="o">*</span> <span class="n">fee</span>
+        <span class="n">cash</span> <span class="o">+=</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">costs</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">limit</span><span class="p">,</span> <span class="n">requested</span><span class="p">,</span> <span class="n">shares</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">costs</span><span class="p">,</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">costs</span><span class="p">,</span> <span class="n">cash</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">records</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Limit USD"</span><span class="p">,</span>
+            <span class="s2">"Requested"</span><span class="p">,</span>
+            <span class="s2">"Shares"</span><span class="p">,</span>
+            <span class="s2">"Gross USD"</span><span class="p">,</span>
+            <span class="s2">"Costs USD"</span><span class="p">,</span>
+            <span class="s2">"Net USD"</span><span class="p">,</span>
+            <span class="s2">"Equity USD"</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">days</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+    <span class="p">)</span></code></pre></div></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T16:28:22+00:00</time>. First 6 of 250 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Signal date</th>
+      <th>Ticker</th>
+      <th>Trade date</th>
+      <th>Signal close USD</th>
+      <th>Open USD</th>
+      <th>Close USD</th>
+      <th>Opening gap %</th>
+      <th>Above midpoint USD</th>
+      <th>Rule state</th>
+      <th>Allocation</th>
+      <th>Limit USD</th>
+      <th>Requested</th>
+      <th>Shares</th>
+      <th>Gross USD</th>
+      <th>Costs USD</th>
+      <th>Net USD</th>
+      <th>Equity USD</th>
+      <th>Benchmark USD</th>
+      <th>Fee bp/side</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-12-31</td>
+      <td>SPY</td>
+      <td>2025-01-02</td>
+      <td>586.080</td>
+      <td>589.390</td>
+      <td>584.640</td>
+      <td>0.287</td>
+      <td>-2.985</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>597.800</td>
+      <td>0</td>
+      <td>0</td>
+      <td>-0.000</td>
+      <td>0.000</td>
+      <td>-0.000</td>
+      <td>10,000.000</td>
+      <td>9,914.608</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>2025-01-02</td>
+      <td>SPY</td>
+      <td>2025-01-03</td>
+      <td>584.640</td>
+      <td>587.530</td>
+      <td>591.950</td>
+      <td>0.565</td>
+      <td>-3.095</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>596.330</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>10,000.000</td>
+      <td>9,975.892</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>2025-01-03</td>
+      <td>SPY</td>
+      <td>2025-01-06</td>
+      <td>591.950</td>
+      <td>596.270</td>
+      <td>595.360</td>
+      <td>0.494</td>
+      <td>5.865</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>603.780</td>
+      <td>0</td>
+      <td>0</td>
+      <td>-0.000</td>
+      <td>0.000</td>
+      <td>-0.000</td>
+      <td>10,000.000</td>
+      <td>9,951.798</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>2025-01-06</td>
+      <td>SPY</td>
+      <td>2025-01-07</td>
+      <td>595.360</td>
+      <td>597.420</td>
+      <td>588.630</td>
+      <td>0.730</td>
+      <td>1.250</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>607.260</td>
+      <td>0</td>
+      <td>0</td>
+      <td>-0.000</td>
+      <td>0.000</td>
+      <td>-0.000</td>
+      <td>10,000.000</td>
+      <td>9,801.670</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>2025-01-07</td>
+      <td>SPY</td>
+      <td>2025-01-08</td>
+      <td>588.630</td>
+      <td>588.700</td>
+      <td>589.490</td>
+      <td>0.346</td>
+      <td>-7.760</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>600.400</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>10,000.000</td>
+      <td>9,804.884</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>2025-01-08</td>
+      <td>SPY</td>
+      <td>2025-01-10</td>
+      <td>589.490</td>
+      <td>585.880</td>
+      <td>580.490</td>
+      <td>0.012</td>
+      <td>0.825</td>
+      <td>Cash</td>
+      <td>0.000</td>
+      <td>601.270</td>
+      <td>0</td>
+      <td>0</td>
+      <td>-0.000</td>
+      <td>0.000</td>
+      <td>-0.000</td>
+      <td>10,000.000</td>
+      <td>9,709.313</td>
+      <td>5.000</td>
+    </tr>
+  </tbody>
+</table></div><h3>2025 execution audit · simulated USD</h3><p>Starting with $10,000.00, 7 filled round trips over 250 sessions produced $83.69 gross, $66.74 costs, and $16.95 net. Ending equity: $10,016.95; same-ticker every-session benchmark: $9,090.03. The benchmark uses the same opening limit and costs; it is not overnight buy-and-hold.</p><h3>Follow one result row · first filled ticket</h3><p>After the 2025-02-03 close, Opening gap % was -1.520. The signal allocated 100.0% and requested 16 shares of SPY with a $609.72 opening limit. On 2025-02-04 the reported open was $597.83 and the close was $601.78. Modeled P/L = 16 × (close − open) − $9.60 in costs = <b>$53.60</b>. This is the first fill in date order, not the best trade.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>141_gap_recovery.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">strategy_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + gap recovery"</span><span class="p">,</span> <span class="s2">"SPY rule readings and trade ledger"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">SCORE</span> <span class="o">=</span> <span class="s2">"Opening gap %"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">bars</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+    <span class="n">prev</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Open</span> <span class="o">/</span> <span class="n">prev</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">reclaim</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">-</span> <span class="p">(</span><span class="n">prev</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">Open</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">gap</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">reclaim</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span> <span class="s2">"Above midpoint USD"</span><span class="p">:</span> <span class="n">reclaim</span><span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a qualifying day and mark the prior close, gap open, midpoint and actual close. Which overnight move is not earned by the replay?</p><small>Edit decide() to practice on the sample; changes to fetch() need --live.</small></section>
+<section class="caution"><h2>One thing to watch</h2><p>A price-only gap may reflect a dividend. This rule buys the next session, not the gap open that armed the signal.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Research context: <a class="" href="https://doi.org/10.2307/2937816">[14] Bruce Lehmann (1990), Fads, Martingales, and Market Efficiency</a>. These historical studies motivate reversal or trend hypotheses; they do not validate this SPY rule, horizon, threshold or cost assumption.</p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/140_weak_range_close.html">← Fade a close near the session low</a><a class="" href="../lessons/142_volume_weighted_anchor.html">Next: Fade a discount to a volume-weighted close →</a></nav></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

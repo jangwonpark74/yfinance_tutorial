@@ -1,0 +1,90 @@
+"""The cited prices are observations; signals, fills and account balances are simulations."""
+
+import json
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, ROOT, load
+import trade_replay as tr
+
+
+def saved(path):
+    snapshot = json.loads((ROOT / 'samples' / (path.stem + '.json')).read_text())
+    return pd.DataFrame(snapshot['rows'], columns=snapshot['columns']), snapshot['captured_utc']
+
+
+class TradeReplay(unittest.TestCase):
+    def test_next_bar_changes_pnl_not_preopen_order(self):
+        path = next(EXAMPLES.glob('135_*.py'))
+        frame, _ = saved(path)
+        model = load(path)
+        original = model.explore(frame)
+        fill = original.loc[original.Shares.gt(0)].iloc[0]
+        changed = frame.copy()
+        i = changed.index[changed.Date == fill['Trade date']][0]
+        changed.loc[i, ['Open', 'High', 'Low', 'Close', 'Adj Close']] *= 1.1
+        revised = model.explore(changed)
+        preopen = ['Signal date', 'Last fit outcome', model.SCORE, 'Allocation', 'Requested', 'Limit USD']
+        pd.testing.assert_frame_equal(original.loc[:fill.name, preopen], revised.loc[:fill.name, preopen])
+        self.assertEqual(revised.at[fill.name, 'Shares'], 0)
+        self.assertNotEqual(revised.at[fill.name, 'Net USD'], fill['Net USD'])
+        self.assertTrue((original['Last fit outcome'] < original['Signal date']).all())
+        self.assertGreater(original['Last fit outcome'].nunique(), 1)
+        early, calibration = tr.inner_split(tr.panel(frame))
+        self.assertLess(early['Trade date'].max(), calibration.index.min())
+
+    def test_costs_use_both_notionals_and_cash_compounds(self):
+        days = pd.DataFrame({'Signal close USD': [100, 100, 100], 'Open USD': [100, 103, 101], 'Close USD': [110, 120, 90]})
+        a = tr.account(days, [1, 1, 0.5])
+        shares = int(10_000 / (102 * 1.0005))
+        after = 10_000 + shares * (10 - (100 + 110) * 0.0005)
+        last_shares = int(after * 0.5 / (102 * 1.0005))
+        self.assertEqual(a.Shares.tolist(), [shares, 0, last_shares])
+        self.assertGreater(a.Requested.iloc[1], 0)
+        self.assertAlmostEqual(a['Equity USD'].iloc[1], after)
+        self.assertAlmostEqual(a['Equity USD'].iloc[2], after + last_shares * (-11 - 191 * 0.0005))
+        self.assertAlmostEqual((1 + tr.HURDLE / 10000) * (1 - 0.0005), 1 + 0.0005)
+
+    def test_incomplete_bar_is_not_silently_skipped(self):
+        frame, _ = saved(next(EXAMPLES.glob('112_*.py')))
+        frame.loc[100, 'Open'] = np.nan
+        with self.assertRaisesRegex(ValueError, 'complete positive'):
+            tr.panel(frame)
+
+    def test_exported_ledgers_reconcile_to_source_bars_and_summary(self):
+        for group, ids in [('ml', range(112, 136)), ('strategy', range(136, 151))]:
+            self.check_ledgers(group, ids)
+
+    def check_ledgers(self, group, ids):
+        summary = pd.read_csv(ROOT / f'assets/{group}_trading_summary.csv').set_index('Lab')
+        self.assertEqual(summary.index.tolist(), list(ids))
+        for n, s in summary.iterrows():
+            path = next(EXAMPLES.glob(f'{n}_*.py'))
+            with self.subTest(lesson=path.stem):
+                frame, stamp = saved(path)
+                bars = frame.set_index('Date')
+                actual = bars.loc['2025-01-01':'2025-12-31']
+                day = pd.read_csv(ROOT / f'assets/{group}_ledgers' / (path.stem + '.csv'))
+                self.assertEqual(day['Trade date'].tolist(), actual.index.tolist())
+                self.assertEqual(day['Signal date'].tolist(), bars.index.to_series().shift().loc[actual.index].tolist())
+                if group == 'ml':
+                    self.assertTrue((day['Last fit outcome'] < day['Signal date']).all())
+                else:
+                    np.testing.assert_array_equal(day.Allocation, day['Rule state'].eq('Enter'))
+                self.assertTrue(day.Allocation.between(0, 1).all())
+                self.assertTrue(day.Ticker.eq(s.Ticker).all() and day['Captured UTC'].eq(stamp).all())
+                np.testing.assert_allclose(day[['Open USD', 'Close USD']], actual[['Open', 'Close']])
+                opening, close = actual.Open.to_numpy(), actual.Close.to_numpy()
+                prior = day['Equity USD'].shift(fill_value=tr.START_USD)
+                self.assertTrue((day.Requested * day['Limit USD'] * 1.0005 <= prior * day.Allocation + 1e-8).all())
+                np.testing.assert_array_equal(day.Shares, np.where(opening <= day['Limit USD'], day.Requested, 0))
+                net = day.Shares * ((close - opening) - 0.0005 * (close + opening))
+                np.testing.assert_allclose(day['Equity USD'], tr.START_USD + net.cumsum())
+                self.assertAlmostEqual(s['Net USD'], net.sum())
+                self.assertEqual(s['Filled round trips'], (day.Shares > 0).sum())
+                self.assertAlmostEqual(s['Benchmark ending USD'], day['Benchmark USD'].iloc[-1])
+                if n == 135:
+                    stress = tr.account(day, day.Allocation, fee_bp=15)
+                    np.testing.assert_allclose(day['Stress equity USD'], stress['Equity USD'])

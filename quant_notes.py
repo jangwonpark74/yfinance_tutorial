@@ -1,0 +1,846 @@
+"""Walkthrough and chart metadata for the advanced half of the course."""
+
+QUANT_READINGS = {
+    "106_market_neighbors": (
+        "Read the four features as a description of the market at one close: one-day and five-day SPY returns, trailing daily volatility, and a five-day TLT return. `StandardScaler.fit` learns means and scales from the earlier rows only. In that coordinate system a one-standard-deviation difference contributes equally on each axis. `kneighbors` ranks earlier rows by distance without consulting their outcomes. Only after selection do we look up and average their following returns.",
+        "For the {Query date} query, the {Neighbor date} analogue lies {Distance} standardized Euclidean units away. Its next SPY return was {Next SPY %}%. The five-neighbor mean forecast was {Forecast %}%; the query’s own next return was {Query realized %}%. A small distance measures resemblance, not certainty.", 1),
+    "107_ridge_returns": (
+        "Ridge fits a weighted sum of the features plus an intercept. It trades squared training error against a penalty on large weights; scaling first keeps percentage ranges from deciding which feature gets penalized most. `fit` sees training rows only. On test dates all three forecasts face the same outcomes. MAE is the typical absolute miss in percentage points; RMSE gives larger misses extra weight.",
+        "From the first test close on {First test close} to the last outcome on {Last outcome}, {Forecast} had MAE {MAE pp} pp and RMSE {RMSE pp} pp over {Test N} forecasts. Compare each error with the same column in the zero and training-mean rows. A tiny advantage in one period is not evidence of a lasting edge.", 3),
+    "108_direction_calibration": (
+        "The logistic model turns a weighted sum of standardized inputs into a number between zero and one. `predict_proba` is used instead of a yes/no prediction: 51% and 90% should not count as equally confident. `pd.cut` collects probabilities into fixed, right-closed bins (45% is in the first, 55% in the second). The mean of the observed 0/1 labels gives the actual fraction of up days in each bin. Empty bins retain a count of zero and no estimated rate.",
+        "In the {Band} band, {Days} forecasts averaged {Mean forecast %}% probability of an up day; {Observed up %}% of the outcomes were up. Read the count before judging the gap: a few observations can make a reliability estimate swing sharply.", 2),
+    "109_forest_move_size": (
+        "A regression tree repeatedly splits feature space into groups and predicts their average training target. The forest averages trees fitted on bootstrap samples; shallow depth and a minimum leaf size limit how specifically it can fit old days. Training on absolute returns means a large drop and a large rise have the same target. The competitor also updates its trailing average at each forecast close, but never sees the following move.",
+        "Over {Test N} test days the {Forecast} predicted a mean move of {Mean predicted %}% versus {Mean observed %}% observed. Its bias was {Bias pp} pp and its MAE was {MAE pp} pp. Positive and negative misses cancel in bias; they do not cancel in MAE.", 2),
+    "110_frozen_market_states": (
+        "K-means alternates between assigning each training point to the nearest center and moving each center to the mean of its assigned points. It never uses tomorrow’s return. The numerical cluster IDs are arbitrary, so `inverse_transform` recovers the centers in financial units and `argsort` names them by training volatility. `predict` assigns held-out days without moving either center. Next-day return is only used to describe those assignments afterward.",
+        "The {State} was centered on {Center daily vol %}% trailing daily SPY volatility and {Center TLT 5d %}% five-session bond return. It received {Train N} training and {Test N} test days. The next absolute SPY move averaged {Next absolute move %}% on those test days; an unoccupied state has no such average.", 1),
+    "111_walkforward_probabilities": (
+        "When a new block begins, discard any training row whose outcome date reaches the block’s first feature date. Refit both the scaler and the classifier, then freeze them while the next block’s features arrive. The reference probability is the up frequency in that same training set. A Brier loss is the average squared difference between probability and the 0/1 outcome. Dividing the model’s loss by the baseline’s loss before subtracting from one makes negative skill an explicit result, not a failed run.",
+        "In fold {Fold}, the last training outcome was {Last training outcome}, before the {First test close} test start. Over {Test N} predictions the model scored {Model Brier}, versus {Baseline Brier} for the frozen historical frequency. Skill was {Skill %}%; positive favors the model, negative favors the baseline.", 1),
+    "51_log_compounding": (
+        "`log1p(r)` takes the logarithm of the gross factor without first rounding it. "
+        "Addition in log space corresponds to multiplication in wealth space; `expm1` takes "
+        "you back to an ordinary holding-period return.",
+        "For {Asset}, multiplying daily factors produces {Compounded %}%; converting the log "
+        "sum produces {From log sum %}%.",
+        1,
+    ),
+    "52_growth_drag": (
+        "The geometric mean is the constant daily return that reproduces final wealth. Comparing "
+        "daily rates avoids mixing a compounded annual rate with an annualized arithmetic mean.",
+        "{Asset} has a gap of {Gap bp} basis points per observation.",
+        1,
+    ),
+    "53_payoff_expectancy": (
+        "Clipping replaces the opposite sign with zero rather than removing it. "
+        "Consequently each component uses the full sample count and their sum recovers the "
+        "unconditional mean.",
+        "For {Asset}, wins contribute {Win contribution bp} bp and losses contribute {Loss "
+        "contribution bp} bp per day.",
+        1,
+    ),
+    "54_downside_deviation": (
+        "`clip(upper=0)` retains the full denominator. Computing a standard deviation "
+        "only on losing days would both center the losses and change the denominator; it "
+        "estimates something else.",
+        "{Asset} has annualized downside deviation {Downside %}% and a zero-target "
+        "Sortino of {Sortino (zero target)}.",
+        1,
+    ),
+    "55_tail_losses": (
+        "Negating returns puts losses on the positive side. The empirical quantile estimates a "
+        "boundary; the tail mean uses actual observations that cross it. Ties can change the "
+        "number of tail days.",
+        "{Asset}: the threshold is {VaR 95 %}% and the mean loss across {Tail days} tail days is "
+        "{Tail mean %}%.",
+        1,
+    ),
+    "56_multiday_loss": (
+        "A five-interval move requires six price observations. `idxmin` identifies the end, "
+        "not the start, of the worst window. No square-root-of-time assumption enters the "
+        "calculation.",
+        "For {Asset}, the worst five-session window ended {Five-day end} with a return of "
+        "{Worst five %}%.",
+        1,
+    ),
+    "57_underwater_duration": (
+        "Each non-underwater day increments the group identifier. A cumulative sum of "
+        "the boolean underwater flag within that group counts uninterrupted "
+        "observations, including an unfinished final episode.",
+        "{Asset} spent up to {Longest spell} consecutive observations underwater; the "
+        "ending spell is {Current spell}.",
+        1,
+    ),
+    "58_ulcer_index": (
+        "Squaring gives deep underwater days more weight, while averaging across the entire path "
+        "also reflects persistence. Unlike maximum drawdown, this score can increase if prices "
+        "simply stay below the peak.",
+        "{Asset} has an RMS drawdown of {Ulcer index %}% versus a maximum depth of {Max depth "
+        "%}%.",
+        1,
+    ),
+    "59_serial_dependence": (
+        "`shift(lag)` moves an earlier return onto today’s row. Correlation normalizes "
+        "both scales; it is not the return you would earn by acting on a lag. Higher lags "
+        "consume more leading rows.",
+        "At lag {Lag}, {Pairs} pairs produce correlation {Correlation}.",
+        1,
+    ),
+    "60_variance_ratio": (
+        "Logs add exactly across time. Under uncorrelated, constant-variance increments the "
+        "population benchmark is one. Cropping the remainder keeps the numerator and "
+        "denominator on the same sample.",
+        "For {Asset}, {Complete blocks} complete blocks give a variance ratio of {Variance "
+        "ratio}.",
+        2,
+    ),
+    "61_ewma_forecast": (
+        "`alpha=1-lambda` gives the newest squared return its weight. The final shift matters: "
+        "without it, the day being evaluated would already have moved its own forecast. "
+        "Absolute return is an observation, not the latent volatility.",
+        "On {Date} the forecast standard deviation is {Forecast daily %}% and the realized "
+        "absolute move is {Absolute move %}%.",
+        1,
+    ),
+    "62_vol_clustering": (
+        "Taking absolute values removes direction but preserves size. A positive magnitude "
+        "autocorrelation suggests large moves tend to follow large moves, even if the signed "
+        "return correlation is close to zero.",
+        "{Asset}: signed lag-one correlation is {Signed lag 1}, compared with {Magnitude lag "
+        "1} for magnitudes.",
+        1,
+    ),
+    "63_robust_scale": (
+        "Center each asset at its median before taking the median absolute distance. The factor "
+        "1.4826 puts MAD on the standard-deviation scale for normal data; it does not make the "
+        "two estimates equal for a fat-tailed sample.",
+        "For {Asset}, annualized sample volatility is {Sample vol %}% versus {MAD vol %}% using "
+        "MAD.",
+        1,
+    ),
+    "64_partial_variance": (
+        "A move twice as large contributes four times as much. The two partitions add to "
+        "the total uncentered second moment; this is not a count of losing sessions or a "
+        "decomposition around the sample mean.",
+        "For {Asset}, negative moves account for {Down share %}% of squared daily returns.",
+        1,
+    ),
+    "65_bipower_proxy": (
+        "A single unusually large return enters the quadratic sum squared but enters the "
+        "bipower sum only multiplied by its neighbours. The π/2 factor calibrates products of "
+        "independent absolute normal increments.",
+        "{Asset} has quadratic variation {Quadratic} and bipower variation {Bipower}.",
+        1,
+    ),
+    "66_hac_precision": (
+        "Each lag covariance receives less weight as its lag increases. Divide the long-run "
+        "variance by the observation count before taking the square root. With lag count zero "
+        "the two standard errors coincide under this divisor convention.",
+        "For {Asset}, allowing five lags changes the mean-return SE from {IID SE bp} to {HAC "
+        "SE bp} bp.",
+        1,
+    ),
+    "67_block_bootstrap": (
+        "One randomly drawn start supplies a whole run of adjacent observations; modulo "
+        "indexing wraps at the sample boundary. Each bootstrap path is trimmed to the "
+        "original length. The fixed seed makes the percentile interval reproducible.",
+        "With block length {Block}, the central bootstrap interval is [{Lower bp}, {Upper "
+        "bp}] bp per observation.",
+        2,
+    ),
+    "68_tail_dependence": (
+        "First label extreme days separately for each asset. Restrict rows using the "
+        "benchmark flag, then count each asset’s own flag in that subset. Conditioning is "
+        "directional: exchanging the events changes the denominator.",
+        "For {Asset}, {Joint days} of {SPY tail days} benchmark tail days are joint "
+        "extremes.",
+        3,
+    ),
+    "69_downside_beta": (
+        "Recompute both covariance and benchmark variance after filtering. Dividing the "
+        "downside covariance by the full-sample variance would not be the regression slope for "
+        "the downside subsample.",
+        "The {Subset} subset uses {Pairs} observations and gives beta {Beta}.",
+        2,
+    ),
+    "70_hedge_validation": (
+        "Freeze the estimated coefficient before inspecting the second half. Residual "
+        "returns subtract beta units of benchmark return from the asset return. Lower "
+        "dispersion is evidence about hedge effectiveness, not a return after funding.",
+        "{Period}: hedge coefficient {Beta used} gives residual volatility {Residual vol "
+        "%}% versus raw {Raw vol %}%.",
+        2,
+    ),
+    "71_weight_drift": (
+        "Equal initial dollars imply different unit counts, not equal shares. After rebasing, "
+        "each sleeve’s value changes only with its own total-return proxy. Normalizing by the "
+        "row total produces portfolio weights that still sum to one.",
+        "{Asset} moves from {Start %}% to {End %}% without trading, a drift of {Drift pp} "
+        "points.",
+        1,
+    ),
+    "72_rebalance_paths": (
+        "The order of averaging and compounding is the experiment: average first for "
+        "constant weights, compound first for drift. Both start at 100 and use identical "
+        "asset observations. The chart samples the already-computed daily paths.",
+        "On {Date}, constant mix is {Constant mix} versus {Buy and hold} for buy and hold.",
+        4,
+    ),
+    "73_inverse_vol_weights": (
+        "Inversion gives larger preliminary allocations to lower standalone risks. "
+        "Normalization makes the weights investable as a fully funded illustrative mix. "
+        "This equalizes weight times standalone volatility, not covariance-based risk "
+        "contributions in general.",
+        "{Asset} has annualized volatility {Annual vol %}% and receives {Inverse vol %}% "
+        "in the inverse-vol mix.",
+        1,
+    ),
+    "74_euler_risk": (
+        "The covariance matrix times the weight vector gives covariance with the portfolio. "
+        "Dividing by portfolio volatility yields marginal volatility; multiplying by the asset "
+        "weight gives its Euler component. Signed components sum to total volatility.",
+        "{Asset} has {Capital %}% of capital but {Risk share %}% of estimated portfolio "
+        "volatility.",
+        1,
+    ),
+    "75_diversification_ratio": (
+        "The numerator treats every risk as if it moved together. The denominator uses "
+        "the actual off-diagonal covariance. A single-asset endpoint provides a check: "
+        "its ratio should be one for a nonconstant return series.",
+        "At {SPY weight %}% SPY, the ratio is {Diversification ratio} and annualized "
+        "volatility is {Vol %}%.",
+        3,
+    ),
+    "76_covariance_shrinkage": (
+        "The diagonal target preserves each asset variance while attenuating "
+        "off-diagonal terms. Tiny eigenvalues make inversion sensitive to small errors. "
+        "Here the mixing fractions are chosen for demonstration, not estimated by the "
+        "Ledoit–Wolf procedure.",
+        "At {Shrinkage %}% shrinkage the estimated condition number is {Condition "
+        "number}.",
+        2,
+    ),
+    "77_pca_concentration": (
+        "Using correlation rather than raw covariance puts all assets on equal volatility "
+        "scale before finding common directions. `eigvalsh` returns ascending eigenvalues "
+        "of a symmetric matrix; reverse them before accumulating the shares.",
+        "{Component} accounts for {Explained %}% individually and {Cumulative %}% through "
+        "this component.",
+        1,
+    ),
+    "78_min_variance": (
+        "Substitute bond weight one minus stock weight into portfolio variance. Setting its "
+        "derivative to zero gives (bond variance minus covariance) divided by the variance of "
+        "the return difference. With one free dimension, clipping gives the exact constrained "
+        "optimum.",
+        "{Model}: {SPY %}% in SPY and {TLT %}% in TLT produce fitted volatility {Vol %}%.",
+        3,
+    ),
+    "79_equal_risk_budget": (
+        "Holding other coordinates fixed reduces the first-order condition to a quadratic "
+        "in one positive weight. Cycle until each unnormalized component xᵢ(Σx)ᵢ matches "
+        "its budget, then normalize capital. Relative risk shares are invariant to that "
+        "common scaling.",
+        "{Asset} receives {Capital %}% of capital to deliver {Risk share %}% of risk "
+        "against a {Budget %}% budget.",
+        1,
+    ),
+    "80_stress_attribution": (
+        "Summing each asset’s individual worst observation would generally combine "
+        "incompatible dates. Multiplying contemporaneous returns by opening weights "
+        "reconciles the components exactly with the selected portfolio loss.",
+        "On {Stress date}, {Asset} contributes {Contribution pp} points to a portfolio "
+        "return of {Portfolio return %}%.",
+        1,
+    ),
+    "81_skip_month": (
+        "Count intervals, not rows: 253 prices span 252 observations. Both measures use the same "
+        "base, but the skipped measure ends at t−21. Ranking is cross-sectional on a single date; "
+        "it is not a backtest.",
+        "At {As of}, {Asset} has a skip-month score of {Skip month %}% and rank {Skip rank}.",
+        1,
+    ),
+    "82_residual_momentum": (
+        "The market response is frozen before scoring. The residual for each score date is "
+        "actual QQQ return minus intercept minus beta times that day’s SPY return. Adding "
+        "residuals measures cumulative unexpected return in arithmetic points, not "
+        "compounded wealth.",
+        "Through {Date}, raw returns sum to {Raw sum pp} points while residuals sum to "
+        "{Residual sum pp} points.",
+        5,
+    ),
+    "83_prior_zscore": (
+        "Shifting before rolling prevents an outlier from enlarging the scale used to score "
+        "itself. Subtracting the prior mean and dividing by the prior standard deviation "
+        "produces a unitless surprise rather than a return percentage.",
+        "On {Date}, the return of {Return %}% scores {Z score} relative to its prior window.",
+        1,
+    ),
+    "84_trend_delay": (
+        "One shift uses the decision close as the assumed fill; two shifts allow a full interval "
+        "before the first earned return. Dropping warm-up jointly gives both curves identical "
+        "evaluation dates. The first plotted point already includes its first earned return.",
+        "Through {Date}, the immediate-close convention reaches {Idealized} and the delayed "
+        "convention reaches {Delayed}.",
+        1,
+    ),
+    "85_breakout_state": (
+        "The channel excludes today’s close, so a strict break is possible. Forward-fill the "
+        "decision event, not a missing price: no new event means the last state persists. The "
+        "held exposure lags the decision to avoid same-close fills.",
+        "On {Date}, end-of-day decision is {Decision} while exposure for the interval just "
+        "ended is {Held for interval}.",
+        1,
+    ),
+    "86_path_efficiency": (
+        "The triangle inequality bounds the ratio between zero and one. Monotone paths reach "
+        "one; a round trip can have near-zero efficiency despite a large travelled distance. "
+        "Absolute value removes the direction of the trend.",
+        "{Asset} travelled {Travelled log %} log-percentage points with efficiency "
+        "{Efficiency}.",
+        1,
+    ),
+    "87_rank_ic": (
+        "Pearson correlation of average ranks is Spearman correlation. Rows are dates and the "
+        "cross-section contains four ETFs. The future label begins at the next close; it is for "
+        "evaluation, never for computing the rank. The report shows the last 24 anchors.",
+        "At {Signal date}, rank IC is {Rank IC}, scored from {Entry} through {Exit}.",
+        1,
+    ),
+    "88_state_transitions": (
+        "The threshold is learned before counting later transitions. Divide each row by "
+        "the number of departures from its own prior state, not by all observations. The "
+        "resulting probabilities describe classified states, not hidden Markov model "
+        "posteriors.",
+        "From {Prior state}, {Transitions} transitions give a {Next high %}% observed "
+        "frequency of next-state High.",
+        1,
+    ),
+    "89_event_study": (
+        "The trigger compares the observed close with a threshold fixed before that move. "
+        "Entering at the next close separates signal from outcome. Advancing the next eligible "
+        "event date prevents two rows from claiming the same forward interval.",
+        "After the {Trigger %}% trigger on {Event}, the forward window ending {Exit} returned "
+        "{Forward %}%.",
+        1,
+    ),
+    "90_factor_attribution": (
+        "Multiplying each fitted coefficient by its own regressor mean yields a daily "
+        "mean-return contribution. The intercept multiplies one. With an intercept, the "
+        "in-sample residual mean is zero, so the contributions reconcile to QQQ’s mean up "
+        "to rounding.",
+        "The {Term} term contributes {Mean contribution bp} bp per day against a QQQ mean "
+        "of {QQQ mean bp} bp.",
+        1,
+    ),
+    "91_forecast_holdout": (
+        "Both model coefficients and the reference mean stay frozen on the test set. "
+        "Relative R² can be negative: that means squared errors exceed the benchmark’s, not "
+        "that the calculation is broken.",
+        "For {Split}, {N} forecasts yield RMSE {RMSE bp} bp versus {Baseline RMSE bp} bp "
+        "for the baseline.",
+        1,
+    ),
+    "92_rolling_origin": (
+        "Forecasts update within each test fold as outcomes become known. A fold groups "
+        "errors for reporting; it does not freeze the model for 63 sessions. The final "
+        "partial fold is excluded so reported folds have equal counts.",
+        "The fold beginning {Fold start} has {N} predictions and expanding-mean MAE of "
+        "{Expanding MAE bp} bp.",
+        1,
+    ),
+    "93_purged_labels": (
+        "Sorting by feature date alone is insufficient when a label spans multiple sessions. "
+        "Here the training outcome must be known strictly before the first validation signal. "
+        "Purging changes the training set; it does not alter observed prices or label values.",
+        "At horizon {Horizon}, {Purged} of {Naive count} earlier signal dates are unsafe for "
+        "the split at {First test date}.",
+        3,
+    ),
+    "94_block_placebo": (
+        "Flipping a whole ten-session block preserves its internal structure. The two-sided "
+        "comparison uses absolute mean differences and a plus-one finite-simulation "
+        "correction. The null assumes block signs can be exchanged; it is not a generic test "
+        "of all forms of predictability.",
+        "The {Statistic} value is {Mean bp} bp; the block sign experiment uses {Blocks} "
+        "blocks.",
+        2,
+    ),
+    "95_drift_turnover": (
+        "`q.account()` starts in cash. Between orders each weight grows with its asset and is "
+        "divided by gross portfolio growth. A constant target therefore requires corrective "
+        "trades even when successive target vectors are identical. Both methods include the "
+        "initial purchase.",
+        "On {Date}, drift-aware trading uses {Drift-aware traded %}% of wealth versus "
+        "{Target-change proxy %}% from target changes alone.",
+        2,
+    ),
+    "96_cost_sensitivity": (
+        "The input fee is one-way: a purchase and a sale are each charged. Deduct "
+        "proportional fees before applying the period return, then compound net factors. "
+        "Multiplying total turnover by bps is a useful approximation, not the exact "
+        "compounded drag.",
+        "With {Fee bp} bp one-way fees, gross return is {Gross return %}% and net return is "
+        "{Net return %}%.",
+        3,
+    ),
+    "97_capped_vol_target": (
+        "Exposure equals target volatility divided by estimated asset volatility, capped "
+        "at 100%. Two shifts place a full close between the risk estimate and earned "
+        "return. With zero estimated variance the cap binds; warm-up dates are excluded "
+        "for both policies.",
+        "{Policy} has {Mean exposure %}% average exposure and {Realized vol %}% realized "
+        "annualized volatility.",
+        2,
+    ),
+    "98_var_exceptions": (
+        "Shift losses before computing the rolling quantile so an exception cannot raise its "
+        "own threshold. The denominator counts forecasts, not the whole price history; "
+        "calibration means an approximate 5% breach frequency, not exactly five per hundred.",
+        "{Asset} breaches on {Exceptions} of {Forecasts} evaluated days, or {Observed %}%.",
+        1,
+    ),
+    "99_frozen_selection": (
+        "The common warm-up keeps the longest lookback from receiving a different training "
+        "period. Select by compounded training wealth, then index the untouched block with "
+        "that one choice. Reporting the best test candidate would spend the holdout a "
+        "second time.",
+        "{Period} uses the frozen {Lookback}-session lookback from {Start} through {End}; "
+        "rule return is {Rule return %}%.",
+        2,
+    ),
+    "100_walkforward_audit": (
+        "At return row i the training slice ends at i−2: 63 known returns, then one "
+        "observation left out before the earned interval. Targets are sparse; between "
+        "trades the shared accountant lets weights drift. Both books start in cash, pay "
+        "the same entry and rebalance fees, and compute drawdown against initial wealth "
+        "as well as later peaks.",
+        "{Policy}: {Rebalances} scheduled allocations through {Through} produce {Net %}% "
+        "net return and a worst drawdown of {Worst drawdown %}%.",
+        1,
+    ),
+}
+
+QUANT_VIEWS = {
+    106: ("bars", "What followed the five closest historical sessions?", "Neighbor date", ("Next SPY %", "Forecast %"), "Next-session SPY return · %", "The first bar is each analogue’s actual next return. The second repeats their common mean: it is one query forecast, not five independent forecasts."),
+    107: ("bars", "Does regularization reduce error on later dates?", "Forecast", ("MAE pp", "RMSE pp"), "Return forecast error · pp", "Compare like colors across methods. Shorter is better. Both measures are in percentage points, not portfolio returns."),
+    108: ("bars", "Probability forecast versus observed frequency", "Band", ("Mean forecast %", "Observed up %"), "Probability or observed frequency · %", "Equal-length bars mean average agreement within a band. Check Days below: a measured 0% differs from a band with no observations."),
+    109: ("bars", "How far off was the typical move-size forecast?", "Forecast", ("MAE pp",), "Absolute error of move size · pp", "Compare errors on identical dates. A lower bar means more accurate magnitude forecasts, not a better directional call."),
+    110: ("bars", "What happened after assignment to each state?", "State", ("Next absolute move %",), "Mean next-session absolute SPY return · %", "Labels refer to the training centers. Bar lengths are later outcomes that played no role in learning or naming those centers."),
+    111: ("bars", "Did the model beat its base rate in every fold?", "Fold", ("Skill %",), "Brier skill relative to training frequency · %", "Zero is a tie; negative is worse than the base rate. The final block can be shorter. Use observation-weighted losses to compare the whole evaluation period."),
+    51: (
+        "bars",
+        "Reconcile log returns with compounded wealth",
+        "Asset",
+        ("Sum of daily %", "Compounded %", "From log sum %"),
+        "Window return · %",
+        "The two compounded estimates should coincide. The arithmetic sum is a foil, not another wealth "
+        "estimate.",
+    ),
+    52: (
+        "bars",
+        "Measure the arithmetic–geometric growth gap",
+        "Asset",
+        ("Mean daily bp", "Geometric daily bp"),
+        "Daily return · bp",
+        "Compare both rates for one asset. The difference depends on the path’s dispersion.",
+    ),
+    53: (
+        "bars",
+        "Decompose mean return into wins and losses",
+        "Asset",
+        ("Win contribution bp", "Loss contribution bp"),
+        "Contribution to mean daily return · bp",
+        "Positive and negative components offset. Their signed sum is the sample mean.",
+    ),
+    54: (
+        "bars",
+        "Estimate zero-target downside deviation",
+        "Asset",
+        ("Downside %", "Total vol %"),
+        "Annualized risk · %",
+        "The downside measure penalizes only negative deviations from zero. Total volatility measures "
+        "dispersion around the sample mean.",
+    ),
+    55: (
+        "bars",
+        "Separate historical VaR from expected shortfall",
+        "Asset",
+        ("VaR 95 %", "Tail mean %"),
+        "One-day loss · %",
+        "Compare a loss threshold with the average severity in its observed tail. Neither is a maximum "
+        "possible loss.",
+    ),
+    56: (
+        "bars",
+        "Measure the worst five-session holding period",
+        "Asset",
+        ("Worst day %", "Worst five %"),
+        "Worst observed return · %",
+        "Both series show returns, so losses point left. Compare observed extremes, not confidence limits.",
+    ),
+    57: (
+        "bars",
+        "Count consecutive sessions below a peak",
+        "Asset",
+        ("Longest spell", "Current spell"),
+        "Underwater sessions · count",
+        "Duration and depth answer different questions. Zero current duration means the final price is at a "
+        "sample high.",
+    ),
+    58: (
+        "bars",
+        "Measure persistent drawdown with the Ulcer Index",
+        "Asset",
+        ("Ulcer index %", "Max depth %"),
+        "Drawdown magnitude · %",
+        "One bar summarizes all daily depths; the other selects a single worst depth.",
+    ),
+    59: (
+        "bars",
+        "Read a return autocorrelation profile",
+        "Lag",
+        ("Correlation",),
+        "Sample autocorrelation",
+        "Each row uses only valid lagged pairs. Positive values indicate same-direction linear association.",
+    ),
+    60: (
+        "bars",
+        "Test variance scaling across disjoint blocks",
+        "Asset",
+        ("Variance ratio",),
+        "Five-day variance / scaled daily variance",
+        "Compare the ratio with one, not zero. Non-overlapping blocks reduce the number of observations.",
+    ),
+    61: (
+        "lines",
+        "Forecast next-session risk with EWMA",
+        "Date",
+        ("Forecast daily %", "Absolute move %"),
+        "Daily scale · %",
+        "The smooth series is known before the observation plotted beside it. Neither series is annualized.",
+    ),
+    62: (
+        "bars",
+        "Look for volatility clustering",
+        "Asset",
+        ("Signed lag 1", "Magnitude lag 1"),
+        "Lag-one correlation",
+        "Compare directions and magnitudes on the same scale. Their signs need not agree.",
+    ),
+    63: (
+        "bars",
+        "Compare robust and conventional volatility",
+        "Asset",
+        ("Sample vol %", "MAD vol %"),
+        "Annualized dispersion · %",
+        "Compare sensitivity to tails, not which estimate is universally correct.",
+    ),
+    64: (
+        "bars",
+        "Split the daily second moment by sign",
+        "Asset",
+        ("Down share %", "Up share %"),
+        "Share of total squared returns · %",
+        "The two shares sum to 100% when the sample includes nonzero movement.",
+    ),
+    65: (
+        "bars",
+        "Contrast quadratic and bipower variation",
+        "Asset",
+        ("Quadratic", "Bipower"),
+        "Sum of squared log-return units",
+        "Both estimates cover the same observation window; neither bar is an annualized percentage.",
+    ),
+    66: (
+        "bars",
+        "Estimate uncertainty in mean returns with HAC",
+        "Asset",
+        ("IID SE bp", "HAC SE bp"),
+        "Standard error of daily mean · bp",
+        "These are standard errors of the mean, not the volatility of a single day.",
+    ),
+    67: (
+        "bars",
+        "Bootstrap an interval for mean daily return",
+        "Block",
+        ("Lower bp", "Upper bp"),
+        "Percentile endpoints for daily mean · bp",
+        "Read each pair as two interval endpoints, not as two forecasts of tomorrow’s return.",
+    ),
+    68: (
+        "bars",
+        "Measure co-exceedance in the lower tail",
+        "Asset",
+        ("Conditional %", "Unconditional %"),
+        "Fraction of sessions · %",
+        "SPY conditioned on itself is a useful sanity check. For peers compare the conditional proportion with "
+        "their ordinary tail frequency.",
+    ),
+    69: (
+        "bars",
+        "Compare benchmark sensitivity on up and down days",
+        "Subset",
+        ("Beta",),
+        "QQQ return per unit SPY return",
+        "Compare slopes alongside their sample counts. Different benchmark ranges change precision.",
+    ),
+    70: (
+        "bars",
+        "Test a fitted hedge ratio out of sample",
+        "Period",
+        ("Raw vol %", "Residual vol %"),
+        "Annualized return dispersion · %",
+        "Look for a reduction on the holdout row rather than relying on the fit-period improvement.",
+    ),
+    71: (
+        "bars",
+        "Follow buy-and-hold weight drift",
+        "Asset",
+        ("Start %", "End %"),
+        "Portfolio weight · %",
+        "Compare endpoints to see passive drift, not trade decisions.",
+    ),
+    72: (
+        "lines",
+        "Compare constant mix with buy and hold",
+        "Date",
+        ("Constant mix", "Buy and hold"),
+        "Wealth index · initial 100",
+        "Both portfolios see the same four paths. Only the weight maintenance rule differs.",
+    ),
+    73: (
+        "bars",
+        "Allocate by inverse standalone volatility",
+        "Asset",
+        ("Equal weight %", "Inverse vol %"),
+        "Illustrative capital weight · %",
+        "Compare capital allocations only. Correlations do not enter the inverse-volatility rule.",
+    ),
+    74: (
+        "bars",
+        "Decompose portfolio volatility by asset",
+        "Asset",
+        ("Capital %", "Risk share %"),
+        "Share of capital or volatility · %",
+        "Equal capital does not guarantee equal contribution. A negative risk share can arise from hedging "
+        "exposure.",
+    ),
+    75: (
+        "bars",
+        "Quantify diversification at several stock weights",
+        "SPY weight %",
+        ("Diversification ratio",),
+        "Weighted standalone risk / portfolio risk",
+        "Read one at the single-asset endpoints as no diversification advantage on this measure.",
+    ),
+    76: (
+        "bars",
+        "Stabilize a covariance matrix by shrinkage",
+        "Shrinkage %",
+        ("Condition number",),
+        "Largest / smallest covariance eigenvalue",
+        "Large ratios signal sensitivity to inversion. Lower is numerically easier, not necessarily more "
+        "predictive.",
+    ),
+    77: (
+        "bars",
+        "Measure concentration in principal components",
+        "Component",
+        ("Explained %", "Cumulative %"),
+        "Standardized variance explained · %",
+        "Read the first column for one component and the cumulative column for the retained subspace.",
+    ),
+    78: (
+        "bars",
+        "Solve a two-asset minimum-variance allocation",
+        "Model",
+        ("SPY %", "TLT %"),
+        "Estimated portfolio weight · %",
+        "The long-only row always lies within the feasible interval. If it equals the unconstrained row, no "
+        "boundary binds.",
+    ),
+    79: (
+        "bars",
+        "Solve equal risk budgets with correlated assets",
+        "Asset",
+        ("Capital %", "Risk share %"),
+        "Capital or total risk · %",
+        "Risk shares should meet the budgets even when the capital bars differ substantially.",
+    ),
+    80: (
+        "bars",
+        "Attribute a portfolio’s worst observed session",
+        "Asset",
+        ("Contribution pp",),
+        "Contribution to stress-day return · pp",
+        "Positive sleeves offset rather than add to the portfolio loss. All bars refer to one date.",
+    ),
+    81: (
+        "bars",
+        "Rank trailing momentum without the latest month",
+        "Asset",
+        ("Full year %", "Skip month %"),
+        "Trailing adjusted return · %",
+        "Rows follow skip-month rank. The bars have a common starting price but different endpoints.",
+    ),
+    82: (
+        "lines",
+        "Strip out market exposure before scoring momentum",
+        "Date",
+        ("Raw sum pp", "Residual sum pp"),
+        "Cumulative arithmetic return points",
+        "Look for a separation between raw movement and the part not explained by the frozen market model.",
+    ),
+    83: (
+        "lines",
+        "Standardize a move against a prior-only baseline",
+        "Date",
+        ("Z score",),
+        "Prior standard deviations",
+        "Positive readings are above the preceding mean. The score is only known after observing the return.",
+    ),
+    84: (
+        "lines",
+        "Measure the effect of a close-to-close execution delay",
+        "Date",
+        ("Idealized", "Delayed"),
+        "Wealth from 100 before first evaluation interval",
+        "Both paths use the same rule and sample. Only timing differs.",
+    ),
+    85: (
+        "lines",
+        "Build a stateful breakout with separate exits",
+        "Date",
+        ("Decision", "Held for interval"),
+        "Exposure · 0 cash, 1 invested",
+        "A decision change and the first earned interval need not share a date.",
+    ),
+    86: (
+        "bars",
+        "Separate net movement from distance travelled",
+        "Asset",
+        ("Efficiency",),
+        "Absolute net movement / path length",
+        "Near one indicates a direct path, not necessarily an upward one. Read the signed move separately.",
+    ),
+    87: (
+        "lines",
+        "Evaluate a signal with cross-sectional rank IC",
+        "Signal date",
+        ("Rank IC",),
+        "Cross-sectional rank correlation",
+        "Above zero means higher signal ranks aligned with higher subsequent returns on that date.",
+    ),
+    88: (
+        "bars",
+        "Estimate empirical volatility-state transitions",
+        "Prior state",
+        ("Next high %", "Next low %"),
+        "Conditional transition frequency · %",
+        "Within a populated prior-state row the two destination percentages sum to 100.",
+    ),
+    89: (
+        "bars",
+        "Study non-overlapping selloff events",
+        "Event",
+        ("Forward %",),
+        "Subsequent five-session return · %",
+        "Each bar is one eligible event outcome. The event-day loss itself is not included.",
+    ),
+    90: (
+        "bars",
+        "Attribute ETF returns with a multi-factor regression",
+        "Term",
+        ("Mean contribution bp",),
+        "Contribution to mean daily QQQ return · bp",
+        "Signed bars sum to the sample mean, not to the total period return.",
+    ),
+    91: (
+        "bars",
+        "Distinguish training fit from holdout skill",
+        "Split",
+        ("RMSE bp", "Baseline RMSE bp"),
+        "One-day forecast error · bp",
+        "Lower error is better; compare the Test pair rather than selecting from the training fit.",
+    ),
+    92: (
+        "bars",
+        "Audit expanding-window forecast errors by fold",
+        "Fold start",
+        ("Expanding MAE bp", "Zero MAE bp"),
+        "Mean absolute forecast error · bp",
+        "Compare two methods on exactly the same sessions within each fold.",
+    ),
+    93: (
+        "bars",
+        "Purge labels that cross a validation boundary",
+        "Horizon",
+        ("Purged",),
+        "Removed training labels · count",
+        "Longer forward windows straddle the same boundary more often. Inspect both counts before fitting a "
+        "model.",
+    ),
+    94: (
+        "bars",
+        "Compare active timing returns with a block sign placebo",
+        "Statistic",
+        ("Mean bp",),
+        "Mean daily active return · bp",
+        "Compare the observed value with the simulated endpoints. These are placebo statistics, not projected "
+        "returns.",
+    ),
+    95: (
+        "bars",
+        "Measure trading against drifted holdings",
+        "Date",
+        ("Drift-aware traded %", "Target-change proxy %"),
+        "Risky notional traded / wealth · %",
+        "The first purchase uses 100% notional. Compare later rows to see what target differences miss.",
+    ),
+    96: (
+        "bars",
+        "Stress a rebalancing rule with one-way costs",
+        "Fee bp",
+        ("Drag pp",),
+        "Full-window gross minus net · pp",
+        "Zero fees should give zero drag. Cost scenarios are assumptions, not observed broker quotes.",
+    ),
+    97: (
+        "bars",
+        "Audit a lagged, unlevered volatility target",
+        "Policy",
+        ("Realized vol %", "Target %"),
+        "Annualized volatility · %",
+        "The target bar is a reference for both policies, not a promise that either one meets it.",
+    ),
+    98: (
+        "bars",
+        "Backtest rolling historical VaR exceptions",
+        "Asset",
+        ("Observed %", "Nominal %"),
+        "One-day exception frequency · %",
+        "Compare observed breach frequency with the nominal tail probability, using the forecast count as "
+        "context.",
+    ),
+    99: (
+        "bars",
+        "Select a lookback before opening the holdout",
+        "Period",
+        ("Rule return %", "Passive return %"),
+        "Within-block cumulative return · %",
+        "Compare strategy with passive inside each block. The blocks have different lengths, so do not compare "
+        "raw totals across blocks.",
+    ),
+    100: (
+        "bars",
+        "Capstone: audit a walk-forward ETF allocation",
+        "Policy",
+        ("Gross %", "Net %"),
+        "Evaluated-window cumulative return · %",
+        "Compare gross to net within a policy, then net to net across policies. Both start on the same return "
+        "date.",
+    ),
+}

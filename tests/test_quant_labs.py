@@ -1,0 +1,93 @@
+"""Counterexamples for the advanced curriculum; no network or hard-coded quotes."""
+
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, load
+import quant_input as q
+
+
+def lesson(n):
+    return load(next(EXAMPLES.glob(f"{n}_*.py")))
+
+
+def panel(values):
+    return pd.DataFrame(values).assign(
+        Date=lambda f: pd.date_range("2024-01-01", periods=len(f)).strftime("%Y-%m-%d")
+    )
+
+
+class QuantLabs(unittest.TestCase):
+    def test_compounding_cancels_a_round_trip_without_summing_returns(self):
+        f = panel({"SPY": [100, 125, 100]})
+        out = lesson(51).explore(f).iloc[0]
+        self.assertAlmostEqual(out["Sum of daily %"], 5)
+        self.assertAlmostEqual(out["Compounded %"], 0)
+        self.assertAlmostEqual(out["From log sum %"], 0)
+        with self.assertRaisesRegex(ValueError, "complete"):
+            q.returns(f.assign(SPY=[100, np.nan, 100]))
+        with self.assertRaisesRegex(ValueError, "unique"):
+            q.prices(pd.concat([f, f.iloc[[-1]]]))
+
+    def test_ewma_forecast_cannot_see_its_target(self):
+        f = panel({"SPY": 100 + np.arange(40, dtype=float)})
+        lab = lesson(61)
+        old = lab.explore(f).iloc[-1]
+        f.loc[39, "SPY"] *= 1.5
+        new = lab.explore(f).iloc[-1]
+        self.assertEqual(old["Forecast daily %"], new["Forecast daily %"])
+        self.assertGreater(new["Absolute move %"], old["Absolute move %"])
+
+    def test_equal_risk_budgets_reconcile_without_equal_capital(self):
+        shocks = np.array([[0.02, 0.01], [0.02, -0.01], [-0.02, 0.01], [-0.02, -0.01]])
+        prices = 100 * np.vstack([np.ones(2), (1 + shocks).cumprod(axis=0)])
+        f = panel({"SPY": prices[:, 0], "TLT": prices[:, 1]})
+        out = lesson(79).explore(f)
+        np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
+        np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
+
+    def test_purging_removes_labels_ending_on_the_test_boundary(self):
+        f = panel({"SPY": 100 + np.arange(200)})
+        out = lesson(93).explore(f)
+        self.assertEqual(out["Purged"].tolist(), [1, 5, 21, 63])
+        self.assertTrue((out["Safe count"] + out["Purged"] == out["Naive count"]).all())
+
+    def test_stateful_book_drifts_between_trades_and_charges_both_legs(self):
+        returns = pd.DataFrame(
+            {"A": [1.0, 0.0, 0.0], "B": [0.0, 0.0, 0.0]}, index=["a", "b", "c"]
+        )
+        targets = pd.DataFrame(0.5, index=["a", "c"], columns=returns.columns)
+        out = q.account(returns, targets, cost_bps=10)
+        np.testing.assert_allclose(out.Traded, [1.0, 0.0, 1 / 3])
+        np.testing.assert_allclose(out.Net, [(1 - 0.001) * 1.5 - 1, 0, -0.001 / 3])
+
+    def test_trade_signals_and_walkforward_weights_use_only_available_data(self):
+        shock = np.tile([0.012, -0.007, 0.004, -0.005], 50)
+        f = panel(
+            {
+                "SPY": 100 * (1 + shock).cumprod(),
+                "TLT": 100 * (1 + np.roll(shock, 1) / 2).cumprod(),
+            }
+        )
+        lab = lesson(100)
+        with patch.object(q, "account", wraps=q.account) as book:
+            lab.explore(f)
+            before = book.call_args_list[0].args[1].iloc[0]
+            f.loc[64:, "SPY"] *= (
+                1.25  # shock the embargo interval, just before first earned return
+            )
+            lab.explore(f)
+            after = book.call_args_list[2].args[1].iloc[0]
+        pd.testing.assert_series_equal(before, after)
+        signal = lesson(85).explore(
+            panel({"SPY": 100 + np.r_[np.arange(28), np.arange(28)[::-1]]})
+        )
+        self.assertTrue(
+            (
+                signal["Decision"].shift(2).iloc[2:]
+                == signal["Held for interval"].iloc[2:]
+            ).all()
+        )

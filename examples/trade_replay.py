@@ -1,0 +1,193 @@
+"""Dated US equity/ETF bars and a cash-only, next-session historical execution model."""
+
+from math import floor
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+import lab
+
+FIELDS = ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
+X = ["Day bp", "Week bp", "Gap bp", "Range bp", "Vol bp", "Relative volume"]
+Y = "Next session bp"
+FEE_BP = 5.0
+START_USD = 10_000.0
+# Selling at the close must cover the percentage cost on BOTH notionals.
+HURDLE = 10_000 * ((1 + FEE_BP / 10_000) / (1 - FEE_BP / 10_000) - 1)
+
+
+def bars(symbol):
+    raw = yf.download(
+        symbol,
+        start="2022-01-01",
+        end="2026-01-01",
+        auto_adjust=False,
+        group_by="column",
+        multi_level_index=True,
+        progress=False,
+        threads=False,
+    )
+    data = lab.check(raw).xs(symbol, axis=1, level="Ticker")[FIELDS]
+    return lab.dated(data).assign(Ticker=symbol)
+
+
+def checked_bars(frame):
+    if frame.Ticker.nunique(dropna=False) != 1 or frame.Ticker.isna().any():
+        raise ValueError("expected one identified ticker")
+    p = frame.set_index("Date").sort_index()
+    if (
+        not p.index.is_unique
+        or p.index.hasnans
+        or not np.isfinite(p[FIELDS]).all().all()
+        or (p[FIELDS] <= 0).any().any()
+    ):
+        raise ValueError("need unique dates and complete positive market bars")
+    if (
+        (p.Low > p[["Open", "Close"]].min(axis=1))
+        | (p.High < p[["Open", "Close"]].max(axis=1))
+    ).any():
+        raise ValueError("invalid OHLC range")
+    return p
+
+
+def panel(frame):
+    p = checked_bars(frame)
+    day = p["Adj Close"].pct_change(fill_method=None) * 10000
+    rows = pd.DataFrame(
+        {
+            "Day bp": day,
+            "Week bp": p["Adj Close"].pct_change(5, fill_method=None) * 10000,
+            "Gap bp": (p.Open / p.Close.shift() - 1) * 10000,
+            "Range bp": (p.High - p.Low) / p.Close * 10000,
+            "Vol bp": day.rolling(20).std(),
+            "Relative volume": p.Volume / p.Volume.rolling(20).median(),
+            "Ticker": p.Ticker,
+            "Signal close USD": p.Close,
+            "Trade date": p.index.to_series().shift(-1),
+            "Open USD": p.Open.shift(-1),
+            "Close USD": p.Close.shift(-1),
+            Y: ((p.Close / p.Open - 1) * 10000).shift(-1),
+        }
+    )
+    return rows.dropna()
+
+
+def inner_split(train):
+    """Last quarter of prior history calibrates; labels touching its start are purged."""
+    calibration = train.iloc[3 * len(train) // 4 :]
+    return train.loc[train["Trade date"] < calibration.index[0]], calibration
+
+
+def classifier(train, features):
+    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))
+    model.fit(train[X], train[Y] > HURDLE)
+    return model.predict_proba(features)[:, 1]
+
+
+def signals(rows, decide, refit=None):
+    test = rows.loc[rows["Trade date"].between("2025-01-01", "2025-12-31")].copy()
+    if test.empty:
+        raise ValueError("no evaluation sessions")
+    blocks = []
+    step = len(test) if refit is None else refit
+    for start in range(0, len(test), step):
+        block = test.iloc[start : start + step].copy()
+        train = rows.loc[rows["Trade date"] < block.index[0]]
+        if len(train) < 252:
+            raise ValueError("need at least 252 earlier labeled sessions")
+        score, fraction = decide(train, block[X])  # never pass test prices or outcomes
+        block["Score"] = np.asarray(score, dtype=float)
+        block["Allocation"] = np.asarray(fraction, dtype=float)
+        if (
+            not np.isfinite(block[["Score", "Allocation"]]).all().all()
+            or not block.Allocation.between(0, 1).all()
+        ):
+            raise ValueError("expected finite scores and long-only allocations")
+        block["Last fit outcome"] = train["Trade date"].iloc[-1]
+        blocks.append(block)
+    return pd.concat(blocks)
+
+
+def account(days, fractions, fee_bp=FEE_BP):
+    """Pre-size a 2%-above-close opening limit; unfilled orders expire. Flat each night."""
+    prices = days[["Signal close USD", "Open USD", "Close USD"]]
+    if not np.isfinite(prices).all().all() or (prices <= 0).any().any():
+        raise ValueError("need finite positive signal and execution prices")
+    if isinstance(fractions, pd.Series) and not fractions.index.equals(days.index):
+        raise ValueError("allocation dates must match the execution rows in order")
+    fractions = np.asarray(fractions, dtype=float)
+    if (
+        fractions.shape != (len(days),)
+        or not np.isfinite(fractions).all()
+        or ((fractions < 0) | (fractions > 1)).any()
+    ):
+        raise ValueError("need one finite allocation between zero and one per session")
+    if not np.isfinite(fee_bp) or not 0 <= fee_bp < 10_000:
+        raise ValueError("fee must be finite and between zero and 10000 bp, exclusive")
+    fee = fee_bp / 10000
+    cash = START_USD
+    records = []
+    for prev, opening, close, weight in zip(
+        days["Signal close USD"],
+        days["Open USD"],
+        days["Close USD"],
+        fractions,
+        strict=True,
+    ):
+        limit = floor(prev * 1.02 * 100 + 1e-8) / 100
+        if limit <= 0:
+            raise ValueError("signal price is too small for a positive cent-rounded limit")
+        requested = floor(cash * weight / (limit * (1 + fee)))
+        shares = requested if opening <= limit else 0
+        gross = shares * (close - opening)
+        costs = shares * (opening + close) * fee
+        cash += gross - costs
+        records.append((limit, requested, shares, gross, costs, gross - costs, cash))
+    return pd.DataFrame(
+        records,
+        columns=[
+            "Limit USD",
+            "Requested",
+            "Shares",
+            "Gross USD",
+            "Costs USD",
+            "Net USD",
+            "Equity USD",
+        ],
+        index=days.index,
+    )
+
+
+def replay(frame, decide, score_name, *, refit=None, stress=False):
+    days = signals(panel(frame), decide, refit)
+    result = days[
+        [
+            "Ticker",
+            "Trade date",
+            "Last fit outcome",
+            "Signal close USD",
+            "Open USD",
+            "Close USD",
+            "Score",
+            "Allocation",
+        ]
+    ].rename(columns={"Score": score_name})
+    return settle(result, stress=stress)
+
+
+def settle(result, *, stress=False):
+    """Apply the same execution rules to each decision and the daily-entry benchmark."""
+    book = account(result, result.Allocation)
+    baseline = account(result, np.ones(len(result)))
+    result = result.join(book).assign(
+        **{"Benchmark USD": baseline["Equity USD"], "Fee bp/side": FEE_BP}
+    )
+    if stress:
+        result["Stress equity USD"] = account(result, result.Allocation, fee_bp=15)[
+            "Equity USD"
+        ]
+    return result.rename_axis("Signal date").reset_index()

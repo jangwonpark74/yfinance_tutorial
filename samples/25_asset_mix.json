@@ -1,0 +1,36 @@
+{
+  "captured_utc": "2026-11-27T15:22:51+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "25_asset_mix",
+  "columns": [
+    "Asset class",
+    "Weight"
+  ],
+  "rows": [
+    [
+      "cashPosition",
+      0.00059999997
+    ],
+    [
+      "stockPosition",
+      0.9994
+    ],
+    [
+      "bondPosition",
+      0.0
+    ],
+    [
+      "preferredPosition",
+      0.0
+    ],
+    [
+      "convertiblePosition",
+      0.0
+    ],
+    [
+      "otherPosition",
+      0.0
+    ]
+  ]
+}

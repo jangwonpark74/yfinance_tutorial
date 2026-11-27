@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Test variance scaling across disjoint blocks · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><p class="kicker">LAB 60 / 150 &nbsp; · &nbsp; Return distributions and path risk</p>
+<h1>Test variance scaling across disjoint blocks</h1><p class="lede">Does multi-day log-return variance scale in proportion to the horizon?</p>
+<div class="tags"><code>yf.download + variance ratio</code><span>Test variance scaling across disjoint blocks</span></div>
+<nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A common shortcut treats a week’s uncertainty as the accumulation of independent daily surprises. That shortcut can mislead if price moves tend to reinforce or undo one another. This comparison asks whether actual five-session swings matched the daily-based expectation.</p><p><strong>How to read this example.</strong> A ratio above one means the longer moves varied more than the shortcut suggested; below one means less. It is a clue about the path in this sample, not proof of a profitable trend or of an inevitable reversal.</p></section>
+<div class="spread"><section><h2>What you’ll do</h2><ol class="steps"><li>Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.</li><li>Compare variance of complete five-day sums to five times the daily variance on exactly those days.</li></ol></section>
+<aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run python examples/60_variance_ratio.py
+uv run python examples/60_variance_ratio.py --live</code></pre></div>
+<a class="" href="../examples/60_variance_ratio.py">Open Python file ↗</a> · <a class="" href="../samples/60_variance_ratio.json">Inspect saved input ↗</a> · <a class="" href="../examples/quant_input.py">Price validation and portfolio accounting ↗</a></aside></div>
+<section id="terminology" aria-labelledby="terminology-title"><p class="kicker">VOCABULARY / THIS EXAMPLE</p><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Variance ratio</dt><dd>Here variance of five-day log-return sums divided by five times daily log-return variance on the included dates. A value near one is consistent with linear variance scaling in this sample.</dd><dt>Disjoint blocks</dt><dd>Consecutive groups that share no observations. The lab uses complete five-return blocks and discards the incomplete remainder, keeping numerator and denominator on the same dates.</dd><dt>Descriptive statistic versus test</dt><dd>A descriptive ratio reports the observed sample relationship. Without a specified sampling distribution or robust test procedure, departure from one alone is not statistical rejection.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 60</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Test variance scaling across disjoint blocks</h3><p>Compare the ratio with one, not zero. Non-overlapping blocks reduce the number of observations.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Test variance scaling across disjoint blocks, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Test variance scaling across disjoint blocks. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDMuMDAwMjQgCkwgNDkuOTc3NDI3IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyAxNDQuOTk4OTc5IApMIDQ5Ljk3NzQyNyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTE5NmE3NmMzNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyAxNDQuOTk4OTc5IApMIDQ5Ljk3NzQyNyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTE5NmE3NmMzNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im0yOTE0YWJmZGFiIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTI5MTRhYmZkYWIiIHg9IjQ5Ljk3NzQyNyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjQ5Ljk3NzQyNyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDkuOTc3NDI3IDE2MC4zNTY0MDEpIj4wLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMTE5LjU5NzUzNSAxNDQuOTk4OTc5IApMIDExOS41OTc1MzUgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDkxOTZhNzZjMzQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20yOTE0YWJmZGFiIiB4PSIxMTkuNTk3NTM1IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTE5LjU5NzUzNSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTE5LjU5NzUzNSAxNjAuMzU2NDAxKSI+MC4yPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8cGF0aCBkPSJNIDE4OS4yMTc2NDIgMTQ0Ljk5ODk3OSAKTCAxODkuMjE3NjQyIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5MTk2YTc2YzM0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF83Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjkxNGFiZmRhYiIgeD0iMTg5LjIxNzY0MiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8zIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE4OS4yMTc2NDIiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE4OS4yMTc2NDIgMTYwLjM1NjQwMSkiPjAuNDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF84Ij4KICAgICAgPHBhdGggZD0iTSAyNTguODM3NzQ5IDE0NC45OTg5NzkgCkwgMjU4LjgzNzc0OSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTE5NmE3NmMzNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTI5MTRhYmZkYWIiIHg9IjI1OC44Mzc3NDkiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNTguODM3NzQ5IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNTguODM3NzQ5IDE2MC4zNTY0MDEpIj4wLjY8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8cGF0aCBkPSJNIDMyOC40NTc4NTYgMTQ0Ljk5ODk3OSAKTCAzMjguNDU3ODU2IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5MTk2YTc2YzM0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTI5MTRhYmZkYWIiIHg9IjMyOC40NTc4NTYiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMjguNDU3ODU2IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMjguNDU3ODU2IDE2MC4zNTY0MDEpIj4wLjg8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzYiPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8cGF0aCBkPSJNIDM5OC4wNzc5NjMgMTQ0Ljk5ODk3OSAKTCAzOTguMDc3OTYzIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5MTk2YTc2YzM0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTI5MTRhYmZkYWIiIHg9IjM5OC4wNzc5NjMiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzOTguMDc3OTYzIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzOTguMDc3OTYzIDE2MC4zNTY0MDEpIj4xLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNyI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzNS44ODg1OTQiIHk9IjE3NC41OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzNS44ODg1OTQgMTc0LjU5NzQxNikiPkZpdmUtZGF5IHZhcmlhbmNlIC8gc2NhbGVkIGRhaWx5IHZhcmlhbmNlPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMiI+CiAgICA8ZyBpZD0ieXRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1kZWI5NmJhOTFiIiBkPSJNIDAgMCAKTCAtMy41IDAgCiIgc3R5bGU9InN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9kZWZzPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZWI5NmJhOTFiIiB4PSI0OS45Nzc0MjciIHk9IjIwLjczMTU3MiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF84Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQyLjk3NzQyNyIgeT0iMjQuOTEwMjgzIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0Mi45Nzc0MjcgMjQuOTEwMjgzKSI+U1BZPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZGViOTZiYTkxYiIgeD0iNDkuOTc3NDI3IiB5PSI1Ni4yNDM1OTciIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0Mi45Nzc0MjciIHk9IjYwLjQyMjMwOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDIuOTc3NDI3IDYwLjQyMjMwOCkiPlFRUTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWRlYjk2YmE5MWIiIHg9IjQ5Ljk3NzQyNyIgeT0iOTEuNzU1NjIyIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEwIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQyLjk3NzQyNyIgeT0iOTUuOTM0MzMzIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0Mi45Nzc0MjcgOTUuOTM0MzMzKSI+VExUPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZGViOTZiYTkxYiIgeD0iNDkuOTc3NDI3IiB5PSIxMjcuMjY3NjQ3IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzExIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQyLjk3NzQyNyIgeT0iMTMxLjQ0NjM1OCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDIuOTc3NDI3IDEzMS40NDYzNTgpIj5HTEQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTIiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTc4OTYiIHk9IjczLjk5OTYwOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5Nzg5NiA3My45OTk2MDkpIj5Bc3NldDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyA5LjQ1NDcyOCAKTCAzOTIuNDQ4OTIyIDkuNDU0NzI4IApMIDM5Mi40NDg5MjIgMzIuMDA4NDE1IApMIDQ5Ljk3NzQyNyAzMi4wMDg0MTUgCnoKIiBjbGlwLXBhdGg9InVybCgjcDkxOTZhNzZjMzQpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNCI+CiAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyA0NC45NjY3NTMgCkwgNDA0LjA5MzkzNSA0NC45NjY3NTMgCkwgNDA0LjA5MzkzNSA2Ny41MjA0NCAKTCA0OS45Nzc0MjcgNjcuNTIwNDQgCnoKIiBjbGlwLXBhdGg9InVybCgjcDkxOTZhNzZjMzQpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNSI+CiAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyA4MC40Nzg3NzggCkwgMzQ0LjU1OSA4MC40Nzg3NzggCkwgMzQ0LjU1OSAxMDMuMDMyNDY2IApMIDQ5Ljk3NzQyNyAxMDMuMDMyNDY2IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A5MTk2YTc2YzM0KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzYiPgogICAgPHBhdGggZD0iTSA0OS45Nzc0MjcgMTE1Ljk5MDgwMyAKTCA0MDEuMDE2NTYzIDExNS45OTA4MDMgCkwgNDAxLjAxNjU2MyAxMzguNTQ0NDkxIApMIDQ5Ljk3NzQyNyAxMzguNTQ0NDkxIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A5MTk2YTc2YzM0KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzciPgogICAgPHBhdGggZD0iTSA0OS45Nzc0MjcgMTQ0Ljk5ODk3OSAKTCA0OS45Nzc0MjcgMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF84Ij4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDkxOTZhNzZjMzQiPgogICA8cmVjdCB4PSI0OS45Nzc0MjciIHk9IjMuMDAwMjQiIHdpZHRoPSIzNzEuODIyMzMzIiBoZWlnaHQ9IjE0MS45OTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 4 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Test variance scaling across disjoint blocks"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Asset</th>
+      <th>Variance ratio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPY</td>
+      <td>0.984</td>
+    </tr>
+    <tr>
+      <td>QQQ</td>
+      <td>1.017</td>
+    </tr>
+    <tr>
+      <td>TLT</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>GLD</td>
+      <td>1.008</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><p class="kicker">FROM INPUT TO ANSWER</p><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY, QQQ, TLT, GLD. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>60_variance_ratio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 5 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+      <th>GLD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>258.914</td>
+      <td>86.767</td>
+      <td>171.060</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>260.148</td>
+      <td>87.955</td>
+      <td>172.670</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>256.075</td>
+      <td>88.323</td>
+      <td>170.520</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Logs add exactly across time. Under uncorrelated, constant-variance increments the population benchmark is one. Cropping the remainder keeps the numerator and denominator on the same sample.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>60_variance_ratio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">//</span> <span class="n">k</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">))</span> <span class="o">//</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">daily</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">daily</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">daily</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span><span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">ratio</span><span class="p">,</span> <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">block</span><span class="p">)})</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Asset</th>
+      <th>Variance ratio</th>
+      <th>Complete blocks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPY</td>
+      <td>0.984</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>QQQ</td>
+      <td>1.017</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>TLT</td>
+      <td>0.846</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>GLD</td>
+      <td>1.008</td>
+      <td>100</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> For QQQ, 100 complete blocks give a variance ratio of 1.017.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>60_variance_ratio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + variance ratio"</span><span class="p">,</span>
+    <span class="s2">"Test variance scaling across disjoint blocks"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">//</span> <span class="n">k</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">))</span> <span class="o">//</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">daily</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="n">daily</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">daily</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span><span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">ratio</span><span class="p">,</span> <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">block</span><span class="p">)})</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Shift the block start by one date. Is the apparent departure from one stable?</p><small>Edit explore() to practice on the sample; changes to fetch() need --live.</small></section>
+<section class="caution"><h2>One thing to watch</h2><p>This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-robust hypothesis test.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/59_serial_dependence.html">← Read a return autocorrelation profile</a><a class="" href="../lessons/61_ewma_forecast.html">Next: Forecast next-session risk with EWMA →</a></nav></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

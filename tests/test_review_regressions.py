@@ -1,0 +1,221 @@
+"""Small counterexamples found while reviewing the complete course; no network."""
+
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, load
+import quant_input as q
+import trade_replay as tr
+
+
+def lesson(number):
+    return load(next(EXAMPLES.glob(f"{number:02d}_*.py")))
+
+
+def prices():
+    moves = np.array([[0.02, 0.005], [-0.01, 0.01], [0.03, -0.005], [-0.02, 0.0]])
+    path = 100 * np.vstack([np.ones(2), (1 + moves).cumprod(axis=0)])
+    return pd.DataFrame(
+        {
+            "Date": pd.bdate_range("2024-01-02", periods=len(path)).strftime("%Y-%m-%d"),
+            "SPY": path[:, 0],
+            "TLT": path[:, 1],
+        }
+    )
+
+
+class ReviewRegressions(unittest.TestCase):
+    def test_weekly_bars_keep_incomplete_fields_unknown(self):
+        frame = pd.DataFrame(
+            {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],
+             "Open": [10, 11, 12], "High": [11, np.nan, 13], "Low": [9, 10, 11],
+             "Close": [10, 11, 12], "Volume": [100, np.nan, 300]}
+        )
+        week = lesson(4).explore(frame).iloc[0]
+        self.assertEqual(week["Sessions"], 3)
+        self.assertEqual(week["Open"], 10)
+        self.assertEqual(week["Close"], 12)
+        for column in ("High", "Volume"):
+            with self.subTest(column=column):
+                self.assertTrue(pd.isna(week[column]))
+
+    def test_quarterly_distributions_do_not_sum_across_missing_events(self):
+        frame = pd.DataFrame(
+            {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"], "Dividends": [0, np.nan, 1]}
+        )
+        quarter = lesson(35).explore(frame).iloc[0]
+        self.assertEqual(quarter["Bars with data"], 2)
+        self.assertEqual(quarter["Positive events"], 1)
+        with self.subTest(field="cash total"):
+            self.assertTrue(pd.isna(quarter["Cash / share USD"]))
+        with self.subTest(field="missing count"):
+            self.assertIn("Missing bars", quarter.index)
+            self.assertEqual(quarter["Missing bars"], 1)
+
+    def test_two_asset_allocations_follow_ticker_labels_not_column_position(self):
+        frame = prices()
+        for number in (75, 78):
+            with self.subTest(lesson=number):
+                module = lesson(number)
+                pd.testing.assert_frame_equal(
+                    module.explore(frame), module.explore(frame[["Date", "TLT", "SPY"]])
+                )
+
+    def test_return_statistics_need_at_least_two_observed_returns(self):
+        for length in (1, 2):
+            with self.subTest(closes=length), self.assertRaises(ValueError):
+                q.returns(prices().iloc[:length])
+
+    def test_quant_dates_must_be_real_iso_calendar_dates(self):
+        for date in ("not-a-date", "2024-02-30", "2024-1-2"):
+            frame = prices()
+            frame.loc[0, "Date"] = date
+            with self.subTest(date=date), self.assertRaises(ValueError):
+                q.prices(frame)
+
+    def test_quant_panels_cannot_have_duplicate_asset_labels(self):
+        frame = prices().rename(columns={"TLT": "SPY"})
+        with self.assertRaises(ValueError):
+            q.prices(frame)
+
+    def test_portfolio_book_rejects_invalid_returns_and_nonchronological_rows(self):
+        valid = pd.DataFrame({"SPY": [0.01, -0.01, 0.02]}, index=["a", "b", "c"])
+        invalid = [valid.assign(SPY=[0.01, value, 0.02]) for value in (np.nan, np.inf, -1, -1.1)]
+        invalid += [valid.set_axis(["a", "a", "c"]), valid.iloc[::-1]]
+        for frame in invalid:
+            target = pd.DataFrame({"SPY": [1.0]}, index=[frame.index[0]])
+            with self.subTest(returns=frame.to_dict("list"), dates=frame.index.tolist()):
+                with self.assertRaises(ValueError):
+                    q.account(frame, target)
+
+    def test_portfolio_book_retains_long_only_target_validation(self):
+        returns = pd.DataFrame({"SPY": [0.01]}, index=["a"])
+        for weight in (-0.1, 1.1, np.nan, np.inf):
+            target = pd.DataFrame({"SPY": [weight]}, index=["a"])
+            with self.subTest(weight=weight), self.assertRaises(ValueError):
+                q.account(returns, target)
+
+    def test_trade_book_rejects_invalid_costs(self):
+        days = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [101.0]})
+        for fee in (-1, np.nan, np.inf, 10_000, 20_000):
+            with self.subTest(fee=fee), self.assertRaises(ValueError):
+                tr.account(days, [1.0], fee_bp=fee)
+
+    def test_trade_book_rejects_invalid_prices_and_allocations(self):
+        days = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [101.0]})
+        for column in days.columns:
+            for value in (0, -1, np.nan, np.inf):
+                changed = days.copy()
+                changed.loc[0, column] = value
+                with self.subTest(column=column, price=value), self.assertRaises(ValueError):
+                    tr.account(changed, [1.0])
+        for allocation in (-0.1, 1.1, np.nan, np.inf):
+            with self.subTest(allocation=allocation), self.assertRaises(ValueError):
+                tr.account(days, [allocation])
+
+    def test_trade_book_rejects_misaligned_labeled_allocations(self):
+        days = pd.DataFrame(
+            {"Signal close USD": [100.0, 100.0], "Open USD": [100.0, 100.0], "Close USD": [101.0, 99.0]},
+            index=["2025-01-02", "2025-01-03"],
+        )
+        fractions = pd.Series([0.0, 1.0], index=days.index[::-1])
+        with self.assertRaises(ValueError):
+            tr.account(days, fractions)
+
+    def test_ml_trading_evaluation_stays_inside_2025(self):
+        dates = pd.bdate_range("2023-01-02", "2026-01-09")
+        rows = pd.DataFrame(0.0, index=dates.strftime("%Y-%m-%d"), columns=tr.X)
+        rows["Trade date"] = (dates + pd.offsets.BDay()).strftime("%Y-%m-%d")
+
+        def decide(train, features):
+            self.assertGreaterEqual(len(train), 252)
+            self.assertEqual(features.columns.tolist(), tr.X)
+            return np.zeros(len(features)), np.zeros(len(features))
+
+        result = tr.signals(rows, decide)
+        self.assertTrue(result["Trade date"].between("2025-01-01", "2025-12-31").all())
+        self.assertTrue((result["Last fit outcome"] < result.index).all())
+
+    def test_option_activity_keeps_expirations_separate(self):
+        frame = pd.DataFrame(
+            {"Expiry": ["2025-01-17", "2025-02-21", "2025-01-17"],
+             "Side": ["call", "call", "put"], "volume": [10, 20, 30], "openInterest": [20, 100, 100]}
+        )
+        result = lesson(44).explore(frame).set_index(["Expiry", "Side"])
+        self.assertEqual(len(result), 3)
+        self.assertEqual(result.loc[("2025-01-17", "call"), "Volume / OI"], 0.5)
+        self.assertEqual(result.loc[("2025-02-21", "call"), "Volume / OI"], 0.2)
+
+    def test_option_activity_rejects_negative_or_nonfinite_counts(self):
+        frame = pd.DataFrame(
+            {"Expiry": ["2025-01-17"] * 2, "Side": ["call"] * 2,
+             "volume": [10.0, 20.0], "openInterest": [20.0, 100.0]}
+        )
+        for column in ("volume", "openInterest"):
+            for invalid in (-1, np.nan, np.inf, -np.inf):
+                changed = frame.copy()
+                changed.loc[0, column] = invalid
+                with self.subTest(column=column, count=invalid):
+                    row = lesson(44).explore(changed).iloc[0]
+                    self.assertTrue(pd.isna(row["Volume / OI"]))
+
+    def test_infinite_option_quotes_are_unavailable(self):
+        frame = pd.DataFrame(
+            {"Expiry": ["2025-01-17"] * 3, "Side": ["call"] * 3,
+             "strike": [100, 101, 102], "bid": [1, 2, np.inf], "ask": [3, np.inf, np.inf],
+             "impliedVolatility": [0, np.inf, -0.1]}
+        )
+        with self.subTest(lesson=11):
+            chain = lesson(11).explore(frame.copy())
+            self.assertEqual(chain["Mid USD"].iloc[0], 2)
+            self.assertTrue(chain["Mid USD"].iloc[1:].isna().all())
+            self.assertTrue(chain["Quoted IV %"].isna().all())
+        with self.subTest(lesson=43):
+            spreads = lesson(43).explore(frame.copy())
+            self.assertEqual(spreads["Usable quote"].tolist(), [True, False, False])
+            self.assertTrue(spreads["Spread / mid %"].iloc[1:].isna().all())
+
+    def test_paired_and_term_structure_iv_require_finite_positive_values(self):
+        for invalid in (0, -1, np.inf, -np.inf):
+            paired = pd.DataFrame(
+                {"Expiry": ["2025-01-17"] * 2, "Side": ["call", "put"],
+                 "strike": [100, 100], "impliedVolatility": [invalid, 0.2]}
+            )
+            with self.subTest(lesson=45, iv=invalid):
+                row = lesson(45).explore(paired).iloc[0]
+                self.assertTrue(pd.isna(row["Call IV %"]))
+                self.assertAlmostEqual(row["Put IV %"], 20)
+                self.assertTrue(pd.isna(row["Put minus call pp"]))
+            term = paired.iloc[[0]].assign(Target=7, Days=7, Spot=100)
+            with self.subTest(lesson=46, iv=invalid):
+                self.assertTrue(pd.isna(lesson(46).explore(term)["Call IV %"].iloc[0]))
+
+    def test_training_and_warmup_labs_reject_insufficient_history(self):
+        frame = pd.DataFrame(
+            {"Date": ["2024-01-02", "2024-01-03", "2024-01-04"],
+             "SPY": [100.0, 101.0, 99.0], "QQQ": [100.0, 102.0, 98.0]}
+        )
+        for number in (70, 84, 91, 94, 99):
+            with self.subTest(lesson=number), self.assertRaises(ValueError):
+                lesson(number).explore(frame.copy())
+
+    def test_valuation_scenarios_require_one_finite_snapshot(self):
+        frame = pd.DataFrame([{"Session": "2025-01-10", "Close": 100.0, "low": 3.0, "avg": 4.0, "high": 5.0}])
+        for invalid in (pd.concat([frame, frame], ignore_index=True), frame.assign(Close=np.inf)):
+            with self.subTest(frame=invalid.to_dict("list")), self.assertRaises(ValueError):
+                lesson(102).explore(invalid)
+
+    def test_nonfinite_peer_inputs_cannot_create_valuation_multiples(self):
+        frame = pd.DataFrame(
+            {"Ticker": ["A", "B", "C"], "Session": ["2025-01-10"] * 3,
+             "Close": [100.0, 200.0, 600.0], "avg": [10.0, 10.0, 10.0]}
+        )
+        for column in ("Close", "avg"):
+            invalid = frame.copy()
+            invalid.loc[1, column] = np.inf
+            result = lesson(101).explore(invalid).set_index("Ticker")
+            with self.subTest(column=column):
+                self.assertTrue(pd.isna(result.loc["B", "Forward P/E"]))
+                self.assertTrue(result["Premium %"].isna().all())

@@ -1,0 +1,95 @@
+"""Counterexamples for the equity-research desk: offline, with small known inputs."""
+
+import unittest
+
+import pandas as pd
+
+from test_advanced_labs import explore
+
+
+class EquityResearch(unittest.TestCase):
+    def test_premium_excludes_self_and_needs_two_observable_peers(self):
+        f = pd.DataFrame(
+            {
+                "Ticker": ["A", "B", "C"],
+                "Session": ["2025-01-10"] * 3,
+                "Close": [100, 200, 600],
+                "avg": [10, 10, 10],
+            }
+        )
+        self.assertAlmostEqual(explore(101, f).iloc[0]["Premium %"], -75)
+        f.loc[2, "avg"] = -1
+        out = explore(101, f)
+        self.assertTrue(out["Premium %"].isna().all())
+        self.assertTrue(pd.isna(out.iloc[2]["Forward P/E"]))
+        f.loc[2, "Session"] = "2025-01-09"
+        with self.assertRaisesRegex(ValueError, "session"):
+            explore(101, f)
+
+    def test_valuation_cases_keep_assumptions_separate_from_observations(self):
+        f = pd.DataFrame(
+            [{"Session": "2025-01-10", "Close": 100, "low": 3, "avg": 4, "high": None}]
+        )
+        out = explore(102, f).set_index("Case")
+        self.assertEqual(out.at["Base", "Implied USD"], 100)
+        self.assertEqual(out.at["Bear", "Price gap %"], -40)
+        self.assertTrue(pd.isna(out.at["Bull", "Price gap %"]))
+
+    def test_zero_buybacks_are_observed_but_unknown_buybacks_are_not(self):
+        f = pd.DataFrame(
+            {
+                "Fiscal end": ["2023", "2024", "2025"],
+                "FreeCashFlow": [6e9] * 3,
+                "CashDividendsPaid": [-4e9] * 3,
+                "RepurchaseOfCapitalStock": [0, None, -3e9],
+            }
+        )
+        out = explore(103, f).set_index("Fiscal end")
+        self.assertAlmostEqual(out.at["2023", "Cash left USD bn"], 2)
+        self.assertTrue(pd.isna(out.at["2024", "Cash left USD bn"]))
+        self.assertAlmostEqual(out.at["2025", "Cash left USD bn"], -1)
+
+    def test_after_close_beat_can_gap_down_and_missing_open_is_not_bridged(self):
+        f = pd.DataFrame(
+            {
+                "Date": ["2025-01-10", "2025-01-13", "2025-01-14"],
+                "Event time": [
+                    "2025-01-10T16:05:00-05:00",
+                    "2025-01-13T08:00:00-05:00",
+                    None,
+                ],
+                "EPS Estimate": [1, 2, None],
+                "Reported EPS": [1.1, 2.2, None],
+                "MSFT Close": [100, 100, 100],
+                "MSFT Open": [100, 98, 110],
+                "QQQ Close": [100, 101, 101],
+                "QQQ Open": [100, 101, 101],
+            }
+        )
+        out = explore(104, f)
+        self.assertEqual(len(out), 1)
+        self.assertAlmostEqual(out.iloc[0]["Relative gap pp"], -3)
+        self.assertAlmostEqual(out.iloc[0]["EPS surprise %"], 10)
+        f.loc[1, "MSFT Open"] = None
+        self.assertTrue(pd.isna(explore(104, f).iloc[0]["Relative gap pp"]))
+
+    def test_ticket_is_cash_capped_and_gap_loss_can_exceed_planned_loss(self):
+        f = pd.DataFrame(
+            {
+                "Date": pd.bdate_range("2025-01-01", periods=21).strftime("%Y-%m-%d"),
+                "High": [100.03] * 21,
+                "Low": [99.97] * 21,
+                "Close": [100.0] * 21,
+            }
+        )
+        out = explore(105, f).set_index("Exit case")
+        stop = out.loc["At stop"]
+        self.assertEqual(stop["Shares"], 99)
+        self.assertGreater(out.at["At target", "Net P/L USD"], 0)
+        self.assertLess(out.at["Gap through stop", "Net P/L USD"], stop["Net P/L USD"])
+        self.assertLessEqual(-stop["Net P/L USD"], stop["Risk budget USD"])
+        no_trade = explore(105, f.assign(High=100.01, Low=99.99))
+        self.assertTrue(no_trade["Shares"].eq(0).all())
+        f.loc[10, "Low"] = None
+        with self.assertRaises(ValueError):
+            explore(105, f)

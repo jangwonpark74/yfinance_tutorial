@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare EPS on the same basis · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><p class="kicker">LAB 09 / 150 &nbsp; · &nbsp; Applied workflows</p>
+<h1>Compare EPS on the same basis</h1><p class="lede">How different are GAAP and normalized analyst estimates for the very same period?</p>
+<div class="tags"><code>get_earnings_estimate</code><span>GAAP vs normalized EPS</span></div>
+<nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Earnings per share is the portion of a company’s profit attributed to one share. Standard accounting earnings include items that analysts may leave out when estimating ongoing earnings. Two forecasts for the same quarter can therefore disagree without either analyst predicting different sales.</p><p><strong>How to read this example.</strong> Compare the two estimates for the same fiscal period. A higher normalized figure invites a question: which expenses were excluded, and might they recur? It is not automatically the more accurate figure, and it should not be compared to a later result prepared on a different basis.</p></section>
+<div class="spread"><section><h2>What you’ll do</h2><ol class="steps"><li>Request AMZN analyst earnings estimates twice, explicitly setting methodology to gaap and normalized.</li><li>Align the consensus avg columns by fiscal period. 0q and +1q are the current and next quarters; 0y and +1y are the current and next fiscal years.</li><li>Subtract GAAP EPS from normalized EPS only when both are available. Read the sign before interpreting the difference.</li></ol></section>
+<aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run python examples/09_eps_basis.py
+uv run python examples/09_eps_basis.py --live</code></pre></div>
+<a class="" href="../examples/09_eps_basis.py">Open Python file ↗</a> · <a class="" href="../samples/09_eps_basis.json">Inspect saved input ↗</a></aside></div>
+<section id="terminology" aria-labelledby="terminology-title"><p class="kicker">VOCABULARY / THIS EXAMPLE</p><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>EPS</dt><dd>Earnings per share: earnings allocated to each share under the stated accounting and share-count basis. Match the fiscal horizon and currency before comparing two EPS estimates.</dd><dt>GAAP</dt><dd>Generally Accepted Accounting Principles. GAAP EPS follows the applicable accounting framework; the lab requests this estimate basis explicitly rather than assuming all EPS fields use it.</dd><dt>Normalized EPS</dt><dd>An adjusted earnings basis that removes selected items. Definitions can differ across providers and companies; its gap from GAAP EPS is a basis difference, not automatically earnings growth.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 09</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Two EPS definitions, matched by horizon</h3><p>Compare the estimates within a pair. Moving from a quarter to a year changes the earnings horizon as well as the amounts.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>gaap</li><li><i class="series-1"></i>normalized</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Two EPS definitions, matched by horizon, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Two EPS definitions, matched by horizon. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMzMuMTk5OTI4IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDMuMDAwMjQgCkwgMzMuMTk5OTI4IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDMzLjE5OTkyOCAxNDQuOTk4OTc5IApMIDMzLjE5OTkyOCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDMzLjE5OTkyOCAxNDQuOTk4OTc5IApMIDMzLjE5OTkyOCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1jZWYyNDI5MzllIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWNlZjI0MjkzOWUiIHg9IjMzLjE5OTkyOCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjMzLjE5OTkyOCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzMuMTk5OTI4IDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDkxLjAzMzc0NSAxNDQuOTk4OTc5IApMIDkxLjAzMzc0NSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWNlZjI0MjkzOWUiIHg9IjkxLjAzMzc0NSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjkxLjAzMzc0NSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgOTEuMDMzNzQ1IDE2MC4zNTY0MDEpIj4yPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8cGF0aCBkPSJNIDE0OC44Njc1NjIgMTQ0Ljk5ODk3OSAKTCAxNDguODY3NTYyIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AwNzRlNTk5MWRlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF83Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtY2VmMjQyOTM5ZSIgeD0iMTQ4Ljg2NzU2MiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8zIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE0OC44Njc1NjIiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE0OC44Njc1NjIgMTYwLjM1NjQwMSkiPjQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjA2LjcwMTM3OSAxNDQuOTk4OTc5IApMIDIwNi43MDEzNzkgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDA3NGU1OTkxZGUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21jZWYyNDI5MzllIiB4PSIyMDYuNzAxMzc5IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjA2LjcwMTM3OSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjA2LjcwMTM3OSAxNjAuMzU2NDAxKSI+NjwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjY0LjUzNTE5NiAxNDQuOTk4OTc5IApMIDI2NC41MzUxOTYgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDA3NGU1OTkxZGUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtY2VmMjQyOTM5ZSIgeD0iMjY0LjUzNTE5NiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF81Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI2NC41MzUxOTYiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI2NC41MzUxOTYgMTYwLjM1NjQwMSkiPjg8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzYiPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8cGF0aCBkPSJNIDMyMi4zNjkwMTMgMTQ0Ljk5ODk3OSAKTCAzMjIuMzY5MDEzIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AwNzRlNTk5MWRlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWNlZjI0MjkzOWUiIHg9IjMyMi4zNjkwMTMiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMjIuMzY5MDEzIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMjIuMzY5MDEzIDE2MC4zNTY0MDEpIj4xMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMzgwLjIwMjgzIDE0NC45OTg5NzkgCkwgMzgwLjIwMjgzIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AwNzRlNTk5MWRlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWNlZjI0MjkzOWUiIHg9IjM4MC4yMDI4MyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM4MC4yMDI4MyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzgwLjIwMjgzIDE2MC4zNTY0MDEpIj4xMjwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF84Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjI3LjQ5OTg0NCIgeT0iMTc0LjU5NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjI3LjQ5OTg0NCAxNzQuNTk3NDE2KSI+RXN0aW1hdGVkIGVhcm5pbmdzIMK3IFVTRC9zaGFyZTwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzIiPgogICAgPGcgaWQ9Inl0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMTYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtNzMxMTA3ZDg0ZiIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNzMxMTA3ZDg0ZiIgeD0iMzMuMTk5OTI4IiB5PSIyMS40MTc5MzUiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNi4xOTk5MjgiIHk9IjI1LjU5NjY0NiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjYuMTk5OTI4IDI1LjU5NjY0NikiPjBxPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNzMxMTA3ZDg0ZiIgeD0iMzMuMTk5OTI4IiB5PSI1Ni40NzIzODUiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTAiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMjYuMTk5OTI4IiB5PSI2MC42NTEwOTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI2LjE5OTkyOCA2MC42NTEwOTYpIj4rMXE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMTgiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203MzExMDdkODRmIiB4PSIzMy4xOTk5MjgiIHk9IjkxLjUyNjgzNCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNi4xOTk5MjgiIHk9Ijk1LjcwNTU0NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjYuMTk5OTI4IDk1LjcwNTU0NSkiPjB5PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE5Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNzMxMTA3ZDg0ZiIgeD0iMzMuMTk5OTI4IiB5PSIxMjYuNTgxMjgzIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEyIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjI2LjE5OTkyOCIgeT0iMTMwLjc1OTk5NCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjYuMTk5OTI4IDEzMC43NTk5OTQpIj4rMXk8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8zIj4KICAgIDxwYXRoIGQ9Ik0gMzMuMTk5OTI4IDkuNDU0NzI4IApMIDEwMi40NTk5NzIgOS40NTQ3MjggCkwgMTAyLjQ1OTk3MiAyMC41ODYyNjkgCkwgMzMuMTk5OTI4IDIwLjU4NjI2OSAKegoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gMzMuMTk5OTI4IDQ0LjUwOTE3NyAKTCA5OS43NDAwNDcgNDQuNTA5MTc3IApMIDk5Ljc0MDA0NyA1NS42NDA3MTggCkwgMzMuMTk5OTI4IDU1LjY0MDcxOCAKegoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF81Ij4KICAgIDxwYXRoIGQ9Ik0gMzMuMTk5OTI4IDc5LjU2MzYyNyAKTCA0MDMuMjk1MDA2IDc5LjU2MzYyNyAKTCA0MDMuMjk1MDA2IDkwLjY5NTE2NyAKTCAzMy4xOTk5MjggOTAuNjk1MTY3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3AwNzRlNTk5MWRlKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzYiPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggMTE0LjYxODA3NiAKTCAzNDEuNzU1Nzc2IDExNC42MTgwNzYgCkwgMzQxLjc1NTc3NiAxMjUuNzQ5NjE3IApMIDMzLjE5OTkyOCAxMjUuNzQ5NjE3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3AwNzRlNTk5MWRlKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzciPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggMjIuMjQ5NjAyIApMIDEwNS4yMzUxMjggMjIuMjQ5NjAyIApMIDEwNS4yMzUxMjggMzMuMzgxMTQzIApMIDMzLjE5OTkyOCAzMy4zODExNDMgCnoKIiBjbGlwLXBhdGg9InVybCgjcDA3NGU1OTkxZGUpIiBzdHlsZT0iZmlsbDogdXJsKCNoMmI2ODA2NjA0OCk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzgiPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggNTcuMzA0MDUyIApMIDEwMS45NzM4NzkgNTcuMzA0MDUyIApMIDEwMS45NzM4NzkgNjguNDM1NTkyIApMIDMzLjE5OTkyOCA2OC40MzU1OTIgCnoKIiBjbGlwLXBhdGg9InVybCgjcDA3NGU1OTkxZGUpIiBzdHlsZT0iZmlsbDogdXJsKCNoMmI2ODA2NjA0OCk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzkiPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggOTIuMzU4NTAxIApMIDMxMC44NzQ1NDIgOTIuMzU4NTAxIApMIDMxMC44NzQ1NDIgMTAzLjQ5MDA0MSAKTCAzMy4xOTk5MjggMTAzLjQ5MDA0MSAKegoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiB1cmwoI2gyYjY4MDY2MDQ4KTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTAiPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggMTI3LjQxMjk1IApMIDM0OS4xNDgzODQgMTI3LjQxMjk1IApMIDM0OS4xNDgzODQgMTM4LjU0NDQ5MSAKTCAzMy4xOTk5MjggMTM4LjU0NDQ5MSAKegoiIGNsaXAtcGF0aD0idXJsKCNwMDc0ZTU5OTFkZSkiIHN0eWxlPSJmaWxsOiB1cmwoI2gyYjY4MDY2MDQ4KTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTEiPgogICAgPHBhdGggZD0iTSAzMy4xOTk5MjggMTQ0Ljk5ODk3OSAKTCAzMy4xOTk5MjggMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xMiI+CiAgICA8cGF0aCBkPSJNIDMzLjE5OTkyOCAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzEiLz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzIiLz4KICA8L2c+CiA8L2c+CiA8ZGVmcz4KICA8Y2xpcFBhdGggaWQ9InAwNzRlNTk5MWRlIj4KICAgPHJlY3QgeD0iMzMuMTk5OTI4IiB5PSIzLjAwMDI0IiB3aWR0aD0iMzg4LjU5OTgzMiIgaGVpZ2h0PSIxNDEuOTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KIDxkZWZzPgogIDxwYXR0ZXJuIGlkPSJoMmI2ODA2NjA0OCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIj4KICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjczIiBoZWlnaHQ9IjczIiBmaWxsPSIjYjA0ZDIxIi8+CiAgIDxwYXRoIGQ9Ik0gLTM2IDM2IApMIDM2IC0zNiAKTSAtMzAgNDIgCkwgNDIgLTMwIApNIC0yNCA0OCAKTCA0OCAtMjQgCk0gLTE4IDU0IApMIDU0IC0xOCAKTSAtMTIgNjAgCkwgNjAgLTEyIApNIC02IDY2IApMIDY2IC02IApNIDAgNzIgCkwgNzIgMCAKTSA2IDc4IApMIDc4IDYgCk0gMTIgODQgCkwgODQgMTIgCk0gMTggOTAgCkwgOTAgMTggCk0gMjQgOTYgCkwgOTYgMjQgCk0gMzAgMTAyIApMIDEwMiAzMCAKTSAzNiAxMDggCkwgMTA4IDM2IAoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMS4wOyBzdHJva2UtbGluZWNhcDogYnV0dDsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogIDwvcGF0dGVybj4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 4 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Two EPS definitions, matched by horizon"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Period</th>
+      <th>gaap</th>
+      <th>normalized</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0q</td>
+      <td>2.395</td>
+      <td>2.491</td>
+    </tr>
+    <tr>
+      <td>+1q</td>
+      <td>2.301</td>
+      <td>2.378</td>
+    </tr>
+    <tr>
+      <td>0y</td>
+      <td>12.799</td>
+      <td>9.602</td>
+    </tr>
+    <tr>
+      <td>+1y</td>
+      <td>10.670</td>
+      <td>10.926</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><p class="kicker">FROM INPUT TO ANSWER</p><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>Each API request fixes one earnings methodology. Selecting <code>avg</code> yields a Series whose index is the fiscal period. Building a DataFrame from those two Series matches period labels, so a missing horizon on one side cannot shift every subsequent comparison.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>09_eps_basis.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"AMZN"</span><span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">basis</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gaap"</span><span class="p">,</span> <span class="s2">"normalized"</span><span class="p">):</span>
+        <span class="n">estimates</span> <span class="o">=</span> <span class="n">stock</span><span class="o">.</span><span class="n">get_earnings_estimate</span><span class="p">(</span><span class="n">methodology</span><span class="o">=</span><span class="n">basis</span><span class="p">)</span>
+        <span class="n">columns</span><span class="p">[</span><span class="n">basis</span><span class="p">]</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">])[</span><span class="s2">"avg"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="p">))</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Period"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 4 rows × 3 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Period</th>
+      <th>gaap</th>
+      <th>normalized</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0q</td>
+      <td>2.395</td>
+      <td>2.491</td>
+    </tr>
+    <tr>
+      <td>+1q</td>
+      <td>2.301</td>
+      <td>2.378</td>
+    </tr>
+    <tr>
+      <td>0y</td>
+      <td>12.799</td>
+      <td>9.602</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p><code>assign()</code> subtracts two columns on the same row. The subtraction order matters: a positive value means normalized consensus exceeds GAAP consensus for that horizon. With only one estimate, there is no meaningful difference to calculate; pandas leaves the result missing.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>09_eps_basis.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"Normalized minus GAAP"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"normalized"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"gaap"</span><span class="p">]}</span>
+    <span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:11:41+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Period</th>
+      <th>gaap</th>
+      <th>normalized</th>
+      <th>Normalized minus GAAP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0q</td>
+      <td>2.395</td>
+      <td>2.491</td>
+      <td>0.096</td>
+    </tr>
+    <tr>
+      <td>+1q</td>
+      <td>2.301</td>
+      <td>2.378</td>
+      <td>0.077</td>
+    </tr>
+    <tr>
+      <td>0y</td>
+      <td>12.799</td>
+      <td>9.602</td>
+      <td>-3.196</td>
+    </tr>
+    <tr>
+      <td>+1y</td>
+      <td>10.670</td>
+      <td>10.926</td>
+      <td>0.256</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For period 0q, normalized EPS 2.491 minus GAAP EPS 2.395 gives 0.096 per share. This is a difference between accounting bases, not a revision to an estimate over time.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>09_eps_basis.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"AMZN"</span><span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">basis</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gaap"</span><span class="p">,</span> <span class="s2">"normalized"</span><span class="p">):</span>
+        <span class="n">estimates</span> <span class="o">=</span> <span class="n">stock</span><span class="o">.</span><span class="n">get_earnings_estimate</span><span class="p">(</span><span class="n">methodology</span><span class="o">=</span><span class="n">basis</span><span class="p">)</span>
+        <span class="n">columns</span><span class="p">[</span><span class="n">basis</span><span class="p">]</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">])[</span><span class="s2">"avg"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="p">))</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Period"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"Normalized minus GAAP"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"normalized"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"gaap"</span><span class="p">]}</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Which period has the largest absolute gap? Why would comparing a GAAP current-year EPS to a normalized next-year EPS be misleading?</p><small>Edit explore() to practice on the sample; changes to fetch() need --live.</small></section>
+<section class="caution"><h2>One thing to watch</h2><p>These are changing analyst estimates, not reported earnings. Missing coverage is not zero EPS; do not fill either estimate with zero.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/08_exchange_sessions.html">← Look up exchange trading hours</a><a class="" href="../lessons/10_watchlist_events.html">Next: Read a watchlist calendar →</a></nav></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
