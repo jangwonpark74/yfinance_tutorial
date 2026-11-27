@@ -32,18 +32,21 @@ def explore(frame):
     risk = vol.shift(2)
     w = (0.10 / risk.where(risk > 0)).clip(upper=1)
     w = w.loc[risk.notna()].fillna(1.0)
+    if len(w) < 2:
+        raise ValueError('need two evaluated returns after volatility warm-up and execution lag')
     benchmark = r.loc[w.index]
     managed = w * benchmark
     rows = []
-    for label, ret, exposure in [
-        ("Buy and hold", benchmark, 1.0),
-        ("Capped target", managed, w.mean()),
+    for label, ret, exposure, target in [
+        ("Buy and hold", benchmark, 1.0, np.nan),
+        ("Capped target", managed, w.mean(), 10.0),
     ]:
         rows.append(
             {
                 "Policy": label,
                 "Realized vol %": 100 * ret.std() * np.sqrt(252),
-                "Target %": 10.0,
+                "Target %": target,
+                "Evaluated returns": len(ret),
                 "Mean exposure %": 100 * exposure,
             }
         )

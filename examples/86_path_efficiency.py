@@ -27,6 +27,8 @@ def fetch():
 
 def explore(frame):
     r = np.log1p(q.returns(frame)).tail(63)
+    if len(r) < 63:
+        raise ValueError('path efficiency needs 63 returns (64 observed closes)')
     distance = r.abs().sum()
     net = r.sum()
     return q.by_asset(

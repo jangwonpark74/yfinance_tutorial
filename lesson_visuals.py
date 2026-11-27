@@ -383,18 +383,18 @@ VIEWS = {
     ),
     45: View(
         "lines",
-        "Put and call IV at the same strikes",
+        "Which strikes have a comparable put–call IV gap?",
         "strike",
-        ("Call IV %", "Put IV %"),
-        "Quoted implied volatility · %",
-        "The vertical distance is the put–call IV gap in percentage points. Only compare markers at the same strike and expiry; tiny quoted values can be placeholders.",
+        ("Put minus call pp",),
+        "Put minus call IV · percentage points",
+        "A gap needs two IVs above the near-zero screen at the same expiry and strike. Missing points are not zero gaps; the table retains reported positive values.",
     ),
     46: View(
         "bars",
         "Near-spot call IV at actual listed maturities",
         "Days",
-        ("Call IV %",),
-        "Quoted implied volatility · %",
+        ("Screened IV %",),
+        "Screened implied volatility · %",
         "The row labels are actual days remaining, not the target horizons. No curve between the listed maturities has been estimated.",
     ),
     47: View(
@@ -452,7 +452,7 @@ SECOND_VIEWS = {
         "How many sessions formed each bar?",
         "Week ending",
         ("Sessions",),
-        "Observed closes · count",
+        "Observed session bars · count",
         "A short bucket can be a holiday week or just the edge of the requested interval.",
     ),
     13: View(

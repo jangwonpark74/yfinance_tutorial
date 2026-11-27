@@ -24,14 +24,15 @@ def fetch():
 
 
 def explore(frame):
-    daily = frame.set_index(pd.to_datetime(frame["Date"])).sort_index()
+    daily = lab.daily_panel(frame)
+    daily.index = pd.to_datetime(daily.index)
     weeks = daily.resample("W-FRI")
     result = weeks.agg(
         {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}
     )
     for field in result.columns:
         result[field] = result[field].where(weeks[field].count().eq(weeks.size()))
-    result["Sessions"] = weeks["Close"].count()
+    result["Sessions"] = weeks.size()
     result = result.loc[result["Sessions"] > 0]
     result.index = result.index.strftime("%Y-%m-%d")
     return result.rename_axis("Week ending").reset_index()

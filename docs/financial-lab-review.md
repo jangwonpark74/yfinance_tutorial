@@ -1,0 +1,1551 @@
+# Financial review of the yfinance labs
+
+For each lesson, inspect the named output, then try the countercheck before drawing a conclusion. The evidence below is the **first output row** from each saved replay, not a selected success. A dash means unknown, not zero. The capture time records retrieval, not when a fact first became public.
+
+**What changed:** Weekly session counts now survive a missing close; suspect option IVs remain visible but are excluded from comparisons; path and volatility estimates require enough observations; simulated accounts distinguish making money from merely losing less than a benchmark. See the [enhancement plan](plans/financial-lab-enhancements.md) for regression cases and research still needed.
+
+**Limits of the review:** Recomputing these outputs checks the examples, not the vendor. Revised adjusted prices, current analyst snapshots and bar-based simulated fills are not independent evidence of a tradable edge.
+
+## Price foundations
+
+### 01. Read your first price bars
+
+What does one row of ETF history actually tell you?
+
+**Saved evidence:** `Range USD` = **31.540** (row 1 of 5; captured 2026-11-27T15:10:47+00:00). [Lesson](../lessons/01_first_bars.html) · [Calculation](../examples/01_first_bars.py)
+
+**Financial cross-check:** Recalculate high minus low, then compare close minus open. A wide range with an unchanged close is consistent with substantial intraday risk and no price gain for an opening buyer.
+
+**Limit:** An in-progress session can change. The range is not a return, and volume is not a dollar amount.
+
+### 02. See what a dividend changes
+
+Why can two close-to-close returns for the same ETF disagree?
+
+**Saved evidence:** `Adj Close change %` = **—** (row 1 of 6; captured 2026-11-27T15:10:48+00:00). [Lesson](../lessons/02_prices_and_dividends.html) · [Calculation](../examples/02_prices_and_dividends.py)
+
+**Financial cross-check:** Isolate an ex-dividend session. Contrast the two return columns and explain why adding the dividend to the adjusted return would count the distribution twice.
+
+**Limit:** Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded, point-in-time prices. Adj Close history can be revised.
+
+### 03. Compare two tickers on the same dates
+
+How do you turn a multi-ticker download into comparable return columns?
+
+**Saved evidence:** `SPY change %` = **—** (row 1 of 5; captured 2026-11-27T15:10:49+00:00). [Lesson](../lessons/03_batch_returns.html) · [Calculation](../examples/03_batch_returns.py)
+
+**Financial cross-check:** Remove one QQQ close but keep SPY intact. The missing quote should interrupt QQQ returns on both adjoining intervals without changing SPY. Do not use yesterday’s carried price as evidence of zero risk.
+
+**Limit:** Do not drop incomplete rows before calculating changes: doing so can silently turn a multi-session move into a one-session return.
+
+### 04. Build weekly OHLCV from daily bars
+
+How would you summarize several trading sessions without losing the high or low?
+
+**Saved evidence:** `Sessions` = **2** (row 1 of 5; captured 2026-11-27T15:10:50+00:00). [Lesson](../lessons/04_weekly_bars.html) · [Calculation](../examples/04_weekly_bars.py)
+
+**Financial cross-check:** Reconcile session count to the dated input, not to the number of available closes or to five weekdays. An observed session with an unknown close can still contribute valid volume.
+
+**Limit:** Week ending is a bucket label, not necessarily a trading date. Boundary weeks and holiday weeks may have fewer than five observations.
+
+## Research tools
+
+### 05. Read a valuation table
+
+How does today’s trailing P/E compare with the values shown for earlier quarters?
+
+**Saved evidence:** `Forward P/E` = **24.038** (row 1 of 3; captured 2026-11-27T15:10:51+00:00). [Lesson](../lessons/05_valuations.html) · [Calculation](../examples/05_valuations.py)
+
+**Financial cross-check:** Hold price fixed and lower expected earnings. The forward multiple rises without the investor earning anything. Check that both earnings denominators are positive and on comparable accounting bases before comparing them.
+
+**Limit:** Quarter-end labels are not publication timestamps. A table retrieved today is not a point-in-time backtest input.
+
+### 06. Scope a sector to one market
+
+Which companies does Yahoo list in its UK technology sector view?
+
+**Saved evidence:** `Market weight %` = **23.281** (row 1 of 8; captured 2026-11-27T15:10:52+00:00). [Lesson](../lessons/06_regional_sector.html) · [Calculation](../examples/06_regional_sector.py)
+
+**Financial cross-check:** Identify the provider’s sector and region before naming a leader. A large weight in this slice does not imply a large share of the global industry, its revenues or its profits.
+
+**Limit:** A region-scoped sector listing is a current provider view, not a historical membership file or a list of portfolio weights.
+
+### 07. Build a dividend screen
+
+How do you ask Yahoo for five matching stocks instead of downloading hundreds?
+
+**Saved evidence:** `Symbol` = **ZWS** (row 1 of 5; captured 2026-11-27T15:11:39+00:00). [Lesson](../lessons/07_dividend_screen.html) · [Calculation](../examples/07_dividend_screen.py)
+
+**Financial cross-check:** The returned five are a screen, not a ranking by yield. For an income decision, obtain cash dividends, price and payment history; do not infer the missing inputs from order or ticker alone.
+
+**Limit:** A trailing payment is not a promise of a future dividend. A missing response is not evidence that no companies pay dividends.
+
+### 08. Look up exchange trading hours
+
+When does the regular session begin and end in the exchange’s own timezone?
+
+**Saved evidence:** `Regular hours` = **6.500** (row 1 of 5; captured 2026-11-27T15:11:40+00:00). [Lesson](../lessons/08_exchange_sessions.html) · [Calculation](../examples/08_exchange_sessions.py)
+
+**Financial cross-check:** Compare a shortened day with a normal session using local trading times. Daily share volume can fall even when activity per open hour is unchanged.
+
+**Limit:** Do not hard-code New York offsets: daylight saving rules and shortened sessions matter. Provider hours are not an authoritative holiday calendar.
+
+## Applied workflows
+
+### 09. Compare EPS on the same basis
+
+How different are GAAP and normalized analyst estimates for the very same period?
+
+**Saved evidence:** `Normalized minus GAAP` = **0.096** (row 1 of 4; captured 2026-11-27T15:11:41+00:00). [Lesson](../lessons/09_eps_basis.html) · [Calculation](../examples/09_eps_basis.py)
+
+**Financial cross-check:** Reconcile both earnings numbers to the same company, currency and fiscal horizon. The adjustment gap is not earnings growth and is not itself evidence of recurring cash earnings.
+
+**Limit:** These are changing analyst estimates, not reported earnings. Missing coverage is not zero EPS; do not fill either estimate with zero.
+
+### 10. Read a watchlist calendar
+
+Can you see which calendar fields Yahoo supplied for each requested ticker?
+
+**Saved evidence:** `Date fields supplied` = **3** (row 1 of 2; captured 2026-11-27T15:11:42+00:00). [Lesson](../lessons/10_watchlist_events.html) · [Calculation](../examples/10_watchlist_events.py)
+
+**Financial cross-check:** Count populated fields, not the dates printed within each field. A reported earnings window has different timing risk from a confirmed release; an ex-date has different cash implications from payday.
+
+**Limit:** Calendars are vendor estimates and can move. Repeated parallel metadata fetches can trigger rate limits; work with short lists.
+
+### 11. Inspect an option-chain snapshot
+
+Which call strikes sit closest to the underlying quote, and do they have a usable spread?
+
+**Saved evidence:** `Mid USD` = **3.195** (row 1 of 5; captured 2026-11-27T15:11:43+00:00). [Lesson](../lessons/11_option_chain.html) · [Calculation](../examples/11_option_chain.py)
+
+**Financial cross-check:** Set the bid to zero while keeping the vendor IV. The midpoint must disappear; the remaining IV does not establish an executable quote. Check the screened IV separately.
+
+**Limit:** Some contracts have stale or empty quotes; midpoint is not an execution price. The chain is a contemporary snapshot, not historical options data.
+
+### 12. Export an auditable watchlist
+
+Can you build a small price report without concealing a stale or absent ticker?
+
+**Saved evidence:** `Status` = **at panel end** (row 1 of 3; captured 2026-11-27T15:11:45+00:00). [Lesson](../lessons/12_watchlist.html) · [Calculation](../examples/12_watchlist.py)
+
+**Financial cross-check:** Compare the ticker’s last date with the panel end. Then compare that panel end with the decision date: an entire stale panel can still give every available ticker a matching date.
+
+**Limit:** At panel end means aligned within this response, not guaranteed current by an exchange calendar. Price change excludes cash distributions and is not a trading recommendation.
+
+## Financial statements
+
+### 13. Measure fiscal-year revenue growth
+
+How fast did Microsoft’s reported annual sales grow?
+
+**Saved evidence:** `YoY %` = **—** (row 1 of 4; captured 2026-11-27T15:21:45+00:00). [Lesson](../lessons/13_revenue_growth.html) · [Calculation](../examples/13_revenue_growth.py)
+
+**Financial cross-check:** Annual growth requires a comparable prior fiscal year. For businesses with 52/53-week years, inspect the filing periods before changing the exact-date match; adjacent rows alone are not enough.
+
+**Limit:** Fiscal year-end is not the filing date. These historical figures may incorporate restatements.
+
+### 14. Trace a dollar of sales through the income statement
+
+How much of a sales dollar remains after production costs and operating expenses?
+
+**Saved evidence:** `Gap pp` = **27.147** (row 1 of 4; captured 2026-11-27T15:21:46+00:00). [Lesson](../lessons/14_profit_margins.html) · [Calculation](../examples/14_profit_margins.py)
+
+**Financial cross-check:** Translate the gross-to-operating margin gap into cents per sales dollar. A narrower gap can coexist with falling operating profit if revenue shrinks; check both percentages and dollars.
+
+**Limit:** A margin bridge is descriptive. Different business mixes and accounting policies complicate comparisons.
+
+### 15. Compare working capital with the current ratio
+
+Can a company show growing working capital while its current ratio falls?
+
+**Saved evidence:** `Current ratio` = **—** (row 1 of 5; captured 2026-11-27T15:21:47+00:00). [Lesson](../lessons/15_liquidity.html) · [Calculation](../examples/15_liquidity.py)
+
+**Financial cross-check:** Compare current liabilities with the cash, receivables and inventory backing them. Reclassifying slow inventory changes liquidity risk even if the ratio and working-capital dollars stay the same.
+
+**Limit:** This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that assets can be sold quickly.
+
+### 16. Reconcile free cash flow
+
+Does operating cash flow plus signed capital expenditure reproduce Yahoo’s FCF line?
+
+**Saved evidence:** `Difference USD bn` = **—** (row 1 of 5; captured 2026-11-27T15:21:48+00:00). [Lesson](../lessons/16_free_cash_flow.html) · [Calculation](../examples/16_free_cash_flow.py)
+
+**Financial cross-check:** Rebuild free cash flow from operations plus signed capex. A zero difference reconciles line items; it does not establish that reported capex will suffice to maintain the business.
+
+**Limit:** FCF definitions vary. A mismatch is a reason to inspect the statement; do not silently force the difference to zero.
+
+### 17. Distinguish basic and diluted share counts
+
+How many additional weighted-average shares enter diluted EPS?
+
+**Saved evidence:** `Increment %` = **0.349** (row 1 of 4; captured 2026-11-27T15:21:49+00:00). [Lesson](../lessons/17_share_dilution.html) · [Calculation](../examples/17_share_dilution.py)
+
+**Financial cross-check:** Reconcile the diluted denominator to basic weighted-average shares for the same period. Do not use this increment as the year-end change in ownership; buybacks can offset issuance.
+
+**Limit:** Weighted-average shares are not period-end shares outstanding. Potentially anti-dilutive instruments may be excluded.
+
+### 18. Join earnings to cash flow
+
+How much operating cash did Microsoft report for each dollar of net income?
+
+**Saved evidence:** `Cash / earnings` = **—** (row 1 of 5; captured 2026-11-27T15:21:51+00:00). [Lesson](../lessons/18_cash_conversion.html) · [Calculation](../examples/18_cash_conversion.py)
+
+**Financial cross-check:** Inspect years with unusually high conversion alongside receivables, payables and capex. Positive operating cash is not all available to shareholders, and a loss year has no meaningful positive-earnings multiple.
+
+**Limit:** A large ratio can reflect temporary working-capital movements. It is not proof of earnings quality.
+
+## Analyst expectations
+
+### 19. Measure disagreement on sales
+
+How wide is the analyst sales range relative to the consensus?
+
+**Saved evidence:** `Range / avg %` = **2.364** (row 1 of 4; captured 2026-11-27T15:21:52+00:00). [Lesson](../lessons/19_sales_estimates.html) · [Calculation](../examples/19_sales_estimates.py)
+
+**Financial cross-check:** Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.
+
+**Limit:** High minus low is not a confidence interval. The contributor set can differ across horizons.
+
+### 20. Read the revision trail for one EPS horizon
+
+Did the current GAAP EPS estimate move up or down from its 30-day snapshot?
+
+**Saved evidence:** `30-day EPS change` = **0.020** (row 1 of 4; captured 2026-11-27T15:21:53+00:00). [Lesson](../lessons/20_eps_vintages.html) · [Calculation](../examples/20_eps_vintages.py)
+
+**Financial cross-check:** Compare a fixed fiscal horizon across vintages. Preserve changes in currency per share, especially near zero; retrospective vintage fields do not recreate a timestamped investable feed.
+
+**Limit:** These are retrospective snapshot fields retrieved today, not a point-in-time archive you personally held at each prior date.
+
+### 21. Count upward versus downward EPS revisions
+
+Are more analysts revising estimates up or down?
+
+**Saved evidence:** `Net breadth %` = **26.316** (row 1 of 4; captured 2026-11-27T15:21:54+00:00). [Lesson](../lessons/21_revision_breadth.html) · [Calculation](../examples/21_revision_breadth.py)
+
+**Financial cross-check:** Read upward and downward counts together with total activity. One upward revision and no cuts gives maximum breadth but little breadth of evidence; zero activity does not mean balanced opinions.
+
+**Limit:** Counts capture direction, not revision size. Do not add the overlapping 7-day and 30-day windows.
+
+### 22. Reconstruct an earnings surprise
+
+By how much did reported GAAP EPS differ from its estimate?
+
+**Saved evidence:** `Surprise %` = **34.076** (row 1 of 4; captured 2026-11-27T15:21:55+00:00). [Lesson](../lessons/22_earnings_surprises.html) · [Calculation](../examples/22_earnings_surprises.py)
+
+**Financial cross-check:** Compare a smaller-than-forecast loss with a positive-earnings beat. Both can produce positive surprise percentages; neither guarantees positive earnings or a positive subsequent open.
+
+**Limit:** The quarter label is not the release timestamp. A surprise computed here was not actionable at that quarter’s closing price.
+
+### 23. Turn rating counts into a distribution
+
+What share of published recommendations are buys or strong buys?
+
+**Saved evidence:** `Buy share %` = **94.828** (row 1 of 4; captured 2026-11-27T15:21:56+00:00). [Lesson](../lessons/23_rating_mix.html) · [Calculation](../examples/23_rating_mix.py)
+
+**Financial cross-check:** Compare the buy numerator and total coverage between snapshots. A buy share can rise because non-buy analysts disappear, without any analyst upgrading the company.
+
+**Limit:** These are snapshots of a changing analyst population; a change in the mix does not identify a particular upgrade.
+
+### 24. Put analyst targets on one scale
+
+How far are high, median and low targets from the same quoted price?
+
+**Saved evidence:** `Distance %` = **-10.370** (row 1 of 4; captured 2026-11-27T15:21:57+00:00). [Lesson](../lessons/24_target_range.html) · [Calculation](../examples/24_target_range.py)
+
+**Financial cross-check:** Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.
+
+**Limit:** Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.
+
+## Funds and discovery
+
+### 25. Read a fund’s asset mix
+
+How much of SPY is reported as equities, cash or other assets?
+
+**Saved evidence:** `Weight %` = **99.940** (row 1 of 6; captured 2026-11-27T15:22:51+00:00). [Lesson](../lessons/25_asset_mix.html) · [Calculation](../examples/25_asset_mix.py)
+
+**Financial cross-check:** Sum the reported allocations without rescaling them. If the total is not exactly 100%, check rounding, unreported categories and the reporting date before assigning the residual to cash.
+
+**Limit:** A reported zero and a missing category are different. Rounding and update timing can affect the total.
+
+### 26. Measure concentration in disclosed holdings
+
+How much of QQQ is accounted for by its first three disclosed positions?
+
+**Saved evidence:** `Cumulative %` = **8.159** (row 1 of 10; captured 2026-11-27T15:22:52+00:00). [Lesson](../lessons/26_holdings_concentration.html) · [Calculation](../examples/26_holdings_concentration.py)
+
+**Financial cross-check:** Keep top-holding weights relative to the whole fund. Renormalizing the disclosed list to 100% would make a partial report appear to describe all the shareholder’s exposure.
+
+**Limit:** Only a published subset is visible. Do not treat this list as the fund’s complete portfolio.
+
+### 27. Compare two funds’ sector allocations
+
+Where does QQQ have more or less sector exposure than SPY?
+
+**Saved evidence:** `Tilt pp` = **19.780** (row 1 of 11; captured 2026-11-27T15:22:53+00:00). [Lesson](../lessons/27_sector_tilts.html) · [Calculation](../examples/27_sector_tilts.py)
+
+**Financial cross-check:** A positive QQQ-minus-SPY tilt is active exposure in percentage points. To attribute a performance difference you also need sector returns, timing and within-sector holdings.
+
+**Limit:** Weights are provider snapshots, not necessarily from exactly the same reporting date. This is a relative allocation, not return attribution.
+
+### 28. Resolve a company name to a tradable symbol
+
+Which search hit denotes the listing you actually meant?
+
+**Saved evidence:** `Equity candidate` = **True** (row 1 of 5; captured 2026-11-27T15:22:54+00:00). [Lesson](../lessons/28_symbol_search.html) · [Calculation](../examples/28_symbol_search.py)
+
+**Financial cross-check:** Confirm exchange, currency and share class for the chosen result. A local share and a depositary receipt can describe the same business but represent different units and trading hours.
+
+**Limit:** A ranked search hit is not proof of identity, liquidity, market-data coverage or historical listing continuity.
+
+### 29. Read industry peer weights
+
+How much of the US semiconductor peer group is represented by its largest disclosed firms?
+
+**Saved evidence:** `Leader = 1` = **1.000** (row 1 of 8; captured 2026-11-27T15:22:56+00:00). [Lesson](../lessons/29_industry_peers.html) · [Calculation](../examples/29_industry_peers.py)
+
+**Financial cross-check:** Divide by the largest disclosed industry weight to check relative size. A leader score of one is a normalization, not 100% economic market share or a valuation recommendation.
+
+**Limit:** This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights.
+
+### 30. Estimate overlap from two top-holdings lists
+
+What minimum shared equity weight can you document for SPY and QQQ?
+
+**Saved evidence:** `Cumulative overlap %` = **7.701** (row 1 of 7; captured 2026-11-27T15:22:57+00:00). [Lesson](../lessons/30_fund_overlap.html) · [Calculation](../examples/30_fund_overlap.py)
+
+**Financial cross-check:** Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.
+
+**Limit:** Disclosed overlap is not total overlap; omitted holdings may overlap too. Differing disclosure dates weaken the comparison.
+
+## Markets, currencies and sessions
+
+### 31. Read a Korean stock and ETF in local units
+
+How do you retain leading zeros, the .KS suffix and KRW units in a report?
+
+**Saved evidence:** `Close KRW` = **—** (row 1 of 10; captured 2026-11-27T15:22:58+00:00). [Lesson](../lessons/31_korean_listings.html) · [Calculation](../examples/31_korean_listings.py)
+
+**Financial cross-check:** Inspect a Korean listing on a day for which it lacks a close. An overseas market’s quote on that date cannot fill it, and two differently priced share classes are not ranked by cheapness.
+
+**Limit:** These are KRW price levels for two known listings, not USD returns. Suffixes and share classes are meaningful.
+
+### 32. Translate a won-denominated close to dollars
+
+When USD/KRW rises, what happens to the USD value of a fixed KRW stock price?
+
+**Saved evidence:** `Indicative USD` = **146.060** (row 1 of 8; captured 2026-11-27T15:22:59+00:00). [Lesson](../lessons/32_fx_translation.html) · [Calculation](../examples/32_fx_translation.py)
+
+**Financial cross-check:** Hold the won share price fixed and weaken the won. The translated dollar price must fall. The Korea close and FX fixing need separate timestamps before claiming a hedge could be executed at that rate.
+
+**Limit:** The equity and FX daily closes are not simultaneous. This translation is illustrative, not an executable FX hedge.
+
+### 33. Audit a stock split in price history
+
+How does Yahoo represent NVIDIA’s split in June 2024?
+
+**Saved evidence:** `Split recorded` = **False** (row 1 of 5; captured 2026-11-27T15:23:00+00:00). [Lesson](../lessons/33_split_events.html) · [Calculation](../examples/33_split_events.py)
+
+**Financial cross-check:** On the split date, ask whether prices already use post-split share units. Changing shares and retrospectively restating prices must not produce a windfall from the split itself.
+
+**Limit:** Yahoo ordinary closes can already reflect splits. The absence of an event inside a narrow window does not establish as-traded share units.
+
+### 34. Build an intraday volume-weighted price proxy
+
+Why must a session-to-date volume-weighted average restart every morning?
+
+**Saved evidence:** `VWAP proxy` = **712.837** (row 1 of 10; captured 2026-11-27T15:23:01+00:00). [Lesson](../lessons/34_intraday_vwap.html) · [Calculation](../examples/34_intraday_vwap.py)
+
+**Financial cross-check:** On one session, replace the highest-volume bar’s typical price with its high or low and inspect the effect. A proxy based on bar summaries cannot establish the price an actual order would have received.
+
+**Limit:** This is a bar approximation, not trade-level VWAP. A partial or missing interval can change the result.
+
+### 35. Build a quarterly distribution ledger
+
+How many cash distributions did SPY record in each calendar quarter?
+
+**Saved evidence:** `Cash / share USD` = **1.696** (row 1 of 4; captured 2026-11-27T15:23:02+00:00). [Lesson](../lessons/35_cash_distributions.html) · [Calculation](../examples/35_cash_distributions.py)
+
+**Financial cross-check:** Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.
+
+**Limit:** Yahoo’s historical dividend event date is generally the ex-date, not the cash payment date. Missing trading bars can hide events.
+
+### 36. Rebase two assets to the same starting value
+
+How did SPY and IWM evolve from the first date both had a valid adjusted close?
+
+**Saved evidence:** `SPY index` = **100.000** (row 1 of 23; captured 2026-11-27T15:23:03+00:00). [Lesson](../lessons/36_common_base.html) · [Calculation](../examples/36_common_base.py)
+
+**Financial cross-check:** Re-anchor both funds on the same later observation. Moving the anchor can reverse a relative-performance headline without changing a single subsequent daily return.
+
+**Limit:** A rebased price path is not a portfolio simulation. The chosen base date materially affects the comparison.
+
+## Return and risk measurement
+
+### 37. Estimate rolling realized volatility
+
+How different are the recent 10- and 20-observation volatility estimates for SPY?
+
+**Saved evidence:** `20-day vol %` = **23.453** (row 1 of 6; captured 2026-11-27T15:24:22+00:00). [Lesson](../lessons/37_realized_volatility.html) · [Calculation](../examples/37_realized_volatility.py)
+
+**Financial cross-check:** Compare ten- and twenty-return windows around the same shock. Volatility can jump after a rally; its square-root-of-time annualization is a convention, not a forecast of a one-year loss.
+
+**Limit:** Annualization assumes a trading-day convention and stable return variance; it is not a forecast or option-implied volatility.
+
+### 38. Track a drawdown from its running peak
+
+How far below its earlier high did QQQ trade inside this sample?
+
+**Saved evidence:** `Drawdown %` = **-19.905** (row 1 of 6; captured 2026-11-27T15:24:23+00:00). [Lesson](../lessons/38_drawdown.html) · [Calculation](../examples/38_drawdown.py)
+
+**Financial cross-check:** Locate the prior peak as well as the trough. Two rows near the bottom may belong to one episode; the six deepest dates are not six independent crashes.
+
+**Limit:** The window starts with no knowledge of preceding peaks. This is sample drawdown, not lifetime maximum drawdown.
+
+### 39. Measure range including overnight gaps
+
+What does true range capture that high minus low misses?
+
+**Saved evidence:** `True range` = **24.250** (row 1 of 6; captured 2026-11-27T15:24:24+00:00). [Lesson](../lessons/39_true_range.html) · [Calculation](../examples/39_true_range.py)
+
+**Financial cross-check:** Construct a narrow trading day following a large opening gap. Its true range should exceed its high–low range. The trailing mean is a price-unit measure; normalize before comparing very different share prices.
+
+**Limit:** This is a simple 14-session average in price units, not Wilder’s smoothed ATR. Price jumps around corporate actions need investigation.
+
+### 40. Compare correlations with their sample counts
+
+How closely did stock, Treasury and gold ETF daily returns move together?
+
+**Saved evidence:** `Paired returns` = **64** (row 1 of 3; captured 2026-11-27T15:24:25+00:00). [Lesson](../lessons/40_return_correlation.html) · [Calculation](../examples/40_return_correlation.py)
+
+**Financial cross-check:** Compare pair counts before comparing correlations. Different pairs can use different sessions, and pairwise estimates on different rows need not form a valid portfolio covariance matrix.
+
+**Limit:** Correlation of price levels is not return correlation. Different pairwise samples may not produce a consistent portfolio covariance matrix.
+
+### 41. Estimate sensitivity to a benchmark
+
+How large was QQQ’s historical response to a one-unit move in SPY?
+
+**Saved evidence:** `QQQ beta vs SPY` = **1.485** (row 1 of 1; captured 2026-11-27T15:24:26+00:00). [Lesson](../lessons/41_benchmark_beta.html) · [Calculation](../examples/41_benchmark_beta.py)
+
+**Financial cross-check:** A beta above one measures sensitivity, not a guaranteed amplified return. Inspect benchmark variance and dates; a flat or nearly flat market window cannot support a reliable hedge ratio.
+
+**Limit:** This is a short-window regression slope of raw returns, not a CAPM estimate with a risk-free rate, and not guaranteed future exposure.
+
+### 42. Reconcile overnight and session moves
+
+How does an opening gap combine with the open-to-close move?
+
+**Saved evidence:** `Compounded %` = **-1.962** (row 1 of 6; captured 2026-11-27T15:24:27+00:00). [Lesson](../lessons/42_overnight_session.html) · [Calculation](../examples/42_overnight_session.py)
+
+**Financial cross-check:** Multiply the overnight and session growth factors to recover the close-to-close move. Crediting both legs to an intraday-only buyer would overstate the return that buyer could earn.
+
+**Limit:** These are price moves, not implementable strategy returns. Spreads, execution, dividends and missing sessions matter.
+
+## Option-chain research
+
+### 43. Compare spreads on a common scale
+
+How wide is each near-the-money call spread relative to its own midpoint?
+
+**Saved evidence:** `Spread / mid %` = **0.345** (row 1 of 7; captured 2026-11-27T15:24:29+00:00). [Lesson](../lessons/43_option_spreads.html) · [Calculation](../examples/43_option_spreads.py)
+
+**Financial cross-check:** Convert the full relative spread back to dollars. Half the spread is a one-way midpoint cost only under symmetric execution assumptions; neither the displayed size nor a fill is established.
+
+**Limit:** Quotes may be stale or nonsynchronous. A narrow displayed spread does not guarantee a fill.
+
+### 44. Separate trading volume from open interest
+
+Can today’s trading volume exceed outstanding open interest?
+
+**Saved evidence:** `Volume / OI` = **7.741** (row 1 of 2; captured 2026-11-27T15:24:30+00:00). [Lesson](../lessons/44_option_activity.html) · [Calculation](../examples/44_option_activity.py)
+
+**Financial cross-check:** Compare like expiry and side; changes in volume need not increase outstanding contracts. Without open/close indicators and aligned timestamps this ratio cannot identify bullish buyers.
+
+**Limit:** Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow.
+
+### 45. Compare put and call IV at matched strikes
+
+Does the vendor report the same volatility for a call and put at the same strike?
+
+**Saved evidence:** `Pair check` = **Near-zero IV; gap withheld** (row 1 of 7; captured 2026-11-27T15:24:32+00:00). [Lesson](../lessons/45_paired_iv.html) · [Calculation](../examples/45_paired_iv.py)
+
+**Financial cross-check:** Retain the reported call and put before interpreting their difference. A near-zero leg can dominate the spread; a withheld gap is unknown, not zero or a signal to sell the other option.
+
+**Limit:** Provider IV is model-derived; stale prices, tiny placeholder values and wide spreads can distort the comparison. This is not an arbitrage signal.
+
+### 46. Compare implied volatility across expirations
+
+Is the near-spot call IV the same around one week and one month?
+
+**Saved evidence:** `Days` = **7** (row 1 of 2; captured 2026-11-27T15:24:33+00:00). [Lesson](../lessons/46_iv_term_structure.html) · [Calculation](../examples/46_iv_term_structure.py)
+
+**Financial cross-check:** Compare actual maturity and moneyness on both rows. Unequal days and slightly different spot timestamps prevent the difference from being a clean constant-maturity risk premium.
+
+**Limit:** Snapshots across expiries are not simultaneous. This compares observed listed maturities, not interpolated constant-maturity volatility.
+
+## Data quality and capstone
+
+### 47. Audit price bars before analysis
+
+Which daily rows should be investigated before computing returns?
+
+**Saved evidence:** `Audit` = **OK** (row 1 of 5; captured 2026-11-27T15:24:34+00:00). [Lesson](../lessons/47_bar_audit.html) · [Calculation](../examples/47_bar_audit.py)
+
+**Financial cross-check:** Submit a bar with a plausible close but a high below it. An impossible bar should remain visible with a reason. Passing these checks is not evidence that the feed covered every session.
+
+**Limit:** These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.
+
+### 48. Audit a cross-market date join
+
+Which US and Korean prices actually coexist on the same date label?
+
+**Saved evidence:** `Coverage` = **paired date** (row 1 of 7; captured 2026-11-27T15:24:35+00:00). [Lesson](../lessons/48_calendar_alignment.html) · [Calculation](../examples/48_calendar_alignment.py)
+
+**Financial cross-check:** Separate matching date labels from simultaneously tradable prices. A US close on the same date may still be future information for a decision at the Korean close.
+
+**Limit:** An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times.
+
+### 49. Build a volume baseline without looking ahead
+
+Was today’s volume unusual compared with the preceding five observations?
+
+**Saved evidence:** `Volume multiple` = **1.481** (row 1 of 6; captured 2026-11-27T15:24:36+00:00). [Lesson](../lessons/49_lagged_volume.html) · [Calculation](../examples/49_lagged_volume.py)
+
+**Financial cross-check:** Compare today against the previous five sessions without including the spike itself. Inspect the denominator on holiday-shortened sessions: a low baseline can inflate the multiple.
+
+**Limit:** A partial session and an early close mechanically reduce volume. The final volume is not available at the start of the session.
+
+### 50. Build a coverage-gated ETF research scorecard
+
+Can you export comparative risk and return without hiding incomplete price histories?
+
+**Saved evidence:** `Excess vs SPY pp` = **0.000** (row 1 of 4; captured 2026-11-27T15:24:38+00:00). [Lesson](../lessons/50_research_scorecard.html) · [Calculation](../examples/50_research_scorecard.py)
+
+**Financial cross-check:** Inspect the benchmark’s own coverage before ranking funds. Keep an independently measurable absolute return even when relative return is unavailable; positive excess can coexist with an absolute loss.
+
+**Limit:** Panel coverage is not an exchange-calendar audit. Volatility is annualized using 252 observations; adjusted-price changes are descriptive, not simulated or executable portfolio returns.
+
+## Return distributions and path risk
+
+### 51. Reconcile log returns with compounded wealth
+
+Why can log returns be added across time but simple returns cannot?
+
+**Saved evidence:** `Compounded %` = **58.243** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/51_log_compounding.html) · [Calculation](../examples/51_log_compounding.py)
+
+**Financial cross-check:** Use the ratio of the final to the initial adjusted price as an independent check. Adding two offsetting percentage changes does not generally recover the change in a dollar of wealth.
+
+**Limit:** All three columns use the same observations; the sum of simple returns is not a portfolio growth rate.
+
+### 52. Measure the arithmetic–geometric growth gap
+
+How much does dispersion reduce the constant daily rate equivalent to the observed path?
+
+**Saved evidence:** `Gap bp` = **0.326** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/52_growth_drag.html) · [Calculation](../examples/52_growth_drag.py)
+
+**Financial cross-check:** Compare a steady path with an alternating path that has the same arithmetic mean. The growth gap is a consequence of compounding, not a fee that a manager charged.
+
+**Limit:** This gap describes observed variability; it is not a separate cost to subtract from realized wealth.
+
+### 53. Decompose mean return into wins and losses
+
+Can an asset have many winning days but a small average return?
+
+**Saved evidence:** `Loss contribution bp` = **-26.179** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/53_payoff_expectancy.html) · [Calculation](../examples/53_payoff_expectancy.py)
+
+**Financial cross-check:** Add the win and loss contributions and reconcile to the unconditional mean. A high win rate may conceal a negative average if the less frequent losses are large.
+
+**Limit:** These are contributions per observed day, not average gains conditional on a win.
+
+### 54. Estimate zero-target downside deviation
+
+What changes when only shortfalls below zero count as risk?
+
+**Saved evidence:** `Downside %` = **8.556** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/54_downside_deviation.html) · [Calculation](../examples/54_downside_deviation.py)
+
+**Financial cross-check:** Keep the non-loss sessions in the denominator when measuring shortfall against zero. Computing volatility only among losing sessions answers a different question.
+
+**Limit:** The Sortino ratio uses zero daily target and a 252-observation convention, not a cash-rate series.
+
+### 55. Separate historical VaR from expected shortfall
+
+Where does the loss tail begin, and how severe were the days beyond it?
+
+**Saved evidence:** `Tail days` = **26** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/55_tail_losses.html) · [Calculation](../examples/55_tail_losses.py)
+
+**Financial cross-check:** Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.
+
+**Limit:** Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.
+
+### 56. Measure the worst five-session holding period
+
+How does an observed multi-session loss differ from a worst single day?
+
+**Saved evidence:** `Five-day end` = **2024-08-07** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/56_multiday_loss.html) · [Calculation](../examples/56_multiday_loss.py)
+
+**Financial cross-check:** Start with the reported end date and reconstruct the five-session compounded loss. Adjacent five-day windows share four returns, so a run of bad windows need not be a run of separate crises.
+
+**Limit:** Adjacent five-day windows overlap. Do not count them as independent stress events.
+
+### 57. Count consecutive sessions below a peak
+
+How long did each asset remain underwater without touching its high again?
+
+**Saved evidence:** `Current spell` = **16** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/57_underwater_duration.html) · [Calculation](../examples/57_underwater_duration.py)
+
+**Financial cross-check:** Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.
+
+**Limit:** Counts use observed sessions, not calendar days. Peaks before the sample are unknown.
+
+### 58. Measure persistent drawdown with the Ulcer Index
+
+Can two assets with similar worst losses differ in how much time they spend near the bottom?
+
+**Saved evidence:** `Ulcer index %` = **2.669** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/58_ulcer_index.html) · [Calculation](../examples/58_ulcer_index.py)
+
+**Financial cross-check:** Imagine two paths reaching the same trough but recovering at different speeds. Repeated days underwater raise the mean squared drawdown even though maximum loss is unchanged.
+
+**Limit:** Depths are positive magnitudes and use peaks seen within this sample only.
+
+### 59. Read a return autocorrelation profile
+
+Do past SPY returns line up with returns one, five or ten observations later?
+
+**Saved evidence:** `Pairs` = **500** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/59_serial_dependence.html) · [Calculation](../examples/59_serial_dependence.py)
+
+**Financial cross-check:** Compare the available return pairs at each lag. Selecting the largest sample correlation after looking at many lags is not an independently tested trading signal.
+
+**Limit:** Scanning many lags increases the chance of finding an apparently interesting coefficient.
+
+### 60. Test variance scaling across disjoint blocks
+
+Does multi-day log-return variance scale in proportion to the horizon?
+
+**Saved evidence:** `Complete blocks` = **100** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/60_variance_ratio.html) · [Calculation](../examples/60_variance_ratio.py)
+
+**Financial cross-check:** Recompute the daily and five-day variances on the same complete block dates. A ratio near one is compatible with linear variance scaling; it does not establish independence or normal returns.
+
+**Limit:** This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-robust hypothesis test.
+
+## Risk estimation and inference
+
+### 61. Forecast next-session risk with EWMA
+
+How does an exponentially decaying variance forecast respond to a large move?
+
+**Saved evidence:** `Forecast daily %` = **0.691** (row 1 of 20; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/61_ewma_forecast.html) · [Calculation](../examples/61_ewma_forecast.py)
+
+**Financial cross-check:** Pick a shock date and inspect the forecast printed for that day versus the next. Updating tomorrow’s estimate after the shock is legitimate; using that shock to predict itself is not.
+
+**Limit:** The uncentered recursion assumes negligible daily mean. The seed and chosen decay affect early estimates.
+
+### 62. Look for volatility clustering
+
+Can return directions be hard to predict while large moves still cluster?
+
+**Saved evidence:** `Magnitude lag 1` = **0.015** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/62_vol_clustering.html) · [Calculation](../examples/62_vol_clustering.py)
+
+**Financial cross-check:** Compare persistence of move size with persistence of signed returns. Knowing that tomorrow may be turbulent does not tell a trader whether to buy or sell.
+
+**Limit:** These descriptive coefficients do not establish a profitable trading rule.
+
+### 63. Compare robust and conventional volatility
+
+How much does the risk estimate depend on extreme returns?
+
+**Saved evidence:** `MAD vol %` = **11.271** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/63_robust_scale.html) · [Calculation](../examples/63_robust_scale.py)
+
+**Financial cross-check:** Stress one return while leaving the median largely unchanged. The robust estimate can stay calm while the conventional estimate jumps; neither result makes that extreme loss irrelevant.
+
+**Limit:** A robust estimate describes central dispersion and can understate the size of genuine tail exposures.
+
+### 64. Split the daily second moment by sign
+
+What share of squared movement came from down days?
+
+**Saved evidence:** `Down share %` = **44.031** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/64_partial_variance.html) · [Calculation](../examples/64_partial_variance.py)
+
+**Financial cross-check:** Compare the fraction of squared moves from down days with the fraction of days that fell. A few very large down moves can dominate risk without dominating the day count.
+
+**Limit:** Uses daily observations around zero; it is not intraday realized semivariance.
+
+### 65. Contrast quadratic and bipower variation
+
+How much of the sampled variation is not matched by adjacent absolute moves?
+
+**Saved evidence:** `Positive gap share %` = **7.919** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/65_bipower_proxy.html) · [Calculation](../examples/65_bipower_proxy.py)
+
+**Financial cross-check:** Inspect the dates around an unusually large return. A positive difference between the variation measures is not an identified news jump, particularly with daily rather than intraday sampling.
+
+**Limit:** Daily closes are coarse observations. The positive gap is illustrative, not a statistically identified jump fraction.
+
+### 66. Estimate uncertainty in mean returns with HAC
+
+How does allowing short-lag dependence change the standard error of the daily mean?
+
+**Saved evidence:** `HAC SE bp` = **3.509** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/66_hac_precision.html) · [Calculation](../examples/66_hac_precision.py)
+
+**Financial cross-check:** Compare uncertainty about the mean with the variability of individual returns. Changing the lag choice can change the former without changing the observed average or the account’s risk on one day.
+
+**Limit:** Bandwidth five is illustrative. HAC addresses certain dependence, not regime change or selection bias.
+
+### 67. Bootstrap an interval for mean daily return
+
+How precisely does one dependent history estimate SPY’s mean return?
+
+**Saved evidence:** `Block` = **1** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/67_block_bootstrap.html) · [Calculation](../examples/67_block_bootstrap.py)
+
+**Financial cross-check:** Compare the interval endpoints across block lengths. Consecutive returns are kept together inside a block; a narrow interval from one resampling choice is not a guaranteed range for future daily returns.
+
+**Limit:** Circular wrapping joins the end to the beginning. The interval assumes the window is informative about a stable process.
+
+### 68. Measure co-exceedance in the lower tail
+
+Which ETFs also had weak days when SPY was in its own lower tail?
+
+**Saved evidence:** `SPY tail days` = **51** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/68_tail_dependence.html) · [Calculation](../examples/68_tail_dependence.py)
+
+**Financial cross-check:** Divide joint tail days by SPY tail days, not by all dates. This estimates a historical conditional frequency rather than the unconditional chance of both assets falling tomorrow.
+
+**Limit:** Finite-threshold co-exceedance is not the limiting copula tail-dependence coefficient.
+
+### 69. Compare benchmark sensitivity on up and down days
+
+Does QQQ have the same fitted market sensitivity on both sides of zero?
+
+**Saved evidence:** `Pairs` = **212** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/69_downside_beta.html) · [Calculation](../examples/69_downside_beta.py)
+
+**Financial cross-check:** Check how many up-market and down-market observations support each slope. A difference between beta estimates may reflect a few influential dates rather than a stable asymmetric hedge.
+
+**Limit:** This is conditional descriptive exposure, not a hedge you could select using tomorrow’s return sign.
+
+### 70. Test a fitted hedge ratio out of sample
+
+Does a hedge fitted in an earlier period still reduce day-to-day dispersion?
+
+**Saved evidence:** `Residual vol %` = **7.211** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/70_hedge_validation.html) · [Calculation](../examples/70_hedge_validation.py)
+
+**Financial cross-check:** Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.
+
+**Limit:** The diagnostic omits financing, borrowing constraints, trading costs and basis risk.
+
+## Portfolio construction and attribution
+
+### 71. Follow buy-and-hold weight drift
+
+Why does an initially equal allocation stop being equal without a trade?
+
+**Saved evidence:** `Drift pp` = **1.898** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/71_weight_drift.html) · [Calculation](../examples/71_weight_drift.py)
+
+**Financial cross-check:** With no trades, the winner should grow as a share of the portfolio. A new overweight at the end is evidence of relative performance, not an intentional purchase.
+
+**Limit:** Treats adjusted prices as reinvested wealth proxies. No taxes, flows or execution costs.
+
+### 72. Compare constant mix with buy and hold
+
+Do two equal-weight portfolios stay equivalent if only one rebalances?
+
+**Saved evidence:** `Constant mix` = **100.000** (row 1 of 25; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/72_rebalance_paths.html) · [Calculation](../examples/72_rebalance_paths.py)
+
+**Financial cross-check:** Follow the two accounts from the same starting wealth. A constant mix sells relative winners to rebalance; any gross advantage must pay for that extra trading.
+
+**Limit:** Daily rebalancing is frictionless in this comparison. Any difference is path-dependent, not a guaranteed rebalancing premium.
+
+### 73. Allocate by inverse standalone volatility
+
+How does inverse volatility redistribute a fixed capital budget?
+
+**Saved evidence:** `Inverse vol %` = **29.430** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/73_inverse_vol_weights.html) · [Calculation](../examples/73_inverse_vol_weights.py)
+
+**Financial cross-check:** Imagine two low-volatility assets that always move together. Large weights in both can still leave the portfolio concentrated in one risk, even though each asset looks safe on its own.
+
+**Limit:** Full-window calibration is retrospective. The weights are not an out-of-sample performance result.
+
+### 74. Decompose portfolio volatility by asset
+
+Which equal-dollar sleeves account for the most portfolio risk?
+
+**Saved evidence:** `Risk share %` = **24.445** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/74_euler_risk.html) · [Calculation](../examples/74_euler_risk.py)
+
+**Financial cross-check:** Sum the component contributions to recover total risk and compare them with capital shares. An asset that hedges the rest can contribute little or even negatively despite a positive dollar holding.
+
+**Limit:** Risk shares depend on the estimated covariance and may change sharply in a crisis.
+
+### 75. Quantify diversification at several stock weights
+
+How much smaller is portfolio volatility than the weighted sum of standalone risks?
+
+**Saved evidence:** `Diversification ratio` = **1.000** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/75_diversification_ratio.html) · [Calculation](../examples/75_diversification_ratio.py)
+
+**Financial cross-check:** Compare the ratio and total volatility side by side. The highest ratio need not give the lowest absolute risk because the weighted standalone risks in its numerator also change.
+
+**Limit:** A higher diversification ratio does not imply higher expected return or smaller maximum drawdown.
+
+### 76. Stabilize a covariance matrix by shrinkage
+
+How does shrinking correlations toward zero affect numerical conditioning?
+
+**Saved evidence:** `Condition number` = **31.953** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/76_covariance_shrinkage.html) · [Calculation](../examples/76_covariance_shrinkage.py)
+
+**Financial cross-check:** Compare the original and shrunk matrices. A smaller condition number makes numerical inversion less fragile; it does not establish that the resulting portfolio will be safer out of sample.
+
+**Limit:** A better condition number is numerical evidence, not proof of better future allocations.
+
+### 77. Measure concentration in principal components
+
+How many independent directions explain most standardized ETF movement?
+
+**Saved evidence:** `Explained %` = **50.110** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/77_pca_concentration.html) · [Calculation](../examples/77_pca_concentration.py)
+
+**Financial cross-check:** Reconcile the component shares to the variation in standardized returns. A dominant direction describes shared movement; it does not identify an economic cause or a profitable trade.
+
+**Limit:** Principal components are statistical directions, not identified economic factors or executable portfolios.
+
+### 78. Solve a two-asset minimum-variance allocation
+
+When does a long-only minimum-variance solution land on a boundary?
+
+**Saved evidence:** `SPY %` = **50.000** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/78_min_variance.html) · [Calculation](../examples/78_min_variance.py)
+
+**Financial cross-check:** Compare the estimated minimum with the two all-in endpoints, then vary the covariance estimate. An in-sample minimum is a property of those inputs, not a permanent optimal allocation.
+
+**Limit:** The unconstrained solution can short or lever; it is a comparison, not a suggested allocation.
+
+### 79. Solve equal risk budgets with correlated assets
+
+Can four long-only sleeves each supply the same fraction of total portfolio variance?
+
+**Saved evidence:** `Budget %` = **25.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/79_equal_risk_budget.html) · [Calculation](../examples/79_equal_risk_budget.py)
+
+**Financial cross-check:** Compare the solved risk shares with their targets, not the dollar weights with one another. Equal risk at this covariance estimate can drift as correlations change.
+
+**Limit:** This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
+
+### 80. Attribute a portfolio’s worst observed session
+
+On the worst equal-weight portfolio day, did every sleeve lose money?
+
+**Saved evidence:** `Contribution pp` = **-0.745** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/80_stress_attribution.html) · [Calculation](../examples/80_stress_attribution.py)
+
+**Financial cross-check:** Add the asset contributions on the same portfolio stress date. Adding each asset’s worst loss from a different day would describe a hypothetical scenario, not this observed session.
+
+**Limit:** Historical worst day is an ex-post scenario, not a bound on future losses. Assumes equal weights at the start of the day.
+
+## Signals and factor research
+
+### 81. Rank trailing momentum without the latest month
+
+How does skipping recent returns change a trailing momentum ranking?
+
+**Saved evidence:** `Skip rank` = **1.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/81_skip_month.html) · [Calculation](../examples/81_skip_month.py)
+
+**Financial cross-check:** Recompute the ranking after removing the most recent month. If leadership changes, the short run mattered; neither ranking by itself includes the entry price or subsequent return.
+
+**Limit:** A four-ETF cross-section is for demonstration. Lookbacks are trading-session approximations, not calendar months.
+
+### 82. Strip out market exposure before scoring momentum
+
+How much of a recent QQQ move is left after applying an earlier market model?
+
+**Saved evidence:** `Residual sum pp` = **0.890** (row 1 of 21; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/82_residual_momentum.html) · [Calculation](../examples/82_residual_momentum.py)
+
+**Financial cross-check:** Inspect the interval used to fit beta, separately from the subsequent scoring interval. A positive sum of residuals means outperformance of that fitted model, not a compounded trade return.
+
+**Limit:** A one-factor residual can still contain omitted-factor, sector and estimation risk.
+
+### 83. Standardize a move against a prior-only baseline
+
+How unusual was today’s return relative to the preceding 20 observations?
+
+**Saved evidence:** `Prior SD %` = **0.749** (row 1 of 20; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/83_prior_zscore.html) · [Calculation](../examples/83_prior_zscore.py)
+
+**Financial cross-check:** Check the historical scale when a move has a large z-score. An ordinary percentage move can look extreme after a quiet window; the score is not a normal-distribution tail probability by default.
+
+**Limit:** A two-standard-deviation move does not imply a normal tail probability in financial data.
+
+### 84. Measure the effect of a close-to-close execution delay
+
+How sensitive is a trend illustration to when a closing signal can first be traded?
+
+**Saved evidence:** `Delayed` = **100.000** (row 1 of 23; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/84_trend_delay.html) · [Calculation](../examples/84_trend_delay.py)
+
+**Financial cross-check:** Trace one signal reversal through both wealth paths and identify the first interval each convention can earn. A better idealized path is not a price at which a real order was shown to fill.
+
+**Limit:** The first path assumes idealized execution at the signal close. Both omit costs and pay zero on cash.
+
+### 85. Build a stateful breakout with separate exits
+
+How does a breakout system remember its position between entry and exit events?
+
+**Saved evidence:** `Held for interval` = **1.000** (row 1 of 30; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/85_breakout_state.html) · [Calculation](../examples/85_breakout_state.py)
+
+**Financial cross-check:** On the breakout date, distinguish the new decision from the holding that earned the interval just ended. Separate entry and exit levels can leave the same price associated with different positions.
+
+**Limit:** These are binary research states, not order fills. False breakouts and execution costs are unmodeled.
+
+### 86. Separate net movement from distance travelled
+
+Which asset travelled most directly from its start to its finish?
+
+**Saved evidence:** `Efficiency` = **0.096** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/86_path_efficiency.html) · [Calculation](../examples/86_path_efficiency.py)
+
+**Financial cross-check:** Compare the signed move with total distance over all 63 intervals. A smooth decline can be as efficient as a smooth rally; a completely flat path has no distance and no defined efficiency.
+
+**Limit:** An efficient historical path is not evidence that the trend will continue.
+
+### 87. Evaluate a signal with cross-sectional rank IC
+
+Do trailing cross-sectional ranks agree with subsequent return ranks?
+
+**Saved evidence:** `Rank IC` = **0.800** (row 1 of 24; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/87_rank_ic.html) · [Calculation](../examples/87_rank_ic.py)
+
+**Financial cross-check:** Trace one signal date through the delayed entry and later exit. Correctly ranking four funds on that date is neither a calibrated return forecast nor evidence that a spread survives costs.
+
+**Limit:** Four names yield a coarse, noisy IC; cross-asset ranks are not an investable long-short portfolio.
+
+### 88. Estimate empirical volatility-state transitions
+
+How often does a high-volatility classification persist to the next observation?
+
+**Saved evidence:** `Transitions` = **137** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/88_state_transitions.html) · [Calculation](../examples/88_state_transitions.py)
+
+**Financial cross-check:** Use the count of transitions out of the starting state as the denominator. A persistent state with few observed exits is not strong evidence that the next transition probability is stable.
+
+**Limit:** Adjacent rolling windows share observations; apparent state persistence need not imply a tradable regime.
+
+### 89. Study non-overlapping selloff events
+
+What followed unusually negative sessions without repeatedly counting the same recovery?
+
+**Saved evidence:** `Forward %` = **-1.018** (row 1 of 12; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/89_event_study.html) · [Calculation](../examples/89_event_study.py)
+
+**Financial cross-check:** Inspect the spacing between event and exit dates before counting observations. Removing overlapping outcomes reduces double-counting but does not remove broad market dependence.
+
+**Limit:** Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
+
+### 90. Attribute ETF returns with a multi-factor regression
+
+How much of QQQ’s sample mean is associated with stock, Treasury and gold proxies?
+
+**Saved evidence:** `Mean contribution bp` = **1.765** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/90_factor_attribution.html) · [Calculation](../examples/90_factor_attribution.py)
+
+**Financial cross-check:** Sum mean contributions, including the intercept, to reconcile fitted mean return. Correlated ETF proxies can redistribute attributed return across coefficients without identifying a causal driver.
+
+**Limit:** ETF proxies overlap and are not independent economic risk factors. The intercept is not proof of skill or investable alpha.
+
+## Validation, execution and walk-forward research
+
+### 91. Distinguish training fit from holdout skill
+
+Does yesterday’s return improve a one-step forecast relative to a frozen training mean?
+
+**Saved evidence:** `Relative R2` = **0.002** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/91_forecast_holdout.html) · [Calculation](../examples/91_forecast_holdout.py)
+
+**Financial cross-check:** Compare test errors against the actual baseline on the identical dates. Negative relative performance is a valid result even when the regression fits its training data well.
+
+**Limit:** This prediction uses a prior close to forecast a later return. It does not model a trading fill or profit.
+
+### 92. Audit expanding-window forecast errors by fold
+
+Is the historical mean consistently better than forecasting zero across sequential test blocks?
+
+**Saved evidence:** `N` = **63** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/92_rolling_origin.html) · [Calculation](../examples/92_rolling_origin.py)
+
+**Financial cross-check:** Weight fold errors by their observation counts when comparing pooled forecasts. A short final fold is useful evidence but should not count as much as a complete block.
+
+**Limit:** Adjacent folds sample adjacent market regimes and are not independent experiments.
+
+### 93. Purge labels that cross a validation boundary
+
+Which apparently historical observations already contain outcomes from a test period?
+
+**Saved evidence:** `Purged` = **1** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/93_purged_labels.html) · [Calculation](../examples/93_purged_labels.py)
+
+**Financial cross-check:** Compare the last training label’s end date with the first test decision date. Sorting only by feature date can allow training on prices that became available inside the test interval.
+
+**Limit:** This is a boundary audit, not a model performance estimate. Additional embargo rules depend on the feature and sampling process.
+
+### 94. Compare active timing returns with a block sign placebo
+
+Could the sign of the measured active mean be fragile across market blocks?
+
+**Saved evidence:** `Blocks` = **45** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/94_block_placebo.html) · [Calculation](../examples/94_block_placebo.py)
+
+**Financial cross-check:** Read the placebo probability under the stated block-sign null. The result is not the probability the rule has no skill, and it does not correct for other rules tried before choosing this one.
+
+**Limit:** The null is conditional and approximate. Selecting the rule after viewing the result invalidates the nominal interpretation.
+
+### 95. Measure trading against drifted holdings
+
+Why is turnover nonzero even when an allocation target never changes?
+
+**Saved evidence:** `Drift-aware traded %` = **100.000** (row 1 of 24; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/95_drift_turnover.html) · [Calculation](../examples/95_drift_turnover.py)
+
+**Financial cross-check:** Start from holdings after prices have moved, then rebalance to the target. An unchanged target can require real purchases and sales even when its day-to-day difference is zero.
+
+**Limit:** Traded percent is the sum of absolute risky-asset changes, not half-turnover. A 10% switch between two ETFs trades 20% of wealth.
+
+### 96. Stress a rebalancing rule with one-way costs
+
+At what rate do trading frictions erode a constant-mix illustration?
+
+**Saved evidence:** `Drag pp` = **0.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/96_cost_sensitivity.html) · [Calculation](../examples/96_cost_sensitivity.py)
+
+**Financial cross-check:** At zero fees the gross and net accounts should agree. At positive fees check traded notional rather than just counting rebalance days: selling and buying both use the cost budget.
+
+**Limit:** Flat proportional fees omit spreads that vary with liquidity, market impact, taxes and financing.
+
+### 97. Audit a lagged, unlevered volatility target
+
+How closely does a capped exposure rule approach a 10% annual volatility target?
+
+**Saved evidence:** `Realized vol %` = **12.584** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/97_capped_vol_target.html) · [Calculation](../examples/97_capped_vol_target.py)
+
+**Financial cross-check:** Compare both realized volatilities over the same eligible returns. Only the managed account has a target; the exposure cap and delayed estimate can leave it above or below that target.
+
+**Limit:** Zero cash return, no fees and no leverage in the base rule. Trailing volatility cannot guarantee future realized volatility.
+
+### 98. Backtest rolling historical VaR exceptions
+
+How often did losses exceed a threshold actually available before the day began?
+
+**Saved evidence:** `Forecasts` = **375** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/98_var_exceptions.html) · [Calculation](../examples/98_var_exceptions.py)
+
+**Financial cross-check:** Divide actual breaches by forecasts with an eligible prior window. A plausible overall rate can hide a cluster of exceptions during a crisis, just when a risk limit matters most.
+
+**Limit:** Frequency alone does not check clustering or loss severity. Short samples can differ from nominal coverage by chance.
+
+### 99. Select a lookback before opening the holdout
+
+What happens when a trend lookback is selected once in training and then frozen?
+
+**Saved evidence:** `Lookback` = **100** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/99_frozen_selection.html) · [Calculation](../examples/99_frozen_selection.py)
+
+**Financial cross-check:** Record the selected lookback before inspecting the holdout. Changing the parameter after reading the second period turns that period into training data, even if its dates are labeled holdout.
+
+**Limit:** This is one illustrative split with frictionless execution and zero cash yield. Repeated redesign after viewing the holdout is not out-of-sample research.
+
+### 100. Capstone: audit a walk-forward ETF allocation
+
+Can you compare a forecast-driven allocation with a fair baseline after costs, without using future prices?
+
+**Saved evidence:** `Traded wealth multiples` = **2.354** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/100_walkforward_audit.html) · [Calculation](../examples/100_walkforward_audit.py)
+
+**Financial cross-check:** Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the actual trade and the next earned return before interpreting a gap in final wealth.
+
+**Limit:** Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.
+
+## Equity research desk: from thesis to paper trade
+
+### 101. Does Microsoft trade at a premium to two alternatives?
+
+A note calls Microsoft expensive. Does that still hold when you compare what one dollar of next-year earnings costs at Microsoft, Apple and Alphabet?
+
+**Saved evidence:** `Premium %` = **-21.449** (row 1 of 3; captured 2026-11-27T16:06:44+00:00). [Lesson](../lessons/101_peer_valuation.html) · [Calculation](../examples/101_peer_valuation.py)
+
+**Financial cross-check:** Change one of the two comparison companies, keeping Microsoft’s earnings and price unchanged. Its measured premium can change because of the comparator, not because its business became more expensive.
+
+**Limit:** This is a three-company comparison, not a sector percentile or a Seeking Alpha grade. Fiscal year ends differ, and a premium can reflect growth, margins or risk rather than mispricing.
+
+### 102. What would have to be true for MSFT to be worth more?
+
+Separate two ways a valuation thesis can fail: earnings disappoint, or investors pay less for each dollar of earnings.
+
+**Saved evidence:** `Break-even EPS USD` = **24.496** (row 1 of 3; captured 2026-11-27T16:06:46+00:00). [Lesson](../lessons/102_price_scenarios.html) · [Calculation](../examples/102_price_scenarios.py)
+
+**Financial cross-check:** Divide the observed price by the assumed multiple. Ask whether that required earnings figure is plausible before calling a scenario cheap; the price gap is not a probability-weighted expected return.
+
+**Limit:** The multiples are teaching assumptions, not analyst targets. The cases have no assigned probabilities or holding period; price gaps exclude dividends and costs and are not expected returns.
+
+### 103. Can Microsoft fund both its dividend and its buybacks?
+
+An income thesis can survive a cut to buybacks. Which payout actually puts pressure on cash left after investment?
+
+**Saved evidence:** `Cash left USD bn` = **18.271** (row 1 of 4; captured 2026-11-27T16:06:47+00:00). [Lesson](../lessons/103_payout_funding.html) · [Calculation](../examples/103_payout_funding.py)
+
+**Financial cross-check:** Distinguish cash remaining after dividends from cash after both dividends and repurchases. A negative residual can be financed with borrowing or existing cash; it is not proof a dividend was missed.
+
+**Limit:** A negative cushion means these two uses exceeded that year's free cash flow, not insolvency or a dividend cut. Cash reserves, borrowing, stock issuance and other uses of cash are outside this bridge.
+
+### 104. Did an earnings beat survive the next opening bell?
+
+Before holding MSFT through earnings, compare what it reported with how its shares actually opened relative to QQQ.
+
+**Saved evidence:** `Relative gap pp` = **2.984** (row 1 of 4; captured 2026-11-27T16:06:59+00:00). [Lesson](../lessons/104_earnings_reaction.html) · [Calculation](../examples/104_earnings_reaction.py)
+
+**Financial cross-check:** Verify the release time and compare the stock’s opening gap with QQQ on the same interval. A beat followed by a relative decline is possible; the comparison cannot separate guidance, market news and prior expectations.
+
+**Limit:** These are retrospective associations. A provider timestamp may be a placeholder; verify the release before trading. QQQ contains MSFT, and subtracting its gap does not isolate the effect of earnings.
+
+### 105. Turn a breakout thesis into a cash-limited paper ticket
+
+If MSFT clears its recent high next session, what size fits a hypothetical cash account, and what happens if it gaps through the stop?
+
+**Saved evidence:** `Net P/L USD` = **-39.120** (row 1 of 3; captured 2026-11-27T16:07:00+00:00). [Lesson](../lessons/105_paper_trade_ticket.html) · [Calculation](../examples/105_paper_trade_ticket.py)
+
+**Financial cross-check:** Compare the planned stop fill with the lower gap exit using the same shares. A cash limit prevents borrowing at entry; a stop does not put a floor under the exit price or guarantee the planned loss budget.
+
+**Limit:** This is a conditional next-session worksheet, not an order or a backtest. Levels assume no intervening split. The trigger may never trade, the stop is not guaranteed, and the gap scenario is not a worst-case bound.
+
+## Financial machine learning with stock and bond prices
+
+### 106. Find historical neighbors of a market close
+
+If today resembles an earlier stock-and-bond session, what happened after those analogues, and how different were their outcomes?
+
+**Saved evidence:** `Neighbor date` = **2024-06-17** (row 1 of 5; captured 2026-11-27T16:13:06+00:00). [Lesson](../lessons/106_market_neighbors.html) · [Calculation](../examples/106_market_neighbors.py)
+
+**Financial cross-check:** Check the dates behind the five neighbors. If several sit in the same market episode, five close matches may represent only one kind of market experience.
+
+**Limit:** The neighbors need not be independent; consecutive dates share lookback windows. One query explains a forecast, not an estimate of forecasting skill.
+
+### 107. Can ridge regression beat a flat return forecast?
+
+Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?
+
+**Saved evidence:** `RMSE pp` = **0.909** (row 1 of 3; captured 2026-11-27T16:13:08+00:00). [Lesson](../lessons/107_ridge_returns.html) · [Calculation](../examples/107_ridge_returns.py)
+
+**Financial cross-check:** Compare ridge against both no change and the training mean on the same test observations. A lower squared-error score can come from avoiding one large miss; inspect absolute errors before interpreting the improvement.
+
+**Limit:** Root mean squared error penalizes large misses more heavily than mean absolute error. Neither metric includes fills, costs or the size of a position.
+
+### 108. Does a 55% probability behave like 55%?
+
+When a logistic model says SPY is likely to rise next session, how often does that happen on later dates it never saw?
+
+**Saved evidence:** `Days` = **2** (row 1 of 3; captured 2026-11-27T16:13:09+00:00). [Lesson](../lessons/108_direction_calibration.html) · [Calculation](../examples/108_direction_calibration.py)
+
+**Financial cross-check:** Compare the number of forecasts in each probability band with the observed up rate. A band with very few days provides little evidence that a forecast of that size is well calibrated.
+
+**Limit:** Reliability is not profitability or proof of discrimination. The exercise describes probabilities for an adjusted close-to-close return, not tradable odds.
+
+### 109. Forecast move size instead of direction
+
+Can a shallow random forest anticipate how far SPY will move, without trying to call up or down?
+
+**Saved evidence:** `Bias pp` = **-0.030** (row 1 of 2; captured 2026-11-27T16:13:17+00:00). [Lesson](../lessons/109_forest_move_size.html) · [Calculation](../examples/109_forest_move_size.py)
+
+**Financial cross-check:** Compare average predicted and observed absolute move, then compare individual errors. Over- and underestimates can cancel in average bias even when the daily sizing forecast is poor.
+
+**Limit:** Absolute daily return is a noisy observed move, not implied volatility, a confidence bound or the annualized standard deviation. A good average forecast can still miss a large shock.
+
+### 110. Discover market states without future-return labels
+
+Can stock volatility and bond momentum separate SPY sessions into two recognizable groups without using tomorrow’s outcome?
+
+**Saved evidence:** `Test N` = **53** (row 1 of 2; captured 2026-11-27T16:13:19+00:00). [Lesson](../lessons/110_frozen_market_states.html) · [Calculation](../examples/110_frozen_market_states.py)
+
+**Financial cross-check:** Inspect how often each training-defined cluster actually appeared later. A group with a higher training volatility center need not predict a larger next move; do not rename it using the test outcomes.
+
+**Limit:** A cluster is a geometric grouping, not an observed economic regime. A state named higher-vol need not have a larger next move in the holdout.
+
+### 111. Audit a direction model across successive test windows
+
+Does a logistic forecast beat the historical up frequency consistently, or does a single favorable stretch hide weak performance elsewhere?
+
+**Saved evidence:** `Baseline Brier` = **0.254** (row 1 of 4; captured 2026-11-27T16:13:21+00:00). [Lesson](../lessons/111_walkforward_probabilities.html) · [Calculation](../examples/111_walkforward_probabilities.py)
+
+**Financial cross-check:** Weight each fold’s squared probability error by its test count before comparing with the baseline. A negative skill score means that the training up-frequency forecast was better on that measure, not that a short trade made money.
+
+**Limit:** This is a replay of historical forecasts on revised adjusted closes, not a live trial. Do not pick parameters by looking for the best fold. A probability score is not strategy P/L.
+
+## ML trading: return forecasts and entry rules
+
+### 112. Trade only when a ridge forecast clears costs
+
+Does a forecast of a positive SPY session still warrant a trade after entry and exit costs?
+
+**Saved evidence:** `Forecast bp` = **8.138** (row 1 of 250; captured 2026-11-27T16:19:53+00:00). [Lesson](../lessons/112_ridge_cost_hurdle.html) · [Calculation](../examples/112_ridge_cost_hurdle.py)
+
+**Financial cross-check:** Put the predicted move beside the round-trip fee hurdle and inspect the following open against the limit. Clearing the first hurdle requests shares; it does not clear the second or earn the forecast.
+
+**Limit:** Small return forecasts are sensitive to even modest execution costs. These are simulated fills on historical bars, not broker transactions.
+
+### 113. Build a sparse Apple entry signal
+
+Can a model discard redundant inputs yet still identify sessions worth owning?
+
+**Saved evidence:** `Forecast bp` = **11.069** (row 1 of 250; captured 2026-11-27T16:19:55+00:00). [Lesson](../lessons/113_sparse_entry.html) · [Calculation](../examples/113_sparse_entry.py)
+
+**Financial cross-check:** Compare the trades taken before and after omitting a highly correlated predictor in a training-only experiment. A Lasso coefficient of zero can mean another predictor supplied similar information, not that the economic effect vanished.
+
+**Limit:** A zero coefficient is conditional on this penalty and the other predictors, not proof that the feature is useless. These are simulated fills on historical bars, not broker transactions.
+
+### 114. Downweight outliers in an NVIDIA return forecast
+
+Should a few exceptional NVIDIA sessions dictate the next entry decision?
+
+**Saved evidence:** `Forecast bp` = **31.978** (row 1 of 250; captured 2026-11-27T16:19:57+00:00). [Lesson](../lessons/114_robust_entry.html) · [Calculation](../examples/114_robust_entry.py)
+
+**Financial cross-check:** Inspect the largest realized losses alongside the Huber forecasts. Downweighting extreme residuals at fitting time must not remove the corresponding large gains or losses from the account.
+
+**Limit:** Robust fitting is not downside protection; it can also downweight informative jumps. These are simulated fills on historical bars, not broker transactions.
+
+### 115. Read an IWM decision tree as a trading rule
+
+Which combinations of volume and market movement lead a small-cap tree to take a position?
+
+**Saved evidence:** `Leaf mean bp` = **-39.158** (row 1 of 250; captured 2026-11-27T16:19:58+00:00). [Lesson](../lessons/115_tree_leaf.html) · [Calculation](../examples/115_tree_leaf.py)
+
+**Financial cross-check:** Compare two close feature observations on opposite sides of a tree split. The sudden change in their forecasts is a property of the fitted tree, not evidence that fair value jumped.
+
+**Limit:** A price just across a learned split can produce a different order even if conditions barely change. These are simulated fills on historical bars, not broker transactions.
+
+### 116. Ask nearby Nasdaq sessions to vote on an entry
+
+Do sessions with similar price and volume features tend to pay back the round-trip cost?
+
+**Saved evidence:** `Success probability` = **0.581** (row 1 of 250; captured 2026-11-27T16:20:00+00:00). [Lesson](../lessons/116_neighbor_vote.html) · [Calculation](../examples/116_neighbor_vote.py)
+
+**Financial cross-check:** Look for nearby historical sessions from the same turbulent week. A strong distance-weighted vote can come from a single episode rather than many independent demonstrations that the entry pays.
+
+**Limit:** Consecutive neighbors share history and their votes are not independent evidence. These are simulated fills on historical bars, not broker transactions.
+
+### 117. Average randomized trees before buying Microsoft
+
+Does averaging many deliberately different trees make a usable MSFT entry forecast?
+
+**Saved evidence:** `Forest mean bp` = **5.893** (row 1 of 250; captured 2026-11-27T16:20:02+00:00). [Lesson](../lessons/117_random_splits.html) · [Calculation](../examples/117_random_splits.py)
+
+**Financial cross-check:** Several trees can agree because they share the same training data and miss the same market shock. Compare their averaged forecast with the plain entry benchmark after costs, not with the least accurate tree.
+
+**Limit:** Averaging reduces variation between trees but cannot remove bias common to all of them. These are simulated fills on historical bars, not broker transactions.
+
+### 118. Build an entry forecast in small corrections
+
+Can shallow trees correct the systematic misses of a simple SPY forecast?
+
+**Saved evidence:** `Boosted bp` = **3.139** (row 1 of 250; captured 2026-11-27T16:20:03+00:00). [Lesson](../lessons/118_boosted_residuals.html) · [Calculation](../examples/118_boosted_residuals.py)
+
+**Financial cross-check:** Inspect whether later boosting stages reduce errors on later, unseen dates as well as in training. Do not pick the number of stages that would have made this published trading year look best.
+
+**Limit:** More boosting stages can fit noise. Testing repeatedly on 2025 spends the same holdout. These are simulated fills on historical bars, not broker transactions.
+
+### 119. Require two different forecasts to agree
+
+What happens when either a linear or a nonlinear Apple model can veto the order?
+
+**Saved evidence:** `Weaker forecast bp` = **12.380** (row 1 of 250; captured 2026-11-27T16:20:05+00:00). [Lesson](../lessons/119_consensus_entry.html) · [Calculation](../examples/119_consensus_entry.py)
+
+**Financial cross-check:** Compare fills with a one-model rule as well as against cash. Requiring agreement can beat a losing daily-entry benchmark simply by trading less, even if it selects no better days.
+
+**Limit:** Agreement can reduce exposure without improving selection. Compare the trade count as well as equity. These are simulated fills on historical bars, not broker transactions.
+
+## ML trading: probabilities, payoff and downside sizing
+
+### 120. Turn a probability into a position budget
+
+Must a probability model always choose between all cash and a fully invested account?
+
+**Saved evidence:** `Allocation` = **0.395** (row 1 of 250; captured 2026-11-27T16:20:51+00:00). [Lesson](../lessons/120_logistic_budget.html) · [Calculation](../examples/120_logistic_budget.py)
+
+**Financial cross-check:** Trace a graded probability budget through requested and filled whole shares. The budget is not the fraction of trades expected to win, and a high probability need not imply a large expected dollar gain.
+
+**Limit:** The scaling rule is a teaching assumption, not a calibrated utility optimum. These are simulated fills on historical bars, not broker transactions.
+
+### 121. Combine noisy clues with a Gaussian Bayes classifier
+
+When do Nasdaq momentum, volatility and volume jointly favor an intraday position?
+
+**Saved evidence:** `Success probability` = **0.502** (row 1 of 250; captured 2026-11-27T16:20:53+00:00). [Lesson](../lessons/121_bayes_evidence.html) · [Calculation](../examples/121_bayes_evidence.py)
+
+**Financial cross-check:** If two indicators contain nearly the same information, multiplying their likelihoods can count one clue twice. Check reliability on untouched dates before reading a high score as high conviction.
+
+**Limit:** Conditional independence is a strong approximation for overlapping market indicators; confidence can be exaggerated. These are simulated fills on historical bars, not broker transactions.
+
+### 122. Trade with a covariance-aware class boundary
+
+Does accounting for correlated predictors change which small-cap sessions are worth buying?
+
+**Saved evidence:** `Success probability` = **0.446** (row 1 of 250; captured 2026-11-27T16:20:55+00:00). [Lesson](../lessons/122_covariance_boundary.html) · [Calculation](../examples/122_covariance_boundary.py)
+
+**Financial cross-check:** Compare the variability of features on winning and losing training days. Shrinking a shared covariance makes the fit easier; it does not make the equal-covariance assumption true.
+
+**Limit:** A common covariance matrix for winners and losers is a simplifying assumption, not a property guaranteed by markets. These are simulated fills on historical bars, not broker transactions.
+
+### 123. Calibrate a nonlinear margin before trading
+
+Can an SVM confidence score be converted into an interpretable probability without using the test year?
+
+**Saved evidence:** `Calibrated probability` = **0.531** (row 1 of 250; captured 2026-11-27T16:20:56+00:00). [Lesson](../lessons/123_calibrated_margin.html) · [Calculation](../examples/123_calibrated_margin.py)
+
+**Financial cross-check:** Keep the classifier fit, probability calibration and replay dates separate. Calibrating the margin on the trading year would spend the very observations meant to test the probabilities.
+
+**Limit:** A small calibration set or changing market regime can make apparently precise probabilities unreliable. These are simulated fills on historical bars, not broker transactions.
+
+### 124. Separate win frequency from payoff size
+
+Could Apple rise more often than it falls and still have a negative expected payoff?
+
+**Saved evidence:** `Expected gross bp` = **17.984** (row 1 of 250; captured 2026-11-27T16:20:58+00:00). [Lesson](../lessons/124_payoff_asymmetry.html) · [Calculation](../examples/124_payoff_asymmetry.py)
+
+**Financial cross-check:** Compare an often-winning small payoff with a rarer large loss. Multiplying the two estimated payoff sizes by their probabilities before costs can overturn what the win rate alone suggests.
+
+**Limit:** Conditional payoff sizes are held constant within each sign; large losses can be underestimated. These are simulated fills on historical bars, not broker transactions.
+
+### 125. Size SPY against a learned lower-tail move
+
+How much capital fits a one-percent account risk budget if the next session resembles a bad historical day?
+
+**Saved evidence:** `Lower decile bp` = **-126.834** (row 1 of 250; captured 2026-11-27T16:21:00+00:00). [Lesson](../lessons/125_quantile_sizing.html) · [Calculation](../examples/125_quantile_sizing.py)
+
+**Financial cross-check:** Count how often the realized intraday return falls below the fitted lower decile. Such losses are expected sometimes; a decile forecast is not a hard stop-loss price.
+
+**Limit:** A tenth percentile is not a maximum loss. The position can lose more than the target budget. These are simulated fills on historical bars, not broker transactions.
+
+### 126. Budget for a forecast miss using calibration residuals
+
+How can a Nasdaq position shrink when forecast errors, rather than predicted average returns, dominate risk?
+
+**Saved evidence:** `Buffered return bp` = **-122.183** (row 1 of 250; captured 2026-11-27T16:21:01+00:00). [Lesson](../lessons/126_residual_buffer.html) · [Calculation](../examples/126_residual_buffer.py)
+
+**Financial cross-check:** Compare the calibration buffer with later overprediction errors. If errors become larger during a new regime, deducting the historical buffer may still leave far more downside than the sizing rule suggests.
+
+**Limit:** This empirical residual buffer has no guaranteed coverage under dependent, shifting market conditions. These are simulated fills on historical bars, not broker transactions.
+
+### 127. Size from losses among similar Microsoft sessions
+
+Is the average of several bad analogues a better guide to exposure than a typical day?
+
+**Saved evidence:** `Local tail mean bp` = **-237.389** (row 1 of 250; captured 2026-11-27T16:21:03+00:00). [Lesson](../lessons/127_neighbor_tail.html) · [Calculation](../examples/127_neighbor_tail.py)
+
+**Financial cross-check:** Inspect the worst six neighbors and their dates. Replacing one observation can change the local loss budget substantially; these six losses are a thin basis for sizing an account.
+
+**Limit:** Only six observations define each tail average; repeated or overlapping neighbors reduce the effective sample. These are simulated fills on historical bars, not broker transactions.
+
+## ML trading: regimes, refits and execution stress
+
+### 128. Skip NVIDIA sessions unlike the training sample
+
+What happens if the system refuses to submit its usual opening order in unfamiliar conditions?
+
+**Saved evidence:** `Inlier score` = **0.104** (row 1 of 250; captured 2026-11-27T16:21:05+00:00). [Lesson](../lessons/128_novelty_veto.html) · [Calculation](../examples/128_novelty_veto.py)
+
+**Financial cross-check:** Compare returns on both admitted and vetoed dates. A low inlier score identifies an unusual set of features, not a negative future return; skipping a rebound has an opportunity cost.
+
+**Limit:** Unusual is not synonymous with bearish. The filter may remove some of the best days. These are simulated fills on historical bars, not broker transactions.
+
+### 129. Learn an intraday policy for each small-cap state
+
+Is it preferable to stay in cash in particular combinations of volatility, range and volume?
+
+**Saved evidence:** `State payoff bp` = **-7.050** (row 1 of 250; captured 2026-11-27T16:21:06+00:00). [Lesson](../lessons/129_state_policy.html) · [Calculation](../examples/129_state_policy.py)
+
+**Financial cross-check:** If no state clears the hurdle, reconcile requested and filled trades to the cash balance. A flat account in that case means no participation, not perfect forecasts or an absence of market risk.
+
+**Limit:** A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. These are simulated fills on historical bars, not broker transactions.
+
+### 130. Compress correlated inputs before fitting Nasdaq returns
+
+Do three broad combinations of inputs carry enough information to drive a trade?
+
+**Saved evidence:** `Component forecast bp` = **1.764** (row 1 of 250; captured 2026-11-27T16:21:08+00:00). [Lesson](../lessons/130_component_forecast.html) · [Calculation](../examples/130_component_forecast.py)
+
+**Financial cross-check:** Compare a retained high-variance component with a discarded low-variance direction. Capturing most feature movement is not the same as capturing most information about tomorrow’s return.
+
+**Limit:** PCA preserves feature variation, not predictability. A low-variance component can contain useful information. These are simulated fills on historical bars, not broker transactions.
+
+### 131. Refresh a Microsoft classifier every 21 sessions
+
+What information is a repeatedly refitted classifier actually allowed to use?
+
+**Saved evidence:** `Last fit outcome` = **2024-12-30** (row 1 of 250; captured 2026-11-27T16:21:10+00:00). [Lesson](../lessons/131_rolling_refresh.html) · [Calculation](../examples/131_rolling_refresh.py)
+
+**Financial cross-check:** Check that the last training outcome precedes each block and stays unchanged inside it. A shift in forecasts between updates can reflect changing inputs rather than a newly fitted classifier.
+
+**Limit:** Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. These are simulated fills on historical bars, not broker transactions.
+
+### 132. Choose the entry threshold before the trading year
+
+Can a trade threshold be selected without spending the final evaluation period?
+
+**Saved evidence:** `Probability minus gate` = **-0.050** (row 1 of 250; captured 2026-11-27T16:21:12+00:00). [Lesson](../lessons/132_validation_gate.html) · [Calculation](../examples/132_validation_gate.py)
+
+**Financial cross-check:** Identify which dates selected the gate and which evaluated it. A gate chosen because it had the best net return among three candidates can still have won calibration by chance.
+
+**Limit:** Searching three thresholds still creates selection risk even when the test year is untouched. These are simulated fills on historical bars, not broker transactions.
+
+### 133. Weight recent Apple observations more heavily
+
+Can a forecaster adapt gradually rather than discarding all data older than a fixed cutoff?
+
+**Saved evidence:** `Weighted forecast bp` = **18.263** (row 1 of 250; captured 2026-11-27T16:21:13+00:00). [Lesson](../lessons/133_decay_weighted.html) · [Calculation](../examples/133_decay_weighted.py)
+
+**Financial cross-check:** Compare the influence of a recent shock with the same shock much earlier in training. Recency weighting can adapt faster but can also emphasize a regime just as it ends.
+
+**Limit:** Recent regimes can reverse; weighting recent labels more heavily sacrifices effective sample size. These are simulated fills on historical bars, not broker transactions.
+
+### 134. Give direction and risk to different models
+
+When a directional signal is favorable, how much NVIDIA exposure can a volatile session support?
+
+**Saved evidence:** `Predicted move bp` = **145.408** (row 1 of 250; captured 2026-11-27T16:21:15+00:00). [Lesson](../lessons/134_two_model_budget.html) · [Calculation](../examples/134_two_model_budget.py)
+
+**Financial cross-check:** Examine a large expected absolute move with a positive entry signal. The risk model can reduce the budget even when the direction model likes the trade; neither output bounds tail losses.
+
+**Limit:** An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. These are simulated fills on historical bars, not broker transactions.
+
+### 135. Audit an ensemble at two execution costs
+
+Does a seemingly usable SPY signal survive when the same decisions face more expensive fills?
+
+**Saved evidence:** `Stress equity USD` = **10,000.000** (row 1 of 250; captured 2026-11-27T16:21:17+00:00). [Lesson](../lessons/135_execution_stress.html) · [Calculation](../examples/135_execution_stress.py)
+
+**Financial cross-check:** Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.
+
+**Limit:** The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model. These are simulated fills on historical bars, not broker transactions.
+
+## Trading strategies: ten ways to test mean reversion
+
+### 136. Buy a dip below the recent mean
+
+How far below its recent average must SPY close before this rule takes the other side?
+
+**Saved evidence:** `Price z` = **-1.858** (row 1 of 250; captured 2026-11-27T16:28:14+00:00). [Lesson](../lessons/136_mean_reversion_zscore.html) · [Calculation](../examples/136_mean_reversion_zscore.py)
+
+**Financial cross-check:** Compare a sharp dip in an otherwise flat market with the same standardized dip during a persistent decline. A large negative reading measures distance from the prior mean, not when buying pressure will arrive.
+
+**Limit:** A low z-score describes an unusual price, not a probability that it will bounce. A persistent selloff can keep generating losing signals.
+
+### 137. Buy a two-session RSI washout
+
+How does a two-day oscillator distinguish a sharp loss from a small gain after a down day?
+
+**Saved evidence:** `Simple RSI 2` = **0.000** (row 1 of 250; captured 2026-11-27T16:28:16+00:00). [Lesson](../lessons/137_rsi2_reversal.html) · [Calculation](../examples/137_rsi2_reversal.py)
+
+**Financial cross-check:** Compare two flat closes with two losing closes. Only the latter support an oversold reading; assigning zero when there was no movement would turn missing information into a buy order.
+
+**Limit:** A flat two-day window has no defined ratio. The replay marks it unavailable rather than reading zero as oversold.
+
+### 138. Fade three consecutive down closes
+
+Does a sequence of small losses tell a different story from one large loss?
+
+**Saved evidence:** `Down closes of 3` = **3.000** (row 1 of 250; captured 2026-11-27T16:28:18+00:00). [Lesson](../lessons/138_three_down_closes.html) · [Calculation](../examples/138_three_down_closes.py)
+
+**Financial cross-check:** Compare three tiny declines with three large ones, then inspect the fourth day of a losing streak. The count can trigger again despite growing cumulative losses; it is not a one-time bet per episode.
+
+**Limit:** The count ignores the size of each loss. A persistent decline can produce a string of fresh entries.
+
+### 139. Wait for price to return inside the lower band
+
+What changes if a dip buyer waits for evidence of recovery instead of buying the first extreme close?
+
+**Saved evidence:** `Band distance %` = **0.487** (row 1 of 250; captured 2026-11-27T16:28:19+00:00). [Lesson](../lessons/139_lower_band_reentry.html) · [Calculation](../examples/139_lower_band_reentry.py)
+
+**Financial cross-check:** Compare each close with its own day’s band. A price can return inside because the band fell, even without a rebound; make sure the next opening trade is not credited for the signal day.
+
+**Limit:** A moving band can fall toward price. A re-entry does not necessarily mean the price rose.
+
+### 140. Fade a close near the session low
+
+Does a weak close within today’s range precede a stronger next session?
+
+**Saved evidence:** `Range position` = **0.267** (row 1 of 250; captured 2026-11-27T16:28:21+00:00). [Lesson](../lessons/140_weak_range_close.html) · [Calculation](../examples/140_weak_range_close.py)
+
+**Financial cross-check:** Compare a narrow-range day and a wide-range day that both close at the low. The same ratio can correspond to very different dollar pressure; a zero range offers no location information.
+
+**Limit:** A very narrow range can produce an extreme ratio. A zero range is undefined and never generates an order.
+
+### 141. Buy after a downside gap is partly reclaimed
+
+Does an overnight selloff followed by a partial same-day recovery carry into the next session?
+
+**Saved evidence:** `Opening gap %` = **0.287** (row 1 of 250; captured 2026-11-27T16:28:22+00:00). [Lesson](../lessons/141_gap_recovery.html) · [Calculation](../examples/141_gap_recovery.py)
+
+**Financial cross-check:** Separate the gap that qualified yesterday’s signal from the open where today’s order might fill. Check for ex-dividend dates before treating an ordinary-price gap as a change in investor expectations.
+
+**Limit:** A price-only gap may reflect a dividend. This rule buys the next session, not the gap open that armed the signal.
+
+### 142. Fade a discount to a volume-weighted close
+
+Is price unusually low relative to where recent high-volume sessions closed?
+
+**Saved evidence:** `Anchor USD` = **596.486** (row 1 of 250; captured 2026-11-27T16:28:24+00:00). [Lesson](../lessons/142_volume_weighted_anchor.html) · [Calculation](../examples/142_volume_weighted_anchor.py)
+
+**Financial cross-check:** Compare the weighted close anchor with a genuine intraday trade-weighted price. This rule has daily bars only: high volume on one day assigns that day’s close more influence, not more execution evidence.
+
+**Limit:** This daily-bar anchor weights entire days at their closing price. It is not intraday VWAP or a known executable price.
+
+### 143. Buy a failed breakdown below prior support
+
+Can a new low and a recovery above support be separated from a genuine closing breakdown?
+
+**Saved evidence:** `Prior floor USD` = **580.910** (row 1 of 250; captured 2026-11-27T16:28:26+00:00). [Lesson](../lessons/143_failed_breakdown.html) · [Calculation](../examples/143_failed_breakdown.py)
+
+**Financial cross-check:** Check the low and close against support fixed before the session. A bar that broke support and recovered is not proof an order could have bought at the low or exited at support.
+
+**Limit:** The daily bar does not reveal a feasible fill at the floor or the time spent below it.
+
+### 144. Buy a dip only above the long-term average
+
+How does a long-term trend filter change a short-term pullback strategy?
+
+**Saved evidence:** `Above SMA200 %` = **6.496** (row 1 of 250; captured 2026-11-27T16:28:27+00:00). [Lesson](../lessons/144_uptrend_pullback.html) · [Calculation](../examples/144_uptrend_pullback.py)
+
+**Financial cross-check:** Count pullbacks that passed the long-trend filter and those it rejected. The filter changes how often capital is at risk; attributing the whole performance difference to better entry timing would be premature.
+
+**Limit:** Long moving averages react slowly at turning points. Filtering losses can also discard profitable rebounds.
+
+### 145. Fade a high-volume selloff
+
+Does a down day with exceptional participation look different from an ordinary red day?
+
+**Saved evidence:** `Volume multiple` = **1.454** (row 1 of 250; captured 2026-11-27T16:28:29+00:00). [Lesson](../lessons/145_volume_flush.html) · [Calculation](../examples/145_volume_flush.py)
+
+**Financial cross-check:** Check the selloff against a volume baseline that excludes the selloff itself. Heavy turnover during a fall tells you positions changed hands, not that informed sellers have finished selling.
+
+**Limit:** High volume is not proof of seller exhaustion; important news can attract volume and start a longer decline.
+
+## Trading strategies: trend, breakouts and regime switching
+
+### 146. Buy strength above a prior price channel
+
+When does a trend-following rule buy the move that a contrarian rule might fade?
+
+**Saved evidence:** `Prior ceiling USD` = **609.070** (row 1 of 250; captured 2026-11-27T16:28:31+00:00). [Lesson](../lessons/146_channel_breakout.html) · [Calculation](../examples/146_channel_breakout.py)
+
+**Financial cross-check:** Freeze the prior high before testing the breakout close. A strong overnight move after that close can cause the opening limit to expire; that rise is not earned by the simulated account.
+
+**Limit:** This is a one-session breakout test, not the original multi-day Turtle system. An overnight jump before entry is not earned.
+
+### 147. Trade the first day of a bullish EMA crossover
+
+Is crossing into an uptrend the same signal as remaining in one?
+
+**Saved evidence:** `Prior EMA spread` = **0.663** (row 1 of 250; captured 2026-11-27T16:28:32+00:00). [Lesson](../lessons/147_ema_cross_event.html) · [Calculation](../examples/147_ema_cross_event.py)
+
+**Financial cross-check:** Count crossings, not days with a positive spread. This one-day rule pays for a fresh entry and exit; holding continuously through a bullish trend would be a different exposure and cost profile.
+
+**Limit:** A sideways market can cause repeated crossings with little price movement. This is not a hold-until-bearish crossover portfolio.
+
+### 148. Trade a breakout after a narrow-range day
+
+Does a quiet session followed by a confirmed upside break give a useful entry signal?
+
+**Saved evidence:** `Prior range USD` = **7.330** (row 1 of 250; captured 2026-11-27T16:28:34+00:00). [Lesson](../lessons/148_narrow_range_release.html) · [Calculation](../examples/148_narrow_range_release.py)
+
+**Financial cross-check:** Mark yesterday’s narrow range before inspecting today’s closing confirmation. A high above yesterday’s high with a close back below it is not a signal and cannot justify a retrospective intraday fill.
+
+**Limit:** This tests an end-of-day confirmation rule. A daily high crossing the level without a closing confirmation is not a signal.
+
+### 149. Require two momentum horizons to agree
+
+Does persistent strength earn enough during the day to justify repeatedly entering and exiting?
+
+**Saved evidence:** `63-session return %` = **3.418** (row 1 of 250; captured 2026-11-27T16:28:35+00:00). [Lesson](../lessons/149_dual_horizon_momentum.html) · [Calculation](../examples/149_dual_horizon_momentum.py)
+
+**Financial cross-check:** The 21-session return is also part of the 63-session return. Their agreement is not two independent votes; compare intraday ledger gains with the closing-price momentum that qualified the signal.
+
+**Limit:** Momentum on closing prices includes overnight moves, but this ledger earns only intraday changes.
+
+### 150. Switch between breakout and mean reversion
+
+Can one explicit regime rule decide when to buy strength and when to buy weakness?
+
+**Saved evidence:** `Branch` = **Breakout (margin %)** (row 1 of 250; captured 2026-11-27T16:28:37+00:00). [Lesson](../lessons/150_regime_switch.html) · [Calculation](../examples/150_regime_switch.py)
+
+**Financial cross-check:** Sum fills, fees and net dollars separately for breakout and reversal dates, then reconcile to the single account. Switching branches changes exposure; the better-looking branch in this year has not been independently validated.
+
+**Limit:** Branch choices and thresholds are teaching assumptions. Comparing them on the same year is not an independent validation.

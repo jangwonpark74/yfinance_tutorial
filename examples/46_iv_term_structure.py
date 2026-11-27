@@ -14,7 +14,7 @@ Snapshots across expiries are not simultaneous. This compares observed listed ma
 import pandas as pd
 import yfinance as yf
 import lab
-from chain_input import near_strikes
+from chain_input import iv_percentages, near_strikes
 
 CAPABILITY = ("option_chain × expirations", "Listed near-spot IV term structure", 2)
 
@@ -40,13 +40,9 @@ def fetch():
 
 def explore(frame):
     calls = frame.loc[frame["Side"].eq("call")].copy()
-    calls["Call IV %"] = (
-        calls["impliedVolatility"].where(
-            calls["impliedVolatility"].gt(0) & calls["impliedVolatility"].lt(float("inf"))
-        ) * 100
-    )
+    calls["Call IV %"], calls["Screened IV %"] = iv_percentages(calls["impliedVolatility"])
     return calls[
-        ["Target", "Days", "Expiry", "Spot", "strike", "Call IV %"]
+        ["Target", "Days", "Expiry", "Spot", "strike", "Call IV %", "Screened IV %"]
     ].sort_values("Days")
 
 

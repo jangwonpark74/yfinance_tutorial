@@ -4,6 +4,12 @@ import pandas as pd
 import lab
 
 
+def iv_percentages(raw):
+    """Reported positive IV and a comparison series; 1e-5 is a teaching flag, not a market floor."""
+    reported = 100 * raw.where(raw.gt(0) & raw.lt(float('inf')))
+    return reported, reported.where(raw > 1e-5)
+
+
 def near_strikes(stock, expiry, width=7):
     """Use the SAME strikes for calls and puts, near this response's underlying quote."""
     chain = stock.option_chain(expiry)

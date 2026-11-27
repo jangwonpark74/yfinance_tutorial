@@ -10,6 +10,23 @@ sys.path.insert(0, str(ROOT))
 
 class SiteBuilder(unittest.TestCase):
 
+    def test_review_matches_every_executable_lesson_and_output_field(self):
+        import build_site
+        from financial_checks import CHECKS
+
+        course = build_site.load_course()
+        review = (ROOT / 'docs/financial-lab-review.md').read_text()
+        self.assertEqual(set(CHECKS), {lesson.path.stem for lesson in course})
+        self.assertEqual(len({note for _, note in CHECKS.values()}), len(course))
+        for lesson in course:
+            field, note = CHECKS[lesson.path.stem]
+            with self.subTest(lab=lesson.number):
+                self.assertIn(field, lesson.result.columns)
+                self.assertIn(f'(../examples/{lesson.path.name})', review)
+                self.assertIn(f'(../{lesson.url})', review)
+                self.assertIn(note, review)
+                self.assertIn(escape(note), (ROOT / lesson.url).read_text())
+
     def test_load_course_includes_lessons_beyond_legacy_metadata(self):
         import build_site
 

@@ -17,6 +17,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
+from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
 from lesson_visuals import visual_section
 from quant_notes import QUANT_READINGS
@@ -191,6 +192,23 @@ def worked_reading(lab, notes):
     return f'<h3>Follow one result row</h3><p><b>Row {number}.</b> {escape(text)}</p>'
 
 
+def financial_review(course):
+    """Refresh the instructor's evidence from the same replay used in each lesson."""
+    sections = ['# Financial review of the yfinance labs',
+                'For each lesson, inspect the named output, then try the countercheck before drawing a conclusion. The evidence below is the **first output row** from each saved replay, not a selected success. A dash means unknown, not zero. The capture time records retrieval, not when a fact first became public.',
+                '**What changed:** Weekly session counts now survive a missing close; suspect option IVs remain visible but are excluded from comparisons; path and volatility estimates require enough observations; simulated accounts distinguish making money from merely losing less than a benchmark. See the [enhancement plan](plans/financial-lab-enhancements.md) for regression cases and research still needed.',
+                '**Limits of the review:** Recomputing these outputs checks the examples, not the vendor. Revised adjusted prices, current analyst snapshots and bar-based simulated fills are not independent evidence of a tradable edge.']
+    for lab in course:
+        if lab.number in TRACKS:
+            sections.append(f'## {lab.track}')
+        field, check = CHECKS[lab.path.stem]
+        value = display_value(lab.result[field].iloc[0])
+        sections.extend([f'### {lab.number:02d}. {lab.title}', lab.question,
+                         f'**Saved evidence:** `{field}` = **{value}** (row 1 of {len(lab.result):,}; captured {lab.captured}). [Lesson](../{lab.url}) · [Calculation](../examples/{lab.path.name})',
+                         f'**Financial cross-check:** {check}', f'**Limit:** {lab.caution}'])
+    return '\n\n'.join(sections) + '\n'
+
+
 def desk_memo(course):
     """Assemble one analyst note from the same replays as its linked exhibits."""
     valuation, scenarios, funding, events, ticket = course[100:105]
@@ -222,12 +240,16 @@ def trading_summary(lab):
 
     r = lab.result
     peak = r['Equity USD'].cummax().clip(lower=START_USD)
+    ending, benchmark = r['Equity USD'].iloc[-1], r['Benchmark USD'].iloc[-1]
+    filled = r.Shares.gt(0)
     return {'Lab': lab.number, 'Lesson': lab.title, 'Ticker': r.Ticker.iloc[0], 'From': r['Trade date'].iloc[0],
-            'Through': r['Trade date'].iloc[-1], 'Sessions': len(r), 'Filled round trips': int(r.Shares.gt(0).sum()),
+            'Through': r['Trade date'].iloc[-1], 'Sessions': len(r), 'Filled round trips': int(filled.sum()),
+            'Sessions invested %': 100 * filled.mean(),
             'Starting USD': START_USD, 'Gross USD': r['Gross USD'].sum(), 'Costs USD': r['Costs USD'].sum(),
-            'Net USD': r['Net USD'].sum(), 'Ending USD': r['Equity USD'].iloc[-1],
+            'Net USD': r['Net USD'].sum(), 'Ending USD': ending, 'Net return %': 100 * (ending / START_USD - 1),
             'Worst drawdown %': 100 * (r['Equity USD'] / peak - 1).min(),
-            'Benchmark ending USD': r['Benchmark USD'].iloc[-1], 'Captured UTC': lab.captured}
+            'Benchmark ending USD': benchmark, 'Excess vs daily entry pp': 100 * (ending - benchmark) / START_USD,
+            'Captured UTC': lab.captured}
 
 
 def trading_ticket(lab):
@@ -239,6 +261,11 @@ def trading_ticket(lab):
                f'${s["Gross USD"]:,.2f} gross, ${s["Costs USD"]:,.2f} costs, and ${s["Net USD"]:,.2f} net. '
                f'Ending equity: ${s["Ending USD"]:,.2f}; same-ticker every-session benchmark: ${s["Benchmark ending USD"]:,.2f}. '
                'The benchmark uses the same opening limit and costs; it is not overnight buy-and-hold.</p>')
+    summary += (f'<p><b>Did the account make money, or just lose less?</b> Its net return was '
+                f'{s["Net return %"]:+.2f}% versus 0% for idle cash. Its return minus the daily-entry '
+                f'benchmark return was {s["Excess vs daily entry pp"]:+.2f} percentage points. '
+                f'It held shares on {s["Sessions invested %"]:.1f}% of sessions. That counts fills, '
+                'not winning trades or the fraction of the account invested.</p>')
     if 'Stress equity USD' in r:
         summary += f'<p>With the same allocations but 15 bp per side, ending equity is ${r["Stress equity USD"].iloc[-1]:,.2f}.</p>'
     if filled.empty:
@@ -318,7 +345,7 @@ def lesson_page(lab, course):
         run_commands += f'\n{cmd} --csv output/ml_probability_audit.csv'
     elif lab.decision_code:
         run_commands += f'\n{cmd} --csv output/{lab.path.stem}.csv'
-    shared = ' · ' + link('../examples/chain_input.py', 'Option-chain input helper ↗') if 43 <= lab.number <= 46 else ''
+    shared = ' · ' + link('../examples/chain_input.py', 'Option-chain helper ↗') if lab.number in (11, 43, 44, 45, 46) else ''
     if lab.path.stem in QUANT_READINGS:
         shared = ' · ' + link('../examples/quant_input.py', 'Price validation and portfolio accounting ↗')
     elif lab.number in (101, 102):
@@ -336,7 +363,7 @@ def lesson_page(lab, course):
         branch = lab.result.assign(Fills=lab.result.Shares.gt(0)).groupby('Branch')[['Fills', 'Gross USD', 'Costs USD', 'Net USD']].sum().reset_index()
         worked_solution = '<details><summary>Check the branch attribution</summary>' + table(branch, 'Capstone net P/L by branch, USD') + '</details>'
         comparisons = pd.DataFrame(trading_summary(item) for item in course if item.ledger_group == 'strategy')
-        cols = ['Lab', 'Lesson', 'Filled round trips', 'Gross USD', 'Costs USD', 'Net USD', 'Worst drawdown %']
+        cols = ['Lab', 'Lesson', 'Filled round trips', 'Sessions invested %', 'Gross USD', 'Costs USD', 'Net USD', 'Net return %', 'Excess vs daily entry pp', 'Worst drawdown %']
         background += ('<section id="strategy-comparison"><h2>Compare all 15 rules on the same SPY sessions</h2>'
                        '<p>Each account starts at $10,000. Drawdown measures the worst percentage decline from its previous closing equity peak (including starting cash). More time in cash can beat a losing benchmark without making a profit. Do not pick a rule on this year and call the same year independent evidence.</p>'
                        + table(comparisons[cols], 'Strategy comparison, in lesson order') + link('../assets/strategy_trading_summary.csv', 'Export the comparison (CSV)') + '</section>')
@@ -373,7 +400,8 @@ def lesson_page(lab, course):
 <div class="tags"><code>{escape(lab.api)}</code><span>{escape(lab.output)}</span></div>
 <nav aria-label="On this page">{link('#financial-meaning','Financial meaning')} · {link('#terminology','New terminology')} · {link('#visual','Visualization')} · {link('#walkthrough','Code walkthrough')} · {link('#result','Read the result')} · {link('#practice','Try it yourself')}{' · ' + link('#desk-memo','Worked research note') if lab.number == 105 else ''}</nav>
 <section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>{escape(why)}</p><p><strong>How to read this example.</strong> {escape(interpretation)}</p></section>
+<p>{escape(why)}</p><p><strong>How to read this example.</strong> {escape(interpretation)}</p>
+<p><strong>Financial cross-check.</strong> {escape(CHECKS[lab.path.stem][1])}</p></section>
 <div class="spread"><section><h2>What you’ll do</h2><ol class="steps">{steps}</ol></section>
 <aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p>{block(run_commands)}
 {link('../examples/'+name, 'Open Python file ↗')} · {link('../samples/'+lab.path.stem+'.json','Inspect saved input ↗')}{shared}</aside></div>
@@ -454,4 +482,6 @@ if __name__ == '__main__':
         pd.DataFrame(rows).to_csv(ROOT/'assets'/f'{group}_trading_summary.csv', index=False)
     (ROOT/'capabilities.html').write_text(capabilities(course))
     (ROOT/'index.html').write_text(home(course))
+    (ROOT/'docs').mkdir(exist_ok=True)
+    (ROOT/'docs/financial-lab-review.md').write_text(financial_review(course))
     print(f'Built {len(course) + 2} static pages from saved samples: {ROOT / "index.html"}')

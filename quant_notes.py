@@ -814,7 +814,7 @@ QUANT_VIEWS = {
         "Policy",
         ("Realized vol %", "Target %"),
         "Annualized volatility · %",
-        "The target bar is a reference for both policies, not a promise that either one meets it.",
+        "Only the managed policy targets 10%. The passive row has no target; both realized risks use the same eligible sessions.",
     ),
     98: (
         "bars",

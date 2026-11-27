@@ -62,3 +62,18 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(rows['Excess vs SPY pp'].isna().all())
         self.assertEqual(rows.loc['QQQ','Status'], 'complete')
         self.assertAlmostEqual(rows.loc['QQQ','20-interval return %'], 40.0)
+
+    def test_near_zero_iv_is_visible_but_not_a_comparable_estimate(self):
+        f = pd.DataFrame({'Expiry': 'A', 'Side': ['call','put'] * 3,
+                          'strike': [100,100,101,101,102,102], 'Spot': 100, 'Days': 7,
+                          'Target': 7, 'bid': 1., 'ask': 2.,
+                          'impliedVolatility': [1e-5,.20,.25,1e-6,.00002,.02]})
+        pairs = explore(45, f)
+        self.assertAlmostEqual(pairs['Call IV %'].iloc[0], .001)
+        self.assertTrue(pairs['Put minus call pp'].iloc[:2].isna().all())
+        self.assertAlmostEqual(pairs['Put minus call pp'].iloc[2], 1.998)
+        for number in (11, 46):
+            rows = explore(number, f.loc[f.Side == 'call']).set_index('strike')
+            with self.subTest(number=number):
+                self.assertTrue(pd.isna(rows.loc[100, 'Screened IV %']))
+                self.assertEqual(rows.loc[101, 'Screened IV %'], 25)

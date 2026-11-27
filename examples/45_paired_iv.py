@@ -4,7 +4,7 @@ Does the vendor report the same volatility for a call and put at the same strike
 
 Keep each contract’s expiry, strike, side and quoted IV.
 Pivot to pair calls and puts only at identical expiry and strike. Treat a nonpositive quoted IV as unavailable.
-Convert to percent and compute put minus call IV in percentage points.
+Retain positive reported IVs in percent. Withhold the gap if either leg is missing or at most 0.001%: a tiny value warrants inspection, not a pricing conclusion.
 
 Compare the paired gap across adjacent strikes. What happens if one side has no reported IV?
 
@@ -13,7 +13,7 @@ Provider IV is model-derived; stale prices, tiny placeholder values and wide spr
 
 import yfinance as yf
 import lab
-from chain_input import near_strikes
+from chain_input import iv_percentages, near_strikes
 
 CAPABILITY = ("option_chain + pivot", "Same-strike put/call IV gap", 2)
 
@@ -27,16 +27,15 @@ def fetch():
 
 
 def explore(frame):
-    rows = frame.assign(
-        IV=frame["impliedVolatility"].where(
-            frame["impliedVolatility"].gt(0) & frame["impliedVolatility"].lt(float("inf"))
-        ) * 100
-    )
-    pairs = rows.pivot(index=["Expiry", "strike"], columns="Side", values="IV").reindex(
+    raw = frame.pivot(index=["Expiry", "strike"], columns="Side", values="impliedVolatility").reindex(
         columns=["call", "put"]
     )
-    pairs = pairs.rename(columns={"call": "Call IV %", "put": "Put IV %"})
-    pairs["Put minus call pp"] = pairs["Put IV %"] - pairs["Call IV %"]
+    reported, screened = iv_percentages(raw)
+    pairs = reported.rename(columns={"call": "Call IV %", "put": "Put IV %"})
+    pairs["Put minus call pp"] = screened['put'] - screened['call']
+    pairs['Pair check'] = 'Above near-zero screen'
+    pairs.loc[screened.isna().any(axis=1), 'Pair check'] = 'Near-zero IV; gap withheld'
+    pairs.loc[reported.isna().any(axis=1), 'Pair check'] = 'Incomplete pair; gap withheld'
     return pairs.reset_index()
 
 

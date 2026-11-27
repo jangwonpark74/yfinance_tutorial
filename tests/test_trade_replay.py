@@ -85,6 +85,10 @@ class TradeReplay(unittest.TestCase):
                 self.assertAlmostEqual(s['Net USD'], net.sum())
                 self.assertEqual(s['Filled round trips'], (day.Shares > 0).sum())
                 self.assertAlmostEqual(s['Benchmark ending USD'], day['Benchmark USD'].iloc[-1])
+                self.assertAlmostEqual(s['Net return %'], 100 * net.sum() / tr.START_USD)
+                benchmark_net = day['Benchmark USD'].iloc[-1] - tr.START_USD
+                self.assertAlmostEqual(s['Excess vs daily entry pp'], 100 * (net.sum() - benchmark_net) / tr.START_USD)
+                self.assertAlmostEqual(s['Sessions invested %'], 100 * (day.Shares > 0).mean())
                 if n == 135:
                     stress = tr.account(day, day.Allocation, fee_bp=15)
                     np.testing.assert_allclose(day['Stress equity USD'], stress['Equity USD'])

@@ -24,12 +24,9 @@ def adjusted(*symbols):
 
 def prices(frame):
     """Fail on duplicate dates or missing/nonpositive prices, not silently shorter intervals."""
-    p = frame.set_index("Date").sort_index().astype(float)
-    if p.empty or p.index.has_duplicates or p.index.hasnans or not p.columns.is_unique:
-        raise ValueError("need unique, nonempty observation dates and unique asset columns")
-    dates = pd.to_datetime(p.index, format="%Y-%m-%d", errors="coerce")
-    if dates.hasnans or not (p.index == dates.strftime("%Y-%m-%d")).all():
-        raise ValueError("observation dates must be real ISO YYYY-MM-DD labels")
+    p = lab.daily_panel(frame).astype(float)
+    if not p.columns.is_unique:
+        raise ValueError("need unique asset columns")
     if not (np.isfinite(p) & p.gt(0)).all().all():
         raise ValueError(
             "quant labs require a complete finite positive adjusted-close panel"

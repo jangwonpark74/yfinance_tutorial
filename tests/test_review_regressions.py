@@ -54,6 +54,27 @@ class ReviewRegressions(unittest.TestCase):
             self.assertIn("Missing bars", quarter.index)
             self.assertEqual(quarter["Missing bars"], 1)
 
+    def test_week_without_closes_is_not_a_week_without_sessions(self):
+        frame = pd.DataFrame({'Date': ['2025-01-06', '2025-01-07', '2025-01-21'],
+                              'Open': 10, 'High': 12, 'Low': 9,
+                              'Close': [np.nan, np.nan, 11], 'Volume': 50})
+        weeks = lesson(4).explore(frame.iloc[::-1]).set_index('Week ending')
+        self.assertEqual(weeks.Sessions.to_dict(), {'2025-01-10': 2, '2025-01-24': 1})
+        self.assertTrue(pd.isna(weeks.Close.iloc[0]))
+        self.assertEqual(weeks.Volume.iloc[0], 100)
+        with self.assertRaises(ValueError):
+            lesson(4).explore(pd.concat([frame, frame.iloc[:1]]))
+
+    def test_replay_sorts_real_session_dates_not_arbitrary_labels(self):
+        f = pd.DataFrame({'Date': ['2025-01-03', '2025-01-02'], 'Ticker': 'SPY',
+                          **{field: 100 for field in tr.FIELDS}})
+        self.assertEqual(tr.checked_bars(f).index.tolist(), ['2025-01-02', '2025-01-03'])
+        for bad in ['2025-02-30', '2025-1-2', None]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                tr.checked_bars(f.assign(Date=[bad, '2025-01-03']))
+        with self.assertRaises(ValueError):
+            tr.checked_bars(f.assign(Date=pd.to_datetime(f.Date)))
+
     def test_two_asset_allocations_follow_ticker_labels_not_column_position(self):
         frame = prices()
         for number in (75, 78):

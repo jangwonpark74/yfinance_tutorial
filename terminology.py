@@ -26,7 +26,7 @@ TERMINOLOGY = {
     '04_weekly_bars': (
         ('Resampling', 'Grouping time-indexed observations into a different frequency. Here daily bars become weekly bars; the original prices are aggregated, not averaged indiscriminately.'),
         ('Aggregation rule', 'The operation used to summarize a group: first Open, maximum High, minimum Low, last Close and summed Volume. Each field answers a different question about the week.'),
-        ('W-FRI / bucket label', 'A pandas weekly frequency ending on Friday. The Friday label names the bucket even when that Friday is a holiday; Sessions counts the actual observed closes inside it.'),
+        ('W-FRI / bucket label', 'A pandas weekly frequency ending on Friday. The Friday label names the bucket even when that Friday is a holiday; Sessions counts the observed daily bars, including a bar whose close is missing.'),
     ),
     '05_valuations': (
         ('P/E multiple', 'Price-to-earnings ratio: share price divided by earnings per share. A P/E of 20 means 20 units of price per unit of annual EPS, not a 20% return.'),

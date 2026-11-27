@@ -1,0 +1,604 @@
+"""Lesson-specific questions for challenging financial interpretations of the saved output."""
+
+CHECKS = {
+    '01_first_bars': (
+        'Range USD',
+        'Recalculate high minus low, then compare close minus open. A wide range with an unchanged close is consistent with substantial intraday risk and no price gain for an opening buyer.',
+    ),
+    '02_prices_and_dividends': (
+        'Adj Close change %',
+        'Isolate an ex-dividend session. Contrast the two return columns and explain why adding the dividend to the adjusted return would count the distribution twice.',
+    ),
+    '03_batch_returns': (
+        'SPY change %',
+        'Remove one QQQ close but keep SPY intact. The missing quote should interrupt QQQ returns on both adjoining intervals without changing SPY. Do not use yesterday’s carried price as evidence of zero risk.',
+    ),
+    '04_weekly_bars': (
+        'Sessions',
+        'Reconcile session count to the dated input, not to the number of available closes or to five weekdays. An observed session with an unknown close can still contribute valid volume.',
+    ),
+    '05_valuations': (
+        'Forward P/E',
+        'Hold price fixed and lower expected earnings. The forward multiple rises without the investor earning anything. Check that both earnings denominators are positive and on comparable accounting bases before comparing them.',
+    ),
+    '06_regional_sector': (
+        'Market weight %',
+        'Identify the provider’s sector and region before naming a leader. A large weight in this slice does not imply a large share of the global industry, its revenues or its profits.',
+    ),
+    '07_dividend_screen': (
+        'Symbol',
+        'The returned five are a screen, not a ranking by yield. For an income decision, obtain cash dividends, price and payment history; do not infer the missing inputs from order or ticker alone.',
+    ),
+    '08_exchange_sessions': (
+        'Regular hours',
+        'Compare a shortened day with a normal session using local trading times. Daily share volume can fall even when activity per open hour is unchanged.',
+    ),
+    '09_eps_basis': (
+        'Normalized minus GAAP',
+        'Reconcile both earnings numbers to the same company, currency and fiscal horizon. The adjustment gap is not earnings growth and is not itself evidence of recurring cash earnings.',
+    ),
+    '10_watchlist_events': (
+        'Date fields supplied',
+        'Count populated fields, not the dates printed within each field. A reported earnings window has different timing risk from a confirmed release; an ex-date has different cash implications from payday.',
+    ),
+    '11_option_chain': (
+        'Mid USD',
+        'Set the bid to zero while keeping the vendor IV. The midpoint must disappear; the remaining IV does not establish an executable quote. Check the screened IV separately.',
+    ),
+    '12_watchlist': (
+        'Status',
+        'Compare the ticker’s last date with the panel end. Then compare that panel end with the decision date: an entire stale panel can still give every available ticker a matching date.',
+    ),
+    '13_revenue_growth': (
+        'YoY %',
+        'Annual growth requires a comparable prior fiscal year. For businesses with 52/53-week years, inspect the filing periods before changing the exact-date match; adjacent rows alone are not enough.',
+    ),
+    '14_profit_margins': (
+        'Gap pp',
+        'Translate the gross-to-operating margin gap into cents per sales dollar. A narrower gap can coexist with falling operating profit if revenue shrinks; check both percentages and dollars.',
+    ),
+    '15_liquidity': (
+        'Current ratio',
+        'Compare current liabilities with the cash, receivables and inventory backing them. Reclassifying slow inventory changes liquidity risk even if the ratio and working-capital dollars stay the same.',
+    ),
+    '16_free_cash_flow': (
+        'Difference USD bn',
+        'Rebuild free cash flow from operations plus signed capex. A zero difference reconciles line items; it does not establish that reported capex will suffice to maintain the business.',
+    ),
+    '17_share_dilution': (
+        'Increment %',
+        'Reconcile the diluted denominator to basic weighted-average shares for the same period. Do not use this increment as the year-end change in ownership; buybacks can offset issuance.',
+    ),
+    '18_cash_conversion': (
+        'Cash / earnings',
+        'Inspect years with unusually high conversion alongside receivables, payables and capex. Positive operating cash is not all available to shareholders, and a loss year has no meaningful positive-earnings multiple.',
+    ),
+    '19_sales_estimates': (
+        'Range / avg %',
+        'Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.',
+    ),
+    '20_eps_vintages': (
+        '30-day EPS change',
+        'Compare a fixed fiscal horizon across vintages. Preserve changes in currency per share, especially near zero; retrospective vintage fields do not recreate a timestamped investable feed.',
+    ),
+    '21_revision_breadth': (
+        'Net breadth %',
+        'Read upward and downward counts together with total activity. One upward revision and no cuts gives maximum breadth but little breadth of evidence; zero activity does not mean balanced opinions.',
+    ),
+    '22_earnings_surprises': (
+        'Surprise %',
+        'Compare a smaller-than-forecast loss with a positive-earnings beat. Both can produce positive surprise percentages; neither guarantees positive earnings or a positive subsequent open.',
+    ),
+    '23_rating_mix': (
+        'Buy share %',
+        'Compare the buy numerator and total coverage between snapshots. A buy share can rise because non-buy analysts disappear, without any analyst upgrading the company.',
+    ),
+    '24_target_range': (
+        'Distance %',
+        'Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.',
+    ),
+    '25_asset_mix': (
+        'Weight %',
+        'Sum the reported allocations without rescaling them. If the total is not exactly 100%, check rounding, unreported categories and the reporting date before assigning the residual to cash.',
+    ),
+    '26_holdings_concentration': (
+        'Cumulative %',
+        'Keep top-holding weights relative to the whole fund. Renormalizing the disclosed list to 100% would make a partial report appear to describe all the shareholder’s exposure.',
+    ),
+    '27_sector_tilts': (
+        'Tilt pp',
+        'A positive QQQ-minus-SPY tilt is active exposure in percentage points. To attribute a performance difference you also need sector returns, timing and within-sector holdings.',
+    ),
+    '28_symbol_search': (
+        'Equity candidate',
+        'Confirm exchange, currency and share class for the chosen result. A local share and a depositary receipt can describe the same business but represent different units and trading hours.',
+    ),
+    '29_industry_peers': (
+        'Leader = 1',
+        'Divide by the largest disclosed industry weight to check relative size. A leader score of one is a normalization, not 100% economic market share or a valuation recommendation.',
+    ),
+    '30_fund_overlap': (
+        'Cumulative overlap %',
+        'Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.',
+    ),
+    '31_korean_listings': (
+        'Close KRW',
+        'Inspect a Korean listing on a day for which it lacks a close. An overseas market’s quote on that date cannot fill it, and two differently priced share classes are not ranked by cheapness.',
+    ),
+    '32_fx_translation': (
+        'Indicative USD',
+        'Hold the won share price fixed and weaken the won. The translated dollar price must fall. The Korea close and FX fixing need separate timestamps before claiming a hedge could be executed at that rate.',
+    ),
+    '33_split_events': (
+        'Split recorded',
+        'On the split date, ask whether prices already use post-split share units. Changing shares and retrospectively restating prices must not produce a windfall from the split itself.',
+    ),
+    '34_intraday_vwap': (
+        'VWAP proxy',
+        'On one session, replace the highest-volume bar’s typical price with its high or low and inspect the effect. A proxy based on bar summaries cannot establish the price an actual order would have received.',
+    ),
+    '35_cash_distributions': (
+        'Cash / share USD',
+        'Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.',
+    ),
+    '36_common_base': (
+        'SPY index',
+        'Re-anchor both funds on the same later observation. Moving the anchor can reverse a relative-performance headline without changing a single subsequent daily return.',
+    ),
+    '37_realized_volatility': (
+        '20-day vol %',
+        'Compare ten- and twenty-return windows around the same shock. Volatility can jump after a rally; its square-root-of-time annualization is a convention, not a forecast of a one-year loss.',
+    ),
+    '38_drawdown': (
+        'Drawdown %',
+        'Locate the prior peak as well as the trough. Two rows near the bottom may belong to one episode; the six deepest dates are not six independent crashes.',
+    ),
+    '39_true_range': (
+        'True range',
+        'Construct a narrow trading day following a large opening gap. Its true range should exceed its high–low range. The trailing mean is a price-unit measure; normalize before comparing very different share prices.',
+    ),
+    '40_return_correlation': (
+        'Paired returns',
+        'Compare pair counts before comparing correlations. Different pairs can use different sessions, and pairwise estimates on different rows need not form a valid portfolio covariance matrix.',
+    ),
+    '41_benchmark_beta': (
+        'QQQ beta vs SPY',
+        'A beta above one measures sensitivity, not a guaranteed amplified return. Inspect benchmark variance and dates; a flat or nearly flat market window cannot support a reliable hedge ratio.',
+    ),
+    '42_overnight_session': (
+        'Compounded %',
+        'Multiply the overnight and session growth factors to recover the close-to-close move. Crediting both legs to an intraday-only buyer would overstate the return that buyer could earn.',
+    ),
+    '43_option_spreads': (
+        'Spread / mid %',
+        'Convert the full relative spread back to dollars. Half the spread is a one-way midpoint cost only under symmetric execution assumptions; neither the displayed size nor a fill is established.',
+    ),
+    '44_option_activity': (
+        'Volume / OI',
+        'Compare like expiry and side; changes in volume need not increase outstanding contracts. Without open/close indicators and aligned timestamps this ratio cannot identify bullish buyers.',
+    ),
+    '45_paired_iv': (
+        'Pair check',
+        'Retain the reported call and put before interpreting their difference. A near-zero leg can dominate the spread; a withheld gap is unknown, not zero or a signal to sell the other option.',
+    ),
+    '46_iv_term_structure': (
+        'Days',
+        'Compare actual maturity and moneyness on both rows. Unequal days and slightly different spot timestamps prevent the difference from being a clean constant-maturity risk premium.',
+    ),
+    '47_bar_audit': (
+        'Audit',
+        'Submit a bar with a plausible close but a high below it. An impossible bar should remain visible with a reason. Passing these checks is not evidence that the feed covered every session.',
+    ),
+    '48_calendar_alignment': (
+        'Coverage',
+        'Separate matching date labels from simultaneously tradable prices. A US close on the same date may still be future information for a decision at the Korean close.',
+    ),
+    '49_lagged_volume': (
+        'Volume multiple',
+        'Compare today against the previous five sessions without including the spike itself. Inspect the denominator on holiday-shortened sessions: a low baseline can inflate the multiple.',
+    ),
+    '50_research_scorecard': (
+        'Excess vs SPY pp',
+        'Inspect the benchmark’s own coverage before ranking funds. Keep an independently measurable absolute return even when relative return is unavailable; positive excess can coexist with an absolute loss.',
+    ),
+    '51_log_compounding': (
+        'Compounded %',
+        'Use the ratio of the final to the initial adjusted price as an independent check. Adding two offsetting percentage changes does not generally recover the change in a dollar of wealth.',
+    ),
+    '52_growth_drag': (
+        'Gap bp',
+        'Compare a steady path with an alternating path that has the same arithmetic mean. The growth gap is a consequence of compounding, not a fee that a manager charged.',
+    ),
+    '53_payoff_expectancy': (
+        'Loss contribution bp',
+        'Add the win and loss contributions and reconcile to the unconditional mean. A high win rate may conceal a negative average if the less frequent losses are large.',
+    ),
+    '54_downside_deviation': (
+        'Downside %',
+        'Keep the non-loss sessions in the denominator when measuring shortfall against zero. Computing volatility only among losing sessions answers a different question.',
+    ),
+    '55_tail_losses': (
+        'Tail days',
+        'Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.',
+    ),
+    '56_multiday_loss': (
+        'Five-day end',
+        'Start with the reported end date and reconstruct the five-session compounded loss. Adjacent five-day windows share four returns, so a run of bad windows need not be a run of separate crises.',
+    ),
+    '57_underwater_duration': (
+        'Current spell',
+        'Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.',
+    ),
+    '58_ulcer_index': (
+        'Ulcer index %',
+        'Imagine two paths reaching the same trough but recovering at different speeds. Repeated days underwater raise the mean squared drawdown even though maximum loss is unchanged.',
+    ),
+    '59_serial_dependence': (
+        'Pairs',
+        'Compare the available return pairs at each lag. Selecting the largest sample correlation after looking at many lags is not an independently tested trading signal.',
+    ),
+    '60_variance_ratio': (
+        'Complete blocks',
+        'Recompute the daily and five-day variances on the same complete block dates. A ratio near one is compatible with linear variance scaling; it does not establish independence or normal returns.',
+    ),
+    '61_ewma_forecast': (
+        'Forecast daily %',
+        'Pick a shock date and inspect the forecast printed for that day versus the next. Updating tomorrow’s estimate after the shock is legitimate; using that shock to predict itself is not.',
+    ),
+    '62_vol_clustering': (
+        'Magnitude lag 1',
+        'Compare persistence of move size with persistence of signed returns. Knowing that tomorrow may be turbulent does not tell a trader whether to buy or sell.',
+    ),
+    '63_robust_scale': (
+        'MAD vol %',
+        'Stress one return while leaving the median largely unchanged. The robust estimate can stay calm while the conventional estimate jumps; neither result makes that extreme loss irrelevant.',
+    ),
+    '64_partial_variance': (
+        'Down share %',
+        'Compare the fraction of squared moves from down days with the fraction of days that fell. A few very large down moves can dominate risk without dominating the day count.',
+    ),
+    '65_bipower_proxy': (
+        'Positive gap share %',
+        'Inspect the dates around an unusually large return. A positive difference between the variation measures is not an identified news jump, particularly with daily rather than intraday sampling.',
+    ),
+    '66_hac_precision': (
+        'HAC SE bp',
+        'Compare uncertainty about the mean with the variability of individual returns. Changing the lag choice can change the former without changing the observed average or the account’s risk on one day.',
+    ),
+    '67_block_bootstrap': (
+        'Block',
+        'Compare the interval endpoints across block lengths. Consecutive returns are kept together inside a block; a narrow interval from one resampling choice is not a guaranteed range for future daily returns.',
+    ),
+    '68_tail_dependence': (
+        'SPY tail days',
+        'Divide joint tail days by SPY tail days, not by all dates. This estimates a historical conditional frequency rather than the unconditional chance of both assets falling tomorrow.',
+    ),
+    '69_downside_beta': (
+        'Pairs',
+        'Check how many up-market and down-market observations support each slope. A difference between beta estimates may reflect a few influential dates rather than a stable asymmetric hedge.',
+    ),
+    '70_hedge_validation': (
+        'Residual vol %',
+        'Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.',
+    ),
+    '71_weight_drift': (
+        'Drift pp',
+        'With no trades, the winner should grow as a share of the portfolio. A new overweight at the end is evidence of relative performance, not an intentional purchase.',
+    ),
+    '72_rebalance_paths': (
+        'Constant mix',
+        'Follow the two accounts from the same starting wealth. A constant mix sells relative winners to rebalance; any gross advantage must pay for that extra trading.',
+    ),
+    '73_inverse_vol_weights': (
+        'Inverse vol %',
+        'Imagine two low-volatility assets that always move together. Large weights in both can still leave the portfolio concentrated in one risk, even though each asset looks safe on its own.',
+    ),
+    '74_euler_risk': (
+        'Risk share %',
+        'Sum the component contributions to recover total risk and compare them with capital shares. An asset that hedges the rest can contribute little or even negatively despite a positive dollar holding.',
+    ),
+    '75_diversification_ratio': (
+        'Diversification ratio',
+        'Compare the ratio and total volatility side by side. The highest ratio need not give the lowest absolute risk because the weighted standalone risks in its numerator also change.',
+    ),
+    '76_covariance_shrinkage': (
+        'Condition number',
+        'Compare the original and shrunk matrices. A smaller condition number makes numerical inversion less fragile; it does not establish that the resulting portfolio will be safer out of sample.',
+    ),
+    '77_pca_concentration': (
+        'Explained %',
+        'Reconcile the component shares to the variation in standardized returns. A dominant direction describes shared movement; it does not identify an economic cause or a profitable trade.',
+    ),
+    '78_min_variance': (
+        'SPY %',
+        'Compare the estimated minimum with the two all-in endpoints, then vary the covariance estimate. An in-sample minimum is a property of those inputs, not a permanent optimal allocation.',
+    ),
+    '79_equal_risk_budget': (
+        'Budget %',
+        'Compare the solved risk shares with their targets, not the dollar weights with one another. Equal risk at this covariance estimate can drift as correlations change.',
+    ),
+    '80_stress_attribution': (
+        'Contribution pp',
+        'Add the asset contributions on the same portfolio stress date. Adding each asset’s worst loss from a different day would describe a hypothetical scenario, not this observed session.',
+    ),
+    '81_skip_month': (
+        'Skip rank',
+        'Recompute the ranking after removing the most recent month. If leadership changes, the short run mattered; neither ranking by itself includes the entry price or subsequent return.',
+    ),
+    '82_residual_momentum': (
+        'Residual sum pp',
+        'Inspect the interval used to fit beta, separately from the subsequent scoring interval. A positive sum of residuals means outperformance of that fitted model, not a compounded trade return.',
+    ),
+    '83_prior_zscore': (
+        'Prior SD %',
+        'Check the historical scale when a move has a large z-score. An ordinary percentage move can look extreme after a quiet window; the score is not a normal-distribution tail probability by default.',
+    ),
+    '84_trend_delay': (
+        'Delayed',
+        'Trace one signal reversal through both wealth paths and identify the first interval each convention can earn. A better idealized path is not a price at which a real order was shown to fill.',
+    ),
+    '85_breakout_state': (
+        'Held for interval',
+        'On the breakout date, distinguish the new decision from the holding that earned the interval just ended. Separate entry and exit levels can leave the same price associated with different positions.',
+    ),
+    '86_path_efficiency': (
+        'Efficiency',
+        'Compare the signed move with total distance over all 63 intervals. A smooth decline can be as efficient as a smooth rally; a completely flat path has no distance and no defined efficiency.',
+    ),
+    '87_rank_ic': (
+        'Rank IC',
+        'Trace one signal date through the delayed entry and later exit. Correctly ranking four funds on that date is neither a calibrated return forecast nor evidence that a spread survives costs.',
+    ),
+    '88_state_transitions': (
+        'Transitions',
+        'Use the count of transitions out of the starting state as the denominator. A persistent state with few observed exits is not strong evidence that the next transition probability is stable.',
+    ),
+    '89_event_study': (
+        'Forward %',
+        'Inspect the spacing between event and exit dates before counting observations. Removing overlapping outcomes reduces double-counting but does not remove broad market dependence.',
+    ),
+    '90_factor_attribution': (
+        'Mean contribution bp',
+        'Sum mean contributions, including the intercept, to reconcile fitted mean return. Correlated ETF proxies can redistribute attributed return across coefficients without identifying a causal driver.',
+    ),
+    '91_forecast_holdout': (
+        'Relative R2',
+        'Compare test errors against the actual baseline on the identical dates. Negative relative performance is a valid result even when the regression fits its training data well.',
+    ),
+    '92_rolling_origin': (
+        'N',
+        'Weight fold errors by their observation counts when comparing pooled forecasts. A short final fold is useful evidence but should not count as much as a complete block.',
+    ),
+    '93_purged_labels': (
+        'Purged',
+        'Compare the last training label’s end date with the first test decision date. Sorting only by feature date can allow training on prices that became available inside the test interval.',
+    ),
+    '94_block_placebo': (
+        'Blocks',
+        'Read the placebo probability under the stated block-sign null. The result is not the probability the rule has no skill, and it does not correct for other rules tried before choosing this one.',
+    ),
+    '95_drift_turnover': (
+        'Drift-aware traded %',
+        'Start from holdings after prices have moved, then rebalance to the target. An unchanged target can require real purchases and sales even when its day-to-day difference is zero.',
+    ),
+    '96_cost_sensitivity': (
+        'Drag pp',
+        'At zero fees the gross and net accounts should agree. At positive fees check traded notional rather than just counting rebalance days: selling and buying both use the cost budget.',
+    ),
+    '97_capped_vol_target': (
+        'Realized vol %',
+        'Compare both realized volatilities over the same eligible returns. Only the managed account has a target; the exposure cap and delayed estimate can leave it above or below that target.',
+    ),
+    '98_var_exceptions': (
+        'Forecasts',
+        'Divide actual breaches by forecasts with an eligible prior window. A plausible overall rate can hide a cluster of exceptions during a crisis, just when a risk limit matters most.',
+    ),
+    '99_frozen_selection': (
+        'Lookback',
+        'Record the selected lookback before inspecting the holdout. Changing the parameter after reading the second period turns that period into training data, even if its dates are labeled holdout.',
+    ),
+    '100_walkforward_audit': (
+        'Traded wealth multiples',
+        'Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the actual trade and the next earned return before interpreting a gap in final wealth.',
+    ),
+    '101_peer_valuation': (
+        'Premium %',
+        'Change one of the two comparison companies, keeping Microsoft’s earnings and price unchanged. Its measured premium can change because of the comparator, not because its business became more expensive.',
+    ),
+    '102_price_scenarios': (
+        'Break-even EPS USD',
+        'Divide the observed price by the assumed multiple. Ask whether that required earnings figure is plausible before calling a scenario cheap; the price gap is not a probability-weighted expected return.',
+    ),
+    '103_payout_funding': (
+        'Cash left USD bn',
+        'Distinguish cash remaining after dividends from cash after both dividends and repurchases. A negative residual can be financed with borrowing or existing cash; it is not proof a dividend was missed.',
+    ),
+    '104_earnings_reaction': (
+        'Relative gap pp',
+        'Verify the release time and compare the stock’s opening gap with QQQ on the same interval. A beat followed by a relative decline is possible; the comparison cannot separate guidance, market news and prior expectations.',
+    ),
+    '105_paper_trade_ticket': (
+        'Net P/L USD',
+        'Compare the planned stop fill with the lower gap exit using the same shares. A cash limit prevents borrowing at entry; a stop does not put a floor under the exit price or guarantee the planned loss budget.',
+    ),
+    '106_market_neighbors': (
+        'Neighbor date',
+        'Check the dates behind the five neighbors. If several sit in the same market episode, five close matches may represent only one kind of market experience.',
+    ),
+    '107_ridge_returns': (
+        'RMSE pp',
+        'Compare ridge against both no change and the training mean on the same test observations. A lower squared-error score can come from avoiding one large miss; inspect absolute errors before interpreting the improvement.',
+    ),
+    '108_direction_calibration': (
+        'Days',
+        'Compare the number of forecasts in each probability band with the observed up rate. A band with very few days provides little evidence that a forecast of that size is well calibrated.',
+    ),
+    '109_forest_move_size': (
+        'Bias pp',
+        'Compare average predicted and observed absolute move, then compare individual errors. Over- and underestimates can cancel in average bias even when the daily sizing forecast is poor.',
+    ),
+    '110_frozen_market_states': (
+        'Test N',
+        'Inspect how often each training-defined cluster actually appeared later. A group with a higher training volatility center need not predict a larger next move; do not rename it using the test outcomes.',
+    ),
+    '111_walkforward_probabilities': (
+        'Baseline Brier',
+        'Weight each fold’s squared probability error by its test count before comparing with the baseline. A negative skill score means that the training up-frequency forecast was better on that measure, not that a short trade made money.',
+    ),
+    '112_ridge_cost_hurdle': (
+        'Forecast bp',
+        'Put the predicted move beside the round-trip fee hurdle and inspect the following open against the limit. Clearing the first hurdle requests shares; it does not clear the second or earn the forecast.',
+    ),
+    '113_sparse_entry': (
+        'Forecast bp',
+        'Compare the trades taken before and after omitting a highly correlated predictor in a training-only experiment. A Lasso coefficient of zero can mean another predictor supplied similar information, not that the economic effect vanished.',
+    ),
+    '114_robust_entry': (
+        'Forecast bp',
+        'Inspect the largest realized losses alongside the Huber forecasts. Downweighting extreme residuals at fitting time must not remove the corresponding large gains or losses from the account.',
+    ),
+    '115_tree_leaf': (
+        'Leaf mean bp',
+        'Compare two close feature observations on opposite sides of a tree split. The sudden change in their forecasts is a property of the fitted tree, not evidence that fair value jumped.',
+    ),
+    '116_neighbor_vote': (
+        'Success probability',
+        'Look for nearby historical sessions from the same turbulent week. A strong distance-weighted vote can come from a single episode rather than many independent demonstrations that the entry pays.',
+    ),
+    '117_random_splits': (
+        'Forest mean bp',
+        'Several trees can agree because they share the same training data and miss the same market shock. Compare their averaged forecast with the plain entry benchmark after costs, not with the least accurate tree.',
+    ),
+    '118_boosted_residuals': (
+        'Boosted bp',
+        'Inspect whether later boosting stages reduce errors on later, unseen dates as well as in training. Do not pick the number of stages that would have made this published trading year look best.',
+    ),
+    '119_consensus_entry': (
+        'Weaker forecast bp',
+        'Compare fills with a one-model rule as well as against cash. Requiring agreement can beat a losing daily-entry benchmark simply by trading less, even if it selects no better days.',
+    ),
+    '120_logistic_budget': (
+        'Allocation',
+        'Trace a graded probability budget through requested and filled whole shares. The budget is not the fraction of trades expected to win, and a high probability need not imply a large expected dollar gain.',
+    ),
+    '121_bayes_evidence': (
+        'Success probability',
+        'If two indicators contain nearly the same information, multiplying their likelihoods can count one clue twice. Check reliability on untouched dates before reading a high score as high conviction.',
+    ),
+    '122_covariance_boundary': (
+        'Success probability',
+        'Compare the variability of features on winning and losing training days. Shrinking a shared covariance makes the fit easier; it does not make the equal-covariance assumption true.',
+    ),
+    '123_calibrated_margin': (
+        'Calibrated probability',
+        'Keep the classifier fit, probability calibration and replay dates separate. Calibrating the margin on the trading year would spend the very observations meant to test the probabilities.',
+    ),
+    '124_payoff_asymmetry': (
+        'Expected gross bp',
+        'Compare an often-winning small payoff with a rarer large loss. Multiplying the two estimated payoff sizes by their probabilities before costs can overturn what the win rate alone suggests.',
+    ),
+    '125_quantile_sizing': (
+        'Lower decile bp',
+        'Count how often the realized intraday return falls below the fitted lower decile. Such losses are expected sometimes; a decile forecast is not a hard stop-loss price.',
+    ),
+    '126_residual_buffer': (
+        'Buffered return bp',
+        'Compare the calibration buffer with later overprediction errors. If errors become larger during a new regime, deducting the historical buffer may still leave far more downside than the sizing rule suggests.',
+    ),
+    '127_neighbor_tail': (
+        'Local tail mean bp',
+        'Inspect the worst six neighbors and their dates. Replacing one observation can change the local loss budget substantially; these six losses are a thin basis for sizing an account.',
+    ),
+    '128_novelty_veto': (
+        'Inlier score',
+        'Compare returns on both admitted and vetoed dates. A low inlier score identifies an unusual set of features, not a negative future return; skipping a rebound has an opportunity cost.',
+    ),
+    '129_state_policy': (
+        'State payoff bp',
+        'If no state clears the hurdle, reconcile requested and filled trades to the cash balance. A flat account in that case means no participation, not perfect forecasts or an absence of market risk.',
+    ),
+    '130_component_forecast': (
+        'Component forecast bp',
+        'Compare a retained high-variance component with a discarded low-variance direction. Capturing most feature movement is not the same as capturing most information about tomorrow’s return.',
+    ),
+    '131_rolling_refresh': (
+        'Last fit outcome',
+        'Check that the last training outcome precedes each block and stays unchanged inside it. A shift in forecasts between updates can reflect changing inputs rather than a newly fitted classifier.',
+    ),
+    '132_validation_gate': (
+        'Probability minus gate',
+        'Identify which dates selected the gate and which evaluated it. A gate chosen because it had the best net return among three candidates can still have won calibration by chance.',
+    ),
+    '133_decay_weighted': (
+        'Weighted forecast bp',
+        'Compare the influence of a recent shock with the same shock much earlier in training. Recency weighting can adapt faster but can also emphasize a regime just as it ends.',
+    ),
+    '134_two_model_budget': (
+        'Predicted move bp',
+        'Examine a large expected absolute move with a positive entry signal. The risk model can reduce the budget even when the direction model likes the trade; neither output bounds tail losses.',
+    ),
+    '135_execution_stress': (
+        'Stress equity USD',
+        'Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.',
+    ),
+    '136_mean_reversion_zscore': (
+        'Price z',
+        'Compare a sharp dip in an otherwise flat market with the same standardized dip during a persistent decline. A large negative reading measures distance from the prior mean, not when buying pressure will arrive.',
+    ),
+    '137_rsi2_reversal': (
+        'Simple RSI 2',
+        'Compare two flat closes with two losing closes. Only the latter support an oversold reading; assigning zero when there was no movement would turn missing information into a buy order.',
+    ),
+    '138_three_down_closes': (
+        'Down closes of 3',
+        'Compare three tiny declines with three large ones, then inspect the fourth day of a losing streak. The count can trigger again despite growing cumulative losses; it is not a one-time bet per episode.',
+    ),
+    '139_lower_band_reentry': (
+        'Band distance %',
+        'Compare each close with its own day’s band. A price can return inside because the band fell, even without a rebound; make sure the next opening trade is not credited for the signal day.',
+    ),
+    '140_weak_range_close': (
+        'Range position',
+        'Compare a narrow-range day and a wide-range day that both close at the low. The same ratio can correspond to very different dollar pressure; a zero range offers no location information.',
+    ),
+    '141_gap_recovery': (
+        'Opening gap %',
+        'Separate the gap that qualified yesterday’s signal from the open where today’s order might fill. Check for ex-dividend dates before treating an ordinary-price gap as a change in investor expectations.',
+    ),
+    '142_volume_weighted_anchor': (
+        'Anchor USD',
+        'Compare the weighted close anchor with a genuine intraday trade-weighted price. This rule has daily bars only: high volume on one day assigns that day’s close more influence, not more execution evidence.',
+    ),
+    '143_failed_breakdown': (
+        'Prior floor USD',
+        'Check the low and close against support fixed before the session. A bar that broke support and recovered is not proof an order could have bought at the low or exited at support.',
+    ),
+    '144_uptrend_pullback': (
+        'Above SMA200 %',
+        'Count pullbacks that passed the long-trend filter and those it rejected. The filter changes how often capital is at risk; attributing the whole performance difference to better entry timing would be premature.',
+    ),
+    '145_volume_flush': (
+        'Volume multiple',
+        'Check the selloff against a volume baseline that excludes the selloff itself. Heavy turnover during a fall tells you positions changed hands, not that informed sellers have finished selling.',
+    ),
+    '146_channel_breakout': (
+        'Prior ceiling USD',
+        'Freeze the prior high before testing the breakout close. A strong overnight move after that close can cause the opening limit to expire; that rise is not earned by the simulated account.',
+    ),
+    '147_ema_cross_event': (
+        'Prior EMA spread',
+        'Count crossings, not days with a positive spread. This one-day rule pays for a fresh entry and exit; holding continuously through a bullish trend would be a different exposure and cost profile.',
+    ),
+    '148_narrow_range_release': (
+        'Prior range USD',
+        'Mark yesterday’s narrow range before inspecting today’s closing confirmation. A high above yesterday’s high with a close back below it is not a signal and cannot justify a retrospective intraday fill.',
+    ),
+    '149_dual_horizon_momentum': (
+        '63-session return %',
+        'The 21-session return is also part of the 63-session return. Their agreement is not two independent votes; compare intraday ledger gains with the closing-price momentum that qualified the signal.',
+    ),
+    '150_regime_switch': (
+        'Branch',
+        'Sum fills, fees and net dollars separately for breakout and reversal dates, then reconcile to the single account. Switching branches changes exposure; the better-looking branch in this year has not been independently validated.',
+    ),
+}

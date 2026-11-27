@@ -8,11 +8,12 @@
 <div class="tags"><code>Ticker.option_chain</code><span>Call quotes &amp; IV</span></div>
 <nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
 <section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>A call option gives its buyer the right, but not the obligation, to buy at a stated price by expiration. Two calls on the same fund can have different prices because their purchase prices, called strikes, differ. This lab looks near the fund’s quoted price to make the comparison concrete.</p><p><strong>How to read this example.</strong> The bid is what a buyer is quoting; the ask is what a seller is quoting. The midpoint is a reference between them, not a price someone has agreed to give you. A missing or contradictory quote is a reason to withhold that reference.</p></section>
+<p>A call option gives its buyer the right, but not the obligation, to buy at a stated price by expiration. Two calls on the same fund can have different prices because their purchase prices, called strikes, differ. This lab looks near the fund’s quoted price to make the comparison concrete.</p><p><strong>How to read this example.</strong> The bid is what a buyer is quoting; the ask is what a seller is quoting. The midpoint is a reference between them, not a price someone has agreed to give you. A missing or contradictory quote is a reason to withhold that reference.</p>
+<p><strong>Financial cross-check.</strong> Set the bid to zero while keeping the vendor IV. The midpoint must disappear; the remaining IV does not establish an executable quote. Check the screened IV separately.</p></section>
 <div class="spread"><section><h2>What you’ll do</h2><ol class="steps"><li>List SPY expirations, select the first available expiry and request its option chain. Read the underlying quote from the same response.</li><li>Take the five call strikes nearest that quote. Keep the contract identifier, expiry, bid, ask and reported implied volatility.</li><li>Calculate a midpoint only for positive, non-crossed quotes. Show provider implied volatility as a percentage, not as a historical volatility estimate.</li></ol></section>
 <aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run python examples/11_option_chain.py
 uv run python examples/11_option_chain.py --live</code></pre></div>
-<a class="" href="../examples/11_option_chain.py">Open Python file ↗</a> · <a class="" href="../samples/11_option_chain.json">Inspect saved input ↗</a></aside></div>
+<a class="" href="../examples/11_option_chain.py">Open Python file ↗</a> · <a class="" href="../samples/11_option_chain.json">Inspect saved input ↗</a> · <a class="" href="../examples/chain_input.py">Option-chain helper ↗</a></aside></div>
 <section id="terminology" aria-labelledby="terminology-title"><p class="kicker">VOCABULARY / THIS EXAMPLE</p><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Call / strike / expiry</dt><dd>A call gives its holder the right to buy the underlying at a specified strike price under the contract’s terms. Expiry identifies when that right ends; different strikes and expiries are different contracts.</dd><dt>Bid / ask / last price</dt><dd>Bid is a quoted buying price, ask a quoted selling price, and last price the latest reported trade. They can have different timestamps; last price need not be executable now.</dd><dt>IV / open interest</dt><dd>Implied volatility (IV) is the volatility input consistent with an option price under a pricing model. Open interest counts outstanding contracts, rather than contracts traded during this session.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 11</p>
@@ -140,12 +141,10 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
 2
 3
 4
-5
-6</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span> <span class="o">+</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
-    <span class="n">iv</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">iv</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">iv</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">],</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:11:43+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -160,6 +159,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <th>Spot</th>
       <th>Mid USD</th>
       <th>Quoted IV %</th>
+      <th>Screened IV %</th>
     </tr>
   </thead>
   <tbody>
@@ -172,6 +172,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <td>721.680</td>
       <td>3.195</td>
       <td>15.028</td>
+      <td>15.028</td>
     </tr>
     <tr>
       <td>SPY261127C00721000</td>
@@ -181,6 +182,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <td>2026-11-27</td>
       <td>721.680</td>
       <td>2.460</td>
+      <td>14.027</td>
       <td>14.027</td>
     </tr>
     <tr>
@@ -192,6 +194,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <td>721.680</td>
       <td>1.935</td>
       <td>13.905</td>
+      <td>13.905</td>
     </tr>
     <tr>
       <td>SPY261127C00723000</td>
@@ -201,6 +204,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <td>2026-11-27</td>
       <td>721.680</td>
       <td>1.505</td>
+      <td>13.953</td>
       <td>13.953</td>
     </tr>
     <tr>
@@ -212,9 +216,10 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
       <td>721.680</td>
       <td>1.155</td>
       <td>14.051</td>
+      <td>14.051</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For SPY261127C00720000, the displayed bid is $3.190 and ask is $3.200. Their midpoint is $3.195; it is a reference between quotes. The 15.028% figure measures implied volatility, not the bid–ask spread.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For SPY261127C00720000, the displayed bid is $3.190 and ask is $3.200. Their midpoint is $3.195; it is a reference between quotes. Reported IV is 15.028%; the separate screened column excludes readings at or below 0.001% without erasing the vendor value.</p></section>
 
 <details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>11_option_chain.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -247,6 +252,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
 28
 29</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
@@ -267,8 +273,7 @@ uv run python examples/11_option_chain.py --live</code></pre></div>
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">frame</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">]</span> <span class="o">+</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
-    <span class="n">iv</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">iv</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">iv</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">],</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span>
 
 

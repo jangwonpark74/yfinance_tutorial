@@ -8,7 +8,8 @@
 <div class="tags"><code>yf.download + path efficiency</code><span>Separate net movement from distance travelled</span></div>
 <nav aria-label="On this page"><a class="" href="#financial-meaning">Financial meaning</a> · <a class="" href="#terminology">New terminology</a> · <a class="" href="#visual">Visualization</a> · <a class="" href="#walkthrough">Code walkthrough</a> · <a class="" href="#result">Read the result</a> · <a class="" href="#practice">Try it yourself</a></nav>
 <section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>Two investments can finish equally far from their starting prices after very different journeys. One can travel almost straight there, while the other repeatedly retraces its steps. Path efficiency compares the net distance with the total distance travelled.</p><p><strong>How to read this example.</strong> A high value means a more direct path, not necessarily a gain: a steady decline can be very efficient as well. Use the direction of the underlying return alongside the ratio before describing the path as favorable to a shareholder.</p></section>
+<p>Two investments can finish equally far from their starting prices after very different journeys. One can travel almost straight there, while the other repeatedly retraces its steps. Path efficiency compares the net distance with the total distance travelled.</p><p><strong>How to read this example.</strong> A high value means a more direct path, not necessarily a gain: a steady decline can be very efficient as well. Use the direction of the underlying return alongside the ratio before describing the path as favorable to a shareholder.</p>
+<p><strong>Financial cross-check.</strong> Compare the signed move with total distance over all 63 intervals. A smooth decline can be as efficient as a smooth rally; a completely flat path has no distance and no defined efficiency.</p></section>
 <div class="spread"><section><h2>What you’ll do</h2><ol class="steps"><li>Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.</li><li>Divide absolute endpoint log movement by the sum of absolute daily log movements over 63 intervals.</li></ol></section>
 <aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run python examples/86_path_efficiency.py
 uv run python examples/86_path_efficiency.py --live</code></pre></div>
@@ -125,8 +126,12 @@ uv run python examples/86_path_efficiency.py --live</code></pre></div>
 8
 9
 10
-11</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">63</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">63</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'path efficiency needs 63 returns (64 observed closes)'</span><span class="p">)</span>
     <span class="n">distance</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">net</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
@@ -205,7 +210,9 @@ uv run python examples/86_path_efficiency.py --live</code></pre></div>
 27
 28
 29
-30</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+30
+31
+32</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -222,6 +229,8 @@ uv run python examples/86_path_efficiency.py --live</code></pre></div>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">63</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">63</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'path efficiency needs 63 returns (64 observed closes)'</span><span class="p">)</span>
     <span class="n">distance</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">net</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>

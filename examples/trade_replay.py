@@ -38,11 +38,9 @@ def bars(symbol):
 def checked_bars(frame):
     if frame.Ticker.nunique(dropna=False) != 1 or frame.Ticker.isna().any():
         raise ValueError("expected one identified ticker")
-    p = frame.set_index("Date").sort_index()
+    p = lab.daily_panel(frame)
     if (
-        not p.index.is_unique
-        or p.index.hasnans
-        or not np.isfinite(p[FIELDS]).all().all()
+        not np.isfinite(p[FIELDS]).all().all()
         or (p[FIELDS] <= 0).any().any()
     ):
         raise ValueError("need unique dates and complete positive market bars")

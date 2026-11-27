@@ -21,6 +21,24 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_path_efficiency_requires_all_63_intervals(self):
+        f = panel({'SPY': 100 + np.arange(64), 'Flat': [20.] * 64})
+        with self.assertRaises(ValueError):
+            lesson(86).explore(f.iloc[1:])
+        ratios = lesson(86).explore(f).set_index('Asset')['Efficiency']
+        self.assertAlmostEqual(ratios.SPY, 1.)
+        self.assertTrue(pd.isna(ratios.Flat))
+
+    def test_volatility_target_has_an_estimation_window_and_a_passive_control(self):
+        f = panel({'SPY': [100.] * 25})
+        with self.assertRaises(ValueError):
+            lesson(97).explore(f.iloc[:-1])
+        out = lesson(97).explore(f).set_index('Policy')
+        self.assertEqual(out['Evaluated returns'].tolist(), [2, 2])
+        self.assertTrue(pd.isna(out.loc['Buy and hold', 'Target %']))
+        self.assertEqual(out.loc['Capped target', 'Target %'], 10)
+        self.assertEqual(out['Realized vol %'].tolist(), [0., 0.])
+
     def test_compounding_cancels_a_round_trip_without_summing_returns(self):
         f = panel({"SPY": [100, 125, 100]})
         out = lesson(51).explore(f).iloc[0]

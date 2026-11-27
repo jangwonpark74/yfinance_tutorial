@@ -13,6 +13,7 @@ Some contracts have stale or empty quotes; midpoint is not an execution price. T
 
 import yfinance as yf
 import lab
+from chain_input import iv_percentages
 
 
 def fetch():
@@ -33,8 +34,7 @@ def fetch():
 def explore(frame):
     valid = frame["bid"].gt(0) & frame["ask"].ge(frame["bid"]) & frame["ask"].lt(float("inf"))
     frame["Mid USD"] = ((frame["bid"] + frame["ask"]) / 2).where(valid)
-    iv = frame.pop("impliedVolatility")
-    frame["Quoted IV %"] = iv.where(iv.gt(0) & iv.lt(float("inf"))) * 100
+    frame["Quoted IV %"], frame["Screened IV %"] = iv_percentages(frame.pop("impliedVolatility"))
     return frame.sort_values("strike")
 
 

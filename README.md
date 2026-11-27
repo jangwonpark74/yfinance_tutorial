@@ -19,6 +19,8 @@ Run `make run` to replay all numbered examples in order from their saved samples
 
 ## How the labs work
 
+The [financial review of all 150 labs](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
+
 - **No flags:** load the saved, small Yahoo input in `samples/` and execute the real `explore()` calculation. This is not a mock API or a canned stdout transcript.
 - **`--live`:** execute that example’s `fetch()` against Yahoo, then run the same calculation. Results can change and the service can throttle. Failure exits nonzero; there is no silent fallback or overwrite of the sample. Local yfinance transport/cache state lives under `.cache/`.
 - **`--csv PATH`:** export all result rows, source mode and UTC capture time. It works with either input mode; an existing destination file is replaced.
