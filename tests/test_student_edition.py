@@ -341,6 +341,18 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
 
+    def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
+        subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        replay = pd.read_csv(self.unpacked / "var.csv")
+        self.assertTrue(replay["Forecasts"].gt(1).all())
+        pairs = replay["Pairs after breach"] + replay["Pairs after nonbreach"]
+        self.assertTrue(pairs.eq(replay["Forecasts"] - 1).all())
+        for state in ["breach", "nonbreach"]:
+            count, hit = replay[f"Pairs after {state}"], replay[f"Breaches after {state}"]
+            rate = replay[f"Breach after {state} %"]
+            pd.testing.assert_series_equal(rate, 100 * hit / count.where(count > 0), check_names=False)
+
     def test_volatility_target_separates_sizing_and_realized_risk_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/97_capped_vol_target.py", "--csv", "sizing.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

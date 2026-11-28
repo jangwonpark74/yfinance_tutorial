@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Backtest rolling historical VaR exceptions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A risk forecast can be checked against what happened next. Before each day, this lab draws a loss threshold using only earlier observations. A worse loss is called an exception: it tests how often the forecast left the investor outside its stated range.</p><p><strong>How to read this example.</strong> Read the number of exceptions alongside the number of forecasts. A 95% threshold is not supposed to prevent every breach. Counting breaches alone also misses severity: barely crossing the line and suffering a much deeper loss each count once.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Divide actual breaches by forecasts with an eligible prior window. A plausible overall rate can hide a cluster of exceptions during a crisis, just when a risk limit matters most.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The rolling 126-loss history must exclude today: otherwise a severe loss could raise the very limit against which it is judged. Equality does not count as a breach here. The nominal 5% is a long-run calibration target, not a quota for every window. One very severe breach and one marginal breach count equally, so frequency alone cannot validate a reserve for tail severity.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare overall coverage with the rate after a prior breach and the rate after a nonbreach. A plausible overall rate can hide streaks; check the pair counts before interpreting either rate.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The rolling 126-loss history must exclude today: otherwise a severe loss could raise the very limit against which it is judged. Equality does not count as a breach here. The nominal 5% is a long-run calibration target, not a quota for every window. One very severe breach and one marginal breach count equally, so frequency alone cannot validate a reserve for tail severity. The same number of breaches can be isolated or arrive in streaks: the sequences 0,0,1,1,0,0 and 0,1,0,1,0,0 both have two breaches, but only the first has a breach immediately after another breach. Tabulate each next row by whether the prior row breached, using only pairs where both forecasts exist. A missing denominator gives an unavailable rate, not 0%. A high rate on a handful of pairs is weak evidence, not a formal independence result.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rolling historical VaR</dt><dd>A loss quantile re-estimated from a prior window. Here the previous 126 observations set the 95th-percentile loss threshold for the next evaluated date.</dd><dt>Exception / breach</dt><dd>A realized loss strictly greater than the prior VaR forecast. Ties are not breaches under this lab’s rule; the threshold is calculated before the evaluated return.</dd><dt>Coverage versus independence</dt><dd>Coverage asks whether the breach rate is near its nominal level; independence asks whether breaches cluster. An average rate near 5% alone does not validate a 95% VaR model.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 98</p>
@@ -123,7 +123,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Shift losses before computing the rolling quantile so an exception cannot raise its own threshold. The denominator counts forecasts, not the whole price history; calibration means an approximate 5% breach frequency, not exactly five per hundred.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>98_var_exceptions.py</span></div>
+<p>Shift losses before computing the rolling quantile so an exception cannot raise its own threshold. The denominator counts forecasts, not the whole price history; calibration means an approximate 5% breach frequency, not exactly five per hundred. Compare next-row breach rates after a breach and after a nonbreach; read each rate with its own adjacent-pair denominator, not the full forecast count.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>98_var_exceptions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -137,18 +137,22 @@
 11
 12
 13
-14</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+14
+15
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">hits</span> <span class="o">=</span> <span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"Forecasts"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span>
             <span class="s2">"Exceptions"</span><span class="p">:</span> <span class="n">hits</span><span class="p">,</span>
             <span class="s2">"Observed %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hits</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
             <span class="s2">"Nominal %"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -161,6 +165,12 @@
       <th>Exceptions</th>
       <th>Observed %</th>
       <th>Nominal %</th>
+      <th>Pairs after breach</th>
+      <th>Breaches after breach</th>
+      <th>Breach after breach %</th>
+      <th>Pairs after nonbreach</th>
+      <th>Breaches after nonbreach</th>
+      <th>Breach after nonbreach %</th>
     </tr>
   </thead>
   <tbody>
@@ -170,6 +180,12 @@
       <td>23</td>
       <td>6.133</td>
       <td>5.000</td>
+      <td>23</td>
+      <td>3</td>
+      <td>13.043</td>
+      <td>351</td>
+      <td>20</td>
+      <td>5.698</td>
     </tr>
     <tr>
       <td>QQQ</td>
@@ -177,6 +193,12 @@
       <td>25</td>
       <td>6.667</td>
       <td>5.000</td>
+      <td>25</td>
+      <td>5</td>
+      <td>20.000</td>
+      <td>349</td>
+      <td>20</td>
+      <td>5.731</td>
     </tr>
     <tr>
       <td>TLT</td>
@@ -184,6 +206,12 @@
       <td>21</td>
       <td>5.600</td>
       <td>5.000</td>
+      <td>21</td>
+      <td>1</td>
+      <td>4.762</td>
+      <td>353</td>
+      <td>20</td>
+      <td>5.666</td>
     </tr>
     <tr>
       <td>GLD</td>
@@ -191,9 +219,15 @@
       <td>24</td>
       <td>6.400</td>
       <td>5.000</td>
+      <td>24</td>
+      <td>2</td>
+      <td>8.333</td>
+      <td>350</td>
+      <td>22</td>
+      <td>6.286</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY breaches on 23 of 375 evaluated days, or 6.133%.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY breaches on 23 of 375 evaluated days, or 6.133%. Of 23 eligible pairs that start with a breach, 3 also end with a breach.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/98_var_exceptions.py">98_var_exceptions.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>98_var_exceptions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -228,7 +262,27 @@
 30
 31
 32
-33</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -243,18 +297,38 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Describe adjacent observed rows with two valid forecasts; never compress gaps."""</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">valid</span> <span class="o">&amp;</span> <span class="n">valid</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">prior_hit</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">after_hit</span> <span class="o">=</span> <span class="n">pairs</span> <span class="o">&amp;</span> <span class="n">prior_hit</span>
+    <span class="n">after_clean</span> <span class="o">=</span> <span class="n">pairs</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">prior_hit</span>
+    <span class="n">n_hit</span><span class="p">,</span> <span class="n">n_clean</span> <span class="o">=</span> <span class="n">after_hit</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">after_clean</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit_hit</span><span class="p">,</span> <span class="n">clean_hit</span> <span class="o">=</span> <span class="p">(</span><span class="n">after_hit</span> <span class="o">&amp;</span> <span class="n">hit</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="n">after_clean</span> <span class="o">&amp;</span> <span class="n">hit</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"Pairs after breach"</span><span class="p">:</span> <span class="n">n_hit</span><span class="p">,</span>
+        <span class="s2">"Breaches after breach"</span><span class="p">:</span> <span class="n">hit_hit</span><span class="p">,</span>
+        <span class="s2">"Breach after breach %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hit_hit</span> <span class="o">/</span> <span class="n">n_hit</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n_hit</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"Pairs after nonbreach"</span><span class="p">:</span> <span class="n">n_clean</span><span class="p">,</span>
+        <span class="s2">"Breaches after nonbreach"</span><span class="p">:</span> <span class="n">clean_hit</span><span class="p">,</span>
+        <span class="s2">"Breach after nonbreach %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">clean_hit</span> <span class="o">/</span> <span class="n">n_clean</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n_clean</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">hits</span> <span class="o">=</span> <span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"Forecasts"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span>
             <span class="s2">"Exceptions"</span><span class="p">:</span> <span class="n">hits</span><span class="p">,</span>
             <span class="s2">"Observed %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hits</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
             <span class="s2">"Nominal %"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
@@ -262,6 +336,6 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Remove the shift and compare the breach counts. Explain why the resulting test is not prospective.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Frequency alone does not check clustering or loss severity. Short samples can differ from nominal coverage by chance.</p></section></div>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Adjacent-transition rates are descriptive, not a test of independence or loss severity. Missing calendar sessions cannot be inferred from the price panel.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/97_capped_vol_target.html">← Audit a lagged, unlevered volatility target</a><a class="" href="../lessons/99_frozen_selection.html">Next: Select a lookback before opening the holdout →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -403,8 +403,12 @@ QUANT_READINGS = {
     "98_var_exceptions": (
         "Shift losses before computing the rolling quantile so an exception cannot raise its "
         "own threshold. The denominator counts forecasts, not the whole price history; "
-        "calibration means an approximate 5% breach frequency, not exactly five per hundred.",
-        "{Asset} breaches on {Exceptions} of {Forecasts} evaluated days, or {Observed %}%.",
+        "calibration means an approximate 5% breach frequency, not exactly five per hundred. "
+        "Compare next-row breach rates after a breach and after a nonbreach; read each rate "
+        "with its own adjacent-pair denominator, not the full forecast count.",
+        "{Asset} breaches on {Exceptions} of {Forecasts} evaluated days, or {Observed %}%. "
+        "Of {Pairs after breach} eligible pairs that start with a breach, "
+        "{Breaches after breach} also end with a breach.",
         1,
     ),
     "99_frozen_selection": (

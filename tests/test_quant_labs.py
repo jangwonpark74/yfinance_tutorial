@@ -124,6 +124,27 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(ratios.SPY, 1.)
         self.assertTrue(pd.isna(ratios.Flat))
 
+    def test_var_transitions_distinguish_clustering_at_the_same_coverage(self):
+        run = lesson(98).transitions
+        hits = pd.DataFrame({
+            "cluster": [False, False, True, True, False, False],
+            "isolated": [False, True, False, True, False, False],
+            "never": [False] * 6,
+        })
+        valid = pd.DataFrame(True, index=hits.index, columns=hits.columns)
+        result = run(hits, valid)
+        self.assertEqual(hits.sum().tolist(), [2, 2, 0])
+        self.assertEqual(result["Pairs after breach"].tolist(), [2, 2, 0])
+        self.assertEqual(result["Breaches after breach"].tolist(), [1, 0, 0])
+        self.assertAlmostEqual(result["Breach after breach %"].at["cluster"], 50)
+        self.assertEqual(result["Breach after breach %"].at["isolated"], 0)
+        self.assertTrue(pd.isna(result["Breach after breach %"].at["never"]))
+        valid.loc[2, "isolated"] = False
+        result = run(hits, valid)
+        self.assertEqual(result["Pairs after breach"].at["isolated"], 1)
+        self.assertEqual(result["Pairs after nonbreach"].at["isolated"], 2)
+        self.assertEqual(result["Breaches after breach"].at["isolated"], 0)
+
     def test_volatility_target_has_an_estimation_window_and_a_passive_control(self):
         f = panel({'SPY': [100.] * 25})
         with self.assertRaises(ValueError):
