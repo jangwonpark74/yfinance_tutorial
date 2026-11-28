@@ -369,8 +369,9 @@ QUANT_READINGS = {
     "91_forecast_holdout": (
         "Both model coefficients and the reference mean stay frozen on the test set. "
         "Relative R² can be negative: that means squared errors exceed the benchmark’s, not "
-        "that the calculation is broken.",
-        "For {Split}, {N} forecasts yield RMSE {RMSE bp} bp versus {Baseline RMSE bp} bp "
+        "that the calculation is broken. The fitted outcome mean of the evaluation split "
+        "can define a descriptive R² but is not a benchmark available in advance.",
+        "For {Split}, {N} model errors yield RMSE {RMSE bp} bp versus {Baseline RMSE bp} bp "
         "for the baseline.",
         1,
     ),

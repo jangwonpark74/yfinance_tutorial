@@ -363,7 +363,7 @@ CHECKS = {
     ),
     '91_forecast_holdout': (
         'Relative R2',
-        'Compare test errors against the actual baseline on the identical dates. Negative relative performance is a valid result even when the regression fits its training data well.',
+        'Compare errors against the frozen training-mean benchmark on the same dates. Do not substitute the realized test mean when judging whether the model beat an available forecast.',
     ),
     '92_rolling_origin': (
         'N',

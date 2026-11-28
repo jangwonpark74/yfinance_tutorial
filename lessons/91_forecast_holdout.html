@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Distinguish training fit from holdout skill"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A forecast should have to beat a simple alternative. If yesterday’s return is useful for predicting tomorrow, a rule using it should do better on later data than a plain estimate based on earlier average returns. Looking clever on the data used to build it is not enough.</p><p><strong>How to read this example.</strong> Compare errors on the later dates first; a smaller error means closer forecasts by that measure. It does not automatically mean a tradable profit, because the test scores predictions rather than buying shares and paying costs.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare test errors against the actual baseline on the identical dates. Negative relative performance is a valid result even when the regression fits its training data well.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Predicting tomorrow with a fitted intercept and slope on today’s return must improve on something available at the time. Here the rival always predicts the training mean, including on later dates; it does not get to know the test mean. Relative R² is one minus the ratio of the model’s squared errors to that rival’s on the same rows. If the model’s sum were 12 against the rival’s 10, the score would be −0.20: a valid forecast result, not a broken regression.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare errors against the frozen training-mean benchmark on the same dates. Do not substitute the realized test mean when judging whether the model beat an available forecast.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Predicting tomorrow with a fitted intercept and slope on today’s return must improve on something available at the time. Here the rival always predicts the training mean, including on later dates; it does not get to know the test mean. Relative R² is one minus the ratio of the model’s squared errors to that rival’s on the same rows. If the model’s sum were 12 against the rival’s 10, the score would be −0.20: a valid forecast result, not a broken regression.</p><p>For comparison, the hindsight column computes the usual centered R² denominator from each split’s realized mean. It is a valid descriptive normalization, not a forecast benchmark when that mean is unknown at prediction time. If every test return is the same, this denominator is zero and its score is blank, while the frozen-mean comparison can still be defined. Inspect the fit cutoff and outcome dates before interpreting held-out errors. The time split is for this replay, not a standing cut date across independently updated input histories.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Training versus holdout error</dt><dd>Training error is measured where coefficients were fitted; holdout error is measured on later unused observations. A small training error alone does not establish predictive value.</dd><dt>Baseline forecast</dt><dd>A simple prediction rule used for comparison. Freeze its training estimate and score it on the same dates as the model to keep the comparison fair.</dd><dt>Overfitting</dt><dd>Learning sample-specific noise or quirks that do not transfer to later data. A model can outperform in training while failing to improve on a simple baseline in the holdout.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 91</p>
@@ -101,7 +101,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Both model coefficients and the reference mean stay frozen on the test set. Relative R² can be negative: that means squared errors exceed the benchmark’s, not that the calculation is broken.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>91_forecast_holdout.py</span></div>
+<p>Both model coefficients and the reference mean stay frozen on the test set. Relative R² can be negative: that means squared errors exceed the benchmark’s, not that the calculation is broken. The fitted outcome mean of the evaluation split can define a descriptive R² but is not a benchmark available in advance.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>91_forecast_holdout.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -128,7 +128,14 @@
 24
 25
 26
-27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+27
+28
+29
+30
+31
+32
+33
+34</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"y"</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">shift</span><span class="p">()})</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="n">cut</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
@@ -144,14 +151,21 @@
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Train"</span><span class="p">,</span> <span class="n">train</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Test"</span><span class="p">,</span> <span class="n">pairs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">cut</span><span class="p">:])]:</span>
         <span class="n">err</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="p">(</span><span class="n">coef</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">coef</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
         <span class="n">ref</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">baseline</span>
+        <span class="n">sse</span> <span class="o">=</span> <span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">denom</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">hindsight</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Split"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
                 <span class="s2">"N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span>
                 <span class="s2">"RMSE bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
                 <span class="s2">"Baseline RMSE bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
-                <span class="s2">"Relative R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Relative R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Fit cutoff"</span><span class="p">:</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Outcome start"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Outcome end"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Frozen benchmark bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">baseline</span><span class="p">,</span>
+                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -165,6 +179,11 @@
       <th>RMSE bp</th>
       <th>Baseline RMSE bp</th>
       <th>Relative R2</th>
+      <th>Fit cutoff</th>
+      <th>Outcome start</th>
+      <th>Outcome end</th>
+      <th>Frozen benchmark bp</th>
+      <th>Hindsight-centered R2</th>
     </tr>
   </thead>
   <tbody>
@@ -174,6 +193,11 @@
       <td>82.268</td>
       <td>82.332</td>
       <td>0.002</td>
+      <td>2024-01-03</td>
+      <td>2023-01-05</td>
+      <td>2024-01-03</td>
+      <td>8.951</td>
+      <td>0.002</td>
     </tr>
     <tr>
       <td>Test</td>
@@ -181,9 +205,14 @@
       <td>78.957</td>
       <td>79.022</td>
       <td>0.002</td>
+      <td>2024-01-03</td>
+      <td>2024-01-04</td>
+      <td>2024-12-31</td>
+      <td>8.951</td>
+      <td>0.002</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For Train, 250 forecasts yield RMSE 82.268 bp versus 82.332 bp for the baseline.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For Train, 250 model errors yield RMSE 82.268 bp versus 82.332 bp for the baseline.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/91_forecast_holdout.py">91_forecast_holdout.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>91_forecast_holdout.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -232,7 +261,14 @@
 44
 45
 46
-47</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+47
+48
+49
+50
+51
+52
+53
+54</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -264,14 +300,21 @@
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Train"</span><span class="p">,</span> <span class="n">train</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Test"</span><span class="p">,</span> <span class="n">pairs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">cut</span><span class="p">:])]:</span>
         <span class="n">err</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="p">(</span><span class="n">coef</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">coef</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">d</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
         <span class="n">ref</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">baseline</span>
+        <span class="n">sse</span> <span class="o">=</span> <span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">denom</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">hindsight</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">d</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Split"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
                 <span class="s2">"N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span>
                 <span class="s2">"RMSE bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
                 <span class="s2">"Baseline RMSE bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ref</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
-                <span class="s2">"Relative R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">err</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Relative R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Fit cutoff"</span><span class="p">:</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Outcome start"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Outcome end"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Frozen benchmark bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">baseline</span><span class="p">,</span>
+                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -279,7 +322,7 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace the chronological split with a random one. What information about future regimes can leak into training?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Contrast the frozen benchmark with a hindsight benchmark that knows the outcome mean. Which is usable before forecasting?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This prediction uses a prior close to forecast a later return. It does not model a trading fill or profit.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/90_factor_attribution.html">← Attribute ETF returns with a multi-factor regression</a><a class="" href="../lessons/92_rolling_origin.html">Next: Audit expanding-window forecast errors by fold →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

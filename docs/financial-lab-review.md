@@ -944,7 +944,7 @@ Does yesterday’s return improve a one-step forecast relative to a frozen train
 
 **Saved evidence:** `Relative R2` = **0.002** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/91_forecast_holdout.html) · [Calculation](../examples/91_forecast_holdout.py)
 
-**Financial cross-check:** Compare test errors against the actual baseline on the identical dates. Negative relative performance is a valid result even when the regression fits its training data well.
+**Financial cross-check:** Compare errors against the frozen training-mean benchmark on the same dates. Do not substitute the realized test mean when judging whether the model beat an available forecast.
 
 **Limit:** This prediction uses a prior close to forecast a later return. It does not model a trading fill or profit.
 
