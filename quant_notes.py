@@ -131,8 +131,9 @@ QUANT_READINGS = {
     "64_partial_variance": (
         "A move twice as large contributes four times as much. The two partitions add to "
         "the total uncentered second moment; this is not a count of losing sessions or a "
-        "decomposition around the sample mean.",
-        "For {Asset}, negative moves account for {Down share %}% of squared daily returns.",
+        "decomposition around the sample mean. The down-day frequency times the squared "
+        "down-day RMS gives the downside contribution per observation.",
+        "For {Asset}, {Down days %}% down days contribute {Down share %}% of squared movement.",
         1,
     ),
     "65_bipower_proxy": (
@@ -580,9 +581,9 @@ QUANT_VIEWS = {
         "bars",
         "Split the daily second moment by sign",
         "Asset",
-        ("Down share %", "Up share %"),
-        "Share of total squared returns · %",
-        "The two shares sum to 100% when the sample includes nonzero movement.",
+        ("Down share %", "Down days %"),
+        "Share of squared moves or observed days · %",
+        "The bars use different denominators. Compare frequency with the contribution to squared moves.",
     ),
     65: (
         "bars",

@@ -255,7 +255,7 @@ CHECKS = {
     ),
     '64_partial_variance': (
         'Down share %',
-        'Compare the fraction of squared moves from down days with the fraction of days that fell. A few very large down moves can dominate risk without dominating the day count.',
+        'Compare down-day frequency with its squared-movement share. Use the conditional RMS moves and frequencies to reconstruct the two contributions about zero.',
     ),
     '65_bipower_proxy': (
         'Positive gap share %',

@@ -21,6 +21,26 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_second_moment_distinguishes_down_day_size_and_frequency(self):
+        moves = np.array([0.0625, 0.0625, -0.125, 0])
+        sample = panel({"Mixed": 100 * np.r_[1, np.cumprod(1 + moves)],
+                        "Only up": [100, 101, 102, 103, 104], "Flat": 100.0})
+        rows = lesson(64).explore(sample.iloc[::-1]).set_index("Asset")
+        mixed = rows.loc["Mixed"]
+        self.assertAlmostEqual(mixed["Down days %"], 25)
+        self.assertAlmostEqual(mixed["Up days %"], 50)
+        self.assertAlmostEqual(mixed["Flat days %"], 25)
+        self.assertAlmostEqual(mixed["Down share %"], 200 / 3)
+        self.assertAlmostEqual(mixed["Down share vs frequency pp"], 200 / 3 - 25)
+        self.assertAlmostEqual(mixed["Down day RMS %"], 12.5)
+        down = mixed["Down days %"] * mixed["Down day RMS %"]**2
+        up = mixed["Up days %"] * mixed["Up day RMS %"]**2
+        self.assertAlmostEqual(mixed["Down share %"], 100 * down / (down + up))
+        self.assertEqual(rows.at["Only up", "Down share %"], 0)
+        self.assertTrue(pd.isna(rows.at["Only up", "Down day RMS %"]))
+        self.assertEqual(rows.at["Flat", "Flat days %"], 100)
+        self.assertTrue(pd.isna(rows.at["Flat", "Down share %"]))
+
     def test_robust_scale_stress_replaces_one_return_without_adding_days(self):
         moves = np.array([-0.0625, 0.0625, 0, 0, 0, 0.0625, -0.0625])
         sample = panel({"Variable": 100 * np.r_[1, np.cumprod(1 + moves)], "Flat": 100.0})
