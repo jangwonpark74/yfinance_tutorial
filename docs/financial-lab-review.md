@@ -922,7 +922,7 @@ What followed unusually negative sessions without repeatedly counting the same r
 
 **Saved evidence:** `Forward %` = **-1.018** (row 1 of 12; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/89_event_study.html) · [Calculation](../examples/89_event_study.py)
 
-**Financial cross-check:** Inspect the spacing between event and exit dates before counting observations. Removing overlapping outcomes reduces double-counting but does not remove broad market dependence.
+**Financial cross-check:** Trace event, entry and exit separately. Reconcile raw completed triggers to kept and excluded outcomes, and do not count a trigger without an observed exit as a completed event.
 
 **Limit:** Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
 

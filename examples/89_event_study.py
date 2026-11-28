@@ -5,7 +5,7 @@ What followed unusually negative sessions without repeatedly counting the same r
 Read the saved adjusted closes for SPY in date order.
 Trigger on a prior-window downside threshold and admit only events with a complete, non-overlapping five-session outcome.
 
-Remove the spacing rule and compare event counts; why would treating all outcomes as independent be misleading?
+Compare all completed triggers with those retained after spacing. Identify which late triggers lack an observed exit.
 
 Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
 
@@ -17,8 +17,16 @@ trigger, so it includes neither the triggering fall nor an immediate bounce befo
 entry. Skipping overlapping holding windows avoids counting one rebound several times. It
 still leaves a conditional historical sample, not a control group showing that selloffs
 caused the later returns.
+
+The study waits until the previous event’s exit close before accepting another
+trigger. The entry for that next event is one close later. This is deliberately
+more conservative than merely forbidding shared holding returns. Count every
+raw trigger first, then separate triggers with no observed exit from completed
+ones that were excluded by spacing. Full-sample counts are repeated below even
+when the output shows only the last 12 selected events.
 """
 
+import numpy as np
 import pandas as pd
 import lab
 import quant_input as q
@@ -34,23 +42,31 @@ def explore(frame):
     p = q.prices(frame)["SPY"]
     r = p.pct_change(fill_method=None)
     threshold = r.shift().rolling(60).quantile(0.10)
+    triggers = np.flatnonzero(r.lt(threshold))
+    complete = triggers[triggers + 6 < len(p)]
     rows = []
     next_free = 0
-    for t in range(61, len(p) - 6):
-        if t >= next_free and r.iloc[t] < threshold.iloc[t]:
-            move = p.iloc[t + 6] / p.iloc[t + 1] - 1
-            rows.append(
-                {
-                    "Event": p.index[t],
-                    "Exit": p.index[t + 6],
-                    "Trigger %": 100 * r.iloc[t],
-                    "Forward %": 100 * move,
-                }
-            )
-            next_free = t + 6
+    for t in complete:
+        if t < next_free:
+            continue
+        move = p.iloc[t + 6] / p.iloc[t + 1] - 1
+        rows.append({
+            "Event": p.index[t],
+            "Entry": p.index[t + 1],
+            "Exit": p.index[t + 6],
+            "Trigger %": 100 * r.iloc[t],
+            "Prior threshold %": 100 * threshold.iloc[t],
+            "Forward %": 100 * move,
+        })
+        next_free = t + 6
     if not rows:
         raise ValueError("no eligible completed selloff events")
-    return pd.DataFrame(rows).tail(12)
+    return pd.DataFrame(rows).assign(**{
+        "Completed triggers": len(complete),
+        "Retained after spacing": len(rows),
+        "Excluded by spacing": len(complete) - len(rows),
+        "Incomplete triggers": len(triggers) - len(complete),
+    }).tail(12)
 
 
 if __name__ == "__main__":

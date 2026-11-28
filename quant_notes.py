@@ -351,7 +351,8 @@ QUANT_READINGS = {
     "89_event_study": (
         "The trigger compares the observed close with a threshold fixed before that move. "
         "Entering at the next close separates signal from outcome. Advancing the next eligible "
-        "event date prevents two rows from claiming the same forward interval.",
+        "event date prevents two rows from claiming the same forward interval. Reconcile completed "
+        "triggers to retained plus spacing exclusions, separately from triggers without an exit.",
         "After the {Trigger %}% trigger on {Event}, the forward window ending {Exit} returned "
         "{Forward %}%.",
         1,

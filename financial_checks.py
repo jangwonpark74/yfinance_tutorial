@@ -355,7 +355,7 @@ CHECKS = {
     ),
     '89_event_study': (
         'Forward %',
-        'Inspect the spacing between event and exit dates before counting observations. Removing overlapping outcomes reduces double-counting but does not remove broad market dependence.',
+        'Trace event, entry and exit separately. Reconcile raw completed triggers to kept and excluded outcomes, and do not count a trigger without an observed exit as a completed event.',
     ),
     '90_factor_attribution': (
         'Mean contribution bp',
