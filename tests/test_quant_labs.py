@@ -21,6 +21,30 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_underwater_duration_separates_open_age_and_completed_recovery(self):
+        from examples.practice_data import practice_frame
+
+        rows = lesson(57).explore(practice_frame(57).iloc[::-1]).set_index("Asset")
+        spy = rows.loc["SPY"]
+        self.assertEqual((spy["Longest spell"], spy["Current spell"], spy["Longest recovered spell"]),
+                         (2, 2, 1))
+        self.assertEqual(spy["Longest recovered spell end"], "2024-06-05")
+        self.assertEqual(spy["Current status"], "Open at sample end")
+        self.assertEqual(spy["Current peak date"], "2024-06-06")
+        self.assertEqual(spy["Current trough date"], "2024-06-07")
+        self.assertAlmostEqual(spy["Current trough %"], -10)
+        self.assertEqual(rows.at["TLT", "Longest recovered spell"], 0)
+        self.assertTrue(pd.isna(rows.at["TLT", "Longest recovered spell end"]))
+        self.assertEqual(rows.at["QQQ", "Longest recovered spell"], 2)
+        self.assertTrue(pd.isna(rows.at["QQQ", "Current trough date"]))
+
+    def test_underwater_duration_chooses_earliest_completed_recovery_on_tie(self):
+        frame = panel({"SPY": [100, 90, 100, 80, 105, 100]})
+        row = lesson(57).explore(frame).iloc[0]
+        self.assertEqual(row["Longest recovered spell"], 1)
+        self.assertEqual(row["Longest recovered spell end"], "2024-01-03")
+        self.assertEqual(row["Current peak date"], "2024-01-05")
+
     def test_tail_loss_exact_mass_differs_from_the_inclusive_threshold_mean(self):
         from examples.practice_data import practice_frame
 

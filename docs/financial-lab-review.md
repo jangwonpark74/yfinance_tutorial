@@ -596,7 +596,7 @@ How long did each asset remain underwater without touching its high again?
 
 **Saved evidence:** `Current spell` = **16** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/57_underwater_duration.html) · [Calculation](../examples/57_underwater_duration.py)
 
-**Financial cross-check:** Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.
+**Financial cross-check:** Compare the current observed age with the longest completed recovery. An open spell can be the longest seen without telling you how long recovery will take. Read depth and duration separately.
 
 **Limit:** Counts use observed sessions, not calendar days. Peaks before the sample are unknown.
 
