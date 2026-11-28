@@ -257,6 +257,28 @@ class ReviewRegressions(unittest.TestCase):
             self.assertEqual(spreads["Usable quote"].tolist(), [True, False, False])
             self.assertTrue(spreads["Spread / mid %"].iloc[1:].isna().all())
 
+    def test_cash_inclusive_return_does_not_double_count_dividends_or_guess_missing_actions(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(2)
+        run = lesson(2).explore
+        rows = run(frame.iloc[::-1]).set_index("Date")
+        day = rows.loc["2025-03-19"]
+        self.assertAlmostEqual(day["Close change %"], -2)
+        self.assertAlmostEqual(day["Dividend contribution pp"], 2)
+        self.assertEqual(day["Cash-inclusive return %"], 0)
+        self.assertEqual(day["Adj Close change %"], 0)
+        self.assertTrue(pd.isna(rows.at["2025-03-20", "Cash-inclusive return %"]))
+        self.assertTrue(pd.notna(rows.at["2025-03-20", "Close change %"]))
+        self.assertEqual(rows.at["2025-03-21", "Reconstruction status"], "Split or unknown split status")
+        self.assertTrue(pd.isna(rows.at["2025-03-21", "Cash-inclusive return %"]))
+        self.assertEqual(rows.at["2025-03-24", "Dividend contribution pp"], 0)
+        self.assertAlmostEqual(rows.at["2025-03-24", "Cash-inclusive return %"], 1)
+        frame.loc[0, "Close"] = None
+        bad = run(frame).set_index("Date").loc["2025-03-19"]
+        self.assertEqual(bad["Reconstruction status"], "Missing close pair")
+        self.assertTrue(pd.isna(bad["Cash-inclusive return %"]))
+
     def test_spread_tape_withholds_stale_skewed_and_post_decision_quotes(self):
         from examples.practice_data import practice_frame
 

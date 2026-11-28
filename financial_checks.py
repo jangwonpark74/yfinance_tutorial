@@ -7,7 +7,7 @@ CHECKS = {
     ),
     '02_prices_and_dividends': (
         'Adj Close change %',
-        'Isolate an ex-dividend session. Contrast the two return columns and explain why adding the dividend to the adjusted return would count the distribution twice.',
+        'On an ex-dividend row, add the ordinary price return and cash contribution before comparing with the adjusted return. Explain why an unknown action leaves only the price comparison, not a confirmed zero distribution.',
     ),
     '03_batch_returns': (
         'SPY change %',
