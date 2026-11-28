@@ -12,6 +12,20 @@ def explore(n, frame):
 
 
 class AdvancedLabs(unittest.TestCase):
+    def test_weekly_aggregation_distinguishes_holiday_from_missing_planned_bar(self):
+        module = load(next(EXAMPLES.glob("04_*.py")))
+        bars, schedule = module.coverage_fixture()
+        audit = module.explore(bars.iloc[::-1], schedule[::-1])
+        self.assertEqual(audit["Week ending"].tolist(), ["2026-01-09", "2026-01-16"])
+        self.assertEqual(audit["Sessions"].tolist(), [4, 4])
+        self.assertEqual(audit["Expected sessions"].tolist(), [4, 5])
+        fields = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertEqual(audit.loc[0, fields].tolist(), [100, 103, 99, 102, 400])
+        self.assertTrue(audit.loc[1, fields].isna().all())
+        self.assertEqual(module.explore(bars)["Volume"].tolist(), [400, 400])
+        with self.assertRaisesRegex(ValueError, "outside"):
+            module.explore(bars, schedule[1:])
+
     def test_session_schedule_requires_ordered_aware_endpoints_on_the_named_local_date(self):
         f = practice_frame(8)
         f.loc[0, 'start'] = '2025-02-03T14:30:00Z'

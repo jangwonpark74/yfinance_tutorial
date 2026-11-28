@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_weekly_coverage_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/04_weekly_bars.py", "--coverage-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"2026-01-09.*400\.0\s+4\s+4\s+Complete dates")
+        self.assertRegex(result, r"2026-01-16.*Withheld\s+4\s+5\s+Missing scheduled bar")
+
     def test_quantile_risk_budget_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/125_quantile_sizing.py", "--risk-budget-case"],
