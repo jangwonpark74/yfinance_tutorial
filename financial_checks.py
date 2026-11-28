@@ -231,7 +231,7 @@ CHECKS = {
     ),
     '58_ulcer_index': (
         'Ulcer index %',
-        'Imagine two paths reaching the same trough but recovering at different speeds. Repeated days underwater raise the mean squared drawdown even though maximum loss is unchanged.',
+        'Multiply underwater-only RMS depth by the square root of the fraction of observed marks underwater. This separates depth and persistence; an always-at-peak path has index zero and no conditional depth.',
     ),
     '59_serial_dependence': (
         'Pairs',

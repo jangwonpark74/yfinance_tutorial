@@ -74,11 +74,12 @@ QUANT_READINGS = {
         1,
     ),
     "58_ulcer_index": (
-        "Squaring gives deep underwater days more weight, while averaging across the entire path "
-        "also reflects persistence. Unlike maximum drawdown, this score can increase if prices "
-        "simply stay below the peak.",
-        "{Asset} has an RMS drawdown of {Ulcer index %}% versus a maximum depth of {Max depth "
-        "%}%.",
+        "Square drawdown depths before averaging. Zero-depth marks stay in the overall "
+        "denominator. To distinguish frequency from severity, calculate the share of "
+        "marks underwater and the RMS depth only on those marks.",
+        "{Asset} has an Ulcer Index of {Ulcer index %}% and a maximum depth of {Max depth %}%. "
+        "{Underwater marks} of {Observed marks} marks are underwater, with conditional RMS "
+        "depth {Underwater RMS depth %}%.",
         1,
     ),
     "59_serial_dependence": (

@@ -606,7 +606,7 @@ Can two assets with similar worst losses differ in how much time they spend near
 
 **Saved evidence:** `Ulcer index %` = **2.669** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/58_ulcer_index.html) · [Calculation](../examples/58_ulcer_index.py)
 
-**Financial cross-check:** Imagine two paths reaching the same trough but recovering at different speeds. Repeated days underwater raise the mean squared drawdown even though maximum loss is unchanged.
+**Financial cross-check:** Multiply underwater-only RMS depth by the square root of the fraction of observed marks underwater. This separates depth and persistence; an always-at-peak path has index zero and no conditional depth.
 
 **Limit:** Depths are positive magnitudes and use peaks seen within this sample only.
 

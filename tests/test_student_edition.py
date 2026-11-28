@@ -491,6 +491,15 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_ulcer_index_reconciles_depth_and_persistence_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/58_ulcer_index.py", "--csv", "ulcer.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "ulcer.csv")
+        rate = rows["Underwater marks"] / rows["Observed marks"]
+        pd.testing.assert_series_equal(rows["Underwater %"], 100 * rate, check_names=False)
+        reconstructed = rows["Underwater RMS depth %"].fillna(0) * rate.pow(.5)
+        pd.testing.assert_series_equal(rows["Ulcer index %"], reconstructed, check_names=False)
+
     def test_bar_audit_stays_explicit_about_observed_moves_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/47_bar_audit.py", "--csv", "bars.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
