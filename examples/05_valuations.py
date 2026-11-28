@@ -116,17 +116,20 @@ def fiscal_roll(prices, cutoffs, reports, forecasts):
     rolling_old, rolling_new = p0 / old_eps, p1 / new_eps
     out = {"Earlier fiscal end": old_fy, "Later fiscal end": new_fy,
            "Earlier rolling P/E": rolling_old, "Later rolling P/E": rolling_new}
-    if any(pd.isna(x) for x in (old_eps, new_eps, overlap)):
-        return dict(out, **dict.fromkeys(
-            ("Earlier fixed P/E", "Later fixed P/E", "Price effect", "Fiscal roll", "Revision"), np.nan
-        ))
+    bridge = ("Earlier fixed P/E", "Later fixed P/E", "Price effect", "Fiscal roll", "Revision")
+    if any(pd.isna(value) for value in (old_eps, new_eps, overlap)):
+        out.update(dict.fromkeys(bridge, np.nan))
+        return out
+
     at_old_period, at_new_period = p1 / old_eps, p1 / overlap
-    return dict(out, **{
-        "Earlier fixed P/E": p0 / overlap, "Later fixed P/E": rolling_new,
+    out.update({
+        "Earlier fixed P/E": p0 / overlap,
+        "Later fixed P/E": rolling_new,
         "Price effect": at_old_period - rolling_old,
         "Fiscal roll": at_new_period - at_old_period,
         "Revision": rolling_new - at_new_period,
     })
+    return out
 
 
 def fiscal_fixture():
