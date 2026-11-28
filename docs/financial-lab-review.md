@@ -902,7 +902,7 @@ Do trailing cross-sectional ranks agree with subsequent return ranks?
 
 **Saved evidence:** `Rank IC` = **0.800** (row 1 of 24; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/87_rank_ic.html) · [Calculation](../examples/87_rank_ic.py)
 
-**Financial cross-check:** Trace one signal date through the delayed entry and later exit. Correctly ranking four funds on that date is neither a calibrated return forecast nor evidence that a spread survives costs.
+**Financial cross-check:** Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking, and keep ranking skill separate from the actual direction of returns.
 
 **Limit:** Four names yield a coarse, noisy IC; cross-asset ranks are not an investable long-short portfolio.
 
