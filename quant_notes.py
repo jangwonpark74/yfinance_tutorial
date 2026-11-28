@@ -255,9 +255,10 @@ QUANT_READINGS = {
         "Holding other coordinates fixed reduces the first-order condition to a quadratic "
         "in one positive weight. Cycle until each unnormalized component xᵢ(Σx)ᵢ matches "
         "its budget, then normalize capital. Relative risk shares are invariant to that "
-        "common scaling.",
-        "{Asset} receives {Capital %}% of capital to deliver {Risk share %}% of risk "
-        "against a {Budget %}% budget.",
+        "common scaling. The first relative budget doubles before renormalization; change no "
+        "covariance inputs. Confirm that the realized-in-fit shares match both sets of targets.",
+        "{Asset} moves from {Capital %}% to {Tilted capital %}% of capital "
+        "({Capital change pp} pp) to reach a {Tilted budget %}% tilted risk budget.",
         1,
     ),
     "80_stress_attribution": (
@@ -694,9 +695,9 @@ QUANT_VIEWS = {
         "bars",
         "Solve equal risk budgets with correlated assets",
         "Asset",
-        ("Capital %", "Risk share %"),
-        "Capital or total risk · %",
-        "Risk shares should meet the budgets even when the capital bars differ substantially.",
+        ("Capital %", "Tilted capital %"),
+        "Capital allocation · %",
+        "Compare capital across the two risk budgets. Use the table to verify fitted risk shares against each target.",
     ),
     80: (
         "bars",

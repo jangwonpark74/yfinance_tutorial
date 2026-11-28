@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_risk_budget_tilt_changes_fitted_shares_and_not_proportionally_capital(self):
+        low = [0.0625, 0.0625, -0.0625, -0.0625]
+        high = [0.125, -0.125, 0.125, -0.125]
+        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
+                       for name, moves in {"Low": low, "High": high}.items()})
+        result = lesson(79).explore(frame)
+        np.testing.assert_allclose(result["Risk share %"], [50, 50])
+        np.testing.assert_allclose(result["Tilted budget %"], [200/3, 100/3])
+        np.testing.assert_allclose(result["Tilted risk share %"], result["Tilted budget %"])
+        self.assertAlmostEqual(result.at[0, "Capital %"], 200/3)
+        expected = 100 * (2 * np.sqrt(2)) / (1 + 2 * np.sqrt(2))
+        self.assertAlmostEqual(result.at[0, "Tilted capital %"], expected)
+        self.assertAlmostEqual(result["Capital change pp"].sum(), 0)
+        with self.assertRaisesRegex(ValueError, "positive normalized budgets"):
+            lesson(79).solve(np.eye(2), np.array([0., 1.]))
+
     def test_second_order_growth_gap_tracks_small_moves_but_misses_large_moves(self):
         run = lesson(52).explore
         rows = run(panel({"Steady": [100, 100, 100], "Small": [100, 101, 99.99],

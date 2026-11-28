@@ -820,7 +820,7 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 
 **Saved evidence:** `Budget %` = **25.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/79_equal_risk_budget.html) · [Calculation](../examples/79_equal_risk_budget.py)
 
-**Financial cross-check:** Compare the solved risk shares with their targets, not the dollar weights with one another. Equal risk at this covariance estimate can drift as correlations change.
+**Financial cross-check:** Compare fitted risk shares with each target, then check how all capital weights change when the first relative target doubles. These shares depend on the fitted covariance, not future realized correlations.
 
 **Limit:** This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
 
