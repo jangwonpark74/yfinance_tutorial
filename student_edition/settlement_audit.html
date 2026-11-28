@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index-option settlement audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Derivatives / Professional case</p>
+<h1>One expiration date, two different settlement values</h1>
+<p class="lede">Two calls share an index, expiry and 5,000 strike. The AM contract pays zero; the PM contract pays $4,000. What was knowable at the midday report?</p>
+<section><h2>1. Identify the contract and the official mark</h2>
+<p>The <a href="settlement_cases.json">invented tape</a> contains two cash-settled calls with a $100 multiplier. Keep root and settlement rule in the contract key along with underlying, expiry, right and strike. An AM opening special quotation can use constituent opening trades and need not equal the index opening value visible on a screen. The PM contract uses the official closing settlement. As real-world context, see <a href="https://www.cboe.com/insights/posts/cboe-introduces-am-settled-weekly-options-on-the-s-p-500-index">Cboe’s SPXO introduction</a> and <a href="https://cdn.cboe.com/resources/spx/spx-fact-sheet.pdf">Cboe’s SPX/SPXW specifications</a>. The roots, marks and report cutoffs here are fictional, not a trading-hours calendar.</p>
+</section>
+<section><h2>2. Reconcile the payoff at each cutoff</h2>
+<p>The long call’s gross exercise proceeds are max(official settlement − strike, 0) × $100. At 18:00 UTC, the official AM mark of 4,980 is available; exercise proceeds are $0. The PM result is pending, not $0. When the 5,040 official PM mark becomes available at 21:10 UTC, its result is 40 × $100 = $4,000. These are exercise proceeds, not P&amp;L after premium or fees, nor a promise that cash has already posted.</p>
+<pre><code>python student_edition/settlement_audit.py</code></pre>
+<p>The <a href="settlement_audit.py">standard-library replay</a> does not use a screen proxy or a mark available after the chosen cutoff. Delete the official AM row and replay your copy with <code>--input path/to/your-copy.json</code>. The 5,010 screen print must not replace it. The AM result becomes unavailable in both reports; the PM result is unaffected.</p>
+</section>
+<section><h2>3. Keep settlement separate from trading and delivery</h2>
+<p><strong>Production boundary.</strong> Confirm the actual product's exercise style, final trading session, official mark source, contract multiplier and clearing cash date separately. The tape does not resolve revisions or model financing, premiums, exercise notices or physical delivery. Do not apply this index cash-settlement drill to a share-deliverable SPY contract. See the <a href="parity_audit.html">European parity audit</a> for why contract and settlement conventions must agree before comparing prices.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>
