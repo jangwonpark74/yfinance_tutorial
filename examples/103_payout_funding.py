@@ -17,8 +17,21 @@ dividend alone leaves $8 billion, yet both payouts together exceed FCF by $1 bil
 deficit asks where the extra cash came from; it does not prove new debt was issued, because
 existing cash could fund it. Gross repurchases also do not measure the net change in shares
 outstanding.
+
+Run python examples/103_payout_funding.py --share-count-case to compare identical
+cash amounts with different issue and repurchase prices. Issuing 100 million USD
+at 20 USD per share adds five million shares. Spending the same amount buying
+shares at 25 USD removes four million, so the outstanding count rises by one
+million despite zero net cash buyback. A higher issue price can reverse the
+share-count effect. These invented transactions ignore fees, employee equity,
+conversions and other changes. Never infer dilution solely from a cash-flow line;
+use the actual outstanding share reconciliation for the same share class.
 """
 
+import sys
+
+import numpy as np
+import pandas as pd
 import yfinance as yf
 
 import lab
@@ -55,5 +68,39 @@ def explore(frame):
     )
 
 
+def share_count_bridge(frame):
+    """Keep the cash and share ledgers separate. Amounts and shares are in millions."""
+    result = frame.copy()
+    issue_price, buy_price = (
+        result[name].where(np.isfinite(result[name]) & result[name].gt(0))
+        for name in ("Issue USD/share", "Buyback USD/share")
+    )
+    issued = result["Issue USD m"] / issue_price
+    repurchased = result["Buyback USD m"] / buy_price
+    change = issued - repurchased
+    return result.assign(**{
+        "Net cash buyback USD m": result["Buyback USD m"] - result["Issue USD m"],
+        "Issued shares m": issued,
+        "Repurchased shares m": repurchased,
+        "Share change m": change,
+        "End shares m": result["Begin shares m"] + change,
+    })
+
+
+def share_count_case():
+    return share_count_bridge(pd.DataFrame({
+        "Case": ["Lower issue price", "Same price", "Higher issue price"],
+        "Begin shares m": [100.0] * 3,
+        "Issue USD m": [100.0] * 3,
+        "Buyback USD m": [100.0] * 3,
+        "Issue USD/share": [20.0, 25.0, 40.0],
+        "Buyback USD/share": [25.0] * 3,
+    }))
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--share-count-case"]:
+        print("Original synthetic teaching data | one share class, before fees")
+        print(share_count_case().to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)
