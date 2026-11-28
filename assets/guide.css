@@ -93,6 +93,14 @@ main { padding-top: clamp(2rem, 4vw, 3.75rem); }
 .route-range b { color: var(--accent); }
 .guide-home :is(section,details):target { scroll-margin-top: 1rem; }
 .directory, .guide-home .guide-setup, .research-resources { border-top: 2px solid var(--ink); padding-top: 1.75rem; }
+.case-directory { margin-bottom: 2.5rem; }
+.case-directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.case-directory-grid ul { padding-left: 1.15rem; }
+.case-directory-grid li { margin: 0.8rem 0; }
+.case-directory-grid li p { margin: 0.25rem 0 0; }
+@media (max-width: 760px) {
+  .case-directory-grid { grid-template-columns: 1fr; gap: 0.6rem; }
+}
 .directory-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .directory-head h2, .guide-setup h2 { margin-top: .35rem; }
 .lab-search { width: min(20rem, 100%); }

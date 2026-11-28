@@ -36,6 +36,24 @@ FILES = (
     "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
 )
 
+CASE_GROUPS = (
+    ("Report portfolio performance", (
+        ("fx_performance.html", "Translate USD performance into KRW", "Reconcile a portfolio and its benchmark using only exchange rates available by the cutoff."),
+        ("twr_audit.html", "Separate deposits from investment returns", "Explain why account growth, investment profit and time-weighted return can point in different directions."),
+        ("fx_hedge_audit.html", "Audit a fixed-notional currency hedge", "Reconcile forward settlement and the part of the portfolio that still moves with FX."),
+    )),
+    ("Reconstruct a research decision", (
+        ("revenue_vintage_audit.html", "Replay revenue before a correction", "Use filing IDs and availability times to preserve the original growth decision."),
+        ("universe_audit.html", "Freeze the eligible stock universe", "Recompute rank correlation without dropping a stock that was eligible at the signal."),
+        ("feature_selection_audit.html", "Find a leaked feature choice", "Change only test outcomes and check which feature selector changes with them."),
+    )),
+    ("Audit product payoffs", (
+        ("daily_reset_audit.html", "Link daily leveraged returns", "Compare +2× and −2× exposures with naive period multiples, before and after modeled fees."),
+        ("parity_audit.html", "Check European option parity", "Use synchronized bid and ask quotes to test whether a midpoint gap survives the spreads."),
+        ("settlement_audit.html", "Separate AM and PM settlement", "Reconcile official settlement values without calling a pending payoff zero."),
+    )),
+)
+
 # These API exercises in the historical edition use live queries or a larger snapshot.
 OFFLINE_EXERCISES = {
     3: "Locate the gap in QQQ. How many adjacent return rows does one missing price affect?",
@@ -64,15 +82,31 @@ def shell(title, body, prefix="", home=False):
 <footer>Student edition · Original synthetic data · {SCENARIO} · {guide.ref(1)}</footer></body></html>'''
 
 
+def case_directory():
+    groups = []
+    for title, cases in CASE_GROUPS:
+        entries = "".join(
+            f'<li><a href="student_edition/{escape(path)}">{escape(label)}</a>'
+            f'<p>{escape(task)}</p></li>'
+            for path, label, task in cases
+        )
+        groups.append(f"<div><h3>{escape(title)}</h3><ul>{entries}</ul></div>")
+    return f"""<section class="research-resources case-directory" id="professional-cases"
+aria-labelledby="professional-cases-title"><h2 id="professional-cases-title">Professional cases</h2>
+<p>Pick a reporting or research question. Each case includes an invented input, a standard-library replay and a check you can reproduce offline.</p>
+<div class="case-directory-grid">{''.join(groups)}</div></section>"""
+
+
 def start_page(course):
     route, directory = guide.course_directory(course)
     return shell("Start here", f'''<div class="guide-home"><div class="guide-intro"><div class="intro-copy">
 <p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="student_edition/fx_performance.html">KRW performance audit</a><a href="student_edition/twr_audit.html">Cash-flow and return audit</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
+{case_directory()}
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
 <label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section></div>
@@ -160,6 +194,7 @@ def build(destination=DEST):
                 write(lab.url, lesson_page(lab, course))
             write("START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
                 "After step 5, open student_edition/trading_path.html for the seven-step paper-desk practicum.\n"
+                "Open index.html#professional-cases to pick a standalone reporting, research or payoff audit.\n"
                 "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
                 "Source and design: examples/practice_data.py. No market-data subscription is included.\n")
             add(archive, MANIFEST, json.dumps(digests, sort_keys=True, indent=2) + "\n")
