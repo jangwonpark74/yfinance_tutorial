@@ -55,7 +55,7 @@ CHECKS = {
     ),
     '14_profit_margins': (
         'Gap pp',
-        'Translate the gross-to-operating margin gap into cents per sales dollar. A narrower gap can coexist with falling operating profit if revenue shrinks; check both percentages and dollars.',
+        'Translate the gross-to-operating gap into cents per sales dollar. Then reconcile the annual dollar change with the sales and margin effects. Missing comparable years do not become a two-year annual bridge.',
     ),
     '15_liquidity': (
         'Current ratio',

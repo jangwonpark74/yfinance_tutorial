@@ -4,9 +4,9 @@ How much of a sales dollar remains after production costs and operating expenses
 
 Read revenue, gross profit and operating income for the same fiscal year.
 Divide each profit measure by positive revenue to express it per dollar of sales.
-Subtract operating margin from gross margin in percentage points, not percent change.
+Subtract operating margin from gross margin in percentage points. For adjacent fiscal years, also separate the dollar operating-profit change into a sales effect and a margin effect.
 
-Find the period with the widest gap. Which expense lines would you inspect next?
+In the synthetic exercise, explain how $20 billion in extra sales still leaves operating income $1 billion lower. Then find the year without a matched prior period.
 
 A margin bridge is descriptive. Different business mixes and accounting policies complicate comparisons.
 
@@ -16,8 +16,19 @@ Both margins use the same sales dollar. If $100 of sales yields $40 gross profit
 operating income, 15 cents of each sales dollar separates the two levels of profit. That is a
 15 percentage-point gap, not a 15% fall in earnings. The gap isolates the net charges between
 the two reported profit lines; interest and income taxes are not what this bridge measures.
+
+To explain the dollar change between two fiscal years, first change sales
+while holding the previous operating margin constant. Then apply the margin
+change to the new sales base. At $100 billion in sales and 25% margin, a move
+to $120 billion and 20% margin adds $5 billion from higher sales and loses
+$6 billion from lower margin, for a $1 billion decline. This is a sales-first
+accounting bridge, not an estimate of unit volume or a causal claim. Pair only
+the same fiscal month and day one year earlier; a missing year or date change
+does not create a two-year “annual” bridge.
 """
 
+import numpy as np
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -35,12 +46,30 @@ def fetch():
 
 
 def explore(frame):
-    sales = frame["TotalRevenue"].where(frame["TotalRevenue"] > 0)
-    result = frame[["Fiscal end"]].copy()
-    result["Gross margin %"] = 100 * frame["GrossProfit"] / sales
-    result["Operating margin %"] = 100 * frame["OperatingIncome"] / sales
-    result["Gap pp"] = result["Gross margin %"] - result["Operating margin %"]
-    return result
+    data = lab.daily_panel(frame.rename(columns={"Fiscal end": "Date"}))
+    dates = pd.DatetimeIndex(data.index)
+    data.index = dates
+    sales = lab.usable_prices(data["TotalRevenue"])
+    gross = data["GrossProfit"].where(np.isfinite(data["GrossProfit"]))
+    operating = data["OperatingIncome"].where(np.isfinite(data["OperatingIncome"]))
+    margin = operating / sales
+    prior = dates - pd.DateOffset(years=1)
+    # Do not treat February 28 as the same fiscal end as February 29.
+    same_day = (dates.month == prior.month) & (dates.day == prior.day)
+    prior_sales = pd.Series(sales.reindex(prior).to_numpy(), index=dates).where(same_day)
+    prior_margin = pd.Series(margin.reindex(prior).to_numpy(), index=dates).where(same_day)
+    prior_operating = pd.Series(operating.reindex(prior).to_numpy(), index=dates).where(same_day)
+    comparable = sales.notna() & margin.notna() & prior_sales.notna() & prior_margin.notna()
+    return pd.DataFrame({
+        "Fiscal end": dates.strftime("%Y-%m-%d"),
+        "Gross margin %": 100 * gross / sales,
+        "Operating margin %": 100 * margin,
+        "Gap pp": 100 * (gross / sales - margin),
+        "Operating income USD bn": operating / 1e9,
+        "Op income change USD bn": ((operating - prior_operating) / 1e9).where(comparable),
+        "Sales effect USD bn": ((sales - prior_sales) * prior_margin / 1e9).where(comparable),
+        "Margin effect USD bn": (sales * (margin - prior_margin) / 1e9).where(comparable),
+    }).reset_index(drop=True)
 
 
 if __name__ == "__main__":
