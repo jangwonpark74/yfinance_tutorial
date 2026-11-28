@@ -87,7 +87,7 @@ READINGS = {
         'For {Fiscal end}, {Operating cash USD bn} billion USD of operating cash divided by {Net income USD bn} billion USD of earnings gives {Cash / earnings} dollars of operating cash per dollar of earnings.', 2),
     '19_sales_estimates': Reading(
         'Each row returned by the revenue-estimate API refers to a forecast horizon. Keep the low, consensus average, high and contributor count on the same row; combining a current-quarter low with a next-year high would manufacture a range no analyst panel reported.',
-        'Subtracting the endpoints gives a range in sales dollars. Dividing that width by the positive consensus average makes it comparable across horizons with different sales levels. This uses the provider’s average, not the midpoint of low and high. No distribution of individual forecasts is reconstructed.',
+        'Subtracting the endpoints gives a range in sales dollars. Dividing that width by the positive consensus average makes it comparable across horizons with different sales levels. This uses the provider’s average, not the midpoint of low and high. Withhold the range for a singleton, an unknown count or inconsistent estimates. No distribution of individual forecasts is reconstructed.',
         'For {Horizon}, the distance from {low} to {high} is {Range / avg %}% of consensus sales. Read that width alongside {numberOfAnalysts} contributors; it is not a probability interval.'),
     '20_eps_vintages': Reading(
         '`methodology="gaap"` fixes the earnings basis. The column names are ages of consensus snapshots; the row label is the fiscal horizon being forecast. Moving across a row changes the age of the forecast without changing what period it refers to.',

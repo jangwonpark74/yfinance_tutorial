@@ -100,6 +100,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_singleton_sales_estimate_is_not_zero_dispersion_in_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "sales.csv"
+            subprocess.run(
+                [sys.executable, "examples/19_sales_estimates.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Horizon")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertTrue(pd.isna(rows.at["+1q", "Range / avg %"]))
+        self.assertEqual(rows.at["0y", "Range / avg %"], 0)
+
     def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
         original = self.unpacked / "samples/44_option_activity.json"
         modified = json.loads(original.read_text())

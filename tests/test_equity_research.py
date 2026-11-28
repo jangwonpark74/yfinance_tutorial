@@ -8,6 +8,28 @@ from test_advanced_labs import explore
 
 
 class EquityResearch(unittest.TestCase):
+    def test_sales_dispersion_distinguishes_agreement_from_insufficient_coverage(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(19)
+        out = explore(19, frame).set_index("Horizon")
+        self.assertEqual(out.at["0q", "Range / avg %"], 50)
+        self.assertEqual(out.at["0y", "Range / avg %"], 0)
+        self.assertTrue(pd.isna(out.at["+1q", "Range / avg %"]))
+        self.assertEqual(out.at["+1q", "Range status"], "Fewer than two contributors")
+        self.assertTrue(pd.isna(out.at["+1y", "Range / avg %"]))
+        self.assertEqual(out.at["+1y", "Range status"], "Missing or inconsistent estimates")
+
+    def test_sales_dispersion_rejects_invalid_counts_and_unusable_bounds(self):
+        frame = pd.DataFrame({"Horizon": ["0q"] * 4, "low": [90, 90, 90, -1],
+                              "avg": [100, 100, float("inf"), 100], "high": [110] * 4,
+                              "numberOfAnalysts": [None, 2.5, 4, 4]})
+        result = explore(19, frame)
+        self.assertTrue(result["Range / avg %"].isna().all())
+        self.assertEqual(result["Range status"].tolist(),
+                         ["Missing or invalid contributor count"] * 2 +
+                         ["Missing or inconsistent estimates"] * 2)
+
     def test_surprise_excludes_an_early_observation_published_after_the_decision(self):
         from examples.practice_data import practice_frame
 

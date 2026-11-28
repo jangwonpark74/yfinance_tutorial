@@ -75,7 +75,7 @@ CHECKS = {
     ),
     '19_sales_estimates': (
         'Range / avg %',
-        'Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.',
+        'Distinguish a zero range with several reported contributors from a blank range with only one. A high–low range is not a probability interval; the endpoints are estimates, not quantiles.',
     ),
     '20_eps_vintages': (
         '30-day EPS change',
