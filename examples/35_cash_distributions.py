@@ -6,7 +6,7 @@ Load daily dividend events across a fixed calendar year.
 Group by calendar quarter and distinguish observed daily bars from rows with a positive cash dividend.
 Sum cash per share only when every supplied bar has a dividend field; show missing-bar counts alongside known events.
 
-Compare payment counts with cash per share. Must equal counts imply equal amounts?
+Run the optional --case. Which quarter earns each distribution, and which receives it as cash? Reconcile the change in dividend receivables.
 
 Yahoo’s historical dividend event date is generally the ex-date, not the cash payment date. Missing trading bars can hide events.
 
@@ -18,7 +18,17 @@ ten such shares would generate $7.50 before tax. A missing field cannot be treat
 reported zero. The event count can still show known positive entries while the total remains
 unknown. A yield would also need a price denominator, and a reinvested return would need a
 reinvestment convention.
+
+Do not use the provider's ex-date as a substitute for the payment date in a cash budget.
+The optional case uses a separate fictional ledger with both dates and a continuously
+eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter
+ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder
+earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity
+is opening receivable + accrued distributions − cash received = closing receivable.
+This case uses complete toy payment dates, not dates inferred from Yahoo.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -49,5 +59,30 @@ def explore(frame):
     ).reset_index()
 
 
+def timing_case():
+    """Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""
+    events = pd.DataFrame([
+        ("2025-03-28", "2025-04-03", 60),
+        ("2025-04-14", "2025-05-09", 20),
+        ("2025-06-27", "2025-07-03", 20),
+    ], columns=["Ex date", "Paid date", "Amount cents"])
+    ex = pd.PeriodIndex(events["Ex date"], freq="Q")
+    pay = pd.PeriodIndex(events["Paid date"], freq="Q")
+    quarters = pd.period_range(ex.min(), pay.max(), freq="Q")
+    earned = events["Amount cents"].groupby(ex).sum().reindex(quarters, fill_value=0)
+    paid = events["Amount cents"].groupby(pay).sum().reindex(quarters, fill_value=0)
+    ending = (earned - paid).cumsum()
+    return pd.DataFrame({
+        "Quarter": quarters.astype(str),
+        "Opening receivable cents": ending.shift(fill_value=0).to_numpy(),
+        "Ex-date accrual cents": earned.to_numpy(),
+        "Cash received cents": paid.to_numpy(),
+        "Closing receivable cents": ending.to_numpy(),
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--case"]:
+        print(timing_case().to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
