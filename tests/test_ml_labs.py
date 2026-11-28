@@ -26,6 +26,15 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_lasso_duplicate_columns_mask_disagreeing_forecasts_off_support(self):
+        module = load(next(EXAMPLES.glob("113_*.py")))
+        audit = module.duplicate_case().set_index("Column order")
+        np.testing.assert_allclose(audit[["A slope bp", "B slope bp"]], [[8, 0], [0, 8]])
+        np.testing.assert_allclose(audit["Max training forecast gap bp"], 0)
+        np.testing.assert_allclose(audit["Agree forecast bp"], [20, 20])
+        np.testing.assert_allclose(audit["Disagree forecast bp"], [20, 4])
+        self.assertEqual(audit["Order on disagreement"].tolist(), ["Yes", "No"])
+
     def test_robust_training_does_not_clip_realized_trade_losses(self):
         module = load(next(EXAMPLES.glob("114_*.py")))
         rows = module.outlier_case().set_index(["Training", "Method"])

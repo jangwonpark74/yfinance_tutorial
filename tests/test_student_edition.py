@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_lasso_duplicate_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/113_sparse_entry.py", "--duplicate-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data | fee hurdle 10.005 bp", result)
+        self.assertRegex(result, r"A, B\s+8\.000\s+0\.000\s+0\.000\s+20\.000\s+20\.000\s+Yes")
+        self.assertRegex(result, r"B, A\s+0\.000\s+8\.000\s+0\.000\s+20\.000\s+4\.000\s+No")
+
     def test_robust_outlier_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/114_robust_entry.py", "--outlier-case"],
