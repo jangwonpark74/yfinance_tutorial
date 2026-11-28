@@ -25,6 +25,7 @@ FILES = (
     "student_edition/workbook.html", "student_edition/capstone.py",
     "student_edition/trading_path.html", "student_edition/desk_practicum.py",
     "student_edition/auction_cases.csv", "student_edition/research_record.md",
+    "student_edition/fx_hedge_audit.html", "student_edition/fx_hedge_audit.py", "student_edition/fx_hedge_case.json",
     "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
     "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
     "student_edition/daily_reset_audit.html", "student_edition/daily_reset_audit.py", "student_edition/daily_reset_cases.json",

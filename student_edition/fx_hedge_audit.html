@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed-notional KRW hedge audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="fx_performance.html">Unhedged KRW performance audit</a></nav></header>
+<main id="main">
+<p class="kicker">Portfolio reporting / Professional case</p>
+<h1>Hedging the opening USD balance leaves the gain exposed</h1>
+<p class="lede">A Seoul-based investor starts with $100, ends with $110, and sells $100 forward. Reconcile why the hedge offsets most, but not all, of the currency move.</p>
+<section><h2>1. Fix the quotation and direction</h2>
+<p>The <a href="fx_hedge_case.json">invented ledger</a> uses KRW per USD. Opening spot is 1,300, the contracted rate for selling USD is 1,287, and the maturity fixing is 1,170. In this stylized single-settlement case, opening wealth is KRW 130,000. The USD asset translates to KRW 128,700 at maturity, a <strong>−1%</strong> unhedged return despite a +10% USD gain. The forward adds 100 × (1,287 − 1,170) = KRW 11,700. Hedged wealth is KRW 140,400, or <strong>+8%</strong>.</p>
+</section>
+<section><h2>2. Reconcile the change in wealth</h2>
+<p>First price the $10 asset gain at the opening rate: +13,000 KRW. Selling dollars forward at 1,287 instead of the opening spot of 1,300 contributes −1,300 KRW on the $100 sold. The remaining $10 is still exposed to the spot move from 1,300 to 1,170, contributing another −1,300 KRW. Adding those three amounts gives the hedged profit of <strong>10,400 KRW</strong>. The forward-rate difference is not a separate broker fee. For a real example of beginning-period hedging, see <a href="https://www.spglobal.com/spdji/en/documents/methodologies/methodology-index-math.pdf">S&amp;P DJI’s index mathematics methodology</a>.</p>
+<pre><code>python student_edition/fx_hedge_audit.py</code></pre>
+<p>Use the <a href="fx_hedge_audit.py">standard-library replay</a>. In a copy of the ledger, set the sold notional to zero and run with <code>--input path/to/your-copy.json</code>: both returns should be −1%. Next delay availability of the fixing until one second after the report cutoff. The settlement report stays pending; it does not backfill with a prior close.</p>
+</section>
+<section><h2>3. Keep the model’s boundary clear</h2>
+<p><strong>Production boundary.</strong> The case uses the same fixing for cash settlement and asset translation by construction. It does not specify a real KRW forward contract or model a separate equity close, intraperiod resizing, collateral, financing, dealer spreads or roll costs. Do not call the portfolio immune to FX when the asset balance differs from the hedge notional. Compare with the separate <a href="fx_performance.html">unhedged KRW performance audit</a> for timing and benchmark checks.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>

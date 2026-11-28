@@ -78,6 +78,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/workbook.html", "student_edition/capstone.py",
             "student_edition/trading_path.html", "student_edition/desk_practicum.py",
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
+            "student_edition/fx_hedge_audit.html", "student_edition/fx_hedge_audit.py", "student_edition/fx_hedge_case.json",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
             "student_edition/daily_reset_audit.html", "student_edition/daily_reset_audit.py", "student_edition/daily_reset_cases.json",
@@ -118,7 +119,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 176)
+        self.assertEqual(len(pages), 177)
+        self.assertIn("fx_hedge_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("daily_reset_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("settlement_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("parity_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
@@ -352,6 +354,32 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_fixed_notional_hedge_reconciles_and_refuses_a_late_fixing(self):
+        cmd = [sys.executable, "student_edition/fx_hedge_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        text = subprocess.run(cmd, **opts).stdout
+        for expected in ["Unhedged return: -1.00%", "Hedged return: +8.00%",
+                         "Forward settlement (KRW): +11,700.00", "Unhedged USD at maturity: +10.00",
+                         "Asset change at initial spot (KRW): +13,000.00",
+                         "Forward-rate difference (KRW): -1,300.00", "FX on remaining USD (KRW): -1,300.00",
+                         "Hedged profit (KRW): +10,400.00"]:
+            self.assertIn(expected, text)
+        source = self.unpacked / "student_edition/fx_hedge_case.json"
+        tape = json.loads(source.read_text())
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "hedge.json"
+            def replay():
+                edited.write_text(json.dumps(tape))
+                return subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+            tape["notional_usd_sold"] = "0"
+            self.assertIn("Hedged return: -1.00%", replay())
+            tape["fixing"]["available_utc"] = "2025-02-03T21:05:01Z"
+            late = replay()
+            self.assertIn("Pending: exact maturity fixing", late)
+            self.assertNotIn("Hedged return:", late)
+            tape["fixing"] = None
+            self.assertEqual(replay(), late)
 
     def test_daily_reset_audit_separates_compounding_from_cost_in_extracted_course(self):
         cmd = [sys.executable, "student_edition/daily_reset_audit.py"]
