@@ -3,9 +3,9 @@
 Do two equal-weight portfolios stay equivalent if only one rebalances?
 
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
-Compound the daily equal-weight return and compare it with the average of four separately compounded sleeves.
+Compound the equal-weight and buy-and-hold paths. Reconcile the wealth gap to allocation differences and the return on earlier wealth differences.
 
-Make all asset returns identical. Why must the two paths then coincide?
+Add a third period after a rebalance advantage is established. Can the gap grow even when both portfolios earn the same return in that period?
 
 Daily rebalancing is frictionless in this comparison. Any difference is path-dependent, not a guaranteed rebalancing premium.
 
@@ -16,6 +16,12 @@ flat. Buy-and-hold ends back at its initial wealth. A daily equal-weight investo
 by a factor of 1.5, sells some of the winner to restore equal weights, then retains 0.75 of
 that larger base: 1.125 overall before costs. The difference comes from which dollars faced
 the second move. It is not a guaranteed rebalancing bonus on a persistently trending path.
+For the audit, first apply the difference in the period's portfolio returns to
+buy-and-hold opening wealth. This is the allocation effect on a common capital
+base. Then apply the mix return to the opening wealth gap. This is the effect
+of compounding the difference already earned. Their sum equals the change
+in the wealth gap. It is a benchmark-based attribution, not an estimate of
+trading costs or a guaranteed premium.
 """
 
 import pandas as pd
@@ -36,9 +42,21 @@ def fetch():
 def explore(frame):
     p = q.prices(frame)
     r = q.returns(frame)
-    hold = (p / p.iloc[0]).mean(axis=1)
-    mix = (1 + r.mean(axis=1)).cumprod().reindex(p.index, fill_value=1.0)
-    out = pd.DataFrame({"Constant mix": 100 * mix, "Buy and hold": 100 * hold})
+    hold = 100 * (p / p.iloc[0]).mean(axis=1)
+    mix_r = r.mean(axis=1)
+    mix = 100 * (1 + mix_r).cumprod().reindex(p.index, fill_value=1.0)
+    hold_r = hold.pct_change(fill_method=None).loc[r.index]
+    hold_open = hold.shift().loc[r.index]
+    gap = mix - hold
+    allocation = (hold_open * (mix_r - hold_r)).reindex(p.index, fill_value=0.0)
+    compounding = (gap.shift().loc[r.index] * mix_r).reindex(p.index, fill_value=0.0)
+    out = pd.DataFrame({
+        "Constant mix": mix,
+        "Buy and hold": hold,
+        "Mix minus hold": gap,
+        "Cumulative allocation effect": allocation.cumsum(),
+        "Cumulative compounding effect": compounding.cumsum(),
+    })
     return out.iloc[sorted(set([*range(0, len(out), 21), len(out) - 1]))].reset_index()
 
 

@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Compare constant mix with buy and hold"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Two savers can buy the same four funds in equal amounts and end up with different balances. One leaves the holdings alone. The other repeatedly sells a little of what has grown and buys what has fallen behind to restore equal shares.</p><p><strong>How to read this example.</strong> Compare the paths as two different policies, not two ways of writing the same arithmetic. Rebalancing can benefit from reversals but can lag persistent winners. Repeated trading also has costs in a real account; a gross comparison does not settle which policy is better.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Follow the two accounts from the same starting wealth. A constant mix sells relative winners to rebalance; any gross advantage must pay for that extra trading.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Consider two assets starting at equal weights. One doubles and then halves; the other stays flat. Buy-and-hold ends back at its initial wealth. A daily equal-weight investor first grows by a factor of 1.5, sells some of the winner to restore equal weights, then retains 0.75 of that larger base: 1.125 overall before costs. The difference comes from which dollars faced the second move. It is not a guaranteed rebalancing bonus on a persistently trending path.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Add the cumulative allocation and compounding effects to recover the wealth gap per 100 starting units. Any gross advantage must still pay for the extra trading.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Consider two assets starting at equal weights. One doubles and then halves; the other stays flat. Buy-and-hold ends back at its initial wealth. A daily equal-weight investor first grows by a factor of 1.5, sells some of the winner to restore equal weights, then retains 0.75 of that larger base: 1.125 overall before costs. The difference comes from which dollars faced the second move. It is not a guaranteed rebalancing bonus on a persistently trending path. For the audit, first apply the difference in the period&#x27;s portfolio returns to buy-and-hold opening wealth. This is the allocation effect on a common capital base. Then apply the mix return to the opening wealth gap. This is the effect of compounding the difference already earned. Their sum equals the change in the wealth gap. It is a benchmark-based attribution, not an estimate of trading costs or a guaranteed premium.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Daily rebalancing</dt><dd>Restoring target weights every session in the illustration. Compounding daily equal-weight portfolio returns represents a different holdings path from leaving the original shares untouched.</dd><dt>Buy and hold</dt><dd>Keep the initial asset quantities while values and weights drift. For equal initial dollars, portfolio growth is the average of separately compounded sleeve growth factors.</dd><dt>Rebalancing effect</dt><dd>The difference between the two wealth paths under the sample’s return sequence. It depends on co-movement and trends and is not a guaranteed bonus; this comparison omits trading frictions.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 72</p>
@@ -228,19 +228,43 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>The order of averaging and compounding is the experiment: average first for constant weights, compound first for drift. Both start at 100 and use identical asset observations. The chart samples the already-computed daily paths.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>72_rebalance_paths.py</span></div>
+<p>The order of averaging and compounding is the experiment: average first for constant weights, compound first for drift. Both start at 100 and use identical asset observations. Value each return difference at buy-and-hold opening wealth, then add what the mix earns on the prior wealth gap. The chart samples already-computed paths.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>72_rebalance_paths.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
 4
 5
 6
-7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">hold</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">mix</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Constant mix"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mix</span><span class="p">,</span> <span class="s2">"Buy and hold"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hold</span><span class="p">})</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">mix_r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">mix</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">mix_r</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">hold_r</span> <span class="o">=</span> <span class="n">hold</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">hold_open</span> <span class="o">=</span> <span class="n">hold</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="n">mix</span> <span class="o">-</span> <span class="n">hold</span>
+    <span class="n">allocation</span> <span class="o">=</span> <span class="p">(</span><span class="n">hold_open</span> <span class="o">*</span> <span class="p">(</span><span class="n">mix_r</span> <span class="o">-</span> <span class="n">hold_r</span><span class="p">))</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">compounding</span> <span class="o">=</span> <span class="p">(</span><span class="n">gap</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span> <span class="o">*</span> <span class="n">mix_r</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Constant mix"</span><span class="p">:</span> <span class="n">mix</span><span class="p">,</span>
+        <span class="s2">"Buy and hold"</span><span class="p">:</span> <span class="n">hold</span><span class="p">,</span>
+        <span class="s2">"Mix minus hold"</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span>
+        <span class="s2">"Cumulative allocation effect"</span><span class="p">:</span> <span class="n">allocation</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
+        <span class="s2">"Cumulative compounding effect"</span><span class="p">:</span> <span class="n">compounding</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
+    <span class="p">})</span>
     <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">([</span><span class="o">*</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="mi">21</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]))]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 6 of 25 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -250,6 +274,9 @@
       <th>Date</th>
       <th>Constant mix</th>
       <th>Buy and hold</th>
+      <th>Mix minus hold</th>
+      <th>Cumulative allocation effect</th>
+      <th>Cumulative compounding effect</th>
     </tr>
   </thead>
   <tbody>
@@ -257,34 +284,52 @@
       <td>2023-01-03</td>
       <td>100.000</td>
       <td>100.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
     </tr>
     <tr>
       <td>2023-02-02</td>
       <td>109.566</td>
       <td>109.585</td>
+      <td>-0.019</td>
+      <td>-0.021</td>
+      <td>0.002</td>
     </tr>
     <tr>
       <td>2023-03-06</td>
       <td>105.029</td>
       <td>105.031</td>
+      <td>-0.002</td>
+      <td>-0.007</td>
+      <td>0.005</td>
     </tr>
     <tr>
       <td>2023-04-04</td>
       <td>111.350</td>
       <td>111.208</td>
+      <td>0.142</td>
+      <td>0.130</td>
+      <td>0.013</td>
     </tr>
     <tr>
       <td>2023-05-04</td>
       <td>110.870</td>
       <td>110.656</td>
+      <td>0.214</td>
+      <td>0.202</td>
+      <td>0.012</td>
     </tr>
     <tr>
       <td>2023-06-05</td>
       <td>113.553</td>
       <td>113.769</td>
+      <td>-0.215</td>
+      <td>-0.225</td>
+      <td>0.010</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 4.</b> On 2023-04-04, constant mix is 111.350 versus 111.208 for buy and hold.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 4.</b> On 2023-04-04, the wealth gap of 0.142 units comprises 0.130 from allocation and 0.013 from compounding earlier differences.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/72_rebalance_paths.py">72_rebalance_paths.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>72_rebalance_paths.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -312,7 +357,19 @@
 23
 24
 25
-26</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -330,15 +387,27 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">hold</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">mix</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">r</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Constant mix"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mix</span><span class="p">,</span> <span class="s2">"Buy and hold"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hold</span><span class="p">})</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">mix_r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">mix</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">mix_r</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">hold_r</span> <span class="o">=</span> <span class="n">hold</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">hold_open</span> <span class="o">=</span> <span class="n">hold</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">gap</span> <span class="o">=</span> <span class="n">mix</span> <span class="o">-</span> <span class="n">hold</span>
+    <span class="n">allocation</span> <span class="o">=</span> <span class="p">(</span><span class="n">hold_open</span> <span class="o">*</span> <span class="p">(</span><span class="n">mix_r</span> <span class="o">-</span> <span class="n">hold_r</span><span class="p">))</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">compounding</span> <span class="o">=</span> <span class="p">(</span><span class="n">gap</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">]</span> <span class="o">*</span> <span class="n">mix_r</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Constant mix"</span><span class="p">:</span> <span class="n">mix</span><span class="p">,</span>
+        <span class="s2">"Buy and hold"</span><span class="p">:</span> <span class="n">hold</span><span class="p">,</span>
+        <span class="s2">"Mix minus hold"</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span>
+        <span class="s2">"Cumulative allocation effect"</span><span class="p">:</span> <span class="n">allocation</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
+        <span class="s2">"Cumulative compounding effect"</span><span class="p">:</span> <span class="n">compounding</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
+    <span class="p">})</span>
     <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">([</span><span class="o">*</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),</span> <span class="mi">21</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]))]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Make all asset returns identical. Why must the two paths then coincide?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add a third period after a rebalance advantage is established. Can the gap grow even when both portfolios earn the same return in that period?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Daily rebalancing is frictionless in this comparison. Any difference is path-dependent, not a guaranteed rebalancing premium.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/71_weight_drift.html">← Follow buy-and-hold weight drift</a><a class="" href="../lessons/73_inverse_vol_weights.html">Next: Allocate by inverse standalone volatility →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

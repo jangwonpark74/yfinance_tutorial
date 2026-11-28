@@ -223,6 +223,20 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_constant_mix_wealth_gap_reconciles_allocation_and_compounding(self):
+        f = panel({"A": [100, 200, 100, 150], "B": [100, 100, 100, 100]})
+        run = lesson(72).explore
+        after_reversal = run(f.iloc[:3]).iloc[-1]
+        self.assertAlmostEqual(after_reversal["Mix minus hold"], 12.5)
+        self.assertAlmostEqual(after_reversal["Cumulative allocation effect"], 12.5)
+        self.assertAlmostEqual(after_reversal["Cumulative compounding effect"], 0)
+        after_third = run(f).iloc[-1]
+        self.assertAlmostEqual(after_third["Mix minus hold"], 15.625)
+        self.assertAlmostEqual(after_third["Cumulative allocation effect"], 12.5)
+        self.assertAlmostEqual(after_third["Cumulative compounding effect"], 3.125)
+        equal = run(f.assign(B=f["A"]))
+        np.testing.assert_allclose(equal["Mix minus hold"], 0, atol=1e-12)
+
     def test_inverse_vol_weights_do_not_equalize_risk_in_a_correlated_basket(self):
         assets = ["A", "B", "C"]
         covariance = pd.DataFrame(np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) * .04,

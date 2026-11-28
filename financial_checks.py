@@ -287,7 +287,7 @@ CHECKS = {
     ),
     '72_rebalance_paths': (
         'Constant mix',
-        'Follow the two accounts from the same starting wealth. A constant mix sells relative winners to rebalance; any gross advantage must pay for that extra trading.',
+        'Add the cumulative allocation and compounding effects to recover the wealth gap per 100 starting units. Any gross advantage must still pay for the extra trading.',
     ),
     '73_inverse_vol_weights': (
         'Inverse vol %',
