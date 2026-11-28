@@ -21,6 +21,27 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_residual_momentum_exposes_same_window_fit_as_a_zero_sum_artifact(self):
+        market = np.array([0.0625, -0.0625] * 74)[:147]
+        asset = 1 / 128 + 1.5 * market
+        asset[126:] += 1 / 32
+        sample = panel({name: 100 * np.r_[1, np.cumprod(1 + moves)]
+                        for name, moves in {"SPY": market, "QQQ": asset}.items()})
+        run = lesson(82).explore
+        rows = run(sample.iloc[::-1])
+        self.assertEqual(len(rows), 21)
+        self.assertTrue(rows["Calibration end"].eq(sample.iloc[126]["Date"]).all())
+        self.assertAlmostEqual(rows.iloc[-1]["Frozen beta"], 1.5)
+        self.assertAlmostEqual(rows.iloc[-1]["Frozen intercept bp"], 10000 / 128)
+        self.assertAlmostEqual(rows.iloc[-1]["Residual sum pp"], 100 * 21 / 32)
+        self.assertAlmostEqual(rows.iloc[-1]["Invalid same-window sum pp"], 0)
+        changed = sample.copy()
+        changed.loc[147, "QQQ"] *= 1.25
+        edited_rows = run(changed)
+        pd.testing.assert_series_equal(rows["Frozen beta"], edited_rows["Frozen beta"])
+        pd.testing.assert_series_equal(rows["Residual sum pp"].iloc[:-1],
+                                       edited_rows["Residual sum pp"].iloc[:-1])
+
     def test_skip_month_rank_change_uses_the_same_base_and_compounds_excluded_returns(self):
         sample = panel({"A": [100] * 231 + [120] * 21 + [108],
                         "B": [100] * 231 + [110] * 21 + [121],

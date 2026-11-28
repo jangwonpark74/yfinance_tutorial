@@ -852,7 +852,7 @@ How much of a recent QQQ move is left after applying an earlier market model?
 
 **Saved evidence:** `Residual sum pp` = **0.890** (row 1 of 21; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/82_residual_momentum.html) · [Calculation](../examples/82_residual_momentum.py)
 
-**Financial cross-check:** Inspect the interval used to fit beta, separately from the subsequent scoring interval. A positive sum of residuals means outperformance of that fitted model, not a compounded trade return.
+**Financial cross-check:** Verify the calibration cutoff precedes the scoring interval. Contrast the genuine frozen residual sum with the forced zero from refitting on the same outcomes.
 
 **Limit:** A one-factor residual can still contain omitted-factor, sector and estimation risk.
 
