@@ -392,6 +392,29 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
             module.explore(frame)
 
+    def test_term_structure_selects_calls_by_strike_before_screening_iv(self):
+        module = lesson(46)
+        frame = pd.DataFrame({
+            "Expiry": ["2025-03-14"] * 4, "Side": ["put", "call", "call", "call"],
+            "strike": [100, 101, 99, 103], "Spot": [100] * 4,
+            "Days": [7] * 4, "Target": [7] * 4,
+            "impliedVolatility": [.3, .2, np.nan, .25],
+        })
+        row = module.explore(frame.iloc[::-1]).iloc[0]
+        self.assertEqual(row["strike"], 99)
+        self.assertAlmostEqual(row["Strike vs spot %"], -1)
+        self.assertTrue(pd.isna(row["Screened IV %"]))
+        with self.assertRaisesRegex(ValueError, "duplicate call"):
+            module.explore(pd.concat([frame, frame.iloc[[2]]], ignore_index=True))
+        with self.assertRaisesRegex(ValueError, "no eligible listed call"):
+            module.explore(frame.iloc[[0]])
+        from types import SimpleNamespace
+        from chain_input import near_strikes
+        stock = SimpleNamespace(option_chain=lambda expiry: SimpleNamespace(
+            underlying={"regularMarketPrice": 100}, calls=frame.iloc[1:], puts=frame.iloc[:1]))
+        result = near_strikes(stock, "2025-03-14", width=1, reference_side="call")
+        self.assertEqual(result[["Side", "strike"]].values.tolist(), [["call", 99]])
+
     def test_paired_and_term_structure_iv_require_finite_positive_values(self):
         for invalid in (0, -1, np.inf, -np.inf):
             paired = pd.DataFrame(

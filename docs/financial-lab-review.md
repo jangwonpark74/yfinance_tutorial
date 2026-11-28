@@ -482,7 +482,7 @@ Is the near-spot call IV the same around one week and one month?
 
 **Saved evidence:** `Days` = **7** (row 1 of 2; captured 2026-11-27T15:24:33+00:00). [Lesson](../lessons/46_iv_term_structure.html) · [Calculation](../examples/46_iv_term_structure.py)
 
-**Financial cross-check:** Compare actual maturity and moneyness on both rows. Unequal days and slightly different spot timestamps prevent the difference from being a clean constant-maturity risk premium.
+**Financial cross-check:** Compare actual maturity and strike versus spot on both rows. A missing near-spot call IV must not turn a farther contract into the selected one, and separate quote times prevent a clean term comparison.
 
 **Limit:** Snapshots across expiries are not simultaneous. This compares observed listed maturities, not interpolated constant-maturity volatility.
 
