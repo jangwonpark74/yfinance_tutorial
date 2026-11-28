@@ -173,8 +173,11 @@ class QuantLabs(unittest.TestCase):
             {"A": [1.0, 0.0, 0.0], "B": [0.0, 0.0, 0.0]}, index=["a", "b", "c"]
         )
         targets = pd.DataFrame(0.5, index=["a", "c"], columns=returns.columns)
-        out = q.account(returns, targets, cost_bps=10)
+        out = q.account(returns, targets, cost_bps=10, trade_legs=True)
         np.testing.assert_allclose(out.Traded, [1.0, 0.0, 1 / 3])
+        np.testing.assert_allclose(out.Bought, [1.0, 0.0, 1 / 6])
+        np.testing.assert_allclose(out.Sold, [0.0, 0.0, 1 / 6])
+        np.testing.assert_allclose(out.Bought + out.Sold, out.Traded)
         np.testing.assert_allclose(out.Net, [(1 - 0.001) * 1.5 - 1, 0, -0.001 / 3])
 
     def test_trade_signals_and_walkforward_weights_use_only_available_data(self):

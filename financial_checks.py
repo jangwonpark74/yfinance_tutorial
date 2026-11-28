@@ -379,7 +379,7 @@ CHECKS = {
     ),
     '95_drift_turnover': (
         'Drift-aware traded %',
-        'Start from holdings after prices have moved, then rebalance to the target. An unchanged target can require real purchases and sales even when its day-to-day difference is zero.',
+        'Check that purchases plus sales reconcile to gross traded notional. At inception only the buy leg uses cash; a later fully invested rebalance pairs a sale with a purchase even when the target never changes.',
     ),
     '96_cost_sensitivity': (
         'Drag pp',

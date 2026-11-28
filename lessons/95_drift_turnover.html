@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Measure trading against drifted holdings"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Even a portfolio manager who never changes the target mix has work to do. When stocks outgrow bonds, returning to the original mix means selling part of the larger holding and buying the smaller one. A constant target is not a no-trade policy.</p><p><strong>How to read this example.</strong> Compare the desired weights with the weights just before rebalancing, after prices moved. The difference determines the trading needed. Comparing today’s target only with last month’s target would miss those trades and understate costs.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Start from holdings after prices have moved, then rebalance to the target. An unchanged target can require real purchases and sales even when its day-to-day difference is zero.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>The order is the difference between desired and currently held weights, not between two instructions issued weeks apart. If a 50/50 pair has drifted to 60/40, restoring the same target sells 10% of wealth and buys 10%. This lab’s absolute risky-notional convention reports 20% traded, not zero and not the one-way 10% sometimes called turnover. The initial move from cash also consumes trading notional even though no security is sold.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Check that purchases plus sales reconcile to gross traded notional. At inception only the buy leg uses cash; a later fully invested rebalance pairs a sale with a purchase even when the target never changes.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>The order is the difference between desired and currently held weights, not between two instructions issued weeks apart. If a 50/50 pair has drifted to 60/40, restoring the same target sells 10% of wealth and buys 10%. This lab’s absolute risky-notional convention reports 20% traded, not zero and not the one-way 10% sometimes called turnover. The initial move from cash also consumes trading notional even though no security is sold. A 100% purchase from cash has 100% total traded, zero matched buy/sell notional, and a 100% cash draw. At a fully invested rebalance, matched notional is the lesser leg: a 10% sale funding a 10% purchase matches 10%, trades 20%, and draws no net cash. Half of total traded equals matched notional only when the legs are equal.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Pretrade weight</dt><dd>An asset’s weight after market returns have changed holdings values but before the next rebalance. Use this drifted weight when calculating how much must be traded.</dd><dt>Target weight</dt><dd>The desired allocation after rebalancing. Restoring equal weights requires selling relative winners and buying relative laggards according to their current values.</dd><dt>Turnover convention</dt><dd>A measure of traded notional relative to portfolio value. The shared accounting sums absolute risky-asset trades; it can differ from a half-sum convention, so read the helper before comparing figures.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 95</p>
@@ -215,7 +215,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>q.account()</code> starts in cash. Between orders each weight grows with its asset and is divided by gross portfolio growth. A constant target therefore requires corrective trades even when successive target vectors are identical. Both methods include the initial purchase.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>95_drift_turnover.py</span></div>
+<p><code>q.account()</code> starts in cash. Between orders each weight grows with its asset and is divided by gross portfolio growth. A constant target therefore requires corrective trades even when successive target vectors are identical. Both methods include the initial purchase. Read bought plus sold as total risky notional, the lesser leg as matched buy/sell notional, and bought minus sold as cash drawn before fees.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>95_drift_turnover.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -234,16 +234,28 @@
 16
 17
 18
-19</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+19
+20
+21
+22
+23
+24
+25</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[::</span><span class="mi">21</span><span class="p">]</span>
     <span class="n">targets</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">)</span>
-    <span class="n">traded</span> <span class="o">=</span> <span class="n">book</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">trades</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">bought</span><span class="p">,</span> <span class="n">sold</span> <span class="o">=</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Bought"</span><span class="p">],</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Sold"</span><span class="p">]</span>
+    <span class="n">cash_draw</span> <span class="o">=</span> <span class="n">bought</span> <span class="o">-</span> <span class="n">sold</span>
+    <span class="n">cash_draw</span> <span class="o">=</span> <span class="n">cash_draw</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">cash_draw</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># Suppress floating-point dust.</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
             <span class="p">{</span>
-                <span class="s2">"Drift-aware traded %"</span><span class="p">:</span> <span class="n">traded</span><span class="p">,</span>
+                <span class="s2">"Drift-aware traded %"</span><span class="p">:</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Traded"</span><span class="p">],</span>
+                <span class="s2">"Bought %"</span><span class="p">:</span> <span class="n">bought</span><span class="p">,</span>
+                <span class="s2">"Sold %"</span><span class="p">:</span> <span class="n">sold</span><span class="p">,</span>
+                <span class="s2">"Matched buy/sell %"</span><span class="p">:</span> <span class="n">trades</span><span class="p">[[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Net cash draw %"</span><span class="p">:</span> <span class="n">cash_draw</span><span class="p">,</span>
                 <span class="s2">"Target-change proxy %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
                     <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.0</span>
                 <span class="p">),</span>
@@ -298,12 +310,19 @@
 43
 44
 45
-46</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
 
 <span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
 <span class="sd">    not rebalance. Fees model bps per dollar of absolute risky notional change</span>
 <span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
+<span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
@@ -335,15 +354,20 @@
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
         <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
-        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
+        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
         <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">))</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+            <span class="n">record</span> <span class="o">+=</span> <span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="o">-</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">moves</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span>
-        <span class="s2">"Date"</span>
-    <span class="p">)</span></code></pre></div></details></section>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+        <span class="n">columns</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span></code></pre></div></details></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 6 of 24 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -351,6 +375,10 @@
     <tr style="text-align: right;">
       <th>Date</th>
       <th>Drift-aware traded %</th>
+      <th>Bought %</th>
+      <th>Sold %</th>
+      <th>Matched buy/sell %</th>
+      <th>Net cash draw %</th>
       <th>Target-change proxy %</th>
     </tr>
   </thead>
@@ -359,34 +387,58 @@
       <td>2023-01-04</td>
       <td>100.000</td>
       <td>100.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>100.000</td>
+      <td>100.000</td>
     </tr>
     <tr>
       <td>2023-02-03</td>
       <td>1.112</td>
+      <td>0.556</td>
+      <td>0.556</td>
+      <td>0.556</td>
+      <td>0.000</td>
       <td>0.000</td>
     </tr>
     <tr>
       <td>2023-03-07</td>
       <td>1.827</td>
+      <td>0.913</td>
+      <td>0.913</td>
+      <td>0.913</td>
+      <td>0.000</td>
       <td>0.000</td>
     </tr>
     <tr>
       <td>2023-04-05</td>
       <td>2.316</td>
+      <td>1.158</td>
+      <td>1.158</td>
+      <td>1.158</td>
+      <td>0.000</td>
       <td>0.000</td>
     </tr>
     <tr>
       <td>2023-05-05</td>
       <td>0.329</td>
+      <td>0.164</td>
+      <td>0.164</td>
+      <td>0.164</td>
+      <td>0.000</td>
       <td>0.000</td>
     </tr>
     <tr>
       <td>2023-06-06</td>
       <td>4.167</td>
+      <td>2.084</td>
+      <td>2.084</td>
+      <td>2.084</td>
+      <td>0.000</td>
       <td>0.000</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> On 2023-02-03, drift-aware trading uses 1.112% of wealth versus 0.000% from target changes alone.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> On 2023-02-03, drift-aware trading uses 1.112% of wealth versus 0.000% from target changes alone. Buys are 0.556%, sales are 0.556%, matched notional is 0.556%, and the net cash draw is 0.000%.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/95_drift_turnover.py">95_drift_turnover.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>95_drift_turnover.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -427,7 +479,13 @@
 36
 37
 38
-39</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+39
+40
+41
+42
+43
+44
+45</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -447,12 +505,18 @@
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[::</span><span class="mi">21</span><span class="p">]</span>
     <span class="n">targets</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">)</span>
-    <span class="n">traded</span> <span class="o">=</span> <span class="n">book</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">trades</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">bought</span><span class="p">,</span> <span class="n">sold</span> <span class="o">=</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Bought"</span><span class="p">],</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Sold"</span><span class="p">]</span>
+    <span class="n">cash_draw</span> <span class="o">=</span> <span class="n">bought</span> <span class="o">-</span> <span class="n">sold</span>
+    <span class="n">cash_draw</span> <span class="o">=</span> <span class="n">cash_draw</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">cash_draw</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># Suppress floating-point dust.</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
             <span class="p">{</span>
-                <span class="s2">"Drift-aware traded %"</span><span class="p">:</span> <span class="n">traded</span><span class="p">,</span>
+                <span class="s2">"Drift-aware traded %"</span><span class="p">:</span> <span class="n">trades</span><span class="p">[</span><span class="s2">"Traded"</span><span class="p">],</span>
+                <span class="s2">"Bought %"</span><span class="p">:</span> <span class="n">bought</span><span class="p">,</span>
+                <span class="s2">"Sold %"</span><span class="p">:</span> <span class="n">sold</span><span class="p">,</span>
+                <span class="s2">"Matched buy/sell %"</span><span class="p">:</span> <span class="n">trades</span><span class="p">[[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Net cash draw %"</span><span class="p">:</span> <span class="n">cash_draw</span><span class="p">,</span>
                 <span class="s2">"Target-change proxy %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
                     <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">0.0</span>
                 <span class="p">),</span>
@@ -467,6 +531,6 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace both asset return paths with the same series. What turnover remains after inception?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Traded percent is the sum of absolute risky-asset changes, not half-turnover. A 10% switch between two ETFs trades 20% of wealth.</p></section></div>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. The no-fee cash draw measures net purchases, not trading costs.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/94_block_placebo.html">← Compare active timing returns with a block sign placebo</a><a class="" href="../lessons/96_cost_sensitivity.html">Next: Stress a rebalancing rule with one-way costs →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

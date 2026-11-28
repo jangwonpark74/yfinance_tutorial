@@ -3,11 +3,11 @@
 Why is turnover nonzero even when an allocation target never changes?
 
 Read the saved adjusted closes for SPY, TLT in date order.
-Rebalance to equal weight every 21 observations and compare the target with holdings after market drift.
+Rebalance to equal weight every 21 observations and reconcile purchases and sales against drifted holdings.
 
 Replace both asset return paths with the same series. What turnover remains after inception?
 
-Traded percent is the sum of absolute risky-asset changes, not half-turnover. A 10% switch between two ETFs trades 20% of wealth.
+These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. The no-fee cash draw measures net purchases, not trading costs.
 
 Theory
 ------
@@ -16,6 +16,11 @@ instructions issued weeks apart. If a 50/50 pair has drifted to 60/40, restoring
 target sells 10% of wealth and buys 10%. This lab’s absolute risky-notional convention
 reports 20% traded, not zero and not the one-way 10% sometimes called turnover. The initial
 move from cash also consumes trading notional even though no security is sold.
+A 100% purchase from cash has 100% total traded, zero matched buy/sell notional,
+and a 100% cash draw. At a fully invested rebalance, matched notional is the
+lesser leg: a 10% sale funding a 10% purchase matches 10%, trades 20%, and
+draws no net cash. Half of total traded equals matched notional only when the
+legs are equal.
 """
 
 import numpy as np
@@ -38,12 +43,18 @@ def explore(frame):
     r = q.returns(frame)
     dates = r.index[::21]
     targets = pd.DataFrame(0.5, index=dates, columns=r.columns)
-    book = q.account(r, targets)
-    traded = book.loc[dates, "Traded"] * 100
+    trades = q.account(r, targets, trade_legs=True).loc[dates] * 100
+    bought, sold = trades["Bought"], trades["Sold"]
+    cash_draw = bought - sold
+    cash_draw = cash_draw.mask(cash_draw.abs() < 1e-12, 0)  # Suppress floating-point dust.
     return (
         pd.DataFrame(
             {
-                "Drift-aware traded %": traded,
+                "Drift-aware traded %": trades["Traded"],
+                "Bought %": bought,
+                "Sold %": sold,
+                "Matched buy/sell %": trades[["Bought", "Sold"]].min(axis=1),
+                "Net cash draw %": cash_draw,
                 "Target-change proxy %": np.where(
                     np.arange(len(dates)) == 0, 100.0, 0.0
                 ),
