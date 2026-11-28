@@ -21,6 +21,24 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_diversification_stress_changes_only_cross_asset_correlation(self):
+        a = np.array([0.0625, 0.0625, -0.0625, -0.0625])
+        b = np.array([0.0625, -0.0625, 0.0625, -0.0625])
+        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + moves)]
+                       for name, moves in {"SPY": a, "TLT": b}.items()})
+        run = lesson(75).explore
+        rows = run(frame.iloc[::-1]).set_index("SPY weight %")
+        mid = rows.loc[50]
+        self.assertAlmostEqual(mid["Diversification ratio"], np.sqrt(2))
+        standalone = 100 * np.sqrt(252) * a.std(ddof=1)
+        self.assertAlmostEqual(mid["Vol %"], standalone / np.sqrt(2))
+        self.assertAlmostEqual(mid["Vol at +1 correlation %"], standalone)
+        self.assertAlmostEqual(mid["Vol increase pp"], standalone * (1 - 1 / np.sqrt(2)))
+        self.assertEqual(mid["Ratio at +1 correlation"], 1)
+        np.testing.assert_allclose(rows.loc[[0, 100], "Vol increase pp"], 0, atol=1e-12)
+        flat = run(frame.assign(SPY=100.0, TLT=100.0))
+        self.assertTrue(flat["Ratio at +1 correlation"].isna().all())
+
     def test_initial_dollar_tilt_is_not_the_same_as_trade_free_drift(self):
         frame = panel({"SPY": [100, 200], "TLT": [50, 50]})
         run = lesson(71).explore

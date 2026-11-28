@@ -299,7 +299,7 @@ CHECKS = {
     ),
     '75_diversification_ratio': (
         'Diversification ratio',
-        'Compare the ratio and total volatility side by side. The highest ratio need not give the lowest absolute risk because the weighted standalone risks in its numerator also change.',
+        'Hold weights and standalone volatilities fixed. Check that setting correlation to +1 removes the diversification benefit without changing either single-asset endpoint.',
     ),
     '76_covariance_shrinkage': (
         'Condition number',
