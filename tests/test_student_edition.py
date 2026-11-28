@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_model_veto_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/119_consensus_entry.py", "--veto-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertIn("Veto: 1/1 wins, total net USD 19.39", result)
+        self.assertIn("Average: 2/3 wins, total net USD 38.77", result)
+
     def test_fee_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/112_ridge_cost_hurdle.py", "--fee-case"],
