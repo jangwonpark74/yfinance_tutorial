@@ -26,9 +26,9 @@ Why can two close-to-close returns for the same ETF disagree?
 
 **Saved evidence:** `Adj Close change %` = **—** (row 1 of 6; captured 2026-11-27T15:10:48+00:00). [Lesson](../lessons/02_prices_and_dividends.html) · [Calculation](../examples/02_prices_and_dividends.py)
 
-**Financial cross-check:** Isolate an ex-dividend session. Contrast the two return columns and explain why adding the dividend to the adjusted return would count the distribution twice.
+**Financial cross-check:** On an ex-dividend row, add the ordinary price return and cash contribution before comparing with the adjusted return. Explain why an unknown action leaves only the price comparison, not a confirmed zero distribution.
 
-**Limit:** Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded, point-in-time prices. Adj Close history can be revised.
+**Limit:** Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded, point-in-time prices. The reconstruction assumes consistent per-share units and excludes split or unknown-action rows. Adj Close history can be revised.
 
 ### 03. Compare two tickers on the same dates
 

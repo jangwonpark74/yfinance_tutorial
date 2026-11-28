@@ -100,6 +100,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_cash_inclusive_dividend_return_exports_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "dividends.csv"
+            subprocess.run(
+                [sys.executable, "examples/02_prices_and_dividends.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Date")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertEqual(rows.at["2025-03-19", "Cash-inclusive return %"], 0)
+        self.assertTrue(pd.isna(rows.at["2025-03-20", "Cash-inclusive return %"]))
+
     def test_operating_income_bridge_reconciles_in_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "margins.csv"
