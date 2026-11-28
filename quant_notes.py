@@ -156,9 +156,10 @@ QUANT_READINGS = {
     "67_block_bootstrap": (
         "One randomly drawn start supplies a whole run of adjacent observations; modulo "
         "indexing wraps at the sample boundary. Each bootstrap path is trimmed to the "
-        "original length. The fixed seed makes the percentile interval reproducible.",
-        "With block length {Block}, the central bootstrap interval is [{Lower bp}, {Upper "
-        "bp}] bp per observation.",
+        "original length. First require at least four complete block lengths in the source. "
+        "Withholding intervals does not withhold the observed mean.",
+        "With block length {Block}, {Complete blocks in sample} complete blocks support "
+        "the classroom reporting rule when at least four are available. The interval width is {Width bp} bp.",
         2,
     ),
     "68_tail_dependence": (

@@ -698,7 +698,7 @@ How precisely does one dependent history estimate SPY’s mean return?
 
 **Saved evidence:** `Block` = **1** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/67_block_bootstrap.html) · [Calculation](../examples/67_block_bootstrap.py)
 
-**Financial cross-check:** Compare the interval endpoints across block lengths. Consecutive returns are kept together inside a block; a narrow interval from one resampling choice is not a guaranteed range for future daily returns.
+**Financial cross-check:** Compare interval width and complete-block counts. A longer block preserves more neighbors but may leave too little history; a narrow interval is not a forecast range for individual returns.
 
 **Limit:** Circular wrapping joins the end to the beginning. The interval assumes the window is informative about a stable process.
 

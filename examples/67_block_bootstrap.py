@@ -5,7 +5,7 @@ How precisely does one dependent history estimate SPY’s mean return?
 Read the saved adjusted closes for SPY in date order.
 Resample circular blocks of consecutive returns and compare quantiles of the resampled means.
 
-Double the block length and rerun. Does the interval necessarily widen?
+Compare interval widths and available block counts. Would you report every setting on a short sample?
 
 Circular wrapping joins the end to the beginning. The interval assumes the window is informative about a stable process.
 
@@ -17,6 +17,13 @@ from the end back to the start lets every day be a possible starting point. A lo
 preserves more local dependence but offers fewer distinct stretches in a resampled history.
 The percentiles describe uncertainty about the mean daily return, not the range containing
 95% of future daily returns.
+
+The classroom reporting rule requires enough observed returns to contain at least
+four complete blocks of the selected length. Count them as floor(n / block length)
+before allowing circular wrap or resampling. This is a coverage check, not a count
+of independent blocks or a promise of valid 95% coverage. When it fails, keep the
+same observed mean but leave the interval blank. In particular, wrapping a block
+the length of the entire sample only rotates the tape and leaves its mean unchanged.
 """
 
 import numpy as np
@@ -40,17 +47,26 @@ def explore(frame):
     n = len(r)
     rng = np.random.default_rng(67)
     rows = []
+    observed = r.mean() * 1e4
     for size in (1, 5, 20):
-        starts = rng.integers(n, size=(1000, (n + size - 1) // size))
-        indices = (starts[:, :, None] + np.arange(size)) % n
-        means = r[indices.reshape(1000, -1)[:, :n]].mean(axis=1) * 1e4
-        lo, hi = np.quantile(means, [0.025, 0.975])
+        complete = n // size
+        lo = hi = np.nan
+        status = "Withheld: fewer than four complete blocks"
+        if complete >= 4:
+            starts = rng.integers(n, size=(1000, (n + size - 1) // size))
+            indices = (starts[:, :, None] + np.arange(size)) % n
+            means = r[indices.reshape(1000, -1)[:, :n]].mean(axis=1) * 1e4
+            lo, hi = np.quantile(means, [0.025, 0.975])
+            status = "Reported"
         rows.append(
             {
                 "Block": size,
                 "Lower bp": lo,
                 "Upper bp": hi,
-                "Observed bp": r.mean() * 1e4,
+                "Observed bp": observed,
+                "Width bp": hi - lo,
+                "Complete blocks in sample": complete,
+                "Status": status,
             }
         )
     return pd.DataFrame(rows)
