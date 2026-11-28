@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>As-of revenue vintage audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Fundamentals / Professional case</p>
+<h1>Replay a revenue figure before and after its correction</h1>
+<p class="lede">An analyst screens for growing revenue in February. A correction published in March reverses the sign. Which result belongs in the February decision record?</p>
+<section><h2>1. Read three clocks</h2>
+<p>The <a href="revenue_vintages.csv">invented filing tape</a> records annual fiscal end, filing acceptance, and observation availability to the analyst. Each row represents the same entity, consolidated annual revenue definition and currency. Prior-year revenue is 100. The first current-year record is 110; a later correction reports 90. The file uses synthetic filing IDs, not real EDGAR accessions. In this drill, a record is eligible only when its availability timestamp is at or before the decision. Among eligible records for the exact fiscal end, use the latest accepted filing. Arrival order alone cannot let a delayed older filing replace a newer accepted one.</p>
+</section>
+<section><h2>2. Reconcile the screened growth</h2>
+<table><thead><tr><th scope="col">Decision (UTC)</th><th scope="col">Current record</th><th scope="col">Year-over-year growth</th></tr></thead><tbody>
+<tr><td>Feb 14, 14:02:59</td><td>Unavailable</td><td>Unavailable</td></tr>
+<tr><td>Feb 14, 14:03:00</td><td>Original</td><td>+10%</td></tr>
+<tr><td>Mar 3, 16:05:59</td><td>Original</td><td>+10%</td></tr>
+<tr><td>Mar 3, 16:06:00</td><td>Correction</td><td>−10%</td></tr>
+</tbody></table>
+<pre><code>python student_edition/revenue_vintage_audit.py</code></pre>
+<p>The <a href="revenue_vintage_audit.py">offline replay</a> prints both selected filing IDs. Growth is current revenue divided by positive prior revenue minus one. If the exact comparable fiscal year is unavailable, the script leaves growth unavailable instead of swapping in a different period.</p>
+</section>
+<section><h2>3. Prove the correction did not leak</h2>
+<p>Remove the correction from a working copy and replay with <code>--input path/to/your-copy.csv</code>. Restore the correction and replay again. The February rows must be identical, including their filing IDs. Only the final row changes. Next, remove the prior annual record: even where current revenue is known, the growth measure is unavailable.</p>
+<p><strong>Production boundary.</strong> <a href="../lessons/13_revenue_growth.html">Lab 13</a> illustrates a yfinance snapshot, not an archive of historical filing deliveries. The <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC’s EDGAR API documentation</a> describes separately timed submissions and extracted XBRL updates. Keep your own observed availability records and resolve actual fiscal durations, units, tags and amended figures before replaying a real decision.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>

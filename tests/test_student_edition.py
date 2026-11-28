@@ -80,6 +80,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+            "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
             "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
             "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
             "docs/option-strategy-desk.md",
@@ -114,7 +115,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 172)
+        self.assertEqual(len(pages), 173)
+        self.assertIn("revenue_vintage_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("feature_selection_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("universe_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("student_edition/twr_audit.html", pages[self.unpacked / "index.html"].targets)
@@ -344,6 +346,28 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_revenue_vintages_use_availability_and_preserve_the_february_decision(self):
+        cmd = [sys.executable, "student_edition/revenue_vintage_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        lines = subprocess.run(cmd, **opts).stdout.splitlines()
+        self.assertTrue(lines[2].endswith("Unavailable | Unavailable"))
+        self.assertTrue(lines[3].endswith("DEMO-2024-ORIGINAL | +10.00%"))
+        self.assertTrue(lines[4].endswith("DEMO-2024-ORIGINAL | +10.00%"))
+        self.assertTrue(lines[5].endswith("DEMO-2024-CORRECTION | -10.00%"))
+        tape = (self.unpacked / "student_edition/revenue_vintages.csv").read_text().splitlines()
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "edited.csv"
+            def replay(rows):
+                edited.write_text("\n".join(rows) + "\n")
+                return subprocess.run(cmd + ["--input", str(edited)], **opts).stdout.splitlines()
+            before_correction = replay(tape[:-1])
+            self.assertEqual(before_correction[:5], lines[:5])
+            self.assertTrue(before_correction[5].endswith("DEMO-2024-ORIGINAL | +10.00%"))
+            delayed = "2024-12-31,DEMO-DELAYED-OLDER,2025-02-14T13:00:00Z,2025-03-03T16:05:00Z,120"
+            self.assertEqual(replay(tape + [delayed]), lines)
+            no_prior = replay([tape[0], *tape[2:]])
+            self.assertTrue(all(row.endswith("| Unavailable") for row in no_prior[2:]))
 
     def test_feature_selection_leakage_from_an_extracted_archive(self):
         cmd = [sys.executable, "student_edition/feature_selection_audit.py"]
