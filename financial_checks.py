@@ -239,7 +239,7 @@ CHECKS = {
     ),
     '60_variance_ratio': (
         'Complete blocks',
-        'Recompute the daily and five-day variances on the same complete block dates. A ratio near one is compatible with linear variance scaling; it does not establish independence or normal returns.',
+        'Recompute both variances on each anchor’s own complete dates. Contrast the anchors without choosing one after seeing the ratios; a ratio near one does not establish independence.',
     ),
     '61_ewma_forecast': (
         'Forecast daily %',
