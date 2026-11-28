@@ -127,6 +127,31 @@ class OptionStrategyLabs(unittest.TestCase):
         self.assertTrue(changed['Put minus call IV pp'].isna().all())
         pd.testing.assert_series_equal(changed['Collar P/L USD'], rows['Collar P/L USD'])
 
+    def test_collar_put_only_crossover_depends_on_incremental_call_credit(self):
+        run = lesson(165).explore
+        tape = chain()
+        selected = tape.Side.eq("call") & tape.strike.eq(102)
+        for bid, relation in ((1.4, "One crossing"), (.0065, "Tie through call strike"),
+                              (.003, "Put-only always leads")):
+            tape.loc[selected, ["bid", "ask"]] = [bid, .2 + bid]
+            rows = run(tape).set_index("Scenario spot USD")
+            self.assertTrue(rows["Put-only comparison"].eq(relation).all())
+            np.testing.assert_allclose(rows["Collar less put-only USD"],
+                                       rows["Collar P/L USD"] - rows["Put-only P/L USD"],
+                                       atol=1e-10)
+            if bid > .0065:
+                cross = rows["Equal P/L spot USD"].iloc[0]
+                self.assertAlmostEqual(cross, 103.3935)
+                self.assertAlmostEqual(rows.at[cross, "Collar less put-only USD"], 0)
+                self.assertGreater(rows.at[102, "Collar less put-only USD"], 0)
+                self.assertLess(rows.at[110, "Collar less put-only USD"], 0)
+            else:
+                self.assertTrue(rows["Equal P/L spot USD"].isna().all())
+                if bid == .0065:
+                    self.assertEqual(rows.at[100, "Collar less put-only USD"], 0)
+                else:
+                    self.assertTrue(rows["Collar less put-only USD"].lt(0).all())
+
     def test_one_snapshot_only_and_no_search_for_a_cheaper_atm(self):
         run = lesson(163).explore
         tape = chain()
