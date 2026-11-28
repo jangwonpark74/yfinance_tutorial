@@ -1,0 +1,12 @@
+{
+  "cutoffs_utc": ["2031-01-30T13:29:00Z", "2031-01-30T13:30:00Z", "2031-02-27T13:30:00Z"],
+  "releases": [
+    {"series":"GDP", "period":"2029-07-01", "available_utc":"2029-10-30T13:30:00Z", "level":"100"},
+    {"series":"GDP", "period":"2029-10-01", "available_utc":"2030-01-30T13:30:00Z", "level":"100"},
+    {"series":"GDP", "period":"2030-07-01", "available_utc":"2030-10-30T13:30:00Z", "level":"102.70"},
+    {"series":"GDP", "period":"2030-10-01", "available_utc":"2031-01-30T13:30:00Z", "level":"102.20"},
+    {"series":"GDP", "period":"2030-10-01", "available_utc":"2031-02-27T13:30:00Z", "level":"102.80"},
+    {"series":"CPI", "period":"2029-12-01", "available_utc":"2030-01-15T13:30:00Z", "level":"100"},
+    {"series":"CPI", "period":"2030-12-01", "available_utc":"2031-01-15T13:30:00Z", "level":"103.20"}
+  ]
+}

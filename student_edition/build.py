@@ -33,6 +33,7 @@ FILES = (
     "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
     "student_edition/convexity_audit.html", "student_edition/convexity_audit.py", "student_edition/convexity_cases.json",
     "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
+    "student_edition/macro_vintage_audit.html", "student_edition/macro_vintage_audit.py", "student_edition/macro_vintages.json",
     "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
     "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
 )
@@ -45,6 +46,7 @@ CASE_GROUPS = (
     )),
     ("Reconstruct a research decision", (
         ("revenue_vintage_audit.html", "Replay revenue before a correction", "Use filing IDs and availability times to preserve the original growth decision."),
+        ("macro_vintage_audit.html", "Replay a macro regime across GDP vintages", "Classify each cutoff using exact quarterly and monthly year-earlier levels."),
         ("universe_audit.html", "Freeze the eligible stock universe", "Recompute rank correlation without dropping a stock that was eligible at the signal."),
         ("feature_selection_audit.html", "Find a leaked feature choice", "Change only test outcomes and check which feature selector changes with them."),
     )),

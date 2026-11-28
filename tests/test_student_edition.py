@@ -86,6 +86,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
             "student_edition/convexity_audit.html", "student_edition/convexity_audit.py", "student_edition/convexity_cases.json",
             "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
+            "student_edition/macro_vintage_audit.html", "student_edition/macro_vintage_audit.py", "student_edition/macro_vintages.json",
             "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
             "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
             "docs/option-strategy-desk.md",
@@ -131,7 +132,7 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 178)
+        self.assertEqual(len(pages), 179)
         self.assertIn("fx_hedge_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("daily_reset_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("settlement_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
@@ -477,6 +478,32 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("quote observations too far apart", changed)
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
+
+    def test_macro_vintages_do_not_rewrite_the_pre_revision_regime(self):
+        cmd = [sys.executable, "student_edition/macro_vintage_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        original = subprocess.run(cmd, **opts).stdout
+        known = [line for line in original.splitlines() if "As known:" in line]
+        self.assertEqual([line.split(": ")[-1] for line in known], ["Overheat", "Stagflation", "Overheat"])
+        self.assertIn("GDP 2.20%: 2030-10-01 available 2031-01-30T13:30:00Z; base 2029-10-01", original)
+        self.assertIn("CPI 3.20%: 2030-12-01", original)
+        self.assertIn("2031-01-30T13:30:00Z | Latest vintage on the same dates (not a signal): Overheat", original)
+        tape = json.loads((self.unpacked / "student_edition/macro_vintages.json").read_text())
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "macro.json"
+            tape["releases"][4]["level"] = "102.50"
+            tape["releases"][-1]["level"] = "103.00"
+            edited.write_text(json.dumps(tape))
+            boundary = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+            self.assertIn("2031-02-27T13:30:00Z | As known: Reflection", boundary)
+            tape["releases"][-1]["level"] = "103.20"
+            edited.write_text(json.dumps(tape))
+            revised = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+            self.assertEqual([line for line in revised.splitlines() if "As known:" in line][:2], known[:2])
+            tape["releases"].pop(1)
+            edited.write_text(json.dumps(tape))
+            missing = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+            self.assertIn("2031-01-30T13:30:00Z | Withheld: missing exact year-earlier period 2029-10-01", missing)
 
     def test_revenue_vintages_use_availability_and_preserve_the_february_decision(self):
         cmd = [sys.executable, "student_edition/revenue_vintage_audit.py"]
