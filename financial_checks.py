@@ -347,7 +347,7 @@ CHECKS = {
     ),
     '87_rank_ic': (
         'Rank IC',
-        'Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking, and keep ranking skill separate from the actual direction of returns.',
+        'Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking. In the separate sector case, distinguish overall ranks from ordering the names within each sector.',
     ),
     '88_state_transitions': (
         'Transitions',

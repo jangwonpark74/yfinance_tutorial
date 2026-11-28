@@ -479,6 +479,16 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_sector_ic_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/87_rank_ic.py", "--sector-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Pooled\s+6\s+0\.542857")
+        self.assertRegex(result, r"Sector A\s+3\s+-1\.000000\s+-2\.000000")
+        self.assertRegex(result, r"Sector B\s+3\s+-1\.000000\s+-2\.000000")
+
     def test_macro_vintages_do_not_rewrite_the_pre_revision_regime(self):
         cmd = [sys.executable, "student_edition/macro_vintage_audit.py"]
         opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)

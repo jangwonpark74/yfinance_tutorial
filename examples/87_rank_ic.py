@@ -22,7 +22,17 @@ next close. It keeps the same exit and score but includes one extra, pre-entry
 interval. This can change or even reverse the ordering. The median valid forward
 return describes the cross-section’s direction, not signal accuracy. Report at least
 three paired names and withhold IC when all scores or all outcomes are tied.
+
+For a separate sector case, run python examples/87_rank_ic.py --sector-case.
+The six fictional names and sector labels are frozen at one signal close; every
+name uses the same five-interval return after delayed entry. One sector has higher
+scores and returns across the board, producing pooled IC +0.542857. But within
+each sector IC is −1 and high-minus-low return is −2 percentage points. These
+are two descriptions of the same names, not separate trading simulations. An
+undersized group or one with entirely tied scores or outcomes has no reported IC.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -69,5 +79,47 @@ def explore(frame):
     return pd.DataFrame(rows).tail(24)
 
 
+def sector_fixture():
+    """Invented point-in-time membership and scores, with matched forward labels."""
+    return pd.DataFrame({
+        "Asset": ["A1", "A2", "A3", "B1", "B2", "B3"],
+        "Sector": ["Sector A"] * 3 + ["Sector B"] * 3,
+        "Score": [1, 2, 3, 4, 5, 6],
+        "Forward %": [-1, -2, -3, 3, 2, 1],
+    })
+
+
+def sector_audit(frame):
+    if not frame["Asset"].is_unique or frame[["Asset", "Sector"]].isna().any().any():
+        raise ValueError("need one sector per paired asset")
+    if not np.isfinite(frame[["Score", "Forward %"]]).all().all():
+        raise ValueError("need every frozen asset’s score and outcome")
+
+    def measure(scope, rows):
+        score, forward = rows["Score"], rows["Forward %"]
+        value = rank_ic(score, forward)
+        if len(rows) < 3:
+            status = "Withheld: fewer than three names"
+        elif np.isnan(value):
+            status = "Withheld: all scores or outcomes tied"
+        else:
+            status = "Reported"
+        spread = np.nan
+        if len(rows) >= 3 and score.nunique() > 1:
+            spread = forward[score.eq(score.max())].mean() - forward[score.eq(score.min())].mean()
+        return {"Scope": scope, "Paired names": len(rows), "Rank IC": value,
+                "Top less bottom pp": spread, "IC status": status}
+
+    return pd.DataFrame([
+        measure("Pooled", frame),
+        *(measure(name, group) for name, group in frame.groupby("Sector", sort=True)),
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--sector-case"]:
+        print("Original synthetic teaching data")
+        print("Frozen labels and scores: 2025-03-03 close; entry 2025-03-04; exit 2025-03-11.")
+        print(sector_audit(sector_fixture()).to_string(index=False, float_format="{:.6f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

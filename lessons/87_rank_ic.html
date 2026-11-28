@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Evaluate a signal with cross-sectional rank IC"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A stock picker might be better at ordering choices than at predicting exact returns. If funds ranked strongest today also tend to rank strongest later, the ordering could carry information even when the size of future gains is unknown.</p><p><strong>How to read this example.</strong> Compare the ranking with the later ranking, not with returns already used to make it. Getting the winner right when every fund falls is still a relative success and an absolute loss. A few funds per comparison also give a noisy score.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking, and keep ranking skill separate from the actual direction of returns.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Rank IC correlates two orderings across assets on the same signal date. Any strictly increasing transformation of the signal leaves its ranks and hence the IC unchanged, even if it changes the displayed forecast magnitudes. If every asset later loses money in the predicted order, the IC can still be +1. The forward ranking begins at the next observed close, so correctly ranking a move that happened before entry earns no credit here.</p><p>The invalid comparison starts the forward return at the signal close instead of the next close. It keeps the same exit and score but includes one extra, pre-entry interval. This can change or even reverse the ordering. The median valid forward return describes the cross-section’s direction, not signal accuracy. Report at least three paired names and withhold IC when all scores or all outcomes are tied.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking. In the separate sector case, distinguish overall ranks from ordering the names within each sector.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Rank IC correlates two orderings across assets on the same signal date. Any strictly increasing transformation of the signal leaves its ranks and hence the IC unchanged, even if it changes the displayed forecast magnitudes. If every asset later loses money in the predicted order, the IC can still be +1. The forward ranking begins at the next observed close, so correctly ranking a move that happened before entry earns no credit here.</p><p>The invalid comparison starts the forward return at the signal close instead of the next close. It keeps the same exit and score but includes one extra, pre-entry interval. This can change or even reverse the ordering. The median valid forward return describes the cross-section’s direction, not signal accuracy. Report at least three paired names and withhold IC when all scores or all outcomes are tied.</p><p>For a separate sector case, run python examples/87_rank_ic.py --sector-case. The six fictional names and sector labels are frozen at one signal close; every name uses the same five-interval return after delayed entry. One sector has higher scores and returns across the board, producing pooled IC +0.542857. But within each sector IC is −1 and high-minus-low return is −2 percentage points. These are two descriptions of the same names, not separate trading simulations. An undersized group or one with entirely tied scores or outcomes has no reported IC.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rank information coefficient (IC)</dt><dd>A correlation between signal rankings and subsequent return rankings across assets. Here it asks whether higher trailing-return ranks precede higher forward-return ranks at each evaluation anchor.</dd><dt>Cross-sectional comparison</dt><dd>A comparison across assets at one date, rather than across many dates for one asset. Only four ETFs support each ranking here, limiting precision.</dd><dt>Forward horizon / anchor</dt><dd>An anchor is a selected evaluation date; the forward horizon is the later return interval being ranked. Disjoint anchors and a one-close delay define which future observations count.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 87</p>
@@ -384,7 +384,53 @@
 44
 45
 46
-47</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -429,8 +475,50 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">sector_fixture</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Invented point-in-time membership and scores, with matched forward labels."""</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Asset"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A1"</span><span class="p">,</span> <span class="s2">"A2"</span><span class="p">,</span> <span class="s2">"A3"</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">,</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"B3"</span><span class="p">],</span>
+        <span class="s2">"Sector"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Sector A"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Sector B"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+        <span class="s2">"Score"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+        <span class="s2">"Forward %"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sector_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Asset"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Asset"</span><span class="p">,</span> <span class="s2">"Sector"</span><span class="p">]]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need one sector per paired asset"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s2">"Score"</span><span class="p">,</span> <span class="s2">"Forward %"</span><span class="p">]])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need every frozen asset’s score and outcome"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">scope</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="n">score</span><span class="p">,</span> <span class="n">forward</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Score"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Forward %"</span><span class="p">]</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">rank_ic</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">forward</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"Withheld: fewer than three names"</span>
+        <span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"Withheld: all scores or outcomes tied"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"Reported"</span>
+        <span class="n">spread</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">score</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">spread</span> <span class="o">=</span> <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">max</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">min</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"Scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span> <span class="s2">"Paired names"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="s2">"Rank IC"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span>
+                <span class="s2">"Top less bottom pp"</span><span class="p">:</span> <span class="n">spread</span><span class="p">,</span> <span class="s2">"IC status"</span><span class="p">:</span> <span class="n">status</span><span class="p">}</span>
+
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+        <span class="n">measure</span><span class="p">(</span><span class="s2">"Pooled"</span><span class="p">,</span> <span class="n">frame</span><span class="p">),</span>
+        <span class="o">*</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Sector"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--sector-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Frozen labels and scores: 2025-03-03 close; entry 2025-03-04; exit 2025-03-11."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">sector_audit</span><span class="p">(</span><span class="n">sector_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the valid forward ranking with an intentionally early-start label. Can using the signal close flip the IC sign?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Four names yield a coarse, noisy IC; cross-asset ranks are not an investable long-short portfolio.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/86_path_efficiency.html">← Separate net movement from distance travelled</a><a class="" href="../lessons/88_state_transitions.html">Next: Estimate empirical volatility-state transitions →</a></nav></article></div></div>
