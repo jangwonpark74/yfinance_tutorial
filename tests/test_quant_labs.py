@@ -223,6 +223,20 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_terminal_fee_drag_reconciles_when_foregone_growth_changes_sign(self):
+        run = lesson(96).fee_bridge
+        returns = pd.DataFrame({"SPY": [0.0, 0.0]}, index=["first", "second"])
+        targets = pd.DataFrame(1.0, index=["first"], columns=returns.columns)
+        for final_move in [0.25, 0.0, -0.25]:
+            with self.subTest(final_move=final_move):
+                returns.loc["second", "SPY"] = final_move
+                book = q.account(returns, targets, cost_bps=100)
+                cash, foregone = run(book, 100)
+                self.assertAlmostEqual(cash, 1.0)
+                self.assertAlmostEqual(foregone, final_move)
+                terminal_gap = 100 * ((1 + book.Gross).prod() - (1 + book.Net).prod())
+                self.assertAlmostEqual(cash + foregone, terminal_gap)
+
     def test_rolling_origin_keeps_an_uneven_tail_and_pools_predictions_not_folds(self):
         prices = np.full(191, 100.0)
         prices[-1] = 110.0

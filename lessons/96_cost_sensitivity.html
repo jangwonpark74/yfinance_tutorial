@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Stress a rebalancing rule with one-way costs"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A strategy earns its gross result from price changes, but the investor keeps what remains after paying to trade. When holdings are repeatedly brought back to target, even small costs on each exchange of assets can build up.</p><p><strong>How to read this example.</strong> Read each cost assumption as a charge on the amount traded, not a charge on the entire portfolio every day. Compare ending balances while keeping the underlying rule fixed. The assumed cost levels are scenarios, not quotes from a broker.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> At zero fees the gross and net accounts should agree. At positive fees check traded notional rather than just counting rebalance days: selling and buying both use the cost budget.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A fee in basis points is charged on the notional traded, not on every dollar held each day. Trading 20% of wealth at 5 bp costs 1 bp of wealth under this convention. The account then earns the gross portfolio return on what remains: net growth = (1 − fee fraction) × (1 + gross return). Gross and net balances therefore compound on different bases. Their ending gap need not equal a simple sum of quoted fee rates.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Reconcile terminal drag to cash fees and the returns those fees would have earned, all per 100 starting units. Cash fees are not negative, but foregone P&amp;L can be.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A fee in basis points is charged on the notional traded, not on every dollar held each day. Trading 20% of wealth at 5 bp costs 1 bp of wealth under this convention. The account then earns the gross portfolio return on what remains: net growth = (1 − fee fraction) × (1 + gross return). Gross and net balances therefore compound on different bases. Their ending gap need not equal a simple sum of quoted fee rates. For 100 initial units, a fee actually paid is the period&#x27;s fee fraction times the net account&#x27;s opening wealth. To express that fee in terminal units, grow it by the gross factors from the fee&#x27;s own period through the end. The difference between those two amounts is the foregone investment P&amp;L; it can be negative when the remaining investment path loses money. Their sum reconciles the gross-minus-net terminal gap in this fixed-rule model.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Gross versus net return</dt><dd>Gross return precedes modeled trading costs; net return deducts them. Keeping the gross holdings rule fixed isolates the effect of changing the cost assumption.</dd><dt>Notional / cost in bp</dt><dd>Notional is the dollar amount traded. A 10 bp cost is 0.1% of traded risky notional, not 0.1% of total portfolio wealth regardless of activity.</dd><dt>Sensitivity analysis</dt><dd>Recompute outcomes under several explicit assumptions. This lab varies cost per traded dollar; it does not claim any one setting reproduces actual spreads, impact or fills.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 96</p>
@@ -110,7 +110,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>The input fee is one-way: a purchase and a sale are each charged. Deduct proportional fees before applying the period return, then compound net factors. Multiplying total turnover by bps is a useful approximation, not the exact compounded drag.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>96_cost_sensitivity.py</span></div>
+<p>The input fee is one-way: a purchase and a sale are each charged. Deduct proportional fees before applying the period return, then compound net factors. Fees paid use the net opening balance each session. The return those fees would have earned may be positive or negative; add it to cash fees to reconcile terminal drag. The sum of traded fractions uses changing wealth bases, not initial-dollar turnover.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>96_cost_sensitivity.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -128,7 +128,10 @@
 15
 16
 17
-18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+18
+19
+20
+21</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">targets</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -136,13 +139,16 @@
         <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">bps</span><span class="p">)</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">net</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">paid</span><span class="p">,</span> <span class="n">foregone</span> <span class="o">=</span> <span class="n">fee_bridge</span><span class="p">(</span><span class="n">book</span><span class="p">,</span> <span class="n">bps</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Fee bp"</span><span class="p">:</span> <span class="n">bps</span><span class="p">,</span>
                 <span class="s2">"Gross return %"</span><span class="p">:</span> <span class="n">gross</span><span class="p">,</span>
                 <span class="s2">"Net return %"</span><span class="p">:</span> <span class="n">net</span><span class="p">,</span>
                 <span class="s2">"Drag pp"</span><span class="p">:</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">net</span><span class="p">,</span>
-                <span class="s2">"Traded wealth multiples"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                <span class="s2">"Fees paid per 100"</span><span class="p">:</span> <span class="n">paid</span><span class="p">,</span>
+                <span class="s2">"Foregone P&amp;L per 100"</span><span class="p">:</span> <span class="n">foregone</span><span class="p">,</span>
+                <span class="s2">"Sum of traded fractions"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div><details><summary>Trace the holdings, turnover and fee calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
@@ -191,12 +197,19 @@
 43
 44
 45
-46</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
 
 <span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
 <span class="sd">    not rebalance. Fees model bps per dollar of absolute risky notional change</span>
 <span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
+<span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
@@ -228,15 +241,20 @@
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
         <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
-        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
+        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
         <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">))</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+            <span class="n">record</span> <span class="o">+=</span> <span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="o">-</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">moves</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span>
-        <span class="s2">"Date"</span>
-    <span class="p">)</span></code></pre></div></details></section>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+        <span class="n">columns</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span></code></pre></div></details></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -246,7 +264,9 @@
       <th>Gross return %</th>
       <th>Net return %</th>
       <th>Drag pp</th>
-      <th>Traded wealth multiples</th>
+      <th>Fees paid per 100</th>
+      <th>Foregone P&amp;L per 100</th>
+      <th>Sum of traded fractions</th>
     </tr>
   </thead>
   <tbody>
@@ -255,6 +275,8 @@
       <td>22.318</td>
       <td>22.318</td>
       <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
       <td>3.349</td>
     </tr>
     <tr>
@@ -262,6 +284,8 @@
       <td>22.318</td>
       <td>22.113</td>
       <td>0.205</td>
+      <td>0.181</td>
+      <td>0.023</td>
       <td>3.349</td>
     </tr>
     <tr>
@@ -269,6 +293,8 @@
       <td>22.318</td>
       <td>21.909</td>
       <td>0.409</td>
+      <td>0.362</td>
+      <td>0.047</td>
       <td>3.349</td>
     </tr>
     <tr>
@@ -276,10 +302,12 @@
       <td>22.318</td>
       <td>21.298</td>
       <td>1.020</td>
+      <td>0.904</td>
+      <td>0.117</td>
       <td>3.349</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> With 10.000 bp one-way fees, gross return is 22.318% and net return is 21.909%.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> With 10.000 bp one-way fees, gross return is 22.318% and net return is 21.909%. The gap combines 0.362 in cash fees and 0.047 in foregone investment P&amp;L, per 100 starting units.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/96_cost_sensitivity.py">96_cost_sensitivity.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>96_cost_sensitivity.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -318,7 +346,18 @@
 34
 35
 36
-37</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -333,6 +372,14 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">fee_bridge</span><span class="p">(</span><span class="n">book</span><span class="p">,</span> <span class="n">cost_bps</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return cash fees and foregone investment P&amp;L per 100 initial wealth units."""</span>
+    <span class="n">opening_net</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">paid</span> <span class="o">=</span> <span class="n">opening_net</span> <span class="o">*</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10_000</span>
+    <span class="n">remaining_growth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">paid</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="n">paid</span> <span class="o">*</span> <span class="p">(</span><span class="n">remaining_growth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">targets</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
@@ -341,13 +388,16 @@
         <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">bps</span><span class="p">)</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">net</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">paid</span><span class="p">,</span> <span class="n">foregone</span> <span class="o">=</span> <span class="n">fee_bridge</span><span class="p">(</span><span class="n">book</span><span class="p">,</span> <span class="n">bps</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Fee bp"</span><span class="p">:</span> <span class="n">bps</span><span class="p">,</span>
                 <span class="s2">"Gross return %"</span><span class="p">:</span> <span class="n">gross</span><span class="p">,</span>
                 <span class="s2">"Net return %"</span><span class="p">:</span> <span class="n">net</span><span class="p">,</span>
                 <span class="s2">"Drag pp"</span><span class="p">:</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">net</span><span class="p">,</span>
-                <span class="s2">"Traded wealth multiples"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                <span class="s2">"Fees paid per 100"</span><span class="p">:</span> <span class="n">paid</span><span class="p">,</span>
+                <span class="s2">"Foregone P&amp;L per 100"</span><span class="p">:</span> <span class="n">foregone</span><span class="p">,</span>
+                <span class="s2">"Sum of traded fractions"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -355,7 +405,7 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Repeat with a 21-observation rebalance interval and compare trading and net drag.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace later returns with zeros. When does the sum of cash fees equal the final gap, and how can a later loss change that answer?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Flat proportional fees omit spreads that vary with liquidity, market impact, taxes and financing.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/95_drift_turnover.html">← Measure trading against drifted holdings</a><a class="" href="../lessons/97_capped_vol_target.html">Next: Audit a lagged, unlevered volatility target →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

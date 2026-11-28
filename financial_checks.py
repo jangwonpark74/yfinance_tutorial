@@ -383,7 +383,7 @@ CHECKS = {
     ),
     '96_cost_sensitivity': (
         'Drag pp',
-        'At zero fees the gross and net accounts should agree. At positive fees check traded notional rather than just counting rebalance days: selling and buying both use the cost budget.',
+        'Reconcile terminal drag to cash fees and the returns those fees would have earned, all per 100 starting units. Cash fees are not negative, but foregone P&L can be.',
     ),
     '97_capped_vol_target': (
         'Realized vol %',

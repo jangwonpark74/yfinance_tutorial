@@ -386,10 +386,12 @@ QUANT_READINGS = {
     "96_cost_sensitivity": (
         "The input fee is one-way: a purchase and a sale are each charged. Deduct "
         "proportional fees before applying the period return, then compound net factors. "
-        "Multiplying total turnover by bps is a useful approximation, not the exact "
-        "compounded drag.",
+        "Fees paid use the net opening balance each session. The return those fees would "
+        "have earned may be positive or negative; add it to cash fees to reconcile terminal drag. "
+        "The sum of traded fractions uses changing wealth bases, not initial-dollar turnover.",
         "With {Fee bp} bp one-way fees, gross return is {Gross return %}% and net return is "
-        "{Net return %}%.",
+        "{Net return %}%. The gap combines {Fees paid per 100} in cash fees and "
+        "{Foregone P&L per 100} in foregone investment P&L, per 100 starting units.",
         3,
     ),
     "97_capped_vol_target": (
