@@ -882,7 +882,7 @@ How does a breakout system remember its position between entry and exit events?
 
 **Saved evidence:** `Held for interval` = **1.000** (row 1 of 30; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/85_breakout_state.html) · [Calculation](../examples/85_breakout_state.py)
 
-**Financial cross-check:** On the breakout date, distinguish the new decision from the holding that earned the interval just ended. Separate entry and exit levels can leave the same price associated with different positions.
+**Financial cross-check:** Inspect the prior channels and the held decision date. Count the continued exposures the one-shot flag misses, without changing the execution delay in either path.
 
 **Limit:** These are binary research states, not order fills. False breakouts and execution costs are unmodeled.
 

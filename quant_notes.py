@@ -317,7 +317,8 @@ QUANT_READINGS = {
     "85_breakout_state": (
         "The channel excludes today’s close, so a strict break is possible. Forward-fill the "
         "decision event, not a missing price: no new event means the last state persists. The "
-        "held exposure lags the decision to avoid same-close fills.",
+        "held exposure lags the decision to avoid same-close fills. The one-shot control uses "
+        "the same delay but forgets the held state if the earlier close did not break the entry channel.",
         "On {Date}, end-of-day decision is {Decision} while exposure for the interval just "
         "ended is {Held for interval}.",
         1,
@@ -758,9 +759,9 @@ QUANT_VIEWS = {
         "lines",
         "Build a stateful breakout with separate exits",
         "Date",
-        ("Decision", "Held for interval"),
+        ("Held for interval", "One-shot held"),
         "Exposure · 0 cash, 1 invested",
-        "A decision change and the first earned interval need not share a date.",
+        "Both exposures use the same delay. When the one-shot flag falls back to zero, the stateful rule can still hold.",
     ),
     86: (
         "bars",

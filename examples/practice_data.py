@@ -275,6 +275,12 @@ def practice_frame(number):
             "Adjacent moves": 100 * 2.0 ** np.r_[0, clustered.cumsum()],
             "Flat": 100.0,
         })
+    if number == 85:
+        closes = [100] * 20 + [105, 103, 102, 101, 99, 99, 99, 99]
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2025-03-03", periods=len(closes)).strftime("%Y-%m-%d"),
+            "SPY": closes,
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

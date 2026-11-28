@@ -339,7 +339,7 @@ CHECKS = {
     ),
     '85_breakout_state': (
         'Held for interval',
-        'On the breakout date, distinguish the new decision from the holding that earned the interval just ended. Separate entry and exit levels can leave the same price associated with different positions.',
+        'Inspect the prior channels and the held decision date. Count the continued exposures the one-shot flag misses, without changing the execution delay in either path.',
     ),
     '86_path_efficiency': (
         'Efficiency',
