@@ -40,6 +40,21 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_revenue_growth_rejects_leap_day_clamping_and_handles_zero_base(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2024-02-29", "2023-02-28", "2025-06-30", "2024-06-30", "2026-06-30"],
+            "TotalRevenue": [120e9, 100e9, 10e9, 0, 0],
+        })
+        result = lesson(13).explore(frame).set_index("Fiscal end")
+        self.assertTrue(pd.isna(result.at["2024-02-29", "Prior fiscal end"]))
+        self.assertTrue(pd.isna(result.at["2024-02-29", "YoY %"]))
+        self.assertEqual(result.at["2025-06-30", "Prior fiscal end"], "2024-06-30")
+        self.assertEqual(result.at["2025-06-30", "YoY sales change USD bn"], 10)
+        self.assertTrue(pd.isna(result.at["2025-06-30", "YoY %"]))
+        self.assertEqual(result.at["2026-06-30", "YoY %"], -100)
+        with self.assertRaisesRegex(ValueError, "unique"):
+            lesson(13).explore(pd.concat([frame, frame.iloc[:1]], ignore_index=True))
+
     def test_cash_conversion_separates_low_profits_from_losses_and_unmatched_periods(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2024-06-30", "2023-06-30", "2022-06-30", "2021-06-30", "2020-06-30"],

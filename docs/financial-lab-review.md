@@ -142,7 +142,7 @@ How fast did Microsoft’s reported annual sales grow?
 
 **Saved evidence:** `YoY %` = **—** (row 1 of 4; captured 2026-11-27T15:21:45+00:00). [Lesson](../lessons/13_revenue_growth.html) · [Calculation](../examples/13_revenue_growth.py)
 
-**Financial cross-check:** Annual growth requires a comparable prior fiscal year. For businesses with 52/53-week years, inspect the filing periods before changing the exact-date match; adjacent rows alone are not enough.
+**Financial cross-check:** Verify the displayed prior fiscal end and positive growth base. Inspect the filing periods before comparing 52/53-week years or changes in fiscal dates; a nearby observation is not an automatic substitute.
 
 **Limit:** Fiscal year-end is not the filing date. These historical figures may incorporate restatements.
 
