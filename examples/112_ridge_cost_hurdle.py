@@ -5,7 +5,8 @@ Does a forecast of a positive SPY session still warrant a trade after entry and 
 Standardize the six trailing features and shrink the regression coefficients. Compare predicted next-session basis points with the exact two-sided fee hurdle, not zero.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Find the first filled ticket and multiply shares by the open-to-close change. How much of the gross gain or loss is explained by costs?
+Run the offline fee case. Compare higher fees after the decision with higher fees
+known before the decision. Which scenario still sends an order?
 
 Small return forecasts are sensitive to even modest execution costs. A simulated fill is not a broker transaction.
 
@@ -17,8 +18,19 @@ session return must exceed about 10.005 bp to make a profit, slightly more than 
 two quoted rates. Ridge forecasts that daytime return, not the overnight gap. Passing the
 hurdle justifies a simulated order; it guarantees neither a fill nor that the realized return
 will cover costs.
+
+Run python examples/112_ridge_cost_hurdle.py --fee-case. Keep the forecast at 20 bp
+and the synthetic session at 100 to 100.20. At 5 bp per side the order passes and earns
+about 9.69 USD after fees. Replaying that same order at 15 bp per side instead loses about
+9.73 USD. If 15 bp per side is known before ordering, the hurdle is about 30.045 bp and
+there is no order. The first stress holds the decision fixed and changes the settlement
+cost; the second changes the decision rule before the session. Neither needs the realized
+close to decide.
 """
 
+import sys
+
+import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge
@@ -48,5 +60,35 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def fee_case():
+    """Hold the forecast fixed; vary the quoted fee and the scenario settlement fee."""
+    forecast = 20.0
+    day = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [100.2]})
+    rows = []
+    for scenario, quoted, charged in (
+        ("Base fees", tr.FEE_BP, tr.FEE_BP),
+        ("Higher fees; same order", tr.FEE_BP, 15.0),
+        ("Higher fees known", 15.0, 15.0),
+    ):
+        hurdle = tr.fee_hurdle(quoted)
+        order = forecast > hurdle
+        ticket = tr.account(day, [order], fee_bp=charged).iloc[0]
+        rows.append({
+            "Scenario": scenario,
+            "Quoted bp/side": quoted,
+            "Charged bp/side": charged,
+            SCORE: forecast,
+            "Hurdle bp": hurdle,
+            "Order": "Yes" if order else "No",
+            "Shares": int(ticket["Shares"]),
+            **{key: ticket[key] for key in ("Gross USD", "Costs USD", "Net USD")},
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--fee-case"]:
+        print("Original synthetic teaching data | same forecast and same open-to-close path")
+        print(fee_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    else:
+        lab.run(__file__, fetch, explore)

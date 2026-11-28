@@ -26,6 +26,19 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_fee_stress_on_orders_differs_from_fees_known_before_ordering(self):
+        module = load(next(EXAMPLES.glob("112_*.py")))
+        audit = module.fee_case()
+        self.assertEqual(audit["Order"].tolist(), ["Yes", "Yes", "No"])
+        self.assertEqual(audit["Shares"].tolist(), [97, 97, 0])
+        self.assertEqual(audit["Quoted bp/side"].tolist(), [5, 5, 15])
+        self.assertEqual(audit["Charged bp/side"].tolist(), [5, 15, 15])
+        np.testing.assert_allclose(audit["Hurdle bp"], [10.0050025, 10.0050025, 30.0450676])
+        np.testing.assert_allclose(audit["Net USD"], [9.6903, -9.7291, 0])
+        self.assertEqual(module.tr.fee_hurdle(0), 0)
+        with self.assertRaisesRegex(ValueError, "fee must be finite"):
+            module.tr.fee_hurdle(10_000)
+
     def test_neighbor_votes_handle_exact_matches_and_a_single_training_class(self):
         module = load(next(EXAMPLES.glob("116_*.py")))
         audit = module.vote_case()

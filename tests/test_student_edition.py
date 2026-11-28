@@ -479,6 +479,16 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_fee_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/112_ridge_cost_hurdle.py", "--fee-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Base fees.*10\.005\s+Yes.*9\.690")
+        self.assertRegex(result, r"Higher fees; same order.*10\.005\s+Yes.*-9\.729")
+        self.assertRegex(result, r"Higher fees known.*30\.045\s+No\s+0")
+
     def test_weighted_vote_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/116_neighbor_vote.py", "--vote-case"],
