@@ -67,7 +67,7 @@ READINGS = {
         'At fiscal end {Fiscal end}, sales were {Sales USD bn} billion USD and growth was {YoY %}%. Compare the sales with the same fiscal end one year earlier, not with the closest available year.', 2),
     '14_profit_margins': Reading(
         'Selecting all three statement lines before transposing keeps revenue, gross profit and operating income attached to the same fiscal period. Each row in the saved input has the dollar numerator and denominator needed for both margins.',
-        'The first `.where()` supplies a denominator only for years with positive revenue. Both margins divide by that same sales figure. Subtracting one margin from the other measures the share of a sales dollar between the two profit lines; dividing those margins would answer a different question.',
+        'Use positive revenue as the common denominator for both margins. For the dollar bridge, look up the exact fiscal end one year before the current row; then measure the sales effect at the old operating margin and the margin effect on new sales.',
         'For {Fiscal end}, gross margin was {Gross margin %}% and operating margin was {Operating margin %}%. Their difference of {Gap pp} percentage points is the number of cents per sales dollar between gross and operating profit.'),
     '15_liquidity': Reading(
         'The balance sheet gives two stocks measured at fiscal end: current assets and current liabilities. Selecting both before transposing makes each row a single snapshot. Unlike revenue, these balances are not totals accumulated throughout the year.',

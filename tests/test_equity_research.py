@@ -8,6 +8,32 @@ from test_advanced_labs import explore
 
 
 class EquityResearch(unittest.TestCase):
+    def test_sales_and_margin_effects_reconcile_with_falling_operating_income(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(14)
+        rows = explore(14, frame.iloc[::-1]).set_index("Fiscal end")
+        year = rows.loc["2022-06-30"]
+        self.assertAlmostEqual(year["Sales effect USD bn"], 5)
+        self.assertAlmostEqual(year["Margin effect USD bn"], -6)
+        self.assertAlmostEqual(year["Op income change USD bn"], -1)
+        self.assertTrue(pd.isna(rows.at["2024-06-30", "Op income change USD bn"]))
+        self.assertAlmostEqual(rows.at["2024-06-30", "Operating margin %"], 22)
+        self.assertAlmostEqual(rows.at["2025-06-30", "Op income change USD bn"], 7)
+
+    def test_operating_bridge_does_not_roll_a_changed_fiscal_end_or_reuse_invalid_sales(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(14).iloc[:2].copy()
+        frame["Fiscal end"] = ["2023-02-28", "2024-02-29"]
+        result = explore(14, frame)
+        self.assertTrue(result["Op income change USD bn"].isna().all())
+        frame["Fiscal end"] = ["2023-02-28", "2024-02-28"]
+        frame.loc[frame.index[0], "TotalRevenue"] = 0
+        self.assertTrue(explore(14, frame)["Op income change USD bn"].isna().all())
+        with self.assertRaisesRegex(ValueError, "unique observed"):
+            explore(14, pd.concat([frame, frame.iloc[[0]]], ignore_index=True))
+
     def test_target_distance_bridge_separates_quote_and_target_changes(self):
         from examples.practice_data import practice_frame
 
