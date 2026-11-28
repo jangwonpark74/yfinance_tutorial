@@ -21,6 +21,23 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_sector_rank_ic_can_reverse_on_the_same_paired_names(self):
+        lab = lesson(87)
+        data = lab.sector_fixture()
+        rows = lab.sector_audit(data).set_index("Scope")
+        self.assertAlmostEqual(rows.at["Pooled", "Rank IC"], 19 / 35)
+        for sector in ("Sector A", "Sector B"):
+            self.assertEqual(rows.at[sector, "Paired names"], 3)
+            self.assertAlmostEqual(rows.at[sector, "Rank IC"], -1)
+            self.assertAlmostEqual(rows.at[sector, "Top less bottom pp"], -2)
+        data.loc[data.Sector.eq("Sector A"), "Score"] = 2
+        edited = lab.sector_audit(data.iloc[:-1]).set_index("Scope")
+        self.assertTrue(pd.isna(edited.at["Sector A", "Rank IC"]))
+        self.assertIn("tied", edited.at["Sector A", "IC status"])
+        self.assertTrue(pd.isna(edited.at["Sector B", "Rank IC"]))
+        self.assertIn("fewer", edited.at["Sector B", "IC status"])
+        self.assertEqual(edited.at["Pooled", "Paired names"], 5)
+
     def test_event_audit_distinguishes_spacing_exclusions_from_unfinished_outcomes(self):
         moves = np.zeros(79)
         moves[np.array([61, 62, 63, 67, 75]) - 1] = -0.125
