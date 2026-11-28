@@ -5,7 +5,8 @@ When do Nasdaq momentum, volatility and volume jointly favor an intraday positio
 Estimate a separate Gaussian feature distribution for winning and nonwinning sessions. Combine feature likelihoods with class frequencies, then require a 55% success probability.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Remove the highly related day and week return pair one at a time. How does that change extreme probabilities?
+Run the offline likelihood case. Duplicate one observation column without changing
+the underlying information. Does the calculated probability cross the order threshold?
 
 Conditional independence is a strong approximation for overlapping market indicators; confidence can be exaggerated. A simulated fill is not a broker transaction.
 
@@ -17,8 +18,19 @@ each feature with a separate bell curve within each class, then multiplies the l
 if the features were conditionally independent. A daily move and a five-day move can partly
 describe the same shock. Counting that evidence twice can push the estimated probability
 across the entry gate without adding genuinely independent information.
+
+Run python examples/121_bayes_evidence.py --evidence-case. On this invented balanced
+training set, a single feature yields a probability of about 53.00%. Giving the same
+feature a second column multiplies its likelihood ratio twice. That yields about
+55.97% and crosses the 55% gate, even though no information was added. An estimated
+probability is not proof that the features supply independent evidence. If a training
+window has only one fee-outcome class, this lab refuses the comparison rather than
+pretending both conditional distributions were estimated.
 """
 
+import sys
+
+import pandas as pd
 from sklearn.naive_bayes import GaussianNB
 import lab
 import trade_replay as tr
@@ -35,9 +47,14 @@ def fetch():
     return tr.bars("QQQ")
 
 
-def decide(train, features):
-    model = GaussianNB().fit(train[tr.X], train[tr.Y] > tr.HURDLE)
-    p = model.predict_proba(features)[:, 1]
+def decide(train, features, *, columns=tr.X):
+    success = train[tr.Y] > tr.HURDLE
+    if success.nunique() != 2:
+        raise ValueError("Gaussian Bayes needs both fee-clearing and non-clearing training outcomes")
+    if not train[columns].nunique().gt(1).any():
+        raise ValueError("Gaussian Bayes needs variation in at least one training feature")
+    model = GaussianNB().fit(train[columns], success)
+    p = model.predict_proba(features[columns])[:, model.classes_.tolist().index(True)]
     return p, p > 0.55
 
 
@@ -45,5 +62,26 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def evidence_case():
+    x = [-1.2, 0.8] * 20 + [-0.8, 1.2] * 20
+    train = pd.DataFrame({"Feature": x, "Copy": x, tr.Y: [0.0] * 40 + [20.0] * 40})
+    query = pd.DataFrame({"Feature": [0.3], "Copy": [0.3]})
+    rows = []
+    for label, columns in (("Single", ["Feature"]), ("Duplicate", ["Feature", "Copy"])):
+        probability, order = decide(train, query, columns=columns)
+        p = probability[0]
+        rows.append({
+            "Evidence": label,
+            "Success %": 100 * p,
+            "Success odds": p / (1 - p),
+            "Order": "Yes" if order[0] else "No",
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--evidence-case"]:
+        print("Original synthetic teaching data | order only above 55%")
+        print(evidence_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    else:
+        lab.run(__file__, fetch, explore)

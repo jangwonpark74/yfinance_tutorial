@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_bayes_duplicate_evidence_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/121_bayes_evidence.py", "--evidence-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Single\s+52\.996\s+1\.127\s+No")
+        self.assertRegex(result, r"Duplicate\s+55\.971\s+1\.271\s+Yes")
+
     def test_matched_window_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/50_research_scorecard.py", "--matched-window-case"],
