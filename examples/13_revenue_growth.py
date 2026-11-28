@@ -4,9 +4,9 @@ How fast did Microsoftâ€™s reported annual sales grow?
 
 Request the annual income statement and select TotalRevenue by label.
 Transpose the period-end columns and sort oldest first. Look up the same fiscal end a year earlier.
-Divide sales by prior-year sales and subtract one. Show sales in USD billions beside the percentage.
+Show the exact prior fiscal end and sales base. Report the annual dollar change separately from growth over a positive prior base.
 
-Remove a middle year. Why should the following year lose its growth estimate?
+Remove a middle year, or compare February 29 with the preceding February 28. Confirm that neither silently supplies a prior-year base.
 
 Fiscal year-end is not the filing date. These historical figures may incorporate restatements.
 
@@ -17,6 +17,9 @@ Growth measures the change relative to the earlier sales base: (current sales âˆ
 numbers alone gives dollars, not a rate. Requiring the same fiscal end one year earlier
 prevents a missing year from turning a two-year change into an annual one. A changed fiscal
 year-end can leave a genuine company with no exact match under this convention.
+February 29 has no exact February 29 match in the previous year, so it is not
+silently matched to February 28. A confirmed zero prior revenue can support
+a dollar change but cannot be the denominator of a growth percentage.
 """
 
 import pandas as pd
@@ -33,13 +36,22 @@ def fetch():
 
 
 def explore(frame):
-    f = frame.set_index(pd.to_datetime(frame["Fiscal end"]))
-    sales = f["TotalRevenue"]
-    prior = sales.reindex(f.index - pd.DateOffset(years=1)).to_numpy()
-    previous = pd.Series(prior, index=f.index)
-    f["Sales USD bn"] = sales / 1e9
-    f["YoY %"] = 100 * (sales / previous.where(previous > 0) - 1)
-    return f[["Fiscal end", "Sales USD bn", "YoY %"]].reset_index(drop=True)
+    data = lab.daily_panel(frame.rename(columns={"Fiscal end": "Date"}))
+    sales = data["TotalRevenue"]
+    sales = sales.where(sales.ge(0) & sales.lt(float("inf")))
+    # Match the date label literally; a calendar offset would clamp February 29.
+    prior_labels = pd.Index([f"{int(day[:4]) - 1:04d}{day[4:]}" for day in sales.index])
+    previous = sales.reindex(prior_labels).set_axis(sales.index)
+    matched = pd.Series(prior_labels, index=sales.index).where(prior_labels.isin(sales.index))
+    return sales.index.to_frame(name="Fiscal end").assign(
+        **{
+            "Sales USD bn": sales / 1e9,
+            "Prior fiscal end": matched,
+            "Prior sales USD bn": previous / 1e9,
+            "YoY sales change USD bn": (sales - previous) / 1e9,
+            "YoY %": 100 * (sales / previous.where(previous > 0) - 1),
+        }
+    ).reset_index(drop=True)
 
 
 if __name__ == "__main__":

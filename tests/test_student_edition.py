@@ -491,6 +491,18 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_revenue_growth_discloses_the_exact_base_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/13_revenue_growth.py", "--csv", "growth.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "growth.csv")
+        have_prior = rows["Prior sales USD bn"].notna()
+        self.assertTrue(have_prior.any())
+        dates = rows.loc[have_prior, "Fiscal end"]
+        expected = dates.map(lambda day: f"{int(day[:4]) - 1:04d}{day[4:]}")
+        pd.testing.assert_series_equal(rows.loc[have_prior, "Prior fiscal end"], expected, check_names=False)
+        gap = rows["Sales USD bn"] - rows["Prior sales USD bn"]
+        pd.testing.assert_series_equal(rows["YoY sales change USD bn"], gap, check_names=False)
+
     def test_iv_term_comparison_keeps_listed_horizons_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/46_iv_term_structure.py", "--csv", "term.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

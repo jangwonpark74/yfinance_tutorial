@@ -51,7 +51,7 @@ CHECKS = {
     ),
     '13_revenue_growth': (
         'YoY %',
-        'Annual growth requires a comparable prior fiscal year. For businesses with 52/53-week years, inspect the filing periods before changing the exact-date match; adjacent rows alone are not enough.',
+        'Verify the displayed prior fiscal end and positive growth base. Inspect the filing periods before comparing 52/53-week years or changes in fiscal dates; a nearby observation is not an automatic substitute.',
     ),
     '14_profit_margins': (
         'Gap pp',
