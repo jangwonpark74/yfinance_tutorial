@@ -1024,7 +1024,7 @@ What happens when a trend lookback is selected once in training and then frozen?
 
 **Saved evidence:** `Lookback` = **100** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/99_frozen_selection.html) · [Calculation](../examples/99_frozen_selection.py)
 
-**Financial cross-check:** Record the selected lookback before inspecting the holdout. Changing the parameter after reading the second period turns that period into training data, even if its dates are labeled holdout.
+**Financial cross-check:** Record the cutoff and selected lookback before opening the holdout. Appending observations must not expand the selection window or move old holdout rows into training.
 
 **Limit:** This is one illustrative split with frictionless execution and zero cash yield. Repeated redesign after viewing the holdout is not out-of-sample research.
 

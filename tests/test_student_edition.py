@@ -341,6 +341,17 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
 
+    def test_frozen_selection_obeys_a_calendar_cutoff_in_the_extracted_course(self):
+        subprocess.run([sys.executable, "examples/99_frozen_selection.py", "--csv", "selection.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        replay = pd.read_csv(self.unpacked / "selection.csv").set_index("Period")
+        selection, holdout = replay.loc["Selection"], replay.loc["Untouched test"]
+        self.assertEqual(selection["Selection cutoff"], "2024-06-30")
+        self.assertEqual(selection["Selection cutoff"], holdout["Selection cutoff"])
+        self.assertLessEqual(selection["End"], selection["Selection cutoff"])
+        self.assertGreater(holdout["Start"], selection["Selection cutoff"])
+        self.assertEqual(selection["Lookback"], holdout["Lookback"])
+
     def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
