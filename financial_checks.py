@@ -199,7 +199,7 @@ CHECKS = {
     ),
     '50_research_scorecard': (
         'Excess vs SPY pp',
-        'Inspect the benchmark’s own coverage before ranking funds. Keep an independently measurable absolute return even when relative return is unavailable; positive excess can coexist with an absolute loss.',
+        'Check both legs’ coverage for excess return and tracking error. Two funds with the same endpoint return can have very different active risk, which measures the dispersion of daily return differences.',
     ),
     '51_log_compounding': (
         'Compounded %',

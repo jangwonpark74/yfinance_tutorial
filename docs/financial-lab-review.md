@@ -524,7 +524,7 @@ Can you export comparative risk and return without hiding incomplete price histo
 
 **Saved evidence:** `Excess vs SPY pp` = **0.000** (row 1 of 4; captured 2026-11-27T15:24:38+00:00). [Lesson](../lessons/50_research_scorecard.html) · [Calculation](../examples/50_research_scorecard.py)
 
-**Financial cross-check:** Inspect the benchmark’s own coverage before ranking funds. Keep an independently measurable absolute return even when relative return is unavailable; positive excess can coexist with an absolute loss.
+**Financial cross-check:** Check both legs’ coverage for excess return and tracking error. Two funds with the same endpoint return can have very different active risk, which measures the dispersion of daily return differences.
 
 **Limit:** Panel coverage is not an exchange-calendar audit. Volatility is annualized using 252 observations; adjusted-price changes are descriptive, not simulated or executable portfolio returns.
 

@@ -145,9 +145,22 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(rows.loc[['IWM','TLT'],'20-interval return %'].isna().all())
         f.loc[5,'SPY'] = float('inf')
         rows = explore(50, f).set_index('Ticker')
-        self.assertTrue(rows['Excess vs SPY pp'].isna().all())
+        self.assertTrue(rows[['Excess vs SPY pp', 'Annualized tracking error %']].isna().all().all())
         self.assertEqual(rows.loc['QQQ','Status'], 'complete')
         self.assertAlmostEqual(rows.loc['QQQ','20-interval return %'], 40.0)
+
+    def test_tracking_error_can_be_positive_with_zero_endpoint_excess(self):
+        dates = pd.date_range("2025-01-01", periods=21).strftime("%Y-%m-%d")
+        closes = [100.] * 21
+        varied = closes.copy()
+        varied[10] = 110
+        f = pd.DataFrame({"Date": dates, "SPY": closes, "QQQ": varied, "IWM": closes})
+        rows = explore(50, f).set_index("Ticker")
+        self.assertEqual(rows.at["QQQ", "Excess vs SPY pp"], 0)
+        expected = pd.Series(varied).pct_change(fill_method=None).std(ddof=1) * 252**0.5 * 100
+        self.assertAlmostEqual(rows.at["QQQ", "Annualized tracking error %"], expected)
+        self.assertEqual(rows.at["IWM", "Annualized tracking error %"], 0)
+        self.assertTrue(pd.isna(rows.at["TLT", "Annualized tracking error %"]))
 
     def test_scorecard_detects_duplicate_on_window_boundary(self):
         dates = pd.bdate_range('2025-01-02', periods=21).strftime('%Y-%m-%d').tolist()

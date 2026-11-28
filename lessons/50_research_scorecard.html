@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Build a coverage-gated ETF research scorecard"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A scorecard should put funds on the same starting line. A strong return over a different set of dates is not a fair comparison, and an asset with missing prices can look artificially calm if the missing moves are counted as zeros.</p><p><strong>How to read this example.</strong> Check coverage first, then compare return and variability. Beating SPY means doing better than SPY over the shared window; both funds could still have lost money. A blank with a coverage reason is more useful than a precise but unsupported ranking.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Inspect the benchmark’s own coverage before ranking funds. Keep an independently measurable absolute return even when relative return is unavailable; positive excess can coexist with an absolute loss.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Twenty adjacent daily returns require 21 closes, and their volatility depends on the intermediate path. Two funds can have identical endpoint gains but very different daily swings. The coverage gate makes both columns refer to the same complete interval instead of ranking a shorter history. Excess here is subtraction: a 4% fund return against SPY’s 1% is +3 percentage points, not the growth rate of a long-fund/short-SPY trading account.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Check both legs’ coverage for excess return and tracking error. Two funds with the same endpoint return can have very different active risk, which measures the dispersion of daily return differences.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Twenty adjacent daily returns require 21 closes, and their volatility depends on the intermediate path. Two funds can have identical endpoint gains but very different daily swings. The coverage gate makes both columns refer to the same complete interval instead of ranking a shorter history. Excess here is subtraction: a 4% fund return against SPY’s 1% is +3 percentage points, not the growth rate of a long-fund/short-SPY trading account. Tracking error measures a different property: the standard deviation of the daily fund-minus-benchmark returns, annualized under the same 252-session convention. Matching endpoint returns need not imply low tracking error. Both legs need complete data for the same 20 intervals.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Coverage gate</dt><dd>A requirement that data be complete and usable before performance is calculated. Here 21 finite positive prices are required for a comparable 20-interval return.</dd><dt>Common evaluation window</dt><dd>The same final 21 panel dates for every asset. Selecting each asset’s last 21 available prices separately could compare different periods.</dd><dt>Excess return in pp</dt><dd>Asset return minus SPY return in percentage points on that window. It remains undefined when the asset or benchmark fails coverage; missing performance is not a zero score.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 50</p>
@@ -142,7 +142,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>tail(21)</code> fixes the dates before the ticker loop. A price passes <code>good</code> only if it is finite and positive; <code>n == 21</code> gates both the endpoint return and the standard deviation of the 20 adjacent returns. A missing interior price therefore blocks even an apparently calculable endpoint return. After the loop, subtract SPY’s return from each eligible return. A failed benchmark removes relative comparisons but does not erase other ETFs’ valid absolute metrics.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>50_research_scorecard.py</span></div>
+<p><code>tail(21)</code> fixes the dates before the ticker loop. A price passes <code>good</code> only if it is finite and positive; <code>n == 21</code> gates both the endpoint return and the standard deviation of the 20 adjacent returns. A missing interior price therefore blocks even an apparently calculable endpoint return. After the loop, subtract SPY’s endpoint return for excess and subtract its daily returns before computing tracking error. A failed benchmark removes both relative metrics but does not erase valid absolute results.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>50_research_scorecard.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -171,20 +171,25 @@
 26
 27
 28
-29</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+29
+30
+31
+32
+33
+34</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">symbols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"IWM"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">close_returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">prices</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">ticker</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">prices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">good</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">price</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
         <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">good</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
         <span class="n">ready</span> <span class="o">=</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">21</span>
         <span class="n">ret</span> <span class="o">=</span> <span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span> <span class="k">if</span> <span class="n">ready</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">vol</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">price</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
-            <span class="k">if</span> <span class="n">ready</span>
-            <span class="k">else</span> <span class="kc">None</span>
-        <span class="p">)</span>
+        <span class="n">vol</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">ready</span><span class="p">:</span>
+            <span class="n">close_returns</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+            <span class="n">vol</span> <span class="o">=</span> <span class="n">close_returns</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Ticker"</span><span class="p">:</span> <span class="n">ticker</span><span class="p">,</span>
@@ -199,6 +204,11 @@
     <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span>
     <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"20-interval return %"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">result</span><span class="p">[</span><span class="s2">"Excess vs SPY pp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">returns</span> <span class="o">-</span> <span class="n">returns</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="n">tracking</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="s2">"SPY"</span> <span class="ow">in</span> <span class="n">close_returns</span><span class="p">:</span>
+        <span class="n">active</span> <span class="o">=</span> <span class="n">close_returns</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">close_returns</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span>
+        <span class="n">tracking</span> <span class="o">=</span> <span class="n">active</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"Annualized tracking error %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tracking</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:38+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -213,6 +223,7 @@
       <th>20-interval return %</th>
       <th>Annualized vol %</th>
       <th>Excess vs SPY pp</th>
+      <th>Annualized tracking error %</th>
     </tr>
   </thead>
   <tbody>
@@ -225,6 +236,7 @@
       <td>-6.009</td>
       <td>31.948</td>
       <td>0.000</td>
+      <td>0.000</td>
     </tr>
     <tr>
       <td>QQQ</td>
@@ -235,6 +247,7 @@
       <td>-10.286</td>
       <td>48.031</td>
       <td>-4.277</td>
+      <td>18.252</td>
     </tr>
     <tr>
       <td>IWM</td>
@@ -245,6 +258,7 @@
       <td>-4.348</td>
       <td>31.166</td>
       <td>1.660</td>
+      <td>10.200</td>
     </tr>
     <tr>
       <td>TLT</td>
@@ -255,9 +269,10 @@
       <td>0.398</td>
       <td>11.610</td>
       <td>6.407</td>
+      <td>35.749</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> QQQ has 21 usable closes and status “complete”. Its 20-interval return is -10.286%, while its excess versus SPY is -4.277 percentage points. To check the latter, subtract the SPY row’s return from this row’s return, using the same window.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> QQQ has 21 usable closes and status “complete”. Its 20-interval return is -10.286%, while its excess versus SPY is -4.277 percentage points. Tracking error is 18.252% annualized. It uses the path of daily differences, not merely the difference between endpoint returns.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/50_research_scorecard.py">50_research_scorecard.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>50_research_scorecard.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -313,7 +328,12 @@
 51
 52
 53
-54</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+54
+55
+56
+57
+58
+59</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -338,16 +358,16 @@
     <span class="n">symbols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"IWM"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">close_returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">prices</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">ticker</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">prices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">good</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">price</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
         <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">good</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
         <span class="n">ready</span> <span class="o">=</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">21</span>
         <span class="n">ret</span> <span class="o">=</span> <span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span> <span class="k">if</span> <span class="n">ready</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">vol</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">price</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
-            <span class="k">if</span> <span class="n">ready</span>
-            <span class="k">else</span> <span class="kc">None</span>
-        <span class="p">)</span>
+        <span class="n">vol</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">ready</span><span class="p">:</span>
+            <span class="n">close_returns</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+            <span class="n">vol</span> <span class="o">=</span> <span class="n">close_returns</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Ticker"</span><span class="p">:</span> <span class="n">ticker</span><span class="p">,</span>
@@ -362,6 +382,11 @@
     <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span>
     <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"20-interval return %"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">result</span><span class="p">[</span><span class="s2">"Excess vs SPY pp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">returns</span> <span class="o">-</span> <span class="n">returns</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="n">tracking</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="s2">"SPY"</span> <span class="ow">in</span> <span class="n">close_returns</span><span class="p">:</span>
+        <span class="n">active</span> <span class="o">=</span> <span class="n">close_returns</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">close_returns</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span>
+        <span class="n">tracking</span> <span class="o">=</span> <span class="n">active</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">252</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"Annualized tracking error %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tracking</span>
     <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
