@@ -8,6 +8,15 @@ Divide absolute endpoint log movement by the sum of absolute daily log movements
 Reverse all return signs. Which outputs should stay unchanged?
 
 An efficient historical path is not evidence that the trend will continue.
+
+Theory
+------
+Think of the daily log moves as signed steps along a line. The net distance between endpoints
+cannot exceed the sum of the absolute step lengths, so efficiency lies between zero and one
+when the path moves at all. Equal forward and backward log steps give zero efficiency even on
+a very volatile path; a sequence of only declines gives one. Use the separate signed move to
+recover direction. A completely flat path gives zero divided by zero, not evidence of a
+perfect trend.
 """
 
 import numpy as np

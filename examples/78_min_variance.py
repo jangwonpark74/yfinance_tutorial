@@ -8,6 +8,15 @@ Solve the quadratic variance objective analytically, then project the stock weig
 Use two identical series. Why should the code report no unique solution rather than invent weights?
 
 The unconstrained solution can short or lever; it is a comparison, not a suggested allocation.
+
+Theory
+------
+If w is the stock weight, portfolio variance is w²a + (1 − w)²b + 2w(1 − w)c, where a and b
+are stock and bond variances and c is their covariance. Setting the slope to zero gives w =
+(b − c) / (a + b − 2c). The denominator is the variance of the return difference: if the two
+returns move identically there is no curvature to identify a unique optimum. On a curved
+two-asset problem the long-only solution is the nearest feasible weight to that unconstrained
+minimum.
 """
 
 import numpy as np

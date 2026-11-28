@@ -9,6 +9,14 @@ Divide ask minus bid by the midpoint. Keep invalid rows visible with missing spr
 Compare a $0.10 spread on a $1 option and on a $10 option. Which has the larger relative spread?
 
 Quotes may be stale or nonsynchronous. A narrow displayed spread does not guarantee a fill.
+
+Theory
+------
+A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a
+$2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full
+distance from bid to ask relative to a common reference. Someone marking a single purchase at
+mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides
+if the quote stays unchanged.
 """
 
 import yfinance as yf

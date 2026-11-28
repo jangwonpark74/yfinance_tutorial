@@ -8,6 +8,15 @@ Use cyclic positive coordinate updates for a log-barrier risk-budget objective, 
 Double one risk budget and renormalize all budgets. Does that double the requested capital weight?
 
 This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
+
+Theory
+------
+The risk share assigned to holding i is wᵢ(Σw)ᵢ / (wᵀΣw), not its capital weight. The solver
+first finds positive unscaled positions x with xᵢ(Σx)ᵢ equal to the target budget. Scaling
+all positions to sum to one multiplies both numerator and denominator of each share by the
+same factor squared, so normalization preserves the shares. This is why the test of success
+is equal risk shares rather than equal dollars, and why changing one correlation can alter
+several allocations.
 """
 
 import numpy as np

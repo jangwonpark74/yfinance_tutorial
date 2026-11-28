@@ -9,6 +9,15 @@ Divide current observed volume by the positive prior median. A value above one m
 Multiply the last day’s volume by ten. Its ratio should change but its prior median should not.
 
 A partial session and an early close mechanically reduce volume. The final volume is not available at the start of the session.
+
+Theory
+------
+Relative volume compares today with a reference that was knowable before today’s trading
+began. A volume of 300 against a prior five-session median of 100 gives a multiple of three,
+whatever the share price. The median depends on the middle observation rather than the size
+of the largest one; one enormous prior day has less influence than it would on a mean.
+Several unusually busy days can still move the baseline, so a falling multiple need not mean
+volume fell.
 """
 
 import yfinance as yf
@@ -23,8 +32,8 @@ def fetch():
 
 
 def explore(frame):
-    f = frame.sort_values("Date").copy()
-    v = f["Volume"]
+    f = lab.daily_panel(frame).reset_index()
+    v = f["Volume"].where(f["Volume"].ge(0) & f["Volume"].lt(float("inf")))
     prior = v.shift(1).rolling(5, min_periods=5).median()
     f["Prior median"] = prior
     f["Volume multiple"] = v / prior.where(prior > 0)

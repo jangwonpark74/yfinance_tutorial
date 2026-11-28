@@ -8,6 +8,14 @@ Size tomorrow’s holding from a delayed trailing volatility estimate, cap expos
 Remove the cap in a research copy and count observations that would need leverage.
 
 Zero cash return, no fees and no leverage in the base rule. Trailing volatility cannot guarantee future realized volatility.
+
+Theory
+------
+If cash earns zero and exposure to SPY is fixed at w for an interval, that interval’s
+estimated volatility scales by w. An annualized estimate of 20% calls for half exposure to
+target 10%; a 5% estimate would call for double exposure, which this cash-only rule caps at
+one. The estimate is delayed before application. A surprise move or a long quiet period at
+the cap can therefore leave realized volatility on either side of the target.
 """
 
 import numpy as np

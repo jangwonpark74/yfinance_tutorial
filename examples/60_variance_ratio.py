@@ -8,6 +8,15 @@ Compare variance of complete five-day sums to five times the daily variance on e
 Shift the block start by one date. Is the apparent departure from one stable?
 
 This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-robust hypothesis test.
+
+Theory
+------
+Five log returns add to a five-session log return. Its variance is the sum of the five daily
+variances plus twice the sum of the pairwise covariances. With common variance and no serial
+covariance the population ratio to five times daily variance is one; positive or negative
+serial covariance can move it in either direction. Nonoverlapping blocks avoid counting a day
+twice, but greatly reduce the number of five-day observations. A ratio away from one is not
+by itself a significance test.
 """
 
 import numpy as np

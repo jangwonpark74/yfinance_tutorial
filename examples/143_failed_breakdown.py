@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Find a session that pierced the floor but closed below it. What would be wrong with counting the low alone as a reversal?
 
 The daily bar does not reveal a feasible fill at the floor or the time spent below it.
+
+Theory
+------
+The reference floor is the lowest low of the previous ten sessions, excluding today. The low
+must go strictly below that known level and the close must finish back at or above it.
+Touching the floor without breaking it is not a failed breakdown. The two recorded dollar
+distances distinguish how deep the breach was from how far the close recovered. They do not
+tell you how long the price stayed below the floor or what an intraday order there would have
+earned.
 """
 
 import lab

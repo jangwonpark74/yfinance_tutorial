@@ -1,20 +1,28 @@
-"""Trade the first day of a bullish EMA crossover
+"""Trade the session after a bullish EMA crossover
 
-Is crossing into an uptrend the same signal as remaining in one?
+If the fast EMA crosses above the slow EMA at today’s close, which session can you actually trade?
 
-Compute 10- and 30-session exponential moving averages of adjusted close with pandas adjust=False. Enter only when the fast-minus-slow spread turns positive from zero or below. No new order is submitted merely because the fast EMA remains higher.
-If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
+Compute the 10- and 30-session exponential moving averages (EMAs) of adjusted close. At each signal close, compare the unrounded fast-minus-slow spread with its value one session earlier. A change from zero or below to strictly positive is one bullish crossover.
+After a crossover, submit a buy limit for the next observed opening auction if cash covers at least one whole share at the limit plus the entry fee. If filled, sell at that session’s close. The trade earns neither the move into the signal close nor the overnight return before entry.
 
-Count the days with a positive spread, then count crossings. Why should the crossing count be much smaller?
+Count the positive spreads and the new bullish crossovers in this replay. When do several positive days produce only one signal? Could the two counts be equal if the spread alternated sign every session?
 
-A sideways market can cause repeated crossings with little price movement. This is not a hold-until-bearish crossover portfolio.
+A crossover is not a fill. If the next open exceeds the buy limit, the order expires. A sideways market can produce repeated trades and fees; this rule does not hold until a bearish crossover.
+
+Theory
+------
+For a span N, start the EMA at the first adjusted close. Each session, add 2/(N+1) times the difference between the new adjusted close and the previous EMA to that EMA. The 10-session line reacts faster than the 30-session line. Each is displayed only after N closes. The rule needs today’s spread and yesterday’s, so it cannot recognize a crossover before the 31st close. Equal EMAs today are not a bullish cross; equal EMAs yesterday followed by a positive spread today can be.
+
+Separate the signal clock from the trade clock. The chart marks the close where the spread turned positive. The ticket uses the next session’s ordinary open and close, not the adjusted EMA levels. The 2025 window is defined by trade date: the previous year’s last close can supply the first signal, but the last close of 2025 has no next trade in this window.
+
+Ten positive closes in a row after a change of sign do not generate ten entries. Conversely, if every positive close follows a nonpositive one with both spreads observable, every positive close is a new event.
 """
 
 import lab
 import strategy_replay as sr
 import trade_replay as tr
 
-CAPABILITY = ("yf.download + ema cross event", "SPY rule readings and trade ledger", 3)
+CAPABILITY = ("yf.download + Series.ewm", "SPY crossover signals and next-session fills", 3)
 SCORE = "EMA spread"
 
 
@@ -29,7 +37,7 @@ def decide(b):
     gap = fast - slow
     prior = gap.shift()
     return sr.signal(
-        (gap > 0) & (prior <= 0), **{SCORE: gap, "Prior EMA spread": prior}
+        (gap > 0) & (prior <= 0), **{SCORE: gap, "Prior EMA spread": prior, "EMA 10": fast, "EMA 30": slow}
     )
 
 
@@ -38,4 +46,4 @@ def explore(frame):
 
 
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    lab.run(__file__, fetch, explore, event_report=sr.crossover_evidence)

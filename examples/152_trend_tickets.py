@@ -7,7 +7,16 @@ If the next open exceeds the limit, cancel the order. Otherwise buy at the open 
 
 Export the ledger. Reconcile one fill as shares times (close minus open), less both fees. Then compare all three final balances. Does beating daily entry necessarily mean the rule made money?
 
-These later-retrieved daily bars do not establish that an auction would have filled the requested size. Both trading accounts are flat overnight; daily entry is not buy-and-hold.
+Daily bars do not establish that an auction would have filled the requested size. Both trading accounts are flat overnight; daily entry is not buy-and-hold.
+
+Theory
+------
+A decision to enter is not yet an exposure. Shares must be affordable at the highest
+permitted entry price before tomorrow’s open is known. With $10,000, a $100 signal close, a
+$102 opening limit and a 5 bp entry fee, at most 97 whole shares are requested. A $103 open
+then leaves the account in cash, even on a day that later rallies. Compare with daily entry
+to isolate timing under the same rules, and with cash to see whether the trades earned
+anything in absolute dollars.
 """
 import numpy as np
 

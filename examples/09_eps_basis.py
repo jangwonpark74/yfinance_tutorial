@@ -9,6 +9,14 @@ Subtract GAAP EPS from normalized EPS only when both are available. Read the sig
 Which period has the largest absolute gap? Why would comparing a GAAP current-year EPS to a normalized next-year EPS be misleading?
 
 These are changing analyst estimates, not reported earnings. Missing coverage is not zero EPS; do not fill either estimate with zero.
+
+Theory
+------
+The subtraction isolates a difference in the definition of earnings, provided the company,
+fiscal horizon and currency match. If normalized EPS is $1.20 and GAAP EPS is $1.00, the gap
+is $0.20 per share, not a 20-point change in a profit margin. Even a large gap between
+consensus figures cannot identify which expense was excluded: that requires the
+reconciliation and, potentially, the composition of the two analyst groups.
 """
 
 import pandas as pd

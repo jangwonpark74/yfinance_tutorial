@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Find two signals with identical forecasts. Explain why the share counts or net outcomes can still differ.
 
-A price just across a learned split can produce a different order even if conditions barely change. These are simulated fills on historical bars, not broker transactions.
+A price just across a learned split can produce a different order even if conditions barely change. A simulated fill is not a broker transaction.
+
+Theory
+------
+A regression tree partitions the input space into groups and predicts the average
+next-session return among training dates in the corresponding terminal group, or leaf. Two
+quite different dates that reach the same leaf get exactly the same forecast, while a tiny
+change across a split can change the order decision abruptly. The minimum leaf size keeps a
+single spectacular day from forming its own rule; it does not make the leaf average a
+guaranteed return or a probability.
 """
 
 from sklearn.tree import DecisionTreeRegressor

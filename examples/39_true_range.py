@@ -9,6 +9,14 @@ Average 14 complete true ranges. Leave the first range and incomplete windows mi
 Construct a day whose low exceeds yesterday’s close. Which of the three components drives true range?
 
 This is a simple 14-session average in price units, not Wilder’s smoothed ATR. Price jumps around corporate actions need investigation.
+
+Theory
+------
+True range is the width of the smallest price interval containing yesterday’s close and
+today’s high and low. If the prior close was $100 and every trade today took place between
+$105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a
+price at which a buyer could necessarily trade. Averaging these widths keeps the units in
+dollars per share; it does not estimate a percentage return.
 """
 
 import pandas as pd
@@ -24,13 +32,15 @@ def fetch():
 
 
 def explore(frame):
-    previous = frame["Close"].shift()
-    frame["Day range"] = frame["High"] - frame["Low"]
+    frame = lab.daily_panel(frame).reset_index()
+    prices = lab.usable_prices(frame[["High", "Low", "Close"]])
+    previous = prices["Close"].shift()
+    frame["Day range"] = (prices["High"] - prices["Low"]).where(prices["High"] >= prices["Low"])
     parts = pd.concat(
         [
             frame["Day range"],
-            (frame["High"] - previous).abs(),
-            (frame["Low"] - previous).abs(),
+            (prices["High"] - previous).abs(),
+            (prices["Low"] - previous).abs(),
         ],
         axis=1,
     )

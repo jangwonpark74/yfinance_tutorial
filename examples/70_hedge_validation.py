@@ -8,6 +8,14 @@ Fit QQQ beta to SPY on the first half, freeze it, and compare raw versus residua
 Change only the last test price. Which reported coefficient must stay unchanged?
 
 The diagnostic omits financing, borrowing constraints, trading costs and basis risk.
+
+Theory
+------
+Holding one dollar of QQQ against a hypothetical short position of b dollars of SPY gives
+residual return r_QQQ − b × r_SPY per dollar of QQQ. The training covariance divided by SPY
+variance is the b that minimizes the training variance of that residual. It need not minimize
+variance on later dates. A fair check freezes b first; re-estimating it on the holdout would
+answer how well a hedge could have fit prices already seen, before borrow or trading costs.
 """
 
 import numpy as np

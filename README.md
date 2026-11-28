@@ -1,6 +1,6 @@
 # yfinance Field Guide
 
-A local, executable course with **153 labs** for yfinance **1.8.0**. [Choose labs by goal](index.html#shortlist), browse the [complete lesson index](index.html#course), or start with the [three-lab SPY case study](lessons/151_execution_labels.html). The [capability map](capabilities.html), lessons, samples and Python source work from disk; reading them needs no server or API key.
+A local, executable course with **165 labs** for yfinance **1.8.0**. New here? [Read your first price bar](lessons/01_first_bars.html), then [change one input and check the result](student_edition/workbook.html#input-experiment). If you already work with market data, [choose labs by goal](index.html#shortlist), [compare SPY option IV with trailing RV](lessons/162_chain_iv_vs_rv.html), [study VIX and Korean volatility](lessons/158_vix_implied_move.html), or browse the [complete lesson index](index.html#course). The guide and [capability map](capabilities.html) open from disk without a server or API key.
 
 ## Which labs should I take?
 
@@ -9,63 +9,72 @@ A local, executable course with **153 labs** for yfinance **1.8.0**. [Choose lab
 | **Learn yfinance** | [01 Bars](lessons/01_first_bars.html) → [02 Dividends](lessons/02_prices_and_dividends.html) → [03 Batch downloads](lessons/03_batch_returns.html) → [47 Bar quality](lessons/47_bar_audit.html) → [151 Return labels](lessons/151_execution_labels.html) | Take a field-by-ticker download and explain which prices measure a holder’s return and which prices can stand in for an entry and exit. |
 | **Backtest a quantitative rule** | [38 Drawdown](lessons/38_drawdown.html) → [42 Overnight vs session](lessons/42_overnight_session.html) → [84 Signal delay](lessons/84_trend_delay.html) → [95 Turnover](lessons/95_drift_turnover.html) → [152 Trend tickets](lessons/152_trend_tickets.html) | Reconcile one dated order to closing cash, including both fees. Compare the account with cash and a daily-entry account using identical execution. |
 | **Evaluate ML for trading** | [93 Purged labels](lessons/93_purged_labels.html) → [107 Ridge vs a baseline](lessons/107_ridge_returns.html) → [111 Walk-forward scores](lessons/111_walkforward_probabilities.html) → [112 Fee hurdle](lessons/112_ridge_cost_hurdle.html) → [153 Forecast target audit](lessons/153_forecast_target_audit.html) | Using Lab 152’s execution convention, compare two forecasts against the *same* daytime outcomes, then check whether the more accurate forecast earned more after fees. |
+| **Audit a portfolio risk model** | [154 Attribute ES](lessons/154_tail_contributions.html) → [155 Forecast losses](lessons/155_filtered_tail.html) → [156 Check breach clusters](lessons/156_breach_clusters.html) → [157 Score VaR and ES](lessons/157_joint_tail_score.html) | Explain which holding drives a 60/40 portfolio’s tail, then decide whether volatility filtering improves on raw history. Use the [worked risk-desk memo](docs/tail-risk-desk.md) to check your reasoning. |
+| **Interpret VIX and Korean volatility** | [158 VIX implied move](lessons/158_vix_implied_move.html) → [159 KOSPI realized range](lessons/159_kospi_realized_range.html) → [160 VKOSPI vs subsequent variance](lessons/160_vkospi_forward_variance.html) → [161 VIX at the Seoul close](lessons/161_vix_at_seoul_close.html) | Translate a volatility quote into a move size, distinguish the KOSPI Composite from the KOSPI 200 underlying, and write a dated US–Korea comparison without using the later US close. See the [worked volatility note](docs/volatility-measures.md). |
+| **Price an option strategy** | [162 Compare ATM IV and trailing RV](lessons/162_chain_iv_vs_rv.html) → [163 Long straddle](lessons/163_long_straddle.html) → [164 Short iron condor](lessons/164_credit_iron_condor.html) → [165 Protective collar](lessons/165_protective_collar.html) | Stress a straddle at an RV-sized move, find the worst condor wing and compare hedged with unhedged shares. Use the [ticket worksheet](docs/option-strategy-desk.md) to separate premiums, entry fees and hypothetical expiry P/L. |
 
 **Why this shortlist?** The statements, estimates and option chains in Labs 05–46 are useful API references, but a snapshot retrieved today is not a record of what traders knew then. Lab 107 forecasts adjusted close-to-close returns; Lab 112’s orders can earn only the next open-to-close move. A good result in one does not imply a good result in the other. Labs 151–153 isolate that difference on SPY. Keep the 24 ML replays in 112–135 and 15 fixed rules in 136–150 as electives, not 39 independent tests from which to pick the best ending balance.
 
 ## Student edition and teaching workbook
 
-Use the [mastery workbook](student_edition/workbook.html) to work from one price bar to a graded research memo. Its five assignments use original synthetic observations. Every numbered example supports `--practice` to reproduce them. For example, `uv run python examples/01_first_bars.py --practice` gives a first-session range of $8 per share. The [capstone solution](student_edition/capstone.py) reconciles simulated accounts, stresses costs and estimates paired uncertainty.
+Use the [mastery workbook](student_edition/workbook.html) to work from one price bar to a graded research memo. Its five assignments use original synthetic observations. Every numbered example supports `--practice` to reproduce them. After setup, `uv run --offline --no-sync python examples/01_first_bars.py --practice` gives a first-session range of $8 per share. The [capstone solution](student_edition/capstone.py) reconciles simulated accounts, stresses costs and estimates paired uncertainty.
 
-After installing the locked environment, run `make student-edition` to create **`output/quant-research-student.zip`**. The extracted ZIP includes its own illustrated lesson index, 153 runnable labs, editable synthetic inputs and the workbook. The historical guide in this checkout has a separate data-use scope. See the [publisher’s review and product description](docs/student-edition-review.md) and [six reusable authoring prompts](docs/course-author-prompts.md).
+**From backtest to paper trading desk:** Continue with the [quant trading practicum (steps 6–12)](student_edition/trading_path.html). The short routes above teach calculations; the workbook checks one frozen strategy. Neither asks you to account for *how many* ideas you tried or what happened to the shares you wanted but never bought. The practicum connects seven assignments: point-in-time data → falsifiable alpha hypothesis → multiple testing and later replay → portfolio loss budget → execution and capacity → paper-account controls → independent replication. Use the placement checks if you already know the basics. The numbered labs remain a reference library, not a completion requirement.
+
+Copy the [research record](student_edition/research_record.md) **before** opening the answers. Run `uv run --offline --no-sync python student_edition/desk_practicum.py` after setup, from either the checkout or the extracted ZIP. `output/desk_practicum/` gets the weekly evidence for all three candidates, the trial register, the selected rule’s later ledger and the fictional auction tickets. Every output is synthetic; a defensible rejection or halt earns full credit.
+
+After installing the locked environment, run `make student-edition` to create **`output/quant-research-student.zip`**. The extracted ZIP includes its own illustrated lesson index, all 165 runnable labs, editable synthetic inputs and the workbook. The historical guide in this checkout has a separate data-use scope. See the [publisher’s review and product description](docs/student-edition-review.md) and [six reusable authoring prompts](docs/course-author-prompts.md).
 
 ## First five minutes
 
-From a terminal on macOS or Linux, with Python 3.11–3.14 and [uv](https://docs.astral.sh/uv/) installed:
+Open `index.html` in your browser to read the course. To run the labs on macOS, Windows or Linux, open a terminal in the directory containing `pyproject.toml`, with Python 3.11–3.14 and [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
-# In the project folder containing pyproject.toml
 uv sync --locked
-open index.html                         # macOS; elsewhere open it in a browser
-uv run python examples/01_first_bars.py
+uv run --offline --no-sync python examples/01_first_bars.py
 ```
 
-Installation needs internet. After setup, use `.venv/bin/python examples/01_first_bars.py` to run entirely offline. Without uv, create a virtual environment with `python3 -m venv .venv` and install `yfinance==1.8.0`, `pandas>=2.2,<4` and `scikit-learn>=1.5,<2` into it. The checked-in uv lock is the reproducible environment.
+Installation needs internet. The second command runs entirely offline and prints a source label, row count and price ranges in dollars per share. The checked-in uv lock is the reproducible environment. If you are using the extracted student ZIP rather than the source checkout, follow its [workbook setup](student_edition/workbook.html#setup) instead.
 
 Run `make run` to replay all numbered examples in order from their saved samples, without network access. Each example prints its filename and results; execution stops with an error if an example fails.
 
 ## How the labs work
 
-The [financial review of all 153 labs](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
+The [financial review of every lab](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
 
-- **No flags:** load the saved, small Yahoo input in `samples/` and execute the real `explore()` calculation. This is not a mock API or a canned stdout transcript.
+- **No flags:** load the saved input in `samples/` and execute the real `explore()` calculation. The input names its provider(s); it is not a mock API or a canned stdout transcript.
 - **`--practice`:** generate this lesson’s original classroom input and execute the same calculation. A CSV from this mode records the scenario version. In the student ZIP the default saved input is also synthetic.
-- **`--live`:** execute that example’s `fetch()` against Yahoo, then run the same calculation. Results can change and the service can throttle. Failure exits nonzero; there is no silent fallback or overwrite of the sample. Local yfinance transport/cache state lives under `.cache/`.
-- **`--csv PATH`:** export all result rows, source mode and UTC capture time. It works with either input mode; an existing destination file is replaced.
+- **`--input my-case.json`:** replay an edited **copy** of the lesson JSON without fetching or recording. Leave `samples/` alone. The terminal and CSV label the result **Local experiment** and identify the parent source, its declared capture time or scenario, and the SHA-256 of the exact bytes used. The hash identifies the file, not the truth of its contents. Use numbers for measurements, text for labels and JSON `null` for a missing cell. A boolean is not a price or a count. Wrong lesson IDs, ambiguous source labels, duplicate columns, nested cells and truncated rows are rejected.
+- **`--live`:** execute that example’s `fetch()` against its named source(s), then run the same calculation. Most labs use Yahoo; Lab 160 pairs KRED’s published VKOSPI with Naver’s KOSPI 200, and Lab 161 pairs KRED with Yahoo VIX. Results can change and services can throttle. Failure exits nonzero; there is no silent fallback or overwrite of the sample. Local yfinance transport/cache state lives under `.cache/`.
+- **`--csv PATH`:** export all result rows with the source information for the selected mode. An existing output file is replaced. Choose a destination outside `samples/` and different from the input file.
 - **`--record`:** deliberately replace *only this lab’s* saved input after a successful live fetch and calculation. Rebuild the HTML with `make guide` to display the new result. Do not combine with `--live`.
 
 ```sh
-uv run python examples/09_eps_basis.py --live
-uv run python examples/12_watchlist.py --csv output/watchlist.csv
-uv run python examples/50_research_scorecard.py --csv output/research_scorecard.csv
-uv run python examples/100_walkforward_audit.py --csv output/walkforward_audit.csv
-uv run python examples/105_paper_trade_ticket.py --csv output/paper_trade_ticket.csv
-uv run python examples/111_walkforward_probabilities.py --csv output/ml_probability_audit.csv
-uv run python examples/135_execution_stress.py --csv output/135_execution_stress.csv
-uv run python examples/136_mean_reversion_zscore.py --csv output/136_mean_reversion_zscore.csv
+uv run --offline --no-sync python examples/12_watchlist.py --csv output/watchlist.csv
+uv run --offline --no-sync python examples/50_research_scorecard.py --csv output/research_scorecard.csv
+uv run --offline --no-sync python examples/100_walkforward_audit.py --csv output/walkforward_audit.csv
+uv run --offline --no-sync python examples/105_paper_trade_ticket.py --csv output/paper_trade_ticket.csv
+uv run --offline --no-sync python examples/111_walkforward_probabilities.py --csv output/ml_probability_audit.csv
+uv run --offline --no-sync python examples/135_execution_stress.py --csv output/135_execution_stress.csv
+uv run --offline --no-sync python examples/136_mean_reversion_zscore.py --csv output/136_mean_reversion_zscore.csv
 make check                             # rebuild all HTML; run offline tests
 ```
 
-Start by changing `explore()` and replaying the same input. Edit `fetch()` and use `--live` only when you want to change the ticker, period or endpoint. A JSON sample has a lesson ID, provider, library version, capture timestamp, column labels and rows. Samples are normalized inputs to the tutorial, **not full raw API responses**. A collection time is not a market timestamp, an earnings release date or a guarantee of final prices.
+To change a calculation, edit `explore()` and run it on the same input. To change an observation, use `--input` instead: the [Lab 50 exercise](student_edition/workbook.html#input-experiment) shows exactly which cell to blank and which results should survive. Edit `fetch()` and use `--live` only to change the ticker, period or endpoint. A historical JSON sample has a lesson ID, provider, yfinance version when used, capture timestamp, column labels and rows. Samples are normalized inputs to the tutorial, **not full raw API responses**. A collection time is not a market timestamp, an earnings release date or a guarantee of final prices.
 
 ## Route through the course
 
 Start any lesson with **Financial meaning**. Before the commands, chart or Python walkthrough, it explains why a reader might care about that particular financial question, how to interpret the answer, and what the answer cannot establish. The lesson-specific introductions live in [financial_meaning.py](financial_meaning.py).
 
-Next, **New terminology** expands acronyms and explains the concepts and units used in that lab’s calculation. The definitions live in [terminology.py](terminology.py) or alongside the trading model in the lesson’s `TERMS` dictionary.
+Next, **Theory behind the example** explains the calculation itself. For example, [Lab 41](lessons/41_benchmark_beta.html#theory) shows how two funds can move in perfect lockstep yet have a beta other than one; [Lab 154](lessons/154_tail_contributions.html#theory) explains why a holding’s own worst days need not drive the portfolio’s losses. The theory lives in each numbered Python file’s opening docstring and appears in both editions. Hypothetical numbers in these notes illustrate the reasoning; the result tables below them come from the lab’s input.
+
+**New terminology** expands acronyms and explains the concepts and units used in that lab’s calculation. The definitions live in [terminology.py](terminology.py) or alongside the trading model in the lesson’s `TERMS` dictionary.
 
 Choose **Visualization** in any lesson to see its saved observations as a chart, coverage grid, or listing/audit display. **Inspect visual data** reveals the values used. Some lessons offer a second view for quantities that need a different scale: the scorecard, for example, shows excess return separately from the number of usable closes.
 
-The Python panels highlight the runnable source and keep line numbers outside the code. The visuals and colors are built into the static guide: reading requires no server or charting package. `uv sync --locked` installs the build tools (Matplotlib and Pygments) for `make guide` and `make check`. If installing manually, add `matplotlib`, `numpy`, and `pygments` before rebuilding the HTML.
+Finish with **What this result cannot establish**. For example, [Lab 104’s limit](lessons/104_earnings_reaction.html#limits) explains why a next-open gap relative to QQQ does not isolate the effect of earnings. The student edition carries the same lesson-specific limit beside results calculated from its own invented data.
+
+The Python panels highlight the runnable source and keep line numbers outside the code. Reading the static guide requires no server or charting package. `uv sync --locked` installs the runtime and the build tools for `make guide`, `make check` and `make student-edition`. If you use pip instead, follow the [manual setup](index.html#pip-setup): the runtime packages suffice for replay, but building either the HTML or the student ZIP also requires Matplotlib and Pygments.
 
 | Track | Lessons |
 |---|---|
@@ -92,6 +101,9 @@ The Python panels highlight the runnable source and keep line numbers outside th
 | **[136–145 · Mean reversion](index.html#track-136)** | Prior-window z-score, simple RSI(2), three down closes, lower-band re-entry, weak range close, half-gap recovery, volume-weighted discount, failed breakdown, uptrend pullback and high-volume selloff. |
 | **[146–150 · Trend and regime strategies](index.html#track-146)** | Prior-channel breakout, bullish EMA crossover, narrow-range release, dual-horizon momentum and a [reversion/breakout regime switch](lessons/150_regime_switch.html). |
 | **[151–153 · From prices to a fair trading-model comparison](index.html#track-151)** | Build a label from SPY price fields, follow a fixed signal into a costed account, then change the ridge training label without changing the order convention. |
+| **[154–157 · Risk desk: explain and test a portfolio loss limit](index.html#track-154)** | Reconcile component expected shortfall, forecast with filtered historical simulation, diagnose breach clustering and score competing VaR/ES pairs with uncertainty. |
+| **[158–161 · VIX, VKOSPI and realized Korean equity risk](index.html#track-158)** | Convert a VIX level to a 30-day move scale, compare close- and range-based estimates for the KOSPI Composite, test a VKOSPI quote on the KOSPI 200 and align US and Korean closing marks. |
+| **[162–165 · Option strategy desk](index.html#track-162)** | Compare a listed SPY ATM IV with earlier 10- and 20-return RV. Price straddle, iron-condor and collar tickets using bid/ask sides and entry fees. Each saved input is a separate capture, not a chain history; every expiry P/L is a scenario. |
 
 **Run the connected case study offline:**
 
@@ -136,7 +148,7 @@ Every HTML lesson links to its runnable `.py` file, the captured JSON input, ups
 
 ## Validation
 
-`make check` rebuilds all 155 historical-guide HTML pages and runs the offline tests, including a real CLI replay of all 153 examples in numeric order. The review regressions in [tests/test_review_regressions.py](tests/test_review_regressions.py) use small counterexamples to check ticker alignment, date and return validation, trade costs and allocations, the 2025 evaluation boundary, option quotes and counts, valuation inputs, and insufficient training histories. The [holding-period cases](tests/test_holding_period_labs.py) include an overnight-only gain that an opening buyer cannot collect.
+`make check` rebuilds all 167 historical-guide HTML pages and runs the offline tests, including a real CLI replay of all 165 examples in numeric order. The review regressions in [tests/test_review_regressions.py](tests/test_review_regressions.py) use small counterexamples to check ticker alignment, date and return validation, trade costs and allocations, the 2025 evaluation boundary, option quotes and counts, valuation inputs, and insufficient training histories. The [holding-period cases](tests/test_holding_period_labs.py) include an overnight-only gain that an opening buyer cannot collect. The [risk-desk cases](tests/test_tail_risk_labs.py) distinguish identical breach counts from identical risk forecasts. The [volatility cases](tests/test_volatility_labs.py) check units, window endpoints, source identity, stale marks and look-ahead across time zones. The [option-ticket cases](tests/test_option_strategy_labs.py) check both quote sides, fee-adjusted break-evens, asymmetric wings, signed hedge costs and strictly prior RV.
 
 Weekly OHLCV fields stay unknown when any supplied daily value for that field is missing. Quarterly distribution totals stay unknown when any supplied dividend field is missing; the ledger also shows how many fields were missing. Neither check detects sessions absent entirely from the input. Option activity remains separate by expiry and side, and nonfinite quotes, IV and activity counts are unavailable rather than usable observations.
 
@@ -144,4 +156,4 @@ Quant price panels require unique ISO date labels and unique asset columns. Retu
 
 ## Data and use limits
 
-The historical Yahoo captures and the pages built from them are for personal educational use. The site does not contact Yahoo when opened. Captured data may be delayed, partial, revised, or missing; a live session can be incomplete. Today's screen, constituent list, calendar, valuation table and option chain are not point-in-time backtest datasets. The project does not grant redistribution or commercial market-data rights. Consult the [upstream data-use notice](https://ranaroussi.github.io/yfinance/) and the terms it links to before sharing market data. Reference: [pinned changelog](https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst).
+The historical Yahoo, KRED and Naver captures and the pages built from them are for personal educational use. The site does not contact the providers when opened. Captured data may be delayed, partial, revised, or missing; a live session can be incomplete. Today's screen, constituent list, calendar, valuation table and option chain are not point-in-time backtest datasets. The project does not grant redistribution or commercial market-data rights. Consult the [upstream data-use notice](https://ranaroussi.github.io/yfinance/) and the terms it links to before sharing market data. Reference: [pinned changelog](https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst).

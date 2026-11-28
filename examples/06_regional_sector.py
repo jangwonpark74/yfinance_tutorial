@@ -9,6 +9,14 @@ Turn fractional market weight into a labelled percentage. Missing names or ratin
 Change GB to US in fetch and run with --live. Does the same sector key return the same securities?
 
 A region-scoped sector listing is a current provider view, not a historical membership file or a list of portfolio weights.
+
+Theory
+------
+A constituent weight has a denominator: the sector in the specified region. A reported weight
+of 0.06 represents six of every hundred units in that sector measure, not 6% of the eight
+names displayed. Renormalizing the short list to 100% would answer “how large among these
+names?” rather than “how large in the sector?” A company can gain weight without growing if
+the rest of its sector shrinks.
 """
 
 import yfinance as yf

@@ -8,6 +8,15 @@ Evaluate several stock/bond allocations on one common covariance estimate.
 Replace TLT returns by a positive multiple of SPY returns. What becomes of diversification?
 
 A higher diversification ratio does not imply higher expected return or smaller maximum drawdown.
+
+Theory
+------
+The numerator weights each asset’s standalone volatility as if all risk pointed in the same
+direction; the denominator uses the actual covariances. For equal weights in two uncorrelated
+assets of equal volatility, the ratio is √2. If the two returns instead move perfectly
+together in the same direction, it is one. A larger ratio describes more cancellation
+relative to that mix’s own numerator; it need not identify the mix with the lowest absolute
+volatility.
 """
 
 import numpy as np

@@ -9,6 +9,14 @@ Divide current assets by positive current liabilities. Compare this unitless mul
 Hold working capital constant but increase both sides by the same amount. What happens to the ratio?
 
 This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that assets can be sold quickly.
+
+Theory
+------
+Working capital measures a dollar cushion; the current ratio measures coverage per dollar
+due. Suppose a firm with $120 of current assets and $100 of current liabilities borrows
+another $30 short term and keeps the cash. Its $20 cushion is unchanged, but its ratio falls
+from 1.20 to about 1.15. Neither number tells you whether receivables will arrive before the
+bills fall due.
 """
 
 import yfinance as yf

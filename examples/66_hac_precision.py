@@ -8,6 +8,15 @@ Combine sample autocovariances with Bartlett weights before taking the standard 
 Set L to zero, then ten. Explain the units of the resulting error bars.
 
 Bandwidth five is illustrative. HAC addresses certain dependence, not regime change or selection bias.
+
+Theory
+------
+For an average of n independent daily returns, variance of the average is daily variance
+divided by n. Dependence adds cross-day covariance terms. Here the five-lag estimate adds
+twice each lag covariance, with a larger weight for nearby pairs, before dividing by n and
+taking the square root. Positive persistence can widen the standard error; alternation can
+narrow it. Both columns attach uncertainty to the same mean, not to the return on the next
+trade.
 """
 
 import numpy as np

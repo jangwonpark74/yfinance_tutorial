@@ -8,6 +8,15 @@ Group held-out probabilities into three fixed bands. Compare the group's average
 Try narrower bands. If the apparent calibration improves but a band now has only two observations, how much evidence did you gain?
 
 Reliability is not profitability or proof of discrimination. The exercise describes probabilities for an adjusted close-to-close return, not tradable odds.
+
+Theory
+------
+Calibration asks whether events assigned a probability p occur about p of the time. Ten
+forecasts near 60% with six subsequent up days could be well calibrated as a group, even
+though four individual calls would be wrong if treated as certain. A model that always
+predicts the unconditional up rate could also be calibrated while distinguishing no dates at
+all. Compare observed frequency with the mean forecast actually inside the bin, not the bin
+midpoint or the fraction of trades that made money after fees.
 """
 
 import pandas as pd

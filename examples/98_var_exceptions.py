@@ -8,6 +8,15 @@ Estimate a 95th loss percentile from the preceding 126 observations and count st
 Remove the shift and compare the breach counts. Explain why the resulting test is not prospective.
 
 Frequency alone does not check clustering or loss severity. Short samples can differ from nominal coverage by chance.
+
+Theory
+------
+An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The
+rolling 126-loss history must exclude today: otherwise a severe loss could raise the very
+limit against which it is judged. Equality does not count as a breach here. The nominal 5% is
+a long-run calibration target, not a quota for every window. One very severe breach and one
+marginal breach count equally, so frequency alone cannot validate a reserve for tail
+severity.
 """
 
 import pandas as pd

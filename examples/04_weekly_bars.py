@@ -9,6 +9,15 @@ Count observed sessions in each group. Leave an aggregate field unknown if any o
 Replace the closing aggregation with a mean and compare. Why would that not be a weekly closing price?
 
 Week ending is a bucket label, not necessarily a trading date. Boundary weeks and holiday weeks may have fewer than five observations.
+
+Theory
+------
+Aggregation depends on what the field measures. Volume is a flow: add the shares traded. High
+and low are extremes: keep the maximum and minimum, even if they happened midweek. Open and
+close are endpoints, so averaging the daily closes would answer a different question. In a
+four-session holiday week, 100 shares each day means 400 shares, not weaker daily activity
+than a five-session week at the same pace. The Friday label names a bucket; it need not be a
+trading date.
 """
 
 import pandas as pd

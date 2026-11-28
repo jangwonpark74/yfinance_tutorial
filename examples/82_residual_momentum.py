@@ -8,6 +8,15 @@ Fit an intercept and beta on 126 older returns; sum unexpected returns on the fo
 Fit the model on the score window itself. Why would summing the residuals then be uninformative?
 
 A one-factor residual can still contain omitted-factor, sector and estimation risk.
+
+Theory
+------
+Fit an intercept and SPY slope on the earlier window, then ask how much of each later QQQ
+move the frozen relationship failed to explain. With an intercept of 0.1% per day, beta of
+1.5 and a 1% SPY gain, a 2% QQQ gain leaves a +0.4 percentage-point residual. The column
+accumulates these differences by addition; it is not compounded hedge wealth. A persistent
+residual could reflect a changed market sensitivity rather than an independent source of
+alpha.
 """
 
 import pandas as pd

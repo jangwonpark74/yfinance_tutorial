@@ -8,6 +8,15 @@ Estimate a one-day 95th loss percentile, then average the observed losses at or 
 Try a 99% cutoff. How many observations support the tail mean now?
 
 Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.
+
+Theory
+------
+A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the
+selected losses?” Making an already extreme loss larger can increase the mean without moving
+the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or
+above it gets equal weight. With repeated losses at the boundary this can include more than
+5% of days. It is not the exact fractional-tail estimator used for portfolio attribution in
+Lab 154.
 """
 
 import lab

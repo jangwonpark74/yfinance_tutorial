@@ -8,6 +8,14 @@ Accumulate squared negative and positive moves separately, then divide by total 
 Compare downside share with the percentage of negative days. Why can they disagree?
 
 Uses daily observations around zero; it is not intraday realized semivariance.
+
+Theory
+------
+The denominator is the sum of squared returns about zero, not sample variance about a fitted
+mean. For returns of +1%, +1% and −2%, the downside contributes 4 of 6 squared percentage
+points, or two thirds of the total, despite only one loss. The two shares add to 100%
+whenever any return is nonzero. They measure how much squared movement each side supplied,
+not the chances of an up or down day.
 """
 
 import numpy as np

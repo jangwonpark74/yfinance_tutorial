@@ -8,6 +8,14 @@ Estimate the mean and sample scale on a lagged window before evaluating the curr
 Multiply only the last return by five. Which baseline columns must not change on that row?
 
 A two-standard-deviation move does not imply a normal tail probability in financial data.
+
+Theory
+------
+A prior-window z-score asks how unusual one daily return was on the scale that existed before
+it occurred. If the previous mean were zero and the previous standard deviation 1.5%, today’s
+−3% return would score −2. Including today in the reference could shift the mean down and
+widen the scale, making the very shock being measured look less exceptional. A z-score has no
+return units, and −2 is not a tail probability without a distributional model.
 """
 
 import pandas as pd

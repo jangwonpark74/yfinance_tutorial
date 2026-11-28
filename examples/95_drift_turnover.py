@@ -8,6 +8,14 @@ Rebalance to equal weight every 21 observations and compare the target with hold
 Replace both asset return paths with the same series. What turnover remains after inception?
 
 Traded percent is the sum of absolute risky-asset changes, not half-turnover. A 10% switch between two ETFs trades 20% of wealth.
+
+Theory
+------
+The order is the difference between desired and currently held weights, not between two
+instructions issued weeks apart. If a 50/50 pair has drifted to 60/40, restoring the same
+target sells 10% of wealth and buys 10%. This lab’s absolute risky-notional convention
+reports 20% traded, not zero and not the one-way 10% sometimes called turnover. The initial
+move from cash also consumes trading notional even though no security is sold.
 """
 
 import numpy as np

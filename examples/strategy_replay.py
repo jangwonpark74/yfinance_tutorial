@@ -18,6 +18,16 @@ def signal(enter, **evidence):
     return values
 
 
+def crossover_evidence(rows):
+    """Summarize the EMA ledger without dropping signals whose orders did not fill."""
+    events = rows['Rule state'].eq('Enter')
+    counts = {'Positive EMA spreads': rows['EMA spread'].gt(0).sum(), 'Bullish crossovers': events.sum(),
+              'Opening orders submitted': rows.Requested.gt(0).sum(), 'Filled round trips': rows.Shares.gt(0).sum()}
+    tickets = rows.loc[events, ['Signal date', 'Prior EMA spread', 'EMA spread', 'Trade date',
+                                'Requested', 'Shares', 'Net USD']]
+    return counts, tickets
+
+
 def replay(frame, decide):
     bars = tr.checked_bars(frame)
     signal_rows = decide(bars)  # only backward-looking operations in each rule

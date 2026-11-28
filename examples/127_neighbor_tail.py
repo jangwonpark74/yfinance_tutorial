@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare six worst neighbors with the single worst. Which gives more stable sizing, and which hides an extreme loss?
 
-Only six observations define each tail average; repeated or overlapping neighbors reduce the effective sample. These are simulated fills on historical bars, not broker transactions.
+Only six observations define each tail average; repeated or overlapping neighbors reduce the effective sample. A simulated fill is not a broker transaction.
+
+Theory
+------
+First choose 60 comparable earlier feature vectors without consulting their future payoffs.
+Then average the six worst realized session returns among those neighbors. This estimates the
+severity of the local lower tail, not the return of the sixth-worst neighbor alone. Making
+the single worst outcome worse can shrink the allocation even when the boundary of the worst
+six stays fixed. Six historical losses offer little information about shocks unlike any of
+the neighbors.
 """
 
 import numpy as np

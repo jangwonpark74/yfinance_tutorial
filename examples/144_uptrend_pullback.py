@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Find a three-day selloff that failed the trend filter. Inspect what the unfiltered next-session trade would have earned after fees.
 
 Long moving averages react slowly at turning points. Filtering losses can also discard profitable rebounds.
+
+Theory
+------
+This rule makes a conditional reversal hypothesis: a three-session fall of at least 2% might
+mean something different above the 200-session average than below it. Two identical pullbacks
+can therefore produce opposite entry decisions. The slow condition compares today’s price
+level with its average; it does not require the average itself to be rising. To test whether
+that filter adds value, the useful comparator is the same pullback rule without the slow
+condition, on the same eligible sessions and after the same costs.
 """
 
 import lab

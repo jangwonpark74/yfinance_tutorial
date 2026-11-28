@@ -8,6 +8,14 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Compare the first re-entry with the earlier below-band session. Which part of the rebound has already happened before an order can be submitted?
 
 A moving band can fall toward price. A re-entry does not necessarily mean the price rose.
+
+Theory
+------
+Each day’s lower band equals its own rolling mean minus two rolling standard deviations,
+including that day’s close. Re-entry means yesterday’s close was below yesterday’s band and
+today’s close is at or above today’s band. Even an unchanged price can re-enter if the band
+drops far enough. The two-standard-deviation construction is a moving reference for this
+rule, not a claim that exactly 95% of future stock prices lie between the bands.
 """
 
 import lab

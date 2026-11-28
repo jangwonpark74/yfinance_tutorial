@@ -7,21 +7,10 @@ import numpy as np
 import pandas as pd
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-sys.path.insert(0, str(EXAMPLES))
-import trade_replay as tr
-from practice_data import practice_frame, SCENARIO
-
-
-def paired_interval(active_bp, block=5):
-    """Circular moving-block percentile interval for the paired mean, in bp/session."""
-    values = np.asarray(active_bp, dtype=float)
-    if block < 1 or len(values) < 2 * block or not np.isfinite(values).all():
-        raise ValueError("need finite paired observations and at least two complete blocks")
-    rng = np.random.default_rng(913)
-    starts = rng.integers(len(values), size=(2000, (len(values) + block - 1) // block))
-    indices = (starts[:, :, None] + np.arange(block)) % len(values)
-    means = values[indices.reshape(2000, -1)[:, :len(values)]].mean(axis=1)
-    return np.quantile(means, [0.025, 0.975])
+sys.path[:0] = [str(EXAMPLES.parent), str(EXAMPLES)]  # direct ZIP execution and numbered scripts' sibling imports
+from examples import trade_replay as tr  # noqa: E402
+from examples.practice_data import practice_frame, SCENARIO  # noqa: E402
+from examples.quant_input import paired_interval  # noqa: E402
 
 
 def audit():

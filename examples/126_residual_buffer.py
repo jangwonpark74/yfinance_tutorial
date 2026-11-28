@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Raise the residual percentile from 90 to 95. Compare the resulting share counts before looking at P/L.
 
-This empirical residual buffer has no guaranteed coverage under dependent, shifting market conditions. These are simulated fills on historical bars, not broker transactions.
+This empirical residual buffer has no guaranteed coverage under dependent, shifting market conditions. A simulated fill is not a broker transaction.
+
+Theory
+------
+Measure past overprediction as forecast minus realized return on dates not used to fit ridge.
+A positive high quantile of those errors estimates how far to lower the next forecast; a
+negative one is floored at zero so the “buffer” never boosts a forecast. For example, +15 bp
+from the model with a 50 bp buffer becomes −35 bp before the fee allowance and exposure cap.
+One buffer is shared across dates, so it can be too small precisely when market conditions
+become more variable.
 """
 
 import numpy as np

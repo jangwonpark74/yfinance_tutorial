@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Inspect the fitted coefficients and identify one feature removed by the penalty. Does removing it from the input change the first order?
 
-A zero coefficient is conditional on this penalty and the other predictors, not proof that the feature is useless. These are simulated fills on historical bars, not broker transactions.
+A zero coefficient is conditional on this penalty and the other predictors, not proof that the feature is useless. A simulated fill is not a broker transaction.
+
+Theory
+------
+Lasso penalizes the sum of absolute standardized slopes. Unlike a squared penalty, its sharp
+corner at zero can make a fitted slope exactly zero, so an input may drop out of the forecast
+entirely. With two closely related momentum features, one can survive while the other
+disappears even if both carry similar information. A zero slope is not proof that the market
+variable is irrelevant. It means this penalized fit did not need it to set the predicted
+session return against the fee hurdle.
 """
 
 from sklearn.pipeline import make_pipeline

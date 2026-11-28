@@ -8,6 +8,15 @@ Square negative returns, average across all days, and compare the resulting scal
 Change the daily target from zero to a small positive hurdle and recompute both the shortfall and the numerator.
 
 The Sortino ratio uses zero daily target and a 252-observation convention, not a cash-rate series.
+
+Theory
+------
+Downside deviation measures shortfall from a chosen target, here zero. Square each
+below-target return, count all other days as zero, average over all days and take the square
+root. A single −2% day and three flat days have a daily downside deviation of 1%; taking the
+standard deviation of only the losing days would miss the frequency altogether. With no
+downside observations the Sortino denominator vanishes, so the lab does not report a finite
+reward-to-downside ratio.
 """
 
 import numpy as np

@@ -7,7 +7,15 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Use equal instead of distance weights. Inspect a date whose action changes rather than comparing only the final balances.
 
-Consecutive neighbors share history and their votes are not independent evidence. These are simulated fills on historical bars, not broker transactions.
+Consecutive neighbors share history and their votes are not independent evidence. A simulated fill is not a broker transaction.
+
+Theory
+------
+The vote estimates a particular event: did the next open-to-close move exceed the two-sided
+fee hurdle? The 35 neighbors are chosen in standardized feature space and closer ones carry
+more weight, so the returned probability need not equal a simple count divided by 35. Even a
+strong weighted majority says nothing about how large the losing minority’s losses were. The
+55% gate controls participation, not expected dollar profit or statistical confidence.
 """
 
 from sklearn.pipeline import make_pipeline

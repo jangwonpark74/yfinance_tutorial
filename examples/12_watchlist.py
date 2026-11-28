@@ -9,6 +9,14 @@ Export with --csv output/watchlist.csv. Inspect each ticker’s observation date
 Blank out the last close for one symbol in a copy of the input. Which fields should become missing and which earlier date should remain visible?
 
 At panel end means aligned within this response, not guaranteed current by an exchange calendar. Price change excludes cash distributions and is not a trading recommendation.
+
+Theory
+------
+“Last price known” and “return for the panel’s last interval” are different questions. A
+Friday close with no Thursday close can be current and still have no measurable daily change.
+Conversely, a Thursday close can be the last valid level while the rest of the panel has
+reached Friday. Retaining a date and a status beside each level prevents a watchlist from
+silently comparing returns earned over different intervals.
 """
 
 import pandas as pd
@@ -27,7 +35,7 @@ def fetch():
 
 
 def explore(frame):
-    prices = frame.set_index("Date").sort_index().reindex(columns=SYMBOLS)
+    prices = lab.usable_prices(lab.daily_panel(frame).reindex(columns=SYMBOLS))
     rows = []
     for symbol, series in prices.items():
         last = series.last_valid_index()

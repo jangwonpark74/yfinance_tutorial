@@ -7,7 +7,15 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Cut the number of stages in half and compare the first changed decision. Are the changes clustered around the fee hurdle?
 
-More boosting stages can fit noise. Testing repeatedly on 2025 spends the same holdout. These are simulated fills on historical bars, not broker transactions.
+More boosting stages can fit noise. Testing repeatedly on 2025 spends the same holdout. A simulated fill is not a broker transaction.
+
+Theory
+------
+Boosting builds an additive forecast rather than averaging independent trees. Under squared
+error, the next shallow tree tries to explain what the current forecast missed. With a
+learning rate of 0.04, a fitted residual correction of +5 bp adds just +0.2 bp to the running
+forecast. Only the sum is compared with costs. Later stages can learn useful nonlinear
+corrections or fit historical noise; more stages are not new observations.
 """
 
 from sklearn.ensemble import GradientBoostingRegressor

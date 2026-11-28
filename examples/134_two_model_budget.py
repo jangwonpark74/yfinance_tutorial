@@ -7,7 +7,15 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare the same accepted trades at full size. Does the risk model reduce large losses, or mainly reduce participation?
 
-An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. These are simulated fills on historical bars, not broker transactions.
+An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. A simulated fill is not a broker transaction.
+
+Theory
+------
+Separate permission to trade from the size of the trade. The classifier must first favor
+clearing costs. If it does, the forest’s estimated absolute move sets the size: a 200 bp
+forecast gives a half-budget request under the 100 bp sizing rule. The same large move
+forecast gives no order if the probability gate fails. An absolute move treats rallies and
+declines alike; it is a scale estimate, not a stop distance or a bound on downside loss.
 """
 
 import numpy as np

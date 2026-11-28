@@ -9,6 +9,15 @@ Show actual days, selected strike and quoted call IV. The targets are labels, no
 Swap the 7-day target for 14. Does the slope change if the nearest available contract is a different expiry?
 
 Snapshots across expiries are not simultaneous. This compares observed listed maturities, not interpolated constant-maturity volatility.
+
+Theory
+------
+Volatility is quoted at an annual rate; time to expiry determines how much uncertainty can
+accumulate. Under a constant-variance illustration, cumulative variance scales as IV² × time
+in years. Thus two expiries can show identical annualized IV while the longer option spans
+more potential price movement. Conversely, a high near-term IV may reflect a single event
+concentrated into fewer days. Compare the actual days and strikes before attributing a slope
+to the passage of time.
 """
 
 import pandas as pd

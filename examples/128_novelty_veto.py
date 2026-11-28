@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare a vetoed session with the benchmark on that date. Did the veto avoid a loss or miss a gain?
 
-Unusual is not synonymous with bearish. The filter may remove some of the best days. These are simulated fills on historical bars, not broker transactions.
+Unusual is not synonymous with bearish. The filter may remove some of the best days. A simulated fill is not a broker transaction.
+
+Theory
+------
+An isolation tree repeatedly splits feature space. A point in a sparse region tends to be
+isolated in fewer splits than one buried in a dense cluster. The training contamination
+setting anchors a cutoff; the sign of the decision score tells the policy whether the current
+point looks ordinary enough to admit. No next-session returns train this detector, so a
+negative score means unusual, not an expected loss. A new market can also put more than 10%
+of test observations below the training cutoff.
 """
 
 from sklearn.ensemble import IsolationForest

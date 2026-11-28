@@ -73,6 +73,18 @@ class EquityResearch(unittest.TestCase):
         f.loc[1, "MSFT Open"] = None
         self.assertTrue(pd.isna(explore(104, f).iloc[0]["Relative gap pp"]))
 
+    def test_earnings_timestamp_belongs_to_the_exchange_session_not_just_its_hour(self):
+        from examples.practice_data import practice_frame
+
+        f = practice_frame(104)
+        actual = explore(104, f)
+        f.loc[0, 'Event time'] = '2025-02-03T21:05:00Z'  # 16:05 in New York
+        pd.testing.assert_frame_equal(explore(104, f), actual)
+        for wrong in ('2025-02-04T16:05:00-05:00', '2025-02-03T16:05:00'):
+            f.loc[0, 'Event time'] = wrong
+            with self.subTest(clock=wrong), self.assertRaisesRegex(ValueError, 'session|offset'):
+                explore(104, f)
+
     def test_ticket_is_cash_capped_and_gap_loss_can_exceed_planned_loss(self):
         f = pd.DataFrame(
             {

@@ -27,6 +27,46 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_session_measurements_do_not_depend_on_file_order_or_count_a_date_twice(self):
+        from examples.practice_data import practice_frame
+
+        for number in (2, 3, 12, 32, 33, 35, 36, 37, 38, 39, 40, 41, 42, 49, 104, 105):
+            explore = lesson(number).explore
+            frame = practice_frame(number).reset_index(drop=True)
+            with self.subTest(lab=number, case='newest first'):
+                ordered = explore(frame.copy()).reset_index(drop=True)
+                reversed_rows = explore(frame.iloc[::-1].reset_index(drop=True)).reset_index(drop=True)
+                pd.testing.assert_frame_equal(reversed_rows, ordered)
+            with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
+                explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
+
+    def test_a_bad_close_invalidates_both_adjacent_returns_but_not_the_peer(self):
+        dates = ['2025-01-06', '2025-01-07', '2025-01-08', '2025-01-09']
+        for bad in (0, -1, np.inf, np.nan):
+            f = pd.DataFrame({'Date': dates, 'SPY': [100., bad, 110., 121.], 'QQQ': [10., 11., 12., 13.]})
+            with self.subTest(value=bad):
+                rows = lesson(3).explore(f)
+                self.assertTrue(rows['SPY change %'].iloc[:3].isna().all())
+                self.assertAlmostEqual(rows['SPY change %'].iloc[-1], 10.)
+                self.assertEqual(rows['QQQ change %'].count(), 3)
+                watch = lesson(12).explore(f.iloc[:2]).set_index('Ticker')
+                self.assertEqual((watch.at['SPY', 'Last date'], watch.at['SPY', 'Status']), (dates[0], 'lagging'))
+                self.assertTrue(pd.isna(watch.at['SPY', 'Latest change %']))
+
+    def test_opening_gap_names_both_observed_dates_without_assuming_no_session_was_omitted(self):
+        # An absent Tuesday is not the same as a Tuesday bar with a missing close.
+        dates = ['2025-01-06', '2025-01-08', '2025-01-09']
+        frame = pd.DataFrame({'Date': dates, 'Open': [100., 110., np.nan], 'Close': [100., 112., 112.]})
+        result = lesson(42).explore(frame).set_index('Date')
+        wednesday = result.loc[dates[1]]
+        self.assertEqual((wednesday['From close date'], wednesday['Calendar days']), (dates[0], 2))
+        self.assertAlmostEqual(wednesday['Close to open %'], 10.)
+        self.assertAlmostEqual(wednesday['Compounded %'], wednesday['Close move %'])
+        self.assertNotIn('Overnight %', result)  # the missing Tuesday could hide another full session
+        thursday = result.loc[dates[2]]
+        self.assertTrue(pd.isna(thursday['Compounded %']))
+        self.assertEqual(thursday['Close move %'], 0.)
+
     def test_weekly_bars_keep_incomplete_fields_unknown(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],

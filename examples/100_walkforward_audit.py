@@ -8,6 +8,15 @@ After a 63-return warm-up, form inverse-volatility targets every 21 sessions and
 Export the scorecard. Raise the one-way fee for both books, then explain any change in their net-return gap using the traded-notional column.
 
 Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.
+
+Theory
+------
+Trace one rebalance backward before reading its return. For a return at row i, the 63-return
+estimation window ends at i−2. Row i−1 is left out so that the target can be decided before
+it takes effect. The account then lets weights drift between scheduled trades. Equal weight
+faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its
+orders can have different sizes. Compare net wealth and drawdown against initial cash, not
+just the two gross returns.
 """
 
 import pandas as pd

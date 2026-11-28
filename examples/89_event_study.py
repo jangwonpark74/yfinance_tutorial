@@ -8,6 +8,15 @@ Trigger on a prior-window downside threshold and admit only events with a comple
 Remove the spacing rule and compare event counts; why would treating all outcomes as independent be misleading?
 
 Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
+
+Theory
+------
+An event is defined relative to the market’s own recent history: a loss can be extreme in a
+quiet window and ordinary in a volatile one. The forward return starts at the close after the
+trigger, so it includes neither the triggering fall nor an immediate bounce before that
+entry. Skipping overlapping holding windows avoids counting one rebound several times. It
+still leaves a conditional historical sample, not a control group showing that selloffs
+caused the later returns.
 """
 
 import pandas as pd

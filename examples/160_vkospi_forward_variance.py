@@ -1,0 +1,60 @@
+"""Did the KOSPI 200 realize the variance priced by VKOSPI?
+
+Keep the VKOSPI quote at its original date. How does the variance priced by Korean index options compare with the squared KOSPI 200 returns observed over the following 30 calendar days?
+
+Pair KRED’s published VKOSPI observations with Naver’s KOSPI 200 cash-index closes, retaining the union of observed dates. Do not substitute the KOSPI Composite, an ETF or US VIX.
+Use only origins with an exact closing observation 30 calendar days later and an intact price path. Report unscored origins as well as the completed comparisons.
+
+Change a single close inside one completed horizon. Which origin quote remains unchanged? Can a round trip to the same endpoint still produce a large realized variance?
+
+An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns.
+
+Theory
+------
+VKOSPI summarizes roughly one month of variance priced through KOSPI 200 options. Compare like with like: square the quote in volatility points, rather than subtracting a standard deviation from a variance. The realized proxy is (365/30) × Σ [100 log(Pᵢ/Pᵢ₋₁)]² over returns after the origin through expiry. Do not demean those returns or include the move into the origin. This annualization is tied to the actual 30-calendar-day interval, not to an assumed number of trading sessions.
+
+For a hypothetical quote of 20 and just one nonzero 2% log return, implied variance is 400 squared points, realized variance is 48.667 and the gap is +351.333. The entire future path is needed to know that gap; at the origin, only 400 is observable. A positive gap on a single path is not the difference between two conditional expectations. Requiring a close on the exact expiry also changes the set of origins studied.
+"""
+import numpy as np
+import pandas as pd
+
+import lab
+import volatility_input as vol
+
+DATA_PROVIDER = lab.KRED_NAVER
+CAPABILITY = ('KRVKOSPI + KPI200 daily closes', '30-calendar-day implied versus subsequent realized variance', 25)
+
+
+def fetch():
+    return pd.concat([vol.vkospi(), vol.kospi200()], axis=1).sort_index().rename_axis('Date').reset_index()
+
+
+def explore(frame):
+    p = vol.levels(frame, 'VKOSPI', 'KOSPI 200')
+    p.index = pd.DatetimeIndex(p.index)
+    squared = (100 * np.log(p['KOSPI 200']).diff()).pow(2)
+    rows = []
+    for start, quote in p['VKOSPI'].items():
+        end = start + pd.Timedelta(days=30)
+        path = squared.loc[(squared.index > start) & (squared.index <= end)]
+        realized = np.nan
+        if pd.isna(quote):
+            status = 'no origin quote'
+        elif end > p.index[-1]:
+            status = 'beyond sample'
+        elif end not in p.index or pd.isna(p.at[end, 'KOSPI 200']):
+            status = 'no expiry close'
+        elif pd.isna(p.at[start, 'KOSPI 200']) or path.isna().any():
+            status = 'incomplete price path'
+        else:
+            status = 'scored'
+            realized = (365 / 30) * path.sum()
+        rows.append({'Origin': start.date().isoformat(), 'Expiry': end.date().isoformat(), 'VKOSPI pts': quote,
+                     'Status': status, 'Returns': len(path) if status == 'scored' else None,
+                     'Implied var pt²': quote**2, 'Realized var pt²': realized, 'Realized vol %': np.sqrt(realized),
+                     'Variance gap pt²': quote**2 - realized})
+    return pd.DataFrame(rows).astype({'Returns': 'Int64'})
+
+
+if __name__ == '__main__':
+    lab.run(__file__, fetch, explore, provider=DATA_PROVIDER)

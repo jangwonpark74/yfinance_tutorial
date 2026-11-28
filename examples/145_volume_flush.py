@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Locate a large loss on ordinary volume and a smaller loss on high volume. Explain why neither alone qualifies.
 
 High volume is not proof of seller exhaustion; important news can attract volume and start a longer decline.
+
+Theory
+------
+The two thresholds measure different things: price change supplies direction, while volume
+relative to the previous 20-session median supplies unusual activity. High volume alone
+cannot identify forced selling because every executed share has both a buyer and a seller. An
+equally large decline can fail the rule on normal volume. A next-session rebound would be
+consistent with temporary selling pressure, but would not establish it as the cause without
+evidence about who traded and why.
 """
 
 import lab

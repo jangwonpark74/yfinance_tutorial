@@ -8,6 +8,15 @@ Construct forward labels with explicit start and end dates; exclude training sig
 Switch the strict end-date comparison to inclusive and identify the one boundary observation you have admitted.
 
 This is a boundary audit, not a model performance estimate. Additional embargo rules depend on the feature and sampling process.
+
+Theory
+------
+A supervised row has two clocks: the date of its inputs and the date when its target becomes
+knowable. For a five-session label starting three sessions before the test boundary, the
+ending price lies two sessions inside the test period. An early feature date does not make
+that target safe to train on. This lab also excludes labels ending exactly at the boundary.
+Purging prevents this particular leakage; it does not make overlapping rows within the
+training set independent.
 """
 
 import pandas as pd

@@ -9,6 +9,14 @@ Subtract the benchmark return in percentage points only if SPY also passes. Expo
 Blank an interior QQQ price, then blank an interior SPY price. Which absolute metrics survive and which benchmark-relative metrics disappear?
 
 Panel coverage is not an exchange-calendar audit. Volatility is annualized using 252 observations; adjusted-price changes are descriptive, not simulated or executable portfolio returns.
+
+Theory
+------
+Twenty adjacent daily returns require 21 closes, and their volatility depends on the
+intermediate path. Two funds can have identical endpoint gains but very different daily
+swings. The coverage gate makes both columns refer to the same complete interval instead of
+ranking a shorter history. Excess here is subtraction: a 4% fund return against SPY’s 1% is
++3 percentage points, not the growth rate of a long-fund/short-SPY trading account.
 """
 
 import pandas as pd

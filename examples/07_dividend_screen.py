@@ -9,6 +9,14 @@ Inspect the matching symbols and exchanges. These are five returned matches, not
 Raise the dividend-per-share threshold and rerun live. Why does filtering on cash per share differ from filtering on yield?
 
 A trailing payment is not a promise of a future dividend. A missing response is not evidence that no companies pay dividends.
+
+Theory
+------
+The dividend filter is a yes/no historical condition, not an income estimate. For example, a
+$10 share that paid $0.50 and a $100 share that paid $1 both pass. Their trailing cash yields
+would be 5% and 1% respectively; the filter never performs that division. Taking the first
+five matches therefore gives neither the five largest yields nor evidence that any of the
+payments will recur.
 """
 
 import pandas as pd

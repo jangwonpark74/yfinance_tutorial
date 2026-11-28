@@ -9,6 +9,14 @@ Compute changes within each column with filling disabled. A missing price or mis
 Add IWM to the symbol list and rerun live. Which rows have prices but no measurable one-session change?
 
 Do not drop incomplete rows before calculating changes: doing so can silently turn a multi-session move into a one-session return.
+
+Theory
+------
+A return belongs to a pair of prices. If one fund has closes on Monday and Wednesday but no
+Tuesday close, its Wednesday-to-Monday ratio measures two intervals, not Wednesday’s daily
+move. Computing each column’s change before comparing funds keeps both affected one-day
+returns unknown without throwing away the other fund’s valid prices. That matters when the
+next calculation averages returns across the same day.
 """
 
 import yfinance as yf
@@ -31,9 +39,9 @@ def fetch():
 
 
 def explore(frame):
-    prices = frame.drop(columns="Date")
-    changes = prices.pct_change(fill_method=None).mul(100).add_suffix(" change %")
-    return frame.join(changes)
+    prices = lab.daily_panel(frame)
+    changes = lab.usable_prices(prices).pct_change(fill_method=None).mul(100).add_suffix(" change %")
+    return prices.join(changes).reset_index()
 
 
 if __name__ == "__main__":

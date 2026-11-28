@@ -8,6 +8,15 @@ Divide close by positive EPS. Compare each multiple with the median of the other
 Replace Alphabet with another US technology stock. Before running live, write down why its business mix and fiscal calendar make it a better or worse comparison.
 
 This is a three-company comparison, not a sector percentile or a Seeking Alpha grade. Fiscal year ends differ, and a premium can reflect growth, margins or risk rather than mispricing.
+
+Theory
+------
+Leave the company being evaluated out of its own reference multiple. If the two other
+companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a
+50% premium to that reference. Adding the expensive company to its own comparison changes the
+benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable,
+but a premium can still reflect different growth, capital needs or risk rather than
+mispricing.
 """
 
 import pandas as pd

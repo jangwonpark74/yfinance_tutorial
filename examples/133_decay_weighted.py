@@ -7,7 +7,15 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Change the half-life to 252. Which historical observations gain influence even though the test dates do not change?
 
-Recent regimes can reverse; weighting recent labels more heavily sacrifices effective sample size. These are simulated fills on historical bars, not broker transactions.
+Recent regimes can reverse; weighting recent labels more heavily sacrifices effective sample size. A simulated fill is not a broker transaction.
+
+Theory
+------
+A half-life of 126 observations means weight one for the newest labeled return, one half 126
+observations back and one quarter 252 back. There is no hard cutoff. Weighting the scaler too
+ensures that “one standard deviation” and the slope penalty reflect the same emphasis on
+recent history as the fitting loss. A 63-session refit schedule is a separate choice: weights
+alter each fit; they do not update the coefficients after every new price.
 """
 
 import numpy as np

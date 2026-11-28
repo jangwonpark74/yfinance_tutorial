@@ -9,6 +9,14 @@ Scale each target relative to current price and compare the resulting distances.
 Compare mean versus median. What would one unusually high target do to each?
 
 Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.
+
+Theory
+------
+Target distance uses the current share price as its base. A $120 target is 20% above a $100
+share, but if the share rises to $120 with no analyst revision, the distance falls to zero.
+Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean
+and high summarize targets; they are not outcomes with known probabilities or a forecast of
+dividend-inclusive return.
 """
 
 import pandas as pd

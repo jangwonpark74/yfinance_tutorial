@@ -9,6 +9,14 @@ Compare each weight to the largest visible peer on a relative scale of one.
 Change the industry. Does the second company have nearly the same weight as the first?
 
 This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights.
+
+Theory
+------
+The leader-relative measure divides two weights with the same industry denominator, so that
+denominator cancels. If one name has a 6% industry weight and the leader has 12%, the smaller
+is half the weight of the leader, not half the industry. Its ratio could fall simply because
+the leader grew. Keep the original industry percentages when the question is about
+concentration rather than the ranking of peers.
 """
 
 import yfinance as yf

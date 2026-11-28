@@ -8,6 +8,15 @@ Compare a trailing 252-session return with the subwindow ending 21 sessions ago,
 Compare ranks before and after skipping the recent month. Which recent moves explain the changes?
 
 A four-ETF cross-section is for demonstration. Lookbacks are trading-session approximations, not calendar months.
+
+Theory
+------
+Both scores start at the same price 252 observed intervals ago. The skip score ends 21
+intervals before today. The full growth factor equals the skip-period factor times the
+last-month factor; you cannot remove the month by simply subtracting two simple returns. A
+hypothetical path of 100 → 120 → 108 gives +20% before the skipped month and +8% over the
+full window, with no change in the earlier history. The “month” here is a count of sessions,
+not a calendar month-end.
 """
 
 import lab

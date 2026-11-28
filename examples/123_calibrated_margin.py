@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare the success probability with the raw margin on the same ten rows. Why is a margin of 0.6 not a 60% chance?
 
-A small calibration set or changing market regime can make apparently precise probabilities unreliable. These are simulated fills on historical bars, not broker transactions.
+A small calibration set or changing market regime can make apparently precise probabilities unreliable. A simulated fill is not a broker transaction.
+
+Theory
+------
+The support-vector model produces a signed margin, not a probability measured in percent. A
+separate sigmoid maps margins to observed frequencies of clearing costs in a later slice of
+training history. This can change which margins cross a 50% probability gate without changing
+the underlying SVM fit. Using the same dates to fit the separator and calibrate it would let
+its in-sample separation stand in for out-of-sample reliability. The reserved calibration
+slice does not eliminate future shifts in that mapping.
 """
 
 from sklearn.pipeline import make_pipeline

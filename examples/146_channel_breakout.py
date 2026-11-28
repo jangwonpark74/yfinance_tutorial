@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Replace the prior channel with one including today. Explain why a close above that maximum is impossible on a valid bar.
 
 This is a one-session breakout test, not the original multi-day Turtle system. An overnight jump before entry is not earned.
+
+Theory
+------
+The channel ceiling is yesterday’s trailing maximum high, not the highest price including
+today. Including today would make a strict closing breakout impossible on a valid bar because
+the close cannot exceed its own high. An intraday excursion above the old ceiling with a
+close back below it also fails. The test asks whether a confirmed breakout carries into the
+next open-to-close interval, not whether an investor could have bought the old ceiling before
+seeing the close.
 """
 
 import lab

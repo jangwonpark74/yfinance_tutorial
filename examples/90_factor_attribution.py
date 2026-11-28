@@ -8,6 +8,15 @@ Fit an intercept and three simultaneous return exposures, then attribute the fit
 Add a duplicate SPY column. Why should rank deficiency prevent coefficient attribution?
 
 ETF proxies overlap and are not independent economic risk factors. The intercept is not proof of skill or investable alpha.
+
+Theory
+------
+With an intercept, ordinary least squares makes the average fitted residual zero on the
+estimation sample. That is why the intercept plus each factor slope times its mean return
+adds back to mean QQQ return. A large slope times a near-zero factor mean can contribute
+little to this return accounting even if that factor explains substantial day-to-day
+variation. The intercept absorbs what these three ETF proxies do not explain on average; it
+does not establish tradable alpha.
 """
 
 import numpy as np

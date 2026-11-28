@@ -1,0 +1,64 @@
+"""Which forecast priced the severity of a breach better?
+
+Two models can call exactly the same breaches yet disagree about the losses beyond the limit. How can a risk desk compare both promises on the same sessions?
+
+Score each day’s VaR and ES together against the realized 60/40 loss. Use the loss-positive form of FZ0 on every day, not just when the limit was exceeded. Lower average score is better.
+Subtract the raw score from the filtered score by outcome date. Resample those paired differences in circular blocks of 1, 5 and 20 sessions; compare the uncertainty about the same mean.
+
+Hold VaR fixed and make ES twice as large. A bigger ES softens the penalty on a severe breach; which term makes that promise costly even on quiet days? Check whether any apparent lead survives the five-day interval.
+
+The score is not a return and the interval is not a probability of future victory. Resampling the observed score differences assumes enough stability across blocks; it neither refits the models nor creates an unseen crisis.
+
+Theory
+------
+Write L for the realized loss, v for forecast VaR, e for positive forecast ES, and α for the
+tail probability. The joint score is max(L − v, 0)/(αe) + v/e + log(e) − 1. It charges for
+the excess above VaR, while the log term prevents a desk from improving its average score
+simply by promising an arbitrarily large ES. All three loss quantities must use the same
+units.
+
+Suppose nineteen losses are below a 2% VaR and the twentieth is 6%, with α = 0.05. Holding
+VaR fixed, ES forecasts of 3% and 6% both have one breach. Using percentage-point units their
+mean scores are about 2.099 and 1.792: the lower score rewards the better severity estimate.
+On the replay, subtract scores on the same outcome date before resampling blocks so a
+difficult session always enters both sides of the comparison.
+"""
+import numpy as np
+import pandas as pd
+
+import lab
+import quant_input as q
+import tail_risk as risk
+
+CAPABILITY = ('yf.download + paired FZ0 scoring', 'Joint VaR/ES score difference and paired block intervals', 3)
+
+
+def fetch():
+    return q.adjusted('SPY', 'TLT')
+
+
+def fz0(loss, var, es):
+    """Patton–Ziegel–Chen, eq. 6, sign-transformed from returns to loss percent."""
+    loss, var, es = np.broadcast_arrays(loss, var, es)
+    if not all(np.isfinite(x).all() for x in (loss, var, es)) or (es <= 0).any() or (es < var).any():
+        raise ValueError('FZ0 requires finite losses, ES > 0 and ES >= VaR; do not clip forecasts')
+    return np.maximum(loss - var, 0.) / (risk.ALPHA * es) + var / es + np.log(es) - 1
+
+
+def explore(frame):
+    tape = risk.forecasts(frame)
+    raw = fz0(tape['Loss %'], tape['Raw VaR %'], tape['Raw ES %'])
+    filtered = fz0(tape['Loss %'], tape['Filtered VaR %'], tape['Filtered ES %'])
+    difference = filtered - raw  # one paired observation per outcome date
+    rows = []
+    for block in (1, 5, 20):
+        lo, hi = q.paired_interval(difference, block)
+        rows.append({'Block (days)': block, 'Sessions': len(tape), 'Raw mean FZ0': raw.mean(),
+                     'Filtered mean FZ0': filtered.mean(), 'Mean difference': difference.mean(),
+                     'Lower 95%': lo, 'Upper 95%': hi, 'First outcome': tape['Outcome date'].iloc[0],
+                     'Last outcome': tape['Outcome date'].iloc[-1]})
+    return pd.DataFrame(rows)
+
+
+if __name__ == '__main__':
+    lab.run(__file__, fetch, explore)

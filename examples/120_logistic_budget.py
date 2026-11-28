@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare a 25% allocation with the resulting fraction of capital actually spent. What do whole shares and the opening limit change?
 
-The scaling rule is a teaching assumption, not a calibrated utility optimum. These are simulated fills on historical bars, not broker transactions.
+The scaling rule is a teaching assumption, not a calibrated utility optimum. A simulated fill is not a broker transaction.
+
+Theory
+------
+The classifier estimates the probability of a session beating the fee hurdle. The sizing rule
+answers a different question by mapping that probability onto a cash fraction: at 50% it
+commits nothing, at 60% half, and at 70% or above the full budget. This is a chosen linear
+policy between the endpoints, not a Kelly fraction derived from payoff sizes. Whole-share
+rounding and the opening limit can produce less exposure than the requested fraction,
+including zero.
 """
 
 import numpy as np

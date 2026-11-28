@@ -8,6 +8,15 @@ Use the first evaluation close as the query. Standardize with earlier observatio
 Remove the bond feature and compare the five dates, not just the average. What economic information did your notion of similarity lose?
 
 The neighbors need not be independent; consecutive dates share lookback windows. One query explains a forecast, not an estimate of forecasting skill.
+
+Theory
+------
+“Nearest” depends on the choice of ruler. Standardizing by earlier means and standard
+deviations makes a one-standard-deviation change on any input count equally in distance. Two
+such differences give distance √2, smaller than a two-standard-deviation mismatch on a single
+input. Select the neighbors without seeing their following returns, then average those
+outcomes. Correlated features can still count similar information twice, and five close
+analogues can disagree sharply about what happened next.
 """
 
 from sklearn.neighbors import NearestNeighbors

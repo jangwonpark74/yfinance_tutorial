@@ -7,7 +7,16 @@ Score every forecast against the actual open-to-close move on every held-out dat
 
 Read the error and net-return columns separately. Would you reach the same conclusion from each? Use the fill count and fees to explain a discrepancy, and specify an unseen period before doing another comparison.
 
-One familiar SPY year is a teaching holdout, not a new market trial. A smaller forecast error can coexist with a worse account. An unfilled opening order earns nothing, regardless of the label.
+Reusing a familiar evaluation year is a teaching comparison, not a new market trial. A smaller forecast error can coexist with a worse account. An unfilled opening order earns nothing, regardless of the label.
+
+Theory
+------
+Changing the training label changes what the regression is trying to learn, even when
+features, penalty and dates are identical. Suppose a feature reliably forecasts an overnight
+gap but tells you nothing about the move from open to close. It can help a close-to-close fit
+without helping the daytime order. Both ridge predictions are therefore scored against
+realized session returns on every test date. Net cash answers a separate question: only
+orders crossing the hurdle and filling can affect it, and each fill pays both fees.
 """
 import numpy as np
 import pandas as pd

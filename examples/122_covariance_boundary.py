@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Remove covariance shrinkage and compare which near-threshold ticket changes first.
 
-A common covariance matrix for winners and losers is a simplifying assumption, not a property guaranteed by markets. These are simulated fills on historical bars, not broker transactions.
+A common covariance matrix for winners and losers is a simplifying assumption, not a property guaranteed by markets. A simulated fill is not a broker transaction.
+
+Theory
+------
+Linear discriminant analysis compares the feature vector with the two class centers using a
+shared covariance matrix. Along two features that usually move together, one joint movement
+carries less new information than two independent surprises. Shrinking the covariance
+estimate limits the influence of nearly redundant directions when computing that distance.
+Under the shared-covariance model the boundary is linear; it is not evidence that the market
+truly separates profitable and unprofitable sessions with a straight line.
 """
 
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis

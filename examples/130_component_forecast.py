@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Try two instead of three components. Inspect which high-volume sessions switch from cash to invested.
 
-PCA preserves feature variation, not predictability. A low-variance component can contain useful information. These are simulated fills on historical bars, not broker transactions.
+PCA preserves feature variation, not predictability. A low-variance component can contain useful information. A simulated fill is not a broker transaction.
+
+Theory
+------
+Principal components are directions of variation in the standardized inputs. Keeping three
+projects the six features into a smaller space; ridge can shrink slopes in that space but
+cannot recover discarded directions. Two market days with the same retained coordinates get
+the same forecast even if a discarded feature combination distinguishes them. PCA never
+looked at the return target when choosing its directions, so explaining most feature
+variation need not mean preserving the best signal for trading.
 """
 
 from sklearn.pipeline import make_pipeline

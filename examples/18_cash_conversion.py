@@ -9,6 +9,15 @@ Compute operating cash flow divided by positive net income; retain unmatched yea
 Remove one cash-flow observation and replay explore(). Which row survives, and what happens to its ratio?
 
 A large ratio can reflect temporary working-capital movements. It is not proof of earnings quality.
+
+Theory
+------
+A sale on credit can raise net income this year without bringing in cash until next year.
+Later collection can raise cash flow without creating new earnings. Operating cash divided by
+positive net income therefore measures conversion for a period, not the profitability of each
+sale. When earnings approach zero the ratio can explode even with modest cash flow; when
+earnings are nonpositive this lab leaves the ratio blank rather than reversing its
+interpretation.
 """
 
 import pandas as pd

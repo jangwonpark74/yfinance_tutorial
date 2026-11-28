@@ -8,6 +8,15 @@ Freeze the scaler and the centers. Assign later sessions to their nearest center
 Compare training and test counts. Would you trust a state that looked distinctive during training but almost never occurred afterward?
 
 A cluster is a geometric grouping, not an observed economic regime. A state named higher-vol need not have a larger next move in the holdout.
+
+Theory
+------
+K-means minimizes squared distance to a center in the two standardized input coordinates.
+Cluster numbers have no inherent ordering: swapping the numbers would leave every distance
+and assignment unchanged. Naming the centers by training volatility gives the output a stable
+meaning. A test day is assigned to its nearer frozen center even if both centers are far
+away. Subsequent moves describe those assignments; they did not define the states and cannot
+establish that a new regime was discovered.
 """
 
 import numpy as np

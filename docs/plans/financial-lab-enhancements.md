@@ -2,9 +2,23 @@
 
 **Goal:** Make each runnable lesson defensible as an educational measurement, without presenting a saved snapshot as a live quote, a model score as an order, or a historical simulation as a proven edge.
 
-**Baseline:** `make test` passed 66 tests before changes. Reviewed the executable `explore()`/`decide()` paths for Labs 01–150, their offline replay outputs, and the shared data, timing, and account helpers. The [lab-by-lab review](../financial-lab-review.md) records the financial interpretation and a specific challenge for each lab. A replay is not independent verification of the vendor's observations. No inputs should be re-recorded for this work.
+**Original 150-lab baseline:** `make test` passed 66 tests before the first review. That review covered the executable `explore()`/`decide()` paths for Labs 01–150, their offline outputs, and the shared data, timing, and account helpers. The [lab-by-lab review](../financial-lab-review.md) now includes the full course. Replaying a calculation does not independently verify the provider's observations.
 
-## Implementation sequence
+## Independent review of the 161-lab edition
+
+There are two products to check: the historical guide reads saved captures; the standalone student ZIP uses invented observations. A green replay of the original rows does not tell us whether a learner would get a defensible answer after changing one input. These challenges exercise that difference.
+
+| What went wrong | How to check the corrected behavior |
+|---|---|
+| Some returns, drawdowns and signals followed file order. A zero or negative ETF close could create a fictitious move. | Reverse a price panel in [Lab 03](../../lessons/03_batch_returns.html): returns stay attached to the same dates. Duplicate a date and the calculation refuses it. Replace an interior close with `null`: that ticker loses both adjacent returns, but the other ticker remains measurable. [Lab 47](../../lessons/47_bar_audit.html) keeps invalid dates visible for diagnosis instead of pretending they are good bars. |
+| A wall-clock time could be interpreted as UTC without an offset. An absent intraday row could look just like zero shares traded. | [Lab 08](../../lessons/08_exchange_sessions.html) accepts equivalent offset-aware endpoints and preserves shortened sessions. In [Lab 34](../../lessons/34_intraday_vwap.html), remove the 09:45 row between 09:30 and 10:00: the missing-interval count rises and the proxy stays blank until a new session. With the row present at zero volume, its value contribution is known to be zero. [Lab 104](../../lessons/104_earnings_reaction.html) checks the release against the New York date **before** testing its hour. |
+| Lab 23 summed *every* non-period column. Adding an unrelated numeric ID changed the buy share without adding any analyst. | In the student edition of [Lab 23](../../lessons/23_rating_mix.html), add an ID of 99 to the first classroom row. Six buys out of ten opinions must remain 60%; the ID is not 99 new opinions. Missing or impossible counts withhold the denominator; an explicit zero still counts as observed. |
+| [Lab 42](../../lessons/42_overnight_session.html) called every opening gap overnight, even if a whole trading day was missing. | With a Monday close of 100 and the next observed open of 110 on Wednesday, the **10% move over two calendar days** is identifiable. A one-session overnight return is not. The CSV now labels the old `Overnight %` column `Close to open %` and gives both endpoint dates. A long weekend is not, by itself, a data error. |
+| The workbook asked readers to change a copy, but the runner only read the original. Copying the first command block could also issue a live request. | Every lesson now opens with a stand-alone offline command. Use `--input` on a copy: the CLI and exported CSV label it **Local experiment** with the declared parent and file hash. Run the [two-CSV exercise](../../student_edition/workbook.html#input-experiment) in either edition; QQQ and SPY gaps have different effects. Recording validates the would-be replay before replacing a sample. |
+
+**What remains unverified:** ISO dates and a contiguous intraday prefix do not prove that a venue was open, that a bar was final or that no entire day was omitted. The earnings lab uses a fixed 16:00 New York filter, not an authoritative early-close calendar. The source label identifies the declared provider or scenario, not independently authenticated observations. The [research questions below](#subsequent-research-not-part-of-this-implementation) need new evidence rather than more replays of the same files.
+
+## Implementation sequence for the earlier 150-lab edition
 
 | Step | Evidence and risk | Change and acceptance check |
 |---|---|---|
@@ -16,9 +30,9 @@
 
 **Delivery discipline:** For each behavioral step, add or extend a focused offline regression, observe it fail, make the smallest fix, rerun the focused tests, and sample the actual output. Then run `make check` (site build, local links, all 150 CLI replays and full test suite). No new dependency, live request, commit, portfolio allocation or optimized trading threshold is required.
 
-## Delivered and verified
+## Verification record for the earlier 150-lab edition
 
-Steps 1–5 are implemented. `make check` rebuilds 152 HTML pages and the lab-by-lab Markdown review; its 72 offline tests include all 150 command-line replays, the missing-data and risk-window regressions, local link checks, and reconciliation of both summary CSVs against all 39 dated trade ledgers. No sample was refreshed.
+At that release, steps 1–5 were implemented. `make check` rebuilt 152 HTML pages and the lab-by-lab Markdown review; its 72 offline tests included all 150 command-line replays, the missing-data and risk-window regressions, local link checks, and reconciliation of both summary CSVs against all 39 dated trade ledgers. No sample was refreshed.
 
 Two useful instructor demonstrations from the saved replays:
 

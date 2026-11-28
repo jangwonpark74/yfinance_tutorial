@@ -8,7 +8,15 @@ Subtract SPY’s weight from QQQ’s and convert the difference to percentage po
 
 Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector?
 
-Weights are provider snapshots, not necessarily from exactly the same reporting date. This is a relative allocation, not return attribution.
+Two funds can report their weights on different dates. A difference in sector weights compares allocations; it does not tell you how much that sector contributed to either fund’s return.
+
+Theory
+------
+A sector tilt subtracts benchmark weight from fund weight. A hypothetical 30% allocation
+against 20% is +10 percentage points, not “10% more” (it is 50% larger relative to the
+benchmark weight). The subtraction answers how many cents per invested dollar are
+reallocated. It does not attribute performance: that also depends on sector returns and which
+securities each fund held inside the sector.
 """
 
 import pandas as pd

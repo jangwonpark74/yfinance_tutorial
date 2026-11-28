@@ -8,6 +8,15 @@ Use an initial calibration median as a fixed threshold and count adjacent states
 Use a shorter rolling volatility window. Does mechanical persistence change?
 
 Adjacent rolling windows share observations; apparent state persistence need not imply a tradable regime.
+
+Theory
+------
+Each transition row estimates a different conditional frequency: count transitions from that
+row’s starting state into “High” and divide by all transitions out of that state. No observed
+departures means no estimate. Successive 20-day volatility windows share 19 returns, so a
+high-to-high transition can be common even without a lasting shift in the economic regime.
+Freezing the threshold on earlier dates avoids another source of apparent persistence:
+redefining “high” using future observations.
 """
 
 import numpy as np

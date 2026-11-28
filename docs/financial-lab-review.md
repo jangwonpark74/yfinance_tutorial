@@ -4,6 +4,8 @@ For each lesson, inspect the named output, then try the countercheck before draw
 
 **What changed:** Weekly session counts now survive a missing close; suspect option IVs remain visible but are excluded from comparisons; path and volatility estimates require enough observations; simulated accounts distinguish making money from merely losing less than a benchmark. See the [enhancement plan](plans/financial-lab-enhancements.md) for regression cases and research still needed.
 
+**Independent replay review:** Reversing the input file must not reverse a return; a missing intraday bar is not zero volume; a numeric ID is not an analyst rating. See the [review findings and reproducible challenges](plans/financial-lab-enhancements.md#independent-review-of-the-161-lab-edition). Try the [worked missing-price experiment](../student_edition/workbook.html#input-experiment) without modifying the reference.
+
 **Limits of the review:** Recomputing these outputs checks the examples, not the vendor. Revised adjusted prices, current analyst snapshots and bar-based simulated fills are not independent evidence of a tradable edge.
 
 ## Price foundations
@@ -120,7 +122,7 @@ Which call strikes sit closest to the underlying quote, and do they have a usabl
 
 **Financial cross-check:** Set the bid to zero while keeping the vendor IV. The midpoint must disappear; the remaining IV does not establish an executable quote. Check the screened IV separately.
 
-**Limit:** Some contracts have stale or empty quotes; midpoint is not an execution price. The chain is a contemporary snapshot, not historical options data.
+**Limit:** A contract can have stale or missing quotes. Its midpoint is not an execution price, and one chain snapshot cannot tell you what the option was worth on earlier dates.
 
 ### 12. Export an auditable watchlist
 
@@ -214,7 +216,7 @@ Did the current GAAP EPS estimate move up or down from its 30-day snapshot?
 
 **Financial cross-check:** Compare a fixed fiscal horizon across vintages. Preserve changes in currency per share, especially near zero; retrospective vintage fields do not recreate a timestamped investable feed.
 
-**Limit:** These are retrospective snapshot fields retrieved today, not a point-in-time archive you personally held at each prior date.
+**Limit:** An estimate labelled “30 days ago” describes what the source reports at collection time. It does not prove which estimate a researcher could see on that earlier date.
 
 ### 21. Count upward versus downward EPS revisions
 
@@ -286,7 +288,7 @@ Where does QQQ have more or less sector exposure than SPY?
 
 **Financial cross-check:** A positive QQQ-minus-SPY tilt is active exposure in percentage points. To attribute a performance difference you also need sector returns, timing and within-sector holdings.
 
-**Limit:** Weights are provider snapshots, not necessarily from exactly the same reporting date. This is a relative allocation, not return attribution.
+**Limit:** Two funds can report their weights on different dates. A difference in sector weights compares allocations; it does not tell you how much that sector contributed to either fund’s return.
 
 ### 28. Resolve a company name to a tradable symbol
 
@@ -358,7 +360,7 @@ Why must a session-to-date volume-weighted average restart every morning?
 
 **Financial cross-check:** On one session, replace the highest-volume bar’s typical price with its high or low and inspect the effect. A proxy based on bar summaries cannot establish the price an actual order would have received.
 
-**Limit:** This is a bar approximation, not trade-level VWAP. A partial or missing interval can change the result.
+**Limit:** This is a bar approximation, not trade-level VWAP. A last observed bar can be intraday, not the closing bar. The check uses the SPY regular-session grid, not a holiday or halt calendar; a missing bar is not proof of zero trading.
 
 ### 35. Build a quarterly distribution ledger
 
@@ -432,15 +434,15 @@ How large was QQQ’s historical response to a one-unit move in SPY?
 
 **Limit:** This is a short-window regression slope of raw returns, not a CAPM estimate with a risk-free rate, and not guaranteed future exposure.
 
-### 42. Reconcile overnight and session moves
+### 42. Reconcile opening gaps and session moves
 
 How does an opening gap combine with the open-to-close move?
 
 **Saved evidence:** `Compounded %` = **-1.962** (row 1 of 6; captured 2026-11-27T15:24:27+00:00). [Lesson](../lessons/42_overnight_session.html) · [Calculation](../examples/42_overnight_session.py)
 
-**Financial cross-check:** Multiply the overnight and session growth factors to recover the close-to-close move. Crediting both legs to an intraday-only buyer would overstate the return that buyer could earn.
+**Financial cross-check:** Check the two dates before calling an opening gap overnight. Multiplying its growth factor by the session factor recovers the move between the observed closes, even across an omitted bar. Only the session leg belongs to the opening buyer.
 
-**Limit:** These are price moves, not implementable strategy returns. Spreads, execution, dividends and missing sessions matter.
+**Limit:** The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs.
 
 ## Option-chain research
 
@@ -1076,7 +1078,7 @@ Before holding MSFT through earnings, compare what it reported with how its shar
 
 **Financial cross-check:** Verify the release time and compare the stock’s opening gap with QQQ on the same interval. A beat followed by a relative decline is possible; the comparison cannot separate guidance, market news and prior expectations.
 
-**Limit:** These are retrospective associations. A provider timestamp may be a placeholder; verify the release before trading. QQQ contains MSFT, and subtracting its gap does not isolate the effect of earnings.
+**Limit:** These are retrospective associations. The fixed 16:00 New York screen misses earlier after-close releases on shortened sessions; the next observed row is not proof that no session was omitted. Verify the release timestamp independently. QQQ contains MSFT, and subtracting its gap does not isolate the effect of earnings.
 
 ### 105. Turn a breakout thesis into a cash-limited paper ticket
 
@@ -1160,7 +1162,7 @@ Does a forecast of a positive SPY session still warrant a trade after entry and 
 
 **Financial cross-check:** Put the predicted move beside the round-trip fee hurdle and inspect the following open against the limit. Clearing the first hurdle requests shares; it does not clear the second or earn the forecast.
 
-**Limit:** Small return forecasts are sensitive to even modest execution costs. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Small return forecasts are sensitive to even modest execution costs. A simulated fill is not a broker transaction.
 
 ### 113. Build a sparse Apple entry signal
 
@@ -1170,7 +1172,7 @@ Can a model discard redundant inputs yet still identify sessions worth owning?
 
 **Financial cross-check:** Compare the trades taken before and after omitting a highly correlated predictor in a training-only experiment. A Lasso coefficient of zero can mean another predictor supplied similar information, not that the economic effect vanished.
 
-**Limit:** A zero coefficient is conditional on this penalty and the other predictors, not proof that the feature is useless. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A zero coefficient is conditional on this penalty and the other predictors, not proof that the feature is useless. A simulated fill is not a broker transaction.
 
 ### 114. Downweight outliers in an NVIDIA return forecast
 
@@ -1180,7 +1182,7 @@ Should a few exceptional NVIDIA sessions dictate the next entry decision?
 
 **Financial cross-check:** Inspect the largest realized losses alongside the Huber forecasts. Downweighting extreme residuals at fitting time must not remove the corresponding large gains or losses from the account.
 
-**Limit:** Robust fitting is not downside protection; it can also downweight informative jumps. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Robust fitting is not downside protection; it can also downweight informative jumps. A simulated fill is not a broker transaction.
 
 ### 115. Read an IWM decision tree as a trading rule
 
@@ -1190,7 +1192,7 @@ Which combinations of volume and market movement lead a small-cap tree to take a
 
 **Financial cross-check:** Compare two close feature observations on opposite sides of a tree split. The sudden change in their forecasts is a property of the fitted tree, not evidence that fair value jumped.
 
-**Limit:** A price just across a learned split can produce a different order even if conditions barely change. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A price just across a learned split can produce a different order even if conditions barely change. A simulated fill is not a broker transaction.
 
 ### 116. Ask nearby Nasdaq sessions to vote on an entry
 
@@ -1200,7 +1202,7 @@ Do sessions with similar price and volume features tend to pay back the round-tr
 
 **Financial cross-check:** Look for nearby historical sessions from the same turbulent week. A strong distance-weighted vote can come from a single episode rather than many independent demonstrations that the entry pays.
 
-**Limit:** Consecutive neighbors share history and their votes are not independent evidence. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Consecutive neighbors share history and their votes are not independent evidence. A simulated fill is not a broker transaction.
 
 ### 117. Average randomized trees before buying Microsoft
 
@@ -1210,7 +1212,7 @@ Does averaging many deliberately different trees make a usable MSFT entry foreca
 
 **Financial cross-check:** Several trees can agree because they share the same training data and miss the same market shock. Compare their averaged forecast with the plain entry benchmark after costs, not with the least accurate tree.
 
-**Limit:** Averaging reduces variation between trees but cannot remove bias common to all of them. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Averaging reduces variation between trees but cannot remove bias common to all of them. A simulated fill is not a broker transaction.
 
 ### 118. Build an entry forecast in small corrections
 
@@ -1220,7 +1222,7 @@ Can shallow trees correct the systematic misses of a simple SPY forecast?
 
 **Financial cross-check:** Inspect whether later boosting stages reduce errors on later, unseen dates as well as in training. Do not pick the number of stages that would have made this published trading year look best.
 
-**Limit:** More boosting stages can fit noise. Testing repeatedly on 2025 spends the same holdout. These are simulated fills on historical bars, not broker transactions.
+**Limit:** More boosting stages can fit noise. Testing repeatedly on 2025 spends the same holdout. A simulated fill is not a broker transaction.
 
 ### 119. Require two different forecasts to agree
 
@@ -1230,7 +1232,7 @@ What happens when either a linear or a nonlinear Apple model can veto the order?
 
 **Financial cross-check:** Compare fills with a one-model rule as well as against cash. Requiring agreement can beat a losing daily-entry benchmark simply by trading less, even if it selects no better days.
 
-**Limit:** Agreement can reduce exposure without improving selection. Compare the trade count as well as equity. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Agreement can reduce exposure without improving selection. Compare the trade count as well as equity. A simulated fill is not a broker transaction.
 
 ## ML trading: probabilities, payoff and downside sizing
 
@@ -1242,7 +1244,7 @@ Must a probability model always choose between all cash and a fully invested acc
 
 **Financial cross-check:** Trace a graded probability budget through requested and filled whole shares. The budget is not the fraction of trades expected to win, and a high probability need not imply a large expected dollar gain.
 
-**Limit:** The scaling rule is a teaching assumption, not a calibrated utility optimum. These are simulated fills on historical bars, not broker transactions.
+**Limit:** The scaling rule is a teaching assumption, not a calibrated utility optimum. A simulated fill is not a broker transaction.
 
 ### 121. Combine noisy clues with a Gaussian Bayes classifier
 
@@ -1252,7 +1254,7 @@ When do Nasdaq momentum, volatility and volume jointly favor an intraday positio
 
 **Financial cross-check:** If two indicators contain nearly the same information, multiplying their likelihoods can count one clue twice. Check reliability on untouched dates before reading a high score as high conviction.
 
-**Limit:** Conditional independence is a strong approximation for overlapping market indicators; confidence can be exaggerated. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Conditional independence is a strong approximation for overlapping market indicators; confidence can be exaggerated. A simulated fill is not a broker transaction.
 
 ### 122. Trade with a covariance-aware class boundary
 
@@ -1262,7 +1264,7 @@ Does accounting for correlated predictors change which small-cap sessions are wo
 
 **Financial cross-check:** Compare the variability of features on winning and losing training days. Shrinking a shared covariance makes the fit easier; it does not make the equal-covariance assumption true.
 
-**Limit:** A common covariance matrix for winners and losers is a simplifying assumption, not a property guaranteed by markets. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A common covariance matrix for winners and losers is a simplifying assumption, not a property guaranteed by markets. A simulated fill is not a broker transaction.
 
 ### 123. Calibrate a nonlinear margin before trading
 
@@ -1272,7 +1274,7 @@ Can an SVM confidence score be converted into an interpretable probability witho
 
 **Financial cross-check:** Keep the classifier fit, probability calibration and replay dates separate. Calibrating the margin on the trading year would spend the very observations meant to test the probabilities.
 
-**Limit:** A small calibration set or changing market regime can make apparently precise probabilities unreliable. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A small calibration set or changing market regime can make apparently precise probabilities unreliable. A simulated fill is not a broker transaction.
 
 ### 124. Separate win frequency from payoff size
 
@@ -1282,7 +1284,7 @@ Could Apple rise more often than it falls and still have a negative expected pay
 
 **Financial cross-check:** Compare an often-winning small payoff with a rarer large loss. Multiplying the two estimated payoff sizes by their probabilities before costs can overturn what the win rate alone suggests.
 
-**Limit:** Conditional payoff sizes are held constant within each sign; large losses can be underestimated. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Conditional payoff sizes are held constant within each sign; large losses can be underestimated. A simulated fill is not a broker transaction.
 
 ### 125. Size SPY against a learned lower-tail move
 
@@ -1292,7 +1294,7 @@ How much capital fits a one-percent account risk budget if the next session rese
 
 **Financial cross-check:** Count how often the realized intraday return falls below the fitted lower decile. Such losses are expected sometimes; a decile forecast is not a hard stop-loss price.
 
-**Limit:** A tenth percentile is not a maximum loss. The position can lose more than the target budget. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A tenth percentile is not a maximum loss. The position can lose more than the target budget. A simulated fill is not a broker transaction.
 
 ### 126. Budget for a forecast miss using calibration residuals
 
@@ -1302,7 +1304,7 @@ How can a Nasdaq position shrink when forecast errors, rather than predicted ave
 
 **Financial cross-check:** Compare the calibration buffer with later overprediction errors. If errors become larger during a new regime, deducting the historical buffer may still leave far more downside than the sizing rule suggests.
 
-**Limit:** This empirical residual buffer has no guaranteed coverage under dependent, shifting market conditions. These are simulated fills on historical bars, not broker transactions.
+**Limit:** This empirical residual buffer has no guaranteed coverage under dependent, shifting market conditions. A simulated fill is not a broker transaction.
 
 ### 127. Size from losses among similar Microsoft sessions
 
@@ -1312,7 +1314,7 @@ Is the average of several bad analogues a better guide to exposure than a typica
 
 **Financial cross-check:** Inspect the worst six neighbors and their dates. Replacing one observation can change the local loss budget substantially; these six losses are a thin basis for sizing an account.
 
-**Limit:** Only six observations define each tail average; repeated or overlapping neighbors reduce the effective sample. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Only six observations define each tail average; repeated or overlapping neighbors reduce the effective sample. A simulated fill is not a broker transaction.
 
 ## ML trading: regimes, refits and execution stress
 
@@ -1324,7 +1326,7 @@ What happens if the system refuses to submit its usual opening order in unfamili
 
 **Financial cross-check:** Compare returns on both admitted and vetoed dates. A low inlier score identifies an unusual set of features, not a negative future return; skipping a rebound has an opportunity cost.
 
-**Limit:** Unusual is not synonymous with bearish. The filter may remove some of the best days. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Unusual is not synonymous with bearish. The filter may remove some of the best days. A simulated fill is not a broker transaction.
 
 ### 129. Learn an intraday policy for each small-cap state
 
@@ -1334,7 +1336,7 @@ Is it preferable to stay in cash in particular combinations of volatility, range
 
 **Financial cross-check:** If no state clears the hurdle, reconcile requested and filled trades to the cash balance. A flat account in that case means no participation, not perfect forecasts or an absence of market risk.
 
-**Limit:** A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. These are simulated fills on historical bars, not broker transactions.
+**Limit:** A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. A simulated fill is not a broker transaction.
 
 ### 130. Compress correlated inputs before fitting Nasdaq returns
 
@@ -1344,7 +1346,7 @@ Do three broad combinations of inputs carry enough information to drive a trade?
 
 **Financial cross-check:** Compare a retained high-variance component with a discarded low-variance direction. Capturing most feature movement is not the same as capturing most information about tomorrow’s return.
 
-**Limit:** PCA preserves feature variation, not predictability. A low-variance component can contain useful information. These are simulated fills on historical bars, not broker transactions.
+**Limit:** PCA preserves feature variation, not predictability. A low-variance component can contain useful information. A simulated fill is not a broker transaction.
 
 ### 131. Refresh a Microsoft classifier every 21 sessions
 
@@ -1354,7 +1356,7 @@ What information is a repeatedly refitted classifier actually allowed to use?
 
 **Financial cross-check:** Check that the last training outcome precedes each block and stays unchanged inside it. A shift in forecasts between updates can reflect changing inputs rather than a newly fitted classifier.
 
-**Limit:** Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. A simulated fill is not a broker transaction.
 
 ### 132. Choose the entry threshold before the trading year
 
@@ -1364,7 +1366,7 @@ Can a trade threshold be selected without spending the final evaluation period?
 
 **Financial cross-check:** Identify which dates selected the gate and which evaluated it. A gate chosen because it had the best net return among three candidates can still have won calibration by chance.
 
-**Limit:** Searching three thresholds still creates selection risk even when the test year is untouched. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Searching three thresholds still creates selection risk even when the test year is untouched. A simulated fill is not a broker transaction.
 
 ### 133. Weight recent Apple observations more heavily
 
@@ -1374,7 +1376,7 @@ Can a forecaster adapt gradually rather than discarding all data older than a fi
 
 **Financial cross-check:** Compare the influence of a recent shock with the same shock much earlier in training. Recency weighting can adapt faster but can also emphasize a regime just as it ends.
 
-**Limit:** Recent regimes can reverse; weighting recent labels more heavily sacrifices effective sample size. These are simulated fills on historical bars, not broker transactions.
+**Limit:** Recent regimes can reverse; weighting recent labels more heavily sacrifices effective sample size. A simulated fill is not a broker transaction.
 
 ### 134. Give direction and risk to different models
 
@@ -1384,7 +1386,7 @@ When a directional signal is favorable, how much NVIDIA exposure can a volatile 
 
 **Financial cross-check:** Examine a large expected absolute move with a positive entry signal. The risk model can reduce the budget even when the direction model likes the trade; neither output bounds tail losses.
 
-**Limit:** An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. These are simulated fills on historical bars, not broker transactions.
+**Limit:** An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. A simulated fill is not a broker transaction.
 
 ### 135. Audit an ensemble at two execution costs
 
@@ -1394,7 +1396,7 @@ Does a seemingly usable SPY signal survive when the same decisions face more exp
 
 **Financial cross-check:** Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.
 
-**Limit:** The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model. These are simulated fills on historical bars, not broker transactions.
+**Limit:** The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.
 
 ## Trading strategies: ten ways to test mean reversion
 
@@ -1510,15 +1512,15 @@ When does a trend-following rule buy the move that a contrarian rule might fade?
 
 **Limit:** This is a one-session breakout test, not the original multi-day Turtle system. An overnight jump before entry is not earned.
 
-### 147. Trade the first day of a bullish EMA crossover
+### 147. Trade the session after a bullish EMA crossover
 
-Is crossing into an uptrend the same signal as remaining in one?
+If the fast EMA crosses above the slow EMA at today’s close, which session can you actually trade?
 
-**Saved evidence:** `Prior EMA spread` = **0.663** (row 1 of 250; captured 2026-11-27T16:28:32+00:00). [Lesson](../lessons/147_ema_cross_event.html) · [Calculation](../examples/147_ema_cross_event.py)
+**Saved evidence:** `EMA spread` = **-0.441** (row 1 of 250; captured 2026-11-27T16:28:32+00:00). [Lesson](../lessons/147_ema_cross_event.html) · [Calculation](../examples/147_ema_cross_event.py)
 
-**Financial cross-check:** Count crossings, not days with a positive spread. This one-day rule pays for a fresh entry and exit; holding continuously through a bullish trend would be a different exposure and cost profile.
+**Financial cross-check:** A positive spread alone is not a new signal. Check the prior spread, then match the signal close to the next trade date, requested shares and filled shares. The crossing itself earns no return.
 
-**Limit:** A sideways market can cause repeated crossings with little price movement. This is not a hold-until-bearish crossover portfolio.
+**Limit:** A crossover is not a fill. If the next open exceeds the buy limit, the order expires. A sideways market can produce repeated trades and fees; this rule does not hold until a bearish crossover.
 
 ### 148. Trade a breakout after a narrow-range day
 
@@ -1570,7 +1572,7 @@ If SPY rose over the last five sessions, what would a next-open order actually h
 
 **Financial cross-check:** Raise only the next open above the order limit. The previous close’s signal and requested shares must stay fixed, but executed shares and both fees should become zero.
 
-**Limit:** These later-retrieved daily bars do not establish that an auction would have filled the requested size. Both trading accounts are flat overnight; daily entry is not buy-and-hold.
+**Limit:** Daily bars do not establish that an auction would have filled the requested size. Both trading accounts are flat overnight; daily entry is not buy-and-hold.
 
 ### 153. Change the forecast target, not the trading rules
 
@@ -1580,4 +1582,130 @@ Does a ridge model trained on the return an opening buyer can earn beat the same
 
 **Financial cross-check:** Check that both ridge rows use the same first signal, last fit outcome and session count. Compare their session error with the training mean before explaining any difference in net dollars by fills and fees.
 
-**Limit:** One familiar SPY year is a teaching holdout, not a new market trial. A smaller forecast error can coexist with a worse account. An unfilled opening order earns nothing, regardless of the label.
+**Limit:** Reusing a familiar evaluation year is a teaching comparison, not a new market trial. A smaller forecast error can coexist with a worse account. An unfilled opening order earns nothing, regardless of the label.
+
+## Risk desk: explain and test a portfolio loss limit
+
+### 154. Which holding pays for the portfolio’s worst days?
+
+A bond fund has losses of its own. Does it add to or absorb losses on the days a 60% SPY / 40% TLT portfolio suffers most?
+
+**Saved evidence:** `Component ES pp` = **0.676** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/154_tail_contributions.html) · [Calculation](../examples/154_tail_contributions.py)
+
+**Financial cross-check:** Sum both unrounded components, not the repeated portfolio total. If a bond gains on all portfolio tail dates its contribution must be negative, even when the bond has losing dates of its own.
+
+**Limit:** These are fixed one-session exposures before costs, not the drifted weights of a buy-and-hold account. A short window leaves only a few observations in the tail; it cannot represent every possible crisis.
+
+### 155. Replay old shocks at today’s volatility
+
+At the close, how would the portfolio’s next-session loss limit change if old shocks were expressed in today’s risk units?
+
+**Saved evidence:** `Filtered ES %` = **1.615** (row 1 of 252; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/155_filtered_tail.html) · [Calculation](../examples/155_filtered_tail.py)
+
+**Financial cross-check:** Multiply an old shock by forecast volatility divided by its own prior volatility. Changing only the next close must change its realized loss but neither forecast for that close.
+
+**Limit:** This filter changes the scale of past portfolio shocks, not their supply. It does not invent an unprecedented crash or model changing stock–bond dependence separately. The realized loss is not an input to its own forecast.
+
+### 156. Can a risk limit fail on the right number of days but at the wrong times?
+
+A desk expects its 95% loss limit to be exceeded about once in twenty sessions. Does a breach make another breach more likely the very next session?
+
+**Saved evidence:** `Hits` = **13** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/156_breach_clusters.html) · [Calculation](../examples/156_breach_clusters.py)
+
+**Financial cross-check:** Add the four transition cells: there should be one fewer transition than evaluated sessions. Equal hit counts survive shuffling the dates; the hit-after-hit rate generally does not.
+
+**Limit:** A single year contains few breaches. An unavailable transition probability is not zero. These are likelihood diagnostics, not regulatory pass marks; neither uses the size of a loss beyond the limit.
+
+### 157. Which forecast priced the severity of a breach better?
+
+Two models can call exactly the same breaches yet disagree about the losses beyond the limit. How can a risk desk compare both promises on the same sessions?
+
+**Saved evidence:** `Mean difference` = **0.069** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/157_joint_tail_score.html) · [Calculation](../examples/157_joint_tail_score.py)
+
+**Financial cross-check:** Subtract raw from filtered before resampling dates. Identical forecasts must have a zero difference and zero-width interval; changing both series from percent to decimals must not change their difference.
+
+**Limit:** The score is not a return and the interval is not a probability of future victory. Resampling the observed score differences assumes enough stability across blocks; it neither refits the models nor creates an unseen crisis.
+
+## Volatility indices: VIX, VKOSPI and realized Korean equity risk
+
+### 158. What move does a VIX quote imply for the S&P 500?
+
+If VIX closes at 20, is the options market pricing a 20% fall over the next month? Translate the quote into a move size before giving it a direction.
+
+**Saved evidence:** `30d move %` = **3.759** (row 1 of 63; captured 2026-11-27T23:31:40+00:00). [Lesson](../lessons/158_vix_implied_move.html) · [Calculation](../examples/158_vix_implied_move.py)
+
+**Financial cross-check:** Keep VIX fixed and halve SPX. The implied percentage size stays fixed and the point size halves; neither column predicts the sign of the move.
+
+**Limit:** The result is neither a price target nor a guaranteed trading range. These are closing index marks, not simultaneous executable option quotes or a return from owning VIX.
+
+### 159. What does the daily range miss about KOSPI volatility?
+
+Could a Korean equity index have a flat intraday range every day and still expose an overnight holder to risk? Compare two backward-looking measures on the broad KOSPI Composite.
+
+**Saved evidence:** `Close minus range pp` = **3.911** (row 1 of 43; captured 2026-11-27T23:31:41+00:00). [Lesson](../lessons/159_kospi_realized_range.html) · [Calculation](../examples/159_kospi_realized_range.py)
+
+**Financial cross-check:** Imagine every session trades at just one level, but that level jumps overnight. The high–low estimator is zero even though the close-to-close estimate need not be.
+
+**Limit:** Intraday ranges do not observe a jump between yesterday’s close and today’s open. Neither historical estimator is the option-implied VKOSPI, which refers to a different underlying, the KOSPI 200.
+
+### 160. Did the KOSPI 200 realize the variance priced by VKOSPI?
+
+Keep the VKOSPI quote at its original date. How does the variance priced by Korean index options compare with the squared KOSPI 200 returns observed over the following 30 calendar days?
+
+**Saved evidence:** `Variance gap pt²` = **111.852** (row 1 of 63; captured 2026-11-27T23:31:42+00:00). [Lesson](../lessons/160_vkospi_forward_variance.html) · [Calculation](../examples/160_vkospi_forward_variance.py)
+
+**Financial cross-check:** Subtract the realized variance, not the realized volatility, from the squared origin quote. Is the expiry exactly 30 days later? A blank gap is not a perfect forecast.
+
+**Limit:** An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns.
+
+### 161. Which US VIX close was known when Seoul closed?
+
+Two screens show VIX and VKOSPI on the same calendar date. Which US closing mark could a researcher in Seoul actually have compared with the Korean volatility index that afternoon?
+
+**Saved evidence:** `Gap pts` = **—** (row 1 of 63; captured 2026-11-27T23:31:43+00:00). [Lesson](../lessons/161_vix_at_seoul_close.html) · [Calculation](../examples/161_vix_at_seoul_close.py)
+
+**Financial cross-check:** Look up the US close date before subtracting. If replacing the same-date US VIX changes the gap already reported for Seoul, future information has leaked in.
+
+**Limit:** This compares two option-implied levels on different equity baskets and at different times. The difference is not a hedge ratio, arbitrage spread or proof that one market causes the other to move.
+
+## Option strategy desk: IV, RV and expiration payoffs
+
+### 162. Is SPY option volatility above or below recent realized volatility?
+
+A trader calls a one-month option expensive because SPY has barely moved this week. Does the comparison survive a longer lookback, and is either number the price of a trade?
+
+**Saved evidence:** `IV minus RV pp` = **-13.743** (row 1 of 2; captured 2026-11-28T00:26:50+00:00). [Lesson](../lessons/162_chain_iv_vs_rv.html) · [Calculation](../examples/162_chain_iv_vs_rv.py)
+
+**Financial cross-check:** Keep both asks and IVs fixed and shorten the RV lookback. The gap and the RV-sized straddle scenarios can change, but the cash debit and expiration break-evens cannot.
+
+**Limit:** The IV is a two-contract proxy, not VIX. Trailing SPY price volatility is not the subsequent realized volatility to expiry. Neither the volatility gap nor the difference in variances is an option return, an observed variance risk premium or an instruction to sell.
+
+### 163. How far must SPY move to pay for a long straddle?
+
+You expect a large move but have no view on its direction. What must one call and one put earn at expiry just to recover their combined purchase price?
+
+**Saved evidence:** `Straddle P/L USD` = **4,075.900** (row 1 of 6; captured 2026-11-28T00:26:51+00:00). [Lesson](../lessons/163_long_straddle.html) · [Calculation](../examples/163_long_straddle.py)
+
+**Financial cross-check:** Set the expiry price to the strike, not necessarily to spot. The loss must equal 100 times the sum of both asks plus two opening fees. Recovering the premium alone does not recover the fees.
+
+**Limit:** These are hypothetical expiry settlements, not realized SPY returns. The two asks need not have been available together. The lab ignores early exercise, financing, taxes and exit or exercise fees; it does not mark the options before expiry.
+
+### 164. How much can a short iron condor lose on each wing?
+
+If you expect SPY to finish in a range, selling two options brings in premium. How much of that premium survives the purchase of protection, and which side has the larger loss?
+
+**Saved evidence:** `Condor P/L USD` = **-693.600** (row 1 of 9; captured 2026-11-28T00:26:53+00:00). [Lesson](../lessons/164_credit_iron_condor.html) · [Calculation](../examples/164_credit_iron_condor.py)
+
+**Financial cross-check:** Read the loss beyond each long strike. Use the larger of the two actual wing widths, not their sum, and subtract the fee-adjusted credit to reconcile the worst modeled loss.
+
+**Limit:** The credit and maximum loss are for one intact package held to expiry, not guaranteed fills or margin requirements. Early assignment, pin risk and legging can leave a stock position; dividends, financing, exercise and exit fees are excluded.
+
+### 165. What upside pays for a protective collar on 100 SPY shares?
+
+You already own 100 shares. If you buy a downside put and write a covered call to help fund it, how does your outcome compare with buying the put alone or keeping the shares unhedged?
+
+**Saved evidence:** `Collar P/L USD` = **-1,657.300** (row 1 of 5; captured 2026-11-28T00:26:54+00:00). [Lesson](../lessons/165_protective_collar.html) · [Calculation](../examples/165_protective_collar.py)
+
+**Financial cross-check:** Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.
+
+**Limit:** The starting share mark is not a purchase fill or the investor’s tax basis. P/L excludes dividends, financing, taxes, early assignment and exit or exercise fees. None of the settlements is a forecast; an American-style covered call can be assigned before expiry.

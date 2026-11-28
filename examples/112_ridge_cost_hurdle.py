@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Find the first filled ticket and multiply shares by the open-to-close change. How much of the gross gain or loss is explained by costs?
 
-Small return forecasts are sensitive to even modest execution costs. These are simulated fills on historical bars, not broker transactions.
+Small return forecasts are sensitive to even modest execution costs. A simulated fill is not a broker transaction.
+
+Theory
+------
+For a filled share bought at O with fee rate f, the entry costs O(1 + f) and a sale at C
+yields C(1 − f). Breaking even requires C/O = (1 + f)/(1 − f). At 5 bp per side the gross
+session return must exceed about 10.005 bp to make a profit, slightly more than adding the
+two quoted rates. Ridge forecasts that daytime return, not the overnight gap. Passing the
+hurdle justifies a simulated order; it guarantees neither a fill nor that the realized return
+will cover costs.
 """
 
 from sklearn.pipeline import make_pipeline

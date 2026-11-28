@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Mark the compression day, confirmation day and trade day on the ledger. What return would be counted too early if you entered on the confirmation close?
 
 This tests an end-of-day confirmation rule. A daily high crossing the level without a closing confirmation is not a signal.
+
+Theory
+------
+The setup and confirmation belong to different bars. Yesterday’s high–low width must be the
+smallest (ties allowed) among the seven sessions ending yesterday. Today’s close must then
+exceed yesterday’s high. Compression alone says nothing about the direction of the next move.
+Using today’s narrowness after observing today’s breakout would test a different rule; using
+today’s intraday high rather than its close would count breakouts that did not hold into the
+decision time.
 """
 
 import lab

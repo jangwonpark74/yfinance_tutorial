@@ -8,7 +8,15 @@ Calculate a midpoint only for positive, non-crossed quotes. Show provider implie
 
 Compare bid, ask and midpoint. Which columns would stop you from mistaking this snapshot for an executable trading price?
 
-Some contracts have stale or empty quotes; midpoint is not an execution price. The chain is a contemporary snapshot, not historical options data.
+A contract can have stale or missing quotes. Its midpoint is not an execution price, and one chain snapshot cannot tell you what the option was worth on earlier dates.
+
+Theory
+------
+The midpoint is a valuation convention between two sides of a quote. Hypothetical bid/ask
+pairs of $1/$3 and $1.90/$2.10 both give a $2 midpoint, yet an immediate buyer faces very
+different asks. A mid by itself says little about executable cost. Implied volatility is a
+separate model input inferred from a premium: a valid midpoint does not by itself validate
+the provider’s IV for that strike.
 """
 
 import yfinance as yf

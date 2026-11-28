@@ -8,6 +8,15 @@ Select the worst portfolio date first; only then extract each asset’s contribu
 Verify the sum of contributions against one copy of the portfolio return, not the sum of the repeated portfolio column.
 
 Historical worst day is an ex-post scenario, not a bound on future losses. Assumes equal weights at the start of the day.
+
+Theory
+------
+Select the date of the worst equal-weight portfolio return first; then multiply every asset’s
+return on that one date by its starting weight. A 25% sleeve that loses 4% contributes −1
+percentage point to the portfolio, while a same-size sleeve gaining 2% offsets half a point.
+Adding each asset’s worst return from a different date would construct a hypothetical joint
+shock, not explain the observed worst day. The contributions here are signed returns, not
+positive loss amounts.
 """
 
 import lab

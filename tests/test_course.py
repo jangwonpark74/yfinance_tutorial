@@ -42,15 +42,18 @@ class Course(unittest.TestCase):
     def test_course_replays_each_sample_without_fetching(self):
         import lab
         scripts = sorted(EXAMPLES.glob('[0-9]*_*.py'), key=lambda p: int(p.stem.split('_')[0]))
-        self.assertEqual([p.stem.split('_')[0] for p in scripts], [f'{n:02d}' for n in range(1, 154)])
+        self.assertEqual([p.stem.split('_')[0] for p in scripts], [f'{n:02d}' for n in range(1, 166)])
         for folder, ext in [('lessons', 'html'), ('samples', 'json')]:
             self.assertEqual({p.stem for p in scripts}, {p.stem for p in (ROOT/folder).glob(f'*.{ext}')})
         for p in scripts:
             with self.subTest(p=p.name):
                 module = load(p)
                 with patch.object(module, 'fetch', side_effect=AssertionError('network on replay')):
-                    result, stamp, mode = lab.evaluate(p, module.fetch, module.explore)
-                self.assertEqual(mode, 'Saved Yahoo sample')
+                    result, stamp, mode = lab.evaluate(p, module.fetch, module.explore,
+                                                       provider=getattr(module, 'DATA_PROVIDER', lab.YAHOO))
+                n = int(p.stem.split('_')[0])
+                expected = {160: 'Saved KRED + Naver sample', 161: 'Saved KRED + Yahoo sample'}
+                self.assertEqual(mode, expected.get(n, 'Saved Yahoo sample'))
                 self.assertTrue(stamp.endswith('+00:00'))
                 self.assertFalse(result.dropna(how='all').empty)
 
@@ -62,7 +65,7 @@ class Course(unittest.TestCase):
 
     def test_batch_returns_do_not_bridge_gaps(self):
         mod = load(EXAMPLES / '03_batch_returns.py')
-        frame = pd.DataFrame({'Date':['a','b','c'], 'SPY':[100,101,102], 'QQQ':[100,None,105]})
+        frame = pd.DataFrame({'Date':['2025-01-06','2025-01-07','2025-01-08'], 'SPY':[100,101,102], 'QQQ':[100,None,105]})
         result = mod.explore(frame)
         self.assertTrue(result['QQQ change %'].isna().all())
         self.assertAlmostEqual(result.loc[1,'SPY change %'], 1)
@@ -95,12 +98,16 @@ class Course(unittest.TestCase):
 
     def test_site_navigation_and_local_assets(self):
         docs = [ROOT / 'index.html', ROOT / 'capabilities.html', *sorted((ROOT/'lessons').glob('*.html'))]
-        self.assertEqual(len(docs), 155)
+        self.assertEqual(len(docs), 167)
         pages = {}
-        for doc in docs:
+        path_page = ROOT / 'student_edition/trading_path.html'
+        workbook = ROOT / 'student_edition/workbook.html'
+        for doc in [*docs, workbook, path_page]:
             node = Links()
             node.feed(doc.read_text())
             pages[doc] = node
+        self.assertIn('student_edition/trading_path.html', pages[docs[0]].targets)
+        self.assertIn('trading_path.html', pages[workbook].targets)
         for doc, node in pages.items():
             for link in node.targets:
                 u = urlsplit(link)
@@ -118,5 +125,8 @@ class Course(unittest.TestCase):
             sample = json.loads((ROOT/'samples'/f'{p.stem}.json').read_text())
             self.assertIn(sample['captured_utc'], page.read_text())
             self.assertEqual(sample['lesson'], p.stem)
-            self.assertEqual(sample['yfinance_version'], '1.8.0')
+            if p.stem.startswith('160_'):
+                self.assertNotIn('yfinance_version', sample)  # only KRED and Naver were contacted
+            else:
+                self.assertEqual(sample['yfinance_version'], '1.8.0')
             self.assertIn('../samples/' + p.stem + '.json', pages[page].targets)

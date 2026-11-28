@@ -8,6 +8,14 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Pick a run of four losses. Which sessions can generate orders and why do they not constitute one multi-day position?
 
 The count ignores the size of each loss. A persistent decline can produce a string of fresh entries.
+
+Theory
+------
+The count retains only the signs of three consecutive adjusted-close changes. Three tiny
+declines qualify just as three large ones do; one huge decline followed by a flat close does
+not. A run of four declines gives two overlapping qualifying windows, not two independent
+selloffs. The account treats each as a separate next-session opportunity. It does not hold
+continuously until price returns to the level before the streak.
 """
 
 import lab

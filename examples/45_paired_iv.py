@@ -9,6 +9,14 @@ Retain positive reported IVs in percent. Withhold the gap if either leg is missi
 Compare the paired gap across adjacent strikes. What happens if one side has no reported IV?
 
 Provider IV is model-derived; stale prices, tiny placeholder values and wide spreads can distort the comparison. This is not an arbitrage signal.
+
+Theory
+------
+Implied volatility is the volatility input that reconciles an option price with a pricing
+model, not the option’s realized return. Pairing a put and call at the same strike and expiry
+holds the contractual reference price and remaining life fixed. If the quoted IVs are 28% and
+25%, the put-minus-call gap is 3 volatility points. Different quote times, pricing
+assumptions or a suspect near-zero input can produce a gap without implying a riskless trade.
 """
 
 import yfinance as yf

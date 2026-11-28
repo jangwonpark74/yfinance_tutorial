@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Replace the volume weights with equal weights. Find a decision where the two averages disagree and identify the high-volume day responsible.
 
 This daily-bar anchor weights entire days at their closing price. It is not intraday VWAP or a known executable price.
+
+Theory
+------
+The 20-session anchor is a weighted average of daily closes: each close gets its session’s
+share volume as weight, including today’s. A high-volume low close therefore pulls the anchor
+toward itself, potentially reducing the measured discount relative to a simple average. The
+rule tests a close at least 2% below this particular reference. Since the volume did not all
+trade at the close, the anchor is neither a transaction-level VWAP nor the actual cost basis
+of current owners.
 """
 
 import lab

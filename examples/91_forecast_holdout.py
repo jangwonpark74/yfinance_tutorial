@@ -8,6 +8,15 @@ Fit a simple lagged-return regression on the first chronological half and score 
 Replace the chronological split with a random one. What information about future regimes can leak into training?
 
 This prediction uses a prior close to forecast a later return. It does not model a trading fill or profit.
+
+Theory
+------
+Predicting tomorrow with a fitted intercept and slope on today’s return must improve on
+something available at the time. Here the rival always predicts the training mean, including
+on later dates; it does not get to know the test mean. Relative R² is one minus the ratio of
+the model’s squared errors to that rival’s on the same rows. If the model’s sum were 12
+against the rival’s 10, the score would be −0.20: a valid forecast result, not a broken
+regression.
 """
 
 import numpy as np

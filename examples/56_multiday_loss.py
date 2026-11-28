@@ -8,6 +8,14 @@ Evaluate five-interval compounded returns directly from matched price endpoints.
 Recompute using disjoint five-day windows. Why can the worst loss become smaller?
 
 Adjacent five-day windows overlap. Do not count them as independent stress events.
+
+Theory
+------
+The worst five-session loss is a search over actual five-session paths, not five times the
+worst day or the worst day times √5. A sharp fall followed by a rebound can produce a smaller
+five-day loss than five modest declines. Adjacent five-session windows share four daily
+moves; many bad windows can therefore be evidence of one episode rather than many independent
+stress events. The date reported is the end of the window.
 """
 
 import lab

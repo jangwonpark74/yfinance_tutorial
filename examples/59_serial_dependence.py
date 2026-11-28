@@ -8,6 +8,14 @@ Correlate each lagged return series with its unshifted counterpart and keep the 
 Compare the profile for returns and absolute returns. Which pattern survives?
 
 Scanning many lags increases the chance of finding an apparently interesting coefficient.
+
+Theory
+------
+At lag k, compare the return ending today with the return ending k observations earlier. The
+first k returns have no partner, so larger lags are estimated from fewer pairs. Positive
+correlation means above-average moves tend to line up with earlier above-average moves and
+below with below; it is not the fraction of days on which the signs match. A large sample
+reading among several inspected lags may arise by chance.
 """
 
 import pandas as pd

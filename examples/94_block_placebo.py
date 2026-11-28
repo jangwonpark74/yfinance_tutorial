@@ -8,6 +8,15 @@ Form active returns versus half exposure, then randomly flip signs of whole bloc
 Repeat with longer blocks. Why does the effective amount of evidence shrink?
 
 The null is conditional and approximate. Selecting the rule after viewing the result invalidates the nominal interpretation.
+
+Theory
+------
+Centering exposure at 0.5 makes an invested day and a cash day opposite deviations from a
+half-invested reference. Multiplying that deviation by the market return gives a signed
+timing advantage. Flipping the sign of a whole ten-day sum preserves the magnitudes and
+within-block pattern, but exchanges advantage and disadvantage under a symmetry assumption.
+The two-sided p-value counts equally or more extreme magnitudes; it is not the probability
+the strategy will lose money.
 """
 
 import numpy as np

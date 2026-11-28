@@ -8,6 +8,14 @@ Convert the mean log growth back to a daily simple rate, then measure the gap in
 Replace one series with a constant growth path. Does the gap persist?
 
 This gap describes observed variability; it is not a separate cost to subtract from realized wealth.
+
+Theory
+------
+The arithmetic mean answers “what was the average one-day return?” The geometric mean asks
+for the constant daily rate that would reproduce the same ending wealth. With returns of +10%
+and −10%, the arithmetic mean is zero but the geometric rate is √0.99 − 1, about −0.50% per
+day. Variability makes the two means diverge even with no fees. This gap is a property of
+compounding, not a cash charge deducted from the account.
 """
 
 import numpy as np

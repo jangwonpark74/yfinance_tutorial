@@ -8,6 +8,15 @@ Resample circular blocks of consecutive returns and compare quantiles of the res
 Double the block length and rerun. Does the interval necessarily widen?
 
 Circular wrapping joins the end to the beginning. The interval assumes the window is informative about a stable process.
+
+Theory
+------
+Resampling a single day at a time breaks the ordering of a losing streak. Drawing contiguous
+blocks instead keeps the neighboring returns inside each selected block together; the wrap
+from the end back to the start lets every day be a possible starting point. A longer block
+preserves more local dependence but offers fewer distinct stretches in a resampled history.
+The percentiles describe uncertainty about the mean daily return, not the range containing
+95% of future daily returns.
 """
 
 import numpy as np

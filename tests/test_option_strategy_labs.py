@@ -1,0 +1,162 @@
+"""Hand-priced tickets and time-boundary checks; no provider request is needed."""
+import unittest
+from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, load
+from examples.practice_data import practice_frame
+
+
+def lesson(n):
+    return load(next(EXAMPLES.glob(f'{n}_*.py')))
+
+
+def chain():
+    # Asymmetric wings: three dollars wide below spot, two above.
+    rows = [('put', 95, .85, 1.05, .30), ('put', 98, 1.60, 1.85, .26),
+            ('put', 100, 1.80, 2., .24), ('call', 100, 1.90, 2.10, .20),
+            ('call', 102, 1.40, 1.50, .18), ('call', 104, .70, .80, .17)]
+    return pd.DataFrame(rows, columns=['Side', 'strike', 'bid', 'ask', 'impliedVolatility']).assign(
+        Ticker='SPY', Spot=100., Expiry='2025-03-21', **{'Chain date': '2025-02-21', 'Spot time UTC': '2025-02-21T18:15:00+00:00'})
+
+
+class OptionStrategyLabs(unittest.TestCase):
+    def test_iv_is_forward_looking_and_rv_uses_only_prior_closes_without_bridging(self):
+        run = lesson(162).explore
+        dates = pd.bdate_range(end='2025-02-20', periods=21, freq='C', holidays=['2025-02-17'])
+        returns = np.array([.01, -.01] * 5 + [.02, -.02] * 5)
+        closes = pd.DataFrame({'Date': dates.strftime('%Y-%m-%d'), 'Close': 100*np.exp(np.r_[0., returns.cumsum()]),
+                               'Ticker': 'SPY', 'Side': 'close'})
+        tape = pd.concat([chain(), closes], ignore_index=True)
+        rows = run(tape).set_index('RV window')
+        for n in (10, 20):
+            rv = np.std(returns[-n:], ddof=1) * np.sqrt(252) * 100
+            row = rows.loc[n]
+            self.assertEqual((row['RV through'], row['Usable returns'], row['Days to expiry']), ('2025-02-20', n, 28))
+            self.assertAlmostEqual(row['ATM IV %'], 22.)
+            self.assertAlmostEqual(row['Trailing RV %'], rv)
+            self.assertAlmostEqual(row['IV minus RV pp'], 22-rv)
+            self.assertAlmostEqual(row['Variance gap pt²'], 22**2-rv**2)
+            move = 100 * rv / 100 * np.sqrt(28 / 365)
+            self.assertAlmostEqual(row['RV move USD'], move)
+            self.assertAlmostEqual(row['Down case P/L USD'], 100*abs((100-move)-100) - 411.30)
+            self.assertAlmostEqual(row['Up case P/L USD'], 100*abs((100+move)-100) - 411.30)
+        later = closes.iloc[:2].assign(Date=['2025-02-21', '2025-02-24'], Close=[1., 9999.])
+        pd.testing.assert_frame_equal(run(tape), run(pd.concat([later, tape]).sample(frac=1, random_state=42)))
+        tape.loc[tape.Date.eq(dates[2].strftime('%Y-%m-%d')), 'Close'] = np.nan
+        damaged = run(tape).set_index('RV window')
+        self.assertEqual(damaged.at[20, 'Usable returns'], 18)
+        self.assertTrue(pd.isna(damaged.at[20, 'IV minus RV pp']))
+        self.assertAlmostEqual(damaged.at[10, 'Trailing RV %'], rows.at[10, 'Trailing RV %'])
+        tape.loc[tape.Side.eq('put') & tape.strike.eq(100), 'impliedVolatility'] = 1e-5
+        screened = run(tape)
+        self.assertTrue(screened['ATM IV %'].isna().all())  # never average just the good leg
+        self.assertTrue(screened['Call IV %'].eq(20).all())
+        self.assertTrue(pd.notna(screened.iloc[0]['Up case P/L USD']))  # actual asks still usable
+        tape.loc[tape.Side.eq('put') & tape.strike.eq(100), 'bid'] = 0.
+        self.assertTrue(run(tape)['Up case P/L USD'].isna().all())  # do not buy half a pair
+
+    def test_all_null_input_columns_withhold_only_the_dependent_results(self):
+        run = lesson(162).explore
+        tape = practice_frame(162)
+        baseline = run(tape)
+        for field in ('Close', 'bid', 'ask', 'impliedVolatility'):
+            with self.subTest(field=field):
+                rows = run(tape.assign(**{field: None}))  # JSON null in every cell
+                if field == 'Close':
+                    self.assertTrue(rows['Usable returns'].eq(0).all())
+                    self.assertTrue(rows['Trailing RV %'].isna().all())
+                    pd.testing.assert_series_equal(rows['ATM IV %'], baseline['ATM IV %'])
+                else:
+                    pd.testing.assert_series_equal(rows['Trailing RV %'], baseline['Trailing RV %'])
+                    self.assertTrue(rows['ATM IV %'].isna().all())
+                if field == 'impliedVolatility':
+                    pd.testing.assert_series_equal(rows['Up case P/L USD'], baseline['Up case P/L USD'])
+                else:
+                    self.assertTrue(rows['Up case P/L USD'].isna().all())
+
+    def test_straddle_uses_two_asks_and_two_fees_and_never_last_or_mid(self):
+        run = lesson(163).explore
+        tape = chain()
+        rows = run(tape).set_index('Scenario spot USD')
+        self.assertAlmostEqual(rows.at[100, 'Straddle P/L USD'], -411.30)
+        self.assertAlmostEqual(rows.at[110, 'Straddle P/L USD'], 588.70)
+        self.assertAlmostEqual(rows.at[90, 'Straddle P/L USD'], 588.70)
+        for root in ('Lower break-even USD', 'Upper break-even USD'):
+            self.assertAlmostEqual(rows.loc[rows.iloc[0][root], 'Straddle P/L USD'], 0.)
+        tape.loc[tape.Side.eq('call') & tape.strike.eq(100), 'ask'] += 1
+        self.assertAlmostEqual(run(tape).set_index('Scenario spot USD').at[100, 'Straddle P/L USD'], -511.30)
+        for bad_bid, bad_ask in [(0, 2), (3, 2), (1, np.inf), (1, np.nan)]:
+            with self.subTest(bid=bad_bid, ask=bad_ask), self.assertRaisesRegex(ValueError, 'quote'):
+                run(chain().assign(bid=lambda d: d.bid.where(d.strike.ne(100), bad_bid),
+                                   ask=lambda d: d.ask.where(d.strike.ne(100), bad_ask)))
+
+    def test_condor_wider_wing_sets_loss_and_noncredit_package_is_rejected(self):
+        run = lesson(164).explore
+        rows = run(chain()).set_index('Scenario spot USD')
+        expected = {90: -187.60, 95: -187.60, 98: 112.40, 100: 112.40, 102: 112.40, 104: -87.60, 110: -87.60}
+        for end, pnl in expected.items():
+            self.assertAlmostEqual(rows.at[end, 'Condor P/L USD'], pnl)
+        self.assertAlmostEqual(rows.iloc[0]['Max loss USD'], 187.60)
+        for root in ('Lower break-even USD', 'Upper break-even USD'):
+            self.assertAlmostEqual(rows.at[rows.iloc[0][root], 'Condor P/L USD'], 0.)
+        with self.assertRaisesRegex(ValueError, 'credit'):
+            run(chain().assign(ask=lambda d: d.ask.where(d.strike.ne(95), 5.)))
+        with self.assertRaisesRegex(ValueError, 'distinct'):
+            run(chain().loc[lambda d: d.strike.ne(104)])
+
+    def test_collar_preserves_signed_hedge_cost_and_never_uses_iv_as_a_premium(self):
+        run = lesson(165).explore
+        tape = chain()
+        for bid, expected_net_debit in [(1.40, .463), (2.50, -.637)]:
+            call = tape.Side.eq('call') & tape.strike.eq(102)
+            tape.loc[call, ['bid', 'ask']] = [bid, bid+.2]
+            rows = run(tape).set_index('Scenario spot USD')
+            for end in (90, 100, 110):
+                expected = 100*(min(102, max(98,end)) - 100 - expected_net_debit)
+                self.assertAlmostEqual(rows.at[end, 'Collar P/L USD'], expected)
+                self.assertAlmostEqual(rows.at[end, 'Shares P/L USD'], 100*(end-100))
+                self.assertAlmostEqual(rows.at[end, 'Put-only P/L USD'], 100*(max(end,98)-100-1.85)-.65)
+            self.assertAlmostEqual(rows.iloc[0]['Put minus call IV pp'], 8.)
+        tape.loc[call, 'impliedVolatility'] = np.nan
+        changed = run(tape).set_index('Scenario spot USD')
+        self.assertTrue(changed['Put minus call IV pp'].isna().all())
+        pd.testing.assert_series_equal(changed['Collar P/L USD'], rows['Collar P/L USD'])
+
+    def test_one_snapshot_only_and_no_search_for_a_cheaper_atm(self):
+        run = lesson(163).explore
+        tape = chain()
+        for bad in [pd.concat([tape, tape.iloc[[0]]]), tape.assign(Expiry=tape.Expiry.mask(tape.strike.eq(95),'2025-04-18')),
+                    tape.assign(Ticker=tape.Ticker.mask(tape.strike.eq(95),'QQQ'))]:
+            with self.assertRaises(ValueError):
+                run(bad)
+        # Exactly equidistant listed strikes: choose lower before looking at quotes.
+        paired = pd.concat([tape[tape.strike.eq(100)].assign(strike=k) for k in (99, 101)])
+        self.assertEqual(run(paired).iloc[0]['Strike USD'], 99.)
+        with self.assertRaisesRegex(ValueError, 'quote'):
+            run(paired.assign(bid=paired.bid.mask(paired.strike.eq(99),0)))
+
+    def test_capture_selects_a_listed_expiry_and_requests_only_earlier_history(self):
+        import option_desk as desk
+        from unittest.mock import Mock
+        stock = Mock()
+        stock.options = ('2025-02-21', '2025-03-21', '2025-03-25', '2025-06-20')
+        tape = chain()
+        def side(name, code):
+            t = tape[tape.Side.eq(name)].copy()
+            return t.assign(currency='USD', contractSize='REGULAR', contractSymbol=[f'SPY250321{code}{int(k*1000):08d}' for k in t.strike])
+        calls = side('call','C')
+        stock.option_chain.return_value = SimpleNamespace(calls=pd.concat([calls,calls.iloc[:1].assign(contractSize='MINI')]),
+            puts=side('put','P'), underlying={'symbol':'SPY', 'regularMarketPrice':100.,
+            'regularMarketTime':datetime.fromisoformat(tape['Spot time UTC'].iloc[0]).timestamp()})
+        stock.history.return_value = pd.DataFrame({'Close': np.arange(30)+90.},index=pd.bdate_range(end='2025-02-20', periods=30))
+        with patch.object(desk.yf, 'Ticker', return_value=stock):
+            result = desk.capture(history=True, now=pd.Timestamp('2025-02-21T20:00Z'))
+        stock.option_chain.assert_called_once_with('2025-03-21')
+        self.assertEqual(stock.history.call_args.kwargs['end'], '2025-02-21')
+        self.assertEqual((result.Side.eq('close').sum(), result.Side.eq('call').sum()), (21,len(calls)))
+        self.assertEqual(lesson(162).explore(result)['Usable returns'].tolist(), [10,20])

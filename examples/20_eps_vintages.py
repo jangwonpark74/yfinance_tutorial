@@ -8,7 +8,15 @@ Compute the change in EPS units, not a percentage that becomes unstable near zer
 
 Compare the current-quarter and next-year rows. Are both estimates moving in the same direction?
 
-These are retrospective snapshot fields retrieved today, not a point-in-time archive you personally held at each prior date.
+An estimate labelled “30 days ago” describes what the source reports at collection time. It does not prove which estimate a researcher could see on that earlier date.
+
+Theory
+------
+Keep the forecast period fixed and move only the observation date. If EPS for the same year
+was $2.00 thirty days ago, $2.20 seven days ago and $2.10 now, the 30-day change is +$0.10
+while the 7-day change is −$0.10. The recent cut partly reversed an earlier rise. These
+changes overlap; adding them would count the last week twice. Neither figure is growth in the
+company’s realized earnings.
 """
 
 import yfinance as yf

@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Split filled trades by Branch. For each branch compare its gross P/L, costs and net P/L before interpreting the combined ending balance.
 
 Branch choices and thresholds are teaching assumptions. Comparing them on the same year is not an independent validation.
+
+Theory
+------
+The gate compares today’s 100-session average with that average 20 sessions earlier. A
+positive change selects a close above the prior channel; a flat or falling average selects a
+negative prior-window z-score instead. Only the selected branch can request an order. The
+breakout reading is a percentage and the reversion reading is in standard deviations, so
+averaging the two displayed readings is meaningless. Attribute filled trades and net dollars
+by branch to see which decisions actually drove the combined account.
 """
 
 import lab

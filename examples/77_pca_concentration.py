@@ -8,6 +8,15 @@ Diagonalize the return correlation matrix and read the descending explained-vari
 Switch to covariance PCA. Which input now has the most influence and why?
 
 Principal components are statistical directions, not identified economic factors or executable portfolios.
+
+Theory
+------
+Using correlations gives each asset unit variance before looking for common directions. The
+eigenvalues divide that total standardized variance among the components. With four identical
+varying series the first direction would explain 100%; with four mutually uncorrelated series
+each direction would explain 25% and there would be no unique dominant direction. This
+measures concentration in the data, not the weight any investor has allocated to the first
+component.
 """
 
 import numpy as np

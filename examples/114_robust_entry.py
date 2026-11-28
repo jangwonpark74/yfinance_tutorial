@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare Huber with ordinary least squares on the same dates. Separate changes to order selection from changes to costs.
 
-Robust fitting is not downside protection; it can also downweight informative jumps. These are simulated fills on historical bars, not broker transactions.
+Robust fitting is not downside protection; it can also downweight informative jumps. A simulated fill is not a broker transaction.
+
+Theory
+------
+Huber regression changes how past forecast mistakes influence the fitted line. Small
+residuals incur a squared cost; beyond a threshold relative to the estimated scale, the cost
+grows linearly, so doubling a very large miss does not quadruple its penalty. That can
+protect the forecast from one extreme outcome, but it can also underweight a genuine change
+in market behavior. It changes model fitting, not the trade ledger: a large loss on a filled
+test trade still counts in full.
 """
 
 from sklearn.pipeline import make_pipeline

@@ -1,8 +1,12 @@
 """Check the actual customer archive, the editable examples and the capstone arithmetic."""
+import ast
 import json
+import re
+import shlex
 import subprocess
 import sys
 import unittest
+from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -25,13 +29,13 @@ class StudentEdition(unittest.TestCase):
         cls.unpacked = Path(cls.tmp.name).resolve() / "unpacked"
 
         # The product must build even when the vendor snapshots are unavailable.
-        read_text = Path.read_text
+        open_path = Path.open
         def course_source(path, *args, **kwargs):
             if path.is_relative_to(ROOT / "samples"):
                 raise AssertionError(f"historical snapshot read by student build: {path}")
-            return read_text(path, *args, **kwargs)
+            return open_path(path, *args, **kwargs)
 
-        with patch.object(Path, "read_text", course_source):
+        with patch.object(Path, "open", course_source):
             result = build.build(Path(cls.tmp.name) / "student.zip")
         with ZipFile(result) as archive:
             cls.names = archive.namelist()
@@ -42,16 +46,33 @@ class StudentEdition(unittest.TestCase):
         expected = {
             "START-HERE.txt", "index.html", "pyproject.toml", "uv.lock",
             "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
+            "assets/lab.js", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
+            "assets/fonts/dm-sans-OFL.txt", "assets/fonts/stix-two-text-OFL.txt",
             "student_edition/workbook.html", "student_edition/capstone.py",
+            "student_edition/trading_path.html", "student_edition/desk_practicum.py",
+            "student_edition/auction_cases.csv", "student_edition/research_record.md",
+            "docs/option-strategy-desk.md",
             *("examples/" + name + ".py" for name in ("lab", "practice_data", "quant_input", "ml_input",
-                                                      "equity_input", "chain_input", "trade_replay", "strategy_replay", "holding_period")),
+                                                      "equity_input", "chain_input", "option_desk", "trade_replay", "strategy_replay", "holding_period", "tail_risk", "volatility_input")),
         }
-        for n in range(1, 154):
+        for n in range(1, 166):
             path, = (self.unpacked / "examples").glob(f"{n:02d}_*.py")
+            self.assertEqual(path.read_bytes(), (ROOT / 'examples' / path.name).read_bytes(), path.name)
             expected.update([f"examples/{path.name}", f"samples/{path.stem}.json", f"lessons/{path.stem}.html"])
             sample = json.loads((self.unpacked / "samples" / f"{path.stem}.json").read_text())
             self.assertEqual((sample["provider"], sample["scenario"], sample["lesson"]), (PROVIDER, SCENARIO, path.stem))
             self.assertNotIn("captured_utc", sample)
+            # Theory is independent of price provenance; the worked results are not.
+            lesson = Path("lessons", f"{path.stem}.html")
+            historical = (ROOT / lesson).read_text().split('<section id="theory"', 1)[1].split('</section>', 1)[0]
+            shipped = (self.unpacked / lesson).read_text()
+            self.assertIn('<section id="theory"' + historical + '</section>', shipped)
+            # Read the lesson author's limit, not the renderer that we are testing.
+            doc = ast.get_docstring(ast.parse(path.read_text())) or ''
+            caution = doc.partition('\n\nTheory\n------')[0].split('\n\n')[-1]
+            limits = shipped.partition('<section class="caution" id="limits">')[2].partition('</section>')[0]
+            self.assertIn('<p>' + escape(caution) + '</p>', limits, path.name)
+            self.assertNotIn('These are simulated fills on historical bars', limits, path.name)
             actual = pd.DataFrame(sample["rows"], columns=sample["columns"])
             pd.testing.assert_frame_equal(actual, practice_frame(n).reset_index(drop=True), check_dtype=False)
         self.assertCountEqual(self.names, expected)
@@ -62,7 +83,9 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 155)
+        self.assertEqual(len(pages), 168)
+        self.assertIn('student_edition/trading_path.html', pages[self.unpacked / 'index.html'].targets)
+        self.assertIn('trading_path.html', pages[self.unpacked / 'student_edition/workbook.html'].targets)
         for page, parser in pages.items():
             for target in parser.targets:
                 url = urlsplit(target)
@@ -72,6 +95,27 @@ class StudentEdition(unittest.TestCase):
                 self.assertTrue(dest.is_relative_to(self.unpacked.resolve()) and dest.is_file(), (page, target))
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
+
+    def test_practitioner_drills_run_from_the_extracted_course(self):
+        proc = subprocess.run([sys.executable, 'student_edition/desk_practicum.py'], cwd=self.unpacked,
+                              capture_output=True, text=True, check=True)
+        self.assertIn(SCENARIO, proc.stdout)
+        folder = self.unpacked / 'output/desk_practicum'
+        trials = pd.read_csv(folder / 'trials.csv')
+        weeks = pd.read_csv(folder / 'development_weeks.csv')
+        later = pd.read_csv(folder / 'later_ledger.csv')
+        self.assertEqual(later.Lab.unique().tolist(), trials.loc[trials.Selected, 'Lab'].tolist())
+        tickets = pd.read_csv(folder / 'tickets.csv')
+        self.assertEqual(set(tickets.Control), {'HALT', 'MATCH'})
+        for frame in (trials, weeks, later, tickets):
+            self.assertTrue(frame.Scenario.eq(SCENARIO).all())
+        # A published answer must match the packaged calculation, not just the checkout.
+        page = (self.unpacked / 'student_edition/trading_path.html').read_text()
+        winner = trials.loc[trials.Selected].iloc[0]
+        for phrase in (f"Lab {winner.Lab} wins {winner.Wins} of {winner.Wins + winner.Losses} weeks",
+                       f"raw p is {winner['Raw p']:.3f}", f"Holm p is {winner['Holm p']:.3f}",
+                       f"${later['Equity USD'].iloc[-1]:,.2f}", f"${later['Daily entry USD'].iloc[-1]:,.2f}"):
+            self.assertIn(phrase, page)
 
     def test_default_and_regenerated_replays_label_the_export_and_agree(self):
         for flags in ([], ["--practice"]):
@@ -93,6 +137,36 @@ class StudentEdition(unittest.TestCase):
             (samples / "01_first_bars.json").write_text(json.dumps(ledger))
             with patch("lab.ROOT", Path(tmp)), self.assertRaisesRegex(ValueError, "unrecognized sample provider"):
                 evaluate("01_first_bars.py", None, None)
+
+    def test_workbook_missing_price_experiment_works_from_the_extracted_zip(self):
+        page = (self.unpacked / 'student_edition/workbook.html').read_text()
+        exercise = page.split('id="input-experiment"', 1)[1].split('</section>', 1)[0]
+        baseline, experiment = [shlex.split(command) for command in re.findall(r'<pre[^>]*><code>([^<]+)</code></pre>', exercise)]
+
+        def replay(command):
+            self.assertEqual(command[:5], ['uv', 'run', '--offline', '--no-sync', 'python'])
+            subprocess.run([sys.executable, *command[5:]], cwd=self.unpacked, capture_output=True, text=True, check=True)
+            return pd.read_csv(self.unpacked / command[command.index('--csv') + 1]).set_index('Ticker')
+
+        sample = self.unpacked / 'samples/50_research_scorecard.json'
+        original = sample.read_bytes()
+        before = replay(baseline)
+        self.assertTrue(before['Source mode'].eq(PROVIDER).all())
+        metrics = ['20-interval return %', 'Annualized vol %', 'Excess vs SPY pp']
+        for ticker in ('QQQ', 'SPY'):
+            with self.subTest(missing=ticker):
+                edited = json.loads(original)
+                edited['rows'][-5][edited['columns'].index(ticker)] = None
+                (self.unpacked / 'my-50.json').write_text(json.dumps(edited))
+                after = replay(experiment)
+                self.assertEqual((before.at[ticker, 'Usable closes'], after.at[ticker, 'Usable closes']), (21, 20))
+                self.assertTrue(after.loc[ticker, metrics].isna().all())
+                self.assertTrue(after['Source mode'].eq('Local experiment').all() and after['Parent scenario'].eq(SCENARIO).all())
+                if ticker == 'SPY':
+                    self.assertTrue(after[metrics[-1]].isna().all())
+                keep = metrics[:2] if ticker == 'SPY' else metrics
+                pd.testing.assert_frame_equal(before.drop(ticker).reindex(columns=keep), after.drop(ticker).reindex(columns=keep))
+        self.assertEqual(sample.read_bytes(), original)
 
     def test_capstone_checks_match_workbook_and_reconcile_cash_for_both_fees(self):
         metrics = capstone.audit().set_index(["Policy", "Fee bp/side"])

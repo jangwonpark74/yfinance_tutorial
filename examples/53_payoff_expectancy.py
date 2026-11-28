@@ -8,6 +8,14 @@ Weight positive and negative daily moves by their frequencies, counting flat day
 Compare the highest hit rate with the highest mean return. Explain any disagreement.
 
 These are contributions per observed day, not average gains conditional on a win.
+
+Theory
+------
+Think of expectancy as win frequency times average win plus loss frequency times average
+loss, with flat days contributing zero. Three gains of 10 bp and one loss of 50 bp produce
+contributions of +7.5 and −12.5 bp per observation: the mean is −5 bp despite a 75% win rate.
+Each contribution divides by all four days. Averaging just the winners answers a different
+question and cannot be added directly to the conditional average loss.
 """
 
 import lab

@@ -9,6 +9,14 @@ Compare a stop fill with one another range lower. If price opens above the plann
 Change the fee or the $50 budget, one at a time. Which limit binds first? If the stressed loss exceeds your paper budget, reduce size or skip the setup.
 
 This is a conditional next-session worksheet, not an order or a backtest. Levels assume no intervening split. The trigger may never trade, the stop is not guaranteed, and the gap scenario is not a worst-case bound.
+
+Theory
+------
+The share count must satisfy two limits at once: cash must cover the purchase including its
+fee, and the planned loss at the stop must fit the dollar risk budget. With a hypothetical
+$100 entry, $96 stop and 0.1% fee per side, each share risks $100.10 − $95.904 = $4.196. A
+$50 loss budget permits 11 whole shares, not 12. That budget assumes execution at the stop; a
+lower gap exit increases loss per share even though the number ordered never changes.
 """
 
 from math import floor
@@ -35,12 +43,11 @@ def fetch():
 
 
 def explore(frame):
-    prices = frame.set_index("Date").sort_index().tail(21)
+    prices = lab.daily_panel(frame).tail(21)
     high, low, close = prices.High, prices.Low, prices.Close
     valid = (low > 0) & (low <= close) & (close <= high)
     if (
         len(prices) != 21
-        or not prices.index.is_unique
         or not valid.all()
         or not np.isfinite(prices[["High", "Low", "Close"]]).all().all()
     ):

@@ -9,6 +9,14 @@ Divide the difference by the absolute estimate to keep the beat direction interp
 Set an estimate to zero. Which of the dollar surprise and percentage surprise remains meaningful?
 
 The quarter label is not the release timestamp. A surprise computed here was not actionable at that quarter’s closing price.
+
+Theory
+------
+A surprise measures news relative to expectations, not whether the firm made money. If
+analysts expected a $1.00 loss per share and the actual loss is $0.80, actual minus estimated
+EPS is +$0.20. Dividing by the absolute $1.00 estimate gives a positive 20% surprise. An
+estimate of zero still permits a meaningful dollar difference, but there is no percentage
+base; this is why the two output columns need not both be populated.
 """
 
 import yfinance as yf

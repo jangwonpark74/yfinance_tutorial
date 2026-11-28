@@ -9,6 +9,15 @@ Report the pairwise Pearson correlation with that count, leaving fewer than thre
 Remove a GLD observation. Which correlations lose observations and which are unaffected?
 
 Correlation of price levels is not return correlation. Different pairwise samples may not produce a consistent portfolio covariance matrix.
+
+Theory
+------
+Correlation divides the covariance of paired returns by the product of their standard
+deviations. Doubling one fund’s returns therefore changes its volatility but not its
+correlation with the other fund. A constant series has no standard deviation and hence no
+defined correlation, even if it always stays flat when its peer moves. Check the paired
+count: different pairs in the same table can use different dates and need not describe a
+single common sample.
 """
 
 import pandas as pd
@@ -33,7 +42,7 @@ def fetch():
 
 
 def explore(frame):
-    changes = frame.set_index("Date").sort_index().pct_change(fill_method=None)
+    changes = lab.usable_prices(lab.daily_panel(frame)).pct_change(fill_method=None)
     rows = []
     for i, a in enumerate(changes.columns):
         for b in changes.columns[i + 1 :]:

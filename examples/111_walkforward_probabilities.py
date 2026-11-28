@@ -8,6 +8,15 @@ Freeze both model and baseline inside each block. Score the squared distance fro
 Export the fold scores. Pool squared errors using the Test N weights before calculating overall skill. Why is averaging the fold skill percentages not the same calculation?
 
 This is a replay of historical forecasts on revised adjusted closes, not a live trial. Do not pick parameters by looking for the best fold. A probability score is not strategy P/L.
+
+Theory
+------
+A Brier score prices confidence in a binary prediction: for probability 0.8 the squared error
+is 0.04 on an up day and 0.64 on a non-up day. This distinguishes a confident mistake from a
+near coin flip even when both predict the same sign. Each fold’s constant comparator uses
+only its training up frequency. To assess the whole replay, pool the two sets of losses by
+test-day count before taking their ratio; averaging fold skill percentages would give
+different denominators equal influence.
 """
 
 import pandas as pd

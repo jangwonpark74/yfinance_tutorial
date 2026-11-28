@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Export the ledger and reconcile the final base and stressed equity. Which differences come from per-share costs and which from buying fewer whole shares later?
 
-The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model. These are simulated fills on historical bars, not broker transactions.
+The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.
+
+Theory
+------
+The two accounts use the same averaged model forecasts and requested fractions, including the
+entry gate calculated at the base fee. Only execution fees change. This isolates the stress
+of charging more for an unchanged policy; it does not ask which policy would be optimal at
+the higher fee. A new fee affects both current buying power and accumulated cash.
+Consequently the whole-share counts can diverge, and tripling the per-side fee need not
+triple the final dollar drag.
 """
 
 from sklearn.pipeline import make_pipeline

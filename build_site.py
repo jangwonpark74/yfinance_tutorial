@@ -3,10 +3,10 @@ from __future__ import annotations
 
 
 import inspect
-import json
 import re
 import runpy
 import sys
+import tomllib
 from dataclasses import dataclass
 from html import escape
 from numbers import Integral, Real
@@ -47,6 +47,19 @@ SOURCES = {
     16: ('Gu, Kelly & Xiu (2020), Empirical Asset Pricing via Machine Learning', 'https://doi.org/10.1093/rfs/hhaa009'),
     17: ('Moskowitz & Grinblatt (1999), Do Industries Explain Momentum?', 'https://doi.org/10.1111/0022-1082.00146'),
     18: ('Politis & Romano (1994), The Stationary Bootstrap', 'https://doi.org/10.1080/01621459.1994.10476870'),
+    19: ('Acerbi & Tasche (2002), On the coherence of expected shortfall', 'https://doi.org/10.1016/S0378-4266(02)00283-2'),
+    20: ('Hull & White (1998), Incorporating volatility updating into the historical simulation method for value-at-risk', 'https://doi.org/10.21314/JOR.1998.001'),
+    21: ('Kupiec (1995), Techniques for Verifying the Accuracy of Risk Measurement Models', 'https://doi.org/10.3905/jod.1995.407942'),
+    22: ('Christoffersen (1998), Evaluating Interval Forecasts', 'https://doi.org/10.2307/2527341'),
+    23: ('Patton, Ziegel & Chen (2019), Dynamic semiparametric models for expected shortfall (and Value-at-Risk)', 'https://doi.org/10.1016/j.jeconom.2018.10.008'),
+    24: ('Cboe, Cboe Volatility Index Methodology', 'https://cdn.cboe.com/resources/indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf'),
+    25: ('KRED, published V-KOSPI 200 series (KRVKOSPI)', 'https://kred.dev/en/series/KRVKOSPI'),
+    26: ('Parkinson (1980), The Extreme Value Method for Estimating the Variance of the Rate of Return', 'https://doi.org/10.1086/296071'),
+    27: ('Naver Finance, KOSPI 200 price index (KPI200)', 'https://m.stock.naver.com/domestic/index/KPI200/total'),
+    28: ('Goyal & Saretto (2009), Cross-section of option returns and volatility', 'https://doi.org/10.1016/j.jfineco.2009.01.001'),
+    29: ('Options Industry Council: Long Straddle', 'https://www.optionseducation.org/strategies/all-strategies/long-straddle'),
+    30: ('Options Industry Council: Short Condor (Iron Condor)', 'https://www.optionseducation.org/strategies/all-strategies/short-condor'),
+    31: ('Options Industry Council: Collar (Protective Collar)', 'https://www.optionseducation.org/strategies/all-strategies/collar-protective-collar'),
 }
 # Code excerpts come from the examples; walkthroughs.py supplies commentary only.
 META = [
@@ -73,6 +86,9 @@ TRACKS = {
     136: 'Trading strategies: ten ways to test mean reversion',
     146: 'Trading strategies: trend, breakouts and regime switching',
     151: 'From Yahoo prices to a fair trading-model comparison',
+    154: 'Risk desk: explain and test a portfolio loss limit',
+    158: 'Volatility indices: VIX, VKOSPI and realized Korean equity risk',
+    162: 'Option strategy desk: IV, RV and expiration payoffs',
 }
 
 
@@ -113,8 +129,10 @@ class Lesson:
     steps: str
     exercise: str
     caution: str
+    theory: str
     result: pd.DataFrame
     captured: str
+    source_mode: str
     fetch_code: str
     explore_code: str
     sample: pd.DataFrame
@@ -145,16 +163,20 @@ def load_course(*, practice=False):
             raise ValueError(f'Expected lesson {n:02d}, found {p.name}')
         m = runpy.run_path(str(p))
         api, output, source = META[n-1] if n <= len(META) else m['CAPABILITY']
-        title, question, steps, exercise, caution = m['__doc__'].strip().split('\n\n')
+        intro, _, theory = m['__doc__'].strip().partition('\n\nTheory\n------\n')
+        if not theory.strip():
+            raise ValueError(f'{p.name}: missing Theory section in the lesson docstring')
+        title, question, steps, exercise, caution = intro.split('\n\n')
         if practice:
-            from practice_data import SCENARIO, practice_frame
-            sample = practice_frame(n)
-            result, stamp = m['lab'].check(m['explore'](sample.copy())), SCENARIO
+            from examples.practice_data import PROVIDER, SCENARIO, practice_frame
+            sample, stamp, mode = m['lab'].check(practice_frame(n)), SCENARIO, PROVIDER
         else:
-            result, stamp, _ = m['lab'].evaluate(p, m['fetch'], m['explore'])
-            saved = json.loads((ROOT / 'samples' / f'{p.stem}.json').read_text())
-            sample = pd.DataFrame(saved['rows'], columns=saved['columns'])
-        course.append(Lesson(p, n, api, output, source, title, question, steps, exercise, caution, result, stamp,
+            raw = (ROOT / 'samples' / f'{p.stem}.json').read_bytes()
+            sample, stamp, mode = m['lab'].unpack_sample(raw, p.stem, m.get('DATA_PROVIDER', m['lab'].YAHOO))
+            if mode == m['lab'].PROVIDER:
+                raise ValueError(f'{p.stem}: the historical guide requires a historical capture, not a classroom scenario')
+        result = m['lab'].check(m['explore'](sample.copy()))
+        course.append(Lesson(p, n, api, output, source, title, question, steps, exercise, caution, theory, result, stamp, mode,
                              inspect.getsource(m['fetch']).rstrip(),
                              inspect.getsource(m['explore']).rstrip(), sample,
                              inspect.getsource(m['decide']).rstrip() if 'decide' in m else '',
@@ -184,6 +206,15 @@ def annotated(text):
                    for i, part in enumerate(text.split('`')))
 
 
+def theory_section(lab):
+    paragraphs = ''.join(f'<p>{escape(" ".join(p.splitlines()))}</p>' for p in lab.theory.split('\n\n'))
+    return f'<section id="theory"><h2>Theory behind the example</h2>{paragraphs}</section>'
+
+
+def caution_section(lab):
+    return f'<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>{escape(lab.caution)}</p></section>'
+
+
 def display_value(value):
     if pd.isna(value):
         return '—'
@@ -192,6 +223,75 @@ def display_value(value):
     if isinstance(value, Real) and not isinstance(value, bool):
         return f'{value:,.3f}'
     return str(value)
+
+
+def result_preview(lab, source):
+    """Use the actual replay, including idle dates and unfilled signals."""
+    if lab.path.stem == '147_ema_cross_event':
+        from examples.strategy_replay import crossover_evidence
+
+        counts, _ = crossover_evidence(lab.result)
+        cells = [f'<tr><th scope="row">{label}</th><td><span>{n:,}</span></td></tr>' for label, n in counts.items()]
+        return sample_panel(lab, source, 'Signal or execution', 'Count', cells, f'{len(lab.result):,} evaluated trade sessions')
+    field = CHECKS[lab.path.stem][0]
+    rows = lab.result.head(3)
+    key = next((col for col in rows if col != field), None)
+    values = rows[field]
+    numeric = pd.api.types.is_numeric_dtype(values) and not pd.api.types.is_bool_dtype(values)
+    bars = numeric and values.dropna().nunique() > 1
+    if bars:
+        low, high = min(0, values.min()), max(0, values.max())
+        zero = -low / (high - low) * 100
+    cells = []
+    for position, (_, row) in enumerate(rows.iterrows(), 1):
+        value = row[field]
+        bar = ''
+        if bars and pd.notna(value):
+            end = (value - low) / (high - low) * 100
+            bar = (f'<span class="sample-bar" aria-hidden="true" style="--zero:{zero:.3f}%;'
+                   f'--left:{min(end, zero):.3f}%;--size:{abs(end-zero):.3f}%">'
+                   f'<i class="{"negative" if value < 0 else "positive"}"></i></span>')
+        label = display_value(row[key]) if key is not None else str(position)
+        cells.append(f'<tr><th scope="row">{escape(label)}</th>'
+                     f'<td><div class="sample-value">{bar}<span>{escape(display_value(value))}</span></div></td></tr>')
+    row_count = len(lab.result)
+    shown = (f'{row_count} {"row" if row_count == 1 else "rows"}'
+             if len(rows) == row_count else f'First {len(rows)} of {row_count:,} rows')
+    return sample_panel(lab, source, key, field, cells, shown)
+
+
+def sample_panel(lab, source, key, field, cells, shown):
+    return f'''<div class="sample-panel"><p class="sample-source">{escape(source)}</p>
+<h2>{escape(lab.output)}</h2><table aria-label="Output preview"><thead><tr><th scope="col">{escape(key or "Row")}</th>
+<th scope="col">{escape(field)}</th></tr></thead><tbody>{''.join(cells)}</tbody></table>
+<div class="sample-foot"><span>{shown}</span>{link('#result', 'Read result →')}</div></div>'''
+
+
+def lab_layout(lab, course, content, sections):
+    track_start = max(start for start in TRACKS if start <= lab.number)
+    track = link(f'../index.html#track-{track_start:02d}', lab.track)
+    items = ''.join(f'<li>{link("#" + anchor, label)}</li>' for anchor, label in sections)
+    preview = result_preview(lab, lab.source_mode)
+    return f'''<div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{track}</div>
+<h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>
+<div class="lab-actions">{link('#run', 'Show run commands ↓', 'button')}{link('#visual', 'View visualization')}</div>
+<p class="lab-api"><span>Python API</span> <code>{escape(lab.api)}</code></p></div>{preview}</div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul>{items}</ul></details></nav>
+<article class="lab-content" aria-label="{escape(lab.title)}">{content}</article></div></div>
+<script src="../assets/lab.js" defer></script>'''
+
+
+def experiment_commands(lab, cmd):
+    stem = lab.path.stem
+    case = f'my-{lab.number:02d}.json'
+    return (f'<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/{escape(stem)}.json</code> '
+            f'to <code>{case}</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> '
+            'and keep the lesson and source labels. Predict which output should change before running:</p>'
+            + block(f'{cmd} --input {case} --csv output/{stem}-experiment.csv')
+            + '<p>The CSV labels your result <b>Local experiment</b>, not a new market observation. '
+            + link('../student_edition/workbook.html#input-experiment', 'Try the worked missing-price experiment →') + '</p></details>')
 
 
 def worked_reading(lab, notes):
@@ -222,11 +322,61 @@ def holding_period_detail(lab):
     return details
 
 
+def tail_risk_detail(lab):
+    """Let both editions trace the estimator, not just a one-line explore wrapper."""
+    if not 154 <= lab.number <= 157:
+        return ''
+    from examples import quant_input as q, tail_risk as risk
+
+    lesson = runpy.run_path(str(lab.path))
+    if lab.number == 154:
+        funcs, papers = [risk.empirical_tail, lesson['attribute']], [19]
+    elif lab.number == 155:
+        funcs, papers = [risk.prior_sigma, risk.forecasts], [20]
+    elif lab.number == 156:
+        funcs, papers = [lesson['bernoulli_ll'], lesson['diagnostics']], [21, 22]
+    else:
+        funcs, papers = [lesson['fz0'], q.paired_interval], [23]
+    code = ''.join(python_block(inspect.getsource(fn).rstrip(), Path(inspect.getfile(fn)).name) for fn in funcs)
+    return ('<details><summary>Trace the risk calculation</summary>' + code + '</details><p>'
+            + link('../examples/tail_risk.py', 'Shared loss convention, tail weights and forecast dates') + ' · '
+            + link('../examples/quant_input.py', 'Adjusted prices and paired resampling') + '</p><p>Method: '
+            + ' · '.join(ref(i) for i in papers) + '. These references do not validate this particular portfolio or window.</p>')
+
+
+def volatility_detail(lab):
+    references = {158: (24,), 159: (26,), 160: (25, 27), 161: (25, 24)}
+    if lab.number not in references:
+        return ''
+    coverage = ''
+    if lab.number in (160, 161):
+        counts = lab.result['Status'].value_counts()
+        reasons = '; '.join(f'{escape(status)}: {count}' for status, count in counts.items())
+        coverage = f'<p><b>Coverage of this replay ({len(lab.result)} rows):</b> {reasons}. A missing comparison is not zero.</p>'
+    return (coverage + '<p>' + link('../examples/volatility_input.py', 'Inspect source identifiers, dates and input checks')
+            + '</p><p>Method and data definitions: ' + ' · '.join(ref(i) for i in references[lab.number]) + '.</p>')
+
+
+def option_desk_detail(lab):
+    papers = {162: (28, 29), 163: (29,), 164: (30,), 165: (31,)}
+    if lab.number not in papers:
+        return ''
+    from examples import option_desk as desk
+
+    source = '\n\n'.join(inspect.getsource(fn).rstrip() for fn in (desk.capture, desk.nearest, desk.book))
+    return ('<details><summary>How the expiry, strikes and usable quotes are selected</summary>'
+            + python_block(source, 'option_desk.py') + link('../examples/option_desk.py', 'Full chain and ticket helper')
+            + '</details><p>' + link('../docs/option-strategy-desk.md', 'Worksheet: reconcile a ticket and try a counterexample')
+            + '</p><p>Method: ' + ' · '.join(ref(i) for i in papers[lab.number])
+            + '. These references explain the comparison or the payoff, not the profitability of this SPY position.</p>')
+
+
 def financial_review(course):
     """Refresh the instructor's evidence from the same replay used in each lesson."""
     sections = ['# Financial review of the yfinance labs',
                 'For each lesson, inspect the named output, then try the countercheck before drawing a conclusion. The evidence below is the **first output row** from each saved replay, not a selected success. A dash means unknown, not zero. The capture time records retrieval, not when a fact first became public.',
                 '**What changed:** Weekly session counts now survive a missing close; suspect option IVs remain visible but are excluded from comparisons; path and volatility estimates require enough observations; simulated accounts distinguish making money from merely losing less than a benchmark. See the [enhancement plan](plans/financial-lab-enhancements.md) for regression cases and research still needed.',
+                '**Independent replay review:** Reversing the input file must not reverse a return; a missing intraday bar is not zero volume; a numeric ID is not an analyst rating. See the [review findings and reproducible challenges](plans/financial-lab-enhancements.md#independent-review-of-the-161-lab-edition). Try the [worked missing-price experiment](../student_edition/workbook.html#input-experiment) without modifying the reference.',
                 '**Limits of the review:** Recomputing these outputs checks the examples, not the vendor. Revised adjusted prices, current analyst snapshots and bar-based simulated fills are not independent evidence of a tradable edge.']
     for lab in course:
         if lab.number in TRACKS:
@@ -287,6 +437,18 @@ def trading_ticket(lab):
                 'not winning trades or the fraction of the account invested.</p>')
     if 'Stress equity USD' in r:
         summary += f'<p>With the same allocations but 15 bp per side, ending equity is ${r["Stress equity USD"].iloc[-1]:,.2f}.</p>'
+    if lab.number == 147:
+        from examples.strategy_replay import crossover_evidence
+
+        _, tickets = crossover_evidence(r)
+        summary += '<h3 id="crossover-tickets">Crossover tickets</h3>'
+        if tickets.empty:
+            summary += '<p>No bullish crossover occurred on the signal closes in this replay.</p>'
+        else:
+            summary += ('<p>Each row is a crossover, whether or not it filled. The spreads are fast minus slow in '
+                        'adjusted dollars per share at successive closes. Trade date is the next session: compare '
+                        'shares requested with shares filled before reading its after-fee P/L.</p>'
+                        + table(tickets, 'Crossover signals and next-session outcomes'))
     if filled.empty:
         return summary + '<h3>Follow one result row</h3><p>No order filled in this replay. Compare Requested and Shares to distinguish staying in cash from a missed opening limit.</p>'
     t = filled.iloc[0]
@@ -403,23 +565,17 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
                     for term, meaning in lab.model_terms)
     script = lab.path.read_text().split('"""', 2)[-1].strip()
     name = lab.path.name
-    cmd = f'uv run python examples/{name}'
-    run_commands = f'{cmd}\n{cmd} --live'
-    if lab.number == 12:
-        run_commands += f'\n{cmd} --csv output/watchlist.csv'
-    elif lab.number == 50:
-        run_commands += f'\n{cmd} --csv output/research_scorecard.csv'
-    elif lab.number == 100:
-        run_commands += f'\n{cmd} --csv output/walkforward_audit.csv'
-    elif lab.number == 105:
-        run_commands += f'\n{cmd} --csv output/paper_trade_ticket.csv'
-    elif lab.number == 111:
-        run_commands += f'\n{cmd} --csv output/ml_probability_audit.csv'
-    elif lab.decision_code or lab.number in (151, 152, 153):
-        run_commands += f'\n{cmd} --csv output/{lab.path.stem}.csv'
+    cmd = f'uv run --offline --no-sync python examples/{name}'
+    export_name = {12: 'watchlist', 50: 'research_scorecard', 100: 'walkforward_audit', 105: 'paper_trade_ticket',
+                   111: 'ml_probability_audit'}.get(lab.number) or lab.path.stem
+    live_cmd = f'uv run --no-sync python examples/{name} --live'
     shared = ' · ' + link('../examples/chain_input.py', 'Option-chain helper ↗') if lab.number in (11, 43, 44, 45, 46) else ''
     if lab.path.stem in QUANT_READINGS:
         shared = ' · ' + link('../examples/quant_input.py', 'Price validation and portfolio accounting ↗')
+    elif 154 <= lab.number <= 157:
+        shared = ' · ' + link('../docs/tail-risk-desk.md', 'Risk-desk workbook: equations and worked examples ↗')
+    elif 158 <= lab.number <= 161:
+        shared = ' · ' + link('../docs/volatility-measures.md', 'Volatility workbook: compare the two clocks ↗')
     elif lab.number in (101, 102):
         shared = ' · ' + link('../examples/equity_input.py', 'USD valuation input helper ↗')
     elif lab.decision_code:
@@ -469,36 +625,50 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
                                'A short final fold should not have the same influence as a full one.</p></details>')
     previous = link('../'+course[lab.number-2].url, '← '+course[lab.number-2].title) if lab.number > 1 else link('../index.html', '← Start here')
     nxt = link('../'+course[lab.number].url, 'Next: '+course[lab.number].title+' →') if lab.number < len(course) else link('../capabilities.html', 'Explore the capability map →')
-    body = f'''<p class="kicker">LAB {lab.number:02d} / {len(course)} &nbsp; · &nbsp; {escape(lab.track)}</p>
-<h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>
-<div class="tags"><code>{escape(lab.api)}</code><span>{escape(lab.output)}</span></div>
-<nav aria-label="On this page">{link('#financial-meaning','Financial meaning')}{' · ' + link('#sector-comparison','Sector comparison') if sector_html else ''}{' · ' + link('#paper-lab','Paper-based sector experiment') if research_html else ''} · {link('#terminology','New terminology')} · {link('#visual','Visualization')} · {link('#walkthrough','Code walkthrough')} · {link('#result','Read the result')} · {link('#practice','Try it yourself')}{' · ' + link('#desk-memo','Worked research note') if lab.number == 105 else ''}</nav>
-<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+    sections = [('financial-meaning', 'Financial meaning'), ('theory', 'Theory')]
+    if sector_html:
+        sections.append(('sector-comparison', 'Sector comparison'))
+    sections.extend([('run', 'Run the lab'), ('terminology', 'New terminology'), ('visual', 'Visualization'),
+                     ('walkthrough', 'Code walkthrough'), ('result', 'Read the result')])
+    if lab.number == 105:
+        sections.append(('desk-memo', 'Worked research note'))
+    if research_html:
+        sections.append(('paper-lab', 'Sector experiment'))
+    sections.append(('practice', 'Try it yourself'))
+    sections.append(('limits', 'Limits of the result'))
+    if lab.number == 150:
+        sections.append(('strategy-comparison', 'Compare the rules'))
+    body = f'''<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>{escape(why)}</p><p><strong>How to read this example.</strong> {escape(interpretation)}</p>
-<p><strong>Financial cross-check.</strong> {escape(CHECKS[lab.path.stem][1])}</p></section>{sector_html}
-<div class="spread"><section><h2>What you’ll do</h2><ol class="steps">{steps}</ol></section>
-<aside><p class="kicker">RUN THE LAB</p><p>From the project directory, run the first command for the saved sample. Only the second contacts Yahoo.</p>{block(run_commands)}
-{link('../examples/'+name, 'Open Python file ↗')} · {link('../samples/'+lab.path.stem+'.json','Inspect saved input ↗')}{shared}</aside></div>
-<section id="terminology" aria-labelledby="terminology-title"><p class="kicker">VOCABULARY / THIS EXAMPLE</p><h2 id="terminology-title">New terminology</h2>
+<p class="cross-check"><strong>Financial cross-check.</strong> {escape(CHECKS[lab.path.stem][1])}</p></section>
+{theory_section(lab)}{sector_html}
+<section id="run"><h2>Run the lab</h2><ol class="steps">{steps}</ol>
+<p>After {link('../index.html#setup', 'installing the environment')}, run this in the project directory. It replays the input used on this page without contacting a data provider.</p>{block(cmd)}
+<details><summary>Export the baseline (CSV)</summary>{block(cmd + ' --csv output/' + export_name + '.csv')}</details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p>{block(cmd + ' --practice')}</details>
+{experiment_commands(lab, cmd)}
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p>{block(live_cmd)}</details>
+<p>{link('../examples/'+name, 'Open Python file ↗')} · {link('../samples/'+lab.path.stem+'.json','Inspect saved input ↗')}{shared}</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology">{terms}</dl></section>
 {visual_section(lab, table)}
-<section id="walkthrough"><p class="kicker">FROM INPUT TO ANSWER</p><h2>Code walkthrough</h2>
+<section id="walkthrough"><h2>Code walkthrough</h2>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p>{annotated(notes.fetch)}</p>{python_block(lab.fetch_code, name)}{download_detail}
 <details><summary>Preview the input to <code>explore()</code> · {len(lab.sample)} rows × {len(lab.sample.columns)} columns</summary>
 <p>These are the first {min(3, len(lab.sample))} saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 {table(lab.sample.head(3), 'Saved input preview, horizontally scrollable')}</details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}</section>
-<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}{tail_risk_detail(lab)}{volatility_detail(lab)}{option_desk_detail(lab)}</section>
+<section id="result"><p class="kicker">OUTPUT / {escape(lab.source_mode.upper())}</p><h2>Read the result</h2>
 <p>Collected <time>{escape(lab.captured)}</time>. First {min(6,len(lab.result))} of {len(lab.result)} result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 {table(lab.result.head(6), 'Sample output, horizontally scrollable')}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
 {desk_memo(course) if lab.number == 105 else ''}{research_html or ''}
 <details><summary>Read the working Python source</summary>{python_block(script, name)}</details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(lab.exercise)}</p>{worked_solution}<small>Edit {'decide()' if lab.decision_code else 'explore()'} to practice on the sample; changes to fetch() need --live.</small></section>
-<section class="caution"><h2>One thing to watch</h2><p>{escape(lab.caution)}</p></section></div>
-<p>Reference: {ref(lab.source)} · {ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>'''
-    return shell(lab.title, body, '../')
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed. {link('#run', 'Show run commands')}.</small></section>
+{caution_section(lab)}</div>
+<p>Reference: {ref(lab.source)} · {ref(27) if lab.number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>'''
+    return shell(lab.title, lab_layout(lab, course, body, sections), '../')
 
 
 # Each stage begins at a track boundary. Track names and lesson links come from the course.
@@ -507,7 +677,7 @@ STAGES = [
     (13, 'Market research', 'Use financial statements, analyst estimates and market prices to build a research scorecard.'),
     (51, 'Quantitative methods', 'Measure risk, construct portfolios and validate signals over time.'),
     (101, 'Equity & ML research', 'Write an equity thesis, then test forecasts against a baseline.'),
-    (136, 'Strategy testing', 'Replay entry rules, then test whether a forecast targets the return an order could earn.'),
+    (136, 'Strategy & risk testing', 'Test executable trading forecasts, then ask whether a portfolio loss limit covers the next session’s risk.'),
 ]
 
 
@@ -519,6 +689,12 @@ def shortlist(course):
          [(38, 'Drawdowns'), (42, 'Overnight vs session'), (84, 'Signal delay'), (95, 'Turnover'), (152, 'Reconcile a ticket')]),
         ('Test an ML trading model', 'Start with the order convention in Lab 152. Fit on earlier outcomes, compare with a simple forecast, then check profits after fees.',
          [(93, 'Purge labels'), (107, 'Ridge vs a baseline'), (111, 'Walk-forward scores'), (112, 'Fee hurdle'), (153, 'Compare targets')]),
+        ('Audit a risk forecast', 'Can the bond sleeve hurt more than stocks on the portfolio’s worst days? Attribute the loss, issue two limits, and see which model anticipated the severity of breaches.',
+         [(154, 'Attribute the tail'), (155, 'Forecast the limit'), (156, 'Check for clusters'), (157, 'Score severity')]),
+        ('Read VIX and Korean volatility', 'What did the options market price, and what did the stock index actually do? Compare a Korean forecast with its later outcome, then write a Seoul closing note without using a future US quote.',
+         [(158, 'Read VIX'), (159, 'Measure KOSPI swings'), (160, 'Check VKOSPI'), (161, 'Align the two closes')]),
+        ('Price an option strategy', 'Start with SPY’s implied volatility versus recent realized moves. Price the move you would need to buy, the range you could sell with protection, and the upside you would give up to hedge shares.',
+         [(162, 'Compare IV and RV'), (163, 'Buy a straddle'), (164, 'Stress an iron condor'), (165, 'Hedge with a collar')]),
     ]
     cards = []
     for title, goal, items in paths:
@@ -554,7 +730,7 @@ def price_bar_figure(lab):
     first = complete.iloc[0]
     date = pd.Timestamp(first.Date)
     return f'''<figure class="bar-figure">
-<div class="figure-meta"><span>FIG. 01 / DAILY BARS</span><span>SAVED SAMPLE</span></div>
+<div class="figure-meta"><span>FIG. 01 / DAILY BARS</span><span>{escape(lab.source_mode.upper())}</span></div>
 <h2>Reading a price bar</h2><p class="market-label">SPY <span>/</span> Price in USD <span>/</span> {date:%Y}</p>
 <div class="bar-plot" role="img" aria-label="SPY daily candlesticks. Wicks span each session’s low to high. Bodies connect the open and close. The first session ranged from ${first.Low:.2f} to ${first.High:.2f}.">
 <div class="plot-grid">{ticks}<div class="sessions">{''.join(marks)}</div></div>
@@ -591,21 +767,30 @@ def course_directory(course):
 def home(course):
     route, directory = course_directory(course)
     first = course[0]
+    manifest = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+
+    def pip_install(requirements):
+        return block('python -m pip install ' + ' '.join(f'"{item}"' for item in requirements))
+
     body = f'''<div class="guide-home">
 <div class="guide-intro"><div class="intro-copy"><p class="guide-label">Python tutorial <span>/</span> yfinance 1.8.0</p>
 <h1>The yfinance<br><em>field guide.</em></h1><p class="intro-description">Read your first price bar. Follow the data through Python, from a single trading session to a strategy you can test.</p>
 <div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
 <dl class="guide-stats"><div><dt>learning stages</dt><dd>{len(STAGES)}</dd></div><div><dt>topic tracks</dt><dd>{len(TRACKS)}</dd></div><div><dt>hands-on labs</dt><dd>{len(course)}</dd></div></dl></div>
 {price_bar_figure(first)}</div>{shortlist(course)}
-<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>{link('student_edition/workbook.html', 'Work through five graded checkpoints, from price bars to a strategy audit →')}</p><ol>{route}</ol></nav>
+<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed.</p><ol>{route}</ol></nav>
 <section id="course" class="directory"><div class="directory-head"><div><p class="guide-label">Curriculum</p><h2>Lesson index</h2></div>
 <div class="lab-search" hidden><label for="lab-query">Find a lab</label><input id="lab-query" type="search" placeholder="Search by number, topic or API" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section>
 <section id="setup" class="guide-setup"><div><p class="guide-label">Local setup</p><h2>Run your first lab</h2><p>Open any lesson directly from disk. To run the code, use Python 3.11–3.14 and uv. Installation needs an internet connection.</p></div>
 <div><h3>1. Install the environment</h3><p>In the project directory, run</p>{block('uv sync --locked')}
-<h3>2. Replay the saved session data</h3>{block('.venv/bin/python examples/01_first_bars.py')}
+<h3>2. Replay the saved session data</h3>{block('uv run --offline --no-sync python examples/01_first_bars.py')}
 <p>In {link(first.url, 'lesson 01')}, compare the chart with the output, trace the range calculation, then try the exercise. Continue with {link(course[1].url, 'price changes and dividends')}.</p>
-<details><summary>Install with pip</summary>{block('python3 -m venv .venv'+chr(10)+".venv/bin/python -m pip install 'yfinance==1.8.0' 'pandas>=2.2,<4' 'scikit-learn>=1.5,<2'")}</details></div></section>
+<details id="pip-setup"><summary>Alternative: install with pip instead of uv</summary><p>This route does not use the lockfile. Create a virtual environment with Python 3.11–3.14 (<code>python -m venv .venv</code>; use <code>python3</code> or <code>py</code> if that is your launcher). Activate it with <code>source .venv/bin/activate</code> on macOS/Linux or <code>.\\.venv\\Scripts\\Activate.ps1</code> in Windows PowerShell.</p>
+<p>For replaying the examples, install the runtime dependencies:</p>{pip_install(manifest['project']['dependencies'])}
+<p>In the activated environment replace <code>uv run --offline --no-sync python</code> in any replay command with <code>python</code>. For example:</p>{block('python examples/01_first_bars.py')}
+<p>Only if you are building the HTML or student ZIP from the source checkout, also install the build dependencies:</p>{pip_install(manifest['dependency-groups']['dev'])}
+<p>Then use <code>python build_site.py</code> for the guide or <code>python student_edition/build.py</code> for the ZIP. Reading the built pages requires neither installation.</p></details></div></section>
 <section class="research-resources"><h2>Compare strategy replays</h2><p>Each simulation starts with a separate account. Use the results to compare costs, fills and ending balances.</p>
 <ul><li>{link('assets/ml_trading_summary.csv','24 ML trading replays (CSV)')}</li><li>{link('lessons/150_regime_switch.html#strategy-comparison','15 fixed-rule strategies')}</li>
 <li>{link('lessons/107_ridge_returns.html#paper-lab','Research lab: does more accurate sector forecasting improve net returns?')}</li>
@@ -619,7 +804,7 @@ def capabilities(course):
     releases = [ ('1.4.x', 6, 'Region-scoped sector and industry views.'), ('1.5.x', 5, 'Valuation retrieval switched to the time-series API. 1.5.0 was retracted; study 1.5.1.'), ('1.6.x', 7, 'Dividend fields for equity screener queries.'), ('1.7.x', 8, 'Lazy access to tradingPeriods.'), ('1.8.x', 9, 'Choose GAAP or normalized EPS; fetch multi-ticker calendars (lab 10) with bounded concurrency.') ]
     history = ''.join(f'<li><b>{v}</b> {escape(s)} {link(course[n-1].url,f"Open lab {n:02d} →")}</li>' for v,n,s in releases)
     body = f'''<p class="kicker">REFERENCE / CAPABILITY MAP</p><h1>What can I build?</h1><p class="lede">Match a task to its Python entry point and the actual output it produces.</p>
-<p>Every lab supports <b>saved sample</b> (default, no Yahoo request), <b>--live</b> (fresh request) and <b>--csv PATH</b> (export with capture time).</p>{track_links()}
+<p>Every lab can replay its <b>saved sample</b>, use <b>--practice</b> for invented data, or use <b>--input JSON</b> for a local experiment. These modes work offline after setup. <b>--csv PATH</b> exports all rows: look for <code>Captured UTC</code> for a provider capture, <code>Scenario</code> for classroom data, or parent source and input SHA-256 for an edited copy. Only <b>--live</b> and <b>--record</b> contact a provider.</p>{track_links()}
 <div class="scroll" role="region" aria-label="Capabilities table, scroll horizontally" tabindex="0"><table><thead><tr><th>Task & lesson</th><th>Python entry point</th><th>Output</th></tr></thead><tbody>{cols}</tbody></table></div>
 <section><p class="kicker">VERSION LENS</p><h2>Five release families in practice</h2><p>These are changes introduced in each family, all demonstrated on the pinned 1.8.0 environment. {ref(6)} · {ref(7)}</p><ul class="versions">{history}</ul></section>
 <section class="caution"><h2>If a live request fails</h2><p>Read the error before retrying. With empty data, check the symbol, exchange suffix, date window and available fields. With a rate limit, stop and try a smaller request later. Remove --live to keep learning from the saved sample; the program never substitutes it silently.</p></section>

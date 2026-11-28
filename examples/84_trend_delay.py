@@ -8,6 +8,15 @@ Compare two exposure conventions over the same post-warmup dates.
 Locate a crossover and label the signal, hypothetical trade and earned-return dates by hand.
 
 The first path assumes idealized execution at the signal close. Both omit costs and pay zero on cash.
+
+Theory
+------
+Label each return by the close at which it ends. For the return ending Wednesday, the
+idealized rule uses Tuesday’s closing signal; the delayed rule uses Monday’s, leaving
+Tuesday’s close for execution. They differ on this interval only if those signals disagree.
+This lets a reader locate exactly which price moves were gained or missed by waiting.
+Multiplying Wednesday’s return by Wednesday’s signal instead would let that return help
+decide whether to count itself.
 """
 
 import pandas as pd

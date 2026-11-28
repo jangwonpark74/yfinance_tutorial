@@ -9,6 +9,14 @@ Report the slope beside pair count and sample dates. A beta is a sensitivity, no
 Swap QQQ and SPY in numerator and denominator roles. Why need the two slopes not be reciprocals?
 
 This is a short-window regression slope of raw returns, not a CAPM estimate with a risk-free rate, and not guaranteed future exposure.
+
+Theory
+------
+Beta is a slope: covariance of QQQ with SPY divided by SPY’s variance. Equivalently, it is
+their correlation times the ratio of QQQ volatility to SPY volatility on the same dates. If
+every QQQ return were exactly twice the corresponding varying SPY return, correlation would
+be one but beta would be two. That describes sensitivity to benchmark moves; a high beta
+alone says nothing about average outperformance.
 """
 
 import pandas as pd
@@ -33,7 +41,8 @@ def fetch():
 
 
 def explore(frame):
-    r = frame.set_index("Date").sort_index().pct_change(fill_method=None).dropna()
+    prices = lab.usable_prices(lab.daily_panel(frame)[["QQQ", "SPY"]])
+    r = prices.pct_change(fill_method=None).dropna()
     if len(r) < 3:
         raise ValueError("need at least three paired returns")
     v = r["SPY"].var()

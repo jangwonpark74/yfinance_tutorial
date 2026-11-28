@@ -8,6 +8,14 @@ Reset a counter whenever the adjusted price equals or exceeds its running peak.
 Construct two paths with the same deepest loss but different recovery speeds.
 
 Counts use observed sessions, not calendar days. Peaks before the sample are unknown.
+
+Theory
+------
+Duration measures the time spent waiting for recovery, not the distance below the peak. On
+hypothetical closes 100, 90, 95, 100, the spell lasts two observations: the rise from 90 to
+95 improves wealth but does not end the wait. Returning exactly to 100 resets the count. If
+the series stops at 95, the reported current spell is still open; its observed length is a
+lower bound on the eventual time to recovery.
 """
 
 import pandas as pd

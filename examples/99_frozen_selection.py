@@ -8,6 +8,14 @@ Compare three prespecified lookbacks on identical training dates and evaluate on
 Change only the final test price. Check that the selected lookback and training return stay fixed.
 
 This is one illustrative split with frictionless execution and zero cash yield. Repeated redesign after viewing the holdout is not out-of-sample research.
+
+Theory
+------
+Selecting the best of several noisy rules tends to select some luck along with any signal.
+All three lookbacks therefore compete on dates for which even the slowest rule has warmed up,
+and only the selection period chooses the winner. The later return asks what happened to that
+single frozen choice relative to passive ownership. Switching to the best-looking test
+lookback after reading the table would turn the holdout into another selection period.
 """
 
 import pandas as pd

@@ -9,6 +9,14 @@ Divide sales by prior-year sales and subtract one. Show sales in USD billions be
 Remove a middle year. Why should the following year lose its growth estimate?
 
 Fiscal year-end is not the filing date. These historical figures may incorporate restatements.
+
+Theory
+------
+Growth measures the change relative to the earlier sales base: (current sales − prior sales)
+/ prior sales. A move from $100 billion to $110 billion is 10% growth; subtracting the two
+numbers alone gives dollars, not a rate. Requiring the same fiscal end one year earlier
+prevents a missing year from turning a two-year change into an annual one. A changed fiscal
+year-end can leave a genuine company with no exact match under this convention.
 """
 
 import pandas as pd

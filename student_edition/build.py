@@ -14,10 +14,15 @@ from examples.practice_data import PROVIDER, SCENARIO  # noqa: E402 - same check
 DEST = ROOT / "output" / "quant-research-student.zip"
 FILES = (
     "pyproject.toml", "uv.lock", "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
+    "assets/lab.js", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
+    "assets/fonts/dm-sans-OFL.txt", "assets/fonts/stix-two-text-OFL.txt",
     "examples/lab.py", "examples/practice_data.py", "examples/quant_input.py", "examples/ml_input.py",
     "examples/equity_input.py", "examples/chain_input.py", "examples/trade_replay.py", "examples/strategy_replay.py",
-    "examples/holding_period.py",
+    "examples/holding_period.py", "examples/tail_risk.py", "examples/volatility_input.py",
+    "examples/option_desk.py", "docs/option-strategy-desk.md",
     "student_edition/workbook.html", "student_edition/capstone.py",
+    "student_edition/trading_path.html", "student_edition/desk_practicum.py",
+    "student_edition/auction_cases.csv", "student_edition/research_record.md",
 )
 
 # These API exercises in the historical edition use live queries or a larger snapshot.
@@ -54,7 +59,7 @@ def start_page(course):
 <p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
@@ -69,7 +74,8 @@ def lesson_page(lab, course):
     terms = ''.join(f"<dt>{escape(k)}</dt><dd>{guide.annotated(v)}</dd>" for k, v in lab.model_terms)
     field, question = guide.CHECKS[stem]
     prompt = OFFLINE_EXERCISES.get(lab.number, lab.exercise)
-    source = guide.python_block(lab.explore_code, lab.path.name) + guide.holding_period_detail(lab)
+    source = (guide.python_block(lab.explore_code, lab.path.name) + guide.holding_period_detail(lab)
+              + guide.tail_risk_detail(lab) + guide.volatility_detail(lab) + guide.option_desk_detail(lab))
     if lab.decision_code:
         source += guide.python_block(lab.decision_code, lab.path.name)
         explanation = lab.steps.splitlines()[0]
@@ -86,23 +92,28 @@ def lesson_page(lab, course):
     following = course[lab.number] if lab.number < len(course) else None
     back = guide.link("../" + previous.url, "← Previous lab") if previous else guide.link("../index.html", "← Lesson index")
     onward = guide.link("../" + following.url, "Next lab →") if following else guide.link("../student_edition/workbook.html#capstone", "Submit the capstone →")
-    return shell(lab.title, f'''<p class="kicker">Lab {lab.number:02d} · {escape(lab.track)} · Synthetic scenario</p>
-<h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>{meaning}
-<details><summary>Terms and units</summary><dl>{terms}</dl></details>
-<section><h2>Work with the input</h2><p>The dates, symbols and values below belong to the classroom scenario.
+    sections = [('financial-meaning', 'Financial meaning'), ('theory', 'Theory'), ('terminology', 'Terms and units'),
+                ('run', 'Work with the input'), ('walkthrough', 'Trace the calculation'), ('visual', 'Visualization'),
+                ('result', 'Check the result'), ('limits', 'Limits of the result'), ('practice', 'Try it yourself')]
+    content = f'''<section id="financial-meaning"><h2>Financial meaning</h2>{meaning}</section>
+{guide.theory_section(lab)}
+<details id="terminology"><summary>Terms and units</summary><dl class="terminology">{terms}</dl></details>
+<section id="run"><h2>Work with the input</h2><p>The dates, symbols and values below belong to the classroom scenario.
 Predict the first output before running the calculation.</p>
 {guide.table(lab.sample.head(5), "First synthetic input rows")}
 <p>{guide.link("../samples/" + stem + ".json", "Full synthetic input (JSON)")} · {guide.link("../examples/" + lab.path.name, "Runnable Python file")}</p>
-{guide.block(command)}</section><section><h2>Trace the calculation</h2><p>{guide.annotated(explanation)}</p>{source}
-<details><summary>Read the yfinance API example</summary><p>This function illustrates the data interface. The classroom replay uses the supplied JSON.</p>
+{guide.block(command)}{guide.experiment_commands(lab, command)}</section><section id="walkthrough"><h2>Trace the calculation</h2><p>{guide.annotated(explanation)}</p>{source}
+<details><summary>Read the live data example</summary><p>This function illustrates the data interface. The classroom replay uses the supplied synthetic JSON.</p>
 {guide.python_block(lab.fetch_code, lab.path.name)}{guide.ref(lab.source)}</details></section>
 {guide.visual_section(lab, guide.table)}
-<section><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
+<section id="result"><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
 Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}
 <p>Export every result row and the scenario label:</p>{guide.block(command + " --csv output/" + stem + ".csv")}</section>
-<section class="callout"><h2>Try it yourself</h2><p>{escape(prompt)}</p>
+{guide.caution_section(lab)}
+<section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(prompt)}</p>
 <details><summary>Review your interpretation</summary><p>{escape(question)}</p></details></section>
-<nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>''', "../")
+<nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>'''
+    return shell(lab.title, guide.lab_layout(lab, course, content, sections), "../")
 
 
 def add(archive, name, data):
@@ -113,8 +124,8 @@ def add(archive, name, data):
 
 def build(destination=DEST):
     course = guide.load_course(practice=True)
-    if len(course) != 153 or {lab.path.stem for lab in course} != set(guide.CHECKS):
-        raise ValueError("student edition requires a reviewed lesson for each of the 153 examples")
+    if {lab.path.stem for lab in course} != set(guide.CHECKS):
+        raise ValueError("student edition requires a reviewed lesson for each numbered example")
     destination.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=destination.parent, delete=False) as temp:
         scratch = Path(temp.name)
@@ -131,6 +142,7 @@ def build(destination=DEST):
                 add(archive, "samples/" + lab.path.stem + ".json", json.dumps(data, allow_nan=False, indent=1) + "\n")
                 add(archive, lab.url, lesson_page(lab, course))
             add(archive, "START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
+                "After step 5, open student_edition/trading_path.html for the seven-step paper-desk practicum.\n"
                 "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
                 "Source and design: examples/practice_data.py. No market-data subscription is included.\n")
         scratch.replace(destination)

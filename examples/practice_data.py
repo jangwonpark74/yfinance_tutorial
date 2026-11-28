@@ -42,6 +42,29 @@ def _table(columns, *rows):
     return pd.DataFrame(rows, columns=columns.split("|"))
 
 
+def _volatility_case(number):
+    # Two fictional session calendars. The option marks are invented independently
+    # of subsequent spot returns; do not calibrate a classroom exercise to the capture.
+    dates = pd.bdate_range('2025-02-03', periods=60).strftime('%Y-%m-%d')
+    t = np.arange(len(dates))
+    us_open, kr_open = ~np.isin(t, [8, 9, 10]), ~np.isin(t, [5, 27])
+    vix = np.round(18 + 3 * np.cos(t / 4), 2)
+    vkospi = np.round(22 + 4 * np.sin(t / 6), 2)
+    if number == 158:
+        spx = np.round(1000 * np.exp(.012 * np.sin(t / 5)), 2)
+        frame = pd.DataFrame({'Date': dates, '^VIX': vix, '^GSPC': spx})[us_open]
+    elif number == 159:
+        close = 800 * np.exp(.025 * np.sin(t / 2) - .06 * (t == 25))
+        frame = pd.DataFrame({'Date': dates, 'High': close * 1.008, 'Low': close * .995, 'Close': close})[kr_open].round(3)
+    elif number == 160:
+        spot = np.round(200 * np.exp(.02 * np.sin(t / 2) - .09 * (t == 25)), 2)
+        frame = pd.DataFrame({'Date': dates, 'VKOSPI': vkospi, 'KOSPI 200': spot})[kr_open]
+    else:
+        frame = pd.DataFrame({'Date': dates, 'VKOSPI': np.where(kr_open, vkospi, np.nan),
+                              '^VIX': np.where(us_open, vix, np.nan)})[us_open | kr_open]
+    return frame.reset_index(drop=True)
+
+
 def _fundamentals(number):
     # Deliberately simple numbers for hand checks, with zero and absent denominators.
     fiscal = pd.DataFrame({
@@ -114,6 +137,26 @@ def _snapshots(number):
     return _table(*cases[number])
 
 
+def _option_desk(number):
+    # Invented two-sided markets; the down wing is intentionally wider than the up wing.
+    sheet = _table('strike|Side|bid|ask|impliedVolatility',
+                   (95, 'put', .85, 1.05, .30), (98, 'put', 1.60, 1.85, .26),
+                   (100, 'put', 1.80, 2., .24), (100, 'call', 1.90, 2.10, .20),
+                   (102, 'call', 1.40, 1.50, .18), (104, 'call', .70, .80, .17))
+    strikes = {162: (100,), 163: (100,), 164: (95, 98, 102, 104), 165: (98, 102)}[number]
+    sheet = sheet[sheet.strike.isin(strikes)].assign(Ticker='SPY', Spot=100., Expiry='2025-03-21',
+        **{'Chain date': '2025-02-21', 'Spot time UTC': '2025-02-21T18:15:00+00:00'}).reset_index(drop=True)
+    if number != 162:
+        return sheet
+    # The recent ten returns are quieter than the preceding ten.
+    moves = np.array([.025, -.025] * 5 + [.005, -.005] * 5)
+    # Washington's Birthday was the only exchange closure in this fixed date range.
+    sessions = pd.bdate_range(end='2025-02-20', periods=21, freq='C', holidays=['2025-02-17'])
+    closes = pd.DataFrame({'Date': sessions.strftime('%Y-%m-%d'),
+                           'Close': (100 * np.exp(np.r_[0., moves.cumsum()])).round(4), 'Side': 'close', 'Ticker': 'SPY'})
+    return pd.concat([sheet, closes], ignore_index=True)
+
+
 def practice_frame(number):
     """Make a fresh input so a learner can mutate one observation and replay it."""
     if number == 151:
@@ -122,6 +165,12 @@ def practice_frame(number):
                       ("2024-12-20", 104, 100, 100), ("2024-12-23", 97, 101, 101))
     if number in (152, 153):
         return _bars("SPY")[["Date", "Open", "Close", "Adj Close"]].copy()
+    if 154 <= number <= 157:
+        return _panel("SPY", "TLT")
+    if 158 <= number <= 161:
+        return _volatility_case(number)
+    if 162 <= number <= 165:
+        return _option_desk(number)
     if 13 <= number <= 18 or number == 103:
         return _fundamentals(number)
     if number in {11, 43, 44, 45, 46}:

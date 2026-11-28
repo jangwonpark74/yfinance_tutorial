@@ -14,6 +14,15 @@ def lesson(n):
     return load(next(EXAMPLES.glob(f'{n}_*.py')))
 
 
+def ema_tie_bars():
+    close = np.array([100.] * 31 + [110., 112., 114.])
+    dates = pd.bdate_range('2025-02-03', periods=len(close)).strftime('%Y-%m-%d')
+    bars = pd.DataFrame({'Date': dates, 'Ticker': 'SPY', 'Open': close, 'High': close,
+                         'Low': close, 'Close': close, 'Adj Close': close / 2, 'Volume': 1000})
+    bars.loc[32, ['Open', 'Low']] = 109.
+    return bars
+
+
 class StrategyLabs(unittest.TestCase):
     def test_zscore_excludes_signal_close_from_reference_distribution(self):
         close = pd.Series([100.0, 102.0] * 10 + [97.0])
@@ -54,3 +63,48 @@ class StrategyLabs(unittest.TestCase):
                     r = m.explore(saved(path)[0])
                     self.assertEqual(r.Branch.nunique(), 2)
                     self.assertAlmostEqual(r.groupby('Branch')['Net USD'].sum().sum(), r['Equity USD'].iloc[-1] - tr.START_USD)
+
+    def test_ema_cross_after_a_tie_can_fill_only_on_the_next_session(self):
+        bars = ema_tie_bars()
+        dates = bars.Date.tolist()
+        replay = lesson(147).explore
+        rows = replay(bars).set_index('Signal date')
+        self.assertTrue(rows['Rule state'].iloc[:30].eq('Unavailable').all())
+        self.assertEqual(rows['Rule state'].iloc[30:].tolist(), ['Cash', 'Enter', 'Cash'])
+        event = rows.loc[dates[31]]
+        self.assertAlmostEqual(event['EMA 10'], 50 + (55 - 50) * 2 / 11)
+        self.assertAlmostEqual(event['EMA 30'], 50 + (55 - 50) * 2 / 31)
+        self.assertAlmostEqual(event['EMA spread'], event['EMA 10'] - event['EMA 30'])
+        self.assertEqual((event['Prior EMA spread'], event['Trade date'], event.Shares), (0, dates[32], 89))
+        self.assertAlmostEqual(event['Net USD'], 89 * (112 - 109 - (112 + 109) * .0005))
+        # A gap through the limit changes the fill, not yesterday's closing event.
+        bars.loc[32, ['Open', 'High']] = 114.
+        missed = replay(bars).set_index('Signal date').loc[dates[31]]
+        self.assertEqual((missed['Rule state'], missed.Requested, missed.Shares, missed['Net USD']), ('Enter', 89, 0, 0))
+
+    def test_ema_cli_shows_a_missed_event_beyond_the_preview_and_exports_all_sessions(self):
+        import json
+        import subprocess
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from examples.practice_data import PROVIDER
+
+        bars = ema_tie_bars()
+        bars.loc[32, ['Open', 'High']] = 114.
+        path = next(EXAMPLES.glob('147_*.py'))
+        with TemporaryDirectory() as directory:
+            case, export = Path(directory) / 'case.json', Path(directory) / 'result.csv'
+            for stop, crosses in [(len(bars), 1), (32, 0)]:
+                sample = bars.iloc[:stop]
+                case.write_text(json.dumps(dict(lesson=path.stem, provider=PROVIDER, scenario='tie-test',
+                                                columns=list(sample), rows=sample.values.tolist())))
+                out = subprocess.run([sys.executable, str(path), '--input', str(case), '--csv', str(export)],
+                                     check=True, text=True, capture_output=True).stdout
+                with self.subTest(crossovers=crosses):
+                    self.assertIn(f'Bullish crossovers: {crosses}', out)
+                    self.assertIn('Filled round trips: 0', out)
+                    self.assertEqual(len(pd.read_csv(export)), stop - 1)
+                    if crosses:
+                        self.assertIn(bars.Date.iloc[31], out)
+                        self.assertIn(bars.Date.iloc[32], out)

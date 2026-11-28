@@ -9,6 +9,15 @@ Compare volume to open interest only for complete sides and a positive denominat
 Set one volume to missing. Why should the ratio be suppressed instead of treating the contract as untraded?
 
 Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow.
+
+Theory
+------
+Volume counts transactions during a period; open interest counts outstanding contracts at a
+reference time. A contract can change hands repeatedly without creating a new open position,
+so volume divided by open interest can exceed one. The lab divides the group totals, not the
+average of strike-level ratios: a small strike should not get the same influence as a large
+one merely because each occupies one row. Neither count tells you whether buyers or sellers
+initiated the trades.
 """
 
 import pandas as pd
@@ -30,8 +39,7 @@ def fetch():
 def explore(frame):
     rows = []
     for (expiry, side), g in frame.groupby(["Expiry", "Side"]):
-        fields = g[["volume", "openInterest"]]
-        g = fields.where(fields.ge(0) & fields.lt(float("inf")))
+        g = lab.whole_counts(g[["volume", "openInterest"]])
         n = len(g)
         volume = g["volume"].sum(min_count=n)
         oi = g["openInterest"].sum(min_count=n)

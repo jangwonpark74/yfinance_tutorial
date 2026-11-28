@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare Last fit outcome at the start and end of two adjacent blocks. Which data would have been unavailable to the earlier fit?
 
-Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. These are simulated fills on historical bars, not broker transactions.
+Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. A simulated fill is not a broker transaction.
+
+Theory
+------
+Two clocks govern this forecast. At each 21-session refit the most recent 252 eligible
+labeled sessions determine the coefficients; between refits new features change the
+probability without changing those coefficients. Rolling the training window removes the
+oldest data rather than merely adding new data. That can help when relationships drift, at
+the cost of fewer observations than an expanding fit. A loss realized today cannot
+retroactively change the probability used to trade today.
 """
 
 import lab

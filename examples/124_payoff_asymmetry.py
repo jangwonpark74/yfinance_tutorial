@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Keep the probabilities fixed but halve the average gain in the formula. Find a previously accepted ticket that disappears.
 
-Conditional payoff sizes are held constant within each sign; large losses can be underestimated. These are simulated fills on historical bars, not broker transactions.
+Conditional payoff sizes are held constant within each sign; large losses can be underestimated. A simulated fill is not a broker transaction.
+
+Theory
+------
+For a return R, its conditional mean splits into probability of a gain times average gain
+plus probability of a non-gain times average non-gain. This lab lets the probability depend
+on the features but takes both payoff sizes from training history. A 60% chance of +20 bp and
+a 40% chance of −60 bp imply −12 bp before fees. The classifier can favor an up day while the
+payoff calculation correctly declines the trade; the sign label here means above zero, not
+above the fee hurdle.
 """
 
 from sklearn.pipeline import make_pipeline

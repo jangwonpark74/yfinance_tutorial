@@ -9,6 +9,14 @@ Sort largest first and inspect small or zero positions alongside the dominant al
 Try a bond ETF. Which categories change and does the reported total equal exactly 100%?
 
 A reported zero and a missing category are different. Rounding and update timing can affect the total.
+
+Theory
+------
+Asset allocation answers “what fraction of the whole fund is in each class?” If disclosed
+rows show 70% stocks and 20% bonds, the visible rows account for 90% of the fund.
+Renormalizing them would assume away the rest; labeling the residual cash would invent its
+identity. Even a complete list of class weights does not tell you an equity sleeve’s sector
+exposure or a bond sleeve’s sensitivity to interest rates.
 """
 
 import pandas as pd

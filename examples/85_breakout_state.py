@@ -8,6 +8,14 @@ Compare today’s price with prior channels, then carry forward only explicit en
 Replace the state with just the entry boolean. How many days of an ongoing trend would disappear?
 
 These are binary research states, not order fills. False breakouts and execution costs are unmodeled.
+
+Theory
+------
+Different entry and exit thresholds create memory. A close above the previous 20-close
+maximum sets the state to invested; a close below the previous 10-close minimum clears it.
+Between the boundaries yesterday’s state persists: the same close can mean “stay in” or “stay
+out” depending on the path. The held column uses a still earlier decision because a known
+signal and the return interval to which it is applied are separate events.
 """
 
 import numpy as np

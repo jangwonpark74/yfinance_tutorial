@@ -8,6 +8,15 @@ Sum squared log returns and compare with a finite-sample-scaled sum of adjacent 
 Place a large move beside another large move. What happens to the bipower estimate?
 
 Daily closes are coarse observations. The positive gap is illustrative, not a statistically identified jump fraction.
+
+Theory
+------
+Quadratic variation squares each log return on its own. Bipower variation pairs the absolute
+value of each return with the preceding one, with a scale adjustment. An isolated large move
+next to small moves contributes its square to the first sum but only large-times-small
+products to the second. Two large neighboring moves can lift both. The reported gap floors
+negative differences at zero; on daily bars a positive gap is a diagnostic, not
+identification of a particular intraday price jump.
 """
 
 import numpy as np

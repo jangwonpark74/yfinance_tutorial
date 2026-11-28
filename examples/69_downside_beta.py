@@ -8,6 +8,14 @@ Estimate each slope within its own SPY-sign subsample and retain the pair count.
 Compare a median split with the zero-return split. Which question changes?
 
 This is conditional descriptive exposure, not a hedge you could select using tomorrow’s return sign.
+
+Theory
+------
+Downside beta fits a slope using only returns on dates when SPY fell. Both covariance and
+market variance must be measured within that same subset. Using the all-day variance in the
+denominator would confound sensitivity with the narrower range of market returns left after
+filtering. A hedge can look responsive on all days but weak on down days; check the number of
+down pairs and their dispersion before attributing that difference to a stable asymmetry.
 """
 
 import numpy as np

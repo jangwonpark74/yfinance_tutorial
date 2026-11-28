@@ -8,6 +8,15 @@ Deduct dividends first, then gross repurchases. Keep a missing line different fr
 Find the year with the smallest cash cushion. Keeping payouts fixed, how large a decline in free cash flow would exhaust it?
 
 A negative cushion means these two uses exceeded that year's free cash flow, not insolvency or a dividend cut. Cash reserves, borrowing, stock issuance and other uses of cash are outside this bridge.
+
+Theory
+------
+Build a cash bridge before calling a payout sustainable. In a hypothetical year with $12
+billion of free cash flow, $4 billion of dividends and $9 billion of repurchases, the
+dividend alone leaves $8 billion, yet both payouts together exceed FCF by $1 billion. That
+deficit asks where the extra cash came from; it does not prove new debt was issued, because
+existing cash could fund it. Gross repurchases also do not measure the net change in shares
+outstanding.
 """
 
 import yfinance as yf

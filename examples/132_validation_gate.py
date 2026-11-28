@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare the selected rule against a fixed 50% gate. Why must the choice not use the 2025 ending balance?
 
-Searching three thresholds still creates selection risk even when the test year is untouched. These are simulated fills on historical bars, not broker transactions.
+Searching three thresholds still creates selection risk even when the test year is untouched. A simulated fill is not a broker transaction.
+
+Theory
+------
+A classifier and its entry gate solve different problems. Fitting the classifier estimates
+probabilities; testing gates on an earlier validation account chooses where participation
+paid after fees, whole-share sizing and skipped fills. A threshold can win by avoiding one
+large loss even if it changes few classifications. The reported score is probability minus
+the selected gate: +0.02 means two probability points above the boundary, not a 2% expected
+return. The chosen gate must stay fixed on the evaluation dates.
 """
 
 import numpy as np

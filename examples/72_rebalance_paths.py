@@ -8,6 +8,14 @@ Compound the daily equal-weight return and compare it with the average of four s
 Make all asset returns identical. Why must the two paths then coincide?
 
 Daily rebalancing is frictionless in this comparison. Any difference is path-dependent, not a guaranteed rebalancing premium.
+
+Theory
+------
+Consider two assets starting at equal weights. One doubles and then halves; the other stays
+flat. Buy-and-hold ends back at its initial wealth. A daily equal-weight investor first grows
+by a factor of 1.5, sells some of the winner to restore equal weights, then retains 0.75 of
+that larger base: 1.125 overall before costs. The difference comes from which dollars faced
+the second move. It is not a guaranteed rebalancing bonus on a persistently trending path.
 """
 
 import pandas as pd

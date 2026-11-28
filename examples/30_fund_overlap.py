@@ -9,6 +9,14 @@ Sort those contributions and accumulate a partial overlap estimate without filli
 Would adding more holdings from both funds reduce the true overlap if weights and reporting dates stayed fixed?
 
 Disclosed overlap is not total overlap; omitted holdings may overlap too. Differing disclosure dates weaken the comparison.
+
+Theory
+------
+Imagine investing one dollar in each fund and matching the dollars held in the same security.
+If a name gets eight cents in SPY and three in QQQ, only three cents can be paired; the other
+five have no counterpart in QQQ. Summing these smaller weights counts matched exposure once.
+Applied only to jointly disclosed top holdings, this is a lower bound for long-only full
+portfolios on a common date, not evidence that the undisclosed names differ.
 """
 
 import pandas as pd

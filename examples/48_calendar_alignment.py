@@ -9,6 +9,15 @@ Separate paired, US-only and Korea-only observations; never forward-fill to manu
 Compare with an inner join. Which dates disappear and what information about coverage disappears with them?
 
 An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times.
+
+Theory
+------
+A common date label is weaker than a common information set. On a date with both
+observations, the Korean close occurs before the US close, so today’s US close was not
+available to someone at today’s Korean close. On a one-sided date, a blank could reflect
+either a holiday or unavailable data. Forward-filling would turn that ambiguity into a zero
+return and could make the two markets appear less volatile or shift their apparent lead–lag
+relation.
 """
 
 import pandas as pd

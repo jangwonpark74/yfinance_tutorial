@@ -9,6 +9,14 @@ Compute reconstructed minus reported cash flow in USD billions. Missing inputs s
 Flip the capex sign in a copy of one row and inspect the reconciliation difference.
 
 FCF definitions vary. A mismatch is a reason to inspect the statement; do not silently force the difference to zero.
+
+Theory
+------
+Capex is already signed in this input. With $12 billion of operating cash and a −$5 billion
+capex line, the reconstruction leaves $7 billion, not $17 billion. The difference from
+reported free cash flow is a reconciliation in dollars, not a growth rate. Agreement checks
+the arithmetic and field convention; it does not mean all $7 billion is available for
+distribution after debt repayments or acquisitions.
 """
 
 import yfinance as yf

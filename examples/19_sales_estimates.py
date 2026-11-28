@@ -9,6 +9,14 @@ Compare the range as a percent of consensus alongside the number of contributing
 Which horizon has the fewest analysts? Does a narrow range still convince you there?
 
 High minus low is not a confidence interval. The contributor set can differ across horizons.
+
+Theory
+------
+Dividing the high–low spread by the positive average measures disagreement relative to the
+size of the revenue estimate. At an average of $100 billion, estimates spanning $90–110
+billion give a width of 20%; $98–102 billion gives 4%. Those ranges say nothing about how the
+analysts are distributed inside them. One distant estimate can move an endpoint, particularly
+when few analysts cover the horizon.
 """
 
 import yfinance as yf

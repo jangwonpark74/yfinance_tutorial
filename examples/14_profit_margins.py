@@ -9,6 +9,13 @@ Subtract operating margin from gross margin in percentage points, not percent ch
 Find the period with the widest gap. Which expense lines would you inspect next?
 
 A margin bridge is descriptive. Different business mixes and accounting policies complicate comparisons.
+
+Theory
+------
+Both margins use the same sales dollar. If $100 of sales yields $40 gross profit but $25
+operating income, 15 cents of each sales dollar separates the two levels of profit. That is a
+15 percentage-point gap, not a 15% fall in earnings. The gap isolates the net charges between
+the two reported profit lines; interest and income taxes are not what this bridge measures.
 """
 
 import yfinance as yf

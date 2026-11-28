@@ -175,6 +175,7 @@ TERMINOLOGY = {
     ),
     '34_intraday_vwap': (
         ('Intraday bar', 'An observation covering part of a session; here 15 minutes. Its timestamp marks the interval start with an exchange offset, rather than a complete daily close.'),
+        ('Missing intervals', 'Expected 15-minute starts from 09:30 through this bar that did not appear. Zero says the prefix is present; it does not say that the whole trading day has finished.'),
         ('Typical price', 'Here (High + Low + Close) / 3 for one bar. It approximates a representative price inside the interval rather than observing every trade price.'),
         ('VWAP proxy', 'A volume-weighted average price approximation: cumulative typical-price × volume divided by cumulative volume within a session. Bar summaries cannot reproduce exact trade-by-trade VWAP.'),
     ),
@@ -214,9 +215,9 @@ TERMINOLOGY = {
         ('Benchmark variance', 'The dispersion of benchmark returns squared. A constant benchmark gives zero variance, so it cannot identify a meaningful beta.'),
     ),
     '42_overnight_session': (
-        ('Overnight return', 'Current Open / previous Close − 1. It spans the gap between consecutive observed regular sessions, which can include weekends or holidays.'),
+        ('Close-to-open return', 'Current Open / previous observed Close − 1. This is an overnight leg if the sessions are consecutive on the exchange. A weekend or holiday can extend the calendar span, but so can a missing bar.'),
         ('Session return', 'Current Close / current Open − 1. It measures the open-to-close move during the regular session and excludes the preceding overnight gap.'),
-        ('Gross return factor', 'One plus a simple return. Multiply overnight and session factors to reconstruct close-to-close return: (1 + overnight) × (1 + session) − 1.'),
+        ('Gross return factor', 'One plus a simple return. Multiply the opening-gap and session factors to reconstruct the price change between the two observed closes: (1 + gap) × (1 + session) − 1.'),
     ),
     '43_option_spreads': (
         ('Bid-ask spread / midpoint', 'The quoted ask minus bid is the spread; their average is the midpoint. A bid of 2 and ask of 2.20 give a 0.20 spread around a 2.10 midpoint.'),
@@ -758,5 +759,65 @@ TERMINOLOGY = {
         ('Target comparison', 'Fit the same predictor twice. The only changed training input is the outcome column: adjusted close-to-close versus open-to-close return.'),
         ('Session RMSE', 'Root mean squared error in basis points against the actual open-to-close return on every evaluation date. A yes/no entry rule does not supply a numeric forecast to score.'),
         ('Fee hurdle', 'The return needed for selling proceeds after the sell fee to exceed entry cost including the buy fee. For one-way decimal fee f the threshold is (1+f)/(1−f) − 1, not simply f.'),
+    ),
+    '154_tail_contributions': (
+        ('Expected shortfall (ES)', 'Average loss in precisely the worst α fraction of scenario probability. It is neither the single worst loss nor a ceiling on loss.'),
+        ('Fractional tail mass', 'Five percent of 125 equal-weight days is 6.25 day-equivalents. Count six full worst days and a quarter of the next, sharing any cutoff mass equally across tied days.'),
+        ('Component ES', 'Capital weight times the sleeve’s average signed loss on portfolio-tail scenarios. Its unit is percentage points of portfolio value, not percent of the risk budget.'),
+    ),
+    '155_filtered_tail': (
+        ('Value-at-risk (VaR)', 'The loss threshold for the stated horizon and probability. Here it is the last included loss in the empirical 5% tail; a larger realized loss breaches it.'),
+        ('Filtered historical simulation', 'Divide a past loss by its own ex-ante daily volatility, then multiply that standardized shock by the ex-ante volatility for the new horizon.'),
+        ('EWMA variance', 'Exponentially weighted moving average of squared portfolio losses. Here 94% of the previous variance is retained. The daily standard deviation is its square root.'),
+    ),
+    '156_breach_clusters': (
+        ('Unconditional coverage', 'Compare the overall frequency of strict loss-limit breaches with 5%, ignoring their dates. Expected hits can be fractional; the observed count cannot.'),
+        ('Transition n01', 'Number of adjacent evaluated days whose first state is quiet (0) and second state is a breach (1). There is no transition into the first evaluated day.'),
+        ('Likelihood ratio (LR)', 'Twice the improvement in log likelihood under the more flexible model. A larger value indicates a worse relative fit for the restricted model, not a probability.'),
+    ),
+    '157_joint_tail_score': (
+        ('FZ0', 'A joint scoring rule for VaR and ES. It evaluates a threshold and a tail mean together. In this loss convention ES must be positive and no smaller than VaR.'),
+        ('Paired difference', 'Filtered score minus raw score for the same realized portfolio loss. Pair first: resampling model histories separately would destroy the shared shock.'),
+        ('Circular block interval', 'Resample contiguous runs of daily differences, wrapping at the end, then take percentiles of their means. Block length is a dependence assumption, not a model selected by the experiment.'),
+    ),
+    '158_vix_implied_move': (
+        ('Spot VIX', 'The published Cboe volatility index derived from S&P 500 options. It is not a VIX futures contract, an ETF price or the return of a stock portfolio.'),
+        ('Annualized volatility point', 'A quote of 20 denotes 20% annualized volatility, or 0.20 in decimal units. It does not denote a 20% move during the next month.'),
+        ('SPX point move', 'Multiply the S&P 500 cash-index level by the horizon volatility expressed as a fraction. The answer is index points, not dollars per option contract.'),
+    ),
+    '159_kospi_realized_range': (
+        ('KOSPI Composite', 'The broad Korean price index identified here by ^KS11. It is not the narrower KOSPI 200 basket underlying the options used for VKOSPI.'),
+        ('Log range', 'The natural logarithm of session high divided by low. Squaring removes units and gives more weight to a wide range than a narrow one.'),
+        ('Percentage-point gap', 'Close-based volatility minus range-based volatility, both annualized. Two estimates of 18% and 13% differ by five points, not five percent of 13.'),
+    ),
+    '160_vkospi_forward_variance': (
+        ('VKOSPI (V-KOSPI 200)', 'The volatility index derived from KOSPI 200 options. KRVKOSPI identifies the published series at KRED; KPI200 identifies the cash price index at Naver.'),
+        ('Realized variance proxy', 'Sum squared close-to-close log returns in percentage units over the subsequent window. A reversal does not undo the squared move that came before it.'),
+        ('Squared volatility points (pt²)', 'The unit after squaring a volatility quote stated in percent. A level of 20 implies 400 pt², or 0.04 in squared decimal-return units.'),
+    ),
+    '161_vix_at_seoul_close': (
+        ('Backward as-of join', 'Match each Korean session to the last observed US closing mark strictly before its local date. A US-only session can therefore be a valid source.'),
+        ('Calendar age', 'Days between the two local date labels, including weekends. A Friday mark paired with Monday is three calendar days old; this is not elapsed time in hours.'),
+        ('Stale comparison', 'The last US mark is displayed with its date, but no spread is calculated after four calendar days. No prior mark and a genuine zero spread are different results.'),
+    ),
+    '162_chain_iv_vs_rv': (
+        ('At-the-money (ATM) IV', 'Mean of screened call and put IV at the listed strike nearest the chain’s SPY spot, at one expiry. Raw 0.20 means 20% annualized. This is not an across-strike index.'),
+        ('Trailing realized volatility (RV)', 'Sample standard deviation of earlier daily log price returns, scaled by √252. The quote-session close and all subsequent closes are deliberately excluded.'),
+        ('Volatility vs variance spread', 'IV minus RV uses percentage points. IV² minus RV² uses squared points. Neither is a cash flow. A zero spread is different from missing inputs.'),
+    ),
+    '163_long_straddle': (
+        ('Long straddle', 'Buy one call and one put with identical strike and expiry on the same underlying. At expiry only the distance from the strike determines the combined intrinsic value.'),
+        ('All-in debit', 'Premiums paid at the asks times 100, plus the two opening fees. Quotes are per share; the debit and P/L are for the pair of standard contracts.'),
+        ('Expiration break-even', 'A terminal underlying price at which the intrinsic value exactly recovers the all-in debit. A negative underlying price is not an attainable downside break-even.'),
+    ),
+    '164_credit_iron_condor': (
+        ('Short strikes and wings', 'Sell the inner put and call and buy further-out protection. A wing width is the distance between the two strikes on one side, not the distance between the short put and short call.'),
+        ('Net credit', 'Short-leg bids less long-leg asks and four fees, expressed per share. A nonpositive credit is not treated as a successful credit ticket.'),
+        ('Assignment risk', 'A short option can be exercised against its writer before expiry. The resulting shares and funding needs are not represented by an intact four-leg payoff.'),
+    ),
+    '165_protective_collar': (
+        ('Protective put', 'One long put offsets downside risk on 100 shares below its strike. The buyer pays the ask and one opening fee.'),
+        ('Covered call', 'The investor owns the shares deliverable if the written call is assigned. In a collar this income partly funds the protective put, but upside is capped.'),
+        ('Wing IV difference', 'Put IV minus call IV in volatility points at the selected out-of-the-money strikes. The strikes are chosen by price distance, not option delta; the difference is not the net hedge debit.'),
     ),
 }

@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Find the first qualifying close. Reconcile its z-score to the previous 20 observations, then check whether the following open was below the limit.
 
 A low z-score describes an unusual price, not a probability that it will bounce. A persistent selloff can keep generating losing signals.
+
+Theory
+------
+The z-score standardizes a price level against the previous 20 adjusted closes, not a one-day
+return against previous returns. If the prior mean is $100 and the prior standard deviation
+$2, a $97 close is 1.5 standard deviations below the mean and qualifies. The same $3
+shortfall in a more volatile window may not. This tests whether a relative price displacement
+precedes a rebound after the next open; the rolling mean is neither intrinsic value nor a
+price the strategy is entitled to receive.
 """
 
 import lab

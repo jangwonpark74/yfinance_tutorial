@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Compare the forecast from one tree with the ensemble mean on the first five decisions. Which is more sensitive to the seed?
 
-Averaging reduces variation between trees but cannot remove bias common to all of them. These are simulated fills on historical bars, not broker transactions.
+Averaging reduces variation between trees but cannot remove bias common to all of them. A simulated fill is not a broker transaction.
+
+Theory
+------
+Extremely randomized trees deliberately try different split thresholds and subsets of
+features. Averaging their leaf predictions can reduce sensitivity to the quirks of any single
+partition, especially when the trees make different mistakes. A fixed seed reproduces the
+partitions, not the forecasting relationship. All trees learn from the same historical
+market, so 64 predictions averaged into one basis-point score are not 64 independent tests of
+an edge.
 """
 
 from sklearn.ensemble import ExtraTreesRegressor

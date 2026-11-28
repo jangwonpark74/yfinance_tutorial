@@ -8,6 +8,15 @@ Blend the sample covariance with its diagonal and inspect the ratio of largest t
 Duplicate an asset column and compare the smallest eigenvalue before and after shrinkage.
 
 A better condition number is numerical evidence, not proof of better future allocations.
+
+Theory
+------
+Blending a sample covariance matrix S with its own diagonal leaves each asset’s variance
+unchanged. At 75% shrinkage an off-diagonal covariance retains only a quarter of its sample
+value. This can stop two nearly identical historical return series from making a small error
+loom large when a matrix is inverted. The condition number compares largest to smallest
+eigenvalue; a more stable matrix is not proof that the assumed smaller correlations will
+forecast the next crisis better.
 """
 
 import numpy as np

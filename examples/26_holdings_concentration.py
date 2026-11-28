@@ -9,6 +9,14 @@ Accumulate their weights: the third row shows the fund share accounted for by th
 Compare the first and fifth cumulative values. Would normalizing the top list to 100% answer the same question?
 
 Only a published subset is visible. Do not treat this list as the fund’s complete portfolio.
+
+Theory
+------
+The cumulative column estimates the exposure carried by the largest disclosed holdings, using
+the whole fund as denominator. Two names at 8% and 5% account for 13 cents per fund dollar.
+Calling the first name 8/13 of the fund instead would mistake the selected list for the
+portfolio. If a holding weight is unknown, the cumulative total from that row on is also
+unknown, even when a later individual weight is available.
 """
 
 import yfinance as yf

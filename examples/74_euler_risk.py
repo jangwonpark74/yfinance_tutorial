@@ -8,6 +8,15 @@ Multiply each allocation by its marginal volatility and reconcile contributions 
 Check that risk shares sum to 100%. Can an asset with positive capital have a negative contribution?
 
 Risk shares depend on the estimated covariance and may change sharply in a crisis.
+
+Theory
+------
+Let Σ be the covariance matrix and w the weights. Portfolio volatility is σ = √(wᵀΣw); (Σw)ᵢ
+is holding i’s covariance with the whole portfolio. Its marginal effect on volatility is
+(Σw)ᵢ / σ. Multiplying by its weight gives its component, and summing the components recovers
+wᵀΣw / σ = σ. The percentage-point contributions therefore sum to volatility, while their
+shares sum to 100%. A holding that moves against the portfolio can have a negative
+contribution despite positive standalone volatility.
 """
 
 import numpy as np

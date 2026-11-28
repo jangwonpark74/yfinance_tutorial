@@ -8,6 +8,14 @@ At disjoint evaluation anchors, compare 21-session trailing rankings with five-s
 Reverse the signal ranking while keeping the labels. What happens to the IC sign?
 
 Four names yield a coarse, noisy IC; cross-asset ranks are not an investable long-short portfolio.
+
+Theory
+------
+Rank IC correlates two orderings across assets on the same signal date. Any strictly
+increasing transformation of the signal leaves its ranks and hence the IC unchanged, even if
+it changes the displayed forecast magnitudes. If every asset later loses money in the
+predicted order, the IC can still be +1. The forward ranking begins at the next observed
+close, so correctly ranking a move that happened before entry earns no credit here.
 """
 
 import numpy as np

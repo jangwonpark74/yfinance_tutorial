@@ -9,6 +9,15 @@ Sum cash per share only when every supplied bar has a dividend field; show missi
 Compare payment counts with cash per share. Must equal counts imply equal amounts?
 
 Yahoo’s historical dividend event date is generally the ex-date, not the cash payment date. Missing trading bars can hide events.
+
+Theory
+------
+Cash per share is additive across distributions, unlike returns. Hypothetical quarterly
+entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share;
+ten such shares would generate $7.50 before tax. A missing field cannot be treated like the
+reported zero. The event count can still show known positive entries while the total remains
+unknown. A yield would also need a price denominator, and a reinvested return would need a
+reinvestment convention.
 """
 
 import pandas as pd
@@ -26,10 +35,9 @@ def fetch():
 
 
 def explore(frame):
-    quarter = (
-        pd.to_datetime(frame["Date"]).dt.to_period("Q").astype(str).rename("Quarter")
-    )
-    values = frame["Dividends"].groupby(quarter)
+    daily = lab.daily_panel(frame)
+    quarter = pd.DatetimeIndex(daily.index).to_period("Q").astype(str).rename("Quarter")
+    values = daily["Dividends"].groupby(quarter)
     missing = values.size() - values.count()
     return pd.DataFrame(
         {

@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Locate the day with the smallest allocation. Did the realized market loss exceed its predicted tenth-percentile loss?
 
-A tenth percentile is not a maximum loss. The position can lose more than the target budget. These are simulated fills on historical bars, not broker transactions.
+A tenth percentile is not a maximum loss. The position can lose more than the target budget. A simulated fill is not a broker transaction.
+
+Theory
+------
+A lower-quantile forecast targets a return boundary rather than the average return below it.
+The asymmetric training loss penalizes forecasting too high more heavily at the tenth
+percentile. For sizing, suppose the lower return estimate is −200 bp. Adding roughly 10 bp of
+costs puts the sizing denominator near 210 bp, so a 100 bp portfolio budget requests about
+48% exposure. This is a loss scenario scaled by the requested fraction, not a guarantee that
+90% of future losses stay within budget.
 """
 
 import numpy as np

@@ -7,7 +7,16 @@ Translate the score into a cash allocation after the signal close. Replay the ne
 
 Check whether the most profitable training state earns a positive net P/L on the test days assigned to it.
 
-A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. These are simulated fills on historical bars, not broker transactions.
+A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. A simulated fill is not a broker transaction.
+
+Theory
+------
+The state assignment and its payoff answer different questions. K-means groups earlier dates
+by volatility, range and relative volume without seeing their returns. Only afterward does
+the policy attach the mean following session return to each training group. A test date
+inherits that number from its nearest center, not from its own later payoff. Reordering the
+state IDs changes nothing if the payoffs move with them; a rare group with one large win,
+however, can have a very fragile entry signal.
 """
 
 from sklearn.pipeline import make_pipeline

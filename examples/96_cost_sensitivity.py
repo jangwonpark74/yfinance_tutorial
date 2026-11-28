@@ -8,6 +8,14 @@ Hold the gross strategy fixed while varying the cost per dollar of risky notiona
 Repeat with a 21-observation rebalance interval and compare trading and net drag.
 
 Flat proportional fees omit spreads that vary with liquidity, market impact, taxes and financing.
+
+Theory
+------
+A fee in basis points is charged on the notional traded, not on every dollar held each day.
+Trading 20% of wealth at 5 bp costs 1 bp of wealth under this convention. The account then
+earns the gross portfolio return on what remains: net growth = (1 − fee fraction) × (1 +
+gross return). Gross and net balances therefore compound on different bases. Their ending gap
+need not equal a simple sum of quoted fee rates.
 """
 
 import pandas as pd

@@ -8,6 +8,14 @@ Pair them with assumed P/E multiples of 20, 25 and 30. Compare the resulting pri
 Hold EPS at the mean in all three cases. How much of the original spread was due to the change in multiple rather than the analyst estimates?
 
 The multiples are teaching assumptions, not analyst targets. The cases have no assigned probabilities or holding period; price gaps exclude dividends and costs and are not expected returns.
+
+Theory
+------
+A scenario price is the product of two distinct inputs: prospective earnings per share and
+the price investors might pay per dollar of those earnings. Reverse the calculation to
+interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is
+$4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS
+and the multiple. It is a joint scenario, not a probability-weighted expected price.
 """
 
 from math import isfinite

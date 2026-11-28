@@ -8,6 +8,16 @@ Stand at one signal close. For the next observed session, separate the adjusted 
 Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees.
 
 An adjusted open is a comparison value, not a quoted fill. The opening buyer does not earn the preceding overnight move. Revised bars are not a point-in-time tape.
+
+Theory
+------
+Use the same adjustment factor for both ends of the next daytime leg. Multiplying its
+ordinary open by that day’s adjusted-close/ordinary-close ratio puts the open on the adjusted
+scale. The adjusted overnight factor times ordinary close/open then cancels that intermediate
+price and recovers the adjusted close-to-close factor. If yesterday closed at $100 and
+tomorrow both opens and closes at $105 with no adjustment change, that is +500 bp for a
+holder but 0 bp before fees for an opening buyer. The reconstructed adjusted open is not an
+execution quote.
 """
 import yfinance as yf
 

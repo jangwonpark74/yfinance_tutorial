@@ -354,9 +354,9 @@ FINANCIAL_MEANING = {
         'Holding a fund from one close to the next includes two different bets: what happens '
         'while the exchange is closed and what happens after it reopens. A trader who buys at the '
         'open cannot earn a jump that already happened overnight.',
-        'Read the overnight and daytime legs separately. They can have opposite signs, so a '
-        'nearly flat day can hide two substantial moves. Link the two changes in sequence because '
-        'the daytime return starts from the opening price, not yesterday’s close.',
+        'Start with the two dates. If a trading day is absent, the opening gap includes more '
+        'than one session break. The daytime leg starts at the stated open either way; it '
+        'does not include anything that happened before that price.',
     ),
     '43_option_spreads': (
         'An option buyer can lose money immediately without any change in the underlying stock: '
@@ -1248,9 +1248,9 @@ FINANCIAL_MEANING = {
         'A short average reacts more quickly to new prices than a long average. When the short '
         'one overtakes the long one, recent strength has changed their relative order. This rule '
         'tests that moment of change, not the entire period in which prices remain strong.',
-        'Read yesterday’s and today’s differences together. A positive difference on both days '
-        'means the condition persists without a fresh crossover. In a sideways market repeated '
-        'crossings may generate costs even though the fund makes little overall progress.',
+        'The triangle on the EMA chart marks a signal close, not a purchase. Read the two spreads on '
+        'its ticket: yesterday’s was zero or negative and today’s is positive. The account can earn '
+        'only the next session’s open-to-close move, less fees, and only if the opening order fills.',
     ),
     '148_narrow_range_release': (
         'A quiet day can tempt traders to expect a large move, but quietness alone does not '
@@ -1290,5 +1290,53 @@ FINANCIAL_MEANING = {
     '153_forecast_target_audit': (
         'Changing both the market and the model makes it hard to tell why two backtests differ. Here the same ridge regression answers two questions about SPY: where does the fund finish relative to yesterday’s close, and where does it finish relative to today’s open?',
         'The opening buyer can capture only the second move. Compare both forecasts against that move on all evaluation dates, not just fills. Then compare the accounts: a small error on many days can matter less to profit than a large miss on one day the forecast actually triggered a trade.',
+    ),
+    '154_tail_contributions': (
+        'Putting 40 cents of each dollar into bonds does not mean bonds account for 40 cents of every bad-day loss. To find out what hurt this portfolio, first identify its bad days. Only then look at what each holding did on those dates.',
+        'The component column is in percentage points of portfolio value. Its two entries add to the average loss in the portfolio tail. The standalone column asks a different question: how bad was each holding when that holding itself was in trouble? Those days need not coincide.',
+    ),
+    '155_filtered_tail': (
+        'A one-percent loss in a quiet market may be more unusual than a two-percent loss in a turbulent one. Yesterday’s percentages and yesterday’s surprises are two different libraries of scenarios. Which should set tomorrow’s risk limit?',
+        'The raw model reuses actual percentage losses. The filtered model replays surprises in units of forecast volatility. Compare the two limits on the same outcome date. A limit can change even when no new worst observation enters the window.',
+    ),
+    '156_breach_clusters': (
+        'Four limit breaches spread through a quarter give a desk time to recover. Four in one week put pressure on liquidity precisely when a risk limit should be useful. Counting four in each case misses the difference.',
+        'Compare how often a breach follows a quiet day with how often it follows another breach. Read the denominators in the transition table: no observed consecutive breaches is different from having no prior breach on which to condition.',
+    ),
+    '157_joint_tail_score': (
+        'Two desks can set the same loss limit but reserve very different amounts for the days it breaks. Counting breaches gives them identical marks. A joint score also asks what each desk forecast about the severity of the loss.',
+        'Lower average FZ0 is better. A negative paired difference favors the filtered forecast, not the portfolio’s return. If plausible mean differences lie on both sides of zero, the sample does not settle which forecast to adopt.',
+    ),
+    '158_vix_implied_move': (
+        'If a headline says VIX is up, it tells you that the size of S&P 500 fluctuations priced by options has changed. It does not tell you whether to subtract that number from the stock index. An options desk first asks: how big a move, over what period, and in what units?',
+        'Read the 30-day percentage as a scale and the last column as that scale expressed in S&P 500 points. The same VIX reading implies more points at a higher stock-index level. Neither column is a promised maximum loss.',
+    ),
+    '159_kospi_realized_range': (
+        'A Seoul investor can finish the day where they started after a large intraday swing. The opposite is possible too: a market can open far below yesterday’s close and then barely trade outside its opening level. A single volatility number can hide either experience.',
+        'Compare the two annualized percentages on the same date. A positive gap means the close-based estimate was larger; it does not prove that overnight news caused the whole difference. This is the broad KOSPI Composite, not a measurement of what KOSPI 200 options cost.',
+    ),
+    '160_vkospi_forward_variance': (
+        'An investor buying protection pays a price set before the coming month has happened. To judge how much movement was priced, keep the Korean option-market quote from that date and watch what the matching KOSPI 200 cash index actually does afterward.',
+        'A positive variance gap means the option-implied variance exceeded this later close-based proxy; a negative gap means the path was rougher than the quote implied. A market can return to its starting level after large swings. The gap is not the profit on an option trade.',
+    ),
+    '161_vix_at_seoul_close': (
+        'Suppose you write the Seoul closing note. You can compare the locally published VKOSPI with a US VIX close already on record. You cannot quote the US closing mark that will arrive while Korea sleeps, even if a spreadsheet puts it on the same row.',
+        'Read the Korean date, US source date and age together. A positive gap means Korean options priced higher annualized volatility than that earlier US mark. It is a comparison of two countries’ index options, not a simultaneous quote or a tradeable price difference.',
+    ),
+    '162_chain_iv_vs_rv': (
+        'Is protection expensive, or has the market simply had a quiet fortnight? You can change the answer by changing the slice of past prices without changing the price of either option. Start with the same underlying and write down which dates each measure sees.',
+        'A positive gap means the option-implied annualized volatility exceeds measured trailing volatility. The two dollar cases ask what one long straddle would earn if SPY finished one illustrative RV-sized move up or down. Neither case is a forecast. The option debit comes from asks, not from subtracting volatility percentages.',
+    ),
+    '163_long_straddle': (
+        'Being right that a market will move is not enough when you buy both directions. The winning option has to make back the premium on the losing option as well as its own. The question is how far SPY finishes from the strike, not how exciting the journey was.',
+        'Read the bottom of the V as the entire debit at risk on one call and one put. The two zero crossings are terminal share prices in dollars; the vertical scale is dollar P/L for the complete position, including entry fees.',
+    ),
+    '164_credit_iron_condor': (
+        'A trader sells a range but does not want an uncapped obligation if the market jumps. Buying a more distant option on either side sets a limit on the expiry loss. It also consumes part of the premium that made the sale attractive.',
+        'The center plateau is the credit the trader keeps if SPY finishes between the short strikes. Read both tails: on an uneven strike grid one can lose more than the other. A bounded loss is not the same thing as a likely profit.',
+    ),
+    '165_protective_collar': (
+        'Someone who owns shares can pay cash for a put or sell away some possible gains to help cover its price. The choice is easiest to see in the same rally and selloff, starting with the same 100 shares in each case.',
+        'Read the difference between the three dollar outcomes at one expiry price. The put alone preserves the rally after its cost. The collar reduces that cost but stops gaining above the call strike. A difference in the two legs’ IVs is not the dollar cost of the hedge.',
     ),
 }

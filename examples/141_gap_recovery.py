@@ -8,6 +8,14 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Find a qualifying day and mark the prior close, gap open, midpoint and actual close. Which overnight move is not earned by the replay?
 
 A price-only gap may reflect a dividend. This rule buys the next session, not the gap open that armed the signal.
+
+Theory
+------
+First require an opening gap down of at least 1% from the prior close; then ask how much of
+the lost dollar distance the session recovered. From a $100 prior close and a $96 open, $98
+is the halfway point. A close there qualifies despite being below yesterday’s close. That $2
+recovery is information for the signal, not profit for the order it generates: the simulated
+buyer does not enter until the following session.
 """
 
 import lab

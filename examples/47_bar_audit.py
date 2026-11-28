@@ -3,12 +3,21 @@
 Which daily rows should be investigated before computing returns?
 
 Keep the ordinary OHLC and volume fields as received, including missing rows if Yahoo supplies them.
-Test each row for missing or nonfinite fields, nonpositive OHLC, negative volume, inverted high/low geometry and repeated dates.
+Test each row for missing or nonfinite fields, nonpositive OHLC, negative volume, inverted high/low geometry, impossible date labels and repeated dates.
 Retain rows with their flags; a clean sample should say OK rather than inventing errors.
 
 Run explore() on a copy with High set below Low and with a repeated date. Can a row carry more than one reason?
 
 These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.
+
+Theory
+------
+These checks are necessary conditions for a usable bar, not proof of a correct price. A close
+above the high contradicts the definition of the high. Two otherwise valid rows bearing the
+same session date could double-count volume. But multiplying all four prices by the same
+erroneous factor preserves their ordering and can pass every within-row price check. Keep
+flagged rows visible and reconcile suspicious prices or dates with another record before
+using them.
 """
 
 import pandas as pd
@@ -36,6 +45,7 @@ def explore(frame):
             "negative volume": x["Volume"].lt(0),
             "invalid OHLC": (x["High"] < prices.max(axis=1))
             | (x["Low"] > prices.min(axis=1)),
+            "invalid date": ~lab.valid_session_dates(frame["Date"]),
             "duplicate date": frame["Date"].duplicated(keep=False),
         }
     )

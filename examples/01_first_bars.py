@@ -9,6 +9,14 @@ Calculate High minus Low to see the size of each session’s trading range in do
 Add a column for Close minus Open. How can a large trading range coexist with a small open-to-close move?
 
 An in-progress session can change. The range is not a return, and volume is not a dollar amount.
+
+Theory
+------
+A daily bar preserves four prices, not the sequence of trades. Suppose the open and close are
+both $100 and the extremes are $95 and $105. A low-then-high path and a high-then-low path
+both produce a $10 range and a zero open-to-close return. A stop below $100 and a profit
+target above it could have been reached in either order. Even perfect daily bars cannot
+settle which order would have filled first.
 """
 
 import yfinance as yf

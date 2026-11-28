@@ -9,6 +9,14 @@ Keep trailing and forward multiples separate. One is based on earnings already r
 Run with periods=4. Does changing the number of prior quarters change the meaning of Current?
 
 Quarter-end labels are not publication timestamps. A table retrieved today is not a point-in-time backtest input.
+
+Theory
+------
+Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing
+EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get
+smaller because the stock fell. If expected EPS instead approaches zero, the multiple can
+soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale.
+Check both the earnings basis and the observation date before comparing rows.
 """
 
 import yfinance as yf

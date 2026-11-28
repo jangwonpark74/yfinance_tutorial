@@ -8,6 +8,15 @@ If the rule qualifies at the close, request whole shares for the next opening au
 Find a stretch of consecutive entries. Sum the fees and compare them with gross P/L; why is this not a buy-and-hold momentum trade?
 
 Momentum on closing prices includes overnight moves, but this ledger earns only intraday changes.
+
+Theory
+------
+The 21-session and 63-session momentum signals are not independent votes: the longer window
+contains the whole shorter one. Its growth factor is the product of growth over the earlier
+42 sessions and growth over the last 21. A recent rally can thus make both signals positive
+even when the earlier segment was weak. The rule asks for both endpoint comparisons to be
+positive at the close; it does not require an uninterrupted uptrend or capture gains before
+the next open.
 """
 
 import lab

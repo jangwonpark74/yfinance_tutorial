@@ -8,6 +8,14 @@ Rebase every holding to its starting value and normalize current sleeve values b
 Give TLT twice the initial dollars. Where in the calculation should that multiplier enter?
 
 Treats adjusted prices as reinvested wealth proxies. No taxes, flows or execution costs.
+
+Theory
+------
+Start each holding with the same dollar value, not the same number of shares. A holding’s
+later weight is its own growth factor divided by the sum of all the growth factors. In a
+two-fund illustration, if one doubles and the other is unchanged, their weights become two
+thirds and one third with no trade at all. The percentage-point drift describes the change in
+future exposure; it is not a fee or the contribution to past return.
 """
 
 import lab

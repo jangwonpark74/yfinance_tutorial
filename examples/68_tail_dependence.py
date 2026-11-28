@@ -8,6 +8,14 @@ Give each ETF its own empirical decile threshold and condition on SPY’s tail d
 Change the quantile to 5% and inspect the observation count before interpreting any ranking.
 
 Finite-threshold co-exceedance is not the limiting copula tail-dependence coefficient.
+
+Theory
+------
+First mark each asset’s own low-return days, then restrict the denominator to days when SPY
+is in its tail. If an asset is in its tail on 10 of 100 days, and three coincide with SPY’s
+ten tail days, its unconditional frequency is 10% but its conditional frequency is 30%.
+Dividing by 100 would instead estimate the joint frequency. This is a finite-threshold
+comparison, not a correlation or a claim about arbitrarily rare crashes.
 """
 
 import lab

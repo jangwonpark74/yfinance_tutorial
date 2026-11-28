@@ -9,6 +9,14 @@ Count the populated date fields. A blank means this response did not supply the 
 Replace one ticker with an ETF and run live. Which calendar fields would you expect to be less meaningful for a fund?
 
 Calendars are vendor estimates and can move. Repeated parallel metadata fetches can trigger rate limits; work with short lists.
+
+Theory
+------
+Count populated fields, not future events. An earnings date reported as a range occupies one
+field, while the ex-dividend and payment dates for a single distribution occupy two. The
+former tells you about timing uncertainty; the latter distinguish who qualifies from when
+cash is delivered. Counting individual dates as independent catalysts would overstate the
+evidence even with a perfectly complete response.
 """
 
 import pandas as pd

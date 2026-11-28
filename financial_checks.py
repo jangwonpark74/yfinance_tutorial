@@ -167,7 +167,7 @@ CHECKS = {
     ),
     '42_overnight_session': (
         'Compounded %',
-        'Multiply the overnight and session growth factors to recover the close-to-close move. Crediting both legs to an intraday-only buyer would overstate the return that buyer could earn.',
+        'Check the two dates before calling an opening gap overnight. Multiplying its growth factor by the session factor recovers the move between the observed closes, even across an omitted bar. Only the session leg belongs to the opening buyer.',
     ),
     '43_option_spreads': (
         'Spread / mid %',
@@ -586,8 +586,8 @@ CHECKS = {
         'Freeze the prior high before testing the breakout close. A strong overnight move after that close can cause the opening limit to expire; that rise is not earned by the simulated account.',
     ),
     '147_ema_cross_event': (
-        'Prior EMA spread',
-        'Count crossings, not days with a positive spread. This one-day rule pays for a fresh entry and exit; holding continuously through a bullish trend would be a different exposure and cost profile.',
+        'EMA spread',
+        'A positive spread alone is not a new signal. Check the prior spread, then match the signal close to the next trade date, requested shares and filled shares. The crossing itself earns no return.',
     ),
     '148_narrow_range_release': (
         'Prior range USD',
@@ -612,5 +612,53 @@ CHECKS = {
     '153_forecast_target_audit': (
         'Net return %',
         'Check that both ridge rows use the same first signal, last fit outcome and session count. Compare their session error with the training mean before explaining any difference in net dollars by fills and fees.',
+    ),
+    '154_tail_contributions': (
+        'Component ES pp',
+        'Sum both unrounded components, not the repeated portfolio total. If a bond gains on all portfolio tail dates its contribution must be negative, even when the bond has losing dates of its own.',
+    ),
+    '155_filtered_tail': (
+        'Filtered ES %',
+        'Multiply an old shock by forecast volatility divided by its own prior volatility. Changing only the next close must change its realized loss but neither forecast for that close.',
+    ),
+    '156_breach_clusters': (
+        'Hits',
+        'Add the four transition cells: there should be one fewer transition than evaluated sessions. Equal hit counts survive shuffling the dates; the hit-after-hit rate generally does not.',
+    ),
+    '157_joint_tail_score': (
+        'Mean difference',
+        'Subtract raw from filtered before resampling dates. Identical forecasts must have a zero difference and zero-width interval; changing both series from percent to decimals must not change their difference.',
+    ),
+    '158_vix_implied_move': (
+        '30d move %',
+        'Keep VIX fixed and halve SPX. The implied percentage size stays fixed and the point size halves; neither column predicts the sign of the move.',
+    ),
+    '159_kospi_realized_range': (
+        'Close minus range pp',
+        'Imagine every session trades at just one level, but that level jumps overnight. The high–low estimator is zero even though the close-to-close estimate need not be.',
+    ),
+    '160_vkospi_forward_variance': (
+        'Variance gap pt²',
+        'Subtract the realized variance, not the realized volatility, from the squared origin quote. Is the expiry exactly 30 days later? A blank gap is not a perfect forecast.',
+    ),
+    '161_vix_at_seoul_close': (
+        'Gap pts',
+        'Look up the US close date before subtracting. If replacing the same-date US VIX changes the gap already reported for Seoul, future information has leaked in.',
+    ),
+    '162_chain_iv_vs_rv': (
+        'IV minus RV pp',
+        'Keep both asks and IVs fixed and shorten the RV lookback. The gap and the RV-sized straddle scenarios can change, but the cash debit and expiration break-evens cannot.',
+    ),
+    '163_long_straddle': (
+        'Straddle P/L USD',
+        'Set the expiry price to the strike, not necessarily to spot. The loss must equal 100 times the sum of both asks plus two opening fees. Recovering the premium alone does not recover the fees.',
+    ),
+    '164_credit_iron_condor': (
+        'Condor P/L USD',
+        'Read the loss beyond each long strike. Use the larger of the two actual wing widths, not their sum, and subtract the fee-adjusted credit to reconcile the worst modeled loss.',
+    ),
+    '165_protective_collar': (
+        'Collar P/L USD',
+        'Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.',
     ),
 }

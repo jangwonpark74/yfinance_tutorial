@@ -1,0 +1,113 @@
+"""Counterexamples for index units, trading clocks and realized-variance measurement."""
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, load
+
+
+def lesson(n):
+    return load(next(EXAMPLES.glob(f'{n}_*.py')))
+
+
+class VolatilityLabs(unittest.TestCase):
+    def test_vix_is_an_annual_percent_not_a_monthly_move_or_a_price_return(self):
+        sample = pd.DataFrame({'Date': ['2024-06-03', '2024-06-04', '2024-06-05'],
+                               '^VIX': [20., 30., None], '^GSPC': [5000., 5000., 5000.]})
+        rows = lesson(158).explore(sample)
+        np.testing.assert_allclose(rows['30d move %'][:2], np.array([20., 30.]) * np.sqrt(30 / 365))
+        self.assertAlmostEqual(rows['SPX move pts'].iloc[0], 286.69108954)
+        self.assertTrue(pd.isna(rows['SPX move pts'].iloc[2]))
+        with self.assertRaises(ValueError):
+            lesson(158).explore(sample.assign(**{'^VIX': [20., np.inf, 10.]}))
+
+    def test_flat_intraday_ranges_can_hide_overnight_risk_and_a_missing_close_breaks_the_window(self):
+        # All the variation occurs between sessions, without any intraday range.
+        close = np.ones(22) * 100
+        close[1::2] = 110
+        sample = pd.DataFrame({'Date': pd.bdate_range('2024-06-03', periods=22).strftime('%Y-%m-%d'),
+                               'Close': close, 'High': close, 'Low': close})
+        run = lesson(159).explore
+        rows = run(sample)
+        self.assertEqual(rows.Date.iloc[0], sample.Date.iloc[20])
+        np.testing.assert_allclose(rows['Close vol %'], np.std(np.diff(np.log(close[:21])), ddof=1) * np.sqrt(252) * 100)
+        self.assertTrue(rows['Range vol %'].eq(0).all())
+        sample['High'] = close * 1.02
+        self.assertAlmostEqual(run(sample)['Range vol %'].iloc[0], 100 * np.sqrt(252 / (4 * np.log(2))) * np.log(1.02))
+        sample.loc[5, 'Close'] = np.nan
+        self.assertTrue(run(sample)['Close vol %'].isna().all())
+        self.assertTrue(run(sample)['Range vol %'].notna().all())
+        with self.assertRaises(ValueError):
+            run(sample.assign(Low=120.))
+
+    def test_forward_variance_uses_the_exact_thirty_calendar_days_and_keeps_unscored_origins(self):
+        dates = pd.bdate_range('2024-06-03', periods=27).strftime('%Y-%m-%d')
+        close = np.full(len(dates), 100.)
+        close[1:] *= np.exp(.02)  # one two-percent log move, then flat
+        sample = pd.DataFrame({'Date': dates, 'KOSPI 200': close, 'VKOSPI': 20.})
+        run = lesson(160).explore
+        rows = run(sample).set_index('Origin')
+        row = rows.loc['2024-06-03']
+        self.assertEqual((row['Expiry'], row['Status'], row['Returns']), ('2024-07-03', 'scored', 22))
+        self.assertAlmostEqual(row['Realized vol %'] ** 2, 365 / 30 * 2**2)
+        self.assertAlmostEqual(row['Variance gap pt²'], 20**2 - 365 / 30 * 2**2)
+        self.assertEqual(rows.loc['2024-06-06', 'Status'], 'no expiry close')  # Saturday
+        self.assertEqual(rows.iloc[-1].Status, 'beyond sample')
+        self.assertTrue(pd.isna(rows.iloc[-1]['Variance gap pt²']))
+        sample.loc[1, 'KOSPI 200'] = 50.  # change the outcome, not the origin quote
+        changed = run(sample).iloc[0]
+        self.assertEqual(changed['VKOSPI pts'], row['VKOSPI pts'])
+        self.assertLess(changed['Variance gap pt²'], 0)
+        sample.loc[1, 'KOSPI 200'] = np.nan
+        self.assertEqual(run(sample).iloc[0]['Status'], 'incomplete price path')
+
+    def test_seoul_can_only_use_an_earlier_us_close_and_a_stale_quote_is_not_a_pair(self):
+        sample = pd.DataFrame({'Date': ['2024-06-03','2024-06-04','2024-06-07','2024-06-11','2024-06-12'],
+                               '^VIX': [100., None, 10., None, None], 'VKOSPI': [20., 21., None, 22., 23.]})
+        run = lesson(161).explore
+        rows = run(sample).set_index('Seoul date')
+        self.assertTrue(pd.isna(rows.iloc[0]['Gap pts']))
+        self.assertEqual(rows.loc['2024-06-04', 'Gap pts'], -79)
+        self.assertEqual(rows.loc['2024-06-11', ['US close date', 'Age days', 'Gap pts']].tolist(), ['2024-06-07', 4, 12])
+        self.assertEqual(rows.loc['2024-06-12', 'Status'], 'stale VIX')
+        self.assertTrue(pd.isna(rows.loc['2024-06-12', 'Gap pts']))
+        sample.loc[3, '^VIX'] = 99.
+        self.assertEqual(run(sample).set_index('Seoul date').loc['2024-06-11', 'Gap pts'], 12)
+
+    def test_kred_observations_are_bound_to_the_identified_chart_not_all_dates_on_the_page(self):
+        from volatility_input import read_kred
+        def chart(ticker, rows):
+            obj = {'info': {'ticker': ticker, 'unit': '%'}, 'initialData': rows}
+            chunk = 'a:["$","chart",null,' + json.dumps(obj, separators=(',', ':')) + ']\n'
+            return '<script>self.__next_f.push(' + json.dumps([1, chunk]) + ')</script>'
+        dated = [{'date': '2024-06-03', 'value': 19.}]
+        other = chart('KRSVIX', [{'date': '2024-06-03', 'value': 88.}])
+        self.assertEqual(read_kred(other + chart('KRVKOSPI', dated)).loc['2024-06-03'], 19.)
+        for invalid in (other + '<h1>KRVKOSPI</h1>', chart('KRVKOSPI', dated * 2)):
+            with self.assertRaises(ValueError):
+                read_kred(invalid)
+
+    def test_non_yahoo_provider_survives_record_replay_and_a_failed_refresh(self):
+        import lab
+        mod = lesson(160)
+        sample = pd.DataFrame({'Date': ['2024-06-03'], 'VKOSPI': [20.], 'KOSPI 200': [400.]})
+        with TemporaryDirectory() as tmp, patch.object(lab, 'ROOT', Path(tmp)):
+            _, _, live = lab.evaluate(mod.__file__, lambda: sample, lambda f: f, record=True, provider=mod.DATA_PROVIDER)
+            path = Path(tmp, 'samples', Path(mod.__file__).stem + '.json')
+            capture = path.read_bytes()
+            meta = json.loads(capture)
+            self.assertEqual(meta['provider'], mod.DATA_PROVIDER)
+            self.assertNotIn('yfinance_version', meta)
+            _, _, saved = lab.evaluate(mod.__file__, None, lambda f: f, provider=mod.DATA_PROVIDER)
+            for name in (saved, live):
+                self.assertIn('KRED', name)
+                self.assertIn('Naver', name)
+                self.assertNotIn('Yahoo', name)
+            with self.assertRaises(ValueError):
+                lab.evaluate(mod.__file__, pd.DataFrame, lambda f: f, record=True, provider=mod.DATA_PROVIDER)
+            self.assertEqual(path.read_bytes(), capture)

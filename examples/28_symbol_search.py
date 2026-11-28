@@ -9,6 +9,14 @@ Mark equity hits for manual review; exchange and listing identity still require 
 Look for the Tokyo listing and a US listing. Why would keeping the company name alone be ambiguous?
 
 A ranked search hit is not proof of identity, liquidity, market-data coverage or historical listing continuity.
+
+Theory
+------
+A search term identifies a business imperfectly; an investable price belongs to a particular
+listing. Two results for the same company can trade on different exchanges, in different
+currencies or in different share units. An EQUITY flag narrows the instrument type but does
+not resolve those distinctions. Verify the symbol and exchange before joining its price to
+fundamentals; a top search rank cannot make a wrong join valid.
 """
 
 import pandas as pd
