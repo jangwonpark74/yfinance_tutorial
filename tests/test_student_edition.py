@@ -98,6 +98,19 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_spread_case_withholds_unavailable_quote_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "spreads.csv"
+            subprocess.run(
+                [sys.executable, "examples/43_option_spreads.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("strike")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertEqual(rows.at[105, "Quote time status"], "Side not yet available")
+        self.assertTrue(pd.isna(rows.at[105, "Spread / mid %"]))
+        self.assertEqual(rows["Usable quote"].sum(), 1)
+
     def test_surprise_case_excludes_post_cutoff_consensus_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "surprise.csv"
