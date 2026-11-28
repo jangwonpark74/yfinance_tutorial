@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="What would have to be true for MSFT to be worth more?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A shareholder can be right that a company’s profits will grow and still lose money. There are two moving parts: how much the company earns per share, and how much other investors will pay for each dollar it earns.</p><p><strong>How to read this example.</strong> Read each scenario as an “if,” not a prediction. Keeping the earnings estimate fixed while lowering the price paid per earnings dollar isolates a change in valuation. The earnings needed to justify today’s price gives you a concrete assumption to question.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Divide the observed price by the assumed multiple. Ask whether that required earnings figure is plausible before calling a scenario cheap; the price gap is not a probability-weighted expected return.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A scenario price is the product of two distinct inputs: prospective earnings per share and the price investors might pay per dollar of those earnings. Reverse the calculation to interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is $4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS and the multiple. It is a joint scenario, not a probability-weighted expected price.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A scenario price is the product of two distinct inputs: prospective earnings per share and the price investors might pay per dollar of those earnings. Reverse the calculation to interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is $4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS and the multiple. It is a joint scenario, not a probability-weighted expected price.</p><p>Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple effect changes only P/E, and the interaction is the change in EPS times the change in P/E. For a 4 USD base EPS, moving to 5 USD and 30× lifts scenario value from 100 to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the interaction. The terms are measured against the base scenario, not the market close. Without usable base earnings there is no bridge; valid joint scenario prices can still be reported independently.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Bear / base / bull case</dt><dd>Three labelled combinations of EPS estimates and assumed valuation multiples. They are scenarios rather than assigned probabilities or forecasts guaranteed by the data provider.</dd><dt>Implied price</dt><dd>EPS × assumed P/E. For example, 10 USD of EPS at an assumed 25× multiple gives 250 USD per share; the multiple is an analyst assumption, not a disclosed fact.</dd><dt>Break-even EPS</dt><dd>Reference close divided by assumed P/E. It is the earnings level that supports that reference price under the multiple, rather than the EPS needed for the company to avoid an accounting loss.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 102</p>
@@ -162,21 +162,35 @@
 25
 26
 27
-28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly one MSFT valuation snapshot"</span><span class="p">)</span>
     <span class="n">row</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">close</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">close</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">)</span> <span class="ow">or</span> <span class="n">close</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
+    <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
+    <span class="n">base_eps</span> <span class="o">=</span> <span class="n">positive_eps</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">])</span>
     <span class="n">cases</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">multiple</span> <span class="ow">in</span> <span class="p">[</span>
         <span class="p">(</span><span class="s2">"Bear"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="n">base_multiple</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"Bull"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
     <span class="p">]:</span>
         <span class="n">eps</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
-        <span class="n">implied</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">multiple</span> <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="ow">and</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="ow">and</span> <span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+        <span class="n">clean_eps</span> <span class="o">=</span> <span class="n">positive_eps</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span>
+        <span class="n">implied</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">*</span> <span class="n">multiple</span>
+        <span class="n">eps_change</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">-</span> <span class="n">base_eps</span>
+        <span class="n">multiple_change</span> <span class="o">=</span> <span class="n">multiple</span> <span class="o">-</span> <span class="n">base_multiple</span>
         <span class="n">cases</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
@@ -187,6 +201,10 @@
                 <span class="s2">"Break-even EPS USD"</span><span class="p">:</span> <span class="n">close</span> <span class="o">/</span> <span class="n">multiple</span><span class="p">,</span>
                 <span class="s2">"Implied USD"</span><span class="p">:</span> <span class="n">implied</span><span class="p">,</span>
                 <span class="s2">"Price gap %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">implied</span> <span class="o">/</span> <span class="n">close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"EPS effect USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+                <span class="s2">"Multiple effect USD"</span><span class="p">:</span> <span class="n">multiple_change</span> <span class="o">*</span> <span class="n">base_eps</span><span class="p">,</span>
+                <span class="s2">"Interaction USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">multiple_change</span><span class="p">,</span>
+                <span class="s2">"Change from base USD"</span><span class="p">:</span> <span class="n">implied</span> <span class="o">-</span> <span class="n">base_eps</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span></code></pre></div></section>
@@ -203,6 +221,10 @@
       <th>Break-even EPS USD</th>
       <th>Implied USD</th>
       <th>Price gap %</th>
+      <th>EPS effect USD</th>
+      <th>Multiple effect USD</th>
+      <th>Interaction USD</th>
+      <th>Change from base USD</th>
     </tr>
   </thead>
   <tbody>
@@ -215,6 +237,10 @@
       <td>24.496</td>
       <td>458.000</td>
       <td>-6.517</td>
+      <td>-33.195</td>
+      <td>-121.139</td>
+      <td>6.639</td>
+      <td>-147.695</td>
     </tr>
     <tr>
       <td>Base</td>
@@ -225,6 +251,10 @@
       <td>19.597</td>
       <td>605.695</td>
       <td>23.629</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
     </tr>
     <tr>
       <td>Bull</td>
@@ -235,6 +265,10 @@
       <td>16.331</td>
       <td>775.500</td>
       <td>58.288</td>
+      <td>40.555</td>
+      <td>121.139</td>
+      <td>8.111</td>
+      <td>169.805</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 2.</b> The Base case needs $19.597 in earnings per share at 25 times just to support $489.930. Applying that multiple to $24.228 implies $605.695, a 23.629% difference. Monitor both inputs: even if the EPS estimate holds up, a lower multiple can erase the apparent upside.</p></section>
@@ -289,7 +323,20 @@
 47
 48
 49
-50</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
@@ -314,14 +361,19 @@
     <span class="n">close</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">close</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">)</span> <span class="ow">or</span> <span class="n">close</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
+    <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
+    <span class="n">base_eps</span> <span class="o">=</span> <span class="n">positive_eps</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">])</span>
     <span class="n">cases</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">multiple</span> <span class="ow">in</span> <span class="p">[</span>
         <span class="p">(</span><span class="s2">"Bear"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="n">base_multiple</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"Bull"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
     <span class="p">]:</span>
         <span class="n">eps</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
-        <span class="n">implied</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">multiple</span> <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="ow">and</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="ow">and</span> <span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+        <span class="n">clean_eps</span> <span class="o">=</span> <span class="n">positive_eps</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span>
+        <span class="n">implied</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">*</span> <span class="n">multiple</span>
+        <span class="n">eps_change</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">-</span> <span class="n">base_eps</span>
+        <span class="n">multiple_change</span> <span class="o">=</span> <span class="n">multiple</span> <span class="o">-</span> <span class="n">base_multiple</span>
         <span class="n">cases</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
@@ -332,14 +384,23 @@
                 <span class="s2">"Break-even EPS USD"</span><span class="p">:</span> <span class="n">close</span> <span class="o">/</span> <span class="n">multiple</span><span class="p">,</span>
                 <span class="s2">"Implied USD"</span><span class="p">:</span> <span class="n">implied</span><span class="p">,</span>
                 <span class="s2">"Price gap %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">implied</span> <span class="o">/</span> <span class="n">close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"EPS effect USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+                <span class="s2">"Multiple effect USD"</span><span class="p">:</span> <span class="n">multiple_change</span> <span class="o">*</span> <span class="n">base_eps</span><span class="p">,</span>
+                <span class="s2">"Interaction USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">multiple_change</span><span class="p">,</span>
+                <span class="s2">"Change from base USD"</span><span class="p">:</span> <span class="n">implied</span> <span class="o">-</span> <span class="n">base_eps</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">positive_eps</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Hold EPS at the mean in all three cases. How much of the original spread was due to the change in multiple rather than the analyst estimates?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reconcile each scenario&#x27;s distance from base into an EPS effect, a multiple effect,
+and their interaction. Why do the two isolated changes not always add up?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The multiples are teaching assumptions, not analyst targets. The cases have no assigned probabilities or holding period; price gaps exclude dividends and costs and are not expected returns.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/101_peer_valuation.html">← Does Microsoft trade at a premium to two alternatives?</a><a class="" href="../lessons/103_payout_funding.html">Next: Can Microsoft fund both its dividend and its buybacks? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
