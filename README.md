@@ -23,6 +23,8 @@ Use the [mastery workbook](student_edition/workbook.html) to work from one price
 
 Copy the [research record](student_edition/research_record.md) **before** opening the answers. Run `uv run --offline --no-sync python student_edition/desk_practicum.py` after setup, from either the checkout or the extracted ZIP. `output/desk_practicum/` gets the weekly evidence for all three candidates, the trial register, the selected rule’s later ledger and the fictional auction tickets. Every output is synthetic; a defensible rejection or halt earns full credit.
 
+**Professional reporting case:** In the [KRW performance audit](student_edition/fx_performance.html), reconcile a USD portfolio and its benchmark in won, trace the FX quote available at the cutoff, and decide whether the report can be released. The exercise ships in the synthetic student ZIP.
+
 After installing the locked environment, run `make student-edition` to create **`output/quant-research-student.zip`**. The extracted ZIP includes its own illustrated lesson index, all 165 runnable labs, editable synthetic inputs and the workbook. The historical guide in this checkout has a separate data-use scope. See the [publisher’s review and product description](docs/student-edition-review.md) and [six reusable authoring prompts](docs/course-author-prompts.md).
 
 ## First five minutes
