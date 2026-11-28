@@ -183,6 +183,16 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_identical_split_and_close_pair_do_not_identify_holder_return(self):
+        rows = lesson(33).share_basis_case()
+        same_pair = ["Previous close", "Event close", "Split ratio", "Price move %"]
+        self.assertEqual(rows.iloc[0][same_pair].tolist(), rows.iloc[2][same_pair].tolist())
+        self.assertEqual(rows["Previous shares in quoted units"].tolist(), [1, 2, 2])
+        self.assertEqual(rows["Event shares"].tolist(), [2, 2, 2])
+        self.assertEqual(rows["Value before"].tolist(), [100, 100, 200])
+        self.assertEqual(rows["Value after"].tolist(), [100, 100, 100])
+        self.assertEqual(rows["Holder return %"].tolist(), [0, 0, -50])
+
     def test_a_bad_close_invalidates_both_adjacent_returns_but_not_the_peer(self):
         dates = ['2025-01-06', '2025-01-07', '2025-01-08', '2025-01-09']
         for bad in (0, -1, np.inf, np.nan):
