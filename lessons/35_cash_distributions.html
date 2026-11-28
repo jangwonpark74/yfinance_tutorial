@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build a quarterly distribution ledger"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investor studying fund income needs to distinguish recorded distributions from price gains. This ledger groups distributions by their ex-dividend dates, when a new buyer loses entitlement to the payment, rather than when cash arrives in the account.</p><p><strong>How to read this example.</strong> Read known positive events beside total cash per share and missing-bar counts. Any unknown dividend field leaves the quarterly total unknown; an absent trading date cannot be detected here. Without a purchase price the total is not a yield, and without price changes it is not the investor’s total return.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. The event count can still show known positive entries while the total remains unknown. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. The event count can still show known positive entries while the total remains unknown. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p><p>Do not use the provider&#x27;s ex-date as a substitute for the payment date in a cash budget. The optional case uses a separate fictional ledger with both dates and a continuously eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity is opening receivable + accrued distributions − cash received = closing receivable. This case uses complete toy payment dates, not dates inferred from Yahoo.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Distribution ledger</dt><dd>A dated record of cash paid per share. Summing these events measures cash distributions, independently of adjusted-price returns or reinvestment assumptions.</dd><dt>Calendar quarter</dt><dd>One of the January–March, April–June, July–September or October–December groups. These buckets need not coincide with a company’s fiscal quarters.</dd><dt>Cash amount versus yield</dt><dd>Cash per share is a currency amount; yield divides a cash amount by a price. This lab has no price denominator, so its quarterly totals are not yields.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 35</p>
@@ -217,7 +217,36 @@
 28
 29
 30
-31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -246,9 +275,34 @@
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">timing_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+        <span class="p">(</span><span class="s2">"2025-03-28"</span><span class="p">,</span> <span class="s2">"2025-04-03"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"2025-04-14"</span><span class="p">,</span> <span class="s2">"2025-05-09"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"2025-06-27"</span><span class="p">,</span> <span class="s2">"2025-07-03"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ex date"</span><span class="p">,</span> <span class="s2">"Paid date"</span><span class="p">,</span> <span class="s2">"Amount cents"</span><span class="p">])</span>
+    <span class="n">ex</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">PeriodIndex</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="s2">"Ex date"</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
+    <span class="n">pay</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">PeriodIndex</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="s2">"Paid date"</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
+    <span class="n">quarters</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">period_range</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">pay</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
+    <span class="n">earned</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="s2">"Amount cents"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">ex</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">quarters</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">paid</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="s2">"Amount cents"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pay</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">quarters</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ending</span> <span class="o">=</span> <span class="p">(</span><span class="n">earned</span> <span class="o">-</span> <span class="n">paid</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Quarter"</span><span class="p">:</span> <span class="n">quarters</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span>
+        <span class="s2">"Opening receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="s2">"Ex-date accrual cents"</span><span class="p">:</span> <span class="n">earned</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="s2">"Cash received cents"</span><span class="p">:</span> <span class="n">paid</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="s2">"Closing receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+    <span class="p">})</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare payment counts with cash per share. Must equal counts imply equal amounts?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">timing_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case. Which quarter earns each distribution, and which receives it as cash? Reconcile the change in dividend receivables.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Yahoo’s historical dividend event date is generally the ex-date, not the cash payment date. Missing trading bars can hide events.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/34_intraday_vwap.html">← Build an intraday volume-weighted price proxy</a><a class="" href="../lessons/36_common_base.html">Next: Rebase two assets to the same starting value →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

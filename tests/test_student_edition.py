@@ -157,6 +157,14 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_dividend_timing_reconciles_across_quarters_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/35_cash_distributions.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025Q1\s+0\s+60\s+0\s+60")
+        self.assertRegex(case.stdout, r"2025Q2\s+60\s+40\s+80\s+20")
+        self.assertRegex(case.stdout, r"2025Q3\s+20\s+0\s+20\s+0")
+
     def test_cash_inclusive_dividend_return_exports_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "dividends.csv"

@@ -183,6 +183,14 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_dividend_receivable_bridges_ex_date_and_payment_quarters(self):
+        rows = lesson(35).timing_case().set_index("Quarter")
+        self.assertEqual(rows.index.tolist(), ["2025Q1", "2025Q2", "2025Q3"])
+        self.assertEqual(rows.values.tolist(), [[0, 60, 0, 60], [60, 40, 80, 20], [20, 0, 20, 0]])
+        residual = (rows["Opening receivable cents"] + rows["Ex-date accrual cents"]
+                    - rows["Cash received cents"] - rows["Closing receivable cents"])
+        self.assertTrue(residual.eq(0).all())
+
     def test_equal_pair_counts_can_still_imply_impossible_portfolio_variance(self):
         tape, pairs, audit = lesson(40).incoherent_case()
         self.assertEqual(list(zip(pairs["Asset"], pairs["Peer"])),
