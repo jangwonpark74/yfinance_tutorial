@@ -182,9 +182,15 @@ def practice_frame(number):
                       ("AAPL", 120, 4, 5, 6), ("GOOGL", 80, 2, 3, 4))
         return rows.assign(Session="2024-12-30", Horizon="+1y", Basis="normalized USD").head(3 if number == 101 else 1)
     if number == 104:
-        return _table("Date|MSFT Open|MSFT Close|QQQ Open|QQQ Close|Event time|EPS Estimate|Reported EPS",
-                      ("2025-02-03", 100, 102, 80, 80, "2025-02-03T16:05:00-05:00", 2, 2.2),
-                      ("2025-02-04", 100, 103, 82, 81, None, None, None))
+        return _table("Date|MSFT Open|MSFT Close|QQQ Open|QQQ Close|Event time|EPS Estimate|Reported EPS|"
+                      "Session close|Next scheduled session",
+                      ("2025-02-03", 100, 102, 80, 80, "2025-02-03T16:05:00-05:00", 2, 2.2,
+                       "2025-02-03T16:00:00-05:00", "2025-02-04"),
+                      ("2025-02-04", 100, 103, 82, 81, None, None, None, None, None),
+                      ("2025-11-28", 99, 100, 99, 100, "2025-11-28T13:05:00-05:00", 2, 2.2,
+                       "2025-11-28T13:00:00-05:00", "2025-12-01"),
+                      ("2025-12-01", 103, 102, 101, 102, None, None, None, None, None),
+                      ("2025-12-02", 111, 110, 102, 103, None, None, None, None, None))
     if 112 <= number <= 150:
         groups = {"QQQ": {116, 121, 126, 130}, "NVDA": {114, 123, 128, 134},
                   "MSFT": {117, 120, 127, 131}, "IWM": {115, 122, 129}, "AAPL": {113, 119, 124, 133}}
