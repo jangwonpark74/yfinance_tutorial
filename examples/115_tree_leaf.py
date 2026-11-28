@@ -5,7 +5,8 @@ Which combinations of volume and market movement lead a small-cap tree to take a
 Grow a depth-three regression tree with at least 40 training days per terminal group. Each new close inherits the mean next-session return of its training group.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Find two signals with identical forecasts. Explain why the share counts or net outcomes can still differ.
+Run the offline leaf case. Compare two signals just across a split, then compare two
+signals with the same forecast but different opening prices.
 
 A price just across a learned split can produce a different order even if conditions barely change. A simulated fill is not a broker transaction.
 
@@ -17,8 +18,19 @@ quite different dates that reach the same leaf get exactly the same forecast, wh
 change across a split can change the order decision abruptly. The minimum leaf size keeps a
 single spectacular day from forming its own rule; it does not make the leaf average a
 guaranteed return or a probability.
+
+Run python examples/115_tree_leaf.py --leaf-case. The invented tree splits on relative
+volume at 1.00, with 40 training observations per leaf. At 0.99 it forecasts 6 bp and
+at 1.01 it forecasts 18 bp, so a small input change flips the order around the same
+10.005 bp hurdle. Two otherwise independent tickets above the split each start with
+the same cash and signal close. One opens at 100 and fills; the other opens at 103,
+above its 102 limit, and expires. The predicted leaf mean controls the order, not the fill.
+The training count is support for the leaf, not a prediction interval.
 """
 
+import sys
+
+import pandas as pd
 from sklearn.tree import DecisionTreeRegressor
 import lab
 import trade_replay as tr
@@ -35,10 +47,13 @@ def fetch():
     return tr.bars("IWM")
 
 
-def decide(train, features):
+def fit_tree(train):
     tree = DecisionTreeRegressor(max_depth=3, min_samples_leaf=40, random_state=7)
-    tree.fit(train[tr.X], train[tr.Y])
-    leaf_mean = tree.predict(features)
+    return tree.fit(train[tr.X], train[tr.Y])
+
+
+def decide(train, features):
+    leaf_mean = fit_tree(train).predict(features)
     return leaf_mean, leaf_mean > tr.HURDLE
 
 
@@ -46,5 +61,42 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def leaf_case():
+    """Separate a learned split, an order, and a fill using invented inputs."""
+    train = pd.DataFrame(0.0, index=range(80), columns=tr.X)
+    train["Relative volume"] = [0.75] * 40 + [1.25] * 40
+    train[tr.Y] = [6.0] * 40 + [18.0] * 40
+    tree = fit_tree(train)
+    features = pd.DataFrame(0.0, index=range(3), columns=tr.X)
+    features["Relative volume"] = [0.99, 1.01, 1.01]
+    forecasts = tree.predict(features)
+    support = tree.tree_.n_node_samples[tree.apply(features)]
+    rows = []
+    for i, (name, opening) in enumerate(
+        (("Below split", 100.0), ("Above split", 100.0), ("Above limit", 103.0))
+    ):
+        order = forecasts[i] > tr.HURDLE
+        # Each single-session replay starts with the same cash.
+        day = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [opening],
+                            "Close USD": [opening + 1.0]})
+        ticket = tr.account(day, [order]).iloc[0]
+        rows.append({
+            "Case": name,
+            "Root split": tree.tree_.threshold[0],
+            "Relative volume": features.at[i, "Relative volume"],
+            "Leaf train N": int(support[i]),
+            SCORE: forecasts[i],
+            "Order": "Yes" if order else "No",
+            "Limit USD": ticket["Limit USD"],
+            "Open USD": opening,
+            "Shares": int(ticket["Shares"]),
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--leaf-case"]:
+        print(f"Original synthetic teaching data | fee hurdle {tr.HURDLE:.3f} bp")
+        print(leaf_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+    else:
+        lab.run(__file__, fetch, explore)

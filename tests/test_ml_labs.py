@@ -26,6 +26,16 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_leaf_support_and_order_do_not_imply_fill(self):
+        module = load(next(EXAMPLES.glob("115_*.py")))
+        audit = module.leaf_case()
+        np.testing.assert_allclose(audit["Root split"], 1)
+        self.assertEqual(audit["Leaf train N"].tolist(), [40, 40, 40])
+        self.assertEqual(audit["Leaf mean bp"].tolist(), [6, 18, 18])
+        self.assertEqual(audit["Order"].tolist(), ["No", "Yes", "Yes"])
+        self.assertEqual(audit["Limit USD"].tolist(), [102, 102, 102])
+        self.assertEqual(audit["Shares"].tolist(), [0, 97, 0])
+
     def test_lasso_duplicate_columns_mask_disagreeing_forecasts_off_support(self):
         module = load(next(EXAMPLES.glob("113_*.py")))
         audit = module.duplicate_case().set_index("Column order")
