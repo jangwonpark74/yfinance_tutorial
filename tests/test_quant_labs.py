@@ -21,6 +21,26 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_canary_net_and_gross_cutoffs_are_equivalent_at_exact_month_ends(self):
+        from fractions import Fraction
+
+        lab = lesson(81)
+        tape = lab.canary_fixture()
+        result = lab.canary_gate(tape, "2024-12")
+        months, rows, original, alternate = result
+        self.assertEqual(months, ["2024-12", "2024-11", "2024-09", "2024-06", "2023-12"])
+        self.assertEqual((original, alternate), ("Defensive", "Offensive"))
+        self.assertEqual(rows[0], ("A", Fraction(-17, 1900), Fraction(1883, 100), Fraction(1, 500)))
+        self.assertTrue(all((r[1] > 0) == (r[2] > 19) for r in rows))
+        tape["A"]["2025-01"] = 10000
+        self.assertEqual(lab.canary_gate(tape, "2024-12"), result)
+        del tape["A"]["2024-09"]
+        tape["A"]["2024-08"] = 100
+        self.assertEqual(lab.canary_gate(tape, "2024-12")[2:], ("Withheld", "Withheld"))
+        flat = lab.canary_gate({"Flat": dict.fromkeys(months, 100)}, "2024-12")
+        self.assertEqual(flat[1], [("Flat", 0, 19, 0)])
+        self.assertEqual(flat[2:], ("Defensive", "Defensive"))
+
     def test_first_touch_is_not_identified_by_same_bar_extremes(self):
         lab = lesson(93)
         a, b = (100, 103, 97, 101), (100, 97, 103, 101)
