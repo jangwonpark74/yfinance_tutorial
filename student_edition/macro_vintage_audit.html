@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro release vintage audit · Field Guide</title><link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Point-in-time research / Professional case</p>
+<h1>Replay a macro regime before GDP was revised</h1>
+<p class="lede">GDP’s reference quarter is not its release date. Rebuild three decisions from invented GDP and core-CPI levels instead of giving every past date today’s revised history.</p>
+<section><h2>1. Match native periods before comparing rates</h2>
+<p>The <a href="macro_vintages.json">fictional release tape</a> uses period-start dates and explicit UTC availability. Use the most recent GDP quarter and core-CPI month available at each cutoff. Match each to the exact same quarter or month one year earlier, then divide current by prior and subtract one. Use the latest eligible vintage of each denominator too. Never count 12 rows after combining the two frequencies. The real series <a href="https://fred.stlouisfed.org/series/GDPC1">GDPC1</a> and <a href="https://fred.stlouisfed.org/series/CPILFESL">CPILFESL</a> are quarterly and monthly, respectively; no observations from them are included. A GDP release’s annualized quarter-on-quarter headline is not this year-over-year rate.</p>
+</section>
+<section><h2>2. Keep the rule fixed</h2>
+<p>GDP growth above 2.5% and core CPI growth above 3.0% give Overheat; only CPI above gives Stagflation; only GDP above gives Recovery; neither above gives Reflection. Equality is not above. These are teaching thresholds, not official regime definitions. If a required year-earlier observation was not available, withhold the regime.</p>
+<p>At 13:29 UTC the available GDP quarter gives 2.70% and Overheat. At 13:30 the advance GDP estimate puts growth at 2.20%, so the phase becomes Stagflation. The later revision to 2.80% returns it to Overheat. Core CPI stays at 3.20%. For the 13:30 decision, using the final revised GDP on the very same reference date would incorrectly report Overheat.</p>
+<pre><code>python student_edition/macro_vintage_audit.py</code></pre>
+<p>Run the <a href="macro_vintage_audit.py">standard-library replay</a> from the course root. Edit a copy of the later release and rerun with <code>--input path/to/your-copy.json</code>. Compare the historical decision and the labeled latest-vintage diagnostic. The historical decision must not change before the revised number was available.</p>
+</section>
+<section><h2>3. Check the information clock</h2>
+<p><a href="https://alfred.stlouisfed.org/">ALFRED</a> is a source of historical vintages. A dated vintage alone does not prove the exact intraday time your system could use it; verify the release and ingestion clocks separately. This example stops at classification and asserts no sector return or trade.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>
