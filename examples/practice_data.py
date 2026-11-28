@@ -310,6 +310,13 @@ def practice_frame(number):
     panels = {36: ("SPY", "IWM"), 40: ("SPY", "TLT", "GLD"), 41: ("QQQ", "SPY"), 50: ("SPY", "QQQ", "IWM", "TLT")}
     if number in panels:
         return _panel(*panels[number]).tail(65).reset_index(drop=True)
+    if number == 49:
+        return _table("Date|Volume|Session type",
+                      ("2025-03-03", 70, "regular"), ("2025-03-04", 110, "regular"),
+                      ("2025-03-05", 90, "regular"), ("2025-03-06", 100, "regular"),
+                      ("2025-03-07", 130, "regular"), ("2025-03-10", 30, "early close"),
+                      ("2025-03-11", 20, "partial"), ("2025-03-12", 200, "regular"),
+                      ("2025-03-13", 110, "regular"))
     fields = {37: ["Adj Close"], 38: ["Adj Close"], 39: ["High", "Low", "Close"],
-              42: ["Open", "Close"], 49: ["Volume"], 105: ["High", "Low", "Close"]}
+              42: ["Open", "Close"], 105: ["High", "Low", "Close"]}
     return bars[["Date", *fields[number]]].tail(21 if number == 105 else 65).copy()
