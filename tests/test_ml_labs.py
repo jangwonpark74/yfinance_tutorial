@@ -50,6 +50,21 @@ class MachineLearningLabs(unittest.TestCase):
         self.assertTrue(quiet["Large moves N"].eq(0).all())
         self.assertTrue(quiet[["Large move bias pp", "Large move MAE pp"]].isna().all().all())
 
+    def test_pooled_brier_skill_is_not_an_average_of_fold_ratios(self):
+        module = load(next(EXAMPLES.glob("111_*.py")))
+        folds = pd.DataFrame({
+            "Test N": [63, 1], "Model Brier": [.16, .72], "Baseline Brier": [.20, .40],
+            "First test close": ["2024-01-01", "2024-03-27"],
+            "Last test close": ["2024-03-26", "2024-03-27"],
+            "Last outcome": ["2024-03-27", "2024-03-28"],
+        })
+        score = module.pooled_score(folds)
+        average_skill = 100 * (1 - (folds["Model Brier"] / folds["Baseline Brier"]).mean())
+        self.assertEqual(score["Test N"], 64)
+        self.assertAlmostEqual(score["Skill %"], 100 * (1 - 10.8 / 13))
+        self.assertAlmostEqual(average_skill, -30)
+        self.assertTrue(pd.isna(module.pooled_score(folds.assign(**{"Baseline Brier": 0}))["Skill %"]))
+
     def test_calibration_gap_can_hide_different_brier_losses_and_empty_bands(self):
         run = load(next(EXAMPLES.glob("108_*.py"))).reliability
         dates = pd.date_range("2024-01-01", periods=2).strftime("%Y-%m-%d")
@@ -164,7 +179,16 @@ class MachineLearningLabs(unittest.TestCase):
     def test_walkforward_covers_each_test_date_once_and_uses_fold_base_rate(self):
         f = prices(420)
         rows = ml.dataset(f)
-        folds = explore(111, f)
+        audit = explore(111, f)
+        folds, pooled = audit.iloc[:-1], audit.iloc[-1]
+        self.assertEqual(pooled["Fold"], "Pooled")
+        self.assertEqual(pooled["Test N"], len(rows) - 252)
+        self.assertEqual(pooled["First test close"], rows.index[252])
+        self.assertEqual(pooled["Last outcome"], rows["Outcome date"].iloc[-1])
+        self.assertTrue(pd.isna(pooled["Last training outcome"]))
+        self.assertTrue(pd.isna(pooled["Training up %"]))
+        for name in ("Model Brier", "Baseline Brier"):
+            self.assertAlmostEqual(pooled[name], np.average(folds[name], weights=folds["Test N"]))
         used = []
         for fold in folds.to_dict("records"):
             earlier = rows[rows["Outcome date"] < fold["First test close"]]
@@ -187,4 +211,4 @@ class MachineLearningLabs(unittest.TestCase):
         self.assertEqual(used, rows.index[252:].tolist())
         changed = f.copy()
         changed.loc[changed.index[-1], "SPY"] *= 2
-        pd.testing.assert_frame_equal(folds.iloc[:-1], explore(111, changed).iloc[:-1])
+        pd.testing.assert_frame_equal(folds.iloc[:-1], explore(111, changed).iloc[:-2])
