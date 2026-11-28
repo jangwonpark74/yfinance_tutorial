@@ -223,6 +223,23 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_tail_overlap_baseline_uses_observed_ties_not_the_nominal_decile(self):
+        returns = pd.DataFrame({"SPY": np.arange(10) / 100,
+                                "Peer": [0, 0, 0, .03, .04, .05, .06, .07, .08, .09],
+                                "Other": np.arange(9, -1, -1) / 100})
+        rows = lesson(68).summarize(returns).set_index("Asset")
+        peer = rows.loc["Peer"]
+        self.assertEqual(peer["SPY tail days"], 1)
+        self.assertEqual(peer["Tail days"], 3)
+        self.assertEqual(peer["Joint days"], 1)
+        self.assertAlmostEqual(peer["Conditional %"], 100)
+        self.assertAlmostEqual(peer["Unconditional %"], 30)
+        self.assertAlmostEqual(peer["Joint % of all days"], 10)
+        self.assertAlmostEqual(peer["Independent joint days"], .3)
+        self.assertAlmostEqual(peer["Joint vs independent"], 10 / 3)
+        self.assertEqual(rows.at["Other", "Joint vs independent"], 0)
+        self.assertTrue(pd.isna(rows.at["SPY", "Joint vs independent"]))
+
     def test_euler_risk_reconciles_and_funded_shift_uses_both_sides(self):
         assets = ["Risk", "Hedge"]
         cov = pd.DataFrame([[.04, -.015], [-.015, .01]], index=assets, columns=assets)
