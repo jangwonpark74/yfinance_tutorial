@@ -21,6 +21,23 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_event_audit_distinguishes_spacing_exclusions_from_unfinished_outcomes(self):
+        moves = np.zeros(79)
+        moves[np.array([61, 62, 63, 67, 75]) - 1] = -0.125
+        sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        run = lesson(89).explore
+        rows = run(sample.iloc[::-1])
+        self.assertEqual(rows["Event"].tolist(), sample.iloc[[61, 67]].Date.tolist())
+        self.assertEqual(rows["Entry"].tolist(), sample.iloc[[62, 68]].Date.tolist())
+        self.assertEqual(rows["Exit"].tolist(), sample.iloc[[67, 73]].Date.tolist())
+        self.assertEqual(rows.iloc[0][["Completed triggers", "Retained after spacing",
+                                       "Excluded by spacing", "Incomplete triggers"]].tolist(),
+                         [4, 2, 2, 1])
+        self.assertAlmostEqual(rows.iloc[0]["Forward %"], 100 * (0.875**2 - 1))
+        extended = run(panel({"SPY": sample.SPY.tolist() + [sample.SPY.iloc[-1]] * 2}))
+        self.assertEqual(extended["Event"].tolist(), sample.iloc[[61, 67, 75]].Date.tolist())
+        self.assertEqual(extended.iloc[-1]["Incomplete triggers"], 0)
+
     def test_volatility_state_window_comparison_freezes_calibration_and_matches_dates(self):
         moves = np.array([0.0625, -0.0625] * 30 + [0.125, -0.125, 0.0, 0.0])
         sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
