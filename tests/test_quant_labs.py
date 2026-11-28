@@ -223,6 +223,22 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_downside_beta_is_not_a_ratio_of_mean_returns(self):
+        returns = pd.DataFrame({"SPY": [-.03, -.02, -.01, 0., .02, .04],
+                                "QQQ": [-.07, -.05, -.03, .01, .03, .07]})
+        run = lesson(69).summarize
+        rows = run(returns).set_index("Subset")
+        self.assertEqual(rows["Pairs"].tolist(), [3, 2, 1, 6])
+        self.assertAlmostEqual(rows.at["Down", "Beta"], 2)
+        self.assertAlmostEqual(rows.at["Down", "Mean return ratio"], 2.5)
+        self.assertAlmostEqual(rows.at["Down", "SPY daily SD %"], 1)
+        self.assertTrue(pd.isna(rows.at["Up", "Beta"]))
+        self.assertTrue(pd.isna(rows.at["Flat", "Mean return ratio"]))
+        returns.loc[:2, "SPY"] = -.02
+        constant = run(returns).set_index("Subset").loc["Down"]
+        self.assertTrue(pd.isna(constant["Beta"]))
+        self.assertEqual(constant["SPY daily SD %"], 0)
+
     def test_terminal_fee_drag_reconciles_when_foregone_growth_changes_sign(self):
         run = lesson(96).fee_bridge
         returns = pd.DataFrame({"SPY": [0.0, 0.0]}, index=["first", "second"])

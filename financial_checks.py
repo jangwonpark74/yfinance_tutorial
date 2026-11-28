@@ -275,7 +275,7 @@ CHECKS = {
     ),
     '69_downside_beta': (
         'Pairs',
-        'Check how many up-market and down-market observations support each slope. A difference between beta estimates may reflect a few influential dates rather than a stable asymmetric hedge.',
+        'Reconcile up, down and flat counts to the all-days fit. Compare beta against the ratio of mean returns, then check the pair count and benchmark dispersion before inferring an asymmetry.',
     ),
     '70_hedge_validation': (
         'Residual vol %',
