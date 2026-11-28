@@ -175,7 +175,7 @@ CHECKS = {
     ),
     '44_option_activity': (
         'Volume / OI',
-        'Compare like expiry and side; changes in volume need not increase outstanding contracts. Without open/close indicators and aligned timestamps this ratio cannot identify bullish buyers.',
+        'Check that each expiry, side and strike appears once before interpreting aggregate activity. An omitted contract is still possible; without open/close indicators this ratio cannot identify bullish buyers.',
     ),
     '45_paired_iv': (
         'Pair check',

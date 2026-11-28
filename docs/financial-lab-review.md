@@ -462,9 +462,9 @@ Can today’s trading volume exceed outstanding open interest?
 
 **Saved evidence:** `Volume / OI` = **7.741** (row 1 of 2; captured 2026-11-27T15:24:30+00:00). [Lesson](../lessons/44_option_activity.html) · [Calculation](../examples/44_option_activity.py)
 
-**Financial cross-check:** Compare like expiry and side; changes in volume need not increase outstanding contracts. Without open/close indicators and aligned timestamps this ratio cannot identify bullish buyers.
+**Financial cross-check:** Check that each expiry, side and strike appears once before interpreting aggregate activity. An omitted contract is still possible; without open/close indicators this ratio cannot identify bullish buyers.
 
-**Limit:** Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow.
+**Limit:** Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow. Completeness checks apply to returned contracts; they cannot prove that no strike was omitted.
 
 ### 45. Compare put and call IV at matched strikes
 

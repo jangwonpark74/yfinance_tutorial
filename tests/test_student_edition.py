@@ -100,6 +100,20 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
+        original = self.unpacked / "samples/44_option_activity.json"
+        modified = json.loads(original.read_text())
+        modified["rows"].append(modified["rows"][0])
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "duplicate.json"
+            edited.write_text(json.dumps(modified))
+            proc = subprocess.run(
+                [sys.executable, "examples/44_option_activity.py", "--input", str(edited)],
+                cwd=self.unpacked, capture_output=True, text=True, timeout=15,
+            )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("duplicate contract key", proc.stderr)
+
     def test_variance_case_detects_an_absent_observation_in_extracted_course(self):
         original = self.unpacked / "samples/160_vkospi_forward_variance.json"
         modified = json.loads(original.read_text())
