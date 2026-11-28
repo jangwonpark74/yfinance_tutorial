@@ -371,7 +371,7 @@ CHECKS = {
     ),
     '93_purged_labels': (
         'Purged',
-        'Compare the last training label’s end date with the first test decision date. Sorting only by feature date can allow training on prices that became available inside the test interval.',
+        'Reconcile candidate signals to safe, purged and unavailable counts. Label endpoints equal to the test boundary are not safe under the strict timing policy.',
     ),
     '94_block_placebo': (
         'Blocks',

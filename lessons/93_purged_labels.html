@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Purge labels that cross a validation boundary"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Imagine making a training card on Monday that says what happened over the following week. The date on the front says Monday, but the answer on the back is not known until later. Using it for a Wednesday practice test would give the model information from the future.</p><p><strong>How to read this example.</strong> Check the ending date of the outcome as well as the date of the signal. Removing training cards whose answers overlap the test keeps that information out. Fewer usable examples can be more honest than a larger, contaminated training set.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare the last training label’s end date with the first test decision date. Sorting only by feature date can allow training on prices that became available inside the test interval.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Reconcile candidate signals to safe, purged and unavailable counts. Label endpoints equal to the test boundary are not safe under the strict timing policy.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent. A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate count but report their unavailable labels apart from observed labels that reach or cross the boundary. Only the latter enter the purged count.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Forward label</dt><dd>A supervised-learning outcome measured after a signal date. A five-session label has an end date later than its start, so an old signal can still have an unresolved future outcome.</dd><dt>Purging</dt><dd>Removing training observations whose label windows overlap the evaluation boundary. This lab requires training outcomes to end strictly before the first test signal date.</dd><dt>Temporal leakage</dt><dd>Information from the evaluation future entering training. Splitting only on signal dates is insufficient when a training label extends into the test period.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 93</p>
@@ -106,7 +106,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Sorting by feature date alone is insufficient when a label spans multiple sessions. Here the training outcome must be known strictly before the first validation signal. Purging changes the training set; it does not alter observed prices or label values.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>93_purged_labels.py</span></div>
+<p>Sorting by feature date alone is insufficient when a label spans multiple sessions. Here the training outcome must be known strictly before the first validation signal. Separate labels purged at or beyond the boundary from pre-test signals whose forward horizon cannot be observed at all in the tape.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>93_purged_labels.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -127,24 +127,34 @@
 18
 19
 20
-21</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+21
+22
+23
+24
+25
+26</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least one observed session on each side of the boundary"</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
     <span class="n">boundary</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">63</span><span class="p">):</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-            <span class="p">{</span><span class="s2">"End"</span><span class="p">:</span> <span class="n">dates</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">),</span> <span class="s2">"Outcome"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">}</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-        <span class="n">candidates</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">labels</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">]</span>
-        <span class="n">keep</span> <span class="o">=</span> <span class="n">candidates</span><span class="o">.</span><span class="n">End</span> <span class="o">&lt;</span> <span class="n">boundary</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">]</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">ends</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+        <span class="n">before</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">)</span>
+        <span class="n">at</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">==</span> <span class="n">boundary</span><span class="p">)</span>
+        <span class="n">after</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">&gt;</span> <span class="n">boundary</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Horizon"</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span>
                 <span class="s2">"First test date"</span><span class="p">:</span> <span class="n">boundary</span><span class="p">,</span>
-                <span class="s2">"Naive count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span>
-                <span class="s2">"Safe count"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-                <span class="s2">"Purged"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Candidate signals"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ends</span><span class="p">),</span>
+                <span class="s2">"Safe count"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"At boundary"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">at</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Beyond boundary"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Purged"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">at</span> <span class="o">|</span> <span class="n">after</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Unavailable label"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">known</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -155,9 +165,12 @@
     <tr style="text-align: right;">
       <th>Horizon</th>
       <th>First test date</th>
-      <th>Naive count</th>
+      <th>Candidate signals</th>
       <th>Safe count</th>
+      <th>At boundary</th>
+      <th>Beyond boundary</th>
       <th>Purged</th>
+      <th>Unavailable label</th>
     </tr>
   </thead>
   <tbody>
@@ -167,30 +180,42 @@
       <td>251</td>
       <td>250</td>
       <td>1</td>
+      <td>0</td>
+      <td>1</td>
+      <td>0</td>
     </tr>
     <tr>
       <td>5</td>
       <td>2024-01-03</td>
       <td>251</td>
       <td>246</td>
+      <td>1</td>
+      <td>4</td>
       <td>5</td>
+      <td>0</td>
     </tr>
     <tr>
       <td>21</td>
       <td>2024-01-03</td>
       <td>251</td>
       <td>230</td>
+      <td>1</td>
+      <td>20</td>
       <td>21</td>
+      <td>0</td>
     </tr>
     <tr>
       <td>63</td>
       <td>2024-01-03</td>
       <td>251</td>
       <td>188</td>
+      <td>1</td>
+      <td>62</td>
       <td>63</td>
+      <td>0</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> At horizon 21, 21 of 251 earlier signal dates are unsafe for the split at 2024-01-03.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> At horizon 21, the split at 2024-01-03 has 251 earlier signals: 230 usable, 21 observed but purged, and 0 without an observed label.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/93_purged_labels.py">93_purged_labels.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>93_purged_labels.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -232,7 +257,12 @@
 37
 38
 39
-40</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+40
+41
+42
+43
+44
+45</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -249,22 +279,27 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least one observed session on each side of the boundary"</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
     <span class="n">boundary</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">63</span><span class="p">):</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-            <span class="p">{</span><span class="s2">"End"</span><span class="p">:</span> <span class="n">dates</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">),</span> <span class="s2">"Outcome"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">}</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-        <span class="n">candidates</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">labels</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">]</span>
-        <span class="n">keep</span> <span class="o">=</span> <span class="n">candidates</span><span class="o">.</span><span class="n">End</span> <span class="o">&lt;</span> <span class="n">boundary</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="n">h</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">]</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">ends</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+        <span class="n">before</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">&lt;</span> <span class="n">boundary</span><span class="p">)</span>
+        <span class="n">at</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">==</span> <span class="n">boundary</span><span class="p">)</span>
+        <span class="n">after</span> <span class="o">=</span> <span class="n">known</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">ends</span> <span class="o">&gt;</span> <span class="n">boundary</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Horizon"</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span>
                 <span class="s2">"First test date"</span><span class="p">:</span> <span class="n">boundary</span><span class="p">,</span>
-                <span class="s2">"Naive count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span>
-                <span class="s2">"Safe count"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-                <span class="s2">"Purged"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Candidate signals"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ends</span><span class="p">),</span>
+                <span class="s2">"Safe count"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"At boundary"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">at</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Beyond boundary"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Purged"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">at</span> <span class="o">|</span> <span class="n">after</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Unavailable label"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">known</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -272,7 +307,7 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Switch the strict end-date comparison to inclusive and identify the one boundary observation you have admitted.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare strict timing with inclusive timing, then truncate the tape. Which boundary labels move, and which outcomes are still unavailable?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a boundary audit, not a model performance estimate. Additional embargo rules depend on the feature and sampling process.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/92_rolling_origin.html">← Audit expanding-window forecast errors by fold</a><a class="" href="../lessons/94_block_placebo.html">Next: Compare active timing returns with a block sign placebo →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
