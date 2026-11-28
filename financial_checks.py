@@ -303,7 +303,7 @@ CHECKS = {
     ),
     '76_covariance_shrinkage': (
         'Condition number',
-        'Compare the original and shrunk matrices. A smaller condition number makes numerical inversion less fragile; it does not establish that the resulting portfolio will be safer out of sample.',
+        'Compare the original and shrunk matrices, then compare later risk for the two frozen synthetic allocations. The better-conditioned fit has higher volatility in one fictional path and lower volatility in the other.',
     ),
     '77_pca_concentration': (
         'Explained %',

@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_covariance_shrinkage_condition_and_later_risk_can_disagree(self):
+        lab = lesson(76)
+        training, later_a, later_b = lab.synthetic_returns()
+        np.testing.assert_allclose(np.cov(training, rowvar=False), [[1, 0.95], [0.95, 1.21]])
+        result = lab.frozen_weight_check(training, later_a, later_b)
+        self.assertEqual(result["Shrinkage %"].tolist(), [0, 50])
+        np.testing.assert_allclose(result["Synthetic A weight %"], [100 * 26 / 31, 100 * 7 / 12])
+        np.testing.assert_allclose(result["Synthetic train condition"], [13.811, 2.573], atol=0.001)
+        np.testing.assert_allclose(result["Later path 1 daily vol %"], [0.899, 1.017], atol=0.001)
+        np.testing.assert_allclose(result["Later path 2 daily vol %"], [1.685, 1.239], atol=0.001)
+        changed = lab.frozen_weight_check(training, 3 * later_a, later_b)
+        pd.testing.assert_frame_equal(result.drop(columns="Later path 1 daily vol %"),
+                                      changed.drop(columns="Later path 1 daily vol %"))
+        np.testing.assert_allclose(changed["Later path 1 daily vol %"],
+                                   3 * result["Later path 1 daily vol %"])
+
     def test_pca_uses_the_same_observations_to_show_scale_effects(self):
         # Exact binary fractions give orthogonal returns and a 4:1 variance ratio.
         low = [0.0625, 0.0625, -0.0625, -0.0625]
