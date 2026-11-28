@@ -790,7 +790,7 @@ How does shrinking correlations toward zero affect numerical conditioning?
 
 **Saved evidence:** `Condition number` = **31.953** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/76_covariance_shrinkage.html) · [Calculation](../examples/76_covariance_shrinkage.py)
 
-**Financial cross-check:** Compare the original and shrunk matrices. A smaller condition number makes numerical inversion less fragile; it does not establish that the resulting portfolio will be safer out of sample.
+**Financial cross-check:** Compare the original and shrunk matrices, then compare later risk for the two frozen synthetic allocations. The better-conditioned fit has higher volatility in one fictional path and lower volatility in the other.
 
 **Limit:** A better condition number is numerical evidence, not proof of better future allocations.
 

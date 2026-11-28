@@ -224,8 +224,10 @@ QUANT_READINGS = {
     "76_covariance_shrinkage": (
         "The diagonal target preserves each asset variance while attenuating "
         "off-diagonal terms. Tiny eigenvalues make inversion sensitive to small errors. "
-        "Here the mixing fractions are chosen for demonstration, not estimated by the "
-        "Ledoit–Wolf procedure.",
+        "The mixing fractions are fixed teaching choices, not Ledoit–Wolf estimates. In the "
+        "separate synthetic columns, training alone sets both long-only allocations. In path 1 asset B "
+        "is more volatile; in path 2 asset A is more volatile. The lower training condition number "
+        "belongs to the same fit in both cases, but the later volatility ranking reverses.",
         "At {Shrinkage %}% shrinkage the estimated condition number is {Condition "
         "number}.",
         2,

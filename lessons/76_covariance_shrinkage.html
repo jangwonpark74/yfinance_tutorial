@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Stabilize a covariance matrix by shrinkage"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Historical relationships between funds are estimates. When two funds have moved almost identically, a small revision to their measured relationship can lead to a large change in a portfolio calculation. Precise-looking weights can rest on surprisingly fragile inputs.</p><p><strong>How to read this example.</strong> This lab pulls estimated relationships partway toward zero while retaining each fund’s own measured variability. A better-behaved calculation is less sensitive to small input errors. That improvement does not prove that the revised relationships are the true ones.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare the original and shrunk matrices. A smaller condition number makes numerical inversion less fragile; it does not establish that the resulting portfolio will be safer out of sample.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Blending a sample covariance matrix S with its own diagonal leaves each asset’s variance unchanged. At 75% shrinkage an off-diagonal covariance retains only a quarter of its sample value. This can stop two nearly identical historical return series from making a small error loom large when a matrix is inverted. The condition number compares largest to smallest eigenvalue; a more stable matrix is not proof that the assumed smaller correlations will forecast the next crisis better.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare the original and shrunk matrices, then compare later risk for the two frozen synthetic allocations. The better-conditioned fit has higher volatility in one fictional path and lower volatility in the other.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Blending a sample covariance matrix S with its own diagonal leaves each asset’s variance unchanged. At 75% shrinkage an off-diagonal covariance retains only a quarter of its sample value. This can stop two nearly identical historical return series from making a small error loom large when a matrix is inverted. The condition number compares largest to smallest eigenvalue; a more stable matrix is not proof that the assumed smaller correlations will forecast the next crisis better.</p><p>The first two numeric result columns describe the original price replay. The synthetic columns use a separate four-return training sample and compare two preselected fits: raw covariance and 50% diagonal shrinkage. Fit long-only, fully invested two-asset minimum-variance weights in training. Then apply the same fixed weights to each of two fictional later paths, as if rebalanced daily without costs, and score sample standard deviation in daily %. The four-observation paths illustrate a counterexample, not confidence in a model. Selecting shrinkage from either later path would reuse test data.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Shrinkage target / intensity</dt><dd>Blend sample covariance S with a simpler target D: (1 − a)S + aD. Here D keeps the diagonal variances and sets covariances to zero; a controls the blend.</dd><dt>Eigenvalue</dt><dd>A variance scale along a matrix’s corresponding eigenvector direction. A very small eigenvalue can make calculations using inverse covariance numerically fragile.</dd><dt>Condition number</dt><dd>Here the largest eigenvalue divided by the smallest positive eigenvalue. Lower values indicate improved numerical conditioning, without establishing better future investment performance.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 76</p>
@@ -122,7 +122,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>The diagonal target preserves each asset variance while attenuating off-diagonal terms. Tiny eigenvalues make inversion sensitive to small errors. Here the mixing fractions are chosen for demonstration, not estimated by the Ledoit–Wolf procedure.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>76_covariance_shrinkage.py</span></div>
+<p>The diagonal target preserves each asset variance while attenuating off-diagonal terms. Tiny eigenvalues make inversion sensitive to small errors. The mixing fractions are fixed teaching choices, not Ledoit–Wolf estimates. In the separate synthetic columns, training alone sets both long-only allocations. In path 1 asset B is more volatile; in path 2 asset A is more volatile. The lower training condition number belongs to the same fit in both cases, but the later volatility ranking reverses.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>76_covariance_shrinkage.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -139,10 +139,9 @@
 14
 15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-    <span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">shrunk</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">diagonal</span>
+        <span class="n">shrunk</span> <span class="o">=</span> <span class="n">shrink_to_diagonal</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
         <span class="n">eig</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">shrunk</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
@@ -151,7 +150,8 @@
                 <span class="s2">"Smallest daily variance"</span><span class="p">:</span> <span class="n">eig</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
+    <span class="n">worked</span> <span class="o">=</span> <span class="n">frozen_weight_check</span><span class="p">(</span><span class="o">*</span><span class="n">synthetic_returns</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">worked</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"Shrinkage %"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -160,6 +160,10 @@
       <th>Shrinkage %</th>
       <th>Condition number</th>
       <th>Smallest daily variance</th>
+      <th>Synthetic train condition</th>
+      <th>Synthetic A weight %</th>
+      <th>Later path 1 daily vol %</th>
+      <th>Later path 2 daily vol %</th>
     </tr>
   </thead>
   <tbody>
@@ -167,26 +171,46 @@
       <td>0.000</td>
       <td>31.953</td>
       <td>0.000</td>
+      <td>13.811</td>
+      <td>83.871</td>
+      <td>0.899</td>
+      <td>1.685</td>
     </tr>
     <tr>
       <td>25.000</td>
       <td>6.723</td>
       <td>0.000</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>50.000</td>
       <td>3.470</td>
       <td>0.000</td>
+      <td>2.573</td>
+      <td>58.333</td>
+      <td>1.017</td>
+      <td>1.239</td>
     </tr>
     <tr>
       <td>75.000</td>
       <td>2.304</td>
       <td>0.000</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>100.000</td>
       <td>1.959</td>
       <td>0.000</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
+      <td>—</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 2.</b> At 25.000% shrinkage the estimated condition number is 6.723.</p></section>
@@ -226,7 +250,40 @@
 32
 33
 34
-35</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -242,12 +299,44 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">shrink_to_diagonal</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">intensity</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">intensity</span><span class="p">)</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">intensity</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">synthetic_returns</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use daily percentage-point returns with exact sample covariance by construction."""</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">training</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">u</span><span class="p">,</span> <span class="mf">0.95</span> <span class="o">*</span> <span class="n">u</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mf">1.21</span> <span class="o">-</span> <span class="mf">0.95</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">v</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">training</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="n">u</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">v</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">frozen_weight_check</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="n">later_a</span><span class="p">,</span> <span class="n">later_b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Later returns only score the two allocations; they never set the weights."""</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">training</span><span class="p">,</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">intensity</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">):</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">shrink_to_diagonal</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">intensity</span><span class="p">)</span>
+        <span class="n">var_a</span><span class="p">,</span> <span class="n">var_b</span><span class="p">,</span> <span class="n">cov</span> <span class="o">=</span> <span class="n">model</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">model</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">model</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">weight_a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">var_b</span> <span class="o">-</span> <span class="n">cov</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">var_a</span> <span class="o">+</span> <span class="n">var_b</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">cov</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">weight_a</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">weight_a</span><span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Shrinkage %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">intensity</span><span class="p">,</span>
+                <span class="s2">"Synthetic train condition"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">model</span><span class="p">),</span>
+                <span class="s2">"Synthetic A weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weight_a</span><span class="p">,</span>
+                <span class="s2">"Later path 1 daily vol %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">later_a</span> <span class="o">@</span> <span class="n">weights</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Later path 2 daily vol %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">later_b</span> <span class="o">@</span> <span class="n">weights</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-    <span class="n">diagonal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">shrunk</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">diagonal</span>
+        <span class="n">shrunk</span> <span class="o">=</span> <span class="n">shrink_to_diagonal</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
         <span class="n">eig</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigvalsh</span><span class="p">(</span><span class="n">shrunk</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
@@ -256,12 +345,14 @@
                 <span class="s2">"Smallest daily variance"</span><span class="p">:</span> <span class="n">eig</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">worked</span> <span class="o">=</span> <span class="n">frozen_weight_check</span><span class="p">(</span><span class="o">*</span><span class="n">synthetic_returns</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">worked</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"Shrinkage %"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Duplicate an asset column and compare the smallest eigenvalue before and after shrinkage.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Duplicate an asset column and compare the smallest eigenvalue before and after shrinkage.
+Compare the two illustrative holdouts. Which estimate gives lower subsequent volatility in each?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A better condition number is numerical evidence, not proof of better future allocations.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method background: <a class="" href="https://doi.org/10.1016/S0047-259X(03)00096-4">[9] Ledoit &amp; Wolf (2004), A well-conditioned estimator for large-dimensional covariance matrices</a>. The paper motivates the concept, not the exact ETF rule or settings shown here.</p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/75_diversification_ratio.html">← Quantify diversification at several stock weights</a><a class="" href="../lessons/77_pca_concentration.html">Next: Measure concentration in principal components →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
