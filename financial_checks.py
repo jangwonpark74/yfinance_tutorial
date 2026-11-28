@@ -343,7 +343,7 @@ CHECKS = {
     ),
     '86_path_efficiency': (
         'Efficiency',
-        'Compare the signed move with total distance over all 63 intervals. A smooth decline can be as efficient as a smooth rally; a completely flat path has no distance and no defined efficiency.',
+        'Reconcile the signed move, travelled distance and canceled distance over all 63 intervals. A path and its sign-reversed version have identical efficiency and opposite net movement.',
     ),
     '87_rank_ic': (
         'Rank IC',

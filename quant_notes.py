@@ -326,9 +326,9 @@ QUANT_READINGS = {
     "86_path_efficiency": (
         "The triangle inequality bounds the ratio between zero and one. Monotone paths reach "
         "one; a round trip can have near-zero efficiency despite a large travelled distance. "
-        "Absolute value removes the direction of the trend.",
-        "{Asset} travelled {Travelled log %} log-percentage points with efficiency "
-        "{Efficiency}.",
+        "Upward and downward distance add to total travel; twice the smaller distance cancels.",
+        "{Asset} travelled {Travelled log %} log-percentage points, of which "
+        "{Canceled log distance %} canceled. Path efficiency is {Efficiency}.",
         1,
     ),
     "87_rank_ic": (
