@@ -494,7 +494,7 @@ Which daily rows should be investigated before computing returns?
 
 **Saved evidence:** `Audit` = **OK** (row 1 of 5; captured 2026-11-27T15:24:34+00:00). [Lesson](../lessons/47_bar_audit.html) · [Calculation](../examples/47_bar_audit.py)
 
-**Financial cross-check:** Submit a bar with a plausible close but a high below it. An impossible bar should remain visible with a reason. Passing these checks is not evidence that the feed covered every session.
+**Financial cross-check:** Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.
 
 **Limit:** These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.
 
