@@ -21,6 +21,35 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_frozen_hedge_can_amplify_variance_after_a_beta_reversal(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(70)
+        run = lesson(70).explore
+        rows = run(frame).set_index("Period")
+        self.assertAlmostEqual(rows.at["Calibration", "Residual beta"], 0)
+        held = rows.loc["Holdout"]
+        self.assertAlmostEqual(held["Beta used"], 1)
+        self.assertAlmostEqual(held["Observed beta"], -1)
+        self.assertAlmostEqual(held["Residual beta"], -2)
+        self.assertAlmostEqual(held["Residual vol %"], 2 * held["Raw vol %"])
+        self.assertAlmostEqual(held["Variance removed %"], -300)
+        frame.loc[frame.index[-1], "QQQ"] *= 0.9
+        changed = run(frame).set_index("Period")
+        pd.testing.assert_series_equal(changed.loc["Calibration"], rows.loc["Calibration"])
+        self.assertEqual(changed.at["Holdout", "Beta used"], held["Beta used"])
+
+    def test_hedge_diagnostic_keeps_undefined_beta_and_ratios_blank(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(70)
+        frame.loc[5:, "SPY"] = frame.loc[4, "SPY"]
+        frame.loc[5:, "QQQ"] = frame.loc[4, "QQQ"]
+        held = lesson(70).explore(frame).set_index("Period").loc["Holdout"]
+        self.assertEqual(held["Residual vol %"], 0)
+        for field in ("Observed beta", "Residual beta", "Variance removed %"):
+            self.assertTrue(pd.isna(held[field]))
+
     def test_underwater_duration_separates_open_age_and_completed_recovery(self):
         from examples.practice_data import practice_frame
 
