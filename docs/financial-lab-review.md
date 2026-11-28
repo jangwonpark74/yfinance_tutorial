@@ -842,7 +842,7 @@ How does skipping recent returns change a trailing momentum ranking?
 
 **Saved evidence:** `Skip rank` = **1.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/81_skip_month.html) · [Calculation](../examples/81_skip_month.py)
 
-**Financial cross-check:** Recompute the ranking after removing the most recent month. If leadership changes, the short run mattered; neither ranking by itself includes the entry price or subsequent return.
+**Financial cross-check:** Use the three observed closes to multiply the two subwindow growth factors. Compare ranks on the same asset universe, and attribute the rank shift to returns excluded from the score.
 
 **Limit:** A four-ETF cross-section is for demonstration. Lookbacks are trading-session approximations, not calendar months.
 

@@ -21,6 +21,27 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_skip_month_rank_change_uses_the_same_base_and_compounds_excluded_returns(self):
+        sample = panel({"A": [100] * 231 + [120] * 21 + [108],
+                        "B": [100] * 231 + [110] * 21 + [121],
+                        "Tie B": [200] * 231 + [220] * 21 + [242]})
+        run = lesson(81).explore
+        rows = run(sample.iloc[::-1]).set_index("Asset")
+        a = rows.loc["A"]
+        self.assertEqual(a[["Start close", "Skip through", "As of"]].tolist(),
+                         sample.iloc[[0, 231, 252]].Date.tolist())
+        self.assertAlmostEqual(a["Full year %"], 8)
+        self.assertAlmostEqual(a["Skip month %"], 20)
+        self.assertAlmostEqual(a["Latest 21 intervals %"], -10)
+        self.assertEqual(a[["Full rank", "Skip rank", "Rank improvement from skip"]].tolist(), [3, 1, 2])
+        self.assertEqual(rows.at["B", "Full rank"], 1.5)
+        self.assertEqual(rows.at["Tie B", "Skip rank"], 2.5)
+        np.testing.assert_allclose(1 + rows["Full year %"] / 100,
+                                   (1 + rows["Skip month %"] / 100) * (1 + rows["Latest 21 intervals %"] / 100))
+        changed = run(sample.assign(A=sample.A.mask(sample.index >= 232, 150))).set_index("Asset")
+        pd.testing.assert_series_equal(rows["Skip rank"], changed["Skip rank"])
+        self.assertEqual(changed.at["A", "Full rank"], 1)
+
     def test_diversification_stress_changes_only_cross_asset_correlation(self):
         a = np.array([0.0625, 0.0625, -0.0625, -0.0625])
         b = np.array([0.0625, -0.0625, 0.0625, -0.0625])
