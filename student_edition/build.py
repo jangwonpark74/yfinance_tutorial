@@ -31,6 +31,7 @@ FILES = (
     "student_edition/daily_reset_audit.html", "student_edition/daily_reset_audit.py", "student_edition/daily_reset_cases.json",
     "student_edition/settlement_audit.html", "student_edition/settlement_audit.py", "student_edition/settlement_cases.json",
     "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
+    "student_edition/convexity_audit.html", "student_edition/convexity_audit.py", "student_edition/convexity_cases.json",
     "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
     "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
     "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
@@ -50,6 +51,7 @@ CASE_GROUPS = (
     ("Audit product payoffs", (
         ("daily_reset_audit.html", "Link daily leveraged returns", "Compare +2× and −2× exposures with naive period multiples, before and after modeled fees."),
         ("parity_audit.html", "Check European option parity", "Use synchronized bid and ask quotes to test whether a midpoint gap survives the spreads."),
+        ("convexity_audit.html", "Check call quote convexity", "Test whether three synchronized call quote bands admit a locally convex price slice."),
         ("settlement_audit.html", "Separate AM and PM settlement", "Reconcile official settlement values without calling a pending payoff zero."),
     )),
 )
