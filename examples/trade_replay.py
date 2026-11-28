@@ -16,8 +16,15 @@ X = ["Day bp", "Week bp", "Gap bp", "Range bp", "Vol bp", "Relative volume"]
 Y = "Next session bp"
 FEE_BP = 5.0
 START_USD = 10_000.0
-# Selling at the close must cover the percentage cost on BOTH notionals.
-HURDLE = 10_000 * ((1 + FEE_BP / 10_000) / (1 - FEE_BP / 10_000) - 1)
+def fee_hurdle(fee_bp):
+    """Strict gross return threshold in bp for symmetric fees on both notionals."""
+    if not 0 <= fee_bp < 10_000:
+        raise ValueError("fee must be finite and between zero and 10000 bp, exclusive")
+    fee = fee_bp / 10_000
+    return 10_000 * ((1 + fee) / (1 - fee) - 1)
+
+
+HURDLE = fee_hurdle(FEE_BP)
 
 
 def bars(symbol):
