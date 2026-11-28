@@ -85,6 +85,38 @@ class EquityResearch(unittest.TestCase):
             with self.subTest(clock=wrong), self.assertRaisesRegex(ValueError, 'session|offset'):
                 explore(104, f)
 
+    def test_earnings_early_close_and_missing_scheduled_open(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(104)
+        friday = frame["Date"].eq("2025-11-28")
+        out = explore(104, frame).set_index("Date")
+        self.assertAlmostEqual(out.at["2025-11-28", "Relative gap pp"], 2)
+        self.assertEqual(out.at["2025-11-28", "Next session"], "2025-12-01")
+        self.assertEqual(out.at["2025-11-28", "Gap status"], "Calculated")
+        no_monday = frame.loc[frame["Date"].ne("2025-12-01")].copy()
+        gap = explore(104, no_monday).set_index("Date").loc["2025-11-28"]
+        self.assertEqual(gap["Next session"], "2025-12-01")
+        self.assertEqual(gap["Gap status"], "Missing scheduled opening row")
+        self.assertTrue(pd.isna(gap["Relative gap pp"]))
+        frame.loc[friday, "Event time"] = "2025-11-28T12:55:00-05:00"
+        self.assertNotIn("2025-11-28", explore(104, frame)["Date"].tolist())
+
+    def test_earnings_rejects_incomplete_or_inconsistent_supplied_calendar(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(104)
+        with self.assertRaisesRegex(ValueError, "provide both"):
+            explore(104, frame.drop(columns="Session close"))
+        for key, value in (("Next scheduled session", None),
+                           ("Next scheduled session", "2025-11-28"),
+                           ("Next scheduled session", "2025-11-31"),
+                           ("Session close", "2025-11-29T13:00:00-05:00")):
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "session"):
+                amended = frame.copy()
+                amended.loc[amended["Date"].eq("2025-11-28"), key] = value
+                explore(104, amended)
+
     def test_ticket_is_cash_capped_and_gap_loss_can_exceed_planned_loss(self):
         f = pd.DataFrame(
             {

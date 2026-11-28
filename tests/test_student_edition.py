@@ -98,6 +98,22 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_earnings_case_withholds_gap_if_scheduled_bar_is_absent(self):
+        original = self.unpacked / "samples/104_earnings_reaction.json"
+        modified = json.loads(original.read_text())
+        day_column = modified["columns"].index("Date")
+        modified["rows"] = [row for row in modified["rows"] if row[day_column] != "2025-12-01"]
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "no-monday.json"
+            edited.write_text(json.dumps(modified))
+            proc = subprocess.run(
+                [sys.executable, "examples/104_earnings_reaction.py", "--input", str(edited)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+            )
+        self.assertIn("Local experiment", proc.stdout)
+        self.assertIn("Missing scheduled opening row", proc.stdout)
+        self.assertIn("2025-12-01", proc.stdout)
+
     def test_fx_case_runs_from_the_extracted_course(self):
         proc = subprocess.run([sys.executable, "student_edition/fx_performance.py", "--csv", "fx.csv"],
                               cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
