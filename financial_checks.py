@@ -227,7 +227,7 @@ CHECKS = {
     ),
     '57_underwater_duration': (
         'Current spell',
-        'Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.',
+        'Compare the current observed age with the longest completed recovery. An open spell can be the longest seen without telling you how long recovery will take. Read depth and duration separately.',
     ),
     '58_ulcer_index': (
         'Ulcer index %',

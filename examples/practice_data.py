@@ -236,6 +236,14 @@ def practice_frame(number):
             asset: 128 * np.cumprod(np.r_[1., 1 - np.asarray(moves), np.ones(27)])
             for asset, moves in shocks.items()
         }})
+    if number == 57:
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2024-06-03", periods=6).strftime("%Y-%m-%d"),
+            "SPY": [100, 90, 100, 100, 90, 95],
+            "QQQ": [100, 90, 95, 100, 100, 100],
+            "TLT": [100, 90, 91, 92, 93, 94],
+            "GLD": [100, 100, 101, 101, 102, 102],
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")
