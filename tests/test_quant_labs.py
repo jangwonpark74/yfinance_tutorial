@@ -227,7 +227,20 @@ class QuantLabs(unittest.TestCase):
         f = panel({"SPY": 100 + np.arange(200)})
         out = lesson(93).explore(f)
         self.assertEqual(out["Purged"].tolist(), [1, 5, 21, 63])
-        self.assertTrue((out["Safe count"] + out["Purged"] == out["Naive count"]).all())
+        self.assertTrue((out["Safe count"] + out["Purged"] == out["Candidate signals"]).all())
+        self.assertEqual(out["At boundary"].tolist(), [1, 1, 1, 1])
+        self.assertEqual(out["Beyond boundary"].tolist(), [0, 4, 20, 62])
+        self.assertEqual(out["Unavailable label"].tolist(), [0, 0, 0, 0])
+
+    def test_purge_audit_keeps_pretest_signals_without_a_label(self):
+        f = panel({"SPY": 100 + np.arange(8)})
+        rows = lesson(93).explore(f).set_index("Horizon")
+        self.assertEqual(rows.loc[5, ["Candidate signals", "Safe count", "At boundary",
+                                      "Beyond boundary", "Purged", "Unavailable label"]].tolist(),
+                         [4, 0, 0, 3, 3, 1])
+        self.assertEqual(rows.at[21, "Unavailable label"], 4)
+        self.assertTrue((rows["Safe count"] + rows["Purged"] + rows["Unavailable label"]
+                         == rows["Candidate signals"]).all())
 
     def test_stateful_book_drifts_between_trades_and_charges_both_legs(self):
         returns = pd.DataFrame(

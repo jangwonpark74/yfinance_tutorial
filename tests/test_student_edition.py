@@ -383,6 +383,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_purged_label_audit_reconciles_in_the_extracted_course(self):
+        subprocess.run([sys.executable, "examples/93_purged_labels.py", "--csv", "labels.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "labels.csv").set_index("Horizon")
+        self.assertEqual(rows["At boundary"].tolist(), [1, 1, 1, 1])
+        self.assertTrue((rows["At boundary"] + rows["Beyond boundary"] == rows["Purged"]).all())
+        self.assertTrue((rows["Safe count"] + rows["Purged"] + rows["Unavailable label"]
+                         == rows["Candidate signals"]).all())
+
     def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

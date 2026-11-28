@@ -964,7 +964,7 @@ Which apparently historical observations already contain outcomes from a test pe
 
 **Saved evidence:** `Purged` = **1** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/93_purged_labels.html) · [Calculation](../examples/93_purged_labels.py)
 
-**Financial cross-check:** Compare the last training label’s end date with the first test decision date. Sorting only by feature date can allow training on prices that became available inside the test interval.
+**Financial cross-check:** Reconcile candidate signals to safe, purged and unavailable counts. Label endpoints equal to the test boundary are not safe under the strict timing policy.
 
 **Limit:** This is a boundary audit, not a model performance estimate. Additional embargo rules depend on the feature and sampling process.
 

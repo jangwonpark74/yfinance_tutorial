@@ -354,9 +354,11 @@ QUANT_READINGS = {
     "93_purged_labels": (
         "Sorting by feature date alone is insufficient when a label spans multiple sessions. "
         "Here the training outcome must be known strictly before the first validation signal. "
-        "Purging changes the training set; it does not alter observed prices or label values.",
-        "At horizon {Horizon}, {Purged} of {Naive count} earlier signal dates are unsafe for "
-        "the split at {First test date}.",
+        "Separate labels purged at or beyond the boundary from pre-test signals whose "
+        "forward horizon cannot be observed at all in the tape.",
+        "At horizon {Horizon}, the split at {First test date} has {Candidate signals} earlier "
+        "signals: {Safe count} usable, {Purged} observed but purged, and {Unavailable label} "
+        "without an observed label.",
         3,
     ),
     "94_block_placebo": (
