@@ -760,7 +760,7 @@ class StudentEdition(unittest.TestCase):
             cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
         )
         self.assertIn("Synthetic execution case", case.stdout)
-        filled = next(line.split() for line in case.stdout.splitlines() if line.startswith("Filled"))
+        filled = next(line.split() for line in case.stdout.splitlines() if line.lstrip().startswith("Filled"))
         self.assertEqual(list(map(float, filled[1:])), [15, 6, 45, 46, 9, 21, 10.5, 6, 15])
 
     def test_twr_audit_runs_from_the_extracted_course(self):
