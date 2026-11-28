@@ -708,7 +708,7 @@ Which ETFs also had weak days when SPY was in its own lower tail?
 
 **Saved evidence:** `SPY tail days` = **51** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/68_tail_dependence.html) · [Calculation](../examples/68_tail_dependence.py)
 
-**Financial cross-check:** Divide joint tail days by SPY tail days, not by all dates. This estimates a historical conditional frequency rather than the unconditional chance of both assets falling tomorrow.
+**Financial cross-check:** Distinguish joint frequency among all days, frequency conditional on SPY’s tail, and expected overlap under independence. Count cutoff ties in the observed base rate; do not treat a large lift as a formal test.
 
 **Limit:** Finite-threshold co-exceedance is not the limiting copula tail-dependence coefficient.
 

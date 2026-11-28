@@ -456,6 +456,17 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_tail_overlap_reconciles_independence_reference_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/68_tail_dependence.py", "--csv", "overlap.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "overlap.csv").set_index("Asset")
+        self.assertTrue(pd.isna(rows.at["SPY", "Independent joint days"]))
+        peers = rows.drop("SPY")
+        reference = peers["SPY tail days"] * peers["Unconditional %"] / 100
+        pd.testing.assert_series_equal(peers["Independent joint days"], reference, check_names=False)
+        pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
+                                       check_names=False)
+
     def test_iv_term_comparison_keeps_listed_horizons_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/46_iv_term_structure.py", "--csv", "term.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

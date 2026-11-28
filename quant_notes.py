@@ -153,9 +153,11 @@ QUANT_READINGS = {
     "68_tail_dependence": (
         "First label extreme days separately for each asset. Restrict rows using the "
         "benchmark flag, then count each asset’s own flag in that subset. Conditioning is "
-        "directional: exchanging the events changes the denominator.",
+        "directional: exchanging the events changes the denominator. The independence reference "
+        "uses each asset’s observed inclusive tail frequency, not a fixed 10%.",
         "For {Asset}, {Joint days} of {SPY tail days} benchmark tail days are joint "
-        "extremes.",
+        "extremes versus {Independent joint days} as the independence reference. The actual joint count "
+        "is {Joint vs independent} times that reference.",
         3,
     ),
     "69_downside_beta": (

@@ -271,7 +271,7 @@ CHECKS = {
     ),
     '68_tail_dependence': (
         'SPY tail days',
-        'Divide joint tail days by SPY tail days, not by all dates. This estimates a historical conditional frequency rather than the unconditional chance of both assets falling tomorrow.',
+        'Distinguish joint frequency among all days, frequency conditional on SPY’s tail, and expected overlap under independence. Count cutoff ties in the observed base rate; do not treat a large lift as a formal test.',
     ),
     '69_downside_beta': (
         'Pairs',
