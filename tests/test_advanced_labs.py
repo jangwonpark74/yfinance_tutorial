@@ -23,6 +23,24 @@ class AdvancedLabs(unittest.TestCase):
                 explore(8, f.iloc[:1].assign(end=wrong))
         self.assertTrue(pd.isna(explore(8, f.iloc[:1].assign(end=None))['Regular hours'].iloc[0]))
 
+    def test_seoul_clock_rolls_forward_without_relabeling_the_new_york_session(self):
+        dates = ['2025-02-03', '2025-07-07']
+        frame = pd.DataFrame({
+            'Date': dates, 'Zone': 'America/New_York',
+            'start': ['2025-02-03T14:30:00Z', '2025-07-07T13:30:00Z'],
+            'end': ['2025-02-03T21:00:00Z', '2025-07-07T20:00:00Z'],
+        })
+        rows = explore(8, frame.iloc[::-1])
+        self.assertEqual(rows.Date.tolist(), dates)
+        self.assertEqual(rows['Regular hours'].tolist(), [6.5, 6.5])
+        self.assertEqual(rows['Seoul open'].tolist(), [
+            '2025-02-03T23:30:00+09:00', '2025-07-07T22:30:00+09:00',
+        ])
+        self.assertEqual(rows['Seoul close'].tolist(), [
+            '2025-02-04T06:00:00+09:00', '2025-07-08T05:00:00+09:00',
+        ])
+        self.assertTrue(pd.isna(explore(8, frame.assign(end=None))['Seoul close']).all())
+
     def test_missing_fiscal_year_is_not_one_year_growth(self):
         f = pd.DataFrame({'Fiscal end': ['2022-06-30', '2024-06-30', '2025-06-30'],
                           'TotalRevenue': [100, 120, 180]})

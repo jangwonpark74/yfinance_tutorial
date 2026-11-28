@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Look up exchange trading hours"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>The time on a clock matters when you compare prices or plan an order. A regular closing price ends the exchange’s main trading session; a quote from later in the evening can come from a thinner market with different prices.</p><p><strong>How to read this example.</strong> Read the start and end in the exchange’s local time. A short session can have less total volume simply because there were fewer trading hours. A published schedule tells you when trading was scheduled, not whether your order would have filled.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare a shortened day with a normal session using local trading times. Daily share volume can fall even when activity per open hour is unchanged.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A session has a start instant and an end instant. Subtracting those instants after converting both to UTC gives elapsed hours, while the exchange zone tells you which local trading day they belong to. This distinction matters when comparing activity: 600 shares in six hours and 300 in three have the same average trading rate. A half-length session can therefore halve the daily total without any fall in trading intensity.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A session has a start instant and an end instant. Subtracting those instants after converting both to UTC gives elapsed hours, while the exchange zone tells you which local trading day they belong to. This distinction matters when comparing activity: 600 shares in six hours and 300 in three have the same average trading rate. A half-length session can therefore halve the daily total without any fall in trading intensity.</p><p>Convert the instant to Asia/Seoul rather than adding a fixed number of hours to the New York clock. An example 09:30–16:00 New York session at UTC−05:00 is 23:30 to 06:00 in Seoul; with UTC−04:00 it is 22:30 to 05:00. In both cases the Seoul close falls on the following local date, but the session key is still the New York date. Use that key to join U.S. market data, not the Seoul close date. An unknown endpoint stays unknown in both displays.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Regular session</dt><dd>The exchange’s main trading window, separate from premarket and after-hours trading. Session metadata describes scheduled boundaries rather than proving every minute contains a trade.</dd><dt>Unix timestamp</dt><dd>A count of seconds since the Unix epoch in UTC. Convert it as a timestamp before displaying exchange-local opening and closing times.</dd><dt>Timezone / UTC offset</dt><dd>A timezone supplies local clock and daylight-saving rules; an offset is its difference from UTC at one instant. Preserve the timezone so a US open is not mistaken for Korean local time.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 08</p>
@@ -103,7 +103,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>exchange_times()</code> reads each explicit offset and displays the instant in the named exchange zone. Both endpoints must belong to the labelled local date, and the end must follow the start. Subtracting these instants gives elapsed time; dividing seconds by 3600 gives hours. A missing endpoint leaves the duration unknown, not zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>08_exchange_sessions.py</span></div>
+<p><code>exchange_times()</code> reads each explicit offset and displays the instant in the named exchange zone. Both endpoints must belong to the labelled local date, and the end must follow the start. Subtracting these instants gives elapsed time; dividing seconds by 3600 gives hours. A missing endpoint leaves the duration unknown, not zero. The Seoul columns display the same instants in Korea’s local clock and keep the source session date.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>08_exchange_sessions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -115,7 +115,11 @@
 9
 10
 11
-12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+12
+13
+14
+15
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">days</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">zones</span> <span class="o">=</span> <span class="n">days</span><span class="p">[</span><span class="s1">'Zone'</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">zones</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">zones</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">zones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
@@ -126,7 +130,11 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'regular session end must be later than its start'</span><span class="p">)</span>
     <span class="n">days</span><span class="p">[</span><span class="s1">'start'</span><span class="p">]</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">)</span>
     <span class="n">days</span><span class="p">[</span><span class="s1">'end'</span><span class="p">]</span> <span class="o">=</span> <span class="n">end</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">days</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'Regular hours'</span><span class="p">:</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">days</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
+        <span class="s1">'Regular hours'</span><span class="p">:</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+        <span class="s1">'Seoul open'</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s1">'Asia/Seoul'</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">),</span>
+        <span class="s1">'Seoul close'</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s1">'Asia/Seoul'</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">),</span>
+    <span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:11:40+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -137,6 +145,8 @@
       <th>end</th>
       <th>Zone</th>
       <th>Regular hours</th>
+      <th>Seoul open</th>
+      <th>Seoul close</th>
     </tr>
   </thead>
   <tbody>
@@ -146,6 +156,8 @@
       <td>2026-11-20T16:00:00-05:00</td>
       <td>America/New_York</td>
       <td>6.500</td>
+      <td>2026-11-20T23:30:00+09:00</td>
+      <td>2026-11-21T06:00:00+09:00</td>
     </tr>
     <tr>
       <td>2026-11-23</td>
@@ -153,6 +165,8 @@
       <td>2026-11-23T16:00:00-05:00</td>
       <td>America/New_York</td>
       <td>6.500</td>
+      <td>2026-11-23T23:30:00+09:00</td>
+      <td>2026-11-24T06:00:00+09:00</td>
     </tr>
     <tr>
       <td>2026-11-24</td>
@@ -160,6 +174,8 @@
       <td>2026-11-24T16:00:00-05:00</td>
       <td>America/New_York</td>
       <td>6.500</td>
+      <td>2026-11-24T23:30:00+09:00</td>
+      <td>2026-11-25T06:00:00+09:00</td>
     </tr>
     <tr>
       <td>2026-11-25</td>
@@ -167,6 +183,8 @@
       <td>2026-11-25T16:00:00-05:00</td>
       <td>America/New_York</td>
       <td>6.500</td>
+      <td>2026-11-25T23:30:00+09:00</td>
+      <td>2026-11-26T06:00:00+09:00</td>
     </tr>
     <tr>
       <td>2026-11-27</td>
@@ -174,6 +192,8 @@
       <td>2026-11-27T13:00:00-05:00</td>
       <td>America/New_York</td>
       <td>3.500</td>
+      <td>2026-11-27T23:30:00+09:00</td>
+      <td>2026-11-28T03:00:00+09:00</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 5.</b> On 2026-11-27, read 2026-11-27T09:30:00-05:00 and 2026-11-27T13:00:00-05:00 as timestamp endpoints in the America/New_York session. Their difference is 3.500 hours; that is scheduled regular trading time, not hours during which trades were actually observed.</p></section>
@@ -207,7 +227,11 @@
 26
 27
 28
-29</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+29
+30
+31
+32
+33</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
@@ -231,12 +255,17 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'regular session end must be later than its start'</span><span class="p">)</span>
     <span class="n">days</span><span class="p">[</span><span class="s1">'start'</span><span class="p">]</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">)</span>
     <span class="n">days</span><span class="p">[</span><span class="s1">'end'</span><span class="p">]</span> <span class="o">=</span> <span class="n">end</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">days</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'Regular hours'</span><span class="p">:</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">days</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
+        <span class="s1">'Regular hours'</span><span class="p">:</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+        <span class="s1">'Seoul open'</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s1">'Asia/Seoul'</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">),</span>
+        <span class="s1">'Seoul close'</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s1">'Asia/Seoul'</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">na_action</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">),</span>
+    <span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare session lengths across dates. If the sample spans an early close, which row differs?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare a winter and summer session. Why can the same New York clock time be one hour
+earlier in Seoul, even when the regular session length is unchanged?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Do not hard-code New York offsets: daylight saving rules and shortened sessions matter. Provider hours are not an authoritative holiday calendar.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/07_dividend_screen.html">← Build a dividend screen</a><a class="" href="../lessons/09_eps_basis.html">Next: Compare EPS on the same basis →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
