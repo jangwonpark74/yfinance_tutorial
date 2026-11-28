@@ -311,7 +311,7 @@ CHECKS = {
     ),
     '78_min_variance': (
         'SPY %',
-        'Compare the estimated minimum with the two all-in endpoints, then vary the covariance estimate. An in-sample minimum is a property of those inputs, not a permanent optimal allocation.',
+        'Verify which cap restricts the optimum and compare the fitted volatility with the long-only minimum. This is the cost under the same estimated covariance, not a permanent trade-off.',
     ),
     '79_equal_risk_budget': (
         'Budget %',

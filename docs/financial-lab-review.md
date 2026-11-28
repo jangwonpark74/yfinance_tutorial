@@ -808,9 +808,9 @@ How many independent directions explain most standardized ETF movement?
 
 When does a long-only minimum-variance solution land on a boundary?
 
-**Saved evidence:** `SPY %` = **50.000** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/78_min_variance.html) · [Calculation](../examples/78_min_variance.py)
+**Saved evidence:** `SPY %` = **50.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/78_min_variance.html) · [Calculation](../examples/78_min_variance.py)
 
-**Financial cross-check:** Compare the estimated minimum with the two all-in endpoints, then vary the covariance estimate. An in-sample minimum is a property of those inputs, not a permanent optimal allocation.
+**Financial cross-check:** Verify which cap restricts the optimum and compare the fitted volatility with the long-only minimum. This is the cost under the same estimated covariance, not a permanent trade-off.
 
 **Limit:** The unconstrained solution can short or lever; it is a comparison, not a suggested allocation.
 

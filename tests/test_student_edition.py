@@ -551,6 +551,16 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_minimum_variance_cap_reconciles_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/78_min_variance.py", "--csv", "min-risk.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "min-risk.csv").set_index("Model")
+        capped = rows.loc["Capped long only"]
+        self.assertAlmostEqual(capped["SPY %"] + capped["TLT %"], 100)
+        self.assertLessEqual(max(capped["SPY %"], capped["TLT %"]), 70 + 1e-9)
+        self.assertGreaterEqual(capped["Vol vs long only pp"], -1e-9)
+        self.assertAlmostEqual(capped["Vol vs long only pp"], capped["Vol %"] - rows.at["Long only", "Vol %"])
+
     def test_rebalancing_wealth_gap_reconciles_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/72_rebalance_paths.py", "--csv", "mix.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
