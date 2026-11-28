@@ -100,6 +100,19 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_operating_income_bridge_reconciles_in_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "margins.csv"
+            subprocess.run(
+                [sys.executable, "examples/14_profit_margins.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Fiscal end")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        row = rows.loc["2022-06-30"]
+        self.assertAlmostEqual(row["Sales effect USD bn"] + row["Margin effect USD bn"], -1)
+        self.assertTrue(pd.isna(rows.at["2024-06-30", "Op income change USD bn"]))
+
     def test_start_weight_stress_attribution_exports_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "stress.csv"

@@ -72,6 +72,12 @@ def _volatility_case(number):
 
 
 def _fundamentals(number):
+    if number == 14:
+        return _table("Fiscal end|TotalRevenue|GrossProfit|OperatingIncome",
+                      ("2021-06-30", 100e9, 40e9, 25e9),
+                      ("2022-06-30", 120e9, 48e9, 24e9),
+                      ("2024-06-30", 150e9, 63e9, 33e9),
+                      ("2025-06-30", 160e9, 70e9, 40e9))
     # Deliberately simple numbers for hand checks, with zero and absent denominators.
     fiscal = pd.DataFrame({
         "Fiscal end": ["2021-06-30", "2022-06-30", "2023-06-30", "2024-06-30"],
