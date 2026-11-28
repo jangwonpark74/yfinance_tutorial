@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Estimate sensitivity to a benchmark"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investor holding QQQ may want to know how much of its day-to-day movement usually accompanies a broad US stock-market move. Beta describes the size of that historical relationship, whereas correlation mainly describes how closely the moves line up.</p><p><strong>How to read this example.</strong> A beta above one suggests a larger fitted response to a market move in this sample. It does not mean QQQ rose on every rising-market day or earned a higher total return. News specific to its holdings can move it independently.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> A beta above one measures sensitivity, not a guaranteed amplified return. Inspect benchmark variance and dates; a flat or nearly flat market window cannot support a reliable hedge ratio.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Beta is a slope: covariance of QQQ with SPY divided by SPY’s variance. Equivalently, it is their correlation times the ratio of QQQ volatility to SPY volatility on the same dates. If every QQQ return were exactly twice the corresponding varying SPY return, correlation would be one but beta would be two. That describes sensitivity to benchmark moves; a high beta alone says nothing about average outperformance.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Beta is a slope: covariance of QQQ with SPY divided by SPY’s variance. Equivalently, it is their correlation times the ratio of QQQ volatility to SPY volatility on the same dates. If every QQQ return were exactly twice the corresponding varying SPY return, correlation would be one but beta would be two. That describes sensitivity to benchmark moves; a high beta alone says nothing about average outperformance.</p><p>The reverse regression divides the same covariance by the asset&#x27;s variance. When both variances are positive and the return pairs are identical, multiplying the two slopes gives the squared correlation, not generally one. In the fictional case, adding a component uncorrelated with the benchmark leaves the forward slope at 2 but lowers the reverse slope from 0.50 to 0.25. Inverting the forward slope would wrongly give 0.50 in both cases. If the benchmark is constant, the forward slope and correlation are undefined; the reverse slope of that constant response is still zero if its predictor varies.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Beta</dt><dd>The fitted sensitivity of an asset’s returns to benchmark returns: covariance(asset, benchmark) / variance(benchmark). Beta 1.2 describes a slope, not a promised 1.2% return.</dd><dt>Covariance</dt><dd>A measure of joint deviations from the two series’ means. Using the same complete return pairs in numerator and denominator keeps the slope’s sample consistent.</dd><dt>Benchmark variance</dt><dd>The dispersion of benchmark returns squared. A constant benchmark gives zero variance, so it cannot identify a meaningful beta.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 41</p>
@@ -426,14 +426,12 @@
 13
 14
 15
-16
-17</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)[[</span><span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">]])</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">prices</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least three paired returns"</span><span class="p">)</span>
-    <span class="n">v</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">]</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
-    <span class="n">beta</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"QQQ"</span><span class="p">]</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">])</span> <span class="o">/</span> <span class="n">v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">paired_slope</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"QQQ"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">[</span>
             <span class="p">{</span>
@@ -507,7 +505,41 @@
 39
 40
 41
-42</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -528,13 +560,18 @@
     <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="p">))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">paired_slope</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">predictor</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Slope with an intercept on the supplied common return pairs."""</span>
+    <span class="n">variance</span> <span class="o">=</span> <span class="n">predictor</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">predictor</span><span class="p">)</span> <span class="o">/</span> <span class="n">variance</span> <span class="k">if</span> <span class="n">variance</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)[[</span><span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">]])</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">prices</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least three paired returns"</span><span class="p">)</span>
-    <span class="n">v</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">]</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
-    <span class="n">beta</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"QQQ"</span><span class="p">]</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">])</span> <span class="o">/</span> <span class="n">v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">paired_slope</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"QQQ"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"SPY"</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">[</span>
             <span class="p">{</span>
@@ -547,9 +584,34 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">direction_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use four fictional paired returns to isolate the noise and zero-variance effects."""</span>
+    <span class="n">benchmark</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">16</span>
+    <span class="n">orthogonal_component</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">8</span>
+    <span class="n">asset</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">benchmark</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Exact fit"</span><span class="p">,</span> <span class="n">benchmark</span><span class="p">,</span> <span class="n">asset</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Noisy fit"</span><span class="p">,</span> <span class="n">benchmark</span><span class="p">,</span> <span class="n">asset</span> <span class="o">+</span> <span class="n">orthogonal_component</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Constant benchmark"</span><span class="p">,</span> <span class="n">benchmark</span> <span class="o">*</span> <span class="mi">0</span><span class="p">,</span> <span class="n">asset</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">forward</span> <span class="o">=</span> <span class="n">paired_slope</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">reverse</span> <span class="o">=</span> <span class="n">paired_slope</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">product</span> <span class="o">=</span> <span class="n">forward</span> <span class="o">*</span> <span class="n">reverse</span> <span class="k">if</span> <span class="n">forward</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">reverse</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">squared_corr</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">y</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">forward</span><span class="p">,</span> <span class="n">reverse</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">squared_corr</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Pairs"</span><span class="p">,</span> <span class="s2">"Asset on benchmark"</span><span class="p">,</span> <span class="s2">"Benchmark on asset"</span><span class="p">,</span> <span class="s2">"Slope product"</span><span class="p">,</span>
+        <span class="s2">"Correlation squared"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Swap QQQ and SPY in numerator and denominator roles. Why need the two slopes not be reciprocals?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">direction_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case and swap the response and benchmark. Why do the two slopes multiply to one only in the perfectly correlated example?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a short-window regression slope of raw returns, not a CAPM estimate with a risk-free rate, and not guaranteed future exposure.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/40_return_correlation.html">← Compare correlations with their sample counts</a><a class="" href="../lessons/42_overnight_session.html">Next: Reconcile opening gaps and session moves →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
