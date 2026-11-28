@@ -58,6 +58,34 @@ class MachineLearningLabs(unittest.TestCase):
         np.testing.assert_allclose(forest["Mean predicted %"], 1, atol=1e-10)
         np.testing.assert_allclose(forest["MAE pp"], 0, atol=1e-10)
 
+    def test_ridge_paired_interval_handles_short_and_constant_differences(self):
+        lab107 = load(next(EXAMPLES.glob("107_*.py")))
+        short = lab107.paired_gain(np.ones(49))
+        self.assertEqual(short["Ridge MSE gain pp²"], 1)
+        self.assertEqual(short["Complete 5-session blocks"], 9)
+        self.assertTrue(np.isnan(short["Gain 95% low pp²"]))
+        self.assertTrue(np.isnan(short["Gain 95% high pp²"]))
+        for gain, expected in ((1, "Interval above zero"), (-1, "Interval below zero"),
+                               (0, "Inconclusive (includes zero)")):
+            with self.subTest(gain=gain):
+                result = lab107.paired_gain(np.full(50, gain))
+                self.assertEqual(result["Gain 95% low pp²"], gain)
+                self.assertEqual(result["Gain 95% high pp²"], gain)
+                self.assertEqual(result["Paired comparison"], expected)
+
+    def test_ridge_pairs_both_baselines_on_the_same_holdout(self):
+        short = explore(107, prices(180)).set_index("Forecast")
+        self.assertTrue(short["Gain 95% low pp²"].isna().all())
+        self.assertTrue(short.loc[["Zero", "Training mean"], "Ridge MSE gain pp²"].notna().all())
+        x = explore(107, prices()).set_index("Forecast")
+        ridge_mse = x.at["Ridge", "RMSE pp"] ** 2
+        for baseline in ("Zero", "Training mean"):
+            self.assertAlmostEqual(x.at[baseline, "Ridge MSE gain pp²"],
+                                   x.at[baseline, "RMSE pp"] ** 2 - ridge_mse)
+            self.assertEqual(x.at[baseline, "Complete 5-session blocks"], x.at[baseline, "Test N"] // 5)
+            self.assertTrue(np.isfinite(x.at[baseline, "Gain 95% low pp²"]))
+        self.assertTrue(pd.isna(x.at["Ridge", "Ridge MSE gain pp²"]))
+
     def test_calibration_counts_flats_as_non_up_and_empty_bins_as_unknown(self):
         f = prices(120)
         f["SPY"] = np.resize([100.0, 100.0, 110.0], len(f))
