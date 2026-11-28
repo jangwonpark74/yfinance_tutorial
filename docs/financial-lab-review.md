@@ -984,7 +984,7 @@ Why is turnover nonzero even when an allocation target never changes?
 
 **Saved evidence:** `Drift-aware traded %` = **100.000** (row 1 of 24; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/95_drift_turnover.html) · [Calculation](../examples/95_drift_turnover.py)
 
-**Financial cross-check:** Check that purchases plus sales reconcile to gross traded notional. At inception only the buy leg uses cash; a later fully invested rebalance pairs a sale with a purchase even when the target never changes.
+**Financial cross-check:** Reconcile purchases plus sales to gross traded notional. In the synthetic cap example verify that only filled trades alter the account, and that cash changes when the legs fill unevenly.
 
 **Limit:** These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. The no-fee cash draw measures net purchases, not trading costs.
 

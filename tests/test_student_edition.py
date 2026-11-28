@@ -754,6 +754,15 @@ class StudentEdition(unittest.TestCase):
                          later["Net cash draw %"]):
             self.assertLess(residual.abs().max(), 1e-9)
 
+    def test_turnover_execution_case_runs_from_the_extracted_course(self):
+        case = subprocess.run(
+            [sys.executable, "examples/95_drift_turnover.py", "--execution-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        )
+        self.assertIn("Synthetic execution case", case.stdout)
+        filled = next(line.split() for line in case.stdout.splitlines() if line.lstrip().startswith("Filled"))
+        self.assertEqual(list(map(float, filled[1:])), [15, 6, 45, 46, 9, 21, 10.5, 6, 15])
+
     def test_twr_audit_runs_from_the_extracted_course(self):
         command = [sys.executable, "student_edition/twr_audit.py"]
         opts = dict(cwd=self.unpacked, capture_output=True, text=True, timeout=10)
