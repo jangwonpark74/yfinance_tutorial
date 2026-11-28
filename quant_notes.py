@@ -392,7 +392,9 @@ QUANT_READINGS = {
         "divided by gross portfolio growth. A constant target therefore requires corrective "
         "trades even when successive target vectors are identical. Both methods include the "
         "initial purchase. Read bought plus sold as total risky notional, the lesser leg "
-        "as matched buy/sell notional, and bought minus sold as cash drawn before fees.",
+        "as matched buy/sell notional, and bought minus sold as cash drawn before fees. "
+        "The optional synthetic execution case separates desired, submitted and filled amounts. "
+        "The order cap only limits submitted risky notional; it does not guarantee a filled allocation.",
         "On {Date}, drift-aware trading uses {Drift-aware traded %}% of wealth versus "
         "{Target-change proxy %}% from target changes alone. Buys are {Bought %}%, sales "
         "are {Sold %}%, matched notional is {Matched buy/sell %}%, and the net cash draw "

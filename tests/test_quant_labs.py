@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_turnover_cap_applies_to_orders_but_only_fills_change_holdings(self):
+        run = lesson(95).execution_case
+        choices = run().set_index("Stage")
+        self.assertEqual(choices.loc["Desired", "Half-gross risky %"], 20)
+        self.assertEqual(choices.loc["Submitted", "Half-gross risky %"], 15)
+        filled = choices.loc["Filled"]
+        self.assertEqual(filled[["A weight %", "B weight %", "Cash %"]].tolist(), [45, 46, 9])
+        self.assertEqual(filled[["Gross traded %", "Half-gross risky %", "Matched %",
+                                 "Cash-inclusive change %"]].tolist(), [21, 10.5, 6, 15])
+        self.assertEqual(choices.at["Submitted", "Bought %"] - filled["Bought %"], 9)
+        for cap_sell, cap_buy in [(15, 15), (4, 15)]:
+            replay = run(cap_sell, cap_buy).set_index("Stage")
+            pd.testing.assert_frame_equal(replay.iloc[:2], choices.iloc[:2])
+            self.assertEqual(replay.at["Filled", "Bought %"], cap_sell)
+            self.assertEqual(replay.at["Filled", "Cash %"], 0)
+
     def test_sortino_positive_hurdle_changes_both_terms_without_dropping_sessions(self):
         rows = lesson(54).explore(panel({"Flat": [100, 100, 100],
                                          "Mixed": [100, 90, 90],

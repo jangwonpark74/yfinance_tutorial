@@ -379,7 +379,7 @@ CHECKS = {
     ),
     '95_drift_turnover': (
         'Drift-aware traded %',
-        'Check that purchases plus sales reconcile to gross traded notional. At inception only the buy leg uses cash; a later fully invested rebalance pairs a sale with a purchase even when the target never changes.',
+        'Reconcile purchases plus sales to gross traded notional. In the synthetic cap example verify that only filled trades alter the account, and that cash changes when the legs fill unevenly.',
     ),
     '96_cost_sensitivity': (
         'Drag pp',
