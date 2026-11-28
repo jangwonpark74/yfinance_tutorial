@@ -864,7 +864,8 @@ How unusual was today’s return relative to the preceding 20 observations?
 
 **Financial cross-check:** Check the historical scale when a move has a large z-score. An ordinary percentage move can look extreme after a quiet window; the score is not a normal-distribution tail probability by default.
 
-**Limit:** A two-standard-deviation move does not imply a normal tail probability in financial data.
+**Limit:** Neither score is a tail probability. The prior-only score is known after the current return is observed,
+not before it.
 
 ### 84. Measure the effect of a close-to-close execution delay
 

@@ -21,6 +21,33 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_shock_cannot_change_prior_zscore_baseline_but_changes_self_included_scale(self):
+        prior = np.tile([1/16, -1/16], 10)
+        cases = []
+        for move in (-1/16, -1/2):
+            prices = 100 * np.r_[1, np.cumprod(1 + np.r_[prior, move])]
+            frame = panel({"SPY": prices})
+            rows = lesson(83).explore(frame.iloc[::-1])
+            cases.append(rows.iloc[-1])
+            self.assertTrue(pd.isna(rows.iloc[-2]["Self-included z score"]))
+            self.assertTrue(pd.isna(rows.iloc[-2]["Prior reference end"]))
+        ordinary, shock = cases
+        for column in ("Prior reference end", "Prior mean %", "Prior SD %"):
+            self.assertEqual(shock[column], ordinary[column])
+        self.assertEqual(shock["Prior reference end"], frame.iloc[-2]["Date"])
+        self.assertAlmostEqual(shock["Prior mean %"], 0)
+        self.assertAlmostEqual(shock["Z score"], -8 * np.sqrt(19 / 20))
+        inclusive = np.r_[prior[1:], -1/2]
+        self.assertAlmostEqual(shock["Self-included z score"],
+                               (-1/2 - inclusive.mean()) / inclusive.std(ddof=1))
+        self.assertLess(abs(shock["Self-included z score"]), abs(shock["Z score"]))
+
+        flat = panel({"SPY": [100.0] * 21 + [50.0]})
+        last = lesson(83).explore(flat).iloc[-1]
+        self.assertEqual(last["Prior SD %"], 0)
+        self.assertTrue(pd.isna(last["Z score"]))
+        self.assertAlmostEqual(last["Self-included z score"], -19 / np.sqrt(20))
+
     def test_forecast_holdout_keeps_training_benchmark_when_centered_r2_is_undefined(self):
         prices = [100, 125] * 5 + [125 * 2.0**i for i in range(1, 9)]
         sample = panel({"SPY": prices})

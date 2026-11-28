@@ -302,7 +302,8 @@ QUANT_READINGS = {
         "Shifting before rolling prevents an outlier from enlarging the scale used to score "
         "itself. Subtracting the prior mean and dividing by the prior standard deviation "
         "produces a unitless surprise rather than a return percentage.",
-        "On {Date}, the return of {Return %}% scores {Z score} relative to its prior window.",
+        "On {Date}, the return of {Return %}% scores {Z score} against the reference ending "
+        "{Prior reference end}; its self-included score is {Self-included z score}.",
         1,
     ),
     "84_trend_delay": (
@@ -746,9 +747,9 @@ QUANT_VIEWS = {
         "lines",
         "Standardize a move against a prior-only baseline",
         "Date",
-        ("Z score",),
-        "Prior standard deviations",
-        "Positive readings are above the preceding mean. The score is only known after observing the return.",
+        ("Z score", "Self-included z score"),
+        "Sample standard deviations from reference mean",
+        "Only the prior-only reference excludes the move being scored. Both scores require observing the current return.",
     ),
     84: (
         "lines",
