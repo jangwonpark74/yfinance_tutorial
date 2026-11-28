@@ -223,6 +223,17 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_ulcer_index_separates_drawdown_persistence_from_severity(self):
+        frame = panel({"Short": [100, 90, 100, 100], "Long": [100, 90, 90, 90],
+                       "Always peak": [100, 101, 101, 102]})
+        rows = lesson(58).explore(frame).set_index("Asset")
+        np.testing.assert_allclose(rows.loc[["Short", "Long"], "Max depth %"], [10, 10])
+        np.testing.assert_allclose(rows.loc[["Short", "Long"], "Underwater RMS depth %"], [10, 10])
+        self.assertEqual(rows["Underwater marks"].tolist(), [1, 3, 0])
+        self.assertEqual(rows["Underwater %"].tolist(), [25, 75, 0])
+        np.testing.assert_allclose(rows["Ulcer index %"], [5, 10 * np.sqrt(.75), 0])
+        self.assertTrue(pd.isna(rows.at["Always peak", "Underwater RMS depth %"]))
+
     def test_tail_overlap_baseline_uses_observed_ties_not_the_nominal_decile(self):
         returns = pd.DataFrame({"SPY": np.arange(10) / 100,
                                 "Peer": [0, 0, 0, .03, .04, .05, .06, .07, .08, .09],
