@@ -3,9 +3,11 @@
 Can stock volatility and bond momentum separate SPY sessions into two recognizable groups without using tomorrow’s outcome?
 
 Fit two k-means centers on earlier standardized stock-volatility and bond-momentum features. Name the centers by their training volatility.
-Freeze the scaler and the centers. Assign later sessions to their nearest center and only then examine the absolute move on the following day.
+Freeze the scaler, centers and each center’s largest training-member distance.
+Assign later sessions to their nearest center and flag those beyond that reference distance.
 
-Compare training and test counts. Would you trust a state that looked distinctive during training but almost never occurred afterward?
+Try adding a test feature vector much farther from both centers. Does it still receive a
+state, and which fields show that the assignment is far from its training members?
 
 A cluster is a geometric grouping, not an observed economic regime. A state named higher-vol need not have a larger next move in the holdout.
 
@@ -15,8 +17,13 @@ K-means minimizes squared distance to a center in the two standardized input coo
 Cluster numbers have no inherent ordering: swapping the numbers would leave every distance
 and assignment unchanged. Naming the centers by training volatility gives the output a stable
 meaning. A test day is assigned to its nearer frozen center even if both centers are far
-away. Subsequent moves describe those assignments; they did not define the states and cannot
-establish that a new regime was discovered.
+away. Compare its distance with the largest training-member distance from that same center,
+using Euclidean distance in the same standardized coordinates. A strict exceedance flags
+a weak geometric match, not a new state. In a one-dimensional analogy with centers at
+−1 and +1 and a training radius of 0.4 around +1, a point at +6 is assigned to +1 but
+is 5 units away. The flag is descriptive: a maximum is sensitive to outliers and sample
+size and is not a confidence bound. The next-day move summary still covers all assigned
+test dates. Those outcomes play no role in assignment or in the distance flag.
 """
 
 import numpy as np
@@ -45,16 +52,20 @@ def explore(frame):
     if len(train[columns].drop_duplicates()) < 2:
         raise ValueError("need two distinct training feature vectors")
     scaler = StandardScaler().fit(train[columns])
-    model = KMeans(n_clusters=2, n_init=10, random_state=7).fit(
-        scaler.transform(train[columns])
-    )
+    earlier = scaler.transform(train[columns])
+    later_features = scaler.transform(test[columns])
+    model = KMeans(n_clusters=2, n_init=10, random_state=7).fit(earlier)
     centers = scaler.inverse_transform(model.cluster_centers_)
-    assigned = model.predict(scaler.transform(test[columns]))
+    assigned = model.predict(later_features)
+    train_distance = np.linalg.norm(earlier - model.cluster_centers_[model.labels_], axis=1)
+    test_distance = np.linalg.norm(later_features - model.cluster_centers_[assigned], axis=1)
     rows = []
     for name, k in zip(
         ["Lower-vol center", "Higher-vol center"], np.argsort(centers[:, 0])
     ):
-        later = test.loc[assigned == k]
+        members = assigned == k
+        later = test.loc[members]
+        radius = train_distance[model.labels_ == k].max()
         rows.append(
             {
                 "State": name,
@@ -62,6 +73,8 @@ def explore(frame):
                 "Center TLT 5d %": centers[k, 1],
                 "Train N": (model.labels_ == k).sum(),
                 "Test N": len(later),
+                "Max training distance": radius,
+                "Beyond training distance N": int((test_distance[members] > radius).sum()),
                 "Next absolute move %": later[ml.TARGET].abs().mean(),
             }
         )
