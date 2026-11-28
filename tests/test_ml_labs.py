@@ -26,6 +26,17 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_robust_training_does_not_clip_realized_trade_losses(self):
+        module = load(next(EXAMPLES.glob("114_*.py")))
+        rows = module.outlier_case().set_index(["Training", "Method"])
+        self.assertEqual(rows["Order"].tolist(), ["Yes", "Yes", "Yes", "No"])
+        self.assertGreater(rows.at[("Outlier", "Huber"), "Forecast bp"], 10.01)
+        self.assertLess(rows.at[("Outlier", "OLS"), "Forecast bp"], 10.0)
+        self.assertEqual(rows["Shares"].tolist(), [97, 97, 97, 0])
+        np.testing.assert_allclose(rows["Gross USD"], [-194, -194, -194, 0])
+        np.testing.assert_allclose(rows["Costs USD"], [9.603, 9.603, 9.603, 0])
+        np.testing.assert_allclose(rows["Net USD"], [-203.603, -203.603, -203.603, 0])
+
     def test_analogue_selection_audits_bond_feature_and_ties_on_the_same_dates(self):
         dates = pd.date_range("2024-01-01", periods=21).strftime("%Y-%m-%d")
         train = pd.DataFrame(0.0, index=dates[:20], columns=ml.FEATURES)
