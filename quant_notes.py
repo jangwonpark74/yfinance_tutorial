@@ -88,8 +88,10 @@ QUANT_READINGS = {
     "59_serial_dependence": (
         "`shift(lag)` moves an earlier return onto today’s row. Correlation normalizes "
         "both scales; it is not the return you would earn by acting on a lag. Higher lags "
-        "consume more leading rows.",
-        "At lag {Lag}, {Pairs} pairs produce correlation {Correlation}.",
+        "consume more leading rows. Both correlations use the same pairs; absolute "
+        "returns keep magnitude and discard direction.",
+        "At lag {Lag}, {Pairs} pairs produce signed correlation {Correlation} and "
+        "absolute-return correlation {Absolute return correlation}.",
         1,
     ),
     "60_variance_ratio": (
@@ -534,9 +536,9 @@ QUANT_VIEWS = {
         "bars",
         "Read a return autocorrelation profile",
         "Lag",
-        ("Correlation",),
+        ("Correlation", "Absolute return correlation"),
         "Sample autocorrelation",
-        "Each row uses only valid lagged pairs. Positive values indicate same-direction linear association.",
+        "Compare both coefficients on matched dates. Absolute-return persistence says nothing by itself about direction.",
     ),
     60: (
         "bars",
