@@ -20,7 +20,18 @@ training set independent.
 A short tape can end before some outcomes exist. Keep these pre-test signal dates
 in the candidate count but report their unavailable labels apart from observed
 labels that reach or cross the boundary. Only the latter enter the purged count.
+
+Timing is a separate check from whether the data can identify the label at all.
+Run python examples/93_purged_labels.py --first-touch-case for an invented example.
+With an entry at 100, a target at 102 and a stop at 98, two tapes go through
+103 and 97 in opposite order. Both bars have the same open, high, low and close.
+An OHLC-only audit must mark the first crossing ambiguous, even after the bar
+closes. A later bar cannot resolve the earlier order. A single touch is identifiable;
+a complete no-touch horizon expires, while a truncated horizon is pending.
+The case tracks observed crossings, not fills, and makes no claim about unobserved prices.
 """
+
+import sys
 
 import pandas as pd
 import lab
@@ -65,5 +76,66 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def crossing(price, stop, target):
+    if price >= target:
+        return "target first"
+    if price <= stop:
+        return "stop first"
+    return None
+
+
+def ohlc(ordered_prices):
+    return ordered_prices[0], max(ordered_prices), min(ordered_prices), ordered_prices[-1]
+
+
+def first_touch(bars, stop, target, deadline, *, ordered=False):
+    """Classify a contiguous prefix of complete bars, starting at entry.
+
+    A deadline is a count of scheduled whole bars. The example supplies a
+    known contiguous prefix; missing bars inside a real tape need separate
+    validation. Returns the label and one-based resolving bar, if any.
+    """
+    if not stop < target or deadline < 1:
+        raise ValueError("need ordered barriers and a positive bar deadline")
+    for number, bar in enumerate(bars[:deadline], 1):
+        if ordered:
+            result = next((label for price in bar
+                           if (label := crossing(price, stop, target)) is not None), None)
+        else:
+            opened, high, low, _ = bar
+            result = crossing(opened, stop, target)
+            if result is None:
+                up, down = high >= target, low <= stop
+                if up and down:
+                    result = "ambiguous"
+                elif up or down:
+                    result = "target first" if up else "stop first"
+        if result:
+            return result, number
+    return ("expired", deadline) if len(bars) >= deadline else ("pending", None)
+
+
+def first_touch_case():
+    cases = (
+        ("Target then stop", ((100, 103, 97, 101), (101, 104, 101))),
+        ("Stop then target", ((100, 97, 103, 101), (101, 104, 101))),
+        ("One touch at target", ((100, 102, 99, 101),)),
+        ("No touch by deadline", ((100, 101, 99, 100), (100, 101, 100))),
+        ("Truncated no-touch", ((100, 101, 99, 100),)),
+    )
+    print("Original synthetic teaching data | stop 98, target 102, deadline 2 bars")
+    print("Case | First bar O/H/L/C | Bar-only label | Ordered label")
+    for name, path in cases:
+        bars = tuple(map(ohlc, path))
+        labels = first_touch(bars, 98, 102, 2), first_touch(path, 98, 102, 2, ordered=True)
+        bar_label, tape_label = (
+            label if n is None else f"{label} at bar {n}" for label, n in labels
+        )
+        print(f"{name} | {'/'.join(map(str, bars[0]))} | {bar_label} | {tape_label}")
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--first-touch-case"]:
+        first_touch_case()
+    else:
+        lab.run(__file__, fetch, explore)
