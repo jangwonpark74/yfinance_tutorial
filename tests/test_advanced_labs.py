@@ -12,6 +12,19 @@ def explore(n, frame):
 
 
 class AdvancedLabs(unittest.TestCase):
+    def test_multiple_contraction_can_accompany_a_rising_price(self):
+        module = load(next(EXAMPLES.glob("05_*.py")))
+        rows = module.multiple_case().set_index("Case")
+        active = rows.loc["Higher EPS"]
+        self.assertEqual(active.iloc[:4].tolist(), [20, 22, 15, 16.5])
+        self.assertAlmostEqual(active["Price move %"], 10)
+        self.assertAlmostEqual(active["P/E move %"], -17.5)
+        for label in ("Zero EPS", "Negative EPS"):
+            row = rows.loc[label]
+            self.assertEqual(row["Price-only P/E"], 22)
+            self.assertAlmostEqual(row["Price move %"], 10)
+            self.assertTrue(row[["EPS-only P/E", "End P/E", "P/E move %"]].isna().all())
+
     def test_weekly_aggregation_distinguishes_holiday_from_missing_planned_bar(self):
         module = load(next(EXAMPLES.glob("04_*.py")))
         bars, schedule = module.coverage_fixture()

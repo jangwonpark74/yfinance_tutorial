@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Read a valuation table"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Buying a share means buying a claim on part of a business. The price-to-earnings ratio asks how much the market charges today for a dollar of annual profit per share. This gives you a common unit: for example, a $120 share with $6 in annual earnings per share costs 20 times earnings. That is not a promise to pay the buyer $6 each year.</p><p><strong>How to read this example.</strong> If the forward ratio is lower than the trailing ratio at the same price, expected earnings are higher than past earnings, assuming both are positive. That is an expectation, not a discount you can lock in: profit estimates can be cut.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Hold price fixed and lower expected earnings. The forward multiple rises without the investor earning anything. Check that both earnings denominators are positive and on comparable accounting bases before comparing them.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get smaller because the stock fell. If expected EPS instead approaches zero, the multiple can soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale. Check both the earnings basis and the observation date before comparing rows.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get smaller because the stock fell. If expected EPS instead approaches zero, the multiple can soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale. Check both the earnings basis and the observation date before comparing rows.</p><p>Run python examples/05_valuations.py --multiple-case. Keep the earnings horizon and basis fixed in this invented comparison. A price change from 120 to 132 USD alone would lift P/E from 20× to 22×. Increasing EPS from 6 to 8 USD alone would lower P/E to 15×. Together the new multiple is 16.5×: the price rose 10% but P/E fell 17.5%. The exact change factor is the price growth factor divided by the EPS growth factor. The two one-input revaluations do not generally add up to the combined change. If new EPS is zero or negative, keep the observed price move but withhold the new multiple and its change; do not rank the firm on that basis.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>P/E multiple</dt><dd>Price-to-earnings ratio: share price divided by earnings per share. A P/E of 20 means 20 units of price per unit of annual EPS, not a 20% return.</dd><dt>Trailing versus forward</dt><dd>Trailing earnings refer to a past reporting window; forward earnings are estimates for a future window. Comparing the multiples mixes observed and estimated earnings, so check their periods and basis.</dd><dt>Transpose</dt><dd>Swap rows and columns with <code>.T</code>. The lab turns measures listed vertically into columns so one observation can show trailing and forward P/E side by side.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 05</p>
@@ -156,7 +156,44 @@
 15
 16
 17
-18</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
@@ -172,9 +209,39 @@
     <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Observation"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">multiple_bridge</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Decompose a consistently defined multiple, keeping invalid ratios blank."""</span>
+    <span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">e0</span><span class="p">,</span> <span class="n">e1</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Old price"</span><span class="p">,</span> <span class="s2">"New price"</span><span class="p">,</span> <span class="s2">"Old EPS"</span><span class="p">,</span> <span class="s2">"New EPS"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Case"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
+        <span class="s2">"Start P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
+        <span class="s2">"Price-only P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
+        <span class="s2">"EPS-only P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
+        <span class="s2">"End P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
+        <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="s2">"P/E move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">e1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+    <span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">multiple_case</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">multiple_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Higher EPS"</span><span class="p">,</span> <span class="s2">"Zero EPS"</span><span class="p">,</span> <span class="s2">"Negative EPS"</span><span class="p">],</span>
+        <span class="s2">"Old price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="s2">"New price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">],</span>
+        <span class="s2">"Old EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="s2">"New EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">],</span>
+    <span class="p">}))</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run with periods=4. Does changing the number of prior quarters change the meaning of Current?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--multiple-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | same forward EPS basis"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">multiple_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span>
+                                       <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the offline multiple bridge. How can the share price rise while forward P/E
+falls? Check which rows still have a meaningful ratio when the new EPS is nonpositive.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Quarter-end labels are not publication timestamps. A table retrieved today is not a point-in-time backtest input.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/04_weekly_bars.html">← Build weekly OHLCV from daily bars</a><a class="" href="../lessons/06_regional_sector.html">Next: Scope a sector to one market →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

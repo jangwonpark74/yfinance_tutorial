@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_multiple_bridge_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/05_valuations.py", "--multiple-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Higher EPS\s+20\.00\s+22\.00\s+15\.00\s+16\.50\s+10\.00\s+-17\.50")
+        self.assertRegex(result, r"Negative EPS.*22\.00\s+Withheld\s+Withheld\s+10\.00\s+Withheld")
+
     def test_weekly_coverage_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/04_weekly_bars.py", "--coverage-case"],
