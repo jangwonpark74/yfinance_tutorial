@@ -227,9 +227,10 @@ QUANT_READINGS = {
     "75_diversification_ratio": (
         "The numerator treats every risk as if it moved together. The denominator uses "
         "the actual off-diagonal covariance. A single-asset endpoint provides a check: "
-        "its ratio should be one for a nonconstant return series.",
-        "At {SPY weight %}% SPY, the ratio is {Diversification ratio} and annualized "
-        "volatility is {Vol %}%.",
+        "its ratio should be one for a nonconstant return series. Under +1 correlation, "
+        "both assets retain their sample volatility and the denominator equals the numerator.",
+        "At {SPY weight %}% SPY, volatility goes from {Vol %}% to {Vol at +1 correlation %}% "
+        "when only correlation changes.",
         3,
     ),
     "76_covariance_shrinkage": (
@@ -672,9 +673,9 @@ QUANT_VIEWS = {
         "bars",
         "Quantify diversification at several stock weights",
         "SPY weight %",
-        ("Diversification ratio",),
-        "Weighted standalone risk / portfolio risk",
-        "Read one at the single-asset endpoints as no diversification advantage on this measure.",
+        ("Vol %", "Vol at +1 correlation %"),
+        "Annualized portfolio volatility · %",
+        "Compare the same allocations with and without the +1 correlation stress. Endpoints cannot diversify.",
     ),
     76: (
         "bars",

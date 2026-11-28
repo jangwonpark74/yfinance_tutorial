@@ -780,7 +780,7 @@ How much smaller is portfolio volatility than the weighted sum of standalone ris
 
 **Saved evidence:** `Diversification ratio` = **1.000** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/75_diversification_ratio.html) · [Calculation](../examples/75_diversification_ratio.py)
 
-**Financial cross-check:** Compare the ratio and total volatility side by side. The highest ratio need not give the lowest absolute risk because the weighted standalone risks in its numerator also change.
+**Financial cross-check:** Hold weights and standalone volatilities fixed. Check that setting correlation to +1 removes the diversification benefit without changing either single-asset endpoint.
 
 **Limit:** A higher diversification ratio does not imply higher expected return or smaller maximum drawdown.
 
