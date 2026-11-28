@@ -479,6 +479,16 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_leaf_order_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/115_tree_leaf.py", "--leaf-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data | fee hurdle 10.005 bp", result)
+        self.assertRegex(result, r"Below split\s+1\.000\s+0\.990\s+40\s+6\.000\s+No")
+        self.assertRegex(result, r"Above split.*18\.000\s+Yes\s+102\.000\s+100\.000\s+97")
+        self.assertRegex(result, r"Above limit.*18\.000\s+Yes\s+102\.000\s+103\.000\s+0")
+
     def test_lasso_duplicate_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/113_sparse_entry.py", "--duplicate-case"],
