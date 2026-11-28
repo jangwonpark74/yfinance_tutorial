@@ -26,6 +26,30 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
+        train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
+        train[ml.TARGET] = [-2.0, 2.0] * 10
+        train["Outcome date"] = pd.date_range("2024-01-01", periods=20).strftime("%Y-%m-%d")
+        test = pd.DataFrame({c: [0.0] * 3 for c in ml.FEATURES})
+        test[ml.TARGET] = [0.0, -4.0, 2.0]
+        test["Trailing abs %"] = 2.0
+        module = load(next(EXAMPLES.glob("109_*.py")))
+        with patch.object(ml, "dataset"), patch.object(ml, "split", return_value=(train, test)), \
+                patch.object(module, "RandomForestRegressor") as forest:
+            forest.return_value.predict.return_value = np.repeat(2.0, len(test))
+            audit = module.explore(None)
+            test[ml.TARGET] = [0.0, -2.0, 2.0]
+            quiet = module.explore(None)
+        self.assertTrue(audit["Last training outcome"].eq("2024-01-20").all())
+        self.assertTrue(audit["Large move cutoff %"].eq(2).all())
+        self.assertTrue(audit["Large moves N"].eq(1).all())
+        self.assertTrue(audit["Bias pp"].eq(0).all())
+        self.assertTrue(audit["Large move bias pp"].eq(-2).all())
+        self.assertTrue(audit["Large move MAE pp"].eq(2).all())
+        self.assertTrue(quiet["Large move cutoff %"].eq(2).all())
+        self.assertTrue(quiet["Large moves N"].eq(0).all())
+        self.assertTrue(quiet[["Large move bias pp", "Large move MAE pp"]].isna().all().all())
+
     def test_calibration_gap_can_hide_different_brier_losses_and_empty_bands(self):
         run = load(next(EXAMPLES.glob("108_*.py"))).reliability
         dates = pd.date_range("2024-01-01", periods=2).strftime("%Y-%m-%d")
