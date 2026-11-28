@@ -12,6 +12,28 @@ def explore(n, frame):
 
 
 class AdvancedLabs(unittest.TestCase):
+    def test_eps_roster_can_raise_consensus_while_incumbents_cut(self):
+        module = load(next(EXAMPLES.glob("20_*.py")))
+        old, new, first, second = module.contributor_fixture()
+        audit = module.contributor_bridge(old, new, first, second)
+        self.assertEqual([audit[k] for k in ("Earlier N", "Later N", "Matched N")], [3, 3, 2])
+        self.assertAlmostEqual(audit["Earlier mean"], 4)
+        self.assertAlmostEqual(audit["Later mean"], 5)
+        self.assertAlmostEqual(audit["Earlier matched mean"], 3)
+        self.assertAlmostEqual(audit["Later matched mean"], 2.8)
+        for key, expected in (("Exit", -1), ("Revision", -.2), ("Entry", 2.2)):
+            self.assertAlmostEqual(audit[key], expected)
+        self.assertAlmostEqual(sum(audit[k] for k in ("Exit", "Revision", "Entry")),
+                               audit["Headline change"])
+        self.assertEqual(module.contributor_bridge(old, new.iloc[:-1], first, second), audit)
+        separate = module.contributor_bridge(old, new.assign(ID=lambda f: "new-" + f.ID),
+                                             first, second)
+        self.assertEqual(separate["Matched N"], 0)
+        self.assertAlmostEqual(separate["Headline change"], 1)
+        self.assertIsNone(separate["Revision"])
+        with self.assertRaisesRegex(ValueError, "one common"):
+            module.contributor_bridge(old, new.assign(Currency="KRW"), first, second)
+
     def test_multiple_contraction_can_accompany_a_rising_price(self):
         module = load(next(EXAMPLES.glob("05_*.py")))
         rows = module.multiple_case().set_index("Case")

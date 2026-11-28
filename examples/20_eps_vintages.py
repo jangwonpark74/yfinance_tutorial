@@ -17,8 +17,22 @@ was $2.00 thirty days ago, $2.20 seven days ago and $2.10 now, the 30-day change
 while the 7-day change is −$0.10. The recent cut partly reversed an earlier rise. These
 changes overlap; adding them would count the last week twice. Neither figure is growth in the
 company’s realized earnings.
+
+Run python examples/20_eps_vintages.py --contributor-case for a separate synthetic
+audit. The two full panels each contain three contributors for the same issuer, fiscal
+quarter, EPS basis and currency. The mean rises from 4.00 to 5.00 USD per share while
+both continuing contributors cut by 0.20. Removing the earlier contributor first
+lowers the mean by 1.00, updating the matched contributors lowers it by another 0.20,
+and adding the later entrant raises it by 2.20. The components depend on that order;
+they reconcile exactly before rounding. Summary EPS trends and counts cannot recover
+this bridge. The case supplies an eligible roster for each cutoff, ignores releases
+that are not yet available, and withholds the bridge when no IDs match.
 """
 
+import sys
+
+import numpy as np
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -40,5 +54,66 @@ def explore(frame):
     )
 
 
+EPS_KEY = ["Issuer", "Fiscal end", "EPS basis", "Currency"]
+
+
+def aware(value):
+    stamp = pd.Timestamp(value)
+    if pd.isna(stamp) or stamp.tzinfo is None:
+        raise ValueError("availability and cutoffs need explicit time offsets")
+    return stamp.tz_convert("UTC")
+
+
+def eligible_eps(panel, cutoff):
+    """Select the latest visible quote per ID in the supplied eligible roster."""
+    ready = panel.assign(Available=panel["Available"].map(aware))
+    ready = ready.loc[ready["Available"].le(cutoff)]
+    if ready["ID"].isna().any() or ready.duplicated(["ID", "Available"]).any():
+        raise ValueError("need identified contributors and unique releases")
+    quote = ready.sort_values("Available").drop_duplicates("ID", keep="last").set_index("ID")["EPS"]
+    if quote.empty or not np.isfinite(quote).all():
+        raise ValueError("each roster needs visible finite EPS")
+    return quote
+
+
+def contributor_bridge(earlier, later, first_cutoff, second_cutoff):
+    first, second = aware(first_cutoff), aware(second_cutoff)
+    key = pd.concat([earlier[EPS_KEY], later[EPS_KEY]]).drop_duplicates()
+    if second <= first or len(key) != 1 or key.isna().any().any():
+        raise ValueError("need ordered cutoffs and one common issuer, fiscal period, EPS basis and currency")
+    old, new = eligible_eps(earlier, first), eligible_eps(later, second)
+    matched = old.index.intersection(new.index)
+    old_mean, new_mean = old.mean(), new.mean()
+    bridge = {"Earlier N": len(old), "Later N": len(new), "Matched N": len(matched),
+              "Earlier mean": old_mean, "Later mean": new_mean, "Headline change": new_mean - old_mean}
+    if matched.empty:
+        return dict(bridge, Exit=None, Revision=None, Entry=None,
+                    **{"Earlier matched mean": None, "Later matched mean": None})
+    old_matched, new_matched = old.loc[matched].mean(), new.loc[matched].mean()
+    return dict(bridge, Exit=old_matched - old_mean,
+                Revision=new_matched - old_matched, Entry=new_mean - new_matched,
+                **{"Earlier matched mean": old_matched, "Later matched mean": new_matched})
+
+
+def contributor_fixture():
+    def roster(ids, estimates, times):
+        return pd.DataFrame({"ID": ids, "EPS": estimates, "Available": times,
+                             "Issuer": "Fictional A", "Fiscal end": "2026-06-30",
+                             "EPS basis": "GAAP diluted per share", "Currency": "USD"})
+    first, second = "2026-04-15T12:00:00Z", "2026-05-15T12:00:00Z"
+    return (
+        roster(["A", "B", "C"], [2.0, 4.0, 6.0], first),
+        roster(["A", "B", "D", "A"], [1.8, 3.8, 9.4, 50.0],
+               [second, second, second, "2026-05-15T12:00:01Z"]),
+        first, second,
+    )
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--contributor-case"]:
+        print("Original synthetic teaching data | fixed fiscal quarter, GAAP diluted EPS in USD")
+        print(pd.DataFrame([contributor_bridge(*contributor_fixture())]).to_string(
+            index=False, float_format=lambda v: f"{v:+.2f}"
+        ))
+    else:
+        lab.run(__file__, fetch, explore)
