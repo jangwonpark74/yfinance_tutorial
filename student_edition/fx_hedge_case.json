@@ -1,0 +1,14 @@
+{
+  "initial_usd": "100",
+  "final_usd": "110",
+  "initial_spot_krw_per_usd": "1300",
+  "forward_krw_per_usd": "1287",
+  "notional_usd_sold": "100",
+  "maturity_utc": "2025-02-03T21:00:00Z",
+  "report_cutoff_utc": "2025-02-03T21:05:00Z",
+  "fixing": {
+    "observed_utc": "2025-02-03T21:00:00Z",
+    "available_utc": "2025-02-03T21:05:00Z",
+    "krw_per_usd": "1170"
+  }
+}
