@@ -479,7 +479,7 @@ QUANT_VIEWS = {
     108: ("bars", "Probability forecast versus observed frequency", "Band", ("Mean forecast %", "Observed up %"), "Probability or observed frequency · %", "Equal-length bars mean average agreement within a band. Check Days below: a measured 0% differs from a band with no observations."),
     109: ("bars", "How far off was the typical move-size forecast?", "Forecast", ("MAE pp",), "Absolute error of move size · pp", "Compare errors on identical dates. A lower bar means more accurate magnitude forecasts, not a better directional call."),
     110: ("bars", "What happened after assignment to each state?", "State", ("Next absolute move %",), "Mean next-session absolute SPY return · %", "Labels refer to the training centers. Bar lengths are later outcomes that played no role in learning or naming those centers."),
-    111: ("bars", "Did the model beat its base rate in every fold?", "Fold", ("Skill %",), "Brier skill relative to training frequency · %", "Zero is a tie; negative is worse than the base rate. The final block can be shorter. Use observation-weighted losses to compare the whole evaluation period."),
+    111: ("bars", "Compare individual folds with pooled Brier skill", "Fold", ("Skill %",), "Brier skill relative to training frequency · %", "Zero is a tie; negative is worse than the base rate. The final block can be shorter. Pooled divides observation-weighted losses; it is not another fold."),
     51: (
         "bars",
         "Reconcile log returns with compounded wealth",

@@ -1147,7 +1147,7 @@ Can stock volatility and bond momentum separate SPY sessions into two recognizab
 
 Does a logistic forecast beat the historical up frequency consistently, or does a single favorable stretch hide weak performance elsewhere?
 
-**Saved evidence:** `Baseline Brier` = **0.254** (row 1 of 4; captured 2026-11-27T16:13:21+00:00). [Lesson](../lessons/111_walkforward_probabilities.html) · [Calculation](../examples/111_walkforward_probabilities.py)
+**Saved evidence:** `Baseline Brier` = **0.254** (row 1 of 5; captured 2026-11-27T16:13:21+00:00). [Lesson](../lessons/111_walkforward_probabilities.html) · [Calculation](../examples/111_walkforward_probabilities.py)
 
 **Financial cross-check:** Weight each fold’s squared probability error by its test count before comparing with the baseline. A negative skill score means that the training up-frequency forecast was better on that measure, not that a short trade made money.
 
