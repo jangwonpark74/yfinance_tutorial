@@ -907,6 +907,15 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_pairwise_correlation_can_imply_negative_variance_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/40_return_correlation.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"B\s+C\s+4\s+-1\.0")
+        self.assertIn("Common return rows: 0", case.stdout)
+        self.assertIn("Smallest eigenvalue: -1.0", case.stdout)
+        self.assertIn("Implied variance (unit variance inputs): -3.0", case.stdout)
+
     def test_swapping_regression_directions_changes_beta_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/41_benchmark_beta.py", "--case"],
                               cwd=self.unpacked, check=True, capture_output=True,
