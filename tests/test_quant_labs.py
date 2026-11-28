@@ -21,6 +21,32 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_pca_uses_the_same_observations_to_show_scale_effects(self):
+        # Exact binary fractions give orthogonal returns and a 4:1 variance ratio.
+        low = [0.0625, 0.0625, -0.0625, -0.0625]
+        high = [0.125, -0.125, 0.125, -0.125]
+        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
+                       for name, moves in {"Low": low, "High": high}.items()})
+        run = lesson(77).explore
+        rows = run(frame.iloc[::-1]).set_index("Component")
+        np.testing.assert_allclose(rows["Explained %"], [50, 50])
+        np.testing.assert_allclose(rows["Covariance explained %"], [80, 20])
+        self.assertAlmostEqual(rows.at["PC2", "Cumulative %"], 100)
+        self.assertAlmostEqual(rows.at["PC2", "Covariance cumulative %"], 100)
+        self.assertTrue(pd.isna(rows.at["PC1", "Correlation PC1 leads"]))
+        self.assertEqual(rows.at["PC1", "Covariance PC1 leads"], "High")
+
+    def test_pca_reports_both_equal_leads_for_unique_shared_direction(self):
+        prices = [100, 105, 93, 104]
+        frame = panel({"A": prices, "B": prices})
+        rows = lesson(77).explore(frame)
+        for prefix in ("Correlation", "Covariance"):
+            self.assertEqual(rows.at[0, f"{prefix} PC1 leads"], "A, B")
+        self.assertAlmostEqual(rows.at[0, "Explained %"], 100)
+        self.assertAlmostEqual(rows.at[0, "Covariance explained %"], 100)
+        with self.assertRaisesRegex(ValueError, "nonconstant"):
+            lesson(77).explore(frame.assign(B=100.0))
+
     def test_stress_attribution_uses_previous_close_weights_before_selecting_the_worst_day(self):
         from examples.practice_data import practice_frame
 

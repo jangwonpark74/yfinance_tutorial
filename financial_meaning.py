@@ -648,9 +648,9 @@ FINANCIAL_MEANING = {
         'Four fund names do not necessarily give an investor four independent bets. If several '
         'funds rise and fall together, a single shared pattern can explain much of their '
         'movement. This lab counts patterns rather than counting ticker symbols.',
-        'A large first share means one pattern explained much of the variation after putting '
-        'returns on comparable scales. The method does not name the cause of that pattern. '
-        'Calling it inflation or interest-rate risk requires evidence beyond the calculation.',
+        'Compare the first share with and without scaling on the same dates. A larger share '
+        'without scaling can reflect one unusually volatile fund, not tighter co-movement. '
+        'Neither method identifies the economic cause of a pattern.',
     ),
     '78_min_variance': (
         'Suppose your only goal is the steadiest historical combination of stocks and bonds, and '

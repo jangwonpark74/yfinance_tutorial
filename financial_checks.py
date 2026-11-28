@@ -307,7 +307,7 @@ CHECKS = {
     ),
     '77_pca_concentration': (
         'Explained %',
-        'Reconcile the component shares to the variation in standardized returns. A dominant direction describes shared movement; it does not identify an economic cause or a profitable trade.',
+        'Reconcile each set of component shares to its own total variance. A dominant direction describes shared movement; changes between the two fits can reflect asset volatility rather than stronger co-movement.',
     ),
     '78_min_variance': (
         'SPY %',
