@@ -223,6 +223,23 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_rolling_origin_keeps_an_uneven_tail_and_pools_predictions_not_folds(self):
+        prices = np.full(191, 100.0)
+        prices[-1] = 110.0
+        f = panel({"SPY": prices})
+        run = lesson(92).explore
+        out = run(f)
+        self.assertEqual(out["N"].tolist(), [63, 1])
+        self.assertEqual(out["Fold status"].tolist(), ["Full", "Partial"])
+        self.assertEqual(out["Pooled N"].tolist(), [63, 64])
+        np.testing.assert_allclose(out["Expanding MAE bp"], [0, 1000])
+        self.assertAlmostEqual(out["Pooled expanding MAE bp"].iloc[-1], 1000 / 64)
+        self.assertAlmostEqual(out["Pooled zero MAE bp"].iloc[-1], 1000 / 64)
+        self.assertNotAlmostEqual(out["Expanding MAE bp"].mean(), 1000 / 64)
+        self.assertEqual(run(f.iloc[:128])["N"].tolist(), [1])
+        with self.assertRaisesRegex(ValueError, "at least one later scored return"):
+            run(f.iloc[:127])
+
     def test_purging_removes_labels_ending_on_the_test_boundary(self):
         f = panel({"SPY": 100 + np.arange(200)})
         out = lesson(93).explore(f)

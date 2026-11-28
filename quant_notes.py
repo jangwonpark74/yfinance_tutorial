@@ -345,10 +345,11 @@ QUANT_READINGS = {
     ),
     "92_rolling_origin": (
         "Forecasts update within each test fold as outcomes become known. A fold groups "
-        "errors for reporting; it does not freeze the model for 63 sessions. The final "
-        "partial fold is excluded so reported folds have equal counts.",
+        "errors for reporting; it does not freeze the model for 63 sessions. Include the "
+        "partial final fold and weight each pooled error by its number of predictions.",
         "The fold beginning {Fold start} has {N} predictions and expanding-mean MAE of "
-        "{Expanding MAE bp} bp.",
+        "{Expanding MAE bp} bp. Through that fold, {Pooled N} predictions contribute to the "
+        "{Pooled expanding MAE bp} bp pooled expanding-mean error.",
         1,
     ),
     "93_purged_labels": (

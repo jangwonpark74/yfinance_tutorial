@@ -952,7 +952,7 @@ Does yesterday’s return improve a one-step forecast relative to a frozen train
 
 Is the historical mean consistently better than forecasting zero across sequential test blocks?
 
-**Saved evidence:** `N` = **63** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/92_rolling_origin.html) · [Calculation](../examples/92_rolling_origin.py)
+**Saved evidence:** `N` = **63** (row 1 of 6; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/92_rolling_origin.html) · [Calculation](../examples/92_rolling_origin.py)
 
 **Financial cross-check:** Weight fold errors by their observation counts when comparing pooled forecasts. A short final fold is useful evidence but should not count as much as a complete block.
 
