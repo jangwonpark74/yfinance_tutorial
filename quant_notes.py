@@ -137,8 +137,10 @@ QUANT_READINGS = {
     "65_bipower_proxy": (
         "A single unusually large return enters the quadratic sum squared but enters the "
         "bipower sum only multiplied by its neighbours. The π/2 factor calibrates products of "
-        "independent absolute normal increments.",
-        "{Asset} has quadratic variation {Quadratic} and bipower variation {Bipower}.",
+        "independent absolute normal increments. Check the signed gap before reading the "
+        "floored diagnostic as zero.",
+        "{Asset} has quadratic variation {Quadratic}, bipower variation {Bipower}, and "
+        "signed gap share {Signed gap share %}%.",
         1,
     ),
     "66_hac_precision": (

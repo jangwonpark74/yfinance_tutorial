@@ -678,7 +678,7 @@ How much of the sampled variation is not matched by adjacent absolute moves?
 
 **Saved evidence:** `Positive gap share %` = **7.919** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/65_bipower_proxy.html) · [Calculation](../examples/65_bipower_proxy.py)
 
-**Financial cross-check:** Inspect the dates around an unusually large return. A positive difference between the variation measures is not an identified news jump, particularly with daily rather than intraday sampling.
+**Financial cross-check:** Inspect the neighbors of large moves. Reordering does not change the quadratic sum but can change the bipower estimate. A zero floored gap is not evidence of no jumps.
 
 **Limit:** Daily closes are coarse observations. The positive gap is illustrative, not a statistically identified jump fraction.
 
