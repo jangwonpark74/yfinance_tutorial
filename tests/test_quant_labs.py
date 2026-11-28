@@ -21,6 +21,21 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_forecast_holdout_keeps_training_benchmark_when_centered_r2_is_undefined(self):
+        prices = [100, 125] * 5 + [125 * 2.0**i for i in range(1, 9)]
+        sample = panel({"SPY": prices})
+        rows = lesson(91).explore(sample.iloc[::-1]).set_index("Split")
+        holdout = rows.loc["Test"]
+        self.assertEqual(holdout["Fit cutoff"], sample.iloc[9]["Date"])
+        self.assertEqual(holdout["Outcome start"], sample.iloc[10]["Date"])
+        self.assertEqual(holdout["Outcome end"], sample.iloc[-1]["Date"])
+        self.assertEqual(holdout["N"], 8)
+        self.assertAlmostEqual(holdout["Frozen benchmark bp"], 250)
+        self.assertAlmostEqual(holdout["Baseline RMSE bp"], 9750)
+        self.assertLess(holdout["Relative R2"], 0)
+        self.assertTrue(pd.isna(holdout["Hindsight-centered R2"]))
+        self.assertAlmostEqual(rows.at["Train", "Relative R2"], rows.at["Train", "Hindsight-centered R2"])
+
     def test_factor_attribution_changes_with_basis_but_fitted_returns_do_not(self):
         market = np.array([1, 1, 1, 1, -1, -1, -1, -1]) / 32 + 1/64
         bonds = np.array([1, 1, -1, -1] * 2) / 32 + 1/128
