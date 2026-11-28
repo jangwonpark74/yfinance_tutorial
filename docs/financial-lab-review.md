@@ -826,13 +826,13 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 
 ### 80. Attribute a portfolio’s worst observed session
 
-On the worst equal-weight portfolio day, did every sleeve lose money?
+On the worst portfolio day, did every sleeve lose money? Does the stress date change when starting weights differ from equal weight?
 
 **Saved evidence:** `Contribution pp` = **-0.745** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/80_stress_attribution.html) · [Calculation](../examples/80_stress_attribution.py)
 
-**Financial cross-check:** Add the asset contributions on the same portfolio stress date. Adding each asset’s worst loss from a different day would describe a hypothetical scenario, not this observed session.
+**Financial cross-check:** Add contributions on the portfolio’s own stress date using weights known at the prior close. Using different dates or end-of-day weights does not reconcile the observed scenario.
 
-**Limit:** Historical worst day is an ex-post scenario, not a bound on future losses. Assumes equal weights at the start of the day.
+**Limit:** Historical worst day is selected after the fact, not a future loss bound. This is one-period attribution, not a trading ledger; unallocated cash earns zero and trading costs are omitted.
 
 ## Signals and factor research
 

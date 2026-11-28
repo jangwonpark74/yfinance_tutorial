@@ -253,6 +253,12 @@ def practice_frame(number):
             "SPY": 100 * np.cumprod(np.r_[1., 1 + benchmark]),
             "QQQ": 100 * np.cumprod(np.r_[1., 1 + asset]),
         })
+    if number == 80:
+        return _table("Date|SPY|QQQ|TLT|GLD|Weight SPY|Weight QQQ|Weight TLT|Weight GLD",
+                      ("2024-06-03", 100, 100, 100, 100, 0.60, 0.10, 0.10, 0.00),
+                      ("2024-06-04", 90, 100, 100, 100, 0.10, 0.05, 0.10, 0.25),
+                      ("2024-06-05", 90, 80, 100, 100, 0.25, 0.25, 0.25, 0.25),
+                      ("2024-06-06", 90, 80, 100, 100, None, None, None, None))
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

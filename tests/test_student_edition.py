@@ -100,6 +100,19 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_start_weight_stress_attribution_exports_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "stress.csv"
+            subprocess.run(
+                [sys.executable, "examples/80_stress_attribution.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export)
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertNotEqual(rows["Stress date"].iloc[0], rows["Equal-weight worst date"].iloc[0])
+        self.assertAlmostEqual(rows["Contribution pp"].sum(), rows["Portfolio return %"].iloc[0])
+        self.assertAlmostEqual(rows["Cash weight %"].iloc[0], 20)
+
     def test_hedge_reversal_diagnostics_export_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "hedge.csv"
