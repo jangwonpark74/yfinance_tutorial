@@ -639,7 +639,7 @@ CHECKS = {
     ),
     '160_vkospi_forward_variance': (
         'Variance gap pt²',
-        'Subtract the realized variance, not the realized volatility, from the squared origin quote. Is the expiry exactly 30 days later? A blank gap is not a perfect forecast.',
+        'Subtract realized variance, not realized volatility, from the squared origin quote. Deleting an expected interior close withholds the realized leg in the student tape; a scheduled closure does not. A blank gap is not a perfect forecast.',
     ),
     '161_vix_at_seoul_close': (
         'Gap pts',

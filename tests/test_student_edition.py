@@ -98,6 +98,26 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_variance_case_detects_an_absent_observation_in_extracted_course(self):
+        original = self.unpacked / "samples/160_vkospi_forward_variance.json"
+        modified = json.loads(original.read_text())
+        date_col, record_col = (modified["columns"].index(name) for name in ("Date", "Record"))
+        modified["rows"] = [row for row in modified["rows"]
+                            if (row[date_col], row[record_col]) != ("2024-06-04", "observation")]
+        with TemporaryDirectory() as folder:
+            edited, export = Path(folder) / "edited.json", Path(folder) / "variance.csv"
+            edited.write_text(json.dumps(modified))
+            subprocess.run(
+                [sys.executable, "examples/160_vkospi_forward_variance.py",
+                 "--input", str(edited), "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            row = pd.read_csv(export).set_index("Origin").loc["2024-06-03"]
+        self.assertEqual(row["Source mode"], "Local experiment")
+        self.assertEqual(row["Implied var pt²"], 400)
+        self.assertEqual(row["Status"], "missing expected close")
+        self.assertTrue(pd.isna(row["Realized var pt²"]))
+
     def test_spread_case_withholds_unavailable_quote_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "spreads.csv"

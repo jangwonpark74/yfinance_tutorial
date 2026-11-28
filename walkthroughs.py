@@ -271,7 +271,7 @@ READINGS = {
         'Through {Date}, the 20-return close estimate was {Close vol %}% annualized versus {Range vol %}% from the corresponding 20 daily ranges. The difference was {Close minus range pp} percentage points; it is not a forecast of the next month.'),
     '160_vkospi_forward_variance': Reading(
         'Read KRED’s KRVKOSPI chart and Naver’s KPI200 closes. An outer join retains dates reported by only one source. The live code checks the named series and fixed-window boundaries rather than substituting an ETF or the broad KOSPI Composite.',
-        'Advance the origin date by 30 calendar days, not 30 rows. For a scored origin, sum squared percentage log returns after that close through the exact expiry. Multiply by 365/30 before subtracting from the squared origin quote. Inspect Status for every blank.',
+        'Advance the origin date by 30 calendar days, not 30 rows. Student calendar records reveal holes even when no observation row exists. For a scored origin, sum squared percentage log returns after that close through the exact expiry. Multiply by 365/30 before subtracting from the squared origin quote. Inspect Status for every blank.',
         'For the {Origin} quote of {VKOSPI pts}, the target date was {Expiry} (status: {Status}). The path supplied {Returns} returns; implied variance was {Implied var pt²} versus realized variance of {Realized var pt²} squared points. Their difference was {Variance gap pt²} squared points.'),
     '161_vix_at_seoul_close': Reading(
         'Keep the union of KRED’s local Korean dates and the US dates from Yahoo’s ^VIX history. Do not inner-join or forward-fill first: a US-only date may be the right mark for the next Korean note.',

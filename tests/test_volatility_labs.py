@@ -66,6 +66,41 @@ class VolatilityLabs(unittest.TestCase):
         sample.loc[1, 'KOSPI 200'] = np.nan
         self.assertEqual(run(sample).iloc[0]['Status'], 'incomplete price path')
 
+    def test_forward_variance_keeps_a_session_that_both_price_sources_omit(self):
+        from examples.practice_data import practice_frame
+
+        tape = practice_frame(160)
+        run = lesson(160).explore
+        first = run(tape.iloc[::-1]).set_index("Origin").loc["2024-06-03"]
+        self.assertEqual((first["Status"], first["Returns"]), ("scored", 21))
+        self.assertAlmostEqual(first["Realized var pt²"], 365 / 30 * 2 * (100 * np.log(1.1)) ** 2)
+        missing = tape["Record"].eq("observation") & tape["Date"].eq("2024-06-04")
+        edited = tape.loc[~missing]
+        result = run(edited).set_index("Origin").loc["2024-06-03"]
+        self.assertEqual(result["Expiry"], "2024-07-03")
+        self.assertEqual(result["Status"], "missing expected close")
+        self.assertEqual(result["Implied var pt²"], 400)
+        self.assertTrue(pd.isna(result["Returns"]))
+        self.assertTrue(pd.isna(result["Realized var pt²"]))
+        self.assertTrue(pd.isna(result["Variance gap pt²"]))
+        observed = edited.loc[edited["Record"].eq("observation")].drop(columns="Record")
+        fallback = run(observed).set_index("Origin").loc["2024-06-03"]
+        self.assertEqual(fallback["Calendar basis"], "Unverified observed rows")
+        self.assertEqual(fallback["Variance gap pt²"], 400)
+
+    def test_forward_variance_rejects_conflicting_calendar_records(self):
+        from examples.practice_data import practice_frame
+
+        tape = practice_frame(160)
+        run = lesson(160).explore
+        without_one_session = tape.loc[
+            ~(tape["Record"].eq("session") & tape["Date"].eq("2024-06-04"))]
+        with self.assertRaisesRegex(ValueError, "outside supplied session calendar"):
+            run(without_one_session)
+        duplicate = pd.concat([tape, tape.loc[tape["Record"].eq("session")].head(1)])
+        with self.assertRaisesRegex(ValueError, "unique observed session dates"):
+            run(duplicate)
+
     def test_seoul_can_only_use_an_earlier_us_close_and_a_stale_quote_is_not_a_pair(self):
         sample = pd.DataFrame({'Date': ['2024-06-03','2024-06-04','2024-06-07','2024-06-11','2024-06-12'],
                                '^VIX': [100., None, 10., None, None], 'VKOSPI': [20., 21., None, 22., 23.]})
