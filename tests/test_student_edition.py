@@ -408,6 +408,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_split_audit_shows_the_wrong_return_only_on_split_rows(self):
+        subprocess.run([sys.executable, "examples/33_split_events.py", "--csv", "split.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "split.csv")
+        split = rows.loc[rows["Stock Splits"].gt(0)].iloc[0]
+        expected = 100 * ((1 + split["Price move %"] / 100) * split["Stock Splits"] - 1)
+        self.assertAlmostEqual(split["Double-adjusted move % (wrong)"], expected)
+        self.assertTrue(rows.loc[rows["Stock Splits"].eq(0), "Double-adjusted move % (wrong)"].isna().all())
+
     def test_euler_risk_reconciles_funded_shifts_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/74_euler_risk.py", "--csv", "euler.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

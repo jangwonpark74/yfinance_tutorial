@@ -4,7 +4,7 @@ How does Yahoo represent NVIDIA’s split in June 2024?
 
 Fetch a narrow event window with actions enabled and auto-adjust disabled.
 Keep the split ratio next to the ordinary close rather than multiplying prices automatically.
-Compare the price change across the event to the ratio. Zero in the action column denotes no recorded split on that row.
+Compare the supplied close change with a deliberately wrong second split adjustment. Zero in the action column denotes no recorded split on that row.
 
 Locate the split row. What error would you introduce by dividing an already split-restated historical close again?
 
@@ -16,9 +16,13 @@ A split changes the unit of ownership, not the claim on the company. Suppose one
 becomes two $50 shares. The position still totals $100. If the provider has already restated
 earlier closes to the new share unit, both closes in that example read $50. The split field
 can therefore be positive on a day with no mechanical price move. Dividing the restated
-series by the split ratio again would manufacture a return.
+previous close by the split ratio again would manufacture a return. If both supplied
+closes are $50 and the factor is 2-for-1, that mistake reports $50 / $25 − 1 = +100%,
+not the observed 0%. The counterfactual is not a way to infer the provider’s share
+basis from price movements. A missing or invalid action entry is not evidence of no split.
 """
 
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -34,12 +38,15 @@ def fetch():
 
 def explore(frame):
     frame = lab.daily_panel(frame).reset_index()
+    factor = pd.to_numeric(frame["Stock Splits"], errors="coerce")
+    valid_action = factor.ge(0) & factor.lt(float("inf"))
+    split = factor.gt(0) & valid_action
+    change = lab.usable_prices(frame["Close"]).pct_change(fill_method=None)
     return frame.assign(
         **{
-            "Split recorded": frame["Stock Splits"]
-            .gt(0)
-            .where(frame["Stock Splits"].notna()),
-            "Price move %": lab.usable_prices(frame["Close"]).pct_change(fill_method=None) * 100,
+            "Split recorded": split.astype("boolean").where(valid_action),
+            "Price move %": 100 * change,
+            "Double-adjusted move % (wrong)": 100 * ((1 + change) * factor.where(split) - 1),
         }
     )
 
