@@ -162,7 +162,7 @@ Can a company show growing working capital while its current ratio falls?
 
 **Saved evidence:** `Current ratio` = **—** (row 1 of 5; captured 2026-11-27T15:21:47+00:00). [Lesson](../lessons/15_liquidity.html) · [Calculation](../examples/15_liquidity.py)
 
-**Financial cross-check:** Compare current liabilities with the cash, receivables and inventory backing them. Reclassifying slow inventory changes liquidity risk even if the ratio and working-capital dollars stay the same.
+**Financial cross-check:** Reconcile the dollar change to the two signed balance-sheet effects. The current ratio can fall even when working capital rises; neither metric shows when receivables arrive or bills come due.
 
 **Limit:** This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that assets can be sold quickly.
 

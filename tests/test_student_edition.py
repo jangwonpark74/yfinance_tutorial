@@ -408,6 +408,16 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_working_capital_bridge_reconciles_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/15_liquidity.py", "--csv", "capital.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "capital.csv")
+        expected = rows["Assets effect USD bn"] + rows["Liabilities effect USD bn"]
+        pd.testing.assert_series_equal(rows["Working capital change USD bn"], expected, check_names=False)
+        self.assertTrue(pd.isna(expected.iloc[0]))
+        self.assertTrue(expected.iloc[1:].notna().all())
+        self.assertAlmostEqual(rows["Current ratio change"].iloc[1], -0.5)
+
     def test_split_audit_shows_the_wrong_return_only_on_split_rows(self):
         subprocess.run([sys.executable, "examples/33_split_events.py", "--csv", "split.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

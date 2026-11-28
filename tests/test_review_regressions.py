@@ -40,6 +40,25 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_working_capital_can_rise_while_current_ratio_falls(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2025-06-30", "2021-06-30", "2024-06-30", "2022-06-30"],
+            "CurrentAssets": [170e9, 120e9, 180e9, 160e9],
+            "CurrentLiabilities": [0, 100e9, 140e9, 135e9],
+        })
+        rows = lesson(15).explore(frame).set_index("Fiscal end")
+        row = rows.loc["2022-06-30"]
+        self.assertEqual(row["Assets effect USD bn"], 40)
+        self.assertEqual(row["Liabilities effect USD bn"], -35)
+        self.assertEqual(row["Working capital change USD bn"], 5)
+        self.assertLess(row["Current ratio change"], 0)
+        self.assertTrue(pd.isna(rows.at["2024-06-30", "Working capital change USD bn"]))
+        self.assertEqual(rows.at["2025-06-30", "Working capital change USD bn"], 130)
+        self.assertTrue(pd.isna(rows.at["2025-06-30", "Current ratio change"]))
+        frame.loc[frame["Fiscal end"].eq("2021-06-30"), "CurrentAssets"] = -1
+        self.assertTrue(pd.isna(lesson(15).explore(frame).set_index("Fiscal end")
+                                .at["2022-06-30", "Working capital change USD bn"]))
+
     def test_split_audit_keeps_unknown_actions_and_quantifies_double_adjustment(self):
         frame = pd.DataFrame({
             "Date": pd.date_range("2025-01-06", periods=7).strftime("%Y-%m-%d"),
