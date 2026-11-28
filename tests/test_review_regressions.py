@@ -40,6 +40,25 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_bar_price_moves_do_not_jump_across_bad_or_duplicate_dates(self):
+        frame = pd.DataFrame({
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09",
+                     "2025-01-10", "2025-01-10", "2025-01-13", "2025-01-14"],
+            "Open": [100, 100, 110, 121, 133, 133, 146, 146],
+            "High": [102, 99, 111, 122, 134, 134, 147, 161],
+            "Low": [99, 98, 109, 120, 132, 132, 145, 145],
+            "Close": [100, 101, 110, 121, 133, 133, 146, 160],
+            "Volume": [100, 100, 100, -1, 100, 100, 100, 100],
+        })
+        rows = lesson(47).explore(frame.iloc[::-1]).iloc[::-1].reset_index(drop=True)
+        self.assertIn("invalid OHLC", rows.at[1, "Audit"])
+        self.assertEqual(rows.at[2, "Price move status"], "Previous price bar withheld")
+        self.assertEqual(rows.at[3, "Audit"], "negative volume")
+        self.assertAlmostEqual(rows.at[3, "Observed close move %"], 10)
+        self.assertTrue(rows["Observed close move %"].iloc[[0, 1, 2, 4, 5, 6]].isna().all())
+        self.assertAlmostEqual(rows.at[7, "Observed close move %"], 100 * (160 / 146 - 1))
+        self.assertNotIn("Audit", frame)
+
     def test_revenue_growth_rejects_leap_day_clamping_and_handles_zero_base(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2024-02-29", "2023-02-28", "2025-06-30", "2024-06-30", "2026-06-30"],

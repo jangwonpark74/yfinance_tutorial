@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Audit price bars before analysis"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>One bad price can look like a crash, a spectacular gain or an attractive trading opportunity. A data check should come before any financial story: a reported close above the day’s high, for example, is inconsistent with a normal summary of that session.</p><p><strong>How to read this example.</strong> Treat a flag as a request to inspect the source, not permission to replace a number with zero or delete an inconvenient loss. Passing these checks establishes basic consistency; it cannot prove that every recorded price was correct.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Submit a bar with a plausible close but a high below it. An impossible bar should remain visible with a reason. Passing these checks is not evidence that the feed covered every session.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>These checks are necessary conditions for a usable bar, not proof of a correct price. A close above the high contradicts the definition of the high. Two otherwise valid rows bearing the same session date could double-count volume. But multiplying all four prices by the same erroneous factor preserves their ordering and can pass every within-row price check. Keep flagged rows visible and reconcile suspicious prices or dates with another record before using them.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>These checks are necessary conditions for a usable bar, not proof of a correct price. A close above the high contradicts the definition of the high. Two otherwise valid rows bearing the same session date could double-count volume. But multiplying all four prices by the same erroneous factor preserves their ordering and can pass every within-row price check. Keep flagged rows visible and reconcile suspicious prices or dates with another record before using them. For this price-only diagnostic a session needs one dated bar with complete, positive and consistent OHLC. A volume-only problem still fails the row audit but does not withhold a price move. Mark a quarantined date as missing on the observed date grid instead of dropping it and computing a multi-observation move. This grid does not detect an exchange session wholly absent from the tape.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Data-quality flag</dt><dd>A recorded reason an observation may be unusable. The lab retains rows with missing fields, invalid prices, negative volume or duplicate dates so problems remain inspectable.</dd><dt>Finite value</dt><dd>A number that is neither missing nor positive or negative infinity. Merely having a numeric type does not make a price or volume usable.</dd><dt>OHLC geometry</dt><dd>The consistency relationship that Low cannot exceed High and Open and Close must lie within that range. Passing these checks does not independently verify the provider’s prices.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 47</p>
@@ -120,7 +120,24 @@
 16
 17
 18
-19</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">x</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span>
@@ -138,6 +155,21 @@
         <span class="p">}</span>
     <span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Audit"</span><span class="p">]</span> <span class="o">=</span> <span class="n">flags</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">row</span><span class="p">])</span> <span class="ow">or</span> <span class="s2">"OK"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">flags</span><span class="p">[</span><span class="s2">"invalid date"</span><span class="p">]]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="n">price_ok</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">((</span><span class="n">prices</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">prices</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="o">~</span><span class="n">flags</span><span class="p">[[</span><span class="s2">"invalid OHLC"</span><span class="p">,</span> <span class="s2">"invalid date"</span><span class="p">,</span> <span class="s2">"duplicate date"</span><span class="p">]]</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">closes</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">price_ok</span><span class="p">])</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+    <span class="n">prior</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">closes</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Eligible"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Previous price bar withheld"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">grid</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"No previous observed date"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Current price bar withheld"</span><span class="p">)</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Price move status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Observed close move %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price_ok</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:34+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -151,6 +183,8 @@
       <th>Close</th>
       <th>Volume</th>
       <th>Audit</th>
+      <th>Price move status</th>
+      <th>Observed close move %</th>
     </tr>
   </thead>
   <tbody>
@@ -162,6 +196,8 @@
       <td>689.810</td>
       <td>151413300</td>
       <td>OK</td>
+      <td>No previous observed date</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>2026-11-23</td>
@@ -171,6 +207,8 @@
       <td>722.290</td>
       <td>88283800</td>
       <td>OK</td>
+      <td>Eligible</td>
+      <td>4.709</td>
     </tr>
     <tr>
       <td>2026-11-24</td>
@@ -180,6 +218,8 @@
       <td>718.780</td>
       <td>64343200</td>
       <td>OK</td>
+      <td>Eligible</td>
+      <td>-0.486</td>
     </tr>
     <tr>
       <td>2026-11-25</td>
@@ -189,6 +229,8 @@
       <td>716.700</td>
       <td>73112800</td>
       <td>OK</td>
+      <td>Eligible</td>
+      <td>-0.289</td>
     </tr>
     <tr>
       <td>2026-11-27</td>
@@ -198,9 +240,11 @@
       <td>723.210</td>
       <td>10479591</td>
       <td>OK</td>
+      <td>Eligible</td>
+      <td>0.908</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For 2026-11-20, check whether open 713.560 and close 689.810 sit between low 686.750 and high 718.290. The combined audit reads “OK”. Passing this internal check does not verify the quote against an independent source.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For 2026-11-20, check whether open 713.560 and close 689.810 sit between low 686.750 and high 718.290. The combined audit reads “OK”. The price move status is No previous observed date. Keep a quarantined date in the grid so the calculation does not jump over it.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/47_bar_audit.py">47_bar_audit.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>47_bar_audit.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -237,7 +281,23 @@
 32
 33
 34
-35</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -250,6 +310,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">x</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span>
@@ -267,12 +328,27 @@
         <span class="p">}</span>
     <span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Audit"</span><span class="p">]</span> <span class="o">=</span> <span class="n">flags</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">row</span><span class="p">])</span> <span class="ow">or</span> <span class="s2">"OK"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">flags</span><span class="p">[</span><span class="s2">"invalid date"</span><span class="p">]]</span><span class="o">.</span><span class="n">unique</span><span class="p">()))</span>
+    <span class="n">price_ok</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">((</span><span class="n">prices</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">prices</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">&amp;</span> <span class="o">~</span><span class="n">flags</span><span class="p">[[</span><span class="s2">"invalid OHLC"</span><span class="p">,</span> <span class="s2">"invalid date"</span><span class="p">,</span> <span class="s2">"duplicate date"</span><span class="p">]]</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">closes</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">price_ok</span><span class="p">])</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span>
+    <span class="n">prior</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">closes</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Eligible"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Previous price bar withheld"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">grid</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"No previous observed date"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Current price bar withheld"</span><span class="p">)</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Price move status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Observed close move %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price_ok</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run explore() on a copy with High set below Low and with a repeated date. Can a row carry more than one reason?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Damage a price bar in the middle of a copy. Check that both adjacent moves disappear and that a volume-only error is handled differently.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/46_iv_term_structure.html">← Compare implied volatility across expirations</a><a class="" href="../lessons/48_calendar_alignment.html">Next: Audit a cross-market date join →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -200,7 +200,7 @@ READINGS = {
     '47_bar_audit': Reading(
         '`keepna=True` asks history to retain missing rows supplied by the provider. Keeping all five OHLCV fields is essential: a plausible close alone cannot reveal a high below the open, a missing low or a negative volume.',
         'The numeric copy lets bad text become missing without rewriting the original evidence. Check the date as well: 2024-02-29 is real; 2025-02-29 is not. `duplicated(keep=False)` marks every occurrence of a repeated label. Unlike a return calculation, the audit keeps each bad row and joins all its reasons. “OK” is an internal consistency check, not an exchange-calendar certification.',
-        'For {Date}, check whether open {Open} and close {Close} sit between low {Low} and high {High}. The combined audit reads “{Audit}”. Passing this internal check does not verify the quote against an independent source.'),
+        'For {Date}, check whether open {Open} and close {Close} sit between low {Low} and high {High}. The combined audit reads “{Audit}”. The price move status is {Price move status}. Keep a quarantined date in the grid so the calculation does not jump over it.'),
     '48_calendar_alignment': Reading(
         'SPY trades in the US, while 069500.KS trades in Korea. Downloading the two closes together retains dates present in either series. Comparing date labels with `ignore_tz=True` does not make the two exchanges close at the same instant.',
         '`notna()` builds a presence flag for each market. Start every row at “neither”, then assign labels using `&` (both conditions) and `~` (not). This describes what the download contains. Forward-filling before these tests would turn a stale close into a false paired observation.',

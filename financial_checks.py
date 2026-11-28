@@ -187,7 +187,7 @@ CHECKS = {
     ),
     '47_bar_audit': (
         'Audit',
-        'Submit a bar with a plausible close but a high below it. An impossible bar should remain visible with a reason. Passing these checks is not evidence that the feed covered every session.',
+        'Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.',
     ),
     '48_calendar_alignment': (
         'Coverage',

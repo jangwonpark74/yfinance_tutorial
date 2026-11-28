@@ -491,6 +491,17 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_bar_audit_stays_explicit_about_observed_moves_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/47_bar_audit.py", "--csv", "bars.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "bars.csv")
+        self.assertEqual(rows.at[0, "Price move status"], "No previous observed date")
+        self.assertTrue(pd.isna(rows.at[0, "Observed close move %"]))
+        self.assertTrue(rows.loc[rows["Price move status"].ne("Eligible"), "Observed close move %"].isna().all())
+        for i in rows.index[rows["Price move status"].eq("Eligible")]:
+            self.assertAlmostEqual(rows.at[i, "Observed close move %"],
+                                   100 * (rows.at[i, "Close"] / rows.at[i-1, "Close"] - 1))
+
     def test_revenue_growth_discloses_the_exact_base_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/13_revenue_growth.py", "--csv", "growth.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
