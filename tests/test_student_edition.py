@@ -51,6 +51,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/workbook.html", "student_edition/capstone.py",
             "student_edition/trading_path.html", "student_edition/desk_practicum.py",
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
+            "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "docs/option-strategy-desk.md",
             *("examples/" + name + ".py" for name in ("lab", "practice_data", "quant_input", "ml_input",
                                                       "equity_input", "chain_input", "option_desk", "trade_replay", "strategy_replay", "holding_period", "tail_risk", "volatility_input")),
@@ -83,7 +84,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 168)
+        self.assertEqual(len(pages), 169)
+        self.assertIn("student_edition/fx_performance.html", pages[self.unpacked / "index.html"].targets)
         self.assertIn('student_edition/trading_path.html', pages[self.unpacked / 'index.html'].targets)
         self.assertIn('trading_path.html', pages[self.unpacked / 'student_edition/workbook.html'].targets)
         for page, parser in pages.items():
@@ -95,6 +97,13 @@ class StudentEdition(unittest.TestCase):
                 self.assertTrue(dest.is_relative_to(self.unpacked.resolve()) and dest.is_file(), (page, target))
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
+
+    def test_fx_case_runs_from_the_extracted_course(self):
+        proc = subprocess.run([sys.executable, "student_edition/fx_performance.py", "--csv", "fx.csv"],
+                              cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        self.assertIn("Original synthetic teaching data", proc.stdout)
+        self.assertIn("-0.15 percentage points", proc.stdout)
+        self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
 
     def test_practitioner_drills_run_from_the_extracted_course(self):
         proc = subprocess.run([sys.executable, 'student_edition/desk_practicum.py'], cwd=self.unpacked,

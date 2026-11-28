@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-currency performance audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Portfolio reporting / Professional case</p>
+<h1>Explain a USD book in KRW</h1>
+<p class="lede">A Seoul-based committee gets a report showing +6% in USD. Can it sign off on the Korean-won result, and did the manager actually beat the benchmark across both periods?</p>
+<p><strong>Deliverable:</strong> a dated reconciliation ledger and a short committee note. Allow 25–35 minutes. Prerequisites: <a href="../lessons/32_fx_translation.html">FX translation (Lab 32)</a> and <a href="../lessons/51_log_compounding.html">compounding (Lab 51)</a>.</p>
+<section><h2>1. Freeze the report convention</h2>
+<p>The two USD columns are invented total-return index levels for an unhedged portfolio and its unhedged benchmark. Assume no external cash flows. Both are valued at 21:00 UTC, with a 21:05 UTC publication cutoff. Use the latest KRW-per-USD quote observed at or before the mark, available by the cutoff, and no more than 15 minutes old. Do not substitute a prior-day portfolio or benchmark index level. These are classroom policy choices, not market standards. In January this corresponds to 06:00 and 06:05 KST the next day; this is not a Seoul-close report.</p>
+<p>Read the <a href="fx_case.csv">synthetic observation tape</a> first. On January 7, the 1,365 quote was observed at the mark but published after the cutoff. Document which quote you would use and why. Distinguish the time a quote describes from the time the desk could actually see it.</p></section>
+<section><h2>2. Reconcile one period and the full interval</h2>
+<p>Let <var>P</var> be a USD index level and <var>S</var> the number of won per dollar. KRW returns come from the ratio of successive <var>P</var> × <var>S</var> values. Expand that ratio into USD return + FX return + their product. For the benchmark, use its own USD index with the <em>same</em> FX marks. The portfolio-minus-benchmark comparison is a difference in returns, expressed in percentage points, not a compounded relative-wealth ratio.</p>
+<pre><code>uv run --offline --no-sync python student_edition/fx_performance.py --csv output/fx_performance.csv</code></pre>
+<p>The <a href="fx_performance.py">script</a> uses only Python’s standard library and also runs with <code>python student_edition/fx_performance.py</code>. The CSV keeps observation and availability timestamps for every chosen input, plus a SHA-256 digest that identifies the exact input bytes. The digest does not verify the accuracy of those bytes. Return columns contain decimals: <code>0.06</code> is 6%. Only fields ending in <code>_pp</code> are already percentage points. The first row anchors the report and has no one-period returns.</p>
+<details><summary>Check the arithmetic after doing it yourself</summary>
+<p>On January 7, 1,352 won per dollar gives +4% FX. The portfolio earns 6% + 4% + 0.24% = 10.24% in KRW; the benchmark earns 7.12%. Despite identical FX, their active return is +3.12 percentage points, not the USD spread of +3.00 points. On January 8 the unhedged portfolio loses 3.96% and the benchmark loses 1.02%. Geometrically link each KRW series separately: the portfolio ends up 5.874496% and the benchmark ends up 6.027376%. The portfolio therefore trails by 0.15288 percentage points. Adding the two daily active numbers would give +0.18 points and the wrong sign.</p>
+</details></section>
+<section><h2>3. Rehearse a missing input</h2>
+<p>Copy the CSV to a working folder. Remove the January 7 observation at 20:55 UTC. Re-run with <code>--input path/to/your-copy.csv</code> and a fresh output filename. The report should be withheld: the late quote is ineligible and the previous day’s quote is stale. A failed run does not replace a pre-existing report, which is why the drill uses a fresh filename. If you then move the late quote’s publication time to 21:04 UTC on your copy, the report should succeed and the January 7 KRW gain should become 11.30%. Label the edit as a sensitivity test, not a corrected market observation.</p></section>
+<section><h2>4. Defend the committee note</h2>
+<p>State the cumulative active result, reconcile January 7’s three components, and explain how the cutoff changes the eligible quote. State what failed in the missing-input drill and when you would release an amended report. A passing submission gets the active-return sign and units right, uses matched benchmark conventions, and withholds the report when evidence is missing.</p>
+<p><strong>Production boundary.</strong> The tape does not model hedges, cash flows, FX execution, intraday prices or corrections to a prior quote. A hedged mandate needs a hedge ledger including forward points and roll costs, not a sign change on the FX return. For a research prototype, <a href="../lessons/32_fx_translation.html">Lab 32</a> shows yfinance price alignment. Do not assign invented publication times to a downloaded daily close or assume a date label establishes the currency fixing time. A publishable committee report needs a source that supplies the required mark and availability evidence, the applicable data rights, and an agreed restatement policy.</p></section>
+</main></body></html>
