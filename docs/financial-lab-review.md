@@ -204,7 +204,7 @@ How wide is the analyst sales range relative to the consensus?
 
 **Saved evidence:** `Range / avg %` = **2.364** (row 1 of 4; captured 2026-11-27T15:21:52+00:00). [Lesson](../lessons/19_sales_estimates.html) · [Calculation](../examples/19_sales_estimates.py)
 
-**Financial cross-check:** Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.
+**Financial cross-check:** Distinguish a zero range with several reported contributors from a blank range with only one. A high–low range is not a probability interval; the endpoints are estimates, not quantiles.
 
 **Limit:** High minus low is not a confidence interval. The contributor set can differ across horizons.
 
