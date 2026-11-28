@@ -4,9 +4,9 @@ How many additional weighted-average shares enter diluted EPS?
 
 Read BasicAverageShares and DilutedAverageShares for each reporting year.
 Subtract basic from diluted weighted-average shares and convert to millions.
-Scale the difference by basic shares to compare fiscal years of different sizes.
+Compare the share-count increment with the EPS reduction that the denominator alone would imply at fixed positive earnings.
 
-Compare the size of the dilution percentage to the change in basic shares over time. Why are they not the same measure?
+Set basic shares to 100 million and diluted shares to 125 million. Reconcile the 25% share increment to the 20% reduction in EPS with fixed earnings.
 
 Weighted-average shares are not period-end shares outstanding. Potentially anti-dilutive instruments may be excluded.
 
@@ -17,8 +17,13 @@ Keep profit fixed to isolate the effect of the share count. With $100 million of
 EPS would be $0.80 on the same numerator. A 25% increase in shares does not imply a 25% fall
 in EPS because the shares enter a denominator. The lab compares weighted-average counts, not
 the number of shares issued on the reporting date.
+In the constant-earnings sensitivity, the EPS reduction fraction is one minus
+basic divided by diluted, or the extra shares divided by diluted shares. The
+reported EPS calculation can use a different earnings numerator. These columns
+isolate denominator sensitivity; they do not reconstruct actual diluted EPS.
 """
 
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -36,15 +41,25 @@ def fetch():
 
 
 def explore(frame):
-    basic = frame["BasicAverageShares"]
-    extra = frame["DilutedAverageShares"] - basic
-    return frame[["Fiscal end"]].assign(
+    data = lab.daily_panel(frame.rename(columns={"Fiscal end": "Date"}))
+    basic = lab.usable_prices(data["BasicAverageShares"])
+    diluted = lab.usable_prices(data["DilutedAverageShares"])
+    available = basic.notna() & diluted.notna()
+    inverted = available & diluted.lt(basic)
+    extra = (diluted - basic).where(available & ~inverted)
+    status = pd.Series("Comparable counts", index=data.index)
+    status = status.mask(~available, "Unavailable: missing or invalid count")
+    status = status.mask(inverted, "Review diluted below basic")
+    return data.index.to_frame(name="Fiscal end").assign(
         **{
             "Basic shares mn": basic / 1e6,
+            "Diluted shares mn": diluted / 1e6,
             "Extra shares mn": extra / 1e6,
-            "Increment %": 100 * extra / basic.where(basic > 0),
+            "Increment %": 100 * extra / basic,
+            "Fixed-earnings EPS reduction %": 100 * extra / diluted,
+            "Count status": status,
         }
-    )
+    ).reset_index(drop=True)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,19 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_share_increment_and_fixed_earnings_reduction_use_different_denominators(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2021-06-30", "2022-06-30", "2023-06-30", "2024-06-30", "2025-06-30"],
+            "BasicAverageShares": [100e6, 100e6, 100e6, 0, 100e6],
+            "DilutedAverageShares": [125e6, 100e6, 99e6, 100e6, np.inf],
+        })
+        rows = lesson(17).explore(frame.iloc[::-1])
+        self.assertEqual(rows["Extra shares mn"].iloc[:2].tolist(), [25, 0])
+        self.assertEqual(rows["Increment %"].iloc[:2].tolist(), [25, 0])
+        self.assertEqual(rows["Fixed-earnings EPS reduction %"].iloc[:2].tolist(), [20, 0])
+        self.assertEqual(rows.at[2, "Count status"], "Review diluted below basic")
+        self.assertTrue(rows["Fixed-earnings EPS reduction %"].iloc[2:].isna().all())
+
     def test_fcf_sign_review_is_independent_of_the_residual(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2024-06-30", "2021-06-30", "2022-06-30", "2023-06-30"],

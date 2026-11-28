@@ -182,7 +182,7 @@ How many additional weighted-average shares enter diluted EPS?
 
 **Saved evidence:** `Increment %` = **0.349** (row 1 of 4; captured 2026-11-27T15:21:49+00:00). [Lesson](../lessons/17_share_dilution.html) · [Calculation](../examples/17_share_dilution.py)
 
-**Financial cross-check:** Reconcile the diluted denominator to basic weighted-average shares for the same period. Do not use this increment as the year-end change in ownership; buybacks can offset issuance.
+**Financial cross-check:** Compare the share-count increment with the fixed-earnings EPS reduction. Different denominators produce different percentages; neither measures how much the company actually issued by year-end.
 
 **Limit:** Weighted-average shares are not period-end shares outstanding. Potentially anti-dilutive instruments may be excluded.
 

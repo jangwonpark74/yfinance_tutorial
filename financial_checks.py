@@ -67,7 +67,7 @@ CHECKS = {
     ),
     '17_share_dilution': (
         'Increment %',
-        'Reconcile the diluted denominator to basic weighted-average shares for the same period. Do not use this increment as the year-end change in ownership; buybacks can offset issuance.',
+        'Compare the share-count increment with the fixed-earnings EPS reduction. Different denominators produce different percentages; neither measures how much the company actually issued by year-end.',
     ),
     '18_cash_conversion': (
         'Cash / earnings',

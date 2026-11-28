@@ -408,6 +408,14 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_dilution_denominators_reconcile_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/17_share_dilution.py", "--csv", "dilution.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "dilution.csv")
+        expected = 100 * (1 - rows["Basic shares mn"] / rows["Diluted shares mn"])
+        pd.testing.assert_series_equal(rows["Fixed-earnings EPS reduction %"], expected, check_names=False)
+        self.assertTrue(rows["Fixed-earnings EPS reduction %"].le(rows["Increment %"]).all())
+
     def test_fcf_bridge_preserves_residual_and_sign_audits_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/16_free_cash_flow.py", "--csv", "fcf.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
