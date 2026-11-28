@@ -5,6 +5,7 @@ import unittest
 import pandas as pd
 
 from test_advanced_labs import explore
+from test_course import EXAMPLES, load
 
 
 class EquityResearch(unittest.TestCase):
@@ -179,6 +180,17 @@ class EquityResearch(unittest.TestCase):
         cases = explore(102, f.assign(avg=0)).set_index("Case")
         self.assertTrue(cases[parts + ["Change from base USD"]].isna().all().all())
         self.assertEqual(cases.at["Bull", "Implied USD"], 150)
+
+    def test_equal_buyback_and_issue_cash_can_increase_or_decrease_shares(self):
+        module = load(next(EXAMPLES.glob("103_*.py")))
+        rows = module.share_count_case()
+        self.assertEqual(rows["Net cash buyback USD m"].tolist(), [0, 0, 0])
+        self.assertEqual(rows["Issued shares m"].tolist(), [5, 4, 2.5])
+        self.assertEqual(rows["Repurchased shares m"].tolist(), [4, 4, 4])
+        self.assertEqual(rows["End shares m"].tolist(), [101, 100, 98.5])
+        missing = module.share_count_bridge(rows.assign(**{"Issue USD/share": 0.0}))
+        self.assertTrue(missing["End shares m"].isna().all())
+        self.assertEqual(missing["Net cash buyback USD m"].tolist(), [0, 0, 0])
 
     def test_zero_buybacks_are_observed_but_unknown_buybacks_are_not(self):
         f = pd.DataFrame(

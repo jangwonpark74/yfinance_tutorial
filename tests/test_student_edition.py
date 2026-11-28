@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_buyback_share_count_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/103_payout_funding.py", "--share-count-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Lower issue price.*0\.00\s+5\.00\s+4\.00\s+1\.00\s+101\.00")
+        self.assertRegex(result, r"Higher issue price.*0\.00\s+2\.50\s+4\.00\s+-1\.50\s+98\.50")
+
     def test_contributor_eps_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/20_eps_vintages.py", "--contributor-case"],
