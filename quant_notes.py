@@ -361,9 +361,9 @@ QUANT_READINGS = {
         "Multiplying each fitted coefficient by its own regressor mean yields a daily "
         "mean-return contribution. The intercept multiplies one. With an intercept, the "
         "in-sample residual mean is zero, so the contributions reconcile to QQQ’s mean up "
-        "to rounding.",
-        "The {Term} term contributes {Mean contribution bp} bp per day against a QQQ mean "
-        "of {QQQ mean bp} bp.",
+        "to rounding. Both bases span the same fitted returns but can attribute the mean differently.",
+        "The {Term} term contributes {Mean contribution bp} bp; the corresponding alternate term "
+        "{Alternate term} contributes {Alternate contribution bp} bp.",
         1,
     ),
     "91_forecast_holdout": (
@@ -801,9 +801,9 @@ QUANT_VIEWS = {
         "bars",
         "Attribute ETF returns with a multi-factor regression",
         "Term",
-        ("Mean contribution bp",),
+        ("Mean contribution bp", "Alternate contribution bp"),
         "Contribution to mean daily QQQ return · bp",
-        "Signed bars sum to the sample mean, not to the total period return.",
+        "In the second series the SPY row represents SPY minus TLT. Both sets sum to the same daily mean.",
     ),
     91: (
         "bars",

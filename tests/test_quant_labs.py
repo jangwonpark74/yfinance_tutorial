@@ -21,6 +21,27 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_factor_attribution_changes_with_basis_but_fitted_returns_do_not(self):
+        market = np.array([1, 1, 1, 1, -1, -1, -1, -1]) / 32 + 1/64
+        bonds = np.array([1, 1, -1, -1] * 2) / 32 + 1/128
+        gold = np.array([1, -1] * 4) / 64
+        asset = 1/128 + 1.25 * market + 0.75 * bonds - 0.5 * gold
+        frame = panel({ticker: 100 * np.r_[1, np.cumprod(1 + moves)]
+                       for ticker, moves in zip(("SPY", "TLT", "GLD", "QQQ"),
+                                                (market, bonds, gold, asset))})
+        run = lesson(90).explore
+        rows = run(frame.iloc[::-1]).set_index("Term")
+        np.testing.assert_allclose(rows["Coefficient"], [1/128, 1.25, 0.75, -0.5])
+        np.testing.assert_allclose(rows["Alternate coefficient"], [1/128, 1.25, 2.0, -0.5])
+        self.assertEqual(rows.at["SPY", "Alternate term"], "SPY minus TLT")
+        for name in ("Mean contribution bp", "Alternate contribution bp"):
+            self.assertAlmostEqual(rows[name].sum(), 10000 * asset.mean())
+        self.assertNotAlmostEqual(rows.at["TLT", "Mean contribution bp"],
+                                  rows.at["TLT", "Alternate contribution bp"])
+        self.assertAlmostEqual(rows["Max fitted difference bp"].max(), 0, places=9)
+        with self.assertRaisesRegex(ValueError, "rank deficient"):
+            run(frame.assign(GLD=frame.SPY))
+
     def test_sector_rank_ic_can_reverse_on_the_same_paired_names(self):
         lab = lesson(87)
         data = lab.sector_fixture()

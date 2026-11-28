@@ -359,7 +359,7 @@ CHECKS = {
     ),
     '90_factor_attribution': (
         'Mean contribution bp',
-        'Sum mean contributions, including the intercept, to reconcile fitted mean return. Correlated ETF proxies can redistribute attributed return across coefficients without identifying a causal driver.',
+        'Reconcile both sets of contributions to the same fitted mean. Check the maximum fitted difference before interpreting changes in factor attribution as economic evidence.',
     ),
     '91_forecast_holdout': (
         'Relative R2',

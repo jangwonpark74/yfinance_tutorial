@@ -932,7 +932,7 @@ How much of QQQ’s sample mean is associated with stock, Treasury and gold prox
 
 **Saved evidence:** `Mean contribution bp` = **1.765** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/90_factor_attribution.html) · [Calculation](../examples/90_factor_attribution.py)
 
-**Financial cross-check:** Sum mean contributions, including the intercept, to reconcile fitted mean return. Correlated ETF proxies can redistribute attributed return across coefficients without identifying a causal driver.
+**Financial cross-check:** Reconcile both sets of contributions to the same fitted mean. Check the maximum fitted difference before interpreting changes in factor attribution as economic evidence.
 
 **Limit:** ETF proxies overlap and are not independent economic risk factors. The intercept is not proof of skill or investable alpha.
 
