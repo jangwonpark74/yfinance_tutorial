@@ -202,7 +202,7 @@ class ReviewRegressions(unittest.TestCase):
     def test_option_activity_keeps_expirations_separate(self):
         frame = pd.DataFrame(
             {"Expiry": ["2025-01-17", "2025-02-21", "2025-01-17"],
-             "Side": ["call", "call", "put"], "volume": [10, 20, 30], "openInterest": [20, 100, 100]}
+             "Side": ["call", "call", "put"], "strike": [100, 100, 100], "volume": [10, 20, 30], "openInterest": [20, 100, 100]}
         )
         result = lesson(44).explore(frame).set_index(["Expiry", "Side"])
         self.assertEqual(len(result), 3)
@@ -212,7 +212,7 @@ class ReviewRegressions(unittest.TestCase):
     def test_option_activity_rejects_negative_or_nonfinite_counts(self):
         frame = pd.DataFrame(
             {"Expiry": ["2025-01-17"] * 2, "Side": ["call"] * 2,
-             "volume": [10.0, 20.0], "openInterest": [20.0, 100.0]}
+             "strike": [100, 101], "volume": [10.0, 20.0], "openInterest": [20.0, 100.0]}
         )
         for column in ("volume", "openInterest"):
             for invalid in (-1, np.nan, np.inf, -np.inf):
@@ -221,6 +221,25 @@ class ReviewRegressions(unittest.TestCase):
                 with self.subTest(column=column, count=invalid):
                     row = lesson(44).explore(changed).iloc[0]
                     self.assertTrue(pd.isna(row["Volume / OI"]))
+
+    def test_option_activity_rejects_ambiguous_contract_keys(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(44)
+        run = lesson(44).explore
+        self.assertEqual(run(frame)["Contracts"].sum(), len(frame))
+        repeat = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
+        with self.assertRaisesRegex(ValueError, "duplicate contract key"):
+            run(repeat)
+        with self.assertRaisesRegex(ValueError, "identify each contract"):
+            run(frame.drop(columns="strike"))
+        for key, value in (("Expiry", None), ("Side", "unknown"), ("strike", np.inf)):
+            amended = frame.copy()
+            if key == "strike":
+                amended[key] = amended[key].astype(float)
+            amended.loc[0, key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "invalid expiry, side or strike"):
+                run(amended)
 
     def test_infinite_option_quotes_are_unavailable(self):
         frame = pd.DataFrame(
