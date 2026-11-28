@@ -96,10 +96,10 @@ QUANT_READINGS = {
     ),
     "60_variance_ratio": (
         "Logs add exactly across time. Under uncorrelated, constant-variance increments the "
-        "population benchmark is one. Cropping the remainder keeps the numerator and "
-        "denominator on the same sample.",
-        "For {Asset}, {Complete blocks} complete blocks give a variance ratio of {Variance "
-        "ratio}.",
+        "population benchmark is one. For each anchor, crop the remainder before computing "
+        "either variance. The shifted anchor skips the first daily return.",
+        "For {Asset}, the original {Complete blocks} blocks give ratio {Variance ratio}; "
+        "the shifted {Shifted complete blocks} blocks give {Shifted variance ratio}.",
         2,
     ),
     "61_ewma_forecast": (
@@ -544,9 +544,9 @@ QUANT_VIEWS = {
         "bars",
         "Test variance scaling across disjoint blocks",
         "Asset",
-        ("Variance ratio",),
+        ("Variance ratio", "Shifted variance ratio"),
         "Five-day variance / scaled daily variance",
-        "Compare the ratio with one, not zero. Non-overlapping blocks reduce the number of observations.",
+        "Compare both anchors with one. A change between them shows sensitivity to how the same series is grouped.",
     ),
     61: (
         "lines",

@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_variance_ratio_uses_distinct_complete_dates_for_each_anchor(self):
+        powers = np.array([1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1, 6], dtype=float)
+        prices = 100 * (2.0 ** np.r_[0, powers.cumsum()])
+        sample = panel({"Series": prices, "Flat": 100.0})
+        run = lesson(60).explore
+        rows = run(sample.iloc[::-1]).set_index("Asset")
+        self.assertEqual(rows.loc["Series", ["Complete blocks", "Shifted complete blocks"]].tolist(), [2, 2])
+        self.assertAlmostEqual(rows.at["Series", "Variance ratio"], 3.6)
+        self.assertAlmostEqual(rows.at["Series", "Shifted variance ratio"], 0)
+        self.assertTrue(pd.isna(rows.at["Flat", "Variance ratio"]))
+        self.assertTrue(pd.isna(rows.at["Flat", "Shifted variance ratio"]))
+        pd.testing.assert_frame_equal(rows, run(sample.iloc[:-1]).set_index("Asset"))
+        short = run(sample.iloc[:11]).set_index("Asset")
+        self.assertEqual(short.at["Series", "Shifted complete blocks"], 1)
+        self.assertTrue(pd.isna(short.at["Series", "Shifted variance ratio"]))
+
     def test_serial_dependence_separates_direction_and_magnitude_on_matching_pairs(self):
         moves = np.array([0.0625, -0.0625] * 3 + [0.25, -0.25] * 3)
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})

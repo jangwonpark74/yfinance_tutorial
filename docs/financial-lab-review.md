@@ -626,7 +626,7 @@ Does multi-day log-return variance scale in proportion to the horizon?
 
 **Saved evidence:** `Complete blocks` = **100** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/60_variance_ratio.html) · [Calculation](../examples/60_variance_ratio.py)
 
-**Financial cross-check:** Recompute the daily and five-day variances on the same complete block dates. A ratio near one is compatible with linear variance scaling; it does not establish independence or normal returns.
+**Financial cross-check:** Recompute both variances on each anchor’s own complete dates. Contrast the anchors without choosing one after seeing the ratios; a ratio near one does not establish independence.
 
 **Limit:** This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-robust hypothesis test.
 
