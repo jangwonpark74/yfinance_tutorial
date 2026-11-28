@@ -26,6 +26,15 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_veto_can_raise_win_rate_while_lowering_net_pnl_on_the_same_tickets(self):
+        module = load(next(EXAMPLES.glob("119_*.py")))
+        audit = module.veto_case()
+        self.assertEqual(audit["Veto shares"].tolist(), [97, 0, 0])
+        self.assertEqual(audit["Average shares"].tolist(), [97, 97, 97])
+        np.testing.assert_allclose(audit["Veto net USD"], [19.38545, 0, 0])
+        np.testing.assert_allclose(audit["Average net USD"], [19.38545, 48.4709, -29.0903])
+        self.assertGreater(audit["Average net USD"].sum(), audit["Veto net USD"].sum())
+
     def test_fee_stress_on_orders_differs_from_fees_known_before_ordering(self):
         module = load(next(EXAMPLES.glob("112_*.py")))
         audit = module.fee_case()
