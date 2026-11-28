@@ -105,9 +105,10 @@ QUANT_READINGS = {
     "61_ewma_forecast": (
         "`alpha=1-lambda` gives the newest squared return its weight. The final shift matters: "
         "without it, the day being evaluated would already have moved its own forecast. "
-        "Absolute return is an observation, not the latent volatility.",
-        "On {Date} the forecast standard deviation is {Forecast daily %}% and the realized "
-        "absolute move is {Absolute move %}%.",
+        "Both decays use the same dates. Last input date is the prior observed close, "
+        "while the absolute move describes the target date’s outcome.",
+        "On {Date}, using data through {Last input date}, the 0.94 forecast is {Forecast daily %}% "
+        "and the 0.98 forecast is {Slow forecast daily %}%.",
         1,
     ),
     "62_vol_clustering": (
@@ -552,9 +553,9 @@ QUANT_VIEWS = {
         "lines",
         "Forecast next-session risk with EWMA",
         "Date",
-        ("Forecast daily %", "Absolute move %"),
+        ("Forecast daily %", "Slow forecast daily %", "Absolute move %"),
         "Daily scale · %",
-        "The smooth series is known before the observation plotted beside it. Neither series is annualized.",
+        "Both forecasts use only prior observations. Compare 0.94 and 0.98 on the same dates; neither is annualized.",
     ),
     62: (
         "bars",

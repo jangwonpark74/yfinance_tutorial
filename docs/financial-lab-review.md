@@ -638,7 +638,7 @@ How does an exponentially decaying variance forecast respond to a large move?
 
 **Saved evidence:** `Forecast daily %` = **0.691** (row 1 of 20; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/61_ewma_forecast.html) · [Calculation](../examples/61_ewma_forecast.py)
 
-**Financial cross-check:** Pick a shock date and inspect the forecast printed for that day versus the next. Updating tomorrow’s estimate after the shock is legitimate; using that shock to predict itself is not.
+**Financial cross-check:** Check both forecasts against their last input date. The shock updates the next observed forecast at two different speeds; neither forecast for the shock date can use it.
 
 **Limit:** The uncentered recursion assumes negligible daily mean. The seed and chosen decay affect early estimates.
 

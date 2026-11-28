@@ -3,9 +3,9 @@
 How does an exponentially decaying variance forecast respond to a large move?
 
 Read the saved adjusted closes for SPY in date order.
-Estimate tomorrow’s variance from returns available today and align the forecast with its target session.
+Compare two fixed decay settings on matching target dates and print the last input date.
 
-Increase lambda. Does a shock affect the forecast more slowly or more quickly?
+Find a large move. Which decay reacts more at the next observation, and which remembers it longer?
 
 The uncentered recursion assumes negligible daily mean. The seed and chosen decay affect early estimates.
 
@@ -17,6 +17,14 @@ give a next variance of 1.48 percent-squared, hence volatility of about 1.22%. T
 rises after either sign of surprise. The shift puts that new estimate beside the following
 day’s outcome. A single absolute move is only a noisy comparison with predicted volatility,
 not the true volatility for that date.
+
+Compare λ = 0.94 with λ = 0.98. The larger value puts 2% rather than 6% weight on
+the newest squared return, so the immediate response is smaller and older shocks
+decay more slowly. A shock’s weight halves after log(0.5) / log(λ) updates, about
+11.2 and 34.3 observations respectively. Both series seed with the first squared
+return and wait for 20 prior observations before printing a forecast. The dates are
+observed bars, not a check against an exchange calendar. This is a fixed-parameter
+comparison, not selection of the best forecast from the displayed outcomes.
 """
 
 import numpy as np
@@ -31,15 +39,22 @@ def fetch():
     return q.adjusted("SPY")
 
 
+def forecast_variance(returns, decay):
+    return returns.pow(2).ewm(alpha=1 - decay, adjust=False, min_periods=20).mean().shift(1)
+
+
 def explore(frame):
     r = q.returns(frame)["SPY"]
-    lam = 0.94
-    variance = r.pow(2).ewm(alpha=1 - lam, adjust=False, min_periods=20).mean().shift(1)
+    variance = forecast_variance(r, 0.94)
+    slower_variance = forecast_variance(r, 0.98)
+    last_input_date = r.index.to_series().shift(1)
     return (
         pd.DataFrame(
             {
                 "Forecast daily %": 100 * np.sqrt(variance),
+                "Slow forecast daily %": 100 * np.sqrt(slower_variance),
                 "Absolute move %": 100 * r.abs(),
+                "Last input date": last_input_date,
             }
         )
         .dropna()

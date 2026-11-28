@@ -243,7 +243,7 @@ CHECKS = {
     ),
     '61_ewma_forecast': (
         'Forecast daily %',
-        'Pick a shock date and inspect the forecast printed for that day versus the next. Updating tomorrow’s estimate after the shock is legitimate; using that shock to predict itself is not.',
+        'Check both forecasts against their last input date. The shock updates the next observed forecast at two different speeds; neither forecast for the shock date can use it.',
     ),
     '62_vol_clustering': (
         'Magnitude lag 1',

@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_ewma_decay_comparison_uses_only_returns_before_the_forecast_date(self):
+        moves = np.array([0.0] * 20 + [0.25, 0.0, 0.0])
+        frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        rows = lesson(61).explore(frame.iloc[::-1]).set_index("Date")
+        self.assertEqual(len(rows), 3)
+        shock = rows.iloc[0]
+        self.assertEqual(shock["Last input date"], frame.iloc[20]["Date"])
+        self.assertEqual(shock["Absolute move %"], 25)
+        self.assertEqual(shock["Forecast daily %"], 0)
+        self.assertEqual(shock["Slow forecast daily %"], 0)
+        for name, decay in (("Forecast daily %", 0.94), ("Slow forecast daily %", 0.98)):
+            expected = 25 * np.sqrt(1 - decay)
+            self.assertAlmostEqual(rows.iloc[1][name], expected)
+            self.assertAlmostEqual(rows.iloc[2][name], expected * np.sqrt(decay))
+        self.assertEqual(rows.iloc[1]["Last input date"], frame.iloc[21]["Date"])
+
     def test_variance_ratio_uses_distinct_complete_dates_for_each_anchor(self):
         powers = np.array([1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1, 6], dtype=float)
         prices = 100 * (2.0 ** np.r_[0, powers.cumsum()])
