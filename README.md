@@ -27,6 +27,8 @@ Copy the [research record](student_edition/research_record.md) **before** openin
 
 After installing the locked environment, run `make student-edition` to create **`output/quant-research-student.zip`**. Verify the archive with `python student_edition/verify.py output/quant-research-student.zip`. The extracted ZIP includes its own illustrated lesson index, all 165 runnable labs, editable synthetic inputs and the workbook. The historical guide in this checkout has a separate data-use scope. See the [publisher’s review and product description](docs/student-edition-review.md) and [six reusable authoring prompts](docs/course-author-prompts.md).
 
+Before sharing a locally built ZIP, run `python student_edition/smoke.py output/quant-research-student.zip --python 3.12` from the source checkout. This verifies and extracts the exact archive into a temporary folder, installs only its locked runtime dependencies, then checks that both first-lab modes produce the expected $8 range from synthetic data. Setup can use the internet; the two replays run with uv offline. Add `--offline-install` when the dependencies and interpreter are already cached. Repeat with the same ZIP on each platform and Python version you want to validate. Passing this smoke check confirms the first-lab setup on that environment, not every lab or live data access.
+
 ## First five minutes
 
 Open `index.html` in your browser to read the course. To run the labs on macOS, Windows or Linux, open a terminal in the directory containing `pyproject.toml`, with Python 3.11–3.14 and [uv](https://docs.astral.sh/uv/) installed:
