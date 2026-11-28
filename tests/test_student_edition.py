@@ -776,7 +776,9 @@ class StudentEdition(unittest.TestCase):
         original = sample.read_bytes()
         before = replay(baseline)
         self.assertTrue(before['Source mode'].eq(PROVIDER).all())
-        metrics = ['20-interval return %', 'Annualized vol %', 'Excess vs SPY pp']
+        metrics = ['20-interval return %', 'Annualized vol %', 'Excess vs SPY pp', 'Annualized tracking error %']
+        self.assertEqual(before.at['SPY', 'Annualized tracking error %'], 0)
+        self.assertGreater(before.at['QQQ', 'Annualized tracking error %'], 0)
         for ticker in ('QQQ', 'SPY'):
             with self.subTest(missing=ticker):
                 edited = json.loads(original)
@@ -787,7 +789,7 @@ class StudentEdition(unittest.TestCase):
                 self.assertTrue(after.loc[ticker, metrics].isna().all())
                 self.assertTrue(after['Source mode'].eq('Local experiment').all() and after['Parent scenario'].eq(SCENARIO).all())
                 if ticker == 'SPY':
-                    self.assertTrue(after[metrics[-1]].isna().all())
+                    self.assertTrue(after[metrics[2:]].isna().all().all())
                 keep = metrics[:2] if ticker == 'SPY' else metrics
                 pd.testing.assert_frame_equal(before.drop(ticker).reindex(columns=keep), after.drop(ticker).reindex(columns=keep))
         self.assertEqual(sample.read_bytes(), original)
