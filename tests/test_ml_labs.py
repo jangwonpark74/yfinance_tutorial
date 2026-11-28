@@ -26,6 +26,22 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_neighbor_votes_handle_exact_matches_and_a_single_training_class(self):
+        module = load(next(EXAMPLES.glob("116_*.py")))
+        audit = module.vote_case()
+        self.assertEqual(audit["Contributing neighbors"].tolist(), [5, 35])
+        np.testing.assert_allclose(audit["Vote %"], [100, 100 * 5 / 35])
+        self.assertEqual(audit["Order"].tolist(), ["Yes", "No"])
+        tr = module.tr
+        train = pd.DataFrame(0.0, index=range(35), columns=tr.X)
+        query = train[tr.X].iloc[:2].copy()
+        for outcome, expected in ((tr.HURDLE, 0), (20, 1)):
+            train[tr.Y] = outcome
+            for weights in ("distance", "uniform"):
+                vote, order = module.decide(train, query, weights=weights)
+                np.testing.assert_allclose(vote, [expected, expected])
+                self.assertEqual(order.tolist(), [bool(expected)] * 2)
+
     def test_leaf_support_and_order_do_not_imply_fill(self):
         module = load(next(EXAMPLES.glob("115_*.py")))
         audit = module.leaf_case()
