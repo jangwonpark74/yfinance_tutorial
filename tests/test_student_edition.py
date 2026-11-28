@@ -915,6 +915,13 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_atr_window_expires_before_the_wilder_shock_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/39_true_range.py", "--atr-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Shock\s+16\.0000\s+3\.0000\s+3\.0000")
+        self.assertRegex(case.stdout, r"Quiet bar 14\s+2\.0000\s+2\.0000\s+2\.3543")
+
     def test_monthly_sharpe_case_reverses_the_ranking_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/60_variance_ratio.py", "--sharpe-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

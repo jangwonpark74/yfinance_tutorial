@@ -183,6 +183,19 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_wilder_retains_shock_after_simple_window_expires_and_reseeds(self):
+        run = lesson(39)
+        result = run.atr_case().set_index("Stage")
+        self.assertEqual(result["True range"].tolist(), [2, 16, 2, 2])
+        self.assertEqual(result["14-bar mean"].tolist(), [2, 3, 3, 2])
+        np.testing.assert_allclose(result["Wilder 14-bar"],
+                                   [2, 3, 2 + (13/14)**13, 2 + (13/14)**14])
+        ranges = pd.Series([2] * 14 + [16, None] + [4] * 14, dtype=float)
+        smooth = run.wilder_14(ranges)
+        self.assertEqual(smooth.iloc[13:15].tolist(), [2, 3])
+        self.assertTrue(smooth.iloc[15:29].isna().all())
+        self.assertEqual(smooth.iloc[29], 4)
+
     def test_dividend_receivable_bridges_ex_date_and_payment_quarters(self):
         rows = lesson(35).timing_case().set_index("Quarter")
         self.assertEqual(rows.index.tolist(), ["2025Q1", "2025Q2", "2025Q3"])
