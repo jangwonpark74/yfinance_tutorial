@@ -27,6 +27,7 @@ FILES = (
     "student_edition/auction_cases.csv", "student_edition/research_record.md",
     "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
     "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+    "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
 )
 
 # These API exercises in the historical edition use live queries or a larger snapshot.

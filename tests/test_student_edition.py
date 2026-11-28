@@ -80,6 +80,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+            "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
             "docs/option-strategy-desk.md",
             *("examples/" + name + ".py" for name in ("lab", "practice_data", "quant_input", "ml_input",
                                                       "equity_input", "chain_input", "option_desk", "trade_replay", "strategy_replay", "holding_period", "tail_risk", "volatility_input")),
@@ -112,7 +113,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 170)
+        self.assertEqual(len(pages), 171)
+        self.assertIn("universe_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("student_edition/twr_audit.html", pages[self.unpacked / "index.html"].targets)
         self.assertIn("twr_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("student_edition/fx_performance.html", pages[self.unpacked / "index.html"].targets)
@@ -340,6 +342,35 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_universe_audit_respects_two_membership_clocks_and_requires_all_outcomes(self):
+        cmd = [sys.executable, "student_edition/universe_audit.py"]
+        opts = dict(cwd=self.unpacked, capture_output=True, text=True, timeout=10)
+        baseline = subprocess.run(cmd, check=True, **opts)
+        self.assertIn("Eligible at signal: A, B, C, D", baseline.stdout)
+        self.assertIn("Point-in-time rank IC: -0.20", baseline.stdout)
+        self.assertIn("Hindsight rank IC (invalid): +1.00", baseline.stdout)
+        source = self.unpacked / "student_edition/universe_case.json"
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "universe.json"
+            case = json.loads(source.read_text())
+            last = case["membership_events"][-1]
+            last["effective_utc"] = case["signal_utc"]
+            last["known_utc"] = case["outcome_utc"]
+            edited.write_text(json.dumps(case))
+            retroactive = subprocess.run(cmd + ["--input", str(edited)], check=True, **opts)
+            self.assertIn("Point-in-time rank IC: -0.20", retroactive.stdout)
+            last["known_utc"] = case["signal_utc"]
+            edited.write_text(json.dumps(case))
+            timely = subprocess.run(cmd + ["--input", str(edited)], check=True, **opts)
+            self.assertIn("Point-in-time rank IC: +1.00", timely.stdout)
+            case = json.loads(source.read_text())
+            del case["forward_returns"]["D"]
+            edited.write_text(json.dumps(case))
+            incomplete = subprocess.run(cmd + ["--input", str(edited)], **opts)
+            self.assertEqual(incomplete.returncode, 2)
+            self.assertIn("Point-in-time rank IC withheld: missing or unusable outcome: D", incomplete.stderr)
+            self.assertEqual(incomplete.stdout, "")
 
     def test_frozen_selection_obeys_a_calendar_cutoff_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/99_frozen_selection.py", "--csv", "selection.csv"],
