@@ -21,6 +21,35 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_stress_attribution_uses_previous_close_weights_before_selecting_the_worst_day(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(80)
+        run = lesson(80).explore
+        result = run(frame.iloc[::-1]).set_index("Asset")
+        spy = result.loc["SPY"]
+        self.assertEqual(spy["Stress date"], "2024-06-04")
+        self.assertEqual(spy["Weights as of"], "2024-06-03")
+        self.assertEqual(spy["Equal-weight worst date"], "2024-06-05")
+        self.assertAlmostEqual(spy["Cash weight %"], 20)
+        self.assertAlmostEqual(spy["Contribution pp"], -6)
+        self.assertAlmostEqual(result["Contribution pp"].sum(), spy["Portfolio return %"])
+        frame.loc[1, "Weight SPY"] = 0
+        self.assertAlmostEqual(run(frame).set_index("Asset").at["SPY", "Contribution pp"], -6)
+
+    def test_stress_attribution_rejects_missing_and_overallocated_start_weights(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(80)
+        run = lesson(80).explore
+        with self.assertRaisesRegex(ValueError, "weight column for every asset"):
+            run(frame.drop(columns="Weight SPY"))
+        for weight in (None, 1.1, -0.1):
+            changed = frame.copy()
+            changed.loc[0, "Weight SPY"] = weight
+            with self.subTest(weight=weight), self.assertRaisesRegex(ValueError, "start weights"):
+                run(changed)
+
     def test_frozen_hedge_can_amplify_variance_after_a_beta_reversal(self):
         from examples.practice_data import practice_frame
 
