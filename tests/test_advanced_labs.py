@@ -51,6 +51,31 @@ class AdvancedLabs(unittest.TestCase):
         f = pd.DataFrame({'Symbol': ['A','B','C'], 'SPY': [0.10, 0.03, None], 'QQQ': [0.04, 0.06, 0.12]})
         self.assertAlmostEqual(explore(30, f)['Cumulative overlap %'].iloc[-1], 7.0)
 
+    def test_partial_overlap_bounds_account_for_known_mismatches_and_residual_weight(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(30)
+        result = explore(30, frame.iloc[::-1])
+        self.assertAlmostEqual(result["Documented overlap %"].iloc[0], 30)
+        self.assertAlmostEqual(result["Conditional max overlap %"].iloc[0], 80)
+        self.assertAlmostEqual(result["SPY disclosed %"].iloc[0], 85)
+        self.assertAlmostEqual(result["QQQ disclosed %"].iloc[0], 65)
+        full = pd.DataFrame({"Symbol": ["A", "B"], "SPY": [0.4, 0.6], "QQQ": [0.7, 0.3]})
+        full_row = explore(30, full).iloc[0]
+        self.assertAlmostEqual(full_row["Documented overlap %"], 70)
+        self.assertAlmostEqual(full_row["Conditional max overlap %"], 70)
+
+    def test_partial_overlap_rejects_ambiguous_weights(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(30)
+        with self.assertRaisesRegex(ValueError, "unique symbol"):
+            explore(30, pd.concat([frame, frame.iloc[[0]]], ignore_index=True))
+        with self.assertRaisesRegex(ValueError, "whole fund"):
+            explore(30, frame.assign(SPY=[0.9, 0.3, None, None]))
+        with self.assertRaisesRegex(ValueError, "fractions"):
+            explore(30, frame.assign(QQQ=["unknown", "0.15", None, "0.3"]))
+
     def test_intraday_average_restarts_at_session_boundary(self):
         price = [10, 14, 9]
         f = pd.DataFrame({'Bar start': ['2025-04-07T09:30:00-04:00', '2025-04-07T09:45:00-04:00',

@@ -312,13 +312,13 @@ How much of the US semiconductor peer group is represented by its largest disclo
 
 ### 30. Estimate overlap from two top-holdings lists
 
-What minimum shared equity weight can you document for SPY and QQQ?
+What shared weight can you document for SPY and QQQ, and how much more might the undisclosed holdings add?
 
 **Saved evidence:** `Cumulative overlap %` = **7.701** (row 1 of 7; captured 2026-11-27T15:22:57+00:00). [Lesson](../lessons/30_fund_overlap.html) · [Calculation](../examples/30_fund_overlap.py)
 
-**Financial cross-check:** Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.
+**Financial cross-check:** Sum the smaller weights to get documented overlap. Then ask how much remaining fund weight can match names shown by only one fund. A conditional upper bound is not a forecast of total overlap.
 
-**Limit:** Disclosed overlap is not total overlap; omitted holdings may overlap too. Differing disclosure dates weaken the comparison.
+**Limit:** These bounds are conditional on exact whole-fund weights for the same date and comparable identifiers in fully invested, long-only portfolios. The provider snapshot does not establish those conditions.
 
 ## Markets, currencies and sessions
 

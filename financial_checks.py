@@ -119,7 +119,7 @@ CHECKS = {
     ),
     '30_fund_overlap': (
         'Cumulative overlap %',
-        'Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.',
+        'Sum the smaller weights to get documented overlap. Then ask how much remaining fund weight can match names shown by only one fund. A conditional upper bound is not a forecast of total overlap.',
     ),
     '31_korean_listings': (
         'Close KRW',

@@ -131,7 +131,7 @@ READINGS = {
         '{Symbol} has {Industry weight %}% of the reported industry weight. Its leader-relative value of {Leader = 1} is a multiple of the largest visible weight, not an additional allocation.', 2),
     '30_fund_overlap': Reading(
         'The two top-holdings Series are indexed by ticker. Combining them produces one row per disclosed symbol with separate SPY and QQQ weights. A blank means a weight was not disclosed in this slice, not that the fund owns no shares.',
-        '`dropna(subset=...)` keeps only demonstrably shared holdings. For each one, `min(axis=1)` takes the smaller weight: only that much exposure can be present in both funds. Summing those minima after converting to percent measures documented overlap; larger weights must not be counted twice.',
+        '`dropna(subset=...)` keeps only demonstrably shared holdings. For each one, `min(axis=1)` takes the smaller weight: only that much exposure can be present in both funds. Summing those minima after converting to percent measures documented overlap. For a conditional upper bound, match each fund’s unreported weight against the other fund’s unpaired disclosed names, then match remaining unknown weight.',
         'For {Symbol}, compare the raw fund fractions {SPY} and {QQQ}. The smaller contributes {Shared weight %}% of shared exposure. Including preceding disclosed matches gives {Cumulative overlap %}% so far; holdings outside these lists could add more.', 2),
     '31_korean_listings': Reading(
         'Treat the six-digit codes and `.KS` suffixes as strings, not numbers: leading zeros identify these listings. Selecting Close leaves one price column per requested symbol. Reindexing keeps both identifiers even on dates where only one price is available.',
