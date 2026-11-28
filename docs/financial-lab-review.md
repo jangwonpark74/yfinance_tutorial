@@ -546,7 +546,7 @@ How much does dispersion reduce the constant daily rate equivalent to the observ
 
 **Saved evidence:** `Gap bp` = **0.326** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/52_growth_drag.html) · [Calculation](../examples/52_growth_drag.py)
 
-**Financial cross-check:** Compare a steady path with an alternating path that has the same arithmetic mean. The growth gap is a consequence of compounding, not a fee that a manager charged.
+**Financial cross-check:** Compare a steady path with an alternating path of equal arithmetic mean. Test whether the second-order estimate still matches the exact compounded gap when daily moves are large.
 
 **Limit:** This gap describes observed variability; it is not a separate cost to subtract from realized wealth.
 

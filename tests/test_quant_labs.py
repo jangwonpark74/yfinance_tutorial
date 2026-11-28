@@ -21,6 +21,21 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_second_order_growth_gap_tracks_small_moves_but_misses_large_moves(self):
+        run = lesson(52).explore
+        rows = run(panel({"Steady": [100, 100, 100], "Small": [100, 101, 99.99],
+                          "Large": [100, 150, 75], "Positive mean": [100, 130, 117]}))
+        rows = rows.set_index("Asset")
+        self.assertAlmostEqual(rows.at["Steady", "Gap bp"], 0)
+        self.assertAlmostEqual(rows.at["Steady", "Second-order gap bp"], 0)
+        self.assertAlmostEqual(rows.at["Small", "Second-order gap bp"], 0.5)
+        self.assertLess(abs(rows.at["Small", "Exact minus approximate bp"]), 0.00002)
+        exact_large = 10000 * (1 - np.sqrt(0.75))
+        self.assertAlmostEqual(rows.at["Large", "Gap bp"], exact_large)
+        self.assertAlmostEqual(rows.at["Large", "Second-order gap bp"], 1250)
+        self.assertAlmostEqual(rows.at["Large", "Exact minus approximate bp"], exact_large - 1250)
+        self.assertAlmostEqual(rows.at["Positive mean", "Second-order gap bp"], 200 / 1.1)
+
     def test_covariance_shrinkage_condition_and_later_risk_can_disagree(self):
         lab = lesson(76)
         training, later_a, later_b = lab.synthetic_returns()

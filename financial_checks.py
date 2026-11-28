@@ -207,7 +207,7 @@ CHECKS = {
     ),
     '52_growth_drag': (
         'Gap bp',
-        'Compare a steady path with an alternating path that has the same arithmetic mean. The growth gap is a consequence of compounding, not a fee that a manager charged.',
+        'Compare a steady path with an alternating path of equal arithmetic mean. Test whether the second-order estimate still matches the exact compounded gap when daily moves are large.',
     ),
     '53_payoff_expectancy': (
         'Loss contribution bp',
