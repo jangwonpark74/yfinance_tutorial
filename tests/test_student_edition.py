@@ -479,6 +479,16 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_probability_budget_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/120_logistic_budget.py", "--budget-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"Cheaper open.*24\s+24\s+2449\.224\s+2401\.200\s+24\.012")
+        self.assertRegex(result, r"(?m)^\s*Above limit.*24\s+0.*2449\.224$")
+        self.assertRegex(result, r"Below one share\s+50\.000\s+0\s+0")
+
     def test_model_veto_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/119_consensus_entry.py", "--veto-case"],
