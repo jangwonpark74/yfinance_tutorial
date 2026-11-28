@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Audit a lagged, unlevered volatility target"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A risk target is a speed limit for exposure, not a promised outcome. After large swings the rule holds less of the fund; after quiet periods it can hold more, but it never invests more than the available capital in this example.</p><p><strong>How to read this example.</strong> Compare the risk actually experienced with the target. Sudden shocks can arrive before the estimate responds, and the cash limit can prevent reaching the target in very quiet periods. Missing the target does not necessarily mean the rule was calculated incorrectly.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare both realized volatilities over the same eligible returns. Only the managed account has a target; the exposure cap and delayed estimate can leave it above or below that target.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>If cash earns zero and exposure to SPY is fixed at w for an interval, that interval’s estimated volatility scales by w. An annualized estimate of 20% calls for half exposure to target 10%; a 5% estimate would call for double exposure, which this cash-only rule caps at one. The estimate is delayed before application. A surprise move or a long quiet period at the cap can therefore leave realized volatility on either side of the target.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare realized volatility on matched dates. Separate sizing-time shortfall (a positive estimate that would need leverage, or a zero estimate) from realized volatility that misses the target despite the forecast.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>If cash earns zero and exposure to SPY is fixed at w for an interval, that interval’s estimated volatility scales by w. An annualized estimate of 20% calls for half exposure to target 10%; a 5% estimate would call for double exposure, which this cash-only rule caps at one. The estimate is delayed before application. A surprise move or a long quiet period at the cap can therefore leave realized volatility on either side of the target. Estimated post-sizing volatility is exposure times the delayed asset estimate, not the standard deviation of the realized strategy returns. Count strictly positive estimates below target as leverage-needed days. A zero estimate is reported separately: no finite exposure reaches a positive target in that model; this classroom policy holds 100% SPY as its explicit fallback, not a risk guarantee.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Volatility targeting</dt><dd>Adjusting exposure inversely with an estimated volatility to aim for a risk scale. The size for a future holding uses delayed historical estimates rather than future realized volatility.</dd><dt>Exposure cap</dt><dd>An upper bound on invested exposure. Capping at one prevents leveraged exposure here, so low estimated volatility does not force the strategy to reach its target.</dd><dt>Target versus realized risk</dt><dd>The target is a sizing input; realized risk is measured from subsequent strategy returns. Estimation error, delay and the cap can make them differ.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 97</p>
@@ -101,7 +101,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Exposure equals target volatility divided by estimated asset volatility, capped at 100%. Two shifts place a full close between the risk estimate and earned return. With zero estimated variance the cap binds; warm-up dates are excluded for both policies.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>97_capped_vol_target.py</span></div>
+<p>Exposure equals target volatility divided by estimated asset volatility, capped at 100%. Two shifts place a full close between the risk estimate and earned return. The mean sizing estimate averages the volatility forecast after scaling by each session’s exposure; it is not the volatility of realized returns. A positive estimate below 10% needs leverage to reach target; zero estimates are counted separately. Both policies drop the same warm-up dates.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>97_capped_vol_target.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -126,12 +126,13 @@
 22
 23
 24
-25</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+25
+26
+27
+28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
-    <span class="n">vol</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
-    <span class="n">risk</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.10</span> <span class="o">/</span> <span class="n">risk</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">risk</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">audit</span> <span class="o">=</span> <span class="n">sizing</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need two evaluated returns after volatility warm-up and execution lag'</span><span class="p">)</span>
     <span class="n">benchmark</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
@@ -139,7 +140,7 @@
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">ret</span><span class="p">,</span> <span class="n">exposure</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="p">[</span>
         <span class="p">(</span><span class="s2">"Buy and hold"</span><span class="p">,</span> <span class="n">benchmark</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"Capped target"</span><span class="p">,</span> <span class="n">managed</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mf">10.0</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Capped target"</span><span class="p">,</span> <span class="n">managed</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">TARGET</span><span class="p">),</span>
     <span class="p">]:</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
@@ -148,6 +149,11 @@
                 <span class="s2">"Target %"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
                 <span class="s2">"Evaluated returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ret</span><span class="p">),</span>
                 <span class="s2">"Mean exposure %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
+                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
+                <span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -161,6 +167,9 @@
       <th>Target %</th>
       <th>Evaluated returns</th>
       <th>Mean exposure %</th>
+      <th>Mean sizing estimate %</th>
+      <th>Leverage-needed days</th>
+      <th>Zero-estimate days</th>
     </tr>
   </thead>
   <tbody>
@@ -170,6 +179,9 @@
       <td>—</td>
       <td>479</td>
       <td>100.000</td>
+      <td>12.288</td>
+      <td>&lt;NA&gt;</td>
+      <td>&lt;NA&gt;</td>
     </tr>
     <tr>
       <td>Capped target</td>
@@ -177,9 +189,12 @@
       <td>10.000</td>
       <td>479</td>
       <td>82.588</td>
+      <td>9.672</td>
+      <td>129</td>
+      <td>0</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> Capped target has 82.588% average exposure and 10.255% realized annualized volatility.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> Capped target has 82.588% average exposure and 10.255% realized annualized volatility, against 9.672% mean sizing-time volatility.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/97_capped_vol_target.py">97_capped_vol_target.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>97_capped_vol_target.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -226,7 +241,26 @@
 42
 43
 44
-45</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -242,12 +276,26 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
 
 
+<span class="n">TARGET</span> <span class="o">=</span> <span class="mf">0.10</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sizing</span><span class="p">(</span><span class="n">returns</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Map each earned return to a risk estimate ending two observed closes earlier."""</span>
+    <span class="n">risk</span> <span class="o">=</span> <span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="p">(</span><span class="n">TARGET</span> <span class="o">/</span> <span class="n">risk</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Asset estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="p">,</span>
+        <span class="s2">"Exposure"</span><span class="p">:</span> <span class="n">weight</span><span class="p">,</span>
+        <span class="s2">"Managed estimate"</span><span class="p">:</span> <span class="n">risk</span> <span class="o">*</span> <span class="n">weight</span><span class="p">,</span>
+        <span class="s2">"Leverage needed"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">risk</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">TARGET</span><span class="p">),</span>
+        <span class="s2">"Zero estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+    <span class="p">})</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
-    <span class="n">vol</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
-    <span class="n">risk</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.10</span> <span class="o">/</span> <span class="n">risk</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">risk</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">audit</span> <span class="o">=</span> <span class="n">sizing</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need two evaluated returns after volatility warm-up and execution lag'</span><span class="p">)</span>
     <span class="n">benchmark</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
@@ -255,7 +303,7 @@
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">ret</span><span class="p">,</span> <span class="n">exposure</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="p">[</span>
         <span class="p">(</span><span class="s2">"Buy and hold"</span><span class="p">,</span> <span class="n">benchmark</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"Capped target"</span><span class="p">,</span> <span class="n">managed</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mf">10.0</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Capped target"</span><span class="p">,</span> <span class="n">managed</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">TARGET</span><span class="p">),</span>
     <span class="p">]:</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
@@ -264,6 +312,11 @@
                 <span class="s2">"Target %"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
                 <span class="s2">"Evaluated returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ret</span><span class="p">),</span>
                 <span class="s2">"Mean exposure %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
+                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span>
+                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
+                <span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -271,7 +324,7 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Remove the cap in a research copy and count observations that would need leverage.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Drive the price path nearly flat. Which periods would need leverage, and how does a zero-volatility estimate differ?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Zero cash return, no fees and no leverage in the base rule. Trailing volatility cannot guarantee future realized volatility.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/96_cost_sensitivity.html">← Stress a rebalancing rule with one-way costs</a><a class="" href="../lessons/98_var_exceptions.html">Next: Backtest rolling historical VaR exceptions →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

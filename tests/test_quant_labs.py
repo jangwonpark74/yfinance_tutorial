@@ -133,6 +133,26 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(out.loc['Buy and hold', 'Target %']))
         self.assertEqual(out.loc['Capped target', 'Target %'], 10)
         self.assertEqual(out['Realized vol %'].tolist(), [0., 0.])
+        self.assertEqual(out.loc['Capped target', 'Mean sizing estimate %'], 0.)
+        self.assertEqual(out.loc['Capped target', 'Zero-estimate days'], 2)
+        self.assertEqual(out.loc['Capped target', 'Leverage-needed days'], 0)
+        self.assertTrue(pd.isna(out.loc['Buy and hold', 'Leverage-needed days']))
+
+    def test_volatility_sizing_discloses_cap_shortfall_and_lag(self):
+        calculator = lesson(97)
+        returns = pd.Series(np.resize([0.001, -0.001], 30))
+        low = calculator.sizing(returns)
+        self.assertEqual(low.index[0], 22)
+        self.assertTrue(low["Leverage needed"].all())
+        self.assertTrue(low.Exposure.eq(1).all())
+        self.assertTrue(low["Managed estimate"].lt(0.10).all())
+        changed = returns.copy()
+        changed.loc[24] = 0.10
+        after_shock = calculator.sizing(changed)
+        pd.testing.assert_frame_equal(after_shock.loc[:25], low.loc[:25])
+        self.assertFalse(after_shock.loc[26, "Leverage needed"])
+        self.assertLess(after_shock.loc[26, "Exposure"], 1)
+        self.assertAlmostEqual(after_shock.loc[26, "Managed estimate"], 0.10)
 
     def test_compounding_cancels_a_round_trip_without_summing_returns(self):
         f = panel({"SPY": [100, 125, 100]})

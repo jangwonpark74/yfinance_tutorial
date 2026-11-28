@@ -341,6 +341,18 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
 
+    def test_volatility_target_separates_sizing_and_realized_risk_in_the_extracted_course(self):
+        subprocess.run([sys.executable, "examples/97_capped_vol_target.py", "--csv", "sizing.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        replay = pd.read_csv(self.unpacked / "sizing.csv").set_index("Policy")
+        passive, managed = replay.loc["Buy and hold"], replay.loc["Capped target"]
+        self.assertEqual(passive["Evaluated returns"], managed["Evaluated returns"])
+        self.assertTrue(pd.isna(passive["Leverage-needed days"]))
+        self.assertGreater(managed["Mean sizing estimate %"], 0)
+        self.assertLessEqual(managed["Mean sizing estimate %"], 10)
+        self.assertLessEqual(managed["Leverage-needed days"] + managed["Zero-estimate days"],
+                             managed["Evaluated returns"])
+
     def test_turnover_legs_reconcile_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/95_drift_turnover.py", "--csv", "turnover.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
