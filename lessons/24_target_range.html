@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Put analyst targets on one scale"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A price target is an analyst’s estimate of what a share might be worth, not an offer to buy it from you. Comparing low, middle and high targets with the same current quote shows how differently analysts value the business.</p><p><strong>How to read this example.</strong> Read the distance to each target as a conditional change from the quote. The high target is an optimistic case, not the expected return; the middle target is not a guaranteed floor. A wide range is a prompt to inspect the assumptions behind it.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Target distance uses the current share price as its base. A $120 target is 20% above a $100 share, but if the share rises to $120 with no analyst revision, the distance falls to zero. Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean and high summarize targets; they are not outcomes with known probabilities or a forecast of dividend-inclusive return.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Recompute the distance from a common quote. For two dated snapshots, reconcile the quote and target effects before calling a lower distance a downgrade. These are price-only scenarios, not expected returns.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Target distance uses the current share price as its base. A $120 target is 20% above a $100 share, but if the share rises to $120 with no analyst revision, the distance falls to zero. Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean and high summarize targets; they are not outcomes with known probabilities or a forecast of dividend-inclusive return.</p><p>For two snapshots, use a price-first bridge. Hold the old target fixed and move the price to its new level: the difference in distance is the quote effect. Then change the target at the new price: that is the target-summary effect. The two components add to the total distance change, in percentage points. Order matters for attributing the interaction, so state the convention. In the fictional median example, $120 on $100 becomes $126 on $110: a higher target, but distance falls from 20% to about 14.55%. The quote effect is about −10.91 points and the target effect is +5.45 points.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Price target</dt><dd>An analyst’s projected price under a stated horizon and assumptions. The provider’s target summary is an expectations snapshot, not a guaranteed payoff or an executable quote.</dd><dt>Mean versus median</dt><dd>The mean averages all values; the median is the middle ranked value. Extreme targets can pull the mean away from the median, so keep their labels distinct.</dd><dt>Target distance</dt><dd>Target / current quote − 1, displayed in percent. A target of 110 against 100 is 10% above the quote; the calculation assigns no probability of reaching it.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 24</p>
@@ -101,16 +101,66 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>to_numeric(errors=&quot;coerce&quot;)</code> makes an unreadable current quote missing instead of doing arithmetic on text. Divide a target by the positive quote to get a factor, then subtract one to measure distance from today rather than a fraction of today. Mean and median remain different rows.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>24_target_range.py</span></div>
+<p><code>to_numeric(errors=&quot;coerce&quot;)</code> makes an unreadable current quote missing instead of doing arithmetic on text. Divide a target by the positive quote to get a factor, then subtract one to measure distance from today rather than a fraction of today. Mean and median remain different rows. The student bridge pairs the same statistic across two dated snapshots and attributes the quote move first.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>24_target_range.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
 4
-5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">current</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"Distance %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">]</span> <span class="o">/</span> <span class="n">current</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">current</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)}</span>
-    <span class="p">)</span></code></pre></div></section>
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Distance %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)})</span>
+    <span class="k">if</span> <span class="s2">"Snapshot date"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Snapshot date"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">dates</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly two ISO snapshot dates"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unknown target statistic"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"Snapshot date"</span><span class="p">,</span> <span class="s2">"Statistic"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"duplicate statistic within a snapshot"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">current</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"each snapshot must use one common share price"</span><span class="p">)</span>
+    <span class="n">earlier</span><span class="p">,</span> <span class="n">later</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+    <span class="n">old</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Statistic"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">],</span> <span class="s2">"Prior target"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
+                        <span class="s2">"Prior current"</span><span class="p">:</span> <span class="n">current</span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">earlier</span><span class="p">)]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Statistic"</span><span class="p">)</span>
+    <span class="n">prior_target</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"Prior target"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">later</span><span class="p">))</span>
+    <span class="n">prior_current</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"Prior current"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">later</span><span class="p">))</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="n">prior_target</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">prior_current</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">target</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">current</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">quote_effect</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">prior_target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="n">prior_target</span> <span class="o">/</span> <span class="n">prior_current</span><span class="p">)</span>
+    <span class="n">target_effect</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">target</span> <span class="o">-</span> <span class="n">prior_target</span><span class="p">)</span> <span class="o">/</span> <span class="n">current</span><span class="p">)</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="n">prior_target</span> <span class="o">/</span> <span class="n">prior_current</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Distance change pp"</span><span class="p">:</span> <span class="n">change</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">),</span>
+                            <span class="s2">"Quote effect pp"</span><span class="p">:</span> <span class="n">quote_effect</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">),</span>
+                            <span class="s2">"Target effect pp"</span><span class="p">:</span> <span class="n">target_effect</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">)})</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+                                <span class="s2">"Snapshot date"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span>
+                            <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:21:57+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -178,7 +228,32 @@
 25
 26
 27
-28</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -198,15 +273,40 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">current</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"Distance %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">]</span> <span class="o">/</span> <span class="n">current</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">current</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)}</span>
-    <span class="p">)</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Distance %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)})</span>
+    <span class="k">if</span> <span class="s2">"Snapshot date"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Snapshot date"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">dates</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly two ISO snapshot dates"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unknown target statistic"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"Snapshot date"</span><span class="p">,</span> <span class="s2">"Statistic"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"duplicate statistic within a snapshot"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">current</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"each snapshot must use one common share price"</span><span class="p">)</span>
+    <span class="n">earlier</span><span class="p">,</span> <span class="n">later</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+    <span class="n">old</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Statistic"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">],</span> <span class="s2">"Prior target"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
+                        <span class="s2">"Prior current"</span><span class="p">:</span> <span class="n">current</span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">earlier</span><span class="p">)]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Statistic"</span><span class="p">)</span>
+    <span class="n">prior_target</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"Prior target"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">later</span><span class="p">))</span>
+    <span class="n">prior_current</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Statistic"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"Prior current"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">later</span><span class="p">))</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="n">prior_target</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">prior_current</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">target</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">current</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">quote_effect</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">prior_target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="n">prior_target</span> <span class="o">/</span> <span class="n">prior_current</span><span class="p">)</span>
+    <span class="n">target_effect</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">target</span> <span class="o">-</span> <span class="n">prior_target</span><span class="p">)</span> <span class="o">/</span> <span class="n">current</span><span class="p">)</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">/</span> <span class="n">current</span> <span class="o">-</span> <span class="n">prior_target</span> <span class="o">/</span> <span class="n">prior_current</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Distance change pp"</span><span class="p">:</span> <span class="n">change</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">),</span>
+                            <span class="s2">"Quote effect pp"</span><span class="p">:</span> <span class="n">quote_effect</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">),</span>
+                            <span class="s2">"Target effect pp"</span><span class="p">:</span> <span class="n">target_effect</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">complete</span><span class="p">)})</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+                                <span class="s2">"Snapshot date"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span>
+                            <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare mean versus median. What would one unusually high target do to each?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.</p></section></div>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a target that rose while its distance from the share price fell. Can you reconcile the change from the two effects?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Target distance is not an expected return or a probability. A changing summary may reflect contributor changes rather than revisions by the same analysts; the live response is not a vintage archive.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/23_rating_mix.html">← Turn rating counts into a distribution</a><a class="" href="../lessons/25_asset_mix.html">Next: Read a fund’s asset mix →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

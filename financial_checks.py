@@ -95,7 +95,7 @@ CHECKS = {
     ),
     '24_target_range': (
         'Distance %',
-        'Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.',
+        'Recompute the distance from a common quote. For two dated snapshots, reconcile the quote and target effects before calling a lower distance a downgrade. These are price-only scenarios, not expected returns.',
     ),
     '25_asset_mix': (
         'Weight %',

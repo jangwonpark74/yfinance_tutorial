@@ -4,11 +4,11 @@ How far are high, median and low targets from the same quoted price?
 
 Read the current price and target summary from a single MSFT response.
 Reshape targets into named rows so mean and median are not confused.
-Scale each target relative to current price and compare the resulting distances.
+Scale each target relative to current price. For the two synthetic snapshots, separate the effect of the share price from the effect of a changing target summary.
 
-Compare mean versus median. What would one unusually high target do to each?
+Find a target that rose while its distance from the share price fell. Can you reconcile the change from the two effects?
 
-Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.
+Target distance is not an expected return or a probability. A changing summary may reflect contributor changes rather than revisions by the same analysts; the live response is not a vintage archive.
 
 Theory
 ------
@@ -17,6 +17,15 @@ share, but if the share rises to $120 with no analyst revision, the distance fal
 Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean
 and high summarize targets; they are not outcomes with known probabilities or a forecast of
 dividend-inclusive return.
+
+For two snapshots, use a price-first bridge. Hold the old target fixed and move
+the price to its new level: the difference in distance is the quote effect.
+Then change the target at the new price: that is the target-summary effect.
+The two components add to the total distance change, in percentage points.
+Order matters for attributing the interaction, so state the convention.
+In the fictional median example, $120 on $100 becomes $126 on $110:
+a higher target, but distance falls from 20% to about 14.55%. The quote
+effect is about −10.91 points and the target effect is +5.45 points.
 """
 
 import pandas as pd
@@ -39,10 +48,35 @@ def fetch():
 
 
 def explore(frame):
-    current = pd.to_numeric(frame["Current"], errors="coerce")
-    return frame.assign(
-        **{"Distance %": 100 * (frame["Target"] / current.where(current > 0) - 1)}
-    )
+    current = lab.usable_prices(pd.to_numeric(frame["Current"], errors="coerce"))
+    target = lab.usable_prices(pd.to_numeric(frame["Target"], errors="coerce"))
+    result = frame.assign(**{"Distance %": 100 * (target / current - 1)})
+    if "Snapshot date" not in frame:
+        return result
+
+    dates = frame["Snapshot date"]
+    if not lab.valid_session_dates(dates).all() or dates.nunique() != 2:
+        raise ValueError("need exactly two ISO snapshot dates")
+    if not frame["Statistic"].isin(["low", "median", "mean", "high"]).all():
+        raise ValueError("unknown target statistic")
+    if frame.duplicated(["Snapshot date", "Statistic"]).any():
+        raise ValueError("duplicate statistic within a snapshot")
+    if current.groupby(dates).nunique().gt(1).any():
+        raise ValueError("each snapshot must use one common share price")
+    earlier, later = sorted(dates.unique())
+    old = pd.DataFrame({"Statistic": frame["Statistic"], "Prior target": target,
+                        "Prior current": current}).loc[dates.eq(earlier)].set_index("Statistic")
+    prior_target = frame["Statistic"].map(old["Prior target"]).where(dates.eq(later))
+    prior_current = frame["Statistic"].map(old["Prior current"]).where(dates.eq(later))
+    complete = prior_target.notna() & prior_current.notna() & target.notna() & current.notna()
+    quote_effect = 100 * (prior_target / current - prior_target / prior_current)
+    target_effect = 100 * ((target - prior_target) / current)
+    change = 100 * (target / current - prior_target / prior_current)
+    return result.assign(**{"Distance change pp": change.where(complete),
+                            "Quote effect pp": quote_effect.where(complete),
+                            "Target effect pp": target_effect.where(complete)}).sort_values(
+                                "Snapshot date", kind="stable"
+                            ).reset_index(drop=True)
 
 
 if __name__ == "__main__":

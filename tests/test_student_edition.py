@@ -100,6 +100,20 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_target_distance_bridge_reconciles_in_the_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "targets.csv"
+            subprocess.run(
+                [sys.executable, "examples/24_target_range.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index(["Snapshot date", "Statistic"])
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        row = rows.loc[("2025-02-10", "median")]
+        self.assertAlmostEqual(row["Distance change pp"], row["Quote effect pp"] + row["Target effect pp"])
+        self.assertLess(row["Distance change pp"], 0)
+        self.assertGreater(row["Target effect pp"], 0)
+
     def test_exact_tail_mass_is_exported_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "tail.csv"
