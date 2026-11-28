@@ -21,6 +21,14 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_square_root_impact_changes_net_edge_without_changing_fill_assumptions(self):
+        rows = lesson(135).size_impact_case().set_index("Case")
+        np.testing.assert_allclose(rows["Order USD"], [10000, 22500, 40000])
+        np.testing.assert_allclose(rows["Impact bp"], [10, 15, 20])
+        np.testing.assert_allclose(rows["Impact USD"], [10, 33.75, 80])
+        np.testing.assert_allclose(rows["Linear fee USD"], [5, 11.25, 20])
+        np.testing.assert_allclose(rows["Net USD"], [5, 0, -20], atol=1e-10)
+
     def test_ewma_decay_comparison_uses_only_returns_before_the_forecast_date(self):
         moves = np.array([0.0] * 20 + [0.25, 0.0, 0.0])
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})

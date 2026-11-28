@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#sector-comparison">Sector comparison</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Audit an ensemble at two execution costs"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A backtest can look appealing until small execution charges accumulate. This lab keeps SPY entry decisions fixed and charges more for each purchase and sale. That isolates a question an investor can use: does the result depend on unusually cheap trading?</p><p><strong>How to read this example.</strong> Compare the two ending balances, not just the fee on the first order. Higher costs leave less cash for later trades and may reduce the number of whole shares bought. Both balances are simulations on observed prices, not broker statements.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>The two accounts use the same averaged model forecasts and requested fractions, including the entry gate calculated at the base fee. Only execution fees change. This isolates the stress of charging more for an unchanged policy; it does not ask which policy would be optimal at the higher fee. A new fee affects both current buying power and accumulated cash. Consequently the whole-share counts can diverge, and tripling the per-side fee need not triple the final dollar drag.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
+<p class="cross-check"><strong>Financial cross-check.</strong> Reconcile the fixed-cost ledgers on identical decisions. In the separate synthetic size case, reconcile the linear charge and nonlinear impact in dollars before comparing net edge across sizes.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>The two accounts use the same averaged model forecasts and requested fractions, including the entry gate calculated at the base fee. Only execution fees change. This isolates the stress of charging more for an unchanged policy; it does not ask which policy would be optimal at the higher fee. A new fee affects both current buying power and accumulated cash. Consequently the whole-share counts can diverge, and tripling the per-side fee need not triple the final dollar drag.</p><p>Separate synthetic size case: run python examples/135_execution_stress.py --impact-case from the course root. Model one full fill with $1 million average daily dollar volume, 2% daily volatility, a coefficient of 0.5, 20 bp gross edge and a 5 bp linear charge. For notional Q, charge a modeled impact rate of 0.5 × 2% × √(Q / $1 million). Q divided by daily volume is a size-to-ADV proxy, not realized intraday participation. The $10,000 order nets +$5 and the $40,000 order nets −$20. Quadrupling size doubles the impact rate but multiplies dollar impact by eight. Break-even is $22,500, where impact uses the 15 bp left after the linear charge. This prespecified shape and coefficient are not calibrated to SPY or Korean equities. There is no separate exit leg, fill model, spread, opportunity cost or proof of a tradable capacity limit.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
 <p>After costs, <b>6 of 11</b> sector accounts made money and <b>11 of 11</b> beat daily entry in their own ETF. These answer different questions: staying in cash can beat a losing comparator without earning anything.</p>
 <p>One US-listed ETF per S&amp;P 500 sector, in sector order. Each starts with its own $10,000. The model is fitted separately on each ETF’s earlier observations; only the fitting procedure is shared. All rows use the same 250 observed sessions (2025-01-02 to 2025-12-31), opening limit, same-day exit and 5 bp per side. Daily entry is the same trade attempted every session, not overnight buy-and-hold. Drawdown is the worst fall from a previous closing account high. The stress column reruns the same allocations at 15 bp per side.</p>
 <p><b>What if you simply held the ETF?</b> Passive hold uses adjusted closes from the close before the first test session through the final close, including overnight moves and distributions, before investor trading costs. It is an alternative use of the money, not a test with identical market exposure.</p>
@@ -2151,7 +2151,48 @@
 33
 34
 35
-36</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ridge</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">GradientBoostingRegressor</span>
@@ -2185,8 +2226,41 @@
     <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="n">refit</span><span class="o">=</span><span class="mi">63</span><span class="p">,</span> <span class="n">stress</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">size_impact_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Fictional single-event sizing stress, separate from the historical replay."""</span>
+    <span class="n">adv_usd</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+    <span class="n">daily_vol</span> <span class="o">=</span> <span class="mf">0.02</span>
+    <span class="n">coefficient</span> <span class="o">=</span> <span class="mf">0.5</span>
+    <span class="n">gross_bp</span><span class="p">,</span> <span class="n">linear_bp</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">5</span>
+    <span class="n">impact_scale_bp</span> <span class="o">=</span> <span class="mi">10_000</span> <span class="o">*</span> <span class="n">coefficient</span> <span class="o">*</span> <span class="n">daily_vol</span>
+    <span class="n">break_even</span> <span class="o">=</span> <span class="n">adv_usd</span> <span class="o">*</span> <span class="p">((</span><span class="n">gross_bp</span> <span class="o">-</span> <span class="n">linear_bp</span><span class="p">)</span> <span class="o">/</span> <span class="n">impact_scale_bp</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">notional</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Small"</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Break-even"</span><span class="p">,</span> <span class="n">break_even</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Large"</span><span class="p">,</span> <span class="mi">40_000</span><span class="p">)):</span>
+        <span class="n">size_to_adv</span> <span class="o">=</span> <span class="n">notional</span> <span class="o">/</span> <span class="n">adv_usd</span>
+        <span class="n">impact_bp</span> <span class="o">=</span> <span class="n">impact_scale_bp</span> <span class="o">*</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">size_to_adv</span><span class="p">)</span>
+        <span class="n">gross</span><span class="p">,</span> <span class="n">linear</span><span class="p">,</span> <span class="n">impact</span> <span class="o">=</span> <span class="p">(</span><span class="n">notional</span> <span class="o">*</span> <span class="n">bp</span> <span class="o">/</span> <span class="mi">10_000</span> <span class="k">for</span> <span class="n">bp</span> <span class="ow">in</span> <span class="p">(</span><span class="n">gross_bp</span><span class="p">,</span> <span class="n">linear_bp</span><span class="p">,</span> <span class="n">impact_bp</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"Case"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
+            <span class="s2">"Order USD"</span><span class="p">:</span> <span class="n">notional</span><span class="p">,</span>
+            <span class="s2">"Size to ADV %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">size_to_adv</span><span class="p">,</span>
+            <span class="s2">"Gross bp"</span><span class="p">:</span> <span class="n">gross_bp</span><span class="p">,</span>
+            <span class="s2">"Linear fee bp"</span><span class="p">:</span> <span class="n">linear_bp</span><span class="p">,</span>
+            <span class="s2">"Impact bp"</span><span class="p">:</span> <span class="n">impact_bp</span><span class="p">,</span>
+            <span class="s2">"Gross USD"</span><span class="p">:</span> <span class="n">gross</span><span class="p">,</span>
+            <span class="s2">"Linear fee USD"</span><span class="p">:</span> <span class="n">linear</span><span class="p">,</span>
+            <span class="s2">"Impact USD"</span><span class="p">:</span> <span class="n">impact</span><span class="p">,</span>
+            <span class="s2">"Net USD"</span><span class="p">:</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">linear</span> <span class="o">-</span> <span class="n">impact</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--impact-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Synthetic size impact: one full fill; not calibrated to market data."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">size_impact_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Export the ledger and reconcile the final base and stressed equity. Which differences come from per-share costs and which from buying fewer whole shares later?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/134_two_model_budget.html">← Give direction and risk to different models</a><a class="" href="../lessons/136_mean_reversion_zscore.html">Next: Buy a dip below the recent mean →</a></nav></article></div></div>
