@@ -335,7 +335,7 @@ CHECKS = {
     ),
     '84_trend_delay': (
         'Delayed',
-        'Trace one signal reversal through both wealth paths and identify the first interval each convention can earn. A better idealized path is not a price at which a real order was shown to fill.',
+        'Trace a disagreement row back to both signal closes and the common start of the earned interval. Reconcile the signed return difference without assuming a real fill at either close.',
     ),
     '85_breakout_state': (
         'Held for interval',

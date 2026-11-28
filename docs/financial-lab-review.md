@@ -870,9 +870,9 @@ How unusual was today’s return relative to the preceding 20 observations?
 
 How sensitive is a trend illustration to when a closing signal can first be traded?
 
-**Saved evidence:** `Delayed` = **100.000** (row 1 of 23; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/84_trend_delay.html) · [Calculation](../examples/84_trend_delay.py)
+**Saved evidence:** `Delayed` = **100.000** (row 1 of 43; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/84_trend_delay.html) · [Calculation](../examples/84_trend_delay.py)
 
-**Financial cross-check:** Trace one signal reversal through both wealth paths and identify the first interval each convention can earn. A better idealized path is not a price at which a real order was shown to fill.
+**Financial cross-check:** Trace a disagreement row back to both signal closes and the common start of the earned interval. Reconcile the signed return difference without assuming a real fill at either close.
 
 **Limit:** The first path assumes idealized execution at the signal close. Both omit costs and pay zero on cash.
 

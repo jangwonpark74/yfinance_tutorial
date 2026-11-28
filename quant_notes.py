@@ -308,7 +308,8 @@ QUANT_READINGS = {
     "84_trend_delay": (
         "One shift uses the decision close as the assumed fill; two shifts allow a full interval "
         "before the first earned return. Dropping warm-up jointly gives both curves identical "
-        "evaluation dates. The first plotted point already includes its first earned return.",
+        "evaluation dates. The first plotted point already includes its first earned return. "
+        "The ledger retains every disagreement and identifies the prior closes used by each rule.",
         "Through {Date}, the immediate-close convention reaches {Idealized} and the delayed "
         "convention reaches {Delayed}.",
         1,
@@ -751,7 +752,7 @@ QUANT_VIEWS = {
         "Date",
         ("Idealized", "Delayed"),
         "Wealth from 100 before first evaluation interval",
-        "Both paths use the same rule and sample. Only timing differs.",
+        "Both paths use the same sample. Between wealth snapshots, all intervals with differing exposure are retained.",
     ),
     85: (
         "lines",
