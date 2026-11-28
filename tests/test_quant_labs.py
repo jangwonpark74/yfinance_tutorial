@@ -21,6 +21,25 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_standalone_winner_can_lose_once_performance_windows_are_matched(self):
+        lab = lesson(50)
+        marks, eligible = lab.window_case()
+        coverage, standalone, matched = lab.window_audit(marks, eligible, 2020)
+        self.assertEqual(coverage, {"Strategy": (2019, 2020), "Benchmark": (2022, 2022)})
+        self.assertAlmostEqual(standalone["Strategy"]["total %"]["Strategy"], 52.7696)
+        self.assertGreater(standalone["Strategy"]["CAGR %"]["Strategy"], 8)
+        self.assertEqual((matched["base"], matched["first return through"], matched["through"]),
+                         (2022, 2023, 2024))
+        np.testing.assert_allclose(matched["rebased"].iloc[0], [100, 100])
+        np.testing.assert_allclose(matched["total %"], [6.09, 16.64])
+        np.testing.assert_allclose(matched["CAGR %"], [3, 8])
+        marks.loc[2020, "Strategy"] = 10
+        self.assertEqual(lab.window_audit(marks, eligible, 2023)[0], coverage)
+        pd.testing.assert_frame_equal(lab.window_audit(marks, eligible, 2020)[2]["rebased"],
+                                      matched["rebased"])
+        self.assertIsNone(lab.window_audit(marks, eligible, 2024)[2])
+        self.assertIsNone(lab.window_audit(marks.drop(index=2023), eligible, 2020)[2])
+
     def test_canary_net_and_gross_cutoffs_are_equivalent_at_exact_month_ends(self):
         from fractions import Fraction
 

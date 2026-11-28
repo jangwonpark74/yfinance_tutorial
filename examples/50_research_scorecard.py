@@ -21,8 +21,21 @@ Tracking error measures a different property: the standard deviation of the
 daily fund-minus-benchmark returns, annualized under the same 252-session
 convention. Matching endpoint returns need not imply low tracking error.
 Both legs need complete data for the same 20 intervals.
+
+Run python examples/50_research_scorecard.py --matched-window-case for a separate
+year-end reporting exercise. Earliest source data, earliest eligible valuation
+after warm-up, and requested report start need not be the same. Rebase both
+histories at the first common eligible year-end. The first scored return runs
+from that base to the next year-end, not from an earlier mark. An apparent
+strategy advantage on separate histories becomes a 10.55 percentage point
+shortfall over the same two years. Annualizing the separate series does not
+make their periods comparable. One common mark has no return, and an interior
+gap is not bridged. The levels are invented and contain no external cash flows.
 """
 
+import sys
+
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -80,5 +93,72 @@ def explore(frame):
     return result.reset_index()
 
 
+def year_end_summary(marks):
+    if len(marks) < 2:
+        return None
+    start, end = int(marks.index.min()), int(marks.index.max())
+    section = marks.reindex(range(start, end + 1))
+    if section.isna().any().any():
+        return None
+    rebased = 100 * section / section.iloc[0]
+    return {
+        "base": start,
+        "first return through": start + 1,
+        "through": end,
+        "rebased": rebased,
+        "total %": rebased.iloc[-1] - 100,
+        "CAGR %": 100 * ((rebased.iloc[-1] / 100) ** (1 / (end - start)) - 1),
+    }
+
+
+def window_audit(marks, eligible, requested_start):
+    """Report on year-end levels; eligibility is fixed before filtering the report."""
+    if not marks.index.is_unique:
+        raise ValueError("need one valuation per year")
+    marks = marks.sort_index().astype(float)
+    observed = marks.where(np.isfinite(marks) & marks.gt(0))
+    ready = observed.copy()
+    coverage, standalone = {}, {}
+    for name in ready:
+        prior = ready[name].loc[ready.index >= eligible[name]].dropna()
+        coverage[name] = (observed[name].first_valid_index(), prior.first_valid_index())
+        ready.loc[ready.index < max(eligible[name], requested_start), name] = np.nan
+        standalone[name] = year_end_summary(ready[[name]].dropna())
+    matched = year_end_summary(ready.dropna())
+    return coverage, standalone, matched
+
+
+def window_case():
+    marks = pd.DataFrame(
+        {"Strategy": [95, 100, 120, 144, 148.32, 152.7696],
+         "Benchmark": [None, None, None, 100, 108, 116.64]},
+        index=range(2019, 2025),
+    )
+    return marks, {"Strategy": 2020, "Benchmark": 2022}
+
+
+def print_window_case():
+    marks, eligible = window_case()
+    requested = 2020
+    coverage, standalone, matched = window_audit(marks, eligible, requested)
+    print(f"Original synthetic teaching data | requested base: {requested} year-end")
+    for name, (source, first) in coverage.items():
+        reason = "source coverage" if source == first else "warm-up"
+        print(f"{name}: first source {source}; eligible from {first} ({reason})")
+    print("Separate windows (not comparable)")
+    for name, stats in standalone.items():
+        print(f"{name}: {stats['base']} to {stats['through']}, "
+              f"total {stats['total %'][name]:+.2f}%, CAGR {stats['CAGR %'][name]:+.2f}%")
+    print(f"Matched base {matched['base']} at 100; first return through "
+          f"{matched['first return through']}; last valuation {matched['through']}")
+    for name, value in matched["total %"].items():
+        print(f"{name}: matched total {value:+.2f}%, CAGR {matched['CAGR %'][name]:+.2f}%")
+    excess = matched["total %"]["Strategy"] - matched["total %"]["Benchmark"]
+    print(f"Matched excess: {excess:+.2f} pp")
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--matched-window-case"]:
+        print_window_case()
+    else:
+        lab.run(__file__, fetch, explore)

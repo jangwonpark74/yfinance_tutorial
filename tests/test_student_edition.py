@@ -479,6 +479,19 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_matched_window_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/50_research_scorecard.py", "--matched-window-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Strategy: first source 2019; eligible from 2020 (warm-up)", result)
+        self.assertIn("Benchmark: first source 2022; eligible from 2022 (source coverage)", result)
+        self.assertIn("Separate windows (not comparable)", result)
+        self.assertIn("Strategy: 2020 to 2024, total +52.77%", result)
+        self.assertIn("Matched base 2022 at 100; first return through 2023; last valuation 2024", result)
+        self.assertIn("Strategy: matched total +6.09%, CAGR +3.00%", result)
+        self.assertIn("Matched excess: -10.55 pp", result)
+
     def test_probability_budget_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/120_logistic_budget.py", "--budget-case"],
