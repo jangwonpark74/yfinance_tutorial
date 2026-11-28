@@ -26,6 +26,7 @@ FILES = (
     "student_edition/trading_path.html", "student_edition/desk_practicum.py",
     "student_edition/auction_cases.csv", "student_edition/research_record.md",
     "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
+    "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
 )
 
 # These API exercises in the historical edition use live queries or a larger snapshot.
@@ -62,7 +63,7 @@ def start_page(course):
 <p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="student_edition/fx_performance.html">KRW performance audit</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="student_edition/fx_performance.html">KRW performance audit</a><a href="student_edition/twr_audit.html">Cash-flow and return audit</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>

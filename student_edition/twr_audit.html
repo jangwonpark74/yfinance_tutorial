@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-weighted return audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="fx_performance.html">KRW performance audit</a></nav></header>
+<main id="main">
+<p class="kicker">Portfolio reporting / Professional case</p>
+<h1>The account grew. Did the strategy make money?</h1>
+<p class="lede">A client opens with 100 and ends with 220 after depositing 110. Write a note explaining why the positive investment P&amp;L and the negative time-weighted return can both be right.</p>
+<section><h2>1. Mark the portfolio on both sides of the deposit</h2>
+<p>The <a href="twr_case.csv">synthetic ledger</a> uses one currency and an explicitly ordered UTC timeline. Each flow row gives two valuations at the same event, with no market move or fee between them. The signed flow must equal the portfolio value after the event minus the value immediately before it. Deposits are positive and withdrawals are negative. A dividend earned by a holding and retained in the portfolio is not an owner deposit; its cash (or receivable when recognized) belongs in the portfolio valuation. See <a href="../lessons/02_prices_and_dividends.html">Lab 02</a> for the security-level distinction between price and dividend-inclusive returns.</p>
+</section>
+<section><h2>2. Link investment returns, not account balances</h2>
+<p>For each subperiod divide its ending value <em>before</em> any flow by its starting value <em>after</em> any flow. The first leg is 90 ÷ 100 = 0.90. The deposit lifts the next starting value to 200, so the second leg is 220 ÷ 200 = 1.10. Multiply the two factors and subtract one: 0.90 × 1.10 − 1 = <strong>−1%</strong>. Adding the two subperiod returns would incorrectly give zero.</p>
+<p>The ending balance is up <strong>120%</strong>, but that is not a performance measure. Currency P&amp;L is <strong>+10</strong> (220 − 100 − 110): a loss of 10 in the first leg and a gain of 20 in the second. More capital was invested during the gain. Time-weighted return removes the effect of the owner’s flow size and timing from the linked returns; it is not the investor’s money-weighted return.</p>
+<pre><code>python student_edition/twr_audit.py</code></pre>
+<p>The <a href="twr_audit.py">script</a> runs offline with the Python standard library. It prints each subperiod’s marks and factor before the three headline figures.</p>
+</section>
+<section><h2>3. Try a withdrawal and a missing mark</h2>
+<p>On a copy of the ledger, change the flow to −50, its post-flow mark to 40 and the closing marks to 44. Run the script with <code>--input path/to/your-copy.csv</code>. The same factors should give −1% even though investment P&amp;L is now −6. Next blank the flow’s pre-flow mark: the script should withhold the exact return rather than infer a mark from the ledger or substitute a daily close.</p>
+<p><strong>Production boundary.</strong> Verify the ledger’s completeness against an independent cash record; a missing event row cannot be detected from the tape alone. Daily yfinance prices are not marked account valuations at each external flow. This case does not annualize returns, handle zero or negative portfolio values, estimate missing marks, or claim standards compliance. See the <a href="https://www.gipsstandards.org/standards/gips-standards-for-asset-owners/gips-standards-handbook-for-asset-owners/">GIPS Standards Handbook for Asset Owners</a> for performance measurement guidance, and the <a href="fx_performance.html">KRW performance audit</a> for a separate case in which there are no external flows.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>
