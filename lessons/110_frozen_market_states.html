@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Discover market states without future-return labels"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Calling a market “calm” or “turbulent” can be useful shorthand, but the label must mean the same thing when a new day arrives. This method groups earlier observations by stock volatility and bond momentum, then keeps those group definitions fixed.</p><p><strong>How to read this example.</strong> Compare the later move sizes of days assigned to each group. The group with greater historical volatility is not necessarily the one with worse returns; volatility includes rallies. The two labels describe similarities in measurements, not two proven economic regimes.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Inspect how often each training-defined cluster actually appeared later. A group with a higher training volatility center need not predict a larger next move; do not rename it using the test outcomes.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>K-means minimizes squared distance to a center in the two standardized input coordinates. Cluster numbers have no inherent ordering: swapping the numbers would leave every distance and assignment unchanged. Naming the centers by training volatility gives the output a stable meaning. A test day is assigned to its nearer frozen center even if both centers are far away. Subsequent moves describe those assignments; they did not define the states and cannot establish that a new regime was discovered.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>K-means minimizes squared distance to a center in the two standardized input coordinates. Cluster numbers have no inherent ordering: swapping the numbers would leave every distance and assignment unchanged. Naming the centers by training volatility gives the output a stable meaning. A test day is assigned to its nearer frozen center even if both centers are far away. Compare its distance with the largest training-member distance from that same center, using Euclidean distance in the same standardized coordinates. A strict exceedance flags a weak geometric match, not a new state. In a one-dimensional analogy with centers at −1 and +1 and a training radius of 0.4 around +1, a point at +6 is assigned to +1 but is 5 units away. The flag is descriptive: a maximum is sensitive to outliers and sample size and is not a confidence bound. The next-day move summary still covers all assigned test dates. Those outcomes play no role in assignment or in the distance flag.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Unsupervised learning / k-means</dt><dd>Grouping inputs without using future-return labels to fit the groups. K-means assigns observations to nearby fitted centers; the lab uses two centers from earlier standardized features.</dd><dt>Frozen state centers</dt><dd>Centers and input scales held fixed after training. Later sessions are assigned by proximity without refitting, so future observations cannot rewrite the original state definitions.</dd><dt>State name versus forecast</dt><dd>Names based on training volatility describe the centers. Examining next-day move sizes after assignment evaluates those groups; a high-volatility name is not a guaranteed prediction for every assigned day.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 110</p>
@@ -129,22 +129,32 @@
 24
 25
 26
-27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+27
+28
+29
+30
+31
+32
+33</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SPY 20d vol %"</span><span class="p">,</span> <span class="s2">"TLT 5d %"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two distinct training feature vectors"</span><span class="p">)</span>
     <span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
-        <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="n">earlier</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
+    <span class="n">later_features</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">earlier</span><span class="p">)</span>
     <span class="n">centers</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">)</span>
-    <span class="n">assigned</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">columns</span><span class="p">]))</span>
+    <span class="n">assigned</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">later_features</span><span class="p">)</span>
+    <span class="n">train_distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">earlier</span> <span class="o">-</span> <span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">test_distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">later_features</span> <span class="o">-</span> <span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">[</span><span class="n">assigned</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
         <span class="p">[</span><span class="s2">"Lower-vol center"</span><span class="p">,</span> <span class="s2">"Higher-vol center"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">centers</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
     <span class="p">):</span>
-        <span class="n">later</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">assigned</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">members</span> <span class="o">=</span> <span class="n">assigned</span> <span class="o">==</span> <span class="n">k</span>
+        <span class="n">later</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">members</span><span class="p">]</span>
+        <span class="n">radius</span> <span class="o">=</span> <span class="n">train_distance</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"State"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
@@ -152,6 +162,8 @@
                 <span class="s2">"Center TLT 5d %"</span><span class="p">:</span> <span class="n">centers</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
                 <span class="s2">"Train N"</span><span class="p">:</span> <span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span> <span class="o">==</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
                 <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">later</span><span class="p">),</span>
+                <span class="s2">"Max training distance"</span><span class="p">:</span> <span class="n">radius</span><span class="p">,</span>
+                <span class="s2">"Beyond training distance N"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">test_distance</span><span class="p">[</span><span class="n">members</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">radius</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                 <span class="s2">"Next absolute move %"</span><span class="p">:</span> <span class="n">later</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="p">}</span>
         <span class="p">)</span>
@@ -219,6 +231,8 @@
       <th>Center TLT 5d %</th>
       <th>Train N</th>
       <th>Test N</th>
+      <th>Max training distance</th>
+      <th>Beyond training distance N</th>
       <th>Next absolute move %</th>
     </tr>
   </thead>
@@ -229,6 +243,8 @@
       <td>-0.674</td>
       <td>223</td>
       <td>53</td>
+      <td>2.957</td>
+      <td>0</td>
       <td>0.646</td>
     </tr>
     <tr>
@@ -237,6 +253,8 @@
       <td>0.792</td>
       <td>136</td>
       <td>68</td>
+      <td>2.305</td>
+      <td>11</td>
       <td>0.677</td>
     </tr>
   </tbody>
@@ -293,7 +311,13 @@
 48
 49
 50
-51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+51
+52
+53
+54
+55
+56
+57</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
@@ -319,16 +343,20 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two distinct training feature vectors"</span><span class="p">)</span>
     <span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
-        <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="n">earlier</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
+    <span class="n">later_features</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">columns</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">earlier</span><span class="p">)</span>
     <span class="n">centers</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">inverse_transform</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">)</span>
-    <span class="n">assigned</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">columns</span><span class="p">]))</span>
+    <span class="n">assigned</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">later_features</span><span class="p">)</span>
+    <span class="n">train_distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">earlier</span> <span class="o">-</span> <span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">test_distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">later_features</span> <span class="o">-</span> <span class="n">model</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">[</span><span class="n">assigned</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
         <span class="p">[</span><span class="s2">"Lower-vol center"</span><span class="p">,</span> <span class="s2">"Higher-vol center"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">centers</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
     <span class="p">):</span>
-        <span class="n">later</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">assigned</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span>
+        <span class="n">members</span> <span class="o">=</span> <span class="n">assigned</span> <span class="o">==</span> <span class="n">k</span>
+        <span class="n">later</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">members</span><span class="p">]</span>
+        <span class="n">radius</span> <span class="o">=</span> <span class="n">train_distance</span><span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span> <span class="o">==</span> <span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"State"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
@@ -336,6 +364,8 @@
                 <span class="s2">"Center TLT 5d %"</span><span class="p">:</span> <span class="n">centers</span><span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
                 <span class="s2">"Train N"</span><span class="p">:</span> <span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">labels_</span> <span class="o">==</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
                 <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">later</span><span class="p">),</span>
+                <span class="s2">"Max training distance"</span><span class="p">:</span> <span class="n">radius</span><span class="p">,</span>
+                <span class="s2">"Beyond training distance N"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">test_distance</span><span class="p">[</span><span class="n">members</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">radius</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                 <span class="s2">"Next absolute move %"</span><span class="p">:</span> <span class="n">later</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="p">}</span>
         <span class="p">)</span>
@@ -344,7 +374,8 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare training and test counts. Would you trust a state that looked distinctive during training but almost never occurred afterward?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Try adding a test feature vector much farther from both centers. Does it still receive a
+state, and which fields show that the assignment is far from its training members?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A cluster is a geometric grouping, not an observed economic regime. A state named higher-vol need not have a larger next move in the holdout.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method guide: <a class="" href="https://scikit-learn.org/stable/common_pitfalls.html">[12] scikit-learn: preprocessing, pipelines and data leakage</a>. The examples use chronological data splits, not random folds.</p><a class="" href="107_ridge_returns.html#paper-lab">Apply these ideas: a paper-based sector forecasting experiment →</a><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/109_forest_move_size.html">← Forecast move size instead of direction</a><a class="" href="../lessons/111_walkforward_probabilities.html">Next: Audit a direction model across successive test windows →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -26,6 +26,24 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_nearest_frozen_state_can_still_be_far_from_every_training_member(self):
+        columns = ["SPY 20d vol %", "TLT 5d %"]
+        train = pd.DataFrame([[1., 1.], [3., 3.], [9., 9.], [11., 11.]],
+                             columns=columns)
+        test = pd.DataFrame([[2., 2., 1.], [11., 11., -2.], [20., 20., 4.]],
+                            columns=[*columns, ml.TARGET])
+        module = load(next(EXAMPLES.glob("110_*.py")))
+        with patch.object(ml, "dataset"), patch.object(ml, "split", return_value=(train, test)):
+            audit = module.explore(None)
+            test[ml.TARGET] *= 2
+            changed = module.explore(None)
+        np.testing.assert_allclose(audit["Center daily vol %"], [2, 10])
+        np.testing.assert_allclose(audit["Max training distance"], np.sqrt(2 / 17))
+        self.assertEqual(audit["Test N"].tolist(), [1, 2])
+        self.assertEqual(audit["Beyond training distance N"].tolist(), [0, 1])
+        self.assertEqual(audit["Next absolute move %"].tolist(), [1, 3])
+        pd.testing.assert_frame_equal(audit.iloc[:, :-1], changed.iloc[:, :-1])
+
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
         train[ml.TARGET] = [-2.0, 2.0] * 10
