@@ -892,7 +892,7 @@ Which asset travelled most directly from its start to its finish?
 
 **Saved evidence:** `Efficiency` = **0.096** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/86_path_efficiency.html) · [Calculation](../examples/86_path_efficiency.py)
 
-**Financial cross-check:** Compare the signed move with total distance over all 63 intervals. A smooth decline can be as efficient as a smooth rally; a completely flat path has no distance and no defined efficiency.
+**Financial cross-check:** Reconcile the signed move, travelled distance and canceled distance over all 63 intervals. A path and its sign-reversed version have identical efficiency and opposite net movement.
 
 **Limit:** An efficient historical path is not evidence that the trend will continue.
 

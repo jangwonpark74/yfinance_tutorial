@@ -281,6 +281,15 @@ def practice_frame(number):
             "Date": pd.bdate_range("2025-03-03", periods=len(closes)).strftime("%Y-%m-%d"),
             "SPY": closes,
         })
+    if number == 86:
+        direct = np.r_[np.zeros(62), 1]
+        choppy = np.array([1, -1] * 31 + [1])
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2025-03-03", periods=64).strftime("%Y-%m-%d"),
+            "Direct": 100 * 1.02 ** np.r_[0, direct.cumsum()],
+            "Choppy": 100 * 1.02 ** np.r_[0, choppy.cumsum()],
+            "Reversed choppy": 100 * 1.02 ** np.r_[0, -choppy.cumsum()],
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

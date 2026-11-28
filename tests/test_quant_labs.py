@@ -21,6 +21,19 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_path_efficiency_reconciles_equal_endpoints_and_sign_reversal(self):
+        from examples.practice_data import practice_frame
+
+        rows = lesson(86).explore(practice_frame(86).iloc[::-1]).set_index("Asset")
+        direct, choppy, reversed_path = [rows.loc[k] for k in ("Direct", "Choppy", "Reversed choppy")]
+        self.assertAlmostEqual(direct["Signed log move %"], choppy["Signed log move %"])
+        self.assertAlmostEqual(direct["Efficiency"], 1)
+        self.assertAlmostEqual(choppy["Efficiency"], 1 / 63)
+        self.assertAlmostEqual(reversed_path["Efficiency"], choppy["Efficiency"])
+        self.assertAlmostEqual(reversed_path["Signed log move %"], -choppy["Signed log move %"])
+        self.assertAlmostEqual(reversed_path["Up log distance %"], choppy["Down log distance %"])
+        self.assertAlmostEqual(choppy["Canceled log distance %"], 2 * choppy["Down log distance %"])
+
     def test_breakout_memory_survives_the_entry_flag_and_keeps_the_same_delay(self):
         from examples.practice_data import practice_frame
 
