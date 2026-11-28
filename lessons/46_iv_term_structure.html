@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Compare implied volatility across expirations"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Uncertainty can have a calendar. A nearby event may matter greatly to a one-week option and less to an annualized reading over a longer interval. Comparing maturities asks when uncertainty is being priced, not which direction the stock will move.</p><p><strong>How to read this example.</strong> Read the actual days to expiry and the selected strikes before comparing the figures. A higher short-term annualized volatility does not by itself mean a larger total price move over the short contract’s life. The two contracts cover different lengths of time.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare actual maturity and moneyness on both rows. Unequal days and slightly different spot timestamps prevent the difference from being a clean constant-maturity risk premium.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Volatility is quoted at an annual rate; time to expiry determines how much uncertainty can accumulate. Under a constant-variance illustration, cumulative variance scales as IV² × time in years. Thus two expiries can show identical annualized IV while the longer option spans more potential price movement. Conversely, a high near-term IV may reflect a single event concentrated into fewer days. Compare the actual days and strikes before attributing a slope to the passage of time.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare actual maturity and strike versus spot on both rows. A missing near-spot call IV must not turn a farther contract into the selected one, and separate quote times prevent a clean term comparison.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Volatility is quoted at an annual rate; time to expiry determines how much uncertainty can accumulate. Under a constant-variance illustration, cumulative variance scales as IV² × time in years. Thus two expiries can show identical annualized IV while the longer option spans more potential price movement. Conversely, a high near-term IV may reflect a single event concentrated into fewer days. Compare the actual days and strikes before attributing a slope to the passage of time. Choose the nearest listed call using strike and spot only, with ties going to the lower strike. If its IV is unusable, keep the chosen contract and leave the comparison blank. Replacing it after seeing IV would change the moneyness of the term comparison.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Term structure</dt><dd>How a measure varies across maturities. Here it compares selected near-spot call IVs across listed expiries, rather than tracking one contract through time.</dd><dt>Calendar days to expiry</dt><dd>The elapsed-date distance from the observation date to expiry, including weekends. A target of 7 days need not have an exactly seven-day listed contract.</dd><dt>Near-spot strike</dt><dd>The listed strike closest to the underlying price in that chain. Choosing it before reading IV prevents selection based on whichever quote gives a preferred conclusion.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 46</p>
@@ -44,7 +44,7 @@
 </table></div></details></figure></section>
 <section id="walkthrough"><h2>Code walkthrough</h2>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
-<p>Count calendar days from the New York date to each listed expiration and discard nonfuture dates. <code>min()</code> chooses the smallest distance to the target, breaking ties by expiry. Removing the first choice ensures distinct maturities. <code>width=1</code> selects a near-spot strike independently for each chain before looking at IV.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>46_iv_term_structure.py</span></div>
+<p>Count calendar days from the New York date to each listed expiration and discard nonfuture dates. <code>min()</code> chooses the smallest distance to the target, breaking ties by expiry. Removing the first choice ensures distinct maturities. The live request keeps the nearest listed call strike independently for each chain before looking at IV.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>46_iv_term_structure.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -73,7 +73,7 @@
         <span class="n">expiry</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">available</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="o">-</span> <span class="n">target</span><span class="p">),</span> <span class="n">e</span><span class="p">))</span>
         <span class="n">available</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span>
         <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">near_strikes</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="n">near_strikes</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">reference_side</span><span class="o">=</span><span class="s2">"call"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
                 <span class="n">Days</span><span class="o">=</span><span class="n">days</span><span class="p">[</span><span class="n">expiry</span><span class="p">],</span> <span class="n">Target</span><span class="o">=</span><span class="n">target</span>
             <span class="p">)</span>
         <span class="p">)</span>
@@ -139,18 +139,54 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>frame[&quot;Side&quot;].eq(&quot;call&quot;)</code> holds option side constant. Convert finite positive IV to percent, then sort by actual Days. Read Target as the requested horizon, Days as the horizon that actually exists, and strike as the contract used. The code neither interpolates a 30-day IV nor carries a quote across maturities.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>46_iv_term_structure.py</span></div>
+<p><code>frame[&quot;Side&quot;].eq(&quot;call&quot;)</code> holds option side constant. Choose the nearest positive strike among calls, breaking ties at the lower strike and refusing duplicate records at the chosen strike. Convert finite positive IV to percent, then sort by actual Days. Read Target as the requested horizon, Days as the horizon that actually exists, and strike as the contract used. The code neither interpolates a 30-day IV nor carries a quote across maturities.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>46_iv_term_structure.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
 4
 5
-6</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">calls</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">chain</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Expiry"</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Target"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need one spot, day count and target per recorded expiry"</span><span class="p">)</span>
+        <span class="n">spot</span> <span class="o">=</span> <span class="n">chain</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">spot</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"need a positive finite spot for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">chain</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">)]</span>
+        <span class="n">strikes</span> <span class="o">=</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">strikes</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">strikes</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))]</span>
+        <span class="k">if</span> <span class="n">calls</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no eligible listed call strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">])</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duplicate call at the chosen strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+    <span class="n">calls</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">chosen</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">calls</span><span class="p">[</span><span class="s2">"Strike vs spot %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">/</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">calls</span><span class="p">[</span>
-        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Days"</span><span class="p">)</span></code></pre></div></section>
+        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Strike vs spot %"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
+    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:33+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -161,6 +197,7 @@
       <th>Expiry</th>
       <th>Spot</th>
       <th>strike</th>
+      <th>Strike vs spot %</th>
       <th>Call IV %</th>
       <th>Screened IV %</th>
     </tr>
@@ -172,6 +209,7 @@
       <td>2026-12-04</td>
       <td>723.270</td>
       <td>723.000</td>
+      <td>-0.037</td>
       <td>22.205</td>
       <td>22.205</td>
     </tr>
@@ -181,11 +219,12 @@
       <td>2026-12-24</td>
       <td>723.190</td>
       <td>723.000</td>
+      <td>-0.026</td>
       <td>20.982</td>
       <td>20.982</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> For the 30-day target, the selected contract expires 2026-12-24, actually 27 days away. At strike 723.000 against spot 723.190, the reported call IV is 20.982%. The chart uses the screened reading, excluding values at or below 0.001%. Compare maturities using actual days.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> For the 30-day target, the selected contract expires 2026-12-24, actually 27 days away. At strike 723.000 against spot 723.190, the strike is -0.026% away from spot on a signed basis and the reported call IV is 20.982%. The chart uses the screened reading, excluding values at or below 0.001%. Compare maturities using actual days.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/46_iv_term_structure.py">46_iv_term_structure.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>46_iv_term_structure.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -224,7 +263,25 @@
 34
 35
 36
-37</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span><span class="p">,</span> <span class="n">near_strikes</span>
@@ -244,7 +301,7 @@
         <span class="n">expiry</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">available</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="o">-</span> <span class="n">target</span><span class="p">),</span> <span class="n">e</span><span class="p">))</span>
         <span class="n">available</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span>
         <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="n">near_strikes</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="n">near_strikes</span><span class="p">(</span><span class="n">stock</span><span class="p">,</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">reference_side</span><span class="o">=</span><span class="s2">"call"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
                 <span class="n">Days</span><span class="o">=</span><span class="n">days</span><span class="p">[</span><span class="n">expiry</span><span class="p">],</span> <span class="n">Target</span><span class="o">=</span><span class="n">target</span>
             <span class="p">)</span>
         <span class="p">)</span>
@@ -252,16 +309,34 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">calls</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">chain</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Expiry"</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">chain</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Target"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need one spot, day count and target per recorded expiry"</span><span class="p">)</span>
+        <span class="n">spot</span> <span class="o">=</span> <span class="n">chain</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">spot</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"need a positive finite spot for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">chain</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">)]</span>
+        <span class="n">strikes</span> <span class="o">=</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span>
+        <span class="n">calls</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">strikes</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">strikes</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))]</span>
+        <span class="k">if</span> <span class="n">calls</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no eligible listed call strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">])</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duplicate call at the chosen strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+    <span class="n">calls</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">chosen</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">calls</span><span class="p">[</span><span class="s2">"Strike vs spot %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">/</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">calls</span><span class="p">[</span>
-        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Days"</span><span class="p">)</span>
+        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Strike vs spot %"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
+    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Swap the 7-day target for 14. Does the slope change if the nearest available contract is a different expiry?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Make the chosen call’s IV unavailable. Confirm that the comparison remains blank instead of selecting a farther strike with a usable reading.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Snapshots across expiries are not simultaneous. This compares observed listed maturities, not interpolated constant-maturity volatility.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/45_paired_iv.html">← Compare put and call IV at matched strikes</a><a class="" href="../lessons/47_bar_audit.html">Next: Audit price bars before analysis →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

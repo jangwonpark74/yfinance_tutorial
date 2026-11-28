@@ -456,6 +456,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_iv_term_comparison_keeps_listed_horizons_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/46_iv_term_structure.py", "--csv", "term.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "term.csv")
+        self.assertEqual(rows["Target"].tolist(), [7, 30])
+        self.assertEqual(rows["Days"].tolist(), [7, 28])
+        moneyness = 100 * (rows["strike"] / rows["Spot"] - 1)
+        pd.testing.assert_series_equal(rows["Strike vs spot %"], moneyness, check_names=False)
+
     def test_cash_conversion_gap_stays_available_in_zero_earnings_year(self):
         subprocess.run([sys.executable, "examples/18_cash_conversion.py", "--csv", "conversion.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

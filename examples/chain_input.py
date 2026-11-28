@@ -10,8 +10,8 @@ def iv_percentages(raw):
     return reported, reported.where(raw > 1e-5)
 
 
-def near_strikes(stock, expiry, width=7):
-    """Use the SAME strikes for calls and puts, near this response's underlying quote."""
+def near_strikes(stock, expiry, width=7, *, reference_side=None):
+    """Choose a shared near-spot slice, optionally using one side's listed strikes."""
     chain = stock.option_chain(expiry)
     spot = (chain.underlying or {}).get("regularMarketPrice")
     if not spot or not (0 < spot < float("inf")):
@@ -19,10 +19,16 @@ def near_strikes(stock, expiry, width=7):
     fields = ["strike", "bid", "ask", "volume", "openInterest", "impliedVolatility"]
     sides = []
     for name, table in (("call", chain.calls), ("put", chain.puts)):
-        part = lab.check(table).reindex(columns=fields).copy()
+        if reference_side is None or name == reference_side:
+            lab.check(table)
+        part = table.reindex(columns=fields).copy()
         part["Side"] = name
         sides.append(part)
     rows = pd.concat(sides, ignore_index=True)
-    strikes = rows["strike"].dropna().drop_duplicates().sort_values()
+    reference = rows if reference_side is None else rows.loc[rows["Side"].eq(reference_side)]
+    strikes = reference["strike"]
+    strikes = strikes.loc[strikes.gt(0) & strikes.lt(float("inf"))].drop_duplicates().sort_values()
+    if strikes.empty:
+        raise ValueError(f"no valid strikes for {expiry}")
     nearest = strikes.loc[(strikes - spot).abs().nsmallest(width).index]
     return rows.loc[rows["strike"].isin(nearest)].assign(Expiry=expiry, Spot=spot)
