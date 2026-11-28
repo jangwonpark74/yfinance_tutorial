@@ -219,7 +219,7 @@ CHECKS = {
     ),
     '55_tail_losses': (
         'Tail days',
-        'Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.',
+        'Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.',
     ),
     '56_multiday_loss': (
         'Five-day end',

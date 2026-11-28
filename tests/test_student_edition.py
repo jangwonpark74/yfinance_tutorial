@@ -100,6 +100,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_exact_tail_mass_is_exported_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "tail.csv"
+            subprocess.run(
+                [sys.executable, "examples/55_tail_losses.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Asset")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertEqual(rows.at["SPY", "Exact tail mass (days)"], 1.5)
+        self.assertAlmostEqual(rows.at["SPY", "Exact ES 5% tail %"], (12.5 + 0.5 * 6.25) / 1.5)
+
     def test_singleton_sales_estimate_is_not_zero_dispersion_in_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "sales.csv"
