@@ -885,6 +885,11 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Current ratio change"].iloc[1], -0.5)
 
     def test_split_audit_shows_the_wrong_return_only_on_split_rows(self):
+        case = subprocess.run([sys.executable, "examples/33_split_events.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"As-traded, unchanged\s+100\s+50\s+2\s+1\s+2\s+100\s+100\s+-50\.0\s+0\.0")
+        self.assertRegex(case.stdout, r"Restated, real loss\s+100\s+50\s+2\s+2\s+2\s+200\s+100\s+-50\.0\s+-50\.0")
         subprocess.run([sys.executable, "examples/33_split_events.py", "--csv", "split.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
         rows = pd.read_csv(self.unpacked / "split.csv")
