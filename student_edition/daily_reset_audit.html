@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily-reset leverage audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Portfolio products / Professional case</p>
+<h1>A flat benchmark does not mean a flat leveraged fund</h1>
+<p class="lede">Two benchmarks end at 100. One never moved; the other went to 110 before returning to 100. Reconcile the two outcomes for both +2× and −2× daily exposure.</p>
+<section><h2>1. Link daily factors before comparing periods</h2>
+<p>In the <a href="daily_reset_cases.json">synthetic tape</a>, a daily benchmark return of <var>r</var> gives the perfect-tracking gross factor 1 + <var>L</var> × <var>r</var>, where <var>L</var> is the daily exposure multiple. Multiply the factors, then subtract one. Do not multiply the benchmark’s cumulative return by <var>L</var> and call that a daily-reset result.</p>
+<p>On the round trip, the daily benchmark moves are +10% and about −9.09%. The +2× path earns <strong>−1.8182%</strong> gross; the −2× path loses <strong>5.4545%</strong> gross. Both naive period multiples are zero. In the flat, no-movement path, both gross returns are zero. But compounding is not always a drag relative to the naive multiple: two +10% benchmark days yield +44% on the +2× gross path, versus +42% from multiplying the total benchmark gain by two.</p>
+</section>
+<section><h2>2. Separate path effects from a fee assumption</h2>
+<p>The net column deducts an illustrative 5 basis points of opening NAV before each session’s return. It is not an empirical expense ratio or financing-cost model. The difference between the gross and naive columns is the daily compounding effect. The difference between gross and net reflects the separate fee assumption.</p>
+<pre><code>python student_edition/daily_reset_audit.py</code></pre>
+<p>Run the <a href="daily_reset_audit.py">standard-library replay</a>, then set the fee to zero in a copy and rerun with <code>--input path/to/your-copy.json</code>. Gross and net should match, but the round-trip loss remains. A nonpositive modeled daily factor stops the case instead of permitting negative NAV or assuming a particular liquidation rule.</p>
+</section>
+<section><h2>3. Know what the model does not represent</h2>
+<p><strong>Production boundary.</strong> These fictional products do not model actual NAV marks, derivatives financing, fund expenses, tracking error, distributions, execution or rebalancing restrictions. Match any real product to the precise benchmark and interval stated in its prospectus; use observed fund NAV to assess how it tracked. This is an accounting drill, not a recommended position. See the <a href="https://www.sec.gov/files/investor/pubs/leveragedetfs-alert.htm">SEC investor bulletin on leveraged and inverse ETFs</a> and <a href="../lessons/51_log_compounding.html">Lab 51</a> on linking returns.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>
