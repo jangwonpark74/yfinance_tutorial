@@ -21,6 +21,23 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_trend_delay_ledger_keeps_each_disagreement_and_prior_signal_dates(self):
+        sample = panel({"SPY": [100] * 50 + [110, 121, 99, 90, 89]})
+        run = lesson(84).explore
+        rows = run(sample.iloc[::-1]).set_index("Date")
+        first = rows.loc[sample.iloc[51]["Date"]]
+        self.assertEqual(first["Idealized signal close"], sample.iloc[50]["Date"])
+        self.assertEqual(first["Delayed signal close"], sample.iloc[49]["Date"])
+        self.assertEqual(first["Execution reference close"], sample.iloc[50]["Date"])
+        self.assertEqual(first[["Idealized exposure", "Delayed exposure"]].tolist(), [1, 0])
+        self.assertAlmostEqual(first["Idealized less delayed pp"], 10)
+        self.assertAlmostEqual(first["Idealized"], 110)
+        self.assertEqual(first["Delayed"], 100)
+        exit_day = rows.loc[sample.iloc[53]["Date"]]
+        self.assertEqual(exit_day[["Idealized exposure", "Delayed exposure"]].tolist(), [0, 1])
+        self.assertAlmostEqual(exit_day["Idealized less delayed pp"], 100 * (1 - 90 / 99))
+        self.assertEqual(rows.index.tolist(), sample.iloc[[51, 53, 54]].Date.tolist())
+
     def test_residual_momentum_exposes_same_window_fit_as_a_zero_sum_artifact(self):
         market = np.array([0.0625, -0.0625] * 74)[:147]
         asset = 1 / 128 + 1.5 * market
