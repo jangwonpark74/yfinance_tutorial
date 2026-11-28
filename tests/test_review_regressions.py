@@ -40,6 +40,21 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_cash_conversion_separates_low_profits_from_losses_and_unmatched_periods(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2024-06-30", "2023-06-30", "2022-06-30", "2021-06-30", "2020-06-30"],
+            "NetIncome": [1e7, -1e7, 0, np.inf, 1e9],
+            "OperatingCashFlow": [1e9, 1e9, 1e9, 1e9, np.nan],
+        })
+        rows = lesson(18).explore(frame).set_index("Fiscal end")
+        self.assertAlmostEqual(rows.at["2024-06-30", "Cash / earnings"], 100)
+        self.assertAlmostEqual(rows.at["2024-06-30", "Cash minus earnings USD bn"], .99)
+        self.assertAlmostEqual(rows.at["2023-06-30", "Cash minus earnings USD bn"], 1.01)
+        self.assertTrue(rows["Cash / earnings"].iloc[:-1].isna().all())
+        self.assertEqual(rows["Ratio status"].tolist(),
+                         ["Operating cash unavailable", "Earnings unavailable",
+                          "Nonpositive earnings", "Nonpositive earnings", "Comparable"])
+
     def test_share_increment_and_fixed_earnings_reduction_use_different_denominators(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2021-06-30", "2022-06-30", "2023-06-30", "2024-06-30", "2025-06-30"],

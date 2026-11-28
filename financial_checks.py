@@ -71,7 +71,7 @@ CHECKS = {
     ),
     '18_cash_conversion': (
         'Cash / earnings',
-        'Inspect years with unusually high conversion alongside receivables, payables and capex. Positive operating cash is not all available to shareholders, and a loss year has no meaningful positive-earnings multiple.',
+        'Compare the size of the dollar gap with the earnings base. A very small positive earnings value can make the multiple extreme; a loss still permits a dollar gap but not a positive-earnings conversion ratio.',
     ),
     '19_sales_estimates': (
         'Range / avg %',

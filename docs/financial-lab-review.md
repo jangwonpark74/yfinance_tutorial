@@ -192,7 +192,7 @@ How much operating cash did Microsoft report for each dollar of net income?
 
 **Saved evidence:** `Cash / earnings` = **—** (row 1 of 5; captured 2026-11-27T15:21:51+00:00). [Lesson](../lessons/18_cash_conversion.html) · [Calculation](../examples/18_cash_conversion.py)
 
-**Financial cross-check:** Inspect years with unusually high conversion alongside receivables, payables and capex. Positive operating cash is not all available to shareholders, and a loss year has no meaningful positive-earnings multiple.
+**Financial cross-check:** Compare the size of the dollar gap with the earnings base. A very small positive earnings value can make the multiple extreme; a loss still permits a dollar gap but not a positive-earnings conversion ratio.
 
 **Limit:** A large ratio can reflect temporary working-capital movements. It is not proof of earnings quality.
 

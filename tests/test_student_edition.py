@@ -432,6 +432,17 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_cash_conversion_gap_stays_available_in_zero_earnings_year(self):
+        subprocess.run([sys.executable, "examples/18_cash_conversion.py", "--csv", "conversion.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "conversion.csv")
+        cash_gap = rows["Operating cash USD bn"] - rows["Net income USD bn"]
+        pd.testing.assert_series_equal(rows["Cash minus earnings USD bn"], cash_gap, check_names=False)
+        zero = rows.loc[rows["Net income USD bn"].eq(0)]
+        self.assertEqual(len(zero), 1)
+        self.assertTrue(zero["Cash / earnings"].isna().all())
+        self.assertTrue(zero["Ratio status"].eq("Nonpositive earnings").all())
+
     def test_dilution_denominators_reconcile_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/17_share_dilution.py", "--csv", "dilution.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
