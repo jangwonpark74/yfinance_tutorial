@@ -251,7 +251,7 @@ CHECKS = {
     ),
     '63_robust_scale': (
         'MAD vol %',
-        'Stress one return while leaving the median largely unchanged. The robust estimate can stay calm while the conventional estimate jumps; neither result makes that extreme loss irrelevant.',
+        'Replace one return without changing the observation count. The robust estimate can stay unchanged while measured sample volatility jumps; neither result makes the hypothetical loss irrelevant.',
     ),
     '64_partial_variance': (
         'Down share %',

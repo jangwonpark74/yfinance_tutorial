@@ -122,9 +122,10 @@ QUANT_READINGS = {
     "63_robust_scale": (
         "Center each asset at its median before taking the median absolute distance. The factor "
         "1.4826 puts MAD on the standard-deviation scale for normal data; it does not make the "
-        "two estimates equal for a fat-tailed sample.",
-        "For {Asset}, annualized sample volatility is {Sample vol %}% versus {MAD vol %}% using "
-        "MAD.",
+        "two estimates equal for a fat-tailed sample. Replace, rather than append, the last "
+        "return so the sample size stays fixed.",
+        "For {Asset}, the stress changes sample volatility by {Sample change pp} pp and MAD-based "
+        "volatility by {MAD change pp} pp.",
         1,
     ),
     "64_partial_variance": (
@@ -571,9 +572,9 @@ QUANT_VIEWS = {
         "bars",
         "Compare robust and conventional volatility",
         "Asset",
-        ("Sample vol %", "MAD vol %"),
-        "Annualized dispersion · %",
-        "Compare sensitivity to tails, not which estimate is universally correct.",
+        ("Sample change pp", "MAD change pp"),
+        "Change in annualized dispersion · pp",
+        "Compare the effect of replacing the same final observation, not which estimate is universally correct.",
     ),
     64: (
         "bars",
