@@ -341,6 +341,21 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
 
+    def test_turnover_legs_reconcile_in_the_extracted_course(self):
+        subprocess.run([sys.executable, "examples/95_drift_turnover.py", "--csv", "turnover.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        replay = pd.read_csv(self.unpacked / "turnover.csv")
+        first = replay.iloc[0]
+        self.assertEqual(list(first[["Bought %", "Sold %", "Matched buy/sell %", "Net cash draw %"]]),
+                         [100, 0, 0, 100])
+        later = replay.iloc[1:]
+        self.assertTrue(later["Drift-aware traded %"].gt(0).any())
+        self.assertTrue(later["Target-change proxy %"].eq(0).all())
+        for residual in (replay["Bought %"] + replay["Sold %"] - replay["Drift-aware traded %"],
+                         later["Matched buy/sell %"] * 2 - later["Drift-aware traded %"],
+                         later["Net cash draw %"]):
+            self.assertLess(residual.abs().max(), 1e-9)
+
     def test_twr_audit_runs_from_the_extracted_course(self):
         command = [sys.executable, "student_edition/twr_audit.py"]
         opts = dict(cwd=self.unpacked, capture_output=True, text=True, timeout=10)

@@ -372,9 +372,12 @@ QUANT_READINGS = {
         "`q.account()` starts in cash. Between orders each weight grows with its asset and is "
         "divided by gross portfolio growth. A constant target therefore requires corrective "
         "trades even when successive target vectors are identical. Both methods include the "
-        "initial purchase.",
+        "initial purchase. Read bought plus sold as total risky notional, the lesser leg "
+        "as matched buy/sell notional, and bought minus sold as cash drawn before fees.",
         "On {Date}, drift-aware trading uses {Drift-aware traded %}% of wealth versus "
-        "{Target-change proxy %}% from target changes alone.",
+        "{Target-change proxy %}% from target changes alone. Buys are {Bought %}%, sales "
+        "are {Sold %}%, matched notional is {Matched buy/sell %}%, and the net cash draw "
+        "is {Net cash draw %}%.",
         2,
     ),
     "96_cost_sensitivity": (

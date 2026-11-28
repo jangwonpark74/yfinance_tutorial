@@ -58,12 +58,13 @@ def paired_interval(values, block=5):
     return np.quantile(means, [0.025, 0.975])
 
 
-def account(returns, targets, cost_bps=0.0):
+def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
     """Apply a sparse, pre-decided opening allocation to close-to-close returns.
 
     Start in cash. Targets are post-fee weights; missing target dates mean hold,
     not rebalance. Fees model bps per dollar of absolute risky notional change
     against pre-fee wealth (a proportional turnover approximation). Cash earns 0.
+    Optionally expose the positive buy and sell legs on the same wealth base.
     """
     if (
         returns.empty
@@ -95,12 +96,17 @@ def account(returns, targets, cost_bps=0.0):
     records = []
     for date, moves in zip(returns.index, returns.to_numpy()):
         target = targets.loc[date].to_numpy() if date in targets.index else w
-        traded = np.abs(target - w).sum()
+        change = target - w
+        traded = np.abs(change).sum()
         fee = traded * cost_bps / 10000
         gross = target @ moves
         net = (1 - fee) * (1 + gross) - 1
-        records.append((date, gross, net, traded))
+        record = (date, gross, net, traded)
+        if trade_legs:
+            record += (change.clip(min=0).sum(), (-change).clip(min=0).sum())
+        records.append(record)
         w = target * (1 + moves) / (1 + gross)
-    return pd.DataFrame(records, columns=["Date", "Gross", "Net", "Traded"]).set_index(
-        "Date"
-    )
+    columns = ["Date", "Gross", "Net", "Traded"]
+    if trade_legs:
+        columns += ["Bought", "Sold"]
+    return pd.DataFrame(records, columns=columns).set_index("Date")
