@@ -283,8 +283,9 @@ QUANT_READINGS = {
     "81_skip_month": (
         "Count intervals, not rows: 253 prices span 252 observations. Both measures use the same "
         "base, but the skipped measure ends at t−21. Ranking is cross-sectional on a single date; "
-        "it is not a backtest.",
-        "At {As of}, {Asset} has a skip-month score of {Skip month %}% and rank {Skip rank}.",
+        "it is not a backtest. Multiply the skip and latest-period growth factors to recover the full score.",
+        "At {As of}, {Asset} moves from rank {Full rank} to {Skip rank} when the latest "
+        "{Latest 21 intervals %}% move is excluded.",
         1,
     ),
     "82_residual_momentum": (

@@ -323,7 +323,7 @@ CHECKS = {
     ),
     '81_skip_month': (
         'Skip rank',
-        'Recompute the ranking after removing the most recent month. If leadership changes, the short run mattered; neither ranking by itself includes the entry price or subsequent return.',
+        'Use the three observed closes to multiply the two subwindow growth factors. Compare ranks on the same asset universe, and attribute the rank shift to returns excluded from the score.',
     ),
     '82_residual_momentum': (
         'Residual sum pp',
