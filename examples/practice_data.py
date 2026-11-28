@@ -164,7 +164,8 @@ def _snapshots(number):
         28: ("symbol|shortname|exchange|quoteType", ("DEMO.T", "Example Motors", "JPX", "EQUITY"),
              ("DEMO", "Example Motors ADR", "NYQ", "EQUITY"), ("DEMO-F", "Example Fund", "NYQ", "ETF")),
         29: ("Symbol|name|market weight", ("DEMO-A", "Aster Works", 0.4), ("DEMO-B", "Birch Works", 0.15)),
-        30: ("Symbol|SPY|QQQ", ("DEMO-A", 0.10, 0.04), ("DEMO-B", 0.03, 0.06), ("DEMO-C", None, 0.12)),
+        30: ("Symbol|SPY|QQQ", ("DEMO-A", 0.40, 0.20), ("DEMO-B", 0.10, 0.15),
+             ("DEMO-C", 0.35, None), ("DEMO-D", None, 0.30)),
     }
     return _table(*cases[number])
 

@@ -100,6 +100,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_fund_overlap_bounds_export_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "overlap.csv"
+            subprocess.run(
+                [sys.executable, "examples/30_fund_overlap.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export)
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertAlmostEqual(rows["Documented overlap %"].iloc[0], 30)
+        self.assertAlmostEqual(rows["Conditional max overlap %"].iloc[0], 80)
+
     def test_underwater_open_and_completed_ages_export_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "duration.csv"
