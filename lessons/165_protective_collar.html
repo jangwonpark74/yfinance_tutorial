@@ -1,0 +1,504 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>What upside pays for a protective collar on 100 SPY shares? · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 165 / 165</span><a class="" href="../index.html#track-162">Option strategy desk: IV, RV and expiration payoffs</a></div>
+<h1>What upside pays for a protective collar on 100 SPY shares?</h1><p class="lede">You already own 100 shares. If you buy a downside put and write a covered call to help fund it, how does your outcome compare with buying the put alone or keeping the shares unhedged?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>option_chain + covered call and protective put</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Collar vs shares and put-only hedge, with wing IV</h2><table aria-label="Output preview"><thead><tr><th scope="col">Scenario spot USD</th>
+<th scope="col">Collar P/L USD</th></tr></thead><tbody><tr><th scope="row">655.488</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:100.000%;--left:0.000%;--size:100.000%"><i class="negative"></i></span><span>-1,657.300</span></div></td></tr><tr><th scope="row">715.000</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:100.000%;--left:0.000%;--size:100.000%"><i class="negative"></i></span><span>-1,657.300</span></div></td></tr><tr><th scope="row">728.320</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:100.000%;--left:80.372%;--size:19.628%"><i class="negative"></i></span><span>-325.300</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 5 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="What upside pays for a protective collar on 100 SPY shares?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Someone who owns shares can pay cash for a put or sell away some possible gains to help cover its price. The choice is easiest to see in the same rally and selloff, starting with the same 100 shares in each case.</p><p><strong>How to read this example.</strong> Read the difference between the three dollar outcomes at one expiry price. The put alone preserves the rally after its cost. The collar reduces that cost but stops gaining above the call strike. A difference in the two legs’ IVs is not the dollar cost of the hedge.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>The put gives the holder the right to sell at the floor strike. The call buyer can take the shares at the cap strike. At expiry the share-plus-options position is therefore worth the terminal share price clipped between those strikes. Subtract starting spot and the signed overlay cost: put ask minus call bid plus opening fees per share. A negative cost is a credit, not zero. Compare all alternatives from the same starting mark.</p><p>A put can show a higher implied volatility than the call yet have a smaller dollar premium. Wing IV depends on strike, maturity and pricing assumptions; it is not cash that can be spent on protection. A lower entry cost for the collar comes with a continuing obligation: above the call strike the shares alone keep gaining but the collar stops. Between the strikes, its difference from unhedged shares is just the overlay cost.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Mark the shares at the chain’s reference spot. Choose the out-of-the-money put nearest 98% of spot and call nearest 102%, both at the same expiry. Buy the put at its ask and sell the call at its bid.</li><li>Price all three alternatives at identical hypothetical settlements. Report the signed hedge cost, downside floor and forgone upside; compare wing IV separately from cash premium.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/165_protective_collar.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/165_protective_collar.py --csv output/165_protective_collar.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/165_protective_collar.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/165_protective_collar.json</code> to <code>my-165.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/165_protective_collar.py --input my-165.json --csv output/165_protective_collar-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/165_protective_collar.py --live</code></pre></div></details>
+<p><a class="" href="../examples/165_protective_collar.py">Open Python file ↗</a> · <a class="" href="../samples/165_protective_collar.json">Inspect saved input ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Protective put</dt><dd>One long put offsets downside risk on 100 shares below its strike. The buyer pays the ask and one opening fee.</dd><dt>Covered call</dt><dd>The investor owns the shares deliverable if the written call is assigned. In a collar this income partly funds the protective put, but upside is capped.</dd><dt>Wing IV difference</dt><dd>Put IV minus call IV in volatility points at the selected out-of-the-money strikes. The strikes are chosen by price distance, not option delta; the difference is not the net hedge debit.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 165</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Where does the collar protect shares, and where does it cap them?</h3><p>Compare the three positions at one horizontal price. The collar has two flat tails; put-only protection leaves the rally uncapped. The quoted stock mark is the comparison basis for all three.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Shares P/L USD</li><li><i class="series-1"></i>Put-only P/L USD</li><li><i class="series-2"></i>Collar P/L USD</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Where does the collar protect shares, and where does it cap them?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Where does the collar protect shares, and where does it cap them?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMTg4LjE5ODk3OSAKTCA0MjEuNzk5NzYgMTg4LjE5ODk3OSAKTCA0MjEuNzk5NzYgMy4wMDAyNCAKTCA2MS4yMTM2NzggMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzEiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtODRhNzU5ODIyMSIgZD0iTSAwIDAgCkwgMCAzLjUgCiIgc3R5bGU9InN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9kZWZzPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSI4Ny43NTc4NiIgeT0iMTg4LjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9Ijg3Ljc1Nzg2IiB5PSIyMDMuNTU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA4Ny43NTc4NiAyMDMuNTU2NDAxKSI+NjYwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIxMzIuNzY2MzA4IiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTMyLjc2NjMwOCIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTMyLjc2NjMwOCAyMDMuNTU2NDAxKSI+NjgwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIxNzcuNzc0NzU2IiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTc3Ljc3NDc1NiIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTc3Ljc3NDc1NiAyMDMuNTU2NDAxKSI+NzAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIyMjIuNzgzMjA0IiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjIyLjc4MzIwNCIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjIyLjc4MzIwNCAyMDMuNTU2NDAxKSI+NzIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIyNjcuNzkxNjUyIiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjY3Ljc5MTY1MiIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjY3Ljc5MTY1MiAyMDMuNTU2NDAxKSI+NzQwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIzMTIuODAwMTAxIiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzEyLjgwMDEwMSIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzEyLjgwMDEwMSAyMDMuNTU2NDAxKSI+NzYwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja183Ij4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSIzNTcuODA4NTQ5IiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzciPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzU3LjgwODU0OSIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzU3LjgwODU0OSAyMDMuNTU2NDAxKSI+NzgwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja184Ij4KICAgICA8ZyBpZD0ibGluZTJkXzgiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204NGE3NTk4MjIxIiB4PSI0MDIuODE2OTk3IiB5PSIxODguMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNDAyLjgxNjk5NyIgeT0iMjAzLjU1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDAyLjgxNjk5NyAyMDMuNTU2NDAxKSI+ODAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIyNDEuNTA2NzE5IiB5PSIyMTcuNzk3NDE2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNDEuNTA2NzE5IDIxNy43OTc0MTYpIj5Bc3N1bWVkIFNQWSBwcmljZSBhdCBleHBpcnkgwrcgVVNEL3NoYXJlPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMiI+CiAgICA8ZyBpZD0ieXRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF85Ij4KICAgICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMTgyLjI4NjY4OSAKTCA0MjEuNzk5NzYgMTgyLjI4NjY4OSAKIiBjbGlwLXBhdGg9InVybCgjcDliN2QzOGYxYjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTEyMzA3NDJkZDEiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTEyMzA3NDJkZDEiIHg9IjYxLjIxMzY3OCIgeT0iMTgyLjI4NjY4OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1NC4yMTM2NzgiIHk9IjE4Ni40NjU0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1NC4yMTM2NzggMTg2LjQ2NTQpIj7iiJI3NTAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMTUzLjM5MDk5NiAKTCA0MjEuNzk5NzYgMTUzLjM5MDk5NiAKIiBjbGlwLXBhdGg9InVybCgjcDliN2QzOGYxYjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMTIzMDc0MmRkMSIgeD0iNjEuMjEzNjc4IiB5PSIxNTMuMzkwOTk2IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzExIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjU0LjIxMzY3OCIgeT0iMTU3LjU2OTcwNyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTQuMjEzNjc4IDE1Ny41Njk3MDcpIj7iiJI1MDAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMTI0LjQ5NTMwMyAKTCA0MjEuNzk5NzYgMTI0LjQ5NTMwMyAKIiBjbGlwLXBhdGg9InVybCgjcDliN2QzOGYxYjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE0Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMTIzMDc0MmRkMSIgeD0iNjEuMjEzNjc4IiB5PSIxMjQuNDk1MzAzIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEyIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjU0LjIxMzY3OCIgeT0iMTI4LjY3NDAxMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTQuMjEzNjc4IDEyOC42NzQwMTMpIj7iiJIyNTAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPHBhdGggZD0iTSA2MS4yMTM2NzggOTUuNTk5NjA5IApMIDQyMS43OTk3NiA5NS41OTk2MDkgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTEyMzA3NDJkZDEiIHg9IjYxLjIxMzY3OCIgeT0iOTUuNTk5NjA5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEzIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjU0LjIxMzY3OCIgeT0iOTkuNzc4MzIiIHRyYW5zZm9ybT0icm90YXRlKC0wIDU0LjIxMzY3OCA5OS43NzgzMikiPjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTciPgogICAgICA8cGF0aCBkPSJNIDYxLjIxMzY3OCA2Ni43MDM5MTYgCkwgNDIxLjc5OTc2IDY2LjcwMzkxNiAKIiBjbGlwLXBhdGg9InVybCgjcDliN2QzOGYxYjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMTIzMDc0MmRkMSIgeD0iNjEuMjEzNjc4IiB5PSI2Ni43MDM5MTYiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTQuMjEzNjc4IiB5PSI3MC44ODI2MjciIHRyYW5zZm9ybT0icm90YXRlKC0wIDU0LjIxMzY3OCA3MC44ODI2MjcpIj4yNTAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE5Ij4KICAgICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMzcuODA4MjIzIApMIDQyMS43OTk3NiAzNy44MDgyMjMgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8yMCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTEyMzA3NDJkZDEiIHg9IjYxLjIxMzY3OCIgeT0iMzcuODA4MjIzIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzE1Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjU0LjIxMzY3OCIgeT0iNDEuOTg2OTM0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1NC4yMTM2NzggNDEuOTg2OTM0KSI+NTAwMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yMSI+CiAgICAgIDxwYXRoIGQ9Ik0gNjEuMjEzNjc4IDguOTEyNTMgCkwgNDIxLjc5OTc2IDguOTEyNTMgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8yMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTEyMzA3NDJkZDEiIHg9IjYxLjIxMzY3OCIgeT0iOC45MTI1MyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1NC4yMTM2NzgiIHk9IjEzLjA5MTI0MSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTQuMjEzNjc4IDEzLjA5MTI0MSkiPjc1MDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTciPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTg2NzgiIHk9Ijk1LjU5OTYwOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5ODY3OCA5NS41OTk2MDkpIj5QL0wgZnJvbSB0aGUgc2FtZSBzdGFydGluZyBzaGFyZSBtYXJrIMK3IFVTRDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzIzIj4KICAgIDxwYXRoIGQ9Ik0gNzcuNjAzOTU0IDE3OS43ODA4NTQgCkwgMjExLjUzMTA5MiAxMTAuOTk1MjM1IApMIDI0MS41MDY3MTkgOTUuNTk5NjA5IApMIDI3NC41NDI5MiA3OC42MzIwNTggCkwgNDA1LjQwOTQ4NCAxMS40MTgzNjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAxLjU7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgIDxkZWZzPgogICAgIDxwYXRoIGlkPSJtOWI1YTE0Y2M2ZSIgZD0iTSAwIDIgCkMgMC41MzA0MDYgMiAxLjAzOTE2IDEuNzg5MjY3IDEuNDE0MjE0IDEuNDE0MjE0IApDIDEuNzg5MjY3IDEuMDM5MTYgMiAwLjUzMDQwNiAyIDAgCkMgMiAtMC41MzA0MDYgMS43ODkyNjcgLTEuMDM5MTYgMS40MTQyMTQgLTEuNDE0MjE0IApDIDEuMDM5MTYgLTEuNzg5MjY3IDAuNTMwNDA2IC0yIDAgLTIgCkMgLTAuNTMwNDA2IC0yIC0xLjAzOTE2IC0xLjc4OTI2NyAtMS40MTQyMTQgLTEuNDE0MjE0IApDIC0xLjc4OTI2NyAtMS4wMzkxNiAtMiAtMC41MzA0MDYgLTIgMCAKQyAtMiAwLjUzMDQwNiAtMS43ODkyNjcgMS4wMzkxNiAtMS40MTQyMTQgMS40MTQyMTQgCkMgLTEuMDM5MTYgMS43ODkyNjcgLTAuNTMwNDA2IDIgMCAyIAp6CiIgc3R5bGU9InN0cm9rZTogIzEyNjY1MyIvPgogICAgPC9kZWZzPgogICAgPGcgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSI+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTliNWExNGNjNmUiIHg9Ijc3LjYwMzk1NCIgeT0iMTc5Ljc4MDg1NCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI205YjVhMTRjYzZlIiB4PSIyMTEuNTMxMDkyIiB5PSIxMTAuOTk1MjM1IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTliNWExNGNjNmUiIHg9IjI0MS41MDY3MTkiIHk9Ijk1LjU5OTYwOSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI205YjVhMTRjYzZlIiB4PSIyNzQuNTQyOTIiIHk9Ijc4LjYzMjA1OCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI205YjVhMTRjYzZlIiB4PSI0MDUuNDA5NDg0IiB5PSIxMS40MTgzNjQiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzI0Ij4KICAgIDxwYXRoIGQ9Ik0gNzcuNjAzOTU0IDEyNC4xMjEzOTIgCkwgMjExLjUzMTA5MiAxMjQuMTIxMzkyIApMIDI0MS41MDY3MTkgMTA4LjcyNTc2NyAKTCAyNzQuNTQyOTIgOTEuNzU4MjE2IApMIDQwNS40MDk0ODQgMjQuNTQ0NTIyIAoiIGNsaXAtcGF0aD0idXJsKCNwOWI3ZDM4ZjFiNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2UtZGFzaGFycmF5OiA1LjU1LDIuNDsgc3Ryb2tlLWRhc2hvZmZzZXQ6IDA7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAxLjUiLz4KICAgIDxkZWZzPgogICAgIDxwYXRoIGlkPSJtODBjNGMzMTJhNyIgZD0iTSAtMiAyIApMIDIgMiAKTCAyIC0yIApMIC0yIC0yIAp6CiIgc3R5bGU9InN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgPC9kZWZzPgogICAgPGcgY2xpcC1wYXRoPSJ1cmwoI3A5YjdkMzhmMWI0KSI+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTgwYzRjMzEyYTciIHg9Ijc3LjYwMzk1NCIgeT0iMTI0LjEyMTM5MiIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI204MGM0YzMxMmE3IiB4PSIyMTEuNTMxMDkyIiB5PSIxMjQuMTIxMzkyIiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTgwYzRjMzEyYTciIHg9IjI0MS41MDY3MTkiIHk9IjEwOC43MjU3NjciIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtODBjNGMzMTJhNyIgeD0iMjc0LjU0MjkyIiB5PSI5MS43NTgyMTYiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtODBjNGMzMTJhNyIgeD0iNDA1LjQwOTQ4NCIgeT0iMjQuNTQ0NTIyIiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8yNSI+CiAgICA8cGF0aCBkPSJNIDc3LjYwMzk1NCAxMTQuNzU1MTQyIApMIDIxMS41MzEwOTIgMTE0Ljc1NTE0MiAKTCAyNDEuNTA2NzE5IDk5LjM1OTUxNyAKTCAyNzQuNTQyOTIgODIuMzkxOTY2IApMIDQwNS40MDk0ODQgODIuMzkxOTY2IAoiIGNsaXAtcGF0aD0idXJsKCNwOWI3ZDM4ZjFiNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2UtZGFzaGFycmF5OiAxLjUsMi40NzU7IHN0cm9rZS1kYXNob2Zmc2V0OiAwOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS13aWR0aDogMS41Ii8+CiAgICA8ZGVmcz4KICAgICA8cGF0aCBpZD0ibTY5MjkxYjIzMDkiIGQ9Ik0gMCAtMiAKTCAtMiAyIApMIDIgMiAKegoiIHN0eWxlPSJzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgIDwvZGVmcz4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNwOWI3ZDM4ZjFiNCkiPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI202OTI5MWIyMzA5IiB4PSI3Ny42MDM5NTQiIHk9IjExNC43NTUxNDIiIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNjkyOTFiMjMwOSIgeD0iMjExLjUzMTA5MiIgeT0iMTE0Ljc1NTE0MiIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI202OTI5MWIyMzA5IiB4PSIyNDEuNTA2NzE5IiB5PSI5OS4zNTk1MTciIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNjkyOTFiMjMwOSIgeD0iMjc0LjU0MjkyIiB5PSI4Mi4zOTE5NjYiIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNjkyOTFiMjMwOSIgeD0iNDA1LjQwOTQ4NCIgeT0iODIuMzkxOTY2IiBzdHlsZT0iZmlsbDogIzQ5NWM5Yzsgc3Ryb2tlOiAjNDk1YzljOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8yNiI+CiAgICA8cGF0aCBkPSJNIDYxLjIxMzY3OCA5NS41OTk2MDkgCkwgNDIxLjc5OTc2IDk1LjU5OTYwOSAKIiBjbGlwLXBhdGg9InVybCgjcDliN2QzOGYxYjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlLWRhc2hhcnJheTogMSwxLjY1OyBzdHJva2UtZGFzaG9mZnNldDogMDsgc3Ryb2tlOiAjNjU3ZTc3Ii8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSA2MS4yMTM2NzggMTg4LjE5ODk3OSAKTCA2MS4yMTM2NzggMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNjEuMjEzNjc3IDE4OC4xOTg5NzkgCkwgNDIxLjc5OTc2IDE4OC4xOTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDliN2QzOGYxYjQiPgogICA8cmVjdCB4PSI2MS4yMTM2NzgiIHk9IjMuMDAwMjQiIHdpZHRoPSIzNjAuNTg2MDgyIiBoZWlnaHQ9IjE4NS4xOTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 5 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Where does the collar protect shares, and where does it cap them?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Scenario spot USD</th>
+      <th>Shares P/L USD</th>
+      <th>Put-only P/L USD</th>
+      <th>Collar P/L USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>655.488</td>
+      <td>-7,283.200</td>
+      <td>-2,467.650</td>
+      <td>-1,657.300</td>
+    </tr>
+    <tr>
+      <td>715.000</td>
+      <td>-1,332.000</td>
+      <td>-2,467.650</td>
+      <td>-1,657.300</td>
+    </tr>
+    <tr>
+      <td>728.320</td>
+      <td>0.000</td>
+      <td>-1,135.650</td>
+      <td>-325.300</td>
+    </tr>
+    <tr>
+      <td>743.000</td>
+      <td>1,468.000</td>
+      <td>332.350</td>
+      <td>1,142.700</td>
+    </tr>
+    <tr>
+      <td>801.152</td>
+      <td>7,283.200</td>
+      <td>6,147.550</td>
+      <td>1,142.700</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>Select one listed OTM put below spot and one OTM call above spot at a common maturity. Save their quoted IVs separately from the bid and ask prices. They are fixed-moneyness targets, not a matched-delta volatility surface.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>165_protective_collar.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">desk</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">targets</span><span class="o">=</span><span class="p">(</span><span class="mf">.98</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">))</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 4 rows × 10 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>strike</th>
+      <th>bid</th>
+      <th>ask</th>
+      <th>impliedVolatility</th>
+      <th>Side</th>
+      <th>Ticker</th>
+      <th>Spot</th>
+      <th>Expiry</th>
+      <th>Chain date</th>
+      <th>Spot time UTC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>715.000</td>
+      <td>22.760</td>
+      <td>25.240</td>
+      <td>0.227</td>
+      <td>call</td>
+      <td>SPY</td>
+      <td>728.320</td>
+      <td>2026-12-24</td>
+      <td>2026-11-27</td>
+      <td>2026-11-27T18:00:00+00:00</td>
+    </tr>
+    <tr>
+      <td>743.000</td>
+      <td>8.110</td>
+      <td>8.240</td>
+      <td>0.180</td>
+      <td>call</td>
+      <td>SPY</td>
+      <td>728.320</td>
+      <td>2026-12-24</td>
+      <td>2026-11-27</td>
+      <td>2026-11-27T18:00:00+00:00</td>
+    </tr>
+    <tr>
+      <td>715.000</td>
+      <td>11.220</td>
+      <td>11.350</td>
+      <td>0.220</td>
+      <td>put</td>
+      <td>SPY</td>
+      <td>728.320</td>
+      <td>2026-12-24</td>
+      <td>2026-11-27</td>
+      <td>2026-11-27T18:00:00+00:00</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Start every alternative with the same marked shares. The put-only case pays one ask and one fee. The collar pays the put ask, collects the call bid and pays two fees. Subtract the signed hedge cost even when it is a credit.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>165_protective_collar.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">chain</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">book</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">strike</span><span class="p">(</span><span class="mf">.98</span><span class="p">),</span> <span class="n">chain</span><span class="o">.</span><span class="n">strike</span><span class="p">(</span><span class="mf">1.02</span><span class="p">)</span>
+    <span class="n">put</span><span class="p">,</span> <span class="n">call</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">leg</span><span class="p">(</span><span class="s1">'put'</span><span class="p">,</span> <span class="n">floor</span><span class="p">),</span> <span class="n">chain</span><span class="o">.</span><span class="n">leg</span><span class="p">(</span><span class="s1">'call'</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+    <span class="n">debit</span> <span class="o">=</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span> <span class="o">-</span> <span class="n">call</span><span class="o">.</span><span class="n">bid</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">desk</span><span class="o">.</span><span class="n">FEE</span> <span class="o">/</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">settlements</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Scenario spot USD'</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span> <span class="s1">'Shares P/L USD'</span><span class="p">:</span> <span class="n">shares</span><span class="p">,</span>
+                         <span class="s1">'Put-only P/L USD'</span><span class="p">:</span> <span class="n">shares</span> <span class="o">+</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="n">end</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span><span class="p">)</span> <span class="o">-</span> <span class="n">desk</span><span class="o">.</span><span class="n">FEE</span><span class="p">,</span>
+                         <span class="s1">'Collar P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span>
+                         <span class="s1">'Net hedge debit/share'</span><span class="p">:</span> <span class="n">debit</span><span class="p">,</span> <span class="s1">'Floor P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span>
+                         <span class="s1">'Cap P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">cap</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span> <span class="s1">'Put strike USD'</span><span class="p">:</span> <span class="n">floor</span><span class="p">,</span> <span class="s1">'Call strike USD'</span><span class="p">:</span> <span class="n">cap</span><span class="p">,</span>
+                         <span class="s1">'Put ask/share'</span><span class="p">:</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span><span class="p">,</span> <span class="s1">'Call bid/share'</span><span class="p">:</span> <span class="n">call</span><span class="o">.</span><span class="n">bid</span><span class="p">,</span> <span class="s1">'Put IV %'</span><span class="p">:</span> <span class="n">put</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span> <span class="s1">'Call IV %'</span><span class="p">:</span> <span class="n">call</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span>
+                         <span class="s1">'Put minus call IV pp'</span><span class="p">:</span> <span class="n">put</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">]</span> <span class="o">-</span> <span class="n">call</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span> <span class="s1">'Spot USD'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">,</span>
+                         <span class="s1">'Chain date'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="s1">'Expiry'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">expiry</span><span class="p">})</span></code></pre></div><details><summary>How the expiry, strikes and usable quotes are selected</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>option_desk.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">capture</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">targets</span><span class="o">=</span><span class="p">(</span><span class="mf">.96</span><span class="p">,</span> <span class="mf">.98</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">,</span> <span class="mf">1.04</span><span class="p">),</span> <span class="n">history</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Retrieve an actual listed expiry, not a synthesized 30-day surface."""</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">NY</span><span class="p">)</span> <span class="k">if</span> <span class="n">now</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">now</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">NY</span><span class="p">))</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s1">'SPY'</span><span class="p">)</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">-</span> <span class="n">today</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">stock</span><span class="o">.</span><span class="n">options</span><span class="p">}</span>
+    <span class="n">eligible</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">days</span> <span class="k">if</span> <span class="mi">14</span> <span class="o">&lt;=</span> <span class="n">days</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">45</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">eligible</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'no listed SPY expiry within 14–45 calendar days'</span><span class="p">)</span>
+    <span class="n">expiry</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">eligible</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">e</span><span class="p">]</span> <span class="o">-</span> <span class="mi">30</span><span class="p">),</span> <span class="n">e</span><span class="p">))</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">stock</span><span class="o">.</span><span class="n">option_chain</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span>
+    <span class="n">underlying</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">underlying</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">spot</span><span class="p">,</span> <span class="n">epoch</span> <span class="o">=</span> <span class="n">underlying</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'regularMarketPrice'</span><span class="p">),</span> <span class="n">underlying</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'regularMarketTime'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">underlying</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'symbol'</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'SPY'</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">spot</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">spot</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">epoch</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need a dated, positive SPY underlying quote from the chain response'</span><span class="p">)</span>
+    <span class="n">stamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">side</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'call'</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">calls</span><span class="p">),</span> <span class="p">(</span><span class="s1">'put'</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">puts</span><span class="p">)]:</span>
+        <span class="c1"># Exclude minis and adjusted symbols with a nonstandard root/deliverable.</span>
+        <span class="n">symbol</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'SPY</span><span class="si">{</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">expiry</span><span class="p">)</span><span class="si">:</span><span class="s1">%y%m%d</span><span class="si">}{</span><span class="n">side</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s1">[0-9]</span><span class="se">{{</span><span class="s1">8</span><span class="se">}}</span><span class="s1">'</span>
+        <span class="n">regular</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">contractSize</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'REGULAR'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">table</span><span class="o">.</span><span class="n">currency</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'USD'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">table</span><span class="o">.</span><span class="n">contractSymbol</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">na</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">regular</span><span class="p">,</span> <span class="p">[</span><span class="s1">'strike'</span><span class="p">,</span> <span class="s1">'bid'</span><span class="p">,</span> <span class="s1">'ask'</span><span class="p">,</span> <span class="s1">'impliedVolatility'</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Side</span><span class="o">=</span><span class="n">side</span><span class="p">))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)]</span>
+    <span class="n">strikes</span> <span class="o">=</span> <span class="p">{</span><span class="n">nearest</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">ratio</span><span class="p">)</span> <span class="k">for</span> <span class="n">ratio</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">}</span>
+    <span class="n">quotes</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">strikes</span><span class="p">)]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Ticker</span><span class="o">=</span><span class="s1">'SPY'</span><span class="p">,</span> <span class="n">Spot</span><span class="o">=</span><span class="n">spot</span><span class="p">,</span> <span class="n">Expiry</span><span class="o">=</span><span class="n">expiry</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="s1">'Chain date'</span><span class="p">:</span> <span class="n">today</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s1">'Spot time UTC'</span><span class="p">:</span> <span class="n">stamp</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">history</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">quotes</span>
+    <span class="c1"># Exclude even the quote-session close: an intraday quote cannot know it yet.</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">stamp</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">NY</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">65</span><span class="p">)</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">stock</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">interval</span><span class="o">=</span><span class="s1">'1d'</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">keepna</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+    <span class="n">closes</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">bars</span><span class="p">))</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;</span> <span class="n">end</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="p">[</span><span class="s1">'Close'</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">quotes</span><span class="p">,</span> <span class="n">closes</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Side</span><span class="o">=</span><span class="s1">'close'</span><span class="p">,</span> <span class="n">Ticker</span><span class="o">=</span><span class="s1">'SPY'</span><span class="p">)],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">nearest</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">ratio</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Choose by distance, never by IV or premium. Ties go to the lower strike."""</span>
+    <span class="k">if</span> <span class="n">ratio</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">Side</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'put'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">spot</span><span class="p">)]</span>
+    <span class="k">elif</span> <span class="n">ratio</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">Side</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'call'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">spot</span><span class="p">)]</span>
+    <span class="n">strikes</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">strikes</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'no listed strike for </span><span class="si">{</span><span class="n">ratio</span><span class="si">:</span><span class="s1">.0%</span><span class="si">}</span><span class="s1"> of spot'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">strikes</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="n">ratio</span> <span class="o">*</span> <span class="n">spot</span><span class="p">),</span> <span class="n">k</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">book</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Do not combine tickers, expiries, captures or duplicate contracts."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="o">.</span><span class="n">Ticker</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'SPY'</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="o">.</span><span class="n">Side</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s1">'call'</span><span class="p">,</span> <span class="s1">'put'</span><span class="p">,</span> <span class="s1">'close'</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'expected only SPY option legs or SPY close observations'</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">Side</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s1">'close'</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">meta</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[[</span><span class="s1">'Spot'</span><span class="p">,</span> <span class="s1">'Chain date'</span><span class="p">,</span> <span class="s1">'Spot time UTC'</span><span class="p">,</span> <span class="s1">'Expiry'</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">meta</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">meta</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="ow">or</span> <span class="n">rows</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s1">'Side'</span><span class="p">,</span> <span class="s1">'strike'</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need one chain snapshot and one row per side and strike'</span><span class="p">)</span>
+    <span class="n">spot</span><span class="p">,</span> <span class="n">as_of</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">expiry</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">spot</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">strike</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'expected finite positive spot and strikes'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">as_of</span><span class="p">,</span> <span class="n">expiry</span><span class="p">]))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">expiry</span> <span class="o">&lt;=</span> <span class="n">as_of</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'expected a real chain date and an unexpired listed expiry'</span><span class="p">)</span>
+    <span class="n">stamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">stamp</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">stamp</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'underlying reference time must have a timezone'</span><span class="p">)</span>
+    <span class="n">spot_date</span> <span class="o">=</span> <span class="n">stamp</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">NY</span><span class="p">)</span><span class="o">.</span><span class="n">date</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">as_of</span><span class="p">)</span> <span class="o">-</span> <span class="n">spot_date</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'underlying reference is future-dated or more than four calendar days old'</span><span class="p">)</span>
+    <span class="c1"># An all-null column in an edited JSON tape has no inferred numeric dtype.</span>
+    <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'bid'</span><span class="p">,</span> <span class="s1">'ask'</span><span class="p">,</span> <span class="s1">'impliedVolatility'</span><span class="p">):</span>
+        <span class="n">rows</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">field</span><span class="p">])</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">bid</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">ask</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="o">.</span><span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[[</span><span class="s1">'bid'</span><span class="p">,</span> <span class="s1">'ask'</span><span class="p">]]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[[</span><span class="s1">'bid'</span><span class="p">,</span> <span class="s1">'ask'</span><span class="p">]]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">iv</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">impliedVolatility</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Chain</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">spot</span><span class="p">,</span> <span class="n">as_of</span><span class="p">,</span> <span class="n">spot_date</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">expiry</span><span class="p">)</span></code></pre></div><a class="" href="../examples/option_desk.py">Full chain and ticket helper</a></details><p><a class="" href="../docs/option-strategy-desk.md">Worksheet: reconcile a ticket and try a counterexample</a></p><p>Method: <a class="" href="https://www.optionseducation.org/strategies/all-strategies/collar-protective-collar">[31] Options Industry Council: Collar (Protective Collar)</a>. These references explain the comparison or the payoff, not the profitability of this SPY position.</p></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-28T00:26:54+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Scenario spot USD</th>
+      <th>Shares P/L USD</th>
+      <th>Put-only P/L USD</th>
+      <th>Collar P/L USD</th>
+      <th>Net hedge debit/share</th>
+      <th>Floor P/L USD</th>
+      <th>Cap P/L USD</th>
+      <th>Put strike USD</th>
+      <th>Call strike USD</th>
+      <th>Put ask/share</th>
+      <th>Call bid/share</th>
+      <th>Put IV %</th>
+      <th>Call IV %</th>
+      <th>Put minus call IV pp</th>
+      <th>Spot USD</th>
+      <th>Chain date</th>
+      <th>Expiry</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>655.488</td>
+      <td>-7,283.200</td>
+      <td>-2,467.650</td>
+      <td>-1,657.300</td>
+      <td>3.253</td>
+      <td>-1,657.300</td>
+      <td>1,142.700</td>
+      <td>715.000</td>
+      <td>743.000</td>
+      <td>11.350</td>
+      <td>8.110</td>
+      <td>21.967</td>
+      <td>18.046</td>
+      <td>3.921</td>
+      <td>728.320</td>
+      <td>2026-11-27</td>
+      <td>2026-12-24</td>
+    </tr>
+    <tr>
+      <td>715.000</td>
+      <td>-1,332.000</td>
+      <td>-2,467.650</td>
+      <td>-1,657.300</td>
+      <td>3.253</td>
+      <td>-1,657.300</td>
+      <td>1,142.700</td>
+      <td>715.000</td>
+      <td>743.000</td>
+      <td>11.350</td>
+      <td>8.110</td>
+      <td>21.967</td>
+      <td>18.046</td>
+      <td>3.921</td>
+      <td>728.320</td>
+      <td>2026-11-27</td>
+      <td>2026-12-24</td>
+    </tr>
+    <tr>
+      <td>728.320</td>
+      <td>0.000</td>
+      <td>-1,135.650</td>
+      <td>-325.300</td>
+      <td>3.253</td>
+      <td>-1,657.300</td>
+      <td>1,142.700</td>
+      <td>715.000</td>
+      <td>743.000</td>
+      <td>11.350</td>
+      <td>8.110</td>
+      <td>21.967</td>
+      <td>18.046</td>
+      <td>3.921</td>
+      <td>728.320</td>
+      <td>2026-11-27</td>
+      <td>2026-12-24</td>
+    </tr>
+    <tr>
+      <td>743.000</td>
+      <td>1,468.000</td>
+      <td>332.350</td>
+      <td>1,142.700</td>
+      <td>3.253</td>
+      <td>-1,657.300</td>
+      <td>1,142.700</td>
+      <td>715.000</td>
+      <td>743.000</td>
+      <td>11.350</td>
+      <td>8.110</td>
+      <td>21.967</td>
+      <td>18.046</td>
+      <td>3.921</td>
+      <td>728.320</td>
+      <td>2026-11-27</td>
+      <td>2026-12-24</td>
+    </tr>
+    <tr>
+      <td>801.152</td>
+      <td>7,283.200</td>
+      <td>6,147.550</td>
+      <td>1,142.700</td>
+      <td>3.253</td>
+      <td>-1,657.300</td>
+      <td>1,142.700</td>
+      <td>715.000</td>
+      <td>743.000</td>
+      <td>11.350</td>
+      <td>8.110</td>
+      <td>21.967</td>
+      <td>18.046</td>
+      <td>3.921</td>
+      <td>728.320</td>
+      <td>2026-11-27</td>
+      <td>2026-12-24</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> From a starting mark of $728.320, a hypothetical finish at $655.488 leaves the shares at $-7,283.200 P/L, the put-protected shares at $-2,467.650, and the collar at $-1,657.300. Its net hedge debit was $3.253 per share; the wing IV difference was 3.921 points.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>165_protective_collar.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">option_desk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">desk</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'option_chain + covered call and protective put'</span><span class="p">,</span> <span class="s1">'Collar vs shares and put-only hedge, with wing IV'</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">desk</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">targets</span><span class="o">=</span><span class="p">(</span><span class="mf">.98</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">chain</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">book</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">strike</span><span class="p">(</span><span class="mf">.98</span><span class="p">),</span> <span class="n">chain</span><span class="o">.</span><span class="n">strike</span><span class="p">(</span><span class="mf">1.02</span><span class="p">)</span>
+    <span class="n">put</span><span class="p">,</span> <span class="n">call</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">leg</span><span class="p">(</span><span class="s1">'put'</span><span class="p">,</span> <span class="n">floor</span><span class="p">),</span> <span class="n">chain</span><span class="o">.</span><span class="n">leg</span><span class="p">(</span><span class="s1">'call'</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+    <span class="n">debit</span> <span class="o">=</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span> <span class="o">-</span> <span class="n">call</span><span class="o">.</span><span class="n">bid</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">desk</span><span class="o">.</span><span class="n">FEE</span> <span class="o">/</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">settlements</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Scenario spot USD'</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span> <span class="s1">'Shares P/L USD'</span><span class="p">:</span> <span class="n">shares</span><span class="p">,</span>
+                         <span class="s1">'Put-only P/L USD'</span><span class="p">:</span> <span class="n">shares</span> <span class="o">+</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="n">end</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span><span class="p">)</span> <span class="o">-</span> <span class="n">desk</span><span class="o">.</span><span class="n">FEE</span><span class="p">,</span>
+                         <span class="s1">'Collar P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span>
+                         <span class="s1">'Net hedge debit/share'</span><span class="p">:</span> <span class="n">debit</span><span class="p">,</span> <span class="s1">'Floor P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span>
+                         <span class="s1">'Cap P/L USD'</span><span class="p">:</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">cap</span> <span class="o">-</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span> <span class="o">-</span> <span class="n">debit</span><span class="p">),</span> <span class="s1">'Put strike USD'</span><span class="p">:</span> <span class="n">floor</span><span class="p">,</span> <span class="s1">'Call strike USD'</span><span class="p">:</span> <span class="n">cap</span><span class="p">,</span>
+                         <span class="s1">'Put ask/share'</span><span class="p">:</span> <span class="n">put</span><span class="o">.</span><span class="n">ask</span><span class="p">,</span> <span class="s1">'Call bid/share'</span><span class="p">:</span> <span class="n">call</span><span class="o">.</span><span class="n">bid</span><span class="p">,</span> <span class="s1">'Put IV %'</span><span class="p">:</span> <span class="n">put</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span> <span class="s1">'Call IV %'</span><span class="p">:</span> <span class="n">call</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span>
+                         <span class="s1">'Put minus call IV pp'</span><span class="p">:</span> <span class="n">put</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">]</span> <span class="o">-</span> <span class="n">call</span><span class="p">[</span><span class="s1">'IV %'</span><span class="p">],</span> <span class="s1">'Spot USD'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">spot</span><span class="p">,</span>
+                         <span class="s1">'Chain date'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="s1">'Expiry'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">expiry</span><span class="p">})</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Raise only the short call bid (and ask if needed to keep the quote valid). Can the collar start with a credit? Which alternatives’ dollar outcomes change? Now change only a leg’s IV.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The starting share mark is not a purchase fill or the investor’s tax basis. P/L excludes dividends, financing, taxes, early assignment and exit or exercise fees. None of the settlements is a forecast; an American-style covered call can be assigned before expiry.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/164_credit_iron_condor.html">← How much can a short iron condor lose on each wing?</a><a class="" href="../capabilities.html">Explore the capability map →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,621 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Can ridge regression beat a flat return forecast? · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 107 / 165</span><a class="" href="../index.html#track-106">Financial machine learning with stock and bond prices</a></div>
+<h1>Can ridge regression beat a flat return forecast?</h1><p class="lede">Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + Ridge</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Holdout return errors versus two baselines</h2><table aria-label="Output preview"><thead><tr><th scope="col">Forecast</th>
+<th scope="col">RMSE pp</th></tr></thead><tbody><tr><th scope="row">Zero</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:99.984%"><i class="positive"></i></span><span>0.909</span></div></td></tr><tr><th scope="row">Training mean</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>0.909</span></div></td></tr><tr><th scope="row">Ridge</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:99.653%"><i class="positive"></i></span><span>0.906</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>3 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#paper-lab">Sector experiment</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Can ridge regression beat a flat return forecast?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>It is easy to produce a precise-looking number for tomorrow’s return. The harder question is whether information about stocks and bonds improves it enough to beat guessing no change. This model limits how strongly it can react to any one historical pattern.</p><p><strong>How to read this example.</strong> Compare its typical miss with the misses of the simple alternatives on exactly the same later dates. A smaller miss is a forecasting improvement by that measure. It does not say the predicted moves were large enough to cover trading costs.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare ridge against both no change and the training mean on the same test observations. A lower squared-error score can come from avoiding one large miss; inspect absolute errors before interpreting the improvement.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Ridge chooses coefficients to minimize squared forecast errors plus a penalty proportional to the sum of squared slopes. When two standardized inputs tell much the same story, a large positive slope and a large offsetting negative slope can fit the past but pay a high penalty. Shrinking them can stabilize predictions at the cost of some bias. Here the target is the next adjusted close-to-close return. A smaller RMSE than zero or the training mean is evidence about forecast error, not profit available to an opening buyer.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Fit a scaler and a ridge regression on the earlier dates only. The fixed penalty shrinks the coefficients of correlated inputs.</li><li>Freeze the fit. Compare the model with zero and the training mean on identical later sessions. OOS R2 vs zero measures the percentage reduction in squared error: negative means the model did worse than forecasting no change.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/107_ridge_returns.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/107_ridge_returns.py --csv output/107_ridge_returns.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/107_ridge_returns.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/107_ridge_returns.json</code> to <code>my-107.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/107_ridge_returns.py --input my-107.json --csv output/107_ridge_returns-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/107_ridge_returns.py --live</code></pre></div></details>
+<p><a class="" href="../examples/107_ridge_returns.py">Open Python file ↗</a> · <a class="" href="../samples/107_ridge_returns.json">Inspect saved input ↗</a> · <a class="" href="../examples/quant_input.py">Price validation and portfolio accounting ↗</a> · <a class="" href="../examples/ml_input.py">Features, outcomes and chronological splits ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Ridge regression</dt><dd>A linear prediction model fitted with a penalty on squared coefficients. Shrinking coefficients can stabilize correlated inputs, but it does not ensure better holdout forecasts.</dd><dt>Pipeline / training-only fit</dt><dd>A sequence of transformations and an estimator fitted together. The scaler learns only from training dates, and its fixed transformation is then applied to later test inputs.</dd><dt>MAE / baseline</dt><dd>Mean absolute error averages the magnitude of forecast errors. Compare ridge with zero and training-mean forecasts on identical dates; errors shown in return percentage points are not strategy profits.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 107</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Does regularization reduce error on later dates?</h3><p>Compare like colors across methods. Shorter is better. Both measures are in percentage points, not portfolio returns.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>MAE pp</li><li><i class="series-1"></i>RMSE pp</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Does regularization reduce error on later dates?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Does regularization reduce error on later dates?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMTAyLjA5MzM2NSAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAzLjAwMDI0IApMIDEwMi4wOTMzNjUgMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xIj4KICAgIDxwYXRoIGQ9Ik0gMTAyLjA5MzM2NSAxNDQuOTk4OTc5IApMIDEwMi4wOTMzNjUgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjNjU3ZTc3OyBzdHJva2Utd2lkdGg6IDAuOTsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMSI+CiAgICA8ZyBpZD0ieHRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yIj4KICAgICAgPHBhdGggZD0iTSAxMDIuMDkzMzY1IDE0NC45OTg5NzkgCkwgMTAyLjA5MzM2NSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZGJlZDJlZGJjMCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1hNTEzOTA3Y2U0IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWE1MTM5MDdjZTQiIHg9IjEwMi4wOTMzNjUiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxMDIuMDkzMzY1IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxMDIuMDkzMzY1IDE2MC4zNTY0MDEpIj4wLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMTY5LjExMDQyMyAxNDQuOTk4OTc5IApMIDE2OS4xMTA0MjMgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21hNTEzOTA3Y2U0IiB4PSIxNjkuMTEwNDIzIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTY5LjExMDQyMyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTY5LjExMDQyMyAxNjAuMzU2NDAxKSI+MC4yPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8cGF0aCBkPSJNIDIzNi4xMjc0ODEgMTQ0Ljk5ODk3OSAKTCAyMzYuMTI3NDgxIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BkYmVkMmVkYmMwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF83Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYTUxMzkwN2NlNCIgeD0iMjM2LjEyNzQ4MSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8zIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjIzNi4xMjc0ODEiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzNi4xMjc0ODEgMTYwLjM1NjQwMSkiPjAuNDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF84Ij4KICAgICAgPHBhdGggZD0iTSAzMDMuMTQ0NTM5IDE0NC45OTg5NzkgCkwgMzAzLjE0NDUzOSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZGJlZDJlZGJjMCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWE1MTM5MDdjZTQiIHg9IjMwMy4xNDQ1MzkiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMDMuMTQ0NTM5IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMDMuMTQ0NTM5IDE2MC4zNTY0MDEpIj4wLjY8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8cGF0aCBkPSJNIDM3MC4xNjE1OTcgMTQ0Ljk5ODk3OSAKTCAzNzAuMTYxNTk3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BkYmVkMmVkYmMwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWE1MTM5MDdjZTQiIHg9IjM3MC4xNjE1OTciIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzNzAuMTYxNTk3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzNzAuMTYxNTk3IDE2MC4zNTY0MDEpIj4wLjg8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNiI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjI2MS45NDY1NjIiIHk9IjE3NC41OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI2MS45NDY1NjIgMTc0LjU5NzQxNikiPlJldHVybiBmb3JlY2FzdCBlcnJvciDCtyBwcDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzIiPgogICAgPGcgaWQ9Inl0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtMDNmZThhODAwZCIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMDNmZThhODAwZCIgeD0iMTAyLjA5MzM2NSIgeT0iMjUuODc3NTc1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzciPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iOTUuMDkzMzY1IiB5PSIzMC4wNTYyODYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDk1LjA5MzM2NSAzMC4wNTYyODYpIj5aZXJvPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMDNmZThhODAwZCIgeD0iMTAyLjA5MzM2NSIgeT0iNzMuOTk5NjA5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iOTUuMDkzMzY1IiB5PSI3OC4xNzg3NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgOTUuMDkzMzY1IDc4LjE3ODc1KSI+VHJhaW5pbmcgbWVhbjwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAzZmU4YTgwMGQiIHg9IjEwMi4wOTMzNjUiIHk9IjEyMi4xMjE2NDMiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI5NS4wOTMzNjUiIHk9IjEyNi4zMDA3ODQiIHRyYW5zZm9ybT0icm90YXRlKC0wIDk1LjA5MzM2NSAxMjYuMzAwNzg0KSI+UmlkZ2U8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTAiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTc4OTYiIHk9IjczLjk5OTYwOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5Nzg5NiA3My45OTk2MDkpIj5Gb3JlY2FzdDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDEwMi4wOTMzNjUgOS40NTQ3MjggCkwgMzI0LjQ2MTUxMSA5LjQ1NDcyOCAKTCAzMjQuNDYxNTExIDI0LjczNTg4IApMIDEwMi4wOTMzNjUgMjQuNzM1ODggCnoKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNCI+CiAgICA8cGF0aCBkPSJNIDEwMi4wOTMzNjUgNTcuNTc2NzYyIApMIDMyMi43OTUyMTUgNTcuNTc2NzYyIApMIDMyMi43OTUyMTUgNzIuODU3OTE0IApMIDEwMi4wOTMzNjUgNzIuODU3OTE0IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BkYmVkMmVkYmMwKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzUiPgogICAgPHBhdGggZD0iTSAxMDIuMDkzMzY1IDEwNS42OTg3OTYgCkwgMzIxLjMxMDQ3MiAxMDUuNjk4Nzk2IApMIDMyMS4zMTA0NzIgMTIwLjk3OTk0OCAKTCAxMDIuMDkzMzY1IDEyMC45Nzk5NDggCnoKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDEwMi4wOTMzNjUgMjcuMDE5MjcxIApMIDQwNi41Mjc1MTkgMjcuMDE5MjcxIApMIDQwNi41Mjc1MTkgNDIuMzAwNDIyIApMIDEwMi4wOTMzNjUgNDIuMzAwNDIyIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BkYmVkMmVkYmMwKSIgc3R5bGU9ImZpbGw6IHVybCgjaDU3ZjQ1OTc0NzUpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF83Ij4KICAgIDxwYXRoIGQ9Ik0gMTAyLjA5MzM2NSA3NS4xNDEzMDUgCkwgNDA2LjU3NTY0NiA3NS4xNDEzMDUgCkwgNDA2LjU3NTY0NiA5MC40MjI0NTcgCkwgMTAyLjA5MzM2NSA5MC40MjI0NTcgCnoKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogdXJsKCNoNTdmNDU5NzQ3NSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzgiPgogICAgPHBhdGggZD0iTSAxMDIuMDkzMzY1IDEyMy4yNjMzMzkgCkwgNDA1LjUxODE1NiAxMjMuMjYzMzM5IApMIDQwNS41MTgxNTYgMTM4LjU0NDQ5MSAKTCAxMDIuMDkzMzY1IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcGRiZWQyZWRiYzApIiBzdHlsZT0iZmlsbDogdXJsKCNoNTdmNDU5NzQ3NSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzkiPgogICAgPHBhdGggZD0iTSAxMDIuMDkzMzY1IDE0NC45OTg5NzkgCkwgMTAyLjA5MzM2NSAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzEwIj4KICAgIDxwYXRoIGQ9Ik0gMTAyLjA5MzM2NSAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzEiLz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzIiLz4KICA8L2c+CiA8L2c+CiA8ZGVmcz4KICA8Y2xpcFBhdGggaWQ9InBkYmVkMmVkYmMwIj4KICAgPHJlY3QgeD0iMTAyLjA5MzM2NSIgeT0iMy4wMDAyNCIgd2lkdGg9IjMxOS43MDYzOTUiIGhlaWdodD0iMTQxLjk5ODczOSIvPgogIDwvY2xpcFBhdGg+CiA8L2RlZnM+CiA8ZGVmcz4KICA8cGF0dGVybiBpZD0iaDU3ZjQ1OTc0NzUiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiI+CiAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI3MyIgaGVpZ2h0PSI3MyIgZmlsbD0iI2IwNGQyMSIvPgogICA8cGF0aCBkPSJNIC0zNiAzNiAKTCAzNiAtMzYgCk0gLTMwIDQyIApMIDQyIC0zMCAKTSAtMjQgNDggCkwgNDggLTI0IApNIC0xOCA1NCAKTCA1NCAtMTggCk0gLTEyIDYwIApMIDYwIC0xMiAKTSAtNiA2NiAKTCA2NiAtNiAKTSAwIDcyIApMIDcyIDAgCk0gNiA3OCAKTCA3OCA2IApNIDEyIDg0IApMIDg0IDEyIApNIDE4IDkwIApMIDkwIDE4IApNIDI0IDk2IApMIDk2IDI0IApNIDMwIDEwMiAKTCAxMDIgMzAgCk0gMzYgMTA4IApMIDEwOCAzNiAKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZjsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDEuMDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHQ7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICA8L3BhdHRlcm4+CiA8L2RlZnM+Cjwvc3ZnPgo="></div></div>
+<details><summary>Inspect visual data · 3 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Does regularization reduce error on later dates?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Forecast</th>
+      <th>MAE pp</th>
+      <th>RMSE pp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Zero</td>
+      <td>0.664</td>
+      <td>0.909</td>
+    </tr>
+    <tr>
+      <td>Training mean</td>
+      <td>0.659</td>
+      <td>0.909</td>
+    </tr>
+    <tr>
+      <td>Ridge</td>
+      <td>0.654</td>
+      <td>0.906</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY, TLT. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>107_ridge_returns.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 3 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>TLT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>86.767</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>87.955</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>88.323</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Ridge fits a weighted sum of the features plus an intercept. It trades squared training error against a penalty on large weights; scaling first keeps percentage ranges from deciding which feature gets penalized most. <code>fit</code> sees training rows only. On test dates all three forecasts face the same outcomes. MAE is the typical absolute miss in percentage points; RMSE gives larger misses extra weight.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>107_ridge_returns.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">])</span>
+    <span class="n">forecasts</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Zero"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="s2">"Training mean"</span><span class="p">:</span> <span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"Ridge"</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">]),</span>
+    <span class="p">}</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">zero_mse</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">forecast</span> <span class="ow">in</span> <span class="n">forecasts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span> <span class="o">-</span> <span class="n">forecast</span>
+        <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Forecast"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"First test close"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Last outcome"</span><span class="p">:</span> <span class="n">test</span><span class="p">[</span><span class="s2">"Outcome date"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span>
+                <span class="s2">"MAE pp"</span><span class="p">:</span> <span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="s2">"RMSE pp"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+                <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span></code></pre></div><details><summary>Trace the features, labels and model timing</summary><p>Stand at the close of the feature date. You can measure the inputs now; the next SPY return is not yet known. Follow <code>Outcome date</code> to see when it becomes a usable training label.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>ml_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">daily</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prices</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"SPY 1d %"</span><span class="p">:</span> <span class="n">daily</span><span class="p">,</span>
+            <span class="s2">"SPY 5d %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prices</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
+            <span class="s2">"SPY 20d vol %"</span><span class="p">:</span> <span class="n">daily</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span>
+            <span class="s2">"TLT 5d %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prices</span><span class="o">.</span><span class="n">TLT</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
+            <span class="s2">"Trailing abs %"</span><span class="p">:</span> <span class="n">daily</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="n">TARGET</span><span class="p">:</span> <span class="n">daily</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"Outcome date"</span><span class="p">:</span> <span class="n">prices</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="c1"># Drop only the rolling warm-up and final unlabeled day; q.prices rejects input gaps.</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Default: last quarter of eligible feature dates. Purge boundary-touching labels."""</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">//</span> <span class="mi">4</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">start</span><span class="p">:]</span> <span class="k">if</span> <span class="n">size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">rows</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">test</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a nonempty chronological test window"</span><span class="p">)</span>
+    <span class="n">train</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Outcome date"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">20</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least 20 training rows with known outcomes"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">train</span><span class="p">,</span> <span class="n">test</span></code></pre></div></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T16:13:08+00:00</time>. First 3 of 3 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Forecast</th>
+      <th>First test close</th>
+      <th>Last outcome</th>
+      <th>Test N</th>
+      <th>MAE pp</th>
+      <th>RMSE pp</th>
+      <th>OOS R2 vs zero %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Zero</td>
+      <td>2024-07-10</td>
+      <td>2024-12-31</td>
+      <td>121</td>
+      <td>0.664</td>
+      <td>0.909</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>Training mean</td>
+      <td>2024-07-10</td>
+      <td>2024-12-31</td>
+      <td>121</td>
+      <td>0.659</td>
+      <td>0.909</td>
+      <td>-0.032</td>
+    </tr>
+    <tr>
+      <td>Ridge</td>
+      <td>2024-07-10</td>
+      <td>2024-12-31</td>
+      <td>121</td>
+      <td>0.654</td>
+      <td>0.906</td>
+      <td>0.662</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> From the first test close on 2024-07-10 to the last outcome on 2024-12-31, Ridge had MAE 0.654 pp and RMSE 0.906 pp over 121 forecasts. Compare each error with the same column in the zero and training-mean rows. A tiny advantage in one period is not evidence of a lasting edge.</p></section>
+<section id="paper-lab"><p class="kicker">ADVANCED EXPERIMENT / CROSS-SECTIONAL FORECASTS</p>
+<h2>Does a better forecast buy a better sector portfolio?</h2>
+<p>The SPY exercise asks what one asset will earn. Here the question is which of 11 sectors will outperform their average next week. A sector can lead even when it loses money. Predict differences between sectors, then check separately whether their ordering is worth trading.</p>
+<p><a class="" href="https://doi.org/10.1093/rfs/hhaa009">[16] Gu, Kelly &amp; Xiu (2020), Empirical Asset Pricing via Machine Learning</a> motivates a comparison of linear and nonlinear forecasts. Ridge adds up four ranked signals; boosted stumps allow each signal to bend separately. Depth-two boosting can also make a momentum forecast depend on the level of volatility. <a class="" href="https://doi.org/10.1111/0022-1082.00146">[17] Moskowitz &amp; Grinblatt (1999), Do Industries Explain Momentum?</a> motivates a simpler rival: just buy the leaders by prior momentum. This is a teaching adaptation, not a replication of either paper.</p>
+<p>Rank momentum, recent return, volatility and relative share volume at the last close of each week. Refit every 13 weeks, pooling only earlier completed outcomes. Form targets after the signal close; earn returns only from the <em>next</em> observed close to the following rebalance close. All five portfolios use that clock and the same 5 bp one-way cost. Equal weight owns every sector; the other four divide capital among the three highest scores, sharing ties.</p>
+<h3>Forecast accuracy versus portfolio results</h3><div class="scroll" tabindex="0" role="region" aria-label="Sector forecasts and portfolios on the same holding periods"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Method</th>
+      <th>Weeks</th>
+      <th>OOS R2 %</th>
+      <th>Mean rank IC</th>
+      <th>IC weeks</th>
+      <th>Gross return %</th>
+      <th>Net return %</th>
+      <th>Worst weekly drawdown %</th>
+      <th>Mean traded %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Equal weight</td>
+      <td>51</td>
+      <td>0.000</td>
+      <td>—</td>
+      <td>0</td>
+      <td>13.588</td>
+      <td>13.494</td>
+      <td>-13.391</td>
+      <td>3.265</td>
+    </tr>
+    <tr>
+      <td>Momentum</td>
+      <td>51</td>
+      <td>—</td>
+      <td>-0.001</td>
+      <td>51</td>
+      <td>12.518</td>
+      <td>11.504</td>
+      <td>-17.196</td>
+      <td>35.497</td>
+    </tr>
+    <tr>
+      <td>Ridge</td>
+      <td>51</td>
+      <td>0.277</td>
+      <td>0.082</td>
+      <td>51</td>
+      <td>20.218</td>
+      <td>18.377</td>
+      <td>-16.056</td>
+      <td>60.522</td>
+    </tr>
+    <tr>
+      <td>Stumps</td>
+      <td>51</td>
+      <td>0.225</td>
+      <td>0.068</td>
+      <td>51</td>
+      <td>22.533</td>
+      <td>19.313</td>
+      <td>-15.626</td>
+      <td>104.396</td>
+    </tr>
+    <tr>
+      <td>Boosting</td>
+      <td>51</td>
+      <td>0.399</td>
+      <td>0.061</td>
+      <td>51</td>
+      <td>15.492</td>
+      <td>12.283</td>
+      <td>-16.616</td>
+      <td>110.462</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>Read across the two model rows: boosting reduced squared error by 0.399% versus zero and ridge by 0.277%. Their simulated portfolios returned 12.283% and 18.377% after costs. Squared error rewards getting magnitudes right across every sector; the portfolio cares about the few names at the top and how often they change.</p>
+<p>OOS R² measures squared-error reduction versus forecasting zero sector outperformance, not percentage return. Rank IC measures how well the forecast orders the sectors within each week; a flat forecast has no rank IC. Momentum supplies an order, not a forecast in basis points, so its R² is blank. Mean traded counts both buys and sells; it can exceed 100%. Drawdown is measured at weekly closes, not intraday.</p>
+<details><summary>Trace the first decision, not the best one</summary><p>At the 2025-01-03 close, ridge ranked XLY (Consumer Discretionary) highest, forecasting +13.772 bp relative to equal weight. Its last training exit was 2024-12-30. From the 2025-01-06 entry close to the 2025-01-13 exit close the sector actually earned -124.871 bp relative. Only the latter figure required future prices.</p></details>
+<h3>Would a different sequence of weeks change the comparison?</h3><div class="scroll" tabindex="0" role="region" aria-label="Paired stationary-bootstrap intervals"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Paired contrast</th>
+      <th>Units</th>
+      <th>Weeks</th>
+      <th>Mean difference</th>
+      <th>Lower 95%</th>
+      <th>Upper 95%</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Ridge MSE minus boosting MSE</td>
+      <td>bp squared</td>
+      <td>51</td>
+      <td>36.408</td>
+      <td>-96.758</td>
+      <td>173.147</td>
+    </tr>
+    <tr>
+      <td>Stumps MSE minus boosting MSE</td>
+      <td>bp squared</td>
+      <td>51</td>
+      <td>51.968</td>
+      <td>-76.196</td>
+      <td>181.102</td>
+    </tr>
+    <tr>
+      <td>Boosting net minus ridge net</td>
+      <td>bp per week</td>
+      <td>51</td>
+      <td>-9.833</td>
+      <td>-35.539</td>
+      <td>12.977</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>Positive differences favor depth-two boosting. Following <a class="" href="https://doi.org/10.1080/01621459.1994.10476870">[18] Politis &amp; Romano (1994), The Stationary Bootstrap</a>, resample consecutive runs of weeks (mean length four); keep sectors and rival forecasts together. An interval spanning zero does not distinguish the methods on this evidence. One historical year and correlated ETFs are not a test of future profitability.</p>
+<details><summary>Inspect all sectors: forecast skill and average allocation</summary><div class="scroll" tabindex="0" role="region" aria-label="Forecast errors and target weights by sector"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Sector</th>
+      <th>Ticker</th>
+      <th>Weeks</th>
+      <th>Ridge R2 %</th>
+      <th>Ridge mean weight %</th>
+      <th>Stumps R2 %</th>
+      <th>Stumps mean weight %</th>
+      <th>Boosting R2 %</th>
+      <th>Boosting mean weight %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Materials</td>
+      <td>XLB</td>
+      <td>51</td>
+      <td>-1.521</td>
+      <td>12.418</td>
+      <td>-0.382</td>
+      <td>12.636</td>
+      <td>2.631</td>
+      <td>7.843</td>
+    </tr>
+    <tr>
+      <td>Communication Services</td>
+      <td>XLC</td>
+      <td>51</td>
+      <td>-2.085</td>
+      <td>1.961</td>
+      <td>-0.939</td>
+      <td>5.664</td>
+      <td>-1.337</td>
+      <td>7.843</td>
+    </tr>
+    <tr>
+      <td>Energy</td>
+      <td>XLE</td>
+      <td>51</td>
+      <td>0.227</td>
+      <td>24.183</td>
+      <td>-0.323</td>
+      <td>20.261</td>
+      <td>-0.462</td>
+      <td>19.281</td>
+    </tr>
+    <tr>
+      <td>Financials</td>
+      <td>XLF</td>
+      <td>51</td>
+      <td>0.264</td>
+      <td>2.614</td>
+      <td>0.250</td>
+      <td>7.516</td>
+      <td>-1.905</td>
+      <td>7.843</td>
+    </tr>
+    <tr>
+      <td>Industrials</td>
+      <td>XLI</td>
+      <td>51</td>
+      <td>-1.208</td>
+      <td>0.654</td>
+      <td>-1.630</td>
+      <td>1.743</td>
+      <td>-2.842</td>
+      <td>3.268</td>
+    </tr>
+    <tr>
+      <td>Information Technology</td>
+      <td>XLK</td>
+      <td>51</td>
+      <td>0.191</td>
+      <td>21.569</td>
+      <td>0.181</td>
+      <td>16.667</td>
+      <td>-0.003</td>
+      <td>18.954</td>
+    </tr>
+    <tr>
+      <td>Consumer Staples</td>
+      <td>XLP</td>
+      <td>51</td>
+      <td>1.856</td>
+      <td>0.000</td>
+      <td>1.384</td>
+      <td>1.307</td>
+      <td>2.757</td>
+      <td>3.922</td>
+    </tr>
+    <tr>
+      <td>Real Estate</td>
+      <td>XLRE</td>
+      <td>51</td>
+      <td>2.153</td>
+      <td>5.882</td>
+      <td>1.276</td>
+      <td>5.229</td>
+      <td>2.077</td>
+      <td>4.575</td>
+    </tr>
+    <tr>
+      <td>Utilities</td>
+      <td>XLU</td>
+      <td>51</td>
+      <td>1.746</td>
+      <td>2.614</td>
+      <td>0.708</td>
+      <td>4.031</td>
+      <td>0.770</td>
+      <td>1.634</td>
+    </tr>
+    <tr>
+      <td>Health Care</td>
+      <td>XLV</td>
+      <td>51</td>
+      <td>-0.733</td>
+      <td>7.843</td>
+      <td>0.620</td>
+      <td>8.824</td>
+      <td>1.305</td>
+      <td>9.804</td>
+    </tr>
+    <tr>
+      <td>Consumer Discretionary</td>
+      <td>XLY</td>
+      <td>51</td>
+      <td>0.067</td>
+      <td>20.261</td>
+      <td>-0.150</td>
+      <td>16.122</td>
+      <td>-0.739</td>
+      <td>15.033</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<p><a class="" href="../docs/ml-sector-research.md">Read the equations, assumptions and research exercises</a> · <a class="" href="../examples/ml_research.py">Open the experiment source</a> · <a class="" href="../samples/sectors/us_sector_bars.json">Inspect the saved prices</a></p>
+<div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">make ml-research</code></pre></div><small>Saved Yahoo prices captured 2026-11-27T17:08:41+00:00. Export unrounded results: <a class="" href="../assets/ml_research/summary.csv">Summary CSV</a> · <a class="" href="../assets/ml_research/uncertainty.csv">Uncertainty CSV</a> · <a class="" href="../assets/ml_research/sectors.csv">Sectors CSV</a> · <a class="" href="../assets/ml_research/predictions.csv">Predictions CSV</a> · <a class="" href="../assets/ml_research/weekly.csv">Weekly CSV</a>.</small></section>
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>107_ridge_returns.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ridge</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ml_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ml</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + Ridge"</span><span class="p">,</span> <span class="s2">"Holdout return errors versus two baselines"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">])</span>
+    <span class="n">forecasts</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Zero"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="s2">"Training mean"</span><span class="p">:</span> <span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="s2">"Ridge"</span><span class="p">:</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">]),</span>
+    <span class="p">}</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">zero_mse</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">forecast</span> <span class="ow">in</span> <span class="n">forecasts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span> <span class="o">-</span> <span class="n">forecast</span>
+        <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Forecast"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"First test close"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Last outcome"</span><span class="p">:</span> <span class="n">test</span><span class="p">[</span><span class="s2">"Outcome date"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span>
+                <span class="s2">"MAE pp"</span><span class="p">:</span> <span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="s2">"RMSE pp"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+                <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Increase the ridge penalty substantially. Which baseline does the prediction approach, and why is the intercept important?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Root mean squared error penalizes large misses more heavily than mean absolute error. Neither metric includes fills, costs or the size of a position.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method guide: <a class="" href="https://scikit-learn.org/stable/common_pitfalls.html">[12] scikit-learn: preprocessing, pipelines and data leakage</a>. The examples use chronological data splits, not random folds.</p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/106_market_neighbors.html">← Find historical neighbors of a market close</a><a class="" href="../lessons/108_direction_calibration.html">Next: Does a 55% probability behave like 55%? →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

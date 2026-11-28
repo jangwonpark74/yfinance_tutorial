@@ -1,0 +1,8 @@
+case,intent_shares,prior_auction_shares,available_shares,auction_cents,mark_cents,statement_shares,statement_cash_cents
+Small order,40,1000,60,10010,10100,40,4599560
+Partial fill,100,1000,60,10010,10100,60,4399340
+Double intent,200,1000,60,10010,10100,60,4399340
+Above limit,100,1000,60,10150,10200,0,5000000
+Falling mark,100,1000,60,10010,9900,60,4399340
+Position break,100,1000,60,10010,10100,59,4399340
+Cash break,100,1000,60,10010,10100,60,4399341

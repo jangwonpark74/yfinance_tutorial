@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read a valuation table · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 05 / 165</span><a class="" href="../index.html#track-05">Research tools</a></div>
+<h1>Read a valuation table</h1><p class="lede">How does today’s trailing P/E compare with the values shown for earlier quarters?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>get_valuation_measures</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Current vs quarterly multiples</h2><table aria-label="Output preview"><thead><tr><th scope="col">Observation</th>
+<th scope="col">Forward P/E</th></tr></thead><tbody><tr><th scope="row">Current</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:92.789%"><i class="positive"></i></span><span>24.038</span></div></td></tr><tr><th scope="row">9/30/2026</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>25.907</span></div></td></tr><tr><th scope="row">6/30/2026</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:74.089%"><i class="positive"></i></span><span>19.194</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>3 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Read a valuation table"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Buying a share means buying a claim on part of a business. The price-to-earnings ratio asks how much the market charges today for a dollar of annual profit per share. This gives you a common unit: for example, a $120 share with $6 in annual earnings per share costs 20 times earnings. That is not a promise to pay the buyer $6 each year.</p><p><strong>How to read this example.</strong> If the forward ratio is lower than the trailing ratio at the same price, expected earnings are higher than past earnings, assuming both are positive. That is an expectation, not a discount you can lock in: profit estimates can be cut.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Hold price fixed and lower expected earnings. The forward multiple rises without the investor earning anything. Check that both earnings denominators are positive and on comparable accounting bases before comparing them.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get smaller because the stock fell. If expected EPS instead approaches zero, the multiple can soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale. Check both the earnings basis and the observation date before comparing rows.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Request two quarter-end columns from the MSFT valuation-measures time-series API. Current is an additional column.</li><li>Select trailing and forward P/E by their row labels, then transpose so the observation labels run down the page.</li><li>Keep trailing and forward multiples separate. One is based on earnings already reported; the other uses estimates.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/05_valuations.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/05_valuations.py --csv output/05_valuations.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/05_valuations.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/05_valuations.json</code> to <code>my-05.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/05_valuations.py --input my-05.json --csv output/05_valuations-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/05_valuations.py --live</code></pre></div></details>
+<p><a class="" href="../examples/05_valuations.py">Open Python file ↗</a> · <a class="" href="../samples/05_valuations.json">Inspect saved input ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>P/E multiple</dt><dd>Price-to-earnings ratio: share price divided by earnings per share. A P/E of 20 means 20 units of price per unit of annual EPS, not a 20% return.</dd><dt>Trailing versus forward</dt><dd>Trailing earnings refer to a past reporting window; forward earnings are estimates for a future window. Comparing the multiples mixes observed and estimated earnings, so check their periods and basis.</dd><dt>Transpose</dt><dd>Swap rows and columns with <code>.T</code>. The lab turns measures listed vertically into columns so one observation can show trailing and forward P/E side by side.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 05</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Trailing versus forward earnings multiples</h3><p>Compare each pair within one observation. One multiple uses past earnings and the other estimated earnings; Current is not another quarter-end.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Trailing P/E</li><li><i class="series-1"></i>Forward P/E</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Trailing versus forward earnings multiples, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Trailing versus forward earnings multiples. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNjYuNDAyNzQgMTQ0Ljk5ODk3OSAKTCA0MTQuODMwMTIyIDE0NC45OTg5NzkgCkwgNDE0LjgzMDEyMiAzLjAwMDI0IApMIDY2LjQwMjc0IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDY2LjQwMjc0IDE0NC45OTg5NzkgCkwgNjYuNDAyNzQgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjNjU3ZTc3OyBzdHJva2Utd2lkdGg6IDAuOTsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMSI+CiAgICA8ZyBpZD0ieHRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yIj4KICAgICAgPHBhdGggZD0iTSA2Ni40MDI3NCAxNDQuOTk4OTc5IApMIDY2LjQwMjc0IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A5OWU5Y2M5NTRlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8zIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTVjNWVhY2Q2ZWUiIGQ9Ik0gMCAwIApMIDAgMy41IAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNWM1ZWFjZDZlZSIgeD0iNjYuNDAyNzQiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni40MDI3NCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNjYuNDAyNzQgMTYwLjM1NjQwMSkiPjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMTI0LjQ2OTExOCAxNDQuOTk4OTc5IApMIDEyNC40NjkxMTggMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI201YzVlYWNkNmVlIiB4PSIxMjQuNDY5MTE4IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTI0LjQ2OTExOCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTI0LjQ2OTExOCAxNjAuMzU2NDAxKSI+NTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF82Ij4KICAgICAgPHBhdGggZD0iTSAxODIuNTM1NDk3IDE0NC45OTg5NzkgCkwgMTgyLjUzNTQ5NyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTVjNWVhY2Q2ZWUiIHg9IjE4Mi41MzU0OTciIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxODIuNTM1NDk3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxODIuNTM1NDk3IDE2MC4zNTY0MDEpIj4xMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF84Ij4KICAgICAgPHBhdGggZD0iTSAyNDAuNjAxODc1IDE0NC45OTg5NzkgCkwgMjQwLjYwMTg3NSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTVjNWVhY2Q2ZWUiIHg9IjI0MC42MDE4NzUiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNDAuNjAxODc1IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNDAuNjAxODc1IDE2MC4zNTY0MDEpIj4xNTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjk4LjY2ODI1MyAxNDQuOTk4OTc5IApMIDI5OC42NjgyNTMgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNWM1ZWFjZDZlZSIgeD0iMjk4LjY2ODI1MyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF81Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI5OC42NjgyNTMiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI5OC42NjgyNTMgMTYwLjM1NjQwMSkiPjIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPHBhdGggZD0iTSAzNTYuNzM0NjMyIDE0NC45OTg5NzkgCkwgMzU2LjczNDYzMiAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI201YzVlYWNkNmVlIiB4PSIzNTYuNzM0NjMyIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzU2LjczNDYzMiIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzU2LjczNDYzMiAxNjAuMzU2NDAxKSI+MjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8cGF0aCBkPSJNIDQxNC44MDEwMSAxNDQuOTk4OTc5IApMIDQxNC44MDEwMSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI201YzVlYWNkNmVlIiB4PSI0MTQuODAxMDEiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSI0MTQuODAxMDEiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQxNC44MDEwMSAxNjAuMzU2NDAxKSI+MzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfOCI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjI0MC42MTY0MzEiIHk9IjE3NC41OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI0MC42MTY0MzEgMTc0LjU5NzQxNikiPlByaWNlIC8gZWFybmluZ3MgwrcgdGltZXM8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzE2Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTBiZjM4OGIzNmQiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTBiZjM4OGIzNmQiIHg9IjY2LjQwMjc0IiB5PSIyNS44Nzc1NzUiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1OS40MDI3NCIgeT0iMzAuMDU2Mjg2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1OS40MDI3NCAzMC4wNTYyODYpIj5DdXJyZW50PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGJmMzg4YjM2ZCIgeD0iNjYuNDAyNzQiIHk9IjczLjk5OTYwOSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1OS40MDI3NCIgeT0iNzguMTc4MzIiIHRyYW5zZm9ybT0icm90YXRlKC0wIDU5LjQwMjc0IDc4LjE3ODMyKSI+OS8zMC8yMDI2PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGJmMzg4YjM2ZCIgeD0iNjYuNDAyNzQiIHk9IjEyMi4xMjE2NDMiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTEiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTkuNDAyNzQiIHk9IjEyNi4zMDAzNTQiIHRyYW5zZm9ybT0icm90YXRlKC0wIDU5LjQwMjc0IDEyNi4zMDAzNTQpIj42LzMwLzIwMjY8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8zIj4KICAgIDxwYXRoIGQ9Ik0gNjYuNDAyNzQgOS40NTQ3MjggCkwgMzYwLjIzMzc3IDkuNDU0NzI4IApMIDM2MC4yMzM3NyAyNC43MzU4OCAKTCA2Ni40MDI3NCAyNC43MzU4OCAKegoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNjYuNDAyNzQgNTcuNTc2NzYyIApMIDM5OC4yMzgzNDIgNTcuNTc2NzYyIApMIDM5OC4yMzgzNDIgNzIuODU3OTE0IApMIDY2LjQwMjc0IDcyLjg1NzkxNCAKegoiIGNsaXAtcGF0aD0idXJsKCNwOTllOWNjOTU0ZSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF81Ij4KICAgIDxwYXRoIGQ9Ik0gNjYuNDAyNzQgMTA1LjY5ODc5NiAKTCAzMjQuNDEyNTE2IDEwNS42OTg3OTYgCkwgMzI0LjQxMjUxNiAxMjAuOTc5OTQ4IApMIDY2LjQwMjc0IDEyMC45Nzk5NDggCnoKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDY2LjQwMjc0IDI3LjAxOTI3MSAKTCAzNDUuNTY4NDY3IDI3LjAxOTI3MSAKTCAzNDUuNTY4NDY3IDQyLjMwMDQyMiAKTCA2Ni40MDI3NCA0Mi4zMDA0MjIgCnoKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogdXJsKCNoMjBlNWU4ZTdhMyk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzciPgogICAgPHBhdGggZD0iTSA2Ni40MDI3NCA3NS4xNDEzMDUgCkwgMzY3LjI2NDM4OSA3NS4xNDEzMDUgCkwgMzY3LjI2NDM4OSA5MC40MjI0NTcgCkwgNjYuNDAyNzQgOTAuNDIyNDU3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A5OWU5Y2M5NTRlKSIgc3R5bGU9ImZpbGw6IHVybCgjaDIwZTVlOGU3YTMpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF84Ij4KICAgIDxwYXRoIGQ9Ik0gNjYuNDAyNzQgMTIzLjI2MzMzOSAKTCAyODkuMzA2NzkyIDEyMy4yNjMzMzkgCkwgMjg5LjMwNjc5MiAxMzguNTQ0NDkxIApMIDY2LjQwMjc0IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcDk5ZTljYzk1NGUpIiBzdHlsZT0iZmlsbDogdXJsKCNoMjBlNWU4ZTdhMyk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzkiPgogICAgPHBhdGggZD0iTSA2Ni40MDI3NCAxNDQuOTk4OTc5IApMIDY2LjQwMjc0IDMuMDAwMjQgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTAiPgogICAgPHBhdGggZD0iTSA2Ni40MDI3NCAxNDQuOTk4OTc5IApMIDQxNC44MzAxMjIgMTQ0Ljk5ODk3OSAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJQYXRoQ29sbGVjdGlvbl8xIi8+CiAgIDxnIGlkPSJQYXRoQ29sbGVjdGlvbl8yIi8+CiAgPC9nPgogPC9nPgogPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSJwOTllOWNjOTU0ZSI+CiAgIDxyZWN0IHg9IjY2LjQwMjc0IiB5PSIzLjAwMDI0IiB3aWR0aD0iMzQ4LjQyNzM4MiIgaGVpZ2h0PSIxNDEuOTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KIDxkZWZzPgogIDxwYXR0ZXJuIGlkPSJoMjBlNWU4ZTdhMyIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIj4KICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjczIiBoZWlnaHQ9IjczIiBmaWxsPSIjYjA0ZDIxIi8+CiAgIDxwYXRoIGQ9Ik0gLTM2IDM2IApMIDM2IC0zNiAKTSAtMzAgNDIgCkwgNDIgLTMwIApNIC0yNCA0OCAKTCA0OCAtMjQgCk0gLTE4IDU0IApMIDU0IC0xOCAKTSAtMTIgNjAgCkwgNjAgLTEyIApNIC02IDY2IApMIDY2IC02IApNIDAgNzIgCkwgNzIgMCAKTSA2IDc4IApMIDc4IDYgCk0gMTIgODQgCkwgODQgMTIgCk0gMTggOTAgCkwgOTAgMTggCk0gMjQgOTYgCkwgOTYgMjQgCk0gMzAgMTAyIApMIDEwMiAzMCAKTSAzNiAxMDggCkwgMTA4IDM2IAoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMS4wOyBzdHJva2UtbGluZWNhcDogYnV0dDsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogIDwvcGF0dGVybj4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 3 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Trailing versus forward earnings multiples"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Measure</th>
+      <th>Observation</th>
+      <th>Trailing P/E</th>
+      <th>Forward P/E</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th></th>
+      <td>Current</td>
+      <td>25.301</td>
+      <td>24.038</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>9/30/2026</td>
+      <td>28.574</td>
+      <td>25.907</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>6/30/2026</td>
+      <td>22.217</td>
+      <td>19.194</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>periods=2</code> refers to earlier quarterly observations, not the number of valuation measures. The API puts measures down the index and observations across columns. Naming the index Measure before <code>reset_index()</code> preserves those labels in the saved input.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>05_valuations.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">get_valuation_measures</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="s2">"quarterly"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Measure"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 9 rows × 4 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Measure</th>
+      <th>Current</th>
+      <th>9/30/2026</th>
+      <th>6/30/2026</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Market Cap</td>
+      <td>3,657,400,816,860.000</td>
+      <td>3,809,308,300,000.000</td>
+      <td>2,770,954,713,286.000</td>
+    </tr>
+    <tr>
+      <td>Enterprise Value</td>
+      <td>3,650,306,816,860.000</td>
+      <td>3,789,483,300,000.000</td>
+      <td>2,749,691,713,286.000</td>
+    </tr>
+    <tr>
+      <td>Trailing P/E</td>
+      <td>25.301</td>
+      <td>28.574</td>
+      <td>22.217</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p><code>set_index(&quot;Measure&quot;)</code> restores the lookup key. <code>reindex()</code> asks for two rows by name, leaving a missing row if only one exists. The double <code>.all()</code> tests whether both requested series lack every value. Finally <code>.T</code> swaps rows and columns: one output row now compares two multiples for the same observation.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>05_valuations.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Measure"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"Trailing P/E"</span><span class="p">,</span> <span class="s2">"Forward P/E"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">table</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"neither P/E measure was available"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Observation"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:10:51+00:00</time>. First 3 of 3 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Measure</th>
+      <th>Observation</th>
+      <th>Trailing P/E</th>
+      <th>Forward P/E</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th></th>
+      <td>Current</td>
+      <td>25.301</td>
+      <td>24.038</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>9/30/2026</td>
+      <td>28.574</td>
+      <td>25.907</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>6/30/2026</td>
+      <td>22.217</td>
+      <td>19.194</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For Current, trailing P/E is 25.301 times earnings and forward P/E is 24.038 times estimated earnings. These are price-to-earnings multiples, not percentages or two prices.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>05_valuations.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">get_valuation_measures</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="s2">"quarterly"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Measure"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Measure"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"Trailing P/E"</span><span class="p">,</span> <span class="s2">"Forward P/E"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">table</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"neither P/E measure was available"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Observation"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run with periods=4. Does changing the number of prior quarters change the meaning of Current?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Quarter-end labels are not publication timestamps. A table retrieved today is not a point-in-time backtest input.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/04_weekly_bars.html">← Build weekly OHLCV from daily bars</a><a class="" href="../lessons/06_regional_sector.html">Next: Scope a sector to one market →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Evaluate a signal with cross-sectional rank IC · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 87 / 165</span><a class="" href="../index.html#track-81">Signals and factor research</a></div>
+<h1>Evaluate a signal with cross-sectional rank IC</h1><p class="lede">Do trailing cross-sectional ranks agree with subsequent return ranks?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + rank ic</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Evaluate a signal with cross-sectional rank IC</h2><table aria-label="Output preview"><thead><tr><th scope="col">Signal date</th>
+<th scope="col">Rank IC</th></tr></thead><tbody><tr><th scope="row">2024-06-05</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:50.000%;--left:50.000%;--size:50.000%"><i class="positive"></i></span><span>0.800</span></div></td></tr><tr><th scope="row">2024-06-13</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:50.000%;--left:0.000%;--size:50.000%"><i class="negative"></i></span><span>-0.800</span></div></td></tr><tr><th scope="row">2024-06-24</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:50.000%;--left:50.000%;--size:25.000%"><i class="positive"></i></span><span>0.400</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 24 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Evaluate a signal with cross-sectional rank IC"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A stock picker might be better at ordering choices than at predicting exact returns. If funds ranked strongest today also tend to rank strongest later, the ordering could carry information even when the size of future gains is unknown.</p><p><strong>How to read this example.</strong> Compare the ranking with the later ranking, not with returns already used to make it. Getting the winner right when every fund falls is still a relative success and an absolute loss. A few funds per comparison also give a noisy score.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Trace one signal date through the delayed entry and later exit. Correctly ranking four funds on that date is neither a calibrated return forecast nor evidence that a spread survives costs.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Rank IC correlates two orderings across assets on the same signal date. Any strictly increasing transformation of the signal leaves its ranks and hence the IC unchanged, even if it changes the displayed forecast magnitudes. If every asset later loses money in the predicted order, the IC can still be +1. The forward ranking begins at the next observed close, so correctly ranking a move that happened before entry earns no credit here.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.</li><li>At disjoint evaluation anchors, compare 21-session trailing rankings with five-session forward rankings after a one-close delay.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/87_rank_ic.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/87_rank_ic.py --csv output/87_rank_ic.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/87_rank_ic.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/87_rank_ic.json</code> to <code>my-87.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/87_rank_ic.py --input my-87.json --csv output/87_rank_ic-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/87_rank_ic.py --live</code></pre></div></details>
+<p><a class="" href="../examples/87_rank_ic.py">Open Python file ↗</a> · <a class="" href="../samples/87_rank_ic.json">Inspect saved input ↗</a> · <a class="" href="../examples/quant_input.py">Price validation and portfolio accounting ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rank information coefficient (IC)</dt><dd>A correlation between signal rankings and subsequent return rankings across assets. Here it asks whether higher trailing-return ranks precede higher forward-return ranks at each evaluation anchor.</dd><dt>Cross-sectional comparison</dt><dd>A comparison across assets at one date, rather than across many dates for one asset. Only four ETFs support each ranking here, limiting precision.</dd><dt>Forward horizon / anchor</dt><dd>An anchor is a selected evaluation date; the forward horizon is the later return interval being ranked. Disjoint anchors and a one-close delay define which future observations count.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 87</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Evaluate a signal with cross-sectional rank IC</h3><p>Above zero means higher signal ranks aligned with higher subsequent returns on that date.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Evaluate a signal with cross-sectional rank IC, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Evaluate a signal with cross-sectional rank IC. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA1MC43MTIxMTUgMTkwLjE5ODk3OSAKTCA0MTIuMDA2ODI3IDE5MC4xOTg5NzkgCkwgNDEyLjAwNjgyNyAzLjAwMDI0IApMIDUwLjcxMjExNSAzLjAwMDI0IAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1iNDlmOTM4ODkyIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWI0OWY5Mzg4OTIiIHg9IjY3LjEzNDYwMiIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNjcuMTM0NjAyIiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA2Ny4xMzQ2MDIgMjA0LjAzNjg2OSkiPjIwMjQtMDYtMDU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWI0OWY5Mzg4OTIiIHg9IjE2Ny4wOTc1NjYiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE2Ny4wOTc1NjYiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE2Ny4wOTc1NjYgMjA0LjAzNjg2OSkiPjIwMjQtMDgtMDY8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWI0OWY5Mzg4OTIiIHg9IjI4MS4zNDA5NTMiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI4MS4zNDA5NTMiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI4MS4zNDA5NTMgMjA0LjAzNjg2OSkiPjIwMjQtMTAtMTQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWI0OWY5Mzg4OTIiIHg9IjM5NS41ODQzNCIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF80Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzk1LjU4NDM0IiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzOTUuNTg0MzQgMjA0LjAzNjg2OSkiPjIwMjQtMTItMjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzMS4zNTk0NzEiIHk9IjIxNy43OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzMS4zNTk0NzEgMjE3Ljc5NzQxNikiPlNpZ25hbCBkYXRlIMK3IG9ic2VydmF0aW9uIG9yZGVyPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMiI+CiAgICA8ZyBpZD0ieXRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPHBhdGggZD0iTSA1MC43MTIxMTUgMTgxLjY4OTk0NSAKTCA0MTIuMDA2ODI3IDE4MS42ODk5NDUgCiIgY2xpcC1wYXRoPSJ1cmwoI3A0YTUwNzlhNzhkKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF82Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTlmYjNiM2M1ZjEiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTlmYjNiM2M1ZjEiIHg9IjUwLjcxMjExNSIgeT0iMTgxLjY4OTk0NSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF82Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQzLjcxMjExNSIgeT0iMTg1Ljg2ODY1NiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNzEyMTE1IDE4NS44Njg2NTYpIj7iiJIxLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxwYXRoIGQ9Ik0gNTAuNzEyMTE1IDEzOS4xNDQ3NzcgCkwgNDEyLjAwNjgyNyAxMzkuMTQ0Nzc3IAoiIGNsaXAtcGF0aD0idXJsKCNwNGE1MDc5YTc4ZCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTlmYjNiM2M1ZjEiIHg9IjUwLjcxMjExNSIgeT0iMTM5LjE0NDc3NyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQzLjcxMjExNSIgeT0iMTQzLjMyMzQ4OCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNzEyMTE1IDE0My4zMjM0ODgpIj7iiJIwLjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxwYXRoIGQ9Ik0gNTAuNzEyMTE1IDk2LjU5OTYwOSAKTCA0MTIuMDA2ODI3IDk2LjU5OTYwOSAKIiBjbGlwLXBhdGg9InVybCgjcDRhNTA3OWE3OGQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtOWZiM2IzYzVmMSIgeD0iNTAuNzEyMTE1IiB5PSI5Ni41OTk2MDkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0My43MTIxMTUiIHk9IjEwMC43NzgzMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNzEyMTE1IDEwMC43NzgzMikiPjAuMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxwYXRoIGQ9Ik0gNTAuNzEyMTE1IDU0LjA1NDQ0MSAKTCA0MTIuMDA2ODI3IDU0LjA1NDQ0MSAKIiBjbGlwLXBhdGg9InVybCgjcDRhNTA3OWE3OGQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtOWZiM2IzYzVmMSIgeD0iNTAuNzEyMTE1IiB5PSI1NC4wNTQ0NDEiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0My43MTIxMTUiIHk9IjU4LjIzMzE1MiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNzEyMTE1IDU4LjIzMzE1MikiPjAuNTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMyI+CiAgICAgIDxwYXRoIGQ9Ik0gNTAuNzEyMTE1IDExLjUwOTI3NCAKTCA0MTIuMDA2ODI3IDExLjUwOTI3NCAKIiBjbGlwLXBhdGg9InVybCgjcDRhNTA3OWE3OGQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE0Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtOWZiM2IzYzVmMSIgeD0iNTAuNzEyMTE1IiB5PSIxMS41MDkyNzQiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTAiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNzEyMTE1IiB5PSIxNS42ODc5ODUiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjcxMjExNSAxNS42ODc5ODUpIj4xLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTEiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTg2NzgiIHk9Ijk2LjU5OTYwOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5ODY3OCA5Ni41OTk2MDkpIj5Dcm9zcy1zZWN0aW9uYWwgcmFuayBjb3JyZWxhdGlvbjwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgIDxwYXRoIGQ9Ik0gNjcuMTM0NjAyIDI4LjUyNzM0MSAKTCA4MS40MTUwMjUgMTY0LjY3MTg3OCAKTCA5NS42OTU0NDkgNjIuNTYzNDc1IApMIDEwOS45NzU4NzIgMTgxLjY4OTk0NSAKTCAxMjQuMjU2Mjk1IDEzMC42MzU3NDQgCkwgMTM4LjUzNjcxOSA2Mi41NjM0NzUgCkwgMTUyLjgxNzE0MiAyOC41MjczNDEgCkwgMTY3LjA5NzU2NiAxODEuNjg5OTQ1IApMIDE4MS4zNzc5ODkgMjguNTI3MzQxIApMIDE5NS42NTg0MTIgMTMwLjYzNTc0NCAKTCAyMDkuOTM4ODM2IDE2NC42NzE4NzggCkwgMjI0LjIxOTI1OSAxMTMuNjE3Njc3IApMIDIzOC40OTk2ODMgMTMwLjYzNTc0NCAKTCAyNTIuNzgwMTA2IDc5LjU4MTU0MiAKTCAyNjcuMDYwNTI5IDI4LjUyNzM0MSAKTCAyODEuMzQwOTUzIDYyLjU2MzQ3NSAKTCAyOTUuNjIxMzc2IDExLjUwOTI3NCAKTCAzMDkuOTAxOCAxMTMuNjE3Njc3IApMIDMyNC4xODIyMjMgMTQ3LjY1MzgxMSAKTCAzMzguNDYyNjQ2IDc5LjU4MTU0MiAKTCAzNTIuNzQzMDcgNjIuNTYzNDc1IApMIDM2Ny4wMjM0OTMgMTEzLjYxNzY3NyAKTCAzODEuMzAzOTE3IDc5LjU4MTU0MiAKTCAzOTUuNTg0MzQgMTY0LjY3MTg3OCAKIiBjbGlwLXBhdGg9InVybCgjcDRhNTA3OWE3OGQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDEuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgPGRlZnM+CiAgICAgPHBhdGggaWQ9Im02YTJmODk3YmU4IiBkPSJNIDAgMiAKQyAwLjUzMDQwNiAyIDEuMDM5MTYgMS43ODkyNjcgMS40MTQyMTQgMS40MTQyMTQgCkMgMS43ODkyNjcgMS4wMzkxNiAyIDAuNTMwNDA2IDIgMCAKQyAyIC0wLjUzMDQwNiAxLjc4OTI2NyAtMS4wMzkxNiAxLjQxNDIxNCAtMS40MTQyMTQgCkMgMS4wMzkxNiAtMS43ODkyNjcgMC41MzA0MDYgLTIgMCAtMiAKQyAtMC41MzA0MDYgLTIgLTEuMDM5MTYgLTEuNzg5MjY3IC0xLjQxNDIxNCAtMS40MTQyMTQgCkMgLTEuNzg5MjY3IC0xLjAzOTE2IC0yIC0wLjUzMDQwNiAtMiAwIApDIC0yIDAuNTMwNDA2IC0xLjc4OTI2NyAxLjAzOTE2IC0xLjQxNDIxNCAxLjQxNDIxNCAKQyAtMS4wMzkxNiAxLjc4OTI2NyAtMC41MzA0MDYgMiAwIDIgCnoKIiBzdHlsZT0ic3Ryb2tlOiAjMTI2NjUzIi8+CiAgICA8L2RlZnM+CiAgICA8ZyBjbGlwLXBhdGg9InVybCgjcDRhNTA3OWE3OGQpIj4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iNjcuMTM0NjAyIiB5PSIyOC41MjczNDEiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iOTUuNjk1NDQ5IiB5PSI2Mi41NjM0NzUiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMTI0LjI1NjI5NSIgeT0iMTMwLjYzNTc0NCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI202YTJmODk3YmU4IiB4PSIxNTIuODE3MTQyIiB5PSIyOC41MjczNDEiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMTgxLjM3Nzk4OSIgeT0iMjguNTI3MzQxIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTZhMmY4OTdiZTgiIHg9IjIwOS45Mzg4MzYiIHk9IjE2NC42NzE4NzgiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMjM4LjQ5OTY4MyIgeT0iMTMwLjYzNTc0NCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI202YTJmODk3YmU4IiB4PSIyNjcuMDYwNTI5IiB5PSIyOC41MjczNDEiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMjk1LjYyMTM3NiIgeT0iMTEuNTA5Mjc0IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTZhMmY4OTdiZTgiIHg9IjMyNC4xODIyMjMiIHk9IjE0Ny42NTM4MTEiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMzUyLjc0MzA3IiB5PSI2Mi41NjM0NzUiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmEyZjg5N2JlOCIgeD0iMzgxLjMwMzkxNyIgeT0iNzkuNTgxNTQyIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSA1MC43MTIxMTUgMTkwLjE5ODk3OSAKTCA1MC43MTIxMTUgMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNTAuNzEyMTE1IDE5MC4xOTg5NzkgCkwgNDEyLjAwNjgyNyAxOTAuMTk4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICA8L2c+CiA8L2c+CiA8ZGVmcz4KICA8Y2xpcFBhdGggaWQ9InA0YTUwNzlhNzhkIj4KICAgPHJlY3QgeD0iNTAuNzEyMTE1IiB5PSIzLjAwMDI0IiB3aWR0aD0iMzYxLjI5NDcxMiIgaGVpZ2h0PSIxODcuMTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 24 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Evaluate a signal with cross-sectional rank IC"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Signal date</th>
+      <th>Rank IC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-06-05</td>
+      <td>0.800</td>
+    </tr>
+    <tr>
+      <td>2024-06-13</td>
+      <td>-0.800</td>
+    </tr>
+    <tr>
+      <td>2024-06-24</td>
+      <td>0.400</td>
+    </tr>
+    <tr>
+      <td>2024-07-02</td>
+      <td>-1.000</td>
+    </tr>
+    <tr>
+      <td>2024-07-11</td>
+      <td>-0.400</td>
+    </tr>
+    <tr>
+      <td>2024-07-19</td>
+      <td>0.400</td>
+    </tr>
+    <tr>
+      <td>2024-07-29</td>
+      <td>0.800</td>
+    </tr>
+    <tr>
+      <td>2024-08-06</td>
+      <td>-1.000</td>
+    </tr>
+    <tr>
+      <td>2024-08-14</td>
+      <td>0.800</td>
+    </tr>
+    <tr>
+      <td>2024-08-22</td>
+      <td>-0.400</td>
+    </tr>
+    <tr>
+      <td>2024-08-30</td>
+      <td>-0.800</td>
+    </tr>
+    <tr>
+      <td>2024-09-10</td>
+      <td>-0.200</td>
+    </tr>
+    <tr>
+      <td>2024-09-18</td>
+      <td>-0.400</td>
+    </tr>
+    <tr>
+      <td>2024-09-26</td>
+      <td>0.200</td>
+    </tr>
+    <tr>
+      <td>2024-10-04</td>
+      <td>0.800</td>
+    </tr>
+    <tr>
+      <td>2024-10-14</td>
+      <td>0.400</td>
+    </tr>
+    <tr>
+      <td>2024-10-22</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <td>2024-10-30</td>
+      <td>-0.200</td>
+    </tr>
+    <tr>
+      <td>2024-11-07</td>
+      <td>-0.600</td>
+    </tr>
+    <tr>
+      <td>2024-11-15</td>
+      <td>0.200</td>
+    </tr>
+    <tr>
+      <td>2024-11-25</td>
+      <td>0.400</td>
+    </tr>
+    <tr>
+      <td>2024-12-04</td>
+      <td>-0.200</td>
+    </tr>
+    <tr>
+      <td>2024-12-12</td>
+      <td>0.200</td>
+    </tr>
+    <tr>
+      <td>2024-12-20</td>
+      <td>-0.800</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY, QQQ, TLT, GLD. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>87_rank_ic.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 5 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+      <th>GLD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>258.914</td>
+      <td>86.767</td>
+      <td>171.060</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>260.148</td>
+      <td>87.955</td>
+      <td>172.670</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>256.075</td>
+      <td>88.323</td>
+      <td>170.520</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Pearson correlation of average ranks is Spearman correlation. Rows are dates and the cross-section contains four ETFs. The future label begins at the next close; it is for evaluation, never for computing the rank. The report shows the last 24 anchors.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>87_rank_ic.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">-</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">21</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">ic</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">signal</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">future</span><span class="o">.</span><span class="n">rank</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">signal</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">future</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span>
+            <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Signal date"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span><span class="p">],</span>
+                <span class="s2">"Entry"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Exit"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">6</span><span class="p">],</span>
+                <span class="s2">"Rank IC"</span><span class="p">:</span> <span class="n">ic</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 6 of 24 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Signal date</th>
+      <th>Entry</th>
+      <th>Exit</th>
+      <th>Rank IC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-06-05</td>
+      <td>2024-06-06</td>
+      <td>2024-06-13</td>
+      <td>0.800</td>
+    </tr>
+    <tr>
+      <td>2024-06-13</td>
+      <td>2024-06-14</td>
+      <td>2024-06-24</td>
+      <td>-0.800</td>
+    </tr>
+    <tr>
+      <td>2024-06-24</td>
+      <td>2024-06-25</td>
+      <td>2024-07-02</td>
+      <td>0.400</td>
+    </tr>
+    <tr>
+      <td>2024-07-02</td>
+      <td>2024-07-03</td>
+      <td>2024-07-11</td>
+      <td>-1.000</td>
+    </tr>
+    <tr>
+      <td>2024-07-11</td>
+      <td>2024-07-12</td>
+      <td>2024-07-19</td>
+      <td>-0.400</td>
+    </tr>
+    <tr>
+      <td>2024-07-19</td>
+      <td>2024-07-22</td>
+      <td>2024-07-29</td>
+      <td>0.400</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> At 2024-06-05, rank IC is 0.800, scored from 2024-06-06 through 2024-06-13.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>87_rank_ic.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + rank ic"</span><span class="p">,</span>
+    <span class="s2">"Evaluate a signal with cross-sectional rank IC"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">-</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">):</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="mi">21</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">6</span><span class="p">]</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">ic</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">signal</span><span class="o">.</span><span class="n">rank</span><span class="p">()</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">future</span><span class="o">.</span><span class="n">rank</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">signal</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">future</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span>
+            <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Signal date"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span><span class="p">],</span>
+                <span class="s2">"Entry"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Exit"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">t</span> <span class="o">+</span> <span class="mi">6</span><span class="p">],</span>
+                <span class="s2">"Rank IC"</span><span class="p">:</span> <span class="n">ic</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reverse the signal ranking while keeping the labels. What happens to the IC sign?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Four names yield a coarse, noisy IC; cross-asset ranks are not an investable long-short portfolio.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/86_path_efficiency.html">← Separate net movement from distance travelled</a><a class="" href="../lessons/88_state_transitions.html">Next: Estimate empirical volatility-state transitions →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,445 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Capstone: audit a walk-forward ETF allocation · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 100 / 165</span><a class="" href="../index.html#track-91">Validation, execution and walk-forward research</a></div>
+<h1>Capstone: audit a walk-forward ETF allocation</h1><p class="lede">Can you compare a forecast-driven allocation with a fair baseline after costs, without using future prices?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + walkforward audit</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Capstone: audit a walk-forward ETF allocation</h2><table aria-label="Output preview"><thead><tr><th scope="col">Policy</th>
+<th scope="col">Traded wealth multiples</th></tr></thead><tbody><tr><th scope="row">Inverse volatility</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>2.354</span></div></td></tr><tr><th scope="row">Equal weight</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:61.961%"><i class="positive"></i></span><span>1.459</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>2 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Capstone: audit a walk-forward ETF allocation"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>To judge a portfolio rule, compare it with an alternative that faced the same market days, trading opportunities and costs. Otherwise an apparent advantage may come from starting earlier, taking different fees or using a price the investor could not yet know.</p><p><strong>How to read this example.</strong> Follow the sequence from historical risk estimates to target holdings, trades and later balances. Compare the after-cost result with equal weights. A higher balance in this replay is evidence about these dates and assumptions, not a guarantee the allocation rule will beat equal weights again.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the actual trade and the next earned return before interpreting a gap in final wealth.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Trace one rebalance backward before reading its return. For a return at row i, the 63-return estimation window ends at i−2. Row i−1 is left out so that the target can be decided before it takes effect. The account then lets weights drift between scheduled trades. Equal weight faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its orders can have different sizes. Compare net wealth and drawdown against initial cash, not just the two gross returns.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.</li><li>After a 63-return warm-up, form inverse-volatility targets every 21 sessions and compare them with equal weights on exactly the same dates.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/100_walkforward_audit.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/100_walkforward_audit.py --csv output/walkforward_audit.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/100_walkforward_audit.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/100_walkforward_audit.json</code> to <code>my-100.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/100_walkforward_audit.py --input my-100.json --csv output/100_walkforward_audit-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/100_walkforward_audit.py --live</code></pre></div></details>
+<p><a class="" href="../examples/100_walkforward_audit.py">Open Python file ↗</a> · <a class="" href="../samples/100_walkforward_audit.json">Inspect saved input ↗</a> · <a class="" href="../examples/quant_input.py">Price validation and portfolio accounting ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Walk-forward allocation</dt><dd>Repeatedly estimate weights from available past returns, then apply them to later periods. The lab begins after a warm-up and updates inverse-volatility targets every 21 sessions.</dd><dt>Audit trail</dt><dd>A record connecting decision dates, information cutoffs, targets, turnover and costs to resulting performance. This makes it possible to inspect whether each allocation used eligible information.</dd><dt>Matched benchmark path</dt><dd>An equal-weight comparison evaluated on the same dates with the same accounting conventions. Matching timing and costs makes differences easier to attribute to the allocation rule.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 100</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Capstone: audit a walk-forward ETF allocation</h3><p>Compare gross to net within a policy, then net to net across policies. Both start on the same return date.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Gross %</li><li><i class="series-1"></i>Net %</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Capstone: audit a walk-forward ETF allocation, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Capstone: audit a walk-forward ETF allocation. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMTE1LjM1NDMwMyAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAzLjAwMDI0IApMIDExNS4zNTQzMDMgMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xIj4KICAgIDxwYXRoIGQ9Ik0gMTE1LjM1NDMwMyAxNDQuOTk4OTc5IApMIDExNS4zNTQzMDMgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjNjU3ZTc3OyBzdHJva2Utd2lkdGg6IDAuOTsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMSI+CiAgICA8ZyBpZD0ieHRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yIj4KICAgICAgPHBhdGggZD0iTSAxMTUuMzU0MzAzIDE0NC45OTg5NzkgCkwgMTE1LjM1NDMwMyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMzA1MmMzYjgyYykiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im0wMzQ1NjBkM2E5IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAzNDU2MGQzYTkiIHg9IjExNS4zNTQzMDMiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxMTUuMzU0MzAzIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxMTUuMzU0MzAzIDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDE2NS4yMzAxNzUgMTQ0Ljk5ODk3OSAKTCAxNjUuMjMwMTc1IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AzMDUyYzNiODJjKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMDM0NTYwZDNhOSIgeD0iMTY1LjIzMDE3NSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE2NS4yMzAxNzUiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE2NS4yMzAxNzUgMTYwLjM1NjQwMSkiPjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfNiI+CiAgICAgIDxwYXRoIGQ9Ik0gMjE1LjEwNjA0OCAxNDQuOTk4OTc5IApMIDIxNS4xMDYwNDggMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20wMzQ1NjBkM2E5IiB4PSIyMTUuMTA2MDQ4IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjE1LjEwNjA0OCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjE1LjEwNjA0OCAxNjAuMzU2NDAxKSI+MTA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjY0Ljk4MTkyMSAxNDQuOTk4OTc5IApMIDI2NC45ODE5MjEgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20wMzQ1NjBkM2E5IiB4PSIyNjQuOTgxOTIxIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjY0Ljk4MTkyMSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjY0Ljk4MTkyMSAxNjAuMzU2NDAxKSI+MTU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8cGF0aCBkPSJNIDMxNC44NTc3OTQgMTQ0Ljk5ODk3OSAKTCAzMTQuODU3Nzk0IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AzMDUyYzNiODJjKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAzNDU2MGQzYTkiIHg9IjMxNC44NTc3OTQiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMTQuODU3Nzk0IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMTQuODU3Nzk0IDE2MC4zNTY0MDEpIj4yMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNiI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxwYXRoIGQ9Ik0gMzY0LjczMzY2NyAxNDQuOTk4OTc5IApMIDM2NC43MzM2NjcgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMDM0NTYwZDNhOSIgeD0iMzY0LjczMzY2NyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF82Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM2NC43MzM2NjciIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM2NC43MzM2NjcgMTYwLjM1NjQwMSkiPjI1PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja183Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE0Ij4KICAgICAgPHBhdGggZD0iTSA0MTQuNjA5NTQgMTQ0Ljk5ODk3OSAKTCA0MTQuNjA5NTQgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMDM0NTYwZDNhOSIgeD0iNDE0LjYwOTU0IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzciPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNDE0LjYwOTU0IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0MTQuNjA5NTQgMTYwLjM1NjQwMSkiPjMwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIyNjguNTc3MDMxIiB5PSIxNzQuNTk3NDE2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNjguNTc3MDMxIDE3NC41OTc0MTYpIj5FdmFsdWF0ZWQtd2luZG93IGN1bXVsYXRpdmUgcmV0dXJuIMK3ICU8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzE2Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibWZlOWVmMWMzOTYiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWZlOWVmMWMzOTYiIHg9IjExNS4zNTQzMDMiIHk9IjM1LjYzODI2NCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF85Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjEwOC4zNTQzMDMiIHk9IjM5LjgxNzQwNSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTA4LjM1NDMwMyAzOS44MTc0MDUpIj5JbnZlcnNlIHZvbGF0aWxpdHk8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21mZTllZjFjMzk2IiB4PSIxMTUuMzU0MzAzIiB5PSIxMTIuMzYwOTU1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEwIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjEwOC4zNTQzMDMiIHk9IjExNi41NDAwOTUiIHRyYW5zZm9ybT0icm90YXRlKC0wIDEwOC4zNTQzMDMgMTE2LjU0MDA5NSkiPkVxdWFsIHdlaWdodDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjEwLjU5ODY3OCIgeT0iNzMuOTk5NjA5IiB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMTAuNTk4Njc4IDczLjk5OTYwOSkiPlBvbGljeTwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDExNS4zNTQzMDMgOS40NTQ3MjggCkwgNDA2LjcxNzE2IDkuNDU0NzI4IApMIDQwNi43MTcxNiAzMy44MTgwMTggCkwgMTE1LjM1NDMwMyAzMy44MTgwMTggCnoKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNCI+CiAgICA8cGF0aCBkPSJNIDExNS4zNTQzMDMgODYuMTc3NDE4IApMIDQwNy4yMDcxMTkgODYuMTc3NDE4IApMIDQwNy4yMDcxMTkgMTEwLjU0MDcwOSAKTCAxMTUuMzU0MzAzIDExMC41NDA3MDkgCnoKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNSI+CiAgICA8cGF0aCBkPSJNIDExNS4zNTQzMDMgMzcuNDU4NTEgCkwgNDAzLjY4NTk0OCAzNy40NTg1MSAKTCA0MDMuNjg1OTQ4IDYxLjgyMTggCkwgMTE1LjM1NDMwMyA2MS44MjE4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3AzMDUyYzNiODJjKSIgc3R5bGU9ImZpbGw6IHVybCgjaDIwNWUyZTExYjEpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF82Ij4KICAgIDxwYXRoIGQ9Ik0gMTE1LjM1NDMwMyAxMTQuMTgxMiAKTCA0MDUuMzI3MTgxIDExNC4xODEyIApMIDQwNS4zMjcxODEgMTM4LjU0NDQ5MSAKTCAxMTUuMzU0MzAzIDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcDMwNTJjM2I4MmMpIiBzdHlsZT0iZmlsbDogdXJsKCNoMjA1ZTJlMTFiMSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzciPgogICAgPHBhdGggZD0iTSAxMTUuMzU0MzAzIDE0NC45OTg5NzkgCkwgMTE1LjM1NDMwMyAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzgiPgogICAgPHBhdGggZD0iTSAxMTUuMzU0MzAzIDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMiIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDMwNTJjM2I4MmMiPgogICA8cmVjdCB4PSIxMTUuMzU0MzAzIiB5PSIzLjAwMDI0IiB3aWR0aD0iMzA2LjQ0NTQ1NyIgaGVpZ2h0PSIxNDEuOTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KIDxkZWZzPgogIDxwYXR0ZXJuIGlkPSJoMjA1ZTJlMTFiMSIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIj4KICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjczIiBoZWlnaHQ9IjczIiBmaWxsPSIjYjA0ZDIxIi8+CiAgIDxwYXRoIGQ9Ik0gLTM2IDM2IApMIDM2IC0zNiAKTSAtMzAgNDIgCkwgNDIgLTMwIApNIC0yNCA0OCAKTCA0OCAtMjQgCk0gLTE4IDU0IApMIDU0IC0xOCAKTSAtMTIgNjAgCkwgNjAgLTEyIApNIC02IDY2IApMIDY2IC02IApNIDAgNzIgCkwgNzIgMCAKTSA2IDc4IApMIDc4IDYgCk0gMTIgODQgCkwgODQgMTIgCk0gMTggOTAgCkwgOTAgMTggCk0gMjQgOTYgCkwgOTYgMjQgCk0gMzAgMTAyIApMIDEwMiAzMCAKTSAzNiAxMDggCkwgMTA4IDM2IAoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMS4wOyBzdHJva2UtbGluZWNhcDogYnV0dDsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogIDwvcGF0dGVybj4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 2 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Capstone: audit a walk-forward ETF allocation"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Policy</th>
+      <th>Gross %</th>
+      <th>Net %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inverse volatility</td>
+      <td>29.209</td>
+      <td>28.905</td>
+    </tr>
+    <tr>
+      <td>Equal weight</td>
+      <td>29.258</td>
+      <td>29.069</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY, QQQ, TLT, GLD. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>100_walkforward_audit.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 5 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+      <th>GLD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>258.914</td>
+      <td>86.767</td>
+      <td>171.060</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>260.148</td>
+      <td>87.955</td>
+      <td>172.670</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>256.075</td>
+      <td>88.323</td>
+      <td>170.520</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>At return row i the training slice ends at i−2: 63 known returns, then one observation left out before the earned interval. Targets are sparse; between trades the shared accountant lets weights drift. Both books start in cash, pay the same entry and rebalance fees, and compute drawdown against initial wealth as well as later peaks.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>100_walkforward_audit.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="mi">21</span><span class="p">):</span>
+        <span class="n">history</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">64</span> <span class="p">:</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">vol</span> <span class="o">=</span> <span class="n">history</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">vol</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"undefined inverse-vol target"</span><span class="p">)</span>
+        <span class="n">inv</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">vol</span>
+        <span class="n">targets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inv</span> <span class="o">/</span> <span class="n">inv</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">dates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">dates</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least 65 return observations"</span><span class="p">)</span>
+    <span class="n">allocation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+    <span class="n">equal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:]</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Inverse volatility"</span><span class="p">,</span> <span class="n">allocation</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Equal weight"</span><span class="p">,</span> <span class="n">equal</span><span class="p">)]:</span>
+        <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+        <span class="n">wealth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+        <span class="n">peak</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">cummax</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">drawdown</span> <span class="o">=</span> <span class="n">wealth</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Policy"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">),</span>
+                <span class="s2">"One-way fee bp"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+                <span class="s2">"Gross %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Net %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">wealth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Worst drawdown %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">drawdown</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+                <span class="s2">"Traded wealth multiples"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div><details><summary>Trace the holdings, turnover and fee calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
+
+<span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
+<span class="sd">    not rebalance. Fees model bps per dollar of absolute risky notional change</span>
+<span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_monotonic_increasing</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="p">(</span><span class="n">returns</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique ordered dates and finite returns greater than -1"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"targets must identify return dates and use the same asset columns"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">targets</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="o">+</span> <span class="mf">1e-10</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected finite long-only weights with total at most one"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cost_bps</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cost_bps</span> <span class="o">&lt;</span> <span class="mi">5000</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid one-way cost"</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
+        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
+        <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
+        <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">))</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">moves</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span>
+        <span class="s2">"Date"</span>
+    <span class="p">)</span></code></pre></div></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Policy</th>
+      <th>From (return end)</th>
+      <th>Through</th>
+      <th>Rebalances</th>
+      <th>One-way fee bp</th>
+      <th>Gross %</th>
+      <th>Net %</th>
+      <th>Worst drawdown %</th>
+      <th>Traded wealth multiples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inverse volatility</td>
+      <td>2023-04-06</td>
+      <td>2024-12-31</td>
+      <td>21</td>
+      <td>10</td>
+      <td>29.209</td>
+      <td>28.905</td>
+      <td>-9.509</td>
+      <td>2.354</td>
+    </tr>
+    <tr>
+      <td>Equal weight</td>
+      <td>2023-04-06</td>
+      <td>2024-12-31</td>
+      <td>21</td>
+      <td>10</td>
+      <td>29.258</td>
+      <td>29.069</td>
+      <td>-9.909</td>
+      <td>1.459</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> Inverse volatility: 21 scheduled allocations through 2024-12-31 produce 28.905% net return and a worst drawdown of -9.509%.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>100_walkforward_audit.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + walkforward audit"</span><span class="p">,</span>
+    <span class="s2">"Capstone: audit a walk-forward ETF allocation"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="mi">21</span><span class="p">):</span>
+        <span class="n">history</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">64</span> <span class="p">:</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">vol</span> <span class="o">=</span> <span class="n">history</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">vol</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"undefined inverse-vol target"</span><span class="p">)</span>
+        <span class="n">inv</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">vol</span>
+        <span class="n">targets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inv</span> <span class="o">/</span> <span class="n">inv</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">dates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">dates</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least 65 return observations"</span><span class="p">)</span>
+    <span class="n">allocation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+    <span class="n">equal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:]</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Inverse volatility"</span><span class="p">,</span> <span class="n">allocation</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Equal weight"</span><span class="p">,</span> <span class="n">equal</span><span class="p">)]:</span>
+        <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+        <span class="n">wealth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+        <span class="n">peak</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">cummax</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">drawdown</span> <span class="o">=</span> <span class="n">wealth</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Policy"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">),</span>
+                <span class="s2">"One-way fee bp"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+                <span class="s2">"Gross %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Net %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">wealth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Worst drawdown %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">drawdown</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+                <span class="s2">"Traded wealth multiples"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Export the scorecard. Raise the one-way fee for both books, then explain any change in their net-return gap using the traded-notional column.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/99_frozen_selection.html">← Select a lookback before opening the holdout</a><a class="" href="../lessons/101_peer_valuation.html">Next: Does Microsoft trade at a premium to two alternatives? →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

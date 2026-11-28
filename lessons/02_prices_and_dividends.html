@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>See what a dividend changes · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 02 / 165</span><a class="" href="../index.html#track-01">Price foundations</a></div>
+<h1>See what a dividend changes</h1><p class="lede">Why can two close-to-close returns for the same ETF disagree?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>history(actions=True)</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Dividend &amp; return comparison</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
+<th scope="col">Adj Close change %</th></tr></thead><tbody><tr><th scope="row">2025-03-18</th><td><div class="sample-value"><span>—</span></div></td></tr><tr><th scope="row">2025-03-19</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:20.981%;--left:20.981%;--size:79.019%"><i class="positive"></i></span><span>1.089</span></div></td></tr><tr><th scope="row">2025-03-20</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:20.981%;--left:0.000%;--size:20.981%"><i class="negative"></i></span><span>-0.289</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 6 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="See what a dividend changes"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Owning a share gives you two ways to receive value: the share can become more valuable, and it can pay you cash. Imagine a $100 fund share trading at $99 after it goes ex-dividend: new buyers are no longer entitled to the $1 payment. An eligible holder has a $99 share plus $1 coming, still $100 before taxes.</p><p><strong>How to read this example.</strong> The ordinary close is Yahoo’s reported share price and may already be split-restated; it is not proof of an original historical quote. Use the change in adjusted close to study returns with distributions accounted for. Adding the dividend again would give the same cash payment credit twice.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Isolate an ex-dividend session. Contrast the two return columns and explain why adding the dividend to the adjusted return would count the distribution twice.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>On an ex-dividend date, compare two balance sheets, not just two price tags. If a share closes at $100 before a $2 distribution and at $98 afterward, the price return is −2%, but the eligible holder has $98 of stock plus $2 receivable: no loss before tax. Over this single interval the holder’s gross return factor is (ending price + dividend) / starting price. Adjusted-close ratios aim to carry distributions through a longer series; an adjusted level is not the price paid for a share.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Request SPY for March 18–26, 2025 with corporate actions and both close columns. The end date is exclusive.</li><li>Compute the one-session percentage change independently for Close and Adj Close. The first row has no preceding observation.</li><li>Find the nonzero Dividends row and compare the two return columns there; the adjustment accounts for distributions.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/02_prices_and_dividends.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/02_prices_and_dividends.py --csv output/02_prices_and_dividends.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/02_prices_and_dividends.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/02_prices_and_dividends.json</code> to <code>my-02.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/02_prices_and_dividends.py --input my-02.json --csv output/02_prices_and_dividends-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/02_prices_and_dividends.py --live</code></pre></div></details>
+<p><a class="" href="../examples/02_prices_and_dividends.py">Open Python file ↗</a> · <a class="" href="../samples/02_prices_and_dividends.json">Inspect saved input ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Cash dividend</dt><dd>A cash payment per share to eligible holders. The Dividends field records that amount on the provider’s event date; it is dollars per share, not a percentage return.</dd><dt>Adjusted close</dt><dd>A historical close restated by the provider for corporate actions such as splits and dividends. Its percentage change already reflects those adjustments; adding the cash dividend again double counts it.</dd><dt>Simple return</dt><dd>The change relative to the preceding price: new / old − 1. A move from 100 to 102 is 0.02, displayed as 2% after multiplying by 100.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 02</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Two returns on the same session</h3><p>Compare the two bars for the same date, especially the dividend row. The first date has no prior close, so neither return can be measured.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Close change %</li><li><i class="series-1"></i>Adj Close change %</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Two returns on the same session, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Two returns on the same session. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjMzLjI4cHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAyMzMuMjgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAyMzMuMjggCkwgNDI0LjggMjMzLjI4IApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNzMuOTI3NDI3IDE5OC4yNzg5NzkgCkwgNDIxLjc5OTc2IDE5OC4yNzg5NzkgCkwgNDIxLjc5OTc2IDcuMTc4OTUxIApMIDczLjkyNzQyNyA3LjE3ODk1MSAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xIj4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxOTguMjc4OTc5IApMIDEzMy43MDYxNzMgNy4xNzg5NTEgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjMDBmZDUyYjNkKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzY1N2U3Nzsgc3Ryb2tlLXdpZHRoOiAwLjk7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxOTguMjc4OTc5IApMIDEzMy43MDYxNzMgNy4xNzg5NTEgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjMDBmZDUyYjNkKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8zIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibWM3MjRkOWQ3MTkiIGQ9Ik0gMCAwIApMIDAgMy41IAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYzcyNGQ5ZDcxOSIgeD0iMTMzLjcwNjE3MyIgeT0iMTk4LjI3ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjEzMy43MDYxNzMiIHk9IjIxMy42MzY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDEzMy43MDYxNzMgMjEzLjYzNjQwMSkiPjAuMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfMiI+CiAgICAgPGcgaWQ9ImxpbmUyZF80Ij4KICAgICAgPHBhdGggZD0iTSAyMDkuNzI1NzU1IDE5OC4yNzg5NzkgCkwgMjA5LjcyNTc1NSA3LjE3ODk1MSAKIiBjbGlwLXBhdGg9InVybCgjcGMwMGZkNTJiM2QpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21jNzI0ZDlkNzE5IiB4PSIyMDkuNzI1NzU1IiB5PSIxOTguMjc4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjA5LjcyNTc1NSIgeT0iMjEzLjYzNjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjA5LjcyNTc1NSAyMTMuNjM2NDAxKSI+MC41PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8cGF0aCBkPSJNIDI4NS43NDUzMzcgMTk4LjI3ODk3OSAKTCAyODUuNzQ1MzM3IDcuMTc4OTUxIAoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWM3MjRkOWQ3MTkiIHg9IjI4NS43NDUzMzciIHk9IjE5OC4yNzg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyODUuNzQ1MzM3IiB5PSIyMTMuNjM2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyODUuNzQ1MzM3IDIxMy42MzY0MDEpIj4xLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMzYxLjc2NDkxOSAxOTguMjc4OTc5IApMIDM2MS43NjQ5MTkgNy4xNzg5NTEgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjMDBmZDUyYjNkKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF85Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYzcyNGQ5ZDcxOSIgeD0iMzYxLjc2NDkxOSIgeT0iMTk4LjI3ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF80Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM2MS43NjQ5MTkiIHk9IjIxMy42MzY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM2MS43NjQ5MTkgMjEzLjYzNjQwMSkiPjEuNTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF81Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjQ3Ljg2MzU5NCIgeT0iMjI3Ljg3NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjQ3Ljg2MzU5NCAyMjcuODc3NDE2KSI+T25lLXNlc3Npb24gY2hhbmdlIMK3ICU8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTMyNWVhY2NlMDkiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTMyNWVhY2NlMDkiIHg9IjczLjkyNzQyNyIgeT0iNy4xNzg5NTEiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9IjExLjM1NzY2MiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNjYuOTI3NDI3IDExLjM1NzY2MikiPjIwMjUtMDMtMTg8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMjVlYWNjZTA5IiB4PSI3My45Mjc0MjciIHk9IjQxLjQ1NDUwOCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjY2LjkyNzQyNyIgeT0iNDUuNjMzMjE5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA2Ni45Mjc0MjcgNDUuNjMzMjE5KSI+MjAyNS0wMy0xOTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTMyNWVhY2NlMDkiIHg9IjczLjkyNzQyNyIgeT0iNzUuNzMwMDY2IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNjYuOTI3NDI3IiB5PSI3OS45MDg3NzYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDY2LjkyNzQyNyA3OS45MDg3NzYpIj4yMDI1LTAzLTIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzI1ZWFjY2UwOSIgeD0iNzMuOTI3NDI3IiB5PSIxMTAuMDA1NjIzIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNjYuOTI3NDI3IiB5PSIxMTQuMTg0MzM0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA2Ni45Mjc0MjcgMTE0LjE4NDMzNCkiPjIwMjUtMDMtMjE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMjVlYWNjZTA5IiB4PSI3My45Mjc0MjciIHk9IjE0NC4yODExOCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9IjE0OC40NTk4OTEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDY2LjkyNzQyNyAxNDguNDU5ODkxKSI+MjAyNS0wMy0yNDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNiI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTMyNWVhY2NlMDkiIHg9IjczLjkyNzQyNyIgeT0iMTc4LjU1NjczNyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9IjE4Mi43MzU0NDgiIHRyYW5zZm9ybT0icm90YXRlKC0wIDY2LjkyNzQyNyAxODIuNzM1NDQ4KSI+MjAyNS0wMy0yNTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSAxMzMuNzA2MTczIDI5Ljc1NzExNyAKTCAyOTkuMjg5NzU4IDI5Ljc1NzExNyAKTCAyOTkuMjg5NzU4IDQwLjY0MTMyMSAKTCAxMzMuNzA2MTczIDQwLjY0MTMyMSAKegoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyA2NC4wMzI2NzUgCkwgODkuNzM5ODA2IDY0LjAzMjY3NSAKTCA4OS43Mzk4MDYgNzQuOTE2ODc4IApMIDEzMy43MDYxNzMgNzQuOTE2ODc4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BjMDBmZDUyYjNkKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzUiPgogICAgPHBhdGggZD0iTSAxMzMuNzA2MTczIDk4LjMwODIzMiAKTCA5My4xMDc2NDMgOTguMzA4MjMyIApMIDkzLjEwNzY0MyAxMDkuMTkyNDM1IApMIDEzMy43MDYxNzMgMTA5LjE5MjQzNSAKegoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF82Ij4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxMzIuNTgzNzg5IApMIDQwNS45ODU1NCAxMzIuNTgzNzg5IApMIDQwNS45ODU1NCAxNDMuNDY3OTkzIApMIDEzMy43MDYxNzMgMTQzLjQ2Nzk5MyAKegoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF83Ij4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxNjYuODU5MzQ3IApMIDE3MC4yNTQxNzcgMTY2Ljg1OTM0NyAKTCAxNzAuMjU0MTc3IDE3Ny43NDM1NSAKTCAxMzMuNzA2MTczIDE3Ny43NDM1NSAKegoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF84Ij4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyA0Mi4yNjc2OTYgCkwgMjk5LjI5MTAzOCA0Mi4yNjc2OTYgCkwgMjk5LjI5MTAzOCA1My4xNTE4OTkgCkwgMTMzLjcwNjE3MyA1My4xNTE4OTkgCnoKIiBjbGlwLXBhdGg9InVybCgjcGMwMGZkNTJiM2QpIiBzdHlsZT0iZmlsbDogdXJsKCNoMTliYjIxM2Q5OSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzkiPgogICAgPHBhdGggZD0iTSAxMzMuNzA2MTczIDc2LjU0MzI1MyAKTCA4OS43NDAyOTYgNzYuNTQzMjUzIApMIDg5Ljc0MDI5NiA4Ny40Mjc0NTYgCkwgMTMzLjcwNjE3MyA4Ny40Mjc0NTYgCnoKIiBjbGlwLXBhdGg9InVybCgjcGMwMGZkNTJiM2QpIiBzdHlsZT0iZmlsbDogdXJsKCNoMTliYjIxM2Q5OSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzEwIj4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxMTAuODE4ODEgCkwgMTM4LjcyMDg5MiAxMTAuODE4ODEgCkwgMTM4LjcyMDg5MiAxMjEuNzAzMDE0IApMIDEzMy43MDYxNzMgMTIxLjcwMzAxNCAKegoiIGNsaXAtcGF0aD0idXJsKCNwYzAwZmQ1MmIzZCkiIHN0eWxlPSJmaWxsOiB1cmwoI2gxOWJiMjEzZDk5KTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTEiPgogICAgPHBhdGggZD0iTSAxMzMuNzA2MTczIDE0NS4wOTQzNjggCkwgNDA1Ljk4NzM4MSAxNDUuMDk0MzY4IApMIDQwNS45ODczODEgMTU1Ljk3ODU3MSAKTCAxMzMuNzA2MTczIDE1NS45Nzg1NzEgCnoKIiBjbGlwLXBhdGg9InVybCgjcGMwMGZkNTJiM2QpIiBzdHlsZT0iZmlsbDogdXJsKCNoMTliYjIxM2Q5OSk7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzEyIj4KICAgIDxwYXRoIGQ9Ik0gMTMzLjcwNjE3MyAxNzkuMzY5OTI1IApMIDE3MC4yNTQwNDkgMTc5LjM2OTkyNSAKTCAxNzAuMjU0MDQ5IDE5MC4yNTQxMjggCkwgMTMzLjcwNjE3MyAxOTAuMjU0MTI4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BjMDBmZDUyYjNkKSIgc3R5bGU9ImZpbGw6IHVybCgjaDE5YmIyMTNkOTkpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xMyI+CiAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxOTguMjc4OTc5IApMIDczLjkyNzQyNyA3LjE3ODk1MSAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xNCI+CiAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxOTguMjc4OTc5IApMIDQyMS43OTk3NiAxOTguMjc4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzEiLz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzIiLz4KICAgPGcgaWQ9InRleHRfMTIiPgogICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IHN0YXJ0OyBmaWxsOiAjMjQzYjMyIiB4PSIxMzcuNzA2MTczIiB5PSIxNS43NzIxMzEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDEzNy43MDYxNzMgMTUuNzcyMTMxKSI+bi9hPC90ZXh0PgogICA8L2c+CiAgPC9nPgogPC9nPgogPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSJwYzAwZmQ1MmIzZCI+CiAgIDxyZWN0IHg9IjczLjkyNzQyNyIgeT0iNy4xNzg5NTEiIHdpZHRoPSIzNDcuODcyMzMyIiBoZWlnaHQ9IjE5MS4xMDAwMjgiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgogPGRlZnM+CiAgPHBhdHRlcm4gaWQ9ImgxOWJiMjEzZDk5IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNzIiIGhlaWdodD0iNzIiPgogICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNzMiIGhlaWdodD0iNzMiIGZpbGw9IiNiMDRkMjEiLz4KICAgPHBhdGggZD0iTSAtMzYgMzYgCkwgMzYgLTM2IApNIC0zMCA0MiAKTCA0MiAtMzAgCk0gLTI0IDQ4IApMIDQ4IC0yNCAKTSAtMTggNTQgCkwgNTQgLTE4IApNIC0xMiA2MCAKTCA2MCAtMTIgCk0gLTYgNjYgCkwgNjYgLTYgCk0gMCA3MiAKTCA3MiAwIApNIDYgNzggCkwgNzggNiAKTSAxMiA4NCAKTCA4NCAxMiAKTSAxOCA5MCAKTCA5MCAxOCAKTSAyNCA5NiAKTCA5NiAyNCAKTSAzMCAxMDIgCkwgMTAyIDMwIApNIDM2IDEwOCAKTCAxMDggMzYgCiIgc3R5bGU9ImZpbGw6ICNmZmZmZmY7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAxLjA7IHN0cm9rZS1saW5lY2FwOiBidXR0OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgPC9wYXR0ZXJuPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 6 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Two returns on the same session"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Close change %</th>
+      <th>Adj Close change %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025-03-18</td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>2025-03-19</td>
+      <td>1.089</td>
+      <td>1.089</td>
+    </tr>
+    <tr>
+      <td>2025-03-20</td>
+      <td>-0.289</td>
+      <td>-0.289</td>
+    </tr>
+    <tr>
+      <td>2025-03-21</td>
+      <td>-0.267</td>
+      <td>0.033</td>
+    </tr>
+    <tr>
+      <td>2025-03-24</td>
+      <td>1.791</td>
+      <td>1.791</td>
+    </tr>
+    <tr>
+      <td>2025-03-25</td>
+      <td>0.240</td>
+      <td>0.240</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>auto_adjust=False</code> keeps Close and Adj Close available side by side. <code>actions=True</code> requests the event fields, including cash dividends. Keeping them on the same dated rows lets you ask whether a return difference coincides with a distribution, rather than guessing from the price chart.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>02_prices_and_dividends.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2025-03-18"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2025-03-26"</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">actions</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">bars</span><span class="p">[[</span><span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Adj Close"</span><span class="p">,</span> <span class="s2">"Dividends"</span><span class="p">,</span> <span class="s2">"Stock Splits"</span><span class="p">]])</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 6 rows × 5 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Close</th>
+      <th>Adj Close</th>
+      <th>Dividends</th>
+      <th>Stock Splits</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025-03-18</td>
+      <td>561.020</td>
+      <td>550.211</td>
+      <td>0.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>2025-03-19</td>
+      <td>567.130</td>
+      <td>556.203</td>
+      <td>0.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>2025-03-20</td>
+      <td>565.490</td>
+      <td>554.595</td>
+      <td>0.000</td>
+      <td>0.000</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Follow one pass through the loop with <code>price</code> set to Close: <code>pct_change()</code> divides today’s close by the preceding close and subtracts one. Multiplying by 100 converts that fraction into percent. The next pass repeats this on Adj Close; it does not mix one kind of close with the other. <code>fill_method=None</code> leaves a broken comparison blank.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>02_prices_and_dividends.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Adj Close"</span><span class="p">]:</span>
+        <span class="n">frame</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">price</span><span class="si">}</span><span class="s2"> change %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">price</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="k">return</span> <span class="n">frame</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:10:48+00:00</time>. First 6 of 6 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Close</th>
+      <th>Adj Close</th>
+      <th>Dividends</th>
+      <th>Stock Splits</th>
+      <th>Close change %</th>
+      <th>Adj Close change %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2025-03-18</td>
+      <td>561.020</td>
+      <td>550.211</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>—</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>2025-03-19</td>
+      <td>567.130</td>
+      <td>556.203</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>1.089</td>
+      <td>1.089</td>
+    </tr>
+    <tr>
+      <td>2025-03-20</td>
+      <td>565.490</td>
+      <td>554.595</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>-0.289</td>
+      <td>-0.289</td>
+    </tr>
+    <tr>
+      <td>2025-03-21</td>
+      <td>563.980</td>
+      <td>554.778</td>
+      <td>1.696</td>
+      <td>0.000</td>
+      <td>-0.267</td>
+      <td>0.033</td>
+    </tr>
+    <tr>
+      <td>2025-03-24</td>
+      <td>574.080</td>
+      <td>564.713</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>1.791</td>
+      <td>1.791</td>
+    </tr>
+    <tr>
+      <td>2025-03-25</td>
+      <td>575.460</td>
+      <td>566.070</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.240</td>
+      <td>0.240</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 4.</b> On 2025-03-21, the cash dividend field is $1.696 per share. The ordinary close changed -0.267%, while the adjusted close changed 0.033%. Use the adjusted change as it stands; adding the dividend to it would count the distribution twice.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>02_prices_and_dividends.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2025-03-18"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2025-03-26"</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">actions</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">bars</span><span class="p">[[</span><span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Adj Close"</span><span class="p">,</span> <span class="s2">"Dividends"</span><span class="p">,</span> <span class="s2">"Stock Splits"</span><span class="p">]])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Adj Close"</span><span class="p">]:</span>
+        <span class="n">frame</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">price</span><span class="si">}</span><span class="s2"> change %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">price</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Inspect the ex-dividend row. Would adding that cash dividend again to the adjusted series count it twice?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded, point-in-time prices. Adj Close history can be revised.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/01_first_bars.html">← Read your first price bars</a><a class="" href="../lessons/03_batch_returns.html">Next: Compare two tickers on the same dates →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

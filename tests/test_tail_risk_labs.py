@@ -1,0 +1,114 @@
+"""Numerical counterexamples for the 60/40 tail-risk case study. No Yahoo calls."""
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, load
+from examples.practice_data import practice_frame
+
+
+def lesson(number):
+    return load(next(EXAMPLES.glob(f'{number}_*.py')))
+
+
+class TailRiskLabs(unittest.TestCase):
+    def test_exact_tail_mass_shares_a_tied_boundary(self):
+        from examples.tail_risk import empirical_tail
+
+        losses = np.array([8, 4, 4, 0, -3])
+        var, es, weights = empirical_tail(losses, alpha=0.3)  # 1.5 scenario-days
+        self.assertEqual(var, 4)
+        np.testing.assert_allclose(weights, [2/3, 1/6, 1/6, 0, 0])
+        self.assertAlmostEqual(es, (8 + 0.5 * 4) / 1.5)
+        np.testing.assert_allclose(empirical_tail([-2, -2, -2])[0:2], [-2, -2])
+        # Changing to 7% of 100 days must not admit an eighth day through float rounding.
+        self.assertEqual(empirical_tail(np.arange(1, 101), alpha=0.07)[0], 94.)
+
+    def test_bond_can_offset_es_even_with_positive_standalone_risk(self):
+        losses = pd.DataFrame({'TLT': [-2., 3., 3., 3.], 'SPY': [8., 0., 0., 0.]})
+        out = lesson(154).attribute(losses).set_index('Asset')
+        self.assertAlmostEqual(out.loc['TLT', 'Component ES pp'], -0.8)
+        self.assertAlmostEqual(out.loc['TLT', 'Weighted standalone pp'], 1.2)
+        self.assertAlmostEqual(out['Component ES pp'].sum(), out['Portfolio ES %'].iloc[0])
+        self.assertAlmostEqual(out['Portfolio ES %'].iloc[0], 4.0)
+
+    def test_forecasts_use_the_previous_scale_and_only_past_scenarios(self):
+        from examples.tail_risk import DECAY, SEED, prior_sigma
+
+        losses = np.r_[np.tile([-1., 1.], SEED), 4., -1.]
+        scales = prior_sigma(losses)
+        self.assertTrue(np.isnan(scales[:SEED]).all())
+        np.testing.assert_allclose(scales[SEED:-1], 1.)  # 4 cannot scale itself
+        self.assertAlmostEqual(scales[-1], np.sqrt(DECAY + (1 - DECAY) * 4**2))
+        with self.assertRaisesRegex(ValueError, 'volatility'):
+            prior_sigma(np.zeros(2 * SEED))
+
+        bars = practice_frame(155)
+        forecast = lesson(155).explore
+        tape = forecast(bars)
+        first = tape.iloc[0]
+        expected = bars.loc[bars.Date.str.startswith('2024'), 'Date'].tolist()
+        self.assertEqual(tape['Outcome date'].tolist(), expected)
+        attribution = lesson(154).explore(bars)
+        self.assertTrue(attribution['As of'].eq(first['As of']).all())
+        self.assertAlmostEqual(attribution['Component ES pp'].sum(), first['Raw ES %'])
+        earlier = bars.loc[bars.Date <= expected[0]].copy()
+        pd.testing.assert_frame_equal(forecast(earlier), tape.iloc[:1])
+        earlier.loc[earlier.Date == expected[0], 'SPY'] *= 0.8
+        shocked = forecast(earlier).iloc[0]
+        pd.testing.assert_series_equal(first.drop('Loss %'), shocked.drop('Loss %'))
+        self.assertGreater(shocked['Loss %'], first['Loss %'])
+        with self.assertRaisesRegex(ValueError, 'history'):
+            forecast(bars.loc[bars.Date >= '2023-12-01'])
+
+    def test_filter_can_rank_a_smaller_old_loss_as_the_larger_shock(self):
+        lab = lesson(155)
+        # Seed variance is one. The 4% shock came first, the 5% loss came in a less quiet market.
+        losses = np.array([1., -1., 4., 5., 1., 7.])
+        prices = 100 * np.r_[1., np.cumprod(1 - losses/100)]
+        bars = pd.DataFrame({'Date': ['2023-12-20', '2023-12-21', '2023-12-22', '2023-12-26',
+                                      '2023-12-27', '2023-12-29', '2024-01-02'], 'SPY': prices, 'TLT': prices})
+        with patch.object(lab.risk, 'SEED', 2), patch.object(lab.risk, 'WINDOW', 3):
+            row = lab.explore(bars).iloc[0]
+        variance = .94*(.94*(.94 + .06*4**2) + .06*5**2) + .06*1**2
+        self.assertAlmostEqual(row['Raw ES %'], 5.)
+        self.assertAlmostEqual(row['Filtered ES %'], 4 * np.sqrt(variance))
+
+    def test_identical_coverage_can_hide_clusters_or_undefined_transitions(self):
+        diagnostics = lesson(156).diagnostics
+        spaced = diagnostics([0, 0, 1, 0, 0] * 4)
+        bunched = diagnostics([0]*6 + [1]*4 + [0]*10)
+        self.assertEqual(spaced['Coverage LR'], bunched['Coverage LR'])
+        self.assertEqual(spaced['Hit after hit %'], 0.)
+        self.assertEqual(bunched['Hit after hit %'], 75.)
+        self.assertGreater(bunched['Independence LR'], spaced['Independence LR'])
+        self.assertEqual(sum(bunched[k] for k in ('n00', 'n01', 'n10', 'n11')), 19)
+        quiet = diagnostics([0]*20)
+        self.assertTrue(np.isfinite(quiet['Coverage LR']))
+        self.assertTrue(np.isnan(quiet['Independence LR']))
+        self.assertTrue(np.isnan(quiet['Hit after hit %']))
+
+    def test_joint_score_sees_severity_and_differences_do_not_depend_on_units(self):
+        score = lesson(157).fz0
+        loss = np.array([0.] * 19 + [10.])
+        accurate = score(loss, 2., 10.)
+        shallow = score(loss, 2., 4.)  # same VaR, same hit count
+        self.assertLess(accurate.mean(), shallow.mean())
+        self.assertAlmostEqual(shallow[-1] - shallow[0], (10 - 2) / (0.05 * 4))
+        np.testing.assert_allclose(score(loss / 100, .02, .04) - score(loss / 100, .02, .10), shallow - accurate)
+        for var, es in [(0., 0.), (3., 2.)]:
+            with self.subTest(var=var, es=es), self.assertRaises(ValueError):
+                score(loss, var, es)
+
+    def test_a_threshold_tie_is_not_a_hit_and_identical_forecasts_have_zero_spread(self):
+        coverage, compare = lesson(156), lesson(157)
+        tape = lesson(155).explore(practice_frame(155)).iloc[:60].copy()
+        tape['Raw VaR %'] = tape['Filtered VaR %'] = tape['Loss %'] = 1.
+        tape['Raw ES %'] = tape['Filtered ES %'] = 2.
+        with patch.object(coverage.risk, 'forecasts', return_value=tape):
+            self.assertTrue(coverage.explore(None)['Hits'].eq(0).all())
+            result = compare.explore(None)
+        self.assertTrue(result['Sessions'].eq(len(tape)).all())
+        np.testing.assert_array_equal(result[['Mean difference', 'Lower 95%', 'Upper 95%']], np.zeros((len(result), 3)))

@@ -1,0 +1,28 @@
+{
+  "captured_utc": "2026-11-27T15:21:45+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "13_revenue_growth",
+  "columns": [
+    "Fiscal end",
+    "TotalRevenue"
+  ],
+  "rows": [
+    [
+      "2023-06-30",
+      211915000000.0
+    ],
+    [
+      "2024-06-30",
+      245122000000.0
+    ],
+    [
+      "2025-06-30",
+      281724000000.0
+    ],
+    [
+      "2026-06-30",
+      331839000000.0
+    ]
+  ]
+}

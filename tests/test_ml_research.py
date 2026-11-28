@@ -1,0 +1,106 @@
+"""Clock, accounting, and forecast evidence for the paper-based sector experiment."""
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from test_course import EXAMPLES, ROOT, load
+
+
+class ResearchCapstone(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import ml_research as research
+        from sector_replay import load_panel
+
+        cls.research = research
+        cls.panel, cls.stamp = load_panel()
+        cls.rows = research.dataset(cls.panel)
+        cls.results = research.experiment(cls.rows)
+
+    def test_label_clock_and_future_price_cannot_change_decisions(self):
+        r = self.research
+        p = self.results['predictions']
+        self.assertFalse(p.duplicated(['Signal date', 'Ticker']).any())
+        self.assertTrue((p['Last training exit'] < p['Fit as of']).all())
+        self.assertTrue((p['Fit as of'] <= p['Signal date']).all())
+        self.assertTrue(((p['Signal date'] < p['Entry']) & (p.Entry < p.Exit)).all())
+        self.assertEqual(p.groupby('Signal date').Ticker.nunique().unique().tolist(), [11])
+        self.assertTrue(p.Entry.min() >= '2025-01-01' and p.Exit.max() <= '2025-12-31')
+        clocks = p[['Entry', 'Exit']].drop_duplicates()
+        self.assertEqual(clocks.Entry.tolist()[1:], clocks.Exit.tolist()[:-1])
+        one = p.iloc[0]
+        prices = self.panel.pivot(index='Date', columns='Ticker', values='Adj Close')
+        returns = prices.loc[one.Exit] / prices.loc[one.Entry] - 1
+        self.assertAlmostEqual(one['Relative bp'], 1e4 * (returns[one.Ticker] - returns.mean()))
+        altered = self.panel.copy()
+        altered.loc[altered.Date.eq(one.Exit) & altered.Ticker.eq(one.Ticker), 'Adj Close'] *= 1.5
+        other = r.predict(r.dataset(altered))
+        first = p['Signal date'].eq(one['Signal date'])
+        for col in [*r.FEATURES, 'Ridge bp', 'Stumps bp', 'Boosting bp']:
+            np.testing.assert_allclose(other.loc[first, col], p.loc[first, col])
+        self.assertNotEqual(other.loc[first, 'Relative bp'].iloc[0], p.loc[first, 'Relative bp'].iloc[0])
+
+    def test_cross_sectional_metrics_and_costs_reconcile(self):
+        p, w, summary = (self.results[k] for k in ['predictions', 'weekly', 'summary'])
+        for row in summary.to_dict('records'):
+            name = row['Method']
+            a = w[w.Method == name]
+            self.assertAlmostEqual(row['Net return %'], 100 * ((1 + a.Net).prod() - 1))
+            weights = p.pivot(index='Exit', columns='Ticker', values=f'{name} weight')
+            moves = p.pivot(index='Exit', columns='Ticker', values='Return')
+            np.testing.assert_allclose(weights.sum(axis=1), 1.)
+            gross = (weights * moves).sum(axis=1)
+            drift = (weights * (1 + moves)).div(1 + gross, axis=0).shift().fillna(0)
+            traded = (weights - drift).abs().sum(axis=1)
+            np.testing.assert_allclose(a.Net, (1 - .0005 * traded) * (1 + gross) - 1)
+            if name in ['Ridge', 'Stumps', 'Boosting']:
+                target = p['Relative bp']
+                expected = 1 - (target - p[f'{name} bp']).pow(2).sum() / target.pow(2).sum()
+                self.assertAlmostEqual(row['OOS R2 %'], 100 * expected)
+                self.assertEqual(row['IC weeks'], a['Rank IC'].count())
+        tied = pd.DataFrame([[4., 3., 2., 2., 0.], [1.] * 5])
+        np.testing.assert_allclose(self.research.top_three(tied), [[1/3, 1/3, 1/6, 1/6, 0], [.2]*5])
+        by_sector = self.results['sectors'].set_index('Ticker')
+        for ticker, g in p.groupby('Ticker'):
+            for name in ['Ridge', 'Boosting']:
+                self.assertAlmostEqual(by_sector.at[ticker, f'{name} mean weight %'], 100 * g[f'{name} weight'].mean())
+                den = g['Relative bp'].pow(2).sum()
+                self.assertAlmostEqual(by_sector.at[ticker, f'{name} R2 %'],
+                                       100 * (1 - (g[f'{name} bp'] - g['Relative bp']).pow(2).sum() / den))
+
+    def test_paired_bootstrap_uses_weeks_and_preserves_a_constant_difference(self):
+        low, high = self.research.interval(np.ones(24))
+        self.assertEqual((low, high), (1., 1.))
+        self.assertTrue(np.isnan(self.research.interval(np.ones(5))).all())
+        ci = self.results['uncertainty'].iloc[0]
+        p = self.results['predictions']
+        labels = p['Relative bp']
+        delta = (labels - p['Ridge bp']).pow(2) - (labels - p['Boosting bp']).pow(2)
+        weekly = delta.groupby(p['Signal date']).mean()
+        self.assertEqual(ci['Weeks'], len(weekly))
+        self.assertAlmostEqual(ci['Mean difference'], weekly.mean())
+        np.testing.assert_allclose([ci['Lower 95%'], ci['Upper 95%']], self.research.interval(weekly))
+        additive = (labels - p['Stumps bp']).pow(2) - (labels - p['Boosting bp']).pow(2)
+        self.assertAlmostEqual(self.results['uncertainty'].set_index('Paired contrast').at[
+            'Stumps MSE minus boosting MSE', 'Mean difference'], additive.groupby(p['Signal date']).mean().mean())
+
+    def test_rebuilt_page_and_exports_are_the_results_of_the_offline_run(self):
+        page = (ROOT / 'lessons/107_ridge_returns.html').read_text()
+        self.assertIn('id="paper-lab"', page)
+        for key, frame in self.results.items():
+            url = f'../assets/ml_research/{key}.csv'
+            self.assertIn(url, page)
+            exported = pd.read_csv(ROOT / 'assets/ml_research' / f'{key}.csv')
+            self.assertTrue(exported.pop('Captured UTC').eq(self.stamp).all())
+            pd.testing.assert_frame_equal(exported, frame, check_dtype=False, atol=1e-9)
+
+    def test_single_asset_bridge_scores_against_zero_not_the_test_mean(self):
+        from test_ml_labs import prices
+
+        lab = load(next(EXAMPLES.glob('107_*.py')))
+        rows = lab.explore(prices(300)).set_index('Forecast')
+        expected = 100 * (1 - (rows['RMSE pp'] / rows.at['Zero', 'RMSE pp']) ** 2)
+        np.testing.assert_allclose(rows['OOS R2 vs zero %'], expected, atol=1e-11)
+        flat = prices(100).assign(SPY=100.)
+        self.assertTrue(lab.explore(flat)['OOS R2 vs zero %'].isna().all())

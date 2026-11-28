@@ -1,0 +1,26 @@
+{
+  "captured_utc": "2026-11-27T15:11:42+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "10_watchlist_events",
+  "columns": [
+    "Ticker",
+    "Earnings Date",
+    "Ex-Dividend Date",
+    "Dividend Date"
+  ],
+  "rows": [
+    [
+      "MSFT",
+      "2027-01-28",
+      "2026-11-19",
+      "2026-12-10"
+    ],
+    [
+      "AMZN",
+      "2027-02-05",
+      null,
+      null
+    ]
+  ]
+}

@@ -1,0 +1,236 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Measure concentration in disclosed holdings · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 26 / 165</span><a class="" href="../index.html#track-25">Funds and discovery</a></div>
+<h1>Measure concentration in disclosed holdings</h1><p class="lede">How much of QQQ is accounted for by its first three disclosed positions?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>funds_data.top_holdings</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Cumulative disclosed weight</h2><table aria-label="Output preview"><thead><tr><th scope="col">Ticker</th>
+<th scope="col">Cumulative %</th></tr></thead><tbody><tr><th scope="row">AAPL</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:36.349%"><i class="positive"></i></span><span>8.159</span></div></td></tr><tr><th scope="row">NVDA</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:71.992%"><i class="positive"></i></span><span>16.160</span></div></td></tr><tr><th scope="row">MSFT</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>22.446</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 10 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Measure concentration in disclosed holdings"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A fund can hold many names while relying heavily on a few large companies. If one large holding drops, its effect on the fund can outweigh price changes in many small holdings. Counting names alone hides that concentration.</p><p><strong>How to read this example.</strong> Add the disclosed weights of the largest positions to see how much of the fund they represent. Do not treat the displayed list as the entire portfolio: the other holdings still have weight even when they do not appear in this table.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Keep top-holding weights relative to the whole fund. Renormalizing the disclosed list to 100% would make a partial report appear to describe all the shareholder’s exposure.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>The cumulative column estimates the exposure carried by the largest disclosed holdings, using the whole fund as denominator. Two names at 8% and 5% account for 13 cents per fund dollar. Calling the first name 8/13 of the fund instead would mistake the selected list for the portfolio. If a holding weight is unknown, the cumulative total from that row on is also unknown, even when a later individual weight is available.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Retrieve top_holdings and keep Yahoo’s symbol index and fractional weights.</li><li>Sort disclosed holdings by weight. Do not rescale them to sum to one.</li><li>Accumulate their weights: the third row shows the fund share accounted for by the three largest disclosed positions.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/26_holdings_concentration.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/26_holdings_concentration.py --csv output/26_holdings_concentration.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/26_holdings_concentration.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/26_holdings_concentration.json</code> to <code>my-26.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/26_holdings_concentration.py --input my-26.json --csv output/26_holdings_concentration-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/26_holdings_concentration.py --live</code></pre></div></details>
+<p><a class="" href="../examples/26_holdings_concentration.py">Open Python file ↗</a> · <a class="" href="../samples/26_holdings_concentration.json">Inspect saved input ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Holding / concentration</dt><dd>A holding is one portfolio position. Concentration describes how much of the fund sits in its largest positions; the top-holdings response is only a disclosed subset.</dd><dt>Cumulative weight</dt><dd>A running sum of weights after sorting largest first. Weights of 8%, 6% and 4% give an 18% top-three total, measured against the whole fund.</dd><dt>Missing versus zero weight</dt><dd>A missing weight is undisclosed; a zero is a reported amount. Keeping them distinct prevents an incomplete running total from appearing fully known.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 26</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Individual versus cumulative holding weight</h3><p>Read downward in descending position size. Cumulative weight includes the position on that row; do not add the two bars together.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Fund weight %</li><li><i class="series-1"></i>Cumulative %</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Individual versus cumulative holding weight, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Individual versus cumulative holding weight. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMzQ1LjZwdCIgdmlld0JveD0iMCAwIDQyNC44IDM0NS42IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMzQ1LjYgCkwgNDI0LjggMzQ1LjYgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAzMTAuNTk4OTc5IApMIDQyMS43OTk3NiAzMTAuNTk4OTc5IApMIDQyMS43OTk3NiAzLjAwMDI0IApMIDUwLjQ5Mzk5IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDMxMC41OTg5NzkgCkwgNTAuNDkzOTkgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjNjU3ZTc3OyBzdHJva2Utd2lkdGg6IDAuOTsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMSI+CiAgICA8ZyBpZD0ieHRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yIj4KICAgICAgPHBhdGggZD0iTSA1MC40OTM5OSAzMTAuNTk4OTc5IApMIDUwLjQ5Mzk5IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8zIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibWRlODdhMGJiM2EiIGQ9Ik0gMCAwIApMIDAgMy41IAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZGU4N2EwYmIzYSIgeD0iNTAuNDkzOTkiIHk9IjMxMC41OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSI1MC40OTM5OSIgeT0iMzI1Ljk1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTAuNDkzOTkgMzI1Ljk1NjQwMSkiPjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMTI2LjQ3MDg3NyAzMTAuNTk4OTc5IApMIDEyNi40NzA4NzcgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg3YTBiYjNhIiB4PSIxMjYuNDcwODc3IiB5PSIzMTAuNTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTI2LjQ3MDg3NyIgeT0iMzI1Ljk1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTI2LjQ3MDg3NyAzMjUuOTU2NDAxKSI+MTA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfNiI+CiAgICAgIDxwYXRoIGQ9Ik0gMjAyLjQ0Nzc2NCAzMTAuNTk4OTc5IApMIDIwMi40NDc3NjQgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg3YTBiYjNhIiB4PSIyMDIuNDQ3NzY0IiB5PSIzMTAuNTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjAyLjQ0Nzc2NCIgeT0iMzI1Ljk1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjAyLjQ0Nzc2NCAzMjUuOTU2NDAxKSI+MjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjc4LjQyNDY1MSAzMTAuNTk4OTc5IApMIDI3OC40MjQ2NTEgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg3YTBiYjNhIiB4PSIyNzguNDI0NjUxIiB5PSIzMTAuNTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjc4LjQyNDY1MSIgeT0iMzI1Ljk1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjc4LjQyNDY1MSAzMjUuOTU2NDAxKSI+MzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8cGF0aCBkPSJNIDM1NC40MDE1MzggMzEwLjU5ODk3OSAKTCAzNTQuNDAxNTM4IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWRlODdhMGJiM2EiIHg9IjM1NC40MDE1MzgiIHk9IjMxMC41OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzNTQuNDAxNTM4IiB5PSIzMjUuOTU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzNTQuNDAxNTM4IDMyNS45NTY0MDEpIj40MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF82Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjM2LjE0Njg3NSIgeT0iMzQwLjE5NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjM2LjE0Njg3NSAzNDAuMTk3NDE2KSI+U2hhcmUgb2YgdGhlIGZ1bmQgwrcgJTwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzIiPgogICAgPGcgaWQ9Inl0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtMzFlMjY1ZWU4YiIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzFlMjY1ZWU4YiIgeD0iNTAuNDkzOTkiIHk9IjI2LjgzODEzNSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQzLjQ5Mzk5IiB5PSIzMS4wMTY4NDYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDMxLjAxNjg0NikiPkFBUEw8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMWUyNjVlZThiIiB4PSI1MC40OTM5OSIgeT0iNTUuNzE4NDYyIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNDkzOTkiIHk9IjU5Ljg5NzE3MyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNDkzOTkgNTkuODk3MTczKSI+TlZEQTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTMxZTI2NWVlOGIiIHg9IjUwLjQ5Mzk5IiB5PSI4NC41OTg3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF85Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQzLjQ5Mzk5IiB5PSI4OC43Nzc1MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDg4Ljc3NzUwMSkiPk1TRlQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfMTUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMWUyNjVlZThiIiB4PSI1MC40OTM5OSIgeT0iMTEzLjQ3OTExOCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0My40OTM5OSIgeT0iMTE3LjY1NzgyOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNDkzOTkgMTE3LjY1NzgyOSkiPk1VPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE2Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzFlMjY1ZWU4YiIgeD0iNTAuNDkzOTkiIHk9IjE0Mi4zNTk0NDYiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTEiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNDkzOTkiIHk9IjE0Ni41MzgxNTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDE0Ni41MzgxNTYpIj5BTVpOPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzFlMjY1ZWU4YiIgeD0iNTAuNDkzOTkiIHk9IjE3MS4yMzk3NzMiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNDkzOTkiIHk9IjE3NS40MTg0ODQiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDE3NS40MTg0ODQpIj5BTUQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTgiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMWUyNjVlZThiIiB4PSI1MC40OTM5OSIgeT0iMjAwLjEyMDEwMSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0My40OTM5OSIgeT0iMjA0LjI5ODgxMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDMuNDkzOTkgMjA0LjI5ODgxMikiPlRTTEE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzgiPgogICAgIDxnIGlkPSJsaW5lMmRfMTkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zMWUyNjVlZThiIiB4PSI1MC40OTM5OSIgeT0iMjI5LjAwMDQyOSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0My40OTM5OSIgeT0iMjMzLjE3OTE0IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0My40OTM5OSAyMzMuMTc5MTQpIj5NRVRBPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja185Ij4KICAgICA8ZyBpZD0ibGluZTJkXzIwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzFlMjY1ZWU4YiIgeD0iNTAuNDkzOTkiIHk9IjI1Ny44ODA3NTYiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNDkzOTkiIHk9IjI2Mi4wNTk0NjciIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDI2Mi4wNTk0NjcpIj5XTVQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzEwIj4KICAgICA8ZyBpZD0ibGluZTJkXzIxIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzFlMjY1ZWU4YiIgeD0iNTAuNDkzOTkiIHk9IjI4Ni43NjEwODQiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDMuNDkzOTkiIHk9IjI5MC45Mzk3OTUiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQzLjQ5Mzk5IDI5MC45Mzk3OTUpIj5HT09HTDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAxNi45ODIwMDEgCkwgMTEyLjQ4NDgyNCAxNi45ODIwMDEgCkwgMTEyLjQ4NDgyNCAyNi4xNTI5NDkgCkwgNTAuNDkzOTkgMjYuMTUyOTQ5IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzQiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSA0NS44NjIzMjkgCkwgMTExLjI3OTgzNCA0NS44NjIzMjkgCkwgMTExLjI3OTgzNCA1NS4wMzMyNzcgCkwgNTAuNDkzOTkgNTUuMDMzMjc3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzUiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSA3NC43NDI2NTYgCkwgOTguMjU4NjggNzQuNzQyNjU2IApMIDk4LjI1ODY4IDgzLjkxMzYwNCAKTCA1MC40OTM5OSA4My45MTM2MDQgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDEwMy42MjI5ODQgCkwgODQuNDkxMDY0IDEwMy42MjI5ODQgCkwgODQuNDkxMDY0IDExMi43OTM5MzIgCkwgNTAuNDkzOTkgMTEyLjc5MzkzMiAKegoiIGNsaXAtcGF0aD0idXJsKCNwODNmMjk4OWM3OSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF83Ij4KICAgIDxwYXRoIGQ9Ik0gNTAuNDkzOTkgMTMyLjUwMzMxMiAKTCA4Mi40NDQ3MDIgMTMyLjUwMzMxMiAKTCA4Mi40NDQ3MDIgMTQxLjY3NDI2IApMIDUwLjQ5Mzk5IDE0MS42NzQyNiAKegoiIGNsaXAtcGF0aD0idXJsKCNwODNmMjk4OWM3OSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF84Ij4KICAgIDxwYXRoIGQ9Ik0gNTAuNDkzOTkgMTYxLjM4MzYzOSAKTCA3OC41MzE5NjkgMTYxLjM4MzYzOSAKTCA3OC41MzE5NjkgMTcwLjU1NDU4NyAKTCA1MC40OTM5OSAxNzAuNTU0NTg3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzkiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAxOTAuMjYzOTY3IApMIDc2LjM3ODkzNiAxOTAuMjYzOTY3IApMIDc2LjM3ODkzNiAxOTkuNDM0OTE1IApMIDUwLjQ5Mzk5IDE5OS40MzQ5MTUgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTAiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAyMTkuMTQ0Mjk1IApMIDczLjAzMTY5NiAyMTkuMTQ0Mjk1IApMIDczLjAzMTY5NiAyMjguMzE1MjQzIApMIDUwLjQ5Mzk5IDIyOC4zMTUyNDMgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTEiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAyNDguMDI0NjIzIApMIDcwLjkzMDkzNSAyNDguMDI0NjIzIApMIDcwLjkzMDkzNSAyNTcuMTk1NTcxIApMIDUwLjQ5Mzk5IDI1Ny4xOTU1NzEgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTIiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSAyNzYuOTA0OTUgCkwgNzAuNzMxODAzIDI3Ni45MDQ5NSAKTCA3MC43MzE4MDMgMjg2LjA3NTg5OCAKTCA1MC40OTM5OSAyODYuMDc1ODk4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzEzIj4KICAgIDxwYXRoIGQ9Ik0gNTAuNDkzOTkgMjcuNTIzMzIgCkwgMTEyLjQ4NDgyNCAyNy41MjMzMiAKTCAxMTIuNDg0ODI0IDM2LjY5NDI2OSAKTCA1MC40OTM5OSAzNi42OTQyNjkgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogdXJsKCNoYTgwZDhjMDM1Mik7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzE0Ij4KICAgIDxwYXRoIGQ9Ik0gNTAuNDkzOTkgNTYuNDAzNjQ4IApMIDE3My4yNzA2NjggNTYuNDAzNjQ4IApMIDE3My4yNzA2NjggNjUuNTc0NTk2IApMIDUwLjQ5Mzk5IDY1LjU3NDU5NiAKegoiIGNsaXAtcGF0aD0idXJsKCNwODNmMjk4OWM3OSkiIHN0eWxlPSJmaWxsOiB1cmwoI2hhODBkOGMwMzUyKTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTUiPgogICAgPHBhdGggZD0iTSA1MC40OTM5OSA4NS4yODM5NzYgCkwgMjIxLjAzNTM1OCA4NS4yODM5NzYgCkwgMjIxLjAzNTM1OCA5NC40NTQ5MjQgCkwgNTAuNDkzOTkgOTQuNDU0OTI0IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xNiI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDExNC4xNjQzMDQgCkwgMjU1LjAzMjQzMiAxMTQuMTY0MzA0IApMIDI1NS4wMzI0MzIgMTIzLjMzNTI1MiAKTCA1MC40OTM5OSAxMjMuMzM1MjUyIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xNyI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDE0My4wNDQ2MzEgCkwgMjg2Ljk4MzE0NCAxNDMuMDQ0NjMxIApMIDI4Ni45ODMxNDQgMTUyLjIxNTU3OSAKTCA1MC40OTM5OSAxNTIuMjE1NTc5IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xOCI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDE3MS45MjQ5NTkgCkwgMzE1LjAyMTEyMyAxNzEuOTI0OTU5IApMIDMxNS4wMjExMjMgMTgxLjA5NTkwNyAKTCA1MC40OTM5OSAxODEuMDk1OTA3IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8xOSI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDIwMC44MDUyODcgCkwgMzQwLjkwNjA2OCAyMDAuODA1Mjg3IApMIDM0MC45MDYwNjggMjA5Ljk3NjIzNSAKTCA1MC40OTM5OSAyMDkuOTc2MjM1IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8yMCI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDIyOS42ODU2MTQgCkwgMzYzLjQ0Mzc3NSAyMjkuNjg1NjE0IApMIDM2My40NDM3NzUgMjM4Ljg1NjU2MiAKTCA1MC40OTM5OSAyMzguODU2NTYyIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8yMSI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDI1OC41NjU5NDIgCkwgMzgzLjg4MDcyIDI1OC41NjU5NDIgCkwgMzgzLjg4MDcyIDI2Ny43MzY4OSAKTCA1MC40OTM5OSAyNjcuNzM2ODkgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgzZjI5ODljNzkpIiBzdHlsZT0iZmlsbDogdXJsKCNoYTgwZDhjMDM1Mik7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzIyIj4KICAgIDxwYXRoIGQ9Ik0gNTAuNDkzOTkgMjg3LjQ0NjI3IApMIDQwNC4xMTg1MzMgMjg3LjQ0NjI3IApMIDQwNC4xMTg1MzMgMjk2LjYxNzIxOCAKTCA1MC40OTM5OSAyOTYuNjE3MjE4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4M2YyOTg5Yzc5KSIgc3R5bGU9ImZpbGw6IHVybCgjaGE4MGQ4YzAzNTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8yMyI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDMxMC41OTg5NzkgCkwgNTAuNDkzOTkgMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8yNCI+CiAgICA8cGF0aCBkPSJNIDUwLjQ5Mzk5IDMxMC41OTg5NzkgCkwgNDIxLjc5OTc2IDMxMC41OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMiIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDgzZjI5ODljNzkiPgogICA8cmVjdCB4PSI1MC40OTM5OSIgeT0iMy4wMDAyNCIgd2lkdGg9IjM3MS4zMDU3NyIgaGVpZ2h0PSIzMDcuNTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KIDxkZWZzPgogIDxwYXR0ZXJuIGlkPSJoYTgwZDhjMDM1MiIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjcyIj4KICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjczIiBoZWlnaHQ9IjczIiBmaWxsPSIjYjA0ZDIxIi8+CiAgIDxwYXRoIGQ9Ik0gLTM2IDM2IApMIDM2IC0zNiAKTSAtMzAgNDIgCkwgNDIgLTMwIApNIC0yNCA0OCAKTCA0OCAtMjQgCk0gLTE4IDU0IApMIDU0IC0xOCAKTSAtMTIgNjAgCkwgNjAgLTEyIApNIC02IDY2IApMIDY2IC02IApNIDAgNzIgCkwgNzIgMCAKTSA2IDc4IApMIDc4IDYgCk0gMTIgODQgCkwgODQgMTIgCk0gMTggOTAgCkwgOTAgMTggCk0gMjQgOTYgCkwgOTYgMjQgCk0gMzAgMTAyIApMIDEwMiAzMCAKTSAzNiAxMDggCkwgMTA4IDM2IAoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMS4wOyBzdHJva2UtbGluZWNhcDogYnV0dDsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogIDwvcGF0dGVybj4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 10 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Individual versus cumulative holding weight"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Ticker</th>
+      <th>Fund weight %</th>
+      <th>Cumulative %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AAPL</td>
+      <td>8.159</td>
+      <td>8.159</td>
+    </tr>
+    <tr>
+      <td>NVDA</td>
+      <td>8.001</td>
+      <td>16.160</td>
+    </tr>
+    <tr>
+      <td>MSFT</td>
+      <td>6.287</td>
+      <td>22.446</td>
+    </tr>
+    <tr>
+      <td>MU</td>
+      <td>4.475</td>
+      <td>26.921</td>
+    </tr>
+    <tr>
+      <td>AMZN</td>
+      <td>4.205</td>
+      <td>31.126</td>
+    </tr>
+    <tr>
+      <td>AMD</td>
+      <td>3.690</td>
+      <td>34.817</td>
+    </tr>
+    <tr>
+      <td>TSLA</td>
+      <td>3.407</td>
+      <td>38.224</td>
+    </tr>
+    <tr>
+      <td>META</td>
+      <td>2.966</td>
+      <td>41.190</td>
+    </tr>
+    <tr>
+      <td>WMT</td>
+      <td>2.690</td>
+      <td>43.880</td>
+    </tr>
+    <tr>
+      <td>GOOGL</td>
+      <td>2.664</td>
+      <td>46.544</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>The top-holdings response is only a disclosed subset of QQQ. Preserve the symbol index before saving it and keep the original fractional Holding Percent. The input does not contain the fund’s complete position list.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>26_holdings_concentration.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"QQQ"</span><span class="p">)</span><span class="o">.</span><span class="n">funds_data</span><span class="o">.</span><span class="n">top_holdings</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">top</span><span class="p">[[</span><span class="s2">"Name"</span><span class="p">,</span> <span class="s2">"Holding Percent"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 10 rows × 3 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Ticker</th>
+      <th>Name</th>
+      <th>Holding Percent</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AAPL</td>
+      <td>Apple Inc</td>
+      <td>0.082</td>
+    </tr>
+    <tr>
+      <td>NVDA</td>
+      <td>NVIDIA Corp</td>
+      <td>0.080</td>
+    </tr>
+    <tr>
+      <td>MSFT</td>
+      <td>Microsoft Corp</td>
+      <td>0.063</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Sort before <code>cumsum()</code>: the running sum then answers “how much do the largest positions account for so far?” Each step adds the current fund weight to the preceding total. <code>skipna=False</code> prevents an unknown weight from silently counting as zero in subsequent totals.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>26_holdings_concentration.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Holding Percent"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Fund weight %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"Holding Percent"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Cumulative %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Fund weight %"</span><span class="p">]</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">skipna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:22:52+00:00</time>. First 6 of 10 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Ticker</th>
+      <th>Name</th>
+      <th>Fund weight %</th>
+      <th>Cumulative %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AAPL</td>
+      <td>Apple Inc</td>
+      <td>8.159</td>
+      <td>8.159</td>
+    </tr>
+    <tr>
+      <td>NVDA</td>
+      <td>NVIDIA Corp</td>
+      <td>8.001</td>
+      <td>16.160</td>
+    </tr>
+    <tr>
+      <td>MSFT</td>
+      <td>Microsoft Corp</td>
+      <td>6.287</td>
+      <td>22.446</td>
+    </tr>
+    <tr>
+      <td>MU</td>
+      <td>Micron Technology Inc</td>
+      <td>4.475</td>
+      <td>26.921</td>
+    </tr>
+    <tr>
+      <td>AMZN</td>
+      <td>Amazon.com Inc</td>
+      <td>4.205</td>
+      <td>31.126</td>
+    </tr>
+    <tr>
+      <td>AMD</td>
+      <td>Advanced Micro Devices Inc</td>
+      <td>3.690</td>
+      <td>34.817</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> At MSFT, this holding alone contributes 6.287% of the fund. The running total through this row is 22.446%. The cumulative column already includes this holding; do not add its weight again.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>26_holdings_concentration.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"funds_data.top_holdings"</span><span class="p">,</span> <span class="s2">"Cumulative disclosed weight"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"QQQ"</span><span class="p">)</span><span class="o">.</span><span class="n">funds_data</span><span class="o">.</span><span class="n">top_holdings</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">top</span><span class="p">[[</span><span class="s2">"Name"</span><span class="p">,</span> <span class="s2">"Holding Percent"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Holding Percent"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Fund weight %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"Holding Percent"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Cumulative %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Fund weight %"</span><span class="p">]</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">skipna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the first and fifth cumulative values. Would normalizing the top list to 100% answer the same question?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Only a published subset is visible. Do not treat this list as the fund’s complete portfolio.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/25_asset_mix.html">← Read a fund’s asset mix</a><a class="" href="../lessons/27_sector_tilts.html">Next: Compare two funds’ sector allocations →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Read your first price bars · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 01 / 165</span><a class="" href="../index.html#track-01">Price foundations</a></div>
+<h1>Read your first price bars</h1><p class="lede">What does one row of ETF history actually tell you?</p>
+<div class="lab-actions"><a class="button" href="#run">Show run commands ↓</a><a class="" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>Ticker.history</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>OHLCV bars</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
+<th scope="col">Range USD</th></tr></thead><tbody><tr><th scope="row">2026-11-20</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>31.540</span></div></td></tr><tr><th scope="row">2026-11-23</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:45.815%"><i class="positive"></i></span><span>14.450</span></div></td></tr><tr><th scope="row">2026-11-24</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:27.869%"><i class="positive"></i></span><span>8.790</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 5 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#run">Run the lab</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Read your first price bars"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Two investors can own the same fund on the same day and have different experiences. One bought at the open and held until the close; the other bought during a brief price spike. A daily bar records the opening and closing prices and the extremes in between.</p><p><strong>How to read this example.</strong> Compare the high and low to see how far apart traded prices were. A wide range can occur even if the fund ends where it started. It does not mean anyone earned that range, and the bar does not tell you whether the high or the low came first.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Recalculate high minus low, then compare close minus open. A wide range with an unchanged close is consistent with substantial intraday risk and no price gain for an opening buyer.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A daily bar preserves four prices, not the sequence of trades. Suppose the open and close are both $100 and the extremes are $95 and $105. A low-then-high path and a high-then-low path both produce a $10 range and a zero open-to-close return. A stop below $100 and a profit target above it could have been reached in either order. Even perfect daily bars cannot settle which order would have filled first.</p></section>
+<section id="run"><h2>Run the lab</h2><ol class="steps"><li>Create a Ticker for SPY, an ETF, and request five daily bars. A bar is one exchange session, not necessarily a calendar day.</li><li>Keep Date, Open, High, Low, Close and Volume. The first four price fields describe the session; volume counts traded units.</li><li>Calculate High minus Low to see the size of each session’s trading range in dollars.</li></ol>
+<p>After <a class="" href="../index.html#setup">installing the environment</a>, run this in the project directory. It replays the input used on this page without contacting a data provider.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/01_first_bars.py</code></pre></div>
+<details><summary>Export the baseline (CSV)</summary><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/01_first_bars.py --csv output/01_first_bars.csv</code></pre></div></details>
+<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/01_first_bars.py --practice</code></pre></div></details>
+<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/01_first_bars.json</code> to <code>my-01.json</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> and keep the lesson and source labels. Predict which output should change before running:</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/01_first_bars.py --input my-01.json --csv output/01_first_bars-experiment.csv</code></pre></div><p>The CSV labels your result <b>Local experiment</b>, not a new market observation. <a class="" href="../student_edition/workbook.html#input-experiment">Try the worked missing-price experiment →</a></p></details>
+<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p><div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --no-sync python examples/01_first_bars.py --live</code></pre></div></details>
+<p><a class="" href="../examples/01_first_bars.py">Open Python file ↗</a> · <a class="" href="../samples/01_first_bars.json">Inspect saved input ↗</a></p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Ticker / ETF</dt><dd>A ticker is a provider’s identifier for a traded instrument. SPY identifies an exchange-traded fund (ETF): a fund whose shares trade on an exchange. <code>yf.Ticker(&quot;SPY&quot;)</code> creates the object used to request its data.</dd><dt>OHLCV / bar</dt><dd>Open, High, Low, Close and Volume summarize one interval. Here each bar covers one exchange session; volume counts traded shares, while High minus Low is a dollar range per share.</dd><dt>DataFrame / column</dt><dd>A pandas DataFrame is a table with labelled rows and columns. <code>frame[&quot;High&quot;]</code> selects a whole column; subtracting Low pairs the two prices on each row.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 01</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>What happened inside each SPY session?</h3><p>Read one vertical stroke as the whole low-to-high range. The left tick is the open and the right tick is the close. Their separation measures something different from the full range.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="What happened inside each SPY session?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="What happened inside each SPY session?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA0NC45OTcyNzEgMTkwLjE5ODk3OSAKTCA0MjEuNzk5NzYgMTkwLjE5ODk3OSAKTCA0MjEuNzk5NzYgNy4wMTE0MTggCkwgNDQuOTk3MjcxIDcuMDExNDE4IAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im01OGM2MjRlY2YzIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTU4YzYyNGVjZjMiIHg9Ijc5LjA5Nzc0MiIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNzkuMDk3NzQyIiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA3OS4wOTc3NDIgMjA0LjAzNjg2OSkiPjIwMjYtMTEtMjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTU4YzYyNGVjZjMiIHg9IjE1Ni4yNDgxMjkiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE1Ni4yNDgxMjkiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE1Ni4yNDgxMjkgMjA0LjAzNjg2OSkiPjIwMjYtMTEtMjM8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTU4YzYyNGVjZjMiIHg9IjIzMy4zOTg1MTYiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjIzMy4zOTg1MTYiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzMy4zOTg1MTYgMjA0LjAzNjg2OSkiPjIwMjYtMTEtMjQ8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTU4YzYyNGVjZjMiIHg9IjM4Ny42OTkyODkiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM4Ny42OTkyODkiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM4Ny42OTkyODkgMjA0LjAzNjg2OSkiPjIwMjYtMTEtMjc8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzMy4zOTg1MTYiIHk9IjIxNy43OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzMy4zOTg1MTYgMjE3Ljc5NzQxNikiPkRhdGUgwrcgb2JzZXJ2YXRpb24gb3JkZXI8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8cGF0aCBkPSJNIDQ0Ljk5NzI3MSAxNjguNzQ1MDI4IApMIDQyMS43OTk3NiAxNjguNzQ1MDI4IAoiIGNsaXAtcGF0aD0idXJsKCNwZWRlZWVlNTEyNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNiI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1kZTg2OTEyZWM0IiBkPSJNIDAgMCAKTCAtMy41IDAgCiIgc3R5bGU9InN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9kZWZzPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg2OTEyZWM0IiB4PSI0NC45OTcyNzEiIHk9IjE2OC43NDUwMjgiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIzNy45OTcyNzEiIHk9IjE3Mi45MjM3MzkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM3Ljk5NzI3MSAxNzIuOTIzNzM5KSI+NjkwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8cGF0aCBkPSJNIDQ0Ljk5NzI3MSAxMjguMzUzNTExIApMIDQyMS43OTk3NiAxMjguMzUzNTExIAoiIGNsaXAtcGF0aD0idXJsKCNwZWRlZWVlNTEyNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWRlODY5MTJlYzQiIHg9IjQ0Ljk5NzI3MSIgeT0iMTI4LjM1MzUxMSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjM3Ljk5NzI3MSIgeT0iMTMyLjUzMjIyMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzcuOTk3MjcxIDEzMi41MzIyMjIpIj43MDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxwYXRoIGQ9Ik0gNDQuOTk3MjcxIDg3Ljk2MTk5NCAKTCA0MjEuNzk5NzYgODcuOTYxOTk0IAoiIGNsaXAtcGF0aD0idXJsKCNwZWRlZWVlNTEyNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg2OTEyZWM0IiB4PSI0NC45OTcyNzEiIHk9Ijg3Ljk2MTk5NCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF84Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjM3Ljk5NzI3MSIgeT0iOTIuMTQwNzA1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzNy45OTcyNzEgOTIuMTQwNzA1KSI+NzEwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPHBhdGggZD0iTSA0NC45OTcyNzEgNDcuNTcwNDc3IApMIDQyMS43OTk3NiA0Ny41NzA0NzcgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWRlODY5MTJlYzQiIHg9IjQ0Ljk5NzI3MSIgeT0iNDcuNTcwNDc3IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMzcuOTk3MjcxIiB5PSI1MS43NDkxODgiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM3Ljk5NzI3MSA1MS43NDkxODgpIj43MjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8cGF0aCBkPSJNIDQ0Ljk5NzI3MSA3LjE3ODk2IApMIDQyMS43OTk3NiA3LjE3ODk2IAoiIGNsaXAtcGF0aD0idXJsKCNwZWRlZWVlNTEyNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kZTg2OTEyZWM0IiB4PSI0NC45OTcyNzEiIHk9IjcuMTc4OTYiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTAiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMzcuOTk3MjcxIiB5PSIxMS4zNTc2NzEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM3Ljk5NzI3MSAxMS4zNTc2NzEpIj43MzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTEiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTg2NzgiIHk9Ijk4LjYwNTE5OSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5ODY3OCA5OC42MDUxOTkpIj5QcmljZSDCtyBVU0Q8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9IkxpbmVDb2xsZWN0aW9uXzEiPgogICAgPHBhdGggZD0iTSA3OS4wOTc3NDIgMTgxLjg3MjI3MSAKTCA3OS4wOTc3NDIgNTQuNDc3NTE2IAoiIGNsaXAtcGF0aD0idXJsKCNwZWRlZWVlNTEyNCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICMxMjY2NTM7IHN0cm9rZS13aWR0aDogMiIvPgogICAgPHBhdGggZD0iTSAxNTYuMjQ4MTI5IDczLjcwMzY3MSAKTCAxNTYuMjQ4MTI5IDE1LjMzODEyNiAKIiBjbGlwLXBhdGg9InVybCgjcGVkZWVlZTUxMjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDIiLz4KICAgIDxwYXRoIGQ9Ik0gMjMzLjM5ODUxNiA3OS4zMTgxNTEgCkwgMjMzLjM5ODUxNiA0My44MTQwOTYgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAyIi8+CiAgICA8cGF0aCBkPSJNIDMxMC41NDg5MDIgMTQ2LjczMTYwMiAKTCAzMTAuNTQ4OTAyIDUzLjkxMTk3NSAKIiBjbGlwLXBhdGg9InVybCgjcGVkZWVlZTUxMjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDIiLz4KICAgIDxwYXRoIGQ9Ik0gMzg3LjY5OTI4OSA0OS4xMDUzNzUgCkwgMzg3LjY5OTI4OSAyMy4yMTQyNzQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAyIi8+CiAgIDwvZz4KICAgPGcgaWQ9IkxpbmVDb2xsZWN0aW9uXzIiPgogICAgPHBhdGggZD0iTSA2Mi4xMjQ2NTcgNzMuNTgyNjI0IApMIDc5LjA5Nzc0MiA3My41ODI2MjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMTM5LjI3NTA0NCAzMC4wODA4ODIgCkwgMTU2LjI0ODEyOSAzMC4wODA4ODIgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMjE2LjQyNTQzMSA2Ny4xNjAyNjUgCkwgMjMzLjM5ODUxNiA2Ny4xNjAyNjUgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMjkzLjU3NTgxNyAxMTUuNDI4MTc3IApMIDMxMC41NDg5MDIgMTE1LjQyODE3NyAKIiBjbGlwLXBhdGg9InVybCgjcGVkZWVlZTUxMjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDIuNSIvPgogICAgPHBhdGggZD0iTSAzNzAuNzI2MjA0IDIzLjkwMTEwOCAKTCAzODcuNjk5Mjg5IDIzLjkwMTEwOCAKIiBjbGlwLXBhdGg9InVybCgjcGVkZWVlZTUxMjQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjMTI2NjUzOyBzdHJva2Utd2lkdGg6IDIuNSIvPgogICA8L2c+CiAgIDxnIGlkPSJMaW5lQ29sbGVjdGlvbl8zIj4KICAgIDxwYXRoIGQ9Ik0gNzkuMDk3NzQyIDE2OS41MTI0NzcgCkwgOTYuMDcwODI3IDE2OS41MTI0NzcgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMTU2LjI0ODEyOSAzOC4zMjA5MDkgCkwgMTczLjIyMTIxNCAzOC4zMjA5MDkgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMjMzLjM5ODUxNiA1Mi40OTgxMjQgCkwgMjUwLjM3MTYwMSA1Mi40OTgxMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMzEwLjU0ODkwMiA2MC44OTk2MjkgCkwgMzI3LjUyMTk4NyA2MC44OTk2MjkgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgIDxwYXRoIGQ9Ik0gMzg3LjY5OTI4OSA0Mi4xOTgzMzcgCkwgNDA0LjY3MjM3NCA0Mi4xOTgzMzcgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlZGVlZWU1MTI0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAyLjUiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDQ0Ljk5NzI3MSAxOTAuMTk4OTc5IApMIDQ0Ljk5NzI3MSA3LjAxMTQxOCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNDQuOTk3MjcxIDE5MC4xOTg5NzkgCkwgNDIxLjc5OTc2IDE5MC4xOTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icGVkZWVlZTUxMjQiPgogICA8cmVjdCB4PSI0NC45OTcyNzEiIHk9IjcuMDExNDE4IiB3aWR0aD0iMzc2LjgwMjQ4OSIgaGVpZ2h0PSIxODMuMTg3NTYiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 5 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="What happened inside each SPY session?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Low</th>
+      <th>High</th>
+      <th>Open</th>
+      <th>Close</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-11-20</td>
+      <td>686.750</td>
+      <td>718.290</td>
+      <td>713.560</td>
+      <td>689.810</td>
+    </tr>
+    <tr>
+      <td>2026-11-23</td>
+      <td>713.530</td>
+      <td>727.980</td>
+      <td>724.330</td>
+      <td>722.290</td>
+    </tr>
+    <tr>
+      <td>2026-11-24</td>
+      <td>712.140</td>
+      <td>720.930</td>
+      <td>715.150</td>
+      <td>718.780</td>
+    </tr>
+    <tr>
+      <td>2026-11-25</td>
+      <td>695.450</td>
+      <td>718.430</td>
+      <td>703.200</td>
+      <td>716.700</td>
+    </tr>
+    <tr>
+      <td>2026-11-27</td>
+      <td>719.620</td>
+      <td>726.030</td>
+      <td>725.860</td>
+      <td>721.330</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>yf.Ticker(&quot;SPY&quot;)</code> identifies the fund; <code>.history()</code> asks for observations. Read <code>period</code> as how far back and <code>interval</code> as how much time one row represents. The double brackets select five columns, not five rows. <code>lab.dated()</code> moves the session date out of the index and into a named column so it survives the trip to JSON.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>01_first_bars.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="s2">"5d"</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="s2">"1d"</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">bars</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]])</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 5 rows × 6 columns</summary>
+<p>These are the first 3 saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Open</th>
+      <th>High</th>
+      <th>Low</th>
+      <th>Close</th>
+      <th>Volume</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-11-20</td>
+      <td>713.560</td>
+      <td>718.290</td>
+      <td>686.750</td>
+      <td>689.810</td>
+      <td>151413300</td>
+    </tr>
+    <tr>
+      <td>2026-11-23</td>
+      <td>724.330</td>
+      <td>727.980</td>
+      <td>713.530</td>
+      <td>722.290</td>
+      <td>88283800</td>
+    </tr>
+    <tr>
+      <td>2026-11-24</td>
+      <td>715.150</td>
+      <td>720.930</td>
+      <td>712.140</td>
+      <td>718.780</td>
+      <td>64343200</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p><code>frame[&quot;High&quot;]</code> is a whole column. Subtracting <code>frame[&quot;Low&quot;]</code> pairs values from the same row, so there is no Python loop and no comparison to yesterday. <code>assign()</code> returns the original columns plus the new one. The dictionary after <code>**</code> lets the new column have a space in its name.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>01_first_bars.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Range USD"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"High"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">]})</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:10:47+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Open</th>
+      <th>High</th>
+      <th>Low</th>
+      <th>Close</th>
+      <th>Volume</th>
+      <th>Range USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-11-20</td>
+      <td>713.560</td>
+      <td>718.290</td>
+      <td>686.750</td>
+      <td>689.810</td>
+      <td>151413300</td>
+      <td>31.540</td>
+    </tr>
+    <tr>
+      <td>2026-11-23</td>
+      <td>724.330</td>
+      <td>727.980</td>
+      <td>713.530</td>
+      <td>722.290</td>
+      <td>88283800</td>
+      <td>14.450</td>
+    </tr>
+    <tr>
+      <td>2026-11-24</td>
+      <td>715.150</td>
+      <td>720.930</td>
+      <td>712.140</td>
+      <td>718.780</td>
+      <td>64343200</td>
+      <td>8.790</td>
+    </tr>
+    <tr>
+      <td>2026-11-25</td>
+      <td>703.200</td>
+      <td>718.430</td>
+      <td>695.450</td>
+      <td>716.700</td>
+      <td>73112800</td>
+      <td>22.980</td>
+    </tr>
+    <tr>
+      <td>2026-11-27</td>
+      <td>725.860</td>
+      <td>726.030</td>
+      <td>719.620</td>
+      <td>721.330</td>
+      <td>8934507</td>
+      <td>6.410</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> On 2026-11-20, the high of $718.290 minus the low of $686.750 gives a range of $31.540 per share. Swapping the close for the high would answer a different question: how far the fund finished above its low.</p></section>
+
+<details><summary>Read the working Python source</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>01_first_bars.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="s2">"5d"</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="s2">"1d"</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">bars</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"Range USD"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"High"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">]})</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add a column for Close minus Open. How can a large trading range coexist with a small open-to-close move?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed. <a class="" href="#run">Show run commands</a>.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>An in-progress session can change. The range is not a return, and volume is not a dollar amount.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../index.html">← Start here</a><a class="" href="../lessons/02_prices_and_dividends.html">Next: See what a dividend changes →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

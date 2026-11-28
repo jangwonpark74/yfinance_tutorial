@@ -1,0 +1,44 @@
+{
+  "captured_utc": "2026-11-28T00:26:51+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "lesson": "163_long_straddle",
+  "columns": [
+    "strike",
+    "bid",
+    "ask",
+    "impliedVolatility",
+    "Side",
+    "Ticker",
+    "Spot",
+    "Expiry",
+    "Chain date",
+    "Spot time UTC"
+  ],
+  "rows": [
+    [
+      728.0,
+      15.86,
+      16.02,
+      0.200722104187012,
+      "call",
+      "SPY",
+      728.32,
+      "2026-12-24",
+      "2026-11-27",
+      "2026-11-27T18:00:00+00:00"
+    ],
+    [
+      728.0,
+      15.56,
+      15.72,
+      0.201042535552979,
+      "put",
+      "SPY",
+      728.32,
+      "2026-12-24",
+      "2026-11-27",
+      "2026-11-27T18:00:00+00:00"
+    ]
+  ],
+  "yfinance_version": "1.8.0"
+}
