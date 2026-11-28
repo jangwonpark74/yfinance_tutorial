@@ -242,9 +242,10 @@ QUANT_READINGS = {
         "Substitute bond weight one minus stock weight into portfolio variance. Setting its "
         "derivative to zero gives (bond variance minus covariance) divided by the variance of "
         "the return difference. With one free dimension, clipping gives the exact constrained "
-        "optimum.",
-        "{Model}: {SPY %}% in SPY and {TLT %}% in TLT produce fitted volatility {Vol %}%.",
-        3,
+        "optimum. The 70% limit on each asset makes the feasible stock interval 30% to 70%.",
+        "{Model}: {SPY %}% in SPY and {TLT %}% in TLT produce fitted volatility {Vol %}%, "
+        "{Vol vs long only pp} pp versus the long-only minimum.",
+        4,
     ),
     "79_equal_risk_budget": (
         "Holding other coordinates fixed reduces the first-order condition to a quadratic "

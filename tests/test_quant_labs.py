@@ -223,6 +223,22 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_two_asset_min_variance_caps_can_bind_or_leave_the_optimum_unchanged(self):
+        symbols = ["SPY", "TLT"]
+        covariance = pd.DataFrame([[.09, .02], [.02, .01]], index=symbols, columns=symbols)
+        run = lesson(78).solve
+        constrained = run(covariance).set_index("Model")
+        self.assertEqual(constrained.at["Long only", "SPY %"], 0)
+        self.assertAlmostEqual(constrained.at["Capped long only", "SPY %"], 30)
+        self.assertAlmostEqual(constrained.at["Capped long only", "TLT %"], 70)
+        self.assertEqual(constrained.at["Capped long only", "Limit clipping the optimum"], "TLT cap")
+        self.assertGreater(constrained.at["Capped long only", "Vol vs long only pp"], 0)
+        equal = pd.DataFrame([[.01, 0], [0, .01]], index=symbols, columns=symbols)
+        interior = run(equal).set_index("Model")
+        self.assertEqual(interior.at["Capped long only", "Vol vs long only pp"], 0)
+        with self.assertRaisesRegex(ValueError, "cap from 50%"):
+            run(equal, cap=.49)
+
     def test_constant_mix_wealth_gap_reconciles_allocation_and_compounding(self):
         f = panel({"A": [100, 200, 100, 150], "B": [100, 100, 100, 100]})
         run = lesson(72).explore
