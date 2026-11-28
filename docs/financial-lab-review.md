@@ -576,7 +576,7 @@ Where does the loss tail begin, and how severe were the days beyond it?
 
 **Saved evidence:** `Tail days` = **26** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/55_tail_losses.html) · [Calculation](../examples/55_tail_losses.py)
 
-**Financial cross-check:** Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.
+**Financial cross-check:** Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.
 
 **Limit:** Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.
 

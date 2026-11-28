@@ -224,6 +224,14 @@ def practice_frame(number):
                   "MSFT": {117, 120, 127, 131}, "IWM": {115, 122, 129}, "AAPL": {113, 119, 124, 133}}
         symbol = next((s for s, ids in groups.items() if number in ids), "SPY")
         return _bars(symbol).copy()
+    if number == 55:
+        dates = pd.bdate_range("2024-02-01", periods=31).strftime("%Y-%m-%d")
+        shocks = {"SPY": [.125, .0625, .0625], "QQQ": [.0625, .0625, .0625],
+                  "TLT": [0, 0, 0], "GLD": [.03125, .015625, 0]}
+        return pd.DataFrame({"Date": dates, **{
+            asset: 128 * np.cumprod(np.r_[1., 1 - np.asarray(moves), np.ones(27)])
+            for asset, moves in shocks.items()
+        }})
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

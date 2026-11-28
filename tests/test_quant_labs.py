@@ -21,6 +21,19 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_tail_loss_exact_mass_differs_from_the_inclusive_threshold_mean(self):
+        from examples.practice_data import practice_frame
+
+        run = lesson(55).explore
+        frame = practice_frame(55)
+        rows = run(frame.iloc[::-1]).set_index("Asset")
+        self.assertEqual(rows.at["SPY", "Tail days"], 3)
+        self.assertEqual(rows.at["SPY", "Exact tail mass (days)"], 1.5)
+        self.assertAlmostEqual(rows.at["SPY", "Tail mean %"], (12.5 + 6.25 + 6.25) / 3)
+        self.assertAlmostEqual(rows.at["SPY", "Exact ES 5% tail %"], (12.5 + 0.5 * 6.25) / 1.5)
+        self.assertEqual(rows.at["TLT", "Tail days"], 30)
+        self.assertEqual(rows.at["TLT", "Exact ES 5% tail %"], 0)
+
     def test_path_efficiency_requires_all_63_intervals(self):
         f = panel({'SPY': 100 + np.arange(64), 'Flat': [20.] * 64})
         with self.assertRaises(ValueError):
