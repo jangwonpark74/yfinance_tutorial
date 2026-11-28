@@ -27,6 +27,34 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_volume_baseline_uses_only_prior_comparable_regular_rows(self):
+        from examples.practice_data import practice_frame
+
+        run = lesson(49).explore
+        sample = practice_frame(49)
+        rows = run(sample.iloc[::-1]).set_index("Date")
+        self.assertAlmostEqual(rows.at["2025-03-12", "Prior median"], 100)
+        self.assertAlmostEqual(rows.at["2025-03-12", "Volume multiple"], 2)
+        self.assertAlmostEqual(rows.at["2025-03-13", "Prior median"], 110)
+        for day in ("2025-03-10", "2025-03-11"):
+            self.assertTrue(pd.isna(rows.at[day, "Volume multiple"]))
+            self.assertTrue(pd.isna(rows.at[day, "Prior median"]))
+        changed = sample.copy()
+        changed.loc[changed.Date.eq("2025-03-12"), "Volume"] = 2000
+        updated = run(changed).set_index("Date")
+        self.assertEqual(updated.at["2025-03-12", "Prior median"], 100)
+        self.assertEqual(updated.at["2025-03-12", "Volume multiple"], 20)
+        untyped = run(sample.drop(columns="Session type")).set_index("Date")
+        self.assertEqual(untyped.at["2025-03-12", "Prior median"], 90)
+        self.assertIn("unverified", untyped.at["2025-03-12", "Comparison basis"])
+        missing = sample.copy()
+        missing.loc[missing.Date.eq("2025-03-03"), "Volume"] = None
+        withheld = run(missing).set_index("Date")
+        self.assertTrue(pd.isna(withheld.at["2025-03-12", "Volume multiple"]))
+        self.assertEqual(withheld.at["2025-03-13", "Prior median"], 110)
+        with self.assertRaisesRegex(ValueError, "session type"):
+            run(sample.assign(**{"Session type": "unknown"}))
+
     def test_session_measurements_do_not_depend_on_file_order_or_count_a_date_twice(self):
         from examples.practice_data import practice_frame
 

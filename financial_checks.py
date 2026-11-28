@@ -195,7 +195,7 @@ CHECKS = {
     ),
     '49_lagged_volume': (
         'Volume multiple',
-        'Compare today against the previous five sessions without including the spike itself. Inspect the denominator on holiday-shortened sessions: a low baseline can inflate the multiple.',
+        'Compare today against the prior five observations without including the spike itself. When session types are supplied, verify that early closes and partial snapshots affect neither the benchmark nor the result.',
     ),
     '50_research_scorecard': (
         'Excess vs SPY pp',

@@ -510,11 +510,11 @@ Which US and Korean prices actually coexist on the same date label?
 
 ### 49. Build a volume baseline without looking ahead
 
-Was today’s volume unusual compared with the preceding five observations?
+Was today’s volume unusual compared with the preceding five comparable observations?
 
 **Saved evidence:** `Volume multiple` = **1.481** (row 1 of 6; captured 2026-11-27T15:24:36+00:00). [Lesson](../lessons/49_lagged_volume.html) · [Calculation](../examples/49_lagged_volume.py)
 
-**Financial cross-check:** Compare today against the previous five sessions without including the spike itself. Inspect the denominator on holiday-shortened sessions: a low baseline can inflate the multiple.
+**Financial cross-check:** Compare today against the prior five observations without including the spike itself. When session types are supplied, verify that early closes and partial snapshots affect neither the benchmark nor the result.
 
 **Limit:** A partial session and an early close mechanically reduce volume. The final volume is not available at the start of the session.
 
