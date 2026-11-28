@@ -994,7 +994,7 @@ At what rate do trading frictions erode a constant-mix illustration?
 
 **Saved evidence:** `Drag pp` = **0.000** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/96_cost_sensitivity.html) · [Calculation](../examples/96_cost_sensitivity.py)
 
-**Financial cross-check:** At zero fees the gross and net accounts should agree. At positive fees check traded notional rather than just counting rebalance days: selling and buying both use the cost budget.
+**Financial cross-check:** Reconcile terminal drag to cash fees and the returns those fees would have earned, all per 100 starting units. Cash fees are not negative, but foregone P&L can be.
 
 **Limit:** Flat proportional fees omit spreads that vary with liquidity, market impact, taxes and financing.
 

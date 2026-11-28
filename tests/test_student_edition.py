@@ -383,6 +383,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_cost_sensitivity_reconciles_terminal_drag_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/96_cost_sensitivity.py", "--csv", "fees.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "fees.csv").set_index("Fee bp")
+        self.assertEqual(rows.at[0, "Fees paid per 100"], 0)
+        self.assertTrue(rows.loc[[5, 10, 25], "Fees paid per 100"].gt(0).all())
+        reconciled = rows["Fees paid per 100"] + rows["Foregone P&L per 100"]
+        pd.testing.assert_series_equal(rows["Drag pp"], reconciled, check_names=False)
+
     def test_rolling_origin_keeps_partial_fold_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/92_rolling_origin.py", "--csv", "folds.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
