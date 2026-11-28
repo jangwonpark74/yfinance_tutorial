@@ -391,7 +391,7 @@ CHECKS = {
     ),
     '98_var_exceptions': (
         'Forecasts',
-        'Divide actual breaches by forecasts with an eligible prior window. A plausible overall rate can hide a cluster of exceptions during a crisis, just when a risk limit matters most.',
+        'Compare overall coverage with the rate after a prior breach and the rate after a nonbreach. A plausible overall rate can hide streaks; check the pair counts before interpreting either rate.',
     ),
     '99_frozen_selection': (
         'Lookback',

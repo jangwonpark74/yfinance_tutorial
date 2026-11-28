@@ -1014,9 +1014,9 @@ How often did losses exceed a threshold actually available before the day began?
 
 **Saved evidence:** `Forecasts` = **375** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/98_var_exceptions.html) · [Calculation](../examples/98_var_exceptions.py)
 
-**Financial cross-check:** Divide actual breaches by forecasts with an eligible prior window. A plausible overall rate can hide a cluster of exceptions during a crisis, just when a risk limit matters most.
+**Financial cross-check:** Compare overall coverage with the rate after a prior breach and the rate after a nonbreach. A plausible overall rate can hide streaks; check the pair counts before interpreting either rate.
 
-**Limit:** Frequency alone does not check clustering or loss severity. Short samples can differ from nominal coverage by chance.
+**Limit:** Adjacent-transition rates are descriptive, not a test of independence or loss severity. Missing calendar sessions cannot be inferred from the price panel.
 
 ### 99. Select a lookback before opening the holdout
 
