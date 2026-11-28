@@ -910,9 +910,9 @@ Do trailing cross-sectional ranks agree with subsequent return ranks?
 
 How often does a high-volatility classification persist to the next observation?
 
-**Saved evidence:** `Transitions` = **137** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/88_state_transitions.html) · [Calculation](../examples/88_state_transitions.py)
+**Saved evidence:** `Transitions` = **415** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/88_state_transitions.html) · [Calculation](../examples/88_state_transitions.py)
 
-**Financial cross-check:** Use the count of transitions out of the starting state as the denominator. A persistent state with few observed exits is not strong evidence that the next transition probability is stable.
+**Financial cross-check:** For both windows use transitions out of each starting state as its denominator. Verify both calibration cutoffs precede the same evaluation dates and that the boundary transition is excluded.
 
 **Limit:** Adjacent rolling windows share observations; apparent state persistence need not imply a tradable regime.
 

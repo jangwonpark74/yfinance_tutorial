@@ -21,6 +21,24 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_volatility_state_window_comparison_freezes_calibration_and_matches_dates(self):
+        moves = np.array([0.0625, -0.0625] * 30 + [0.125, -0.125, 0.0, 0.0])
+        sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        run = lesson(88).explore
+        rows = run(sample.iloc[::-1]).set_index("Prior state")
+        self.assertTrue(rows["Calibration end"].eq(sample.iloc[59]["Date"]).all())
+        self.assertTrue(rows["Evaluation start"].eq(sample.iloc[60]["Date"]).all())
+        self.assertEqual(rows["Transitions"].sum(), 4)
+        self.assertEqual(rows["5-observation transitions"].sum(), 4)
+        earlier = run(sample.iloc[:-2]).set_index("Prior state")
+        threshold_cols = ["20-observation threshold %", "5-observation threshold %"]
+        pd.testing.assert_frame_equal(rows[threshold_cols], earlier[threshold_cols])
+        flat = run(sample.assign(SPY=100.0)).set_index("Prior state")
+        self.assertEqual(flat.at["Low", "Next high %"], 0)
+        self.assertTrue(pd.isna(flat.at["High", "5-observation next high %"]))
+        with self.assertRaisesRegex(ValueError, "40 calibration"):
+            run(sample.iloc[:61])
+
     def test_rank_ic_can_reverse_when_the_untradeable_pre_entry_move_is_included(self):
         levels = [110, 120, 130, 140]
         jumps = [1.8, 1.4, 1.1, 0.9]
