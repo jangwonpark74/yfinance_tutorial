@@ -319,7 +319,7 @@ CHECKS = {
     ),
     '80_stress_attribution': (
         'Contribution pp',
-        'Add the asset contributions on the same portfolio stress date. Adding each asset’s worst loss from a different day would describe a hypothetical scenario, not this observed session.',
+        'Add contributions on the portfolio’s own stress date using weights known at the prior close. Using different dates or end-of-day weights does not reconcile the observed scenario.',
     ),
     '81_skip_month': (
         'Skip rank',
