@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Measure range including overnight gaps"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A fund can open far below yesterday’s closing price and barely move for the rest of the day. Its high-to-low range looks small, but the person who held it overnight experienced a large price change.</p><p><strong>How to read this example.</strong> True range includes the distance to the previous close, so that opening jump is not ignored. A larger average range means prices have been travelling farther in dollars per share. It says nothing about whether the next move will be up or down.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Construct a narrow trading day following a large opening gap. Its true range should exceed its high–low range. The trailing mean is a price-unit measure; normalize before comparing very different share prices.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>True range is the width of the smallest price interval containing yesterday’s close and today’s high and low. If the prior close was $100 and every trade today took place between $105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a price at which a buyer could necessarily trade. Averaging these widths keeps the units in dollars per share; it does not estimate a percentage return.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>True range is the width of the smallest price interval containing yesterday’s close and today’s high and low. If the prior close was $100 and every trade today took place between $105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a price at which a buyer could necessarily trade. Averaging these widths keeps the units in dollars per share; it does not estimate a percentage return.</p><p>The optional comparison seeds Wilder&#x27;s 14-bar average with the same first 14 complete true ranges as the simple mean. Each later value is (13 × prior smoothed value + current range) / 14. After fourteen quiet $2 ranges, one $16 range raises both averages to $3. Thirteen quiet bars later the simple average is still $3. The next quiet bar removes the shock from that window, returning the mean to $2, while Wilder smoothing retains about $0.35 of the shock. These are distinct indicators, not alternative names for the same size estimate. This comparison reseeds after a missing range rather than bridging it.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>True range</dt><dd>The largest of High − Low, |High − prior Close| and |Low − prior Close|. Including prior Close captures overnight gaps that the intraday high-low range can miss.</dd><dt>ATR / simple rolling average</dt><dd>Average True Range smooths true ranges. This lab uses a simple average of 14 complete ranges in dollars per share; other ATR implementations can use different smoothing.</dd><dt>Lag / shift</dt><dd>Moving an observation to a later row so the current row can access an earlier value. <code>shift(1)</code> aligns the previous observed close with today’s High and Low.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 39</p>
@@ -115,36 +115,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p><code>shift()</code> places the preceding close beside the current high and low. The three candidate distances become columns via <code>concat(axis=1)</code>; the row maximum takes the largest. <code>skipna=False</code> prevents a missing prior close from quietly giving an ordinary day range. <code>rolling(14).mean()</code> then averages complete ranges in dollars, not returns.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>39_true_range.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span>
-    <span class="n">previous</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"Day range"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s2">"High"</span><span class="p">]</span> <span class="o">-</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s2">"High"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">])</span>
-    <span class="n">parts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
-        <span class="p">[</span>
-            <span class="n">frame</span><span class="p">[</span><span class="s2">"Day range"</span><span class="p">],</span>
-            <span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s2">"High"</span><span class="p">]</span> <span class="o">-</span> <span class="n">previous</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span>
-            <span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">]</span> <span class="o">-</span> <span class="n">previous</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span>
-        <span class="p">],</span>
-        <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"True range"</span><span class="p">]</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">skipna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"14-bar mean"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"True range"</span><span class="p">]</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span></code></pre></div></section>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">range_table</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:24+00:00</time>. First 6 of 6 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -249,7 +221,46 @@
 29
 30
 31
-32</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -261,7 +272,7 @@
     <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">range_table</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span>
     <span class="n">previous</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
@@ -276,12 +287,47 @@
     <span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"True range"</span><span class="p">]</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">skipna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"14-bar mean"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"True range"</span><span class="p">]</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">range_table</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wilder_14</span><span class="p">(</span><span class="n">ranges</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Seed with a complete 14-bar mean; a missing range invalidates the running state."""</span>
+    <span class="n">seeds</span> <span class="o">=</span> <span class="n">ranges</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">previous</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">current</span><span class="p">,</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ranges</span><span class="p">,</span> <span class="n">seeds</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">current</span><span class="p">):</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">previous</span><span class="p">):</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="n">seed</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">previous</span> <span class="o">=</span> <span class="p">(</span><span class="mi">13</span> <span class="o">*</span> <span class="n">previous</span> <span class="o">+</span> <span class="n">current</span><span class="p">)</span> <span class="o">/</span> <span class="mi">14</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">previous</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">ranges</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">atr_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Isolate one shock in an otherwise constant synthetic bar series."""</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-06"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">:</span> <span class="mi">101</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">:</span> <span class="mi">99</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
+    <span class="n">bars</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="p">[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">108</span><span class="p">,</span> <span class="mi">92</span><span class="p">]</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">range_table</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"Wilder 14-bar"</span><span class="p">]</span> <span class="o">=</span> <span class="n">wilder_14</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"True range"</span><span class="p">])</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">29</span><span class="p">],</span> <span class="p">[</span><span class="s2">"True range"</span><span class="p">,</span> <span class="s2">"14-bar mean"</span><span class="p">,</span> <span class="s2">"Wilder 14-bar"</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Stage"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Seed"</span><span class="p">,</span> <span class="s2">"Shock"</span><span class="p">,</span> <span class="s2">"Quiet bar 13"</span><span class="p">,</span> <span class="s2">"Quiet bar 14"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">rows</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Construct a day whose low exceeds yesterday’s close. Which of the three components drives true range?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--atr-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">atr_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --atr-case. Compare when one unusually wide bar stops affecting a simple 14-bar mean and how it decays under Wilder smoothing.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a simple 14-session average in price units, not Wilder’s smoothed ATR. Price jumps around corporate actions need investigation.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/38_drawdown.html">← Track a drawdown from its running peak</a><a class="" href="../lessons/40_return_correlation.html">Next: Compare correlations with their sample counts →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

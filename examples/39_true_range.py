@@ -6,7 +6,7 @@ Fetch ordinary high, low and close for SPY. Shift close by one row to obtain the
 Compute three distances: high minus low, high to prior close, and low to prior close. Retain the largest of the three.
 Average 14 complete true ranges. Leave the first range and incomplete windows missing under this strict definition.
 
-Construct a day whose low exceeds yesterday’s close. Which of the three components drives true range?
+Run the optional --atr-case. Compare when one unusually wide bar stops affecting a simple 14-bar mean and how it decays under Wilder smoothing.
 
 This is a simple 14-session average in price units, not Wilder’s smoothed ATR. Price jumps around corporate actions need investigation.
 
@@ -17,7 +17,17 @@ today’s high and low. If the prior close was $100 and every trade today took p
 $105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a
 price at which a buyer could necessarily trade. Averaging these widths keeps the units in
 dollars per share; it does not estimate a percentage return.
+
+The optional comparison seeds Wilder's 14-bar average with the same first 14 complete
+true ranges as the simple mean. Each later value is (13 × prior smoothed value + current
+range) / 14. After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
+Thirteen quiet bars later the simple average is still $3. The next quiet bar removes the
+shock from that window, returning the mean to $2, while Wilder smoothing retains about
+$0.35 of the shock. These are distinct indicators, not alternative names for the same
+size estimate. This comparison reseeds after a missing range rather than bridging it.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -31,7 +41,7 @@ def fetch():
     return lab.dated(lab.check(bars)[["High", "Low", "Close"]])
 
 
-def explore(frame):
+def range_table(frame):
     frame = lab.daily_panel(frame).reset_index()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
     previous = prices["Close"].shift()
@@ -46,8 +56,43 @@ def explore(frame):
     )
     frame["True range"] = parts.max(axis=1, skipna=False)
     frame["14-bar mean"] = frame["True range"].rolling(14).mean()
-    return frame.tail(6)
+    return frame
+
+
+def explore(frame):
+    return range_table(frame).tail(6)
+
+
+def wilder_14(ranges):
+    """Seed with a complete 14-bar mean; a missing range invalidates the running state."""
+    seeds = ranges.rolling(14, min_periods=14).mean()
+    previous = float("nan")
+    values = []
+    for current, seed in zip(ranges, seeds):
+        if pd.isna(current):
+            previous = float("nan")
+        elif pd.isna(previous):
+            previous = seed
+        else:
+            previous = (13 * previous + current) / 14
+        values.append(previous)
+    return pd.Series(values, index=ranges.index, dtype=float)
+
+
+def atr_case():
+    """Isolate one shock in an otherwise constant synthetic bar series."""
+    dates = pd.bdate_range("2025-01-06", periods=30).strftime("%Y-%m-%d")
+    bars = pd.DataFrame({"Date": dates, "High": 101, "Low": 99, "Close": 100})
+    bars.loc[15, ["High", "Low"]] = [108, 92]
+    out = range_table(bars)
+    out["Wilder 14-bar"] = wilder_14(out["True range"])
+    rows = out.loc[[14, 15, 28, 29], ["True range", "14-bar mean", "Wilder 14-bar"]].copy()
+    rows.insert(0, "Stage", ["Seed", "Shock", "Quiet bar 13", "Quiet bar 14"])
+    return rows
 
 
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--atr-case"]:
+        print(atr_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    else:
+        lab.run(__file__, fetch, explore)
