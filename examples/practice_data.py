@@ -245,10 +245,18 @@ def practice_frame(number):
             "TLT": [100, 90, 91, 92, 93, 94],
             "GLD": [100, 100, 101, 101, 102, 102],
         })
+    if number == 70:
+        benchmark = np.array([1., -1.] * 4) / 64
+        asset = np.r_[benchmark[:4], -benchmark[4:]]
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2024-06-03", periods=9).strftime("%Y-%m-%d"),
+            "SPY": 100 * np.cumprod(np.r_[1., 1 + benchmark]),
+            "QQQ": 100 * np.cumprod(np.r_[1., 1 + asset]),
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")
-        if number in {69, 70, 82}:
+        if number in {69, 82}:
             return _panel("SPY", "QQQ")
         if number in {75, 78, 95, 96} or number >= 106:
             return _panel("SPY", "TLT")

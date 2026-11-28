@@ -100,6 +100,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_hedge_reversal_diagnostics_export_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "hedge.csv"
+            subprocess.run(
+                [sys.executable, "examples/70_hedge_validation.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Period")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertAlmostEqual(rows.at["Holdout", "Residual beta"], -2)
+        self.assertAlmostEqual(rows.at["Holdout", "Variance removed %"], -300)
+
     def test_fund_overlap_bounds_export_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "overlap.csv"

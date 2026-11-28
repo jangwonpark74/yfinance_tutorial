@@ -728,7 +728,7 @@ Does a hedge fitted in an earlier period still reduce day-to-day dispersion?
 
 **Saved evidence:** `Residual vol %` = **7.211** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/70_hedge_validation.html) · [Calculation](../examples/70_hedge_validation.py)
 
-**Financial cross-check:** Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.
+**Financial cross-check:** Compare the frozen hedge ratio with the observed holdout beta. A nonzero residual beta means benchmark exposure remains. Negative variance removed means the hedge made dispersion worse; neither result includes financing.
 
 **Limit:** The diagnostic omits financing, borrowing constraints, trading costs and basis risk.
 

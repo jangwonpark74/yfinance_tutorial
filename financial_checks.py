@@ -279,7 +279,7 @@ CHECKS = {
     ),
     '70_hedge_validation': (
         'Residual vol %',
-        'Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.',
+        'Compare the frozen hedge ratio with the observed holdout beta. A nonzero residual beta means benchmark exposure remains. Negative variance removed means the hedge made dispersion worse; neither result includes financing.',
     ),
     '71_weight_drift': (
         'Drift pp',
