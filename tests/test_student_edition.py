@@ -113,6 +113,17 @@ class StudentEdition(unittest.TestCase):
             pd.testing.assert_frame_equal(actual, practice_frame(n).reset_index(drop=True), check_dtype=False)
         self.assertCountEqual(self.names, expected)
 
+    def test_professional_case_directory_lists_every_packaged_case(self):
+        index = (self.unpacked / "index.html").read_text()
+        self.assertIn('href="#professional-cases"', index)
+        case_section = index.split('id="professional-cases"', 1)[1].split("</section>", 1)[0]
+        parser = Links()
+        parser.feed(case_section)
+        expected = {path for path in self.names if path.startswith("student_edition/") and path.endswith(".html")}
+        expected -= {"student_edition/workbook.html", "student_edition/trading_path.html"}
+        self.assertCountEqual(parser.targets, expected)
+        self.assertIn("index.html#professional-cases", (self.unpacked / "START-HERE.txt").read_text())
+
     def test_all_packaged_links_and_fragments_resolve_inside_the_archive(self):
         pages = {}
         for page in self.unpacked.rglob("*.html"):
