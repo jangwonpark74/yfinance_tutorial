@@ -800,7 +800,7 @@ How many independent directions explain most standardized ETF movement?
 
 **Saved evidence:** `Explained %` = **50.110** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/77_pca_concentration.html) · [Calculation](../examples/77_pca_concentration.py)
 
-**Financial cross-check:** Reconcile the component shares to the variation in standardized returns. A dominant direction describes shared movement; it does not identify an economic cause or a profitable trade.
+**Financial cross-check:** Reconcile each set of component shares to its own total variance. A dominant direction describes shared movement; changes between the two fits can reflect asset volatility rather than stronger co-movement.
 
 **Limit:** Principal components are statistical directions, not identified economic factors or executable portfolios.
 

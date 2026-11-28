@@ -231,11 +231,12 @@ QUANT_READINGS = {
         2,
     ),
     "77_pca_concentration": (
-        "Using correlation rather than raw covariance puts all assets on equal volatility "
-        "scale before finding common directions. `eigvalsh` returns ascending eigenvalues "
-        "of a symmetric matrix; reverse them before accumulating the shares.",
-        "{Component} accounts for {Explained %}% individually and {Cumulative %}% through "
-        "this component.",
+        "Use the same close-to-close returns in both fits. Correlation PCA standardizes each asset; "
+        "covariance PCA keeps the original volatility scales. Rank eigenvalues from largest "
+        "to smallest and normalize by their respective sums. The PC1 leads use absolute "
+        "eigenvector coefficients and are blank when the top eigenvalues tie numerically.",
+        "{Component} explains {Explained %}% of standardized variance versus "
+        "{Covariance explained %}% of unscaled variance. These percentages have different denominators.",
         1,
     ),
     "78_min_variance": (
@@ -673,9 +674,9 @@ QUANT_VIEWS = {
         "bars",
         "Measure concentration in principal components",
         "Component",
-        ("Explained %", "Cumulative %"),
-        "Standardized variance explained · %",
-        "Read the first column for one component and the cumulative column for the retained subspace.",
+        ("Explained %", "Covariance explained %"),
+        "Share of each model’s total variance · %",
+        "Compare both fits for a given component. Use the table’s cumulative columns for the retained subspace.",
     ),
     78: (
         "bars",
