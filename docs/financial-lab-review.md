@@ -770,7 +770,7 @@ Which equal-dollar sleeves account for the most portfolio risk?
 
 **Saved evidence:** `Risk share %` = **24.445** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/74_euler_risk.html) · [Calculation](../examples/74_euler_risk.py)
 
-**Financial cross-check:** Sum the component contributions to recover total risk and compare them with capital shares. An asset that hedges the rest can contribute little or even negatively despite a positive dollar holding.
+**Financial cross-check:** Sum the components to recover total volatility. Compare the existing risk share with the exact volatility change from a one-point weight increase funded by reducing the other sleeves.
 
 **Limit:** Risk shares depend on the estimated covariance and may change sharply in a crisis.
 

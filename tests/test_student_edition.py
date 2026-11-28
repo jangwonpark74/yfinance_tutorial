@@ -408,6 +408,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_euler_risk_reconciles_funded_shifts_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/74_euler_risk.py", "--csv", "euler.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "euler.csv")
+        self.assertAlmostEqual(rows["Risk share %"].sum(), 100)
+        self.assertAlmostEqual(rows["Vol contribution pp"].sum(), rows["Portfolio vol %"].iloc[0])
+        self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
+        self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
+
     def test_downside_beta_reconciles_subsets_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/69_downside_beta.py", "--csv", "downside.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

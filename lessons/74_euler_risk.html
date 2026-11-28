@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Decompose portfolio volatility by asset"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Ask which holding made the whole portfolio bumpier, not simply which holding was bumpiest on its own. A volatile investment can soften portfolio swings if it often moves against the others. A calmer investment may add risk if it moves with everything else.</p><p><strong>How to read this example.</strong> Each contribution combines the money invested with how the holding moves alongside the whole portfolio. The contributions add up to portfolio volatility under this calculation. They do not divide up investment profits or losses on one particular day.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Sum the component contributions to recover total risk and compare them with capital shares. An asset that hedges the rest can contribute little or even negatively despite a positive dollar holding.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Let Σ be the covariance matrix and w the weights. Portfolio volatility is σ = √(wᵀΣw); (Σw)ᵢ is holding i’s covariance with the whole portfolio. Its marginal effect on volatility is (Σw)ᵢ / σ. Multiplying by its weight gives its component, and summing the components recovers wᵀΣw / σ = σ. The percentage-point contributions therefore sum to volatility, while their shares sum to 100%. A holding that moves against the portfolio can have a negative contribution despite positive standalone volatility.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Sum the components to recover total volatility. Compare the existing risk share with the exact volatility change from a one-point weight increase funded by reducing the other sleeves.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Let Σ be the covariance matrix and w the weights. Portfolio volatility is σ = √(wᵀΣw); (Σw)ᵢ is holding i’s covariance with the whole portfolio. Its marginal effect on volatility is (Σw)ᵢ / σ. Multiplying by its weight gives its component, and summing the components recovers wᵀΣw / σ = σ. The percentage-point contributions therefore sum to volatility, while their shares sum to 100%. A holding that moves against the portfolio can have a negative contribution despite positive standalone volatility. A contribution measures existing exposure. A funded weight shift is different: a one-percentage-point increase in one sleeve requires reducing all others by one percentage point in total. Use the marginal volatility of the growing sleeve minus the weight-averaged marginal volatility of the funding sleeves for a first-order estimate. Recompute portfolio volatility at the new weights for the exact change at the same covariance. Neither calculation predicts future covariance, transaction costs or trading outcomes.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Marginal risk</dt><dd>The change in portfolio volatility for a small increase in an asset weight, holding other weights fixed. It depends on the asset’s covariance with the whole portfolio.</dd><dt>Euler risk contribution</dt><dd>Asset weight times marginal volatility. Because volatility is homogeneous of degree one, these contributions sum to portfolio volatility under the stated calculation.</dd><dt>Negative contribution</dt><dd>An asset can reduce total volatility through negative covariance with the portfolio. Its risk contribution can therefore be negative even when its capital weight is positive.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 74</p>
@@ -128,31 +128,11 @@
 2
 3
 4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">cov</span> <span class="o">=</span> <span class="mi">252</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span>
     <span class="n">w</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">cov</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sigma</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"portfolio volatility must be positive"</span><span class="p">)</span>
-    <span class="n">component</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
-        <span class="p">{</span>
-            <span class="s2">"Capital %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span>
-            <span class="s2">"Risk share %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">component</span> <span class="o">/</span> <span class="n">sigma</span><span class="p">,</span>
-            <span class="s2">"Vol contribution pp"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">component</span><span class="p">,</span>
-        <span class="p">}</span>
-    <span class="p">)</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">decompose</span><span class="p">(</span><span class="n">cov</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -162,6 +142,9 @@
       <th>Capital %</th>
       <th>Risk share %</th>
       <th>Vol contribution pp</th>
+      <th>Portfolio vol %</th>
+      <th>Funded shift estimate pp</th>
+      <th>Funded shift exact pp</th>
     </tr>
   </thead>
   <tbody>
@@ -170,27 +153,39 @@
       <td>25.000</td>
       <td>24.445</td>
       <td>2.548</td>
+      <td>10.422</td>
+      <td>-0.003</td>
+      <td>-0.003</td>
     </tr>
     <tr>
       <td>QQQ</td>
       <td>25.000</td>
       <td>34.144</td>
       <td>3.558</td>
+      <td>10.422</td>
+      <td>0.051</td>
+      <td>0.052</td>
     </tr>
     <tr>
       <td>TLT</td>
       <td>25.000</td>
       <td>22.354</td>
       <td>2.330</td>
+      <td>10.422</td>
+      <td>-0.015</td>
+      <td>-0.013</td>
     </tr>
     <tr>
       <td>GLD</td>
       <td>25.000</td>
       <td>19.057</td>
       <td>1.986</td>
+      <td>10.422</td>
+      <td>-0.033</td>
+      <td>-0.032</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY has 25.000% of capital but 24.445% of estimated portfolio volatility.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY has 25.000% of capital and 24.445% of estimated portfolio volatility. Adding one weight point funded by the other sleeves changes volatility by -0.003 pp; the first-order estimate is -0.003 pp.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/74_euler_risk.py">74_euler_risk.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>74_euler_risk.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -223,7 +218,28 @@
 28
 29
 30
-31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -235,26 +251,47 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">cov</span> <span class="o">=</span> <span class="mi">252</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">cov</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sigma</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"portfolio volatility must be positive"</span><span class="p">)</span>
-    <span class="n">component</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">decompose</span><span class="p">(</span><span class="n">cov</span><span class="p">,</span> <span class="n">w</span><span class="p">):</span>
+    <span class="n">variance</span> <span class="o">=</span> <span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span> <span class="ow">or</span> <span class="n">variance</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"portfolio volatility must be positive and finite"</span><span class="p">)</span>
+    <span class="n">sigma</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span>
+    <span class="n">marginal</span> <span class="o">=</span> <span class="p">(</span><span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span> <span class="o">/</span> <span class="n">sigma</span>
+    <span class="n">component</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">marginal</span>
+    <span class="n">approximation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="n">approximation</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">shift</span> <span class="o">=</span> <span class="mf">0.01</span>
+    <span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+        <span class="n">others</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">asset</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">others</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">shift</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">change</span> <span class="o">=</span> <span class="o">-</span><span class="n">shift</span> <span class="o">*</span> <span class="n">w</span> <span class="o">/</span> <span class="n">others</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">change</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">asset</span><span class="p">]</span> <span class="o">=</span> <span class="n">shift</span>
+        <span class="n">shifted</span> <span class="o">=</span> <span class="n">w</span> <span class="o">+</span> <span class="n">change</span>
+        <span class="n">approximation</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">asset</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">marginal</span> <span class="o">@</span> <span class="n">change</span><span class="p">)</span>
+        <span class="n">exact</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">asset</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">shifted</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">shifted</span><span class="p">)</span> <span class="o">-</span> <span class="n">sigma</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"Capital %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">w</span><span class="p">,</span>
             <span class="s2">"Risk share %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">component</span> <span class="o">/</span> <span class="n">sigma</span><span class="p">,</span>
             <span class="s2">"Vol contribution pp"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">component</span><span class="p">,</span>
+            <span class="s2">"Portfolio vol %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">sigma</span><span class="p">,</span>
+            <span class="s2">"Funded shift estimate pp"</span><span class="p">:</span> <span class="n">approximation</span><span class="p">,</span>
+            <span class="s2">"Funded shift exact pp"</span><span class="p">:</span> <span class="n">exact</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">cov</span> <span class="o">=</span> <span class="mi">252</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">cov</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">cov</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">decompose</span><span class="p">(</span><span class="n">cov</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Check that risk shares sum to 100%. Can an asset with positive capital have a negative contribution?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the first-order and exact changes from an extra percentage point of weight. Do they answer the same question as the current risk share?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Risk shares depend on the estimated covariance and may change sharply in a crisis.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/73_inverse_vol_weights.html">← Allocate by inverse standalone volatility</a><a class="" href="../lessons/75_diversification_ratio.html">Next: Quantify diversification at several stock weights →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

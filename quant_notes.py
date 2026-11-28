@@ -203,8 +203,9 @@ QUANT_READINGS = {
         "The covariance matrix times the weight vector gives covariance with the portfolio. "
         "Dividing by portfolio volatility yields marginal volatility; multiplying by the asset "
         "weight gives its Euler component. Signed components sum to total volatility.",
-        "{Asset} has {Capital %}% of capital but {Risk share %}% of estimated portfolio "
-        "volatility.",
+        "{Asset} has {Capital %}% of capital and {Risk share %}% of estimated portfolio "
+        "volatility. Adding one weight point funded by the other sleeves changes volatility by "
+        "{Funded shift exact pp} pp; the first-order estimate is {Funded shift estimate pp} pp.",
         1,
     ),
     "75_diversification_ratio": (
