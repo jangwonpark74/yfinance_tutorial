@@ -21,6 +21,23 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_initial_dollar_tilt_is_not_the_same_as_trade_free_drift(self):
+        frame = panel({"SPY": [100, 200], "TLT": [50, 50]})
+        run = lesson(71).explore
+        rows = run(frame.iloc[::-1]).set_index("Asset")
+        tlt = rows.loc["TLT"]
+        self.assertAlmostEqual(tlt["Start %"], 50)
+        self.assertAlmostEqual(tlt["End %"], 100 / 3)
+        self.assertAlmostEqual(tlt["Tilted start %"], 200 / 3)
+        self.assertAlmostEqual(tlt["Tilted end %"], 50)
+        self.assertAlmostEqual(tlt["Tilted drift pp"], -50 / 3)
+        self.assertAlmostEqual(tlt["Tilt vs equal at end pp"], 50 / 3)
+        for name in ("Start %", "End %", "Tilted start %", "Tilted end %"):
+            self.assertAlmostEqual(rows[name].sum(), 100)
+        for name in ("Drift pp", "Tilted drift pp", "Tilt vs equal at end pp"):
+            self.assertAlmostEqual(rows[name].sum(), 0)
+        pd.testing.assert_frame_equal(run(frame.assign(TLT=frame.TLT * 20)).set_index("Asset"), rows)
+
     def test_bootstrap_withholds_large_blocks_without_removing_observed_mean(self):
         moves = np.array([0.0625, -0.0625] * 10)
         sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})

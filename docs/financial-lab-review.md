@@ -740,7 +740,7 @@ Why does an initially equal allocation stop being equal without a trade?
 
 **Saved evidence:** `Drift pp` = **1.898** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/71_weight_drift.html) · [Calculation](../examples/71_weight_drift.py)
 
-**Financial cross-check:** With no trades, the winner should grow as a share of the portfolio. A new overweight at the end is evidence of relative performance, not an intentional purchase.
+**Financial cross-check:** Subtract each portfolio’s own starting weight to isolate drift. Comparing end weights across portfolios also reflects the different beginning allocations, not just asset moves.
 
 **Limit:** Treats adjusted prices as reinvested wealth proxies. No taxes, flows or execution costs.
 
