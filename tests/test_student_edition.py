@@ -98,6 +98,22 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_ridge_case_exports_paired_intervals_from_the_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "ridge.csv"
+            subprocess.run(
+                [sys.executable, "examples/107_ridge_returns.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Forecast")
+        baselines = rows.loc[["Zero", "Training mean"]]
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertTrue((baselines["Gain 95% low pp²"] <= 0).all())
+        self.assertTrue((baselines["Gain 95% high pp²"] >= 0).all())
+        self.assertEqual(set(baselines["Paired comparison"]), {"Inconclusive (includes zero)"})
+        lesson = (self.unpacked / "lessons/107_ridge_returns.html").read_text()
+        self.assertIn("circular block-bootstrap interval", lesson)
+
     def test_earnings_case_withholds_gap_if_scheduled_bar_is_absent(self):
         original = self.unpacked / "samples/104_earnings_reaction.json"
         modified = json.loads(original.read_text())

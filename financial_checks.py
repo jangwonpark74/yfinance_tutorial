@@ -427,7 +427,7 @@ CHECKS = {
     ),
     '107_ridge_returns': (
         'RMSE pp',
-        'Compare ridge against both no change and the training mean on the same test observations. A lower squared-error score can come from avoiding one large miss; inspect absolute errors before interpreting the improvement.',
+        'Read the paired squared-error gain beside each baseline. Positive favors ridge, but an interval including zero leaves the apparent improvement inconclusive. A short holdout still shows the point estimate; a blank interval is not a zero-width interval.',
     ),
     '108_direction_calibration': (
         'Days',
