@@ -3,12 +3,12 @@
 By how much did reported GAAP EPS differ from its estimate?
 
 Request earnings history on an explicit GAAP basis.
-Subtract consensus EPS from actual EPS for each quarter.
+Subtract consensus EPS from actual EPS for each quarter. In the synthetic archive, choose only a consensus available by the stated decision time.
 Divide the difference by the absolute estimate to keep the beat direction interpretable for negative forecasts.
 
-Set an estimate to zero. Which of the dollar surprise and percentage surprise remains meaningful?
+In the synthetic input, move the delayed consensus availability to before the cutoff. Does the same actual turn a beat into a miss? Then try an estimate of zero.
 
-The quarter label is not the release timestamp. A surprise computed here was not actionable at that quarter’s closing price.
+The quarter label is not the release timestamp. Live and saved Yahoo rows lack a verified pre-release consensus timestamp. Even with an archive, the actual EPS is an outcome known after the decision, not an input to a strategy.
 
 Theory
 ------
@@ -17,12 +17,26 @@ analysts expected a $1.00 loss per share and the actual loss is $0.80, actual mi
 EPS is +$0.20. Dividing by the absolute $1.00 estimate gives a positive 20% surprise. An
 estimate of zero still permits a meaningful dollar difference, but there is no percentage
 base; this is why the two output columns need not both be populated.
+
+The fictional archive separates when the consensus describes the market
+(Consensus observed) from when the researcher could obtain it (Consensus
+available). The decision must precede the earnings release. Among records
+available by the decision, use the latest observation; if it was corrected
+before the cutoff, use its latest eligible version. Do not substitute a
+later estimate for a quarter without an eligible record. If the latest
+eligible estimate is missing, leave the surprise blank. These rules assume
+a common GAAP USD-per-share basis; the exercise cannot audit an actual feed.
 """
 
+from numbers import Real
+
+import numpy as np
+import pandas as pd
 import yfinance as yf
 import lab
 
 CAPABILITY = ("get_earnings_history", "EPS surprise in dollars and percent", 2)
+CLOCKS = ("Consensus observed", "Consensus available", "Decision time", "Release time")
 
 
 def fetch():
@@ -32,7 +46,56 @@ def fetch():
     )
 
 
+def finite_eps(value):
+    return isinstance(value, Real) and not isinstance(value, bool) and np.isfinite(value)
+
+
+def select_vintages(frame):
+    """Match each retrospective outcome to an estimate knowable before release."""
+    if not lab.valid_session_dates(frame["Quarter"]).all():
+        raise ValueError("expected ISO quarter-end dates")
+    clocks = pd.DataFrame({name: lab.exchange_times(frame[name], "UTC") for name in CLOCKS})
+    if clocks.isna().any().any():
+        raise ValueError("all four archive clocks are required")
+    if (clocks["Consensus observed"] > clocks["Consensus available"]).any():
+        raise ValueError("consensus cannot be available before it was observed")
+    if (clocks["Decision time"] >= clocks["Release time"]).any():
+        raise ValueError("decision must precede the release")
+    if clocks.assign(Quarter=frame["Quarter"]).duplicated(
+        ["Quarter", "Consensus observed", "Consensus available"]
+    ).any():
+        raise ValueError("duplicate consensus vintage")
+    rows = []
+    for quarter, group in frame.groupby("Quarter"):
+        timing = clocks.loc[group.index]
+        if any(timing[name].nunique() != 1 for name in ("Decision time", "Release time")):
+            raise ValueError(f"{quarter}: conflicting decision or release times")
+        actual = group["epsActual"]
+        if actual.nunique() != 1 or not actual.map(finite_eps).all():
+            raise ValueError(f"{quarter}: expected one consistent, finite actual EPS")
+        eligible = timing.loc[timing["Consensus available"] <= timing["Decision time"]]
+        selected = group.iloc[0].copy()
+        if eligible.empty:
+            selected[["epsEstimate", "Consensus observed", "Consensus available"]] = [np.nan, None, None]
+            selected["Vintage status"] = "No consensus available by decision"
+        else:
+            order = eligible.sort_values(["Consensus observed", "Consensus available"])
+            selected = group.loc[order.index[-1]].copy()
+            if not finite_eps(selected["epsEstimate"]):
+                selected["epsEstimate"] = np.nan
+                selected["Vintage status"] = "Selected vintage has no estimate"
+            else:
+                selected["Vintage status"] = "Consensus available by decision"
+        rows.append(selected)
+    return pd.DataFrame(rows).reset_index(drop=True)
+
+
 def explore(frame):
+    supplied = set(CLOCKS).intersection(frame.columns)
+    if supplied:
+        if supplied != set(CLOCKS):
+            raise ValueError("provide all four archive clocks")
+        frame = select_vintages(lab.check(frame).reset_index(drop=True))
     diff = frame["epsActual"] - frame["epsEstimate"]
     base = frame["epsEstimate"].abs()
     return frame.assign(

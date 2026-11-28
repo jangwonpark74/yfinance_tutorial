@@ -87,7 +87,7 @@ CHECKS = {
     ),
     '22_earnings_surprises': (
         'Surprise %',
-        'Compare a smaller-than-forecast loss with a positive-earnings beat. Both can produce positive surprise percentages; neither guarantees positive earnings or a positive subsequent open.',
+        'In the synthetic archive, check when each consensus became available, not just when it was observed. Look for a withheld surprise when the only forecast arrived late. Separately, a smaller-than-forecast loss can still be an earnings beat.',
     ),
     '23_rating_mix': (
         'Buy share %',
