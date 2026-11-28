@@ -100,6 +100,44 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_target_distance_bridge_reconciles_in_the_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "targets.csv"
+            subprocess.run(
+                [sys.executable, "examples/24_target_range.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index(["Snapshot date", "Statistic"])
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        row = rows.loc[("2025-02-10", "median")]
+        self.assertAlmostEqual(row["Distance change pp"], row["Quote effect pp"] + row["Target effect pp"])
+        self.assertLess(row["Distance change pp"], 0)
+        self.assertGreater(row["Target effect pp"], 0)
+
+    def test_exact_tail_mass_is_exported_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "tail.csv"
+            subprocess.run(
+                [sys.executable, "examples/55_tail_losses.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Asset")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertEqual(rows.at["SPY", "Exact tail mass (days)"], 1.5)
+        self.assertAlmostEqual(rows.at["SPY", "Exact ES 5% tail %"], (12.5 + 0.5 * 6.25) / 1.5)
+
+    def test_singleton_sales_estimate_is_not_zero_dispersion_in_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "sales.csv"
+            subprocess.run(
+                [sys.executable, "examples/19_sales_estimates.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Horizon")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertTrue(pd.isna(rows.at["+1q", "Range / avg %"]))
+        self.assertEqual(rows.at["0y", "Range / avg %"], 0)
+
     def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
         original = self.unpacked / "samples/44_option_activity.json"
         modified = json.loads(original.read_text())

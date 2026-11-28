@@ -75,7 +75,7 @@ CHECKS = {
     ),
     '19_sales_estimates': (
         'Range / avg %',
-        'Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.',
+        'Distinguish a zero range with several reported contributors from a blank range with only one. A high–low range is not a probability interval; the endpoints are estimates, not quantiles.',
     ),
     '20_eps_vintages': (
         '30-day EPS change',
@@ -95,7 +95,7 @@ CHECKS = {
     ),
     '24_target_range': (
         'Distance %',
-        'Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.',
+        'Recompute the distance from a common quote. For two dated snapshots, reconcile the quote and target effects before calling a lower distance a downgrade. These are price-only scenarios, not expected returns.',
     ),
     '25_asset_mix': (
         'Weight %',
@@ -219,7 +219,7 @@ CHECKS = {
     ),
     '55_tail_losses': (
         'Tail days',
-        'Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.',
+        'Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.',
     ),
     '56_multiday_loss': (
         'Five-day end',

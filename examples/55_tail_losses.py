@@ -3,9 +3,9 @@
 Where does the loss tail begin, and how severe were the days beyond it?
 
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
-Estimate a one-day 95th loss percentile, then average the observed losses at or above it.
+Compare the average at or above the interpolated 95th percentile with an expected shortfall that uses exactly the worst 5% of empirical probability mass.
 
-Try a 99% cutoff. How many observations support the tail mean now?
+In the student SPY example, why does the inclusive mean use three whole observations when exactly 5% of 30 is only 1.5 observation-equivalents?
 
 Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.
 
@@ -15,12 +15,18 @@ A loss quantile answers “where does the tail begin?”; a tail mean asks “ho
 selected losses?” Making an already extreme loss larger can increase the mean without moving
 the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or
 above it gets equal weight. With repeated losses at the boundary this can include more than
-5% of days. It is not the exact fractional-tail estimator used for portfolio attribution in
-Lab 154.
+5% of days. The exact historical ES (expected shortfall) uses a different accounting rule:
+sort losses worst first and include just enough probability mass to reach 5%. When several
+losses tie at the boundary, share the remaining weight equally among them, like Lab 154.
+In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean
+uses all three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving
+10.417%. The half is divided equally between the two tied dates. It is probability weight,
+not an extra observed day or evidence that the tail estimate is precise.
 """
 
 import lab
 import quant_input as q
+from tail_risk import ALPHA, empirical_tail
 
 CAPABILITY = (
     "yf.download + tail losses",
@@ -34,14 +40,18 @@ def fetch():
 
 
 def explore(frame):
-    loss = -q.returns(frame)
-    cut = loss.quantile(0.95)
+    loss = -100 * q.returns(frame)
+    cut = loss.quantile(1 - ALPHA)
     tail = loss.where(loss.ge(cut))
+    estimates = {asset: empirical_tail(series, alpha=ALPHA) for asset, series in loss.items()}
+    exact_mass = ALPHA * len(loss)
     return q.by_asset(
         {
-            "VaR 95 %": 100 * cut,
-            "Tail mean %": 100 * tail.mean(),
+            "VaR 95 %": cut,
+            "Tail mean %": tail.mean(),
             "Tail days": tail.count(),
+            "Exact ES 5% tail %": {asset: estimate[1] for asset, estimate in estimates.items()},
+            "Exact tail mass (days)": {asset: exact_mass for asset in estimates},
         }
     )
 

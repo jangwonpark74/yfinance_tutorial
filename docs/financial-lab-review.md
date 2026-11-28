@@ -204,7 +204,7 @@ How wide is the analyst sales range relative to the consensus?
 
 **Saved evidence:** `Range / avg %` = **2.364** (row 1 of 4; captured 2026-11-27T15:21:52+00:00). [Lesson](../lessons/19_sales_estimates.html) · [Calculation](../examples/19_sales_estimates.py)
 
-**Financial cross-check:** Compare dispersion alongside analyst count and horizon. A wide high–low range based on more contributors need not indicate a wider probability interval; these are estimates, not quantiles.
+**Financial cross-check:** Distinguish a zero range with several reported contributors from a blank range with only one. A high–low range is not a probability interval; the endpoints are estimates, not quantiles.
 
 **Limit:** High minus low is not a confidence interval. The contributor set can differ across horizons.
 
@@ -254,9 +254,9 @@ How far are high, median and low targets from the same quoted price?
 
 **Saved evidence:** `Distance %` = **-10.370** (row 1 of 4; captured 2026-11-27T15:21:57+00:00). [Lesson](../lessons/24_target_range.html) · [Calculation](../examples/24_target_range.py)
 
-**Financial cross-check:** Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.
+**Financial cross-check:** Recompute the distance from a common quote. For two dated snapshots, reconcile the quote and target effects before calling a lower distance a downgrade. These are price-only scenarios, not expected returns.
 
-**Limit:** Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.
+**Limit:** Target distance is not an expected return or a probability. A changing summary may reflect contributor changes rather than revisions by the same analysts; the live response is not a vintage archive.
 
 ## Funds and discovery
 
@@ -576,7 +576,7 @@ Where does the loss tail begin, and how severe were the days beyond it?
 
 **Saved evidence:** `Tail days` = **26** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/55_tail_losses.html) · [Calculation](../examples/55_tail_losses.py)
 
-**Financial cross-check:** Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.
+**Financial cross-check:** Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.
 
 **Limit:** Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.
 

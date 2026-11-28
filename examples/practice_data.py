@@ -138,7 +138,9 @@ def _snapshots(number):
         9: ("Period|gaap|normalized", ("0q", 1.8, 2), ("+1q", 2.1, 2.05)),
         10: ("Ticker|Earnings Date|Ex-Dividend Date|Dividend Date",
              ("MSFT", "2025-02-12", "2025-02-20", "2025-03-04"), ("AMZN", "2025-03-03", None, None)),
-        19: ("Horizon|low|avg|high|numberOfAnalysts", ("0q", 3e9, 4e9, 5e9, 8), ("+1q", 4e9, 5e9, 6.5e9, 6)),
+        19: ("Horizon|low|avg|high|numberOfAnalysts",
+             ("0q", 3e9, 4e9, 5e9, 8), ("+1q", 5e9, 5e9, 5e9, 1),
+             ("0y", 22e9, 22e9, 22e9, 4), ("+1y", 24e9, 30e9, 28e9, 6)),
         20: ("Horizon|30daysAgo|7daysAgo|current", ("0q", 2.2, 2.1, 2.3), ("+1q", 2.4, 2.5, 2.4)),
         21: ("Horizon|upLast30days|downLast30days", ("0q", 3, 1), ("+1q", 0, 0)),
         22: ("Quarter|epsActual|epsEstimate|Consensus observed|Consensus available|Decision time|Release time",
@@ -151,7 +153,11 @@ def _snapshots(number):
              ("2025-03-31", 2.5, 2.4, "2025-04-30T19:50:00Z", "2025-04-30T20:06:00Z",
               "2025-04-30T19:59:00Z", "2025-04-30T20:05:00Z")),
         23: ("period|strongBuy|buy|hold|sell|strongSell", ("0m", 2, 4, 3, 1, 0), ("-1m", 1, 3, 5, 1, 0)),
-        24: ("Statistic|Target|Current", ("low", 84, 100), ("mean", 105, 100), ("high", 126, 100)),
+        24: ("Snapshot date|Statistic|Target|Current",
+             ("2025-02-03", "low", 100, 100), ("2025-02-03", "median", 120, 100),
+             ("2025-02-03", "mean", 125, 100), ("2025-02-03", "high", 140, 100),
+             ("2025-02-10", "median", 126, 110), ("2025-02-10", "low", 105, 110),
+             ("2025-02-10", "mean", 130, 110), ("2025-02-10", "high", 140, 110)),
         25: ("Asset class|Weight", ("stockPosition", 0.85), ("bondPosition", 0.10), ("cashPosition", 0.05)),
         26: ("Ticker|Name|Holding Percent", ("DEMO-A", "Aster Works", 0.12), ("DEMO-B", "Birch Works", 0.05)),
         27: ("Sector|SPY|QQQ", ("technology", 0.2, 0.4), ("industrials", 0.25, 0.1)),
@@ -222,6 +228,14 @@ def practice_frame(number):
                   "MSFT": {117, 120, 127, 131}, "IWM": {115, 122, 129}, "AAPL": {113, 119, 124, 133}}
         symbol = next((s for s, ids in groups.items() if number in ids), "SPY")
         return _bars(symbol).copy()
+    if number == 55:
+        dates = pd.bdate_range("2024-02-01", periods=31).strftime("%Y-%m-%d")
+        shocks = {"SPY": [.125, .0625, .0625], "QQQ": [.0625, .0625, .0625],
+                  "TLT": [0, 0, 0], "GLD": [.03125, .015625, 0]}
+        return pd.DataFrame({"Date": dates, **{
+            asset: 128 * np.cumprod(np.r_[1., 1 - np.asarray(moves), np.ones(27)])
+            for asset, moves in shocks.items()
+        }})
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

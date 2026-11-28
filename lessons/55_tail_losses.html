@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Separate historical VaR from expected shortfall"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A loss threshold and the pain beyond that threshold answer different questions. One tells you where unusually bad days began in the historical sample. The other asks what the average loss looked like once you were already in that bad group.</p><p><strong>How to read this example.</strong> Read the 95% loss threshold beside the average loss in its tail. A fund with a similar threshold but a worse tail average had more severe losses beyond the cutoff. Neither figure is a ceiling: a future day can be worse than every day observed.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Read the number of observations beyond the cutoff alongside the average loss there. One additional crash can change the tail average substantially without much change in the cutoff.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the selected losses?” Making an already extreme loss larger can increase the mean without moving the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or above it gets equal weight. With repeated losses at the boundary this can include more than 5% of days. It is not the exact fractional-tail estimator used for portfolio attribution in Lab 154.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the selected losses?” Making an already extreme loss larger can increase the mean without moving the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or above it gets equal weight. With repeated losses at the boundary this can include more than 5% of days. The exact historical ES (expected shortfall) uses a different accounting rule: sort losses worst first and include just enough probability mass to reach 5%. When several losses tie at the boundary, share the remaining weight equally among them, like Lab 154. In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean uses all three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving 10.417%. The half is divided equally between the two tied dates. It is probability weight, not an extra observed day or evidence that the tail estimate is precise.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Loss / quantile</dt><dd>Here loss is the negative of daily return, so a −2% return becomes a +2% loss. The 95th percentile locates a high-loss cutoff in the observed sample.</dd><dt>Value at Risk (VaR)</dt><dd>A loss quantile at a stated confidence and horizon. Here historical one-day 95% VaR marks a sample threshold; it is neither the maximum possible loss nor a guaranteed limit.</dd><dt>Expected shortfall / tail mean</dt><dd>A summary of loss severity beyond the quantile. This example averages sample losses at or above VaR, including ties; this empirical convention can differ from formal quantile-weighted expected shortfall in discrete samples.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 55</p>
@@ -134,15 +134,23 @@
 8
 9
 10
-11</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+11
+12
+13
+14
+15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span> <span class="o">*</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ALPHA</span><span class="p">)</span>
     <span class="n">tail</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">cut</span><span class="p">))</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">exact_mass</span> <span class="o">=</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
-            <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">cut</span><span class="p">,</span>
-            <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="n">cut</span><span class="p">,</span>
+            <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"Tail days"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
+            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="s2">"Exact tail mass (days)"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">exact_mass</span> <span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="n">estimates</span><span class="p">},</span>
         <span class="p">}</span>
     <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -154,6 +162,8 @@
       <th>VaR 95 %</th>
       <th>Tail mean %</th>
       <th>Tail days</th>
+      <th>Exact ES 5% tail %</th>
+      <th>Exact tail mass (days)</th>
     </tr>
   </thead>
   <tbody>
@@ -162,24 +172,32 @@
       <td>1.377</td>
       <td>1.728</td>
       <td>26</td>
+      <td>1.741</td>
+      <td>25.050</td>
     </tr>
     <tr>
       <td>QQQ</td>
       <td>1.778</td>
       <td>2.353</td>
       <td>26</td>
+      <td>2.375</td>
+      <td>25.050</td>
     </tr>
     <tr>
       <td>TLT</td>
       <td>1.674</td>
       <td>2.126</td>
       <td>26</td>
+      <td>2.143</td>
+      <td>25.050</td>
     </tr>
     <tr>
       <td>GLD</td>
       <td>1.324</td>
       <td>1.955</td>
       <td>26</td>
+      <td>1.979</td>
+      <td>25.050</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY: the threshold is 1.377% and the mean loss across 26 tail days is 1.728%.</p></section>
@@ -213,8 +231,14 @@
 26
 27
 28
-29</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+29
+30
+31
+32
+33
+34</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tail_risk</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALPHA</span><span class="p">,</span> <span class="n">empirical_tail</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"yf.download + tail losses"</span><span class="p">,</span>
@@ -228,21 +252,25 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span> <span class="o">*</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ALPHA</span><span class="p">)</span>
     <span class="n">tail</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">cut</span><span class="p">))</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">exact_mass</span> <span class="o">=</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
-            <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">cut</span><span class="p">,</span>
-            <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="n">cut</span><span class="p">,</span>
+            <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"Tail days"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
+            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="s2">"Exact tail mass (days)"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">exact_mass</span> <span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="n">estimates</span><span class="p">},</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Try a 99% cutoff. How many observations support the tail mean now?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>In the student SPY example, why does the inclusive mean use three whole observations when exactly 5% of 30 is only 1.5 observation-equivalents?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/54_downside_deviation.html">← Estimate zero-target downside deviation</a><a class="" href="../lessons/56_multiday_loss.html">Next: Measure the worst five-session holding period →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -3,10 +3,10 @@
 How wide is the analyst sales range relative to the consensus?
 
 Select low, average and high revenue estimates with analyst counts.
-Use the reported average as the common denominator for each horizon.
+Use a positive, finite average inside the reported range. Show a dispersion reading only with at least two contributors.
 Compare the range as a percent of consensus alongside the number of contributing analysts.
 
-Which horizon has the fewest analysts? Does a narrow range still convince you there?
+Find the two synthetic rows where low equals high. Why does the row with one contributor show a blank while the row with four shows zero?
 
 High minus low is not a confidence interval. The contributor set can differ across horizons.
 
@@ -17,8 +17,17 @@ size of the revenue estimate. At an average of $100 billion, estimates spanning 
 billion give a width of 20%; $98–102 billion gives 4%. Those ranges say nothing about how the
 analysts are distributed inside them. One distant estimate can move an endpoint, particularly
 when few analysts cover the horizon.
+
+A singleton can have identical low and high, but it says nothing about
+disagreement among analysts. Equal endpoints with two or more reported
+contributors can give an observed zero range (possibly after vendor rounding).
+Keep raw fields and a reason when the count is missing, the endpoints are
+inverted, or the average lies outside the endpoints. The two-contributor
+floor is a reporting convention, not a claim of statistical precision.
 """
 
+import numpy as np
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -34,10 +43,19 @@ def fetch():
 
 
 def explore(frame):
-    width = frame["high"] - frame["low"]
-    return frame.assign(
-        **{"Range / avg %": 100 * width / frame["avg"].where(frame["avg"] > 0)}
-    )
+    low, avg, high = (pd.to_numeric(frame[name], errors="coerce") for name in ("low", "avg", "high"))
+    count = lab.whole_counts(frame["numberOfAnalysts"])
+    finite = np.isfinite(low) & np.isfinite(avg) & np.isfinite(high)
+    valid_bounds = finite & low.ge(0) & avg.gt(0) & low.le(avg) & avg.le(high)
+    enough = count.ge(2)
+    valid = valid_bounds & enough
+    width = 100 * ((high.where(valid) - low.where(valid)) / avg.where(valid))
+    status = pd.Series("Measured", index=frame.index)
+    status.loc[~np.isfinite(width)] = "Unrepresentable range"
+    status.loc[~enough] = "Fewer than two contributors"
+    status.loc[count.isna()] = "Missing or invalid contributor count"
+    status.loc[~valid_bounds] = "Missing or inconsistent estimates"
+    return frame.assign(**{"Range / avg %": width.where(np.isfinite(width)), "Range status": status})
 
 
 if __name__ == "__main__":

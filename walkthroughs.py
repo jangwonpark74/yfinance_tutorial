@@ -87,7 +87,7 @@ READINGS = {
         'For {Fiscal end}, {Operating cash USD bn} billion USD of operating cash divided by {Net income USD bn} billion USD of earnings gives {Cash / earnings} dollars of operating cash per dollar of earnings.', 2),
     '19_sales_estimates': Reading(
         'Each row returned by the revenue-estimate API refers to a forecast horizon. Keep the low, consensus average, high and contributor count on the same row; combining a current-quarter low with a next-year high would manufacture a range no analyst panel reported.',
-        'Subtracting the endpoints gives a range in sales dollars. Dividing that width by the positive consensus average makes it comparable across horizons with different sales levels. This uses the provider’s average, not the midpoint of low and high. No distribution of individual forecasts is reconstructed.',
+        'Subtracting the endpoints gives a range in sales dollars. Dividing that width by the positive consensus average makes it comparable across horizons with different sales levels. This uses the provider’s average, not the midpoint of low and high. Withhold the range for a singleton, an unknown count or inconsistent estimates. No distribution of individual forecasts is reconstructed.',
         'For {Horizon}, the distance from {low} to {high} is {Range / avg %}% of consensus sales. Read that width alongside {numberOfAnalysts} contributors; it is not a probability interval.'),
     '20_eps_vintages': Reading(
         '`methodology="gaap"` fixes the earnings basis. The column names are ages of consensus snapshots; the row label is the fiscal horizon being forecast. Moving across a row changes the age of the forecast without changing what period it refers to.',
@@ -107,7 +107,7 @@ READINGS = {
         'In snapshot {period}, ({strongBuy} strong buys + {buy} buys) out of {Coverage} recommendations gives a buy share of {Buy share %}%. The rest of the denominator includes holds as well as sell ratings.'),
     '24_target_range': Reading(
         'The API returns a mapping, not a time series. Reindexing selects the four summary statistics in a deliberate order; `reset_index(name="Target")` turns their names into row labels under Statistic. The current price from the same response is repeated so each row has the same comparison point.',
-        '`to_numeric(errors="coerce")` makes an unreadable current quote missing instead of doing arithmetic on text. Divide a target by the positive quote to get a factor, then subtract one to measure distance from today rather than a fraction of today. Mean and median remain different rows.',
+        '`to_numeric(errors="coerce")` makes an unreadable current quote missing instead of doing arithmetic on text. Divide a target by the positive quote to get a factor, then subtract one to measure distance from today rather than a fraction of today. Mean and median remain different rows. The student bridge pairs the same statistic across two dated snapshots and attributes the quote move first.',
         'The {Statistic} target is ${Target} against a quote of ${Current}, a distance of {Distance %}%. A negative distance puts the target below the quote; it does not assign a probability to getting there.'),
     '25_asset_mix': Reading(
         'The asset-class mapping pairs category names with fractional fund weights. Building a numeric Series keeps each name attached to its value; `reset_index(name="Weight")` makes both visible in the saved rows. A category absent from the mapping is not created with a zero weight.',
