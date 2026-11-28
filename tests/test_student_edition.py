@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_robust_outlier_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/114_robust_entry.py", "--outlier-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data | fee hurdle 10.005 bp", result)
+        self.assertRegex(result, r"Outlier\s+Huber.*Yes\s+97\s+-194\.000\s+9\.603\s+-203\.603")
+        self.assertRegex(result, r"Outlier\s+OLS.*No\s+0")
+
     def test_first_touch_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/93_purged_labels.py", "--first-touch-case"],
