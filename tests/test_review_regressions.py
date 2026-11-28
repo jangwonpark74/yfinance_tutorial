@@ -40,6 +40,24 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_fcf_sign_review_is_independent_of_the_residual(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2024-06-30", "2021-06-30", "2022-06-30", "2023-06-30"],
+            "OperatingCashFlow": [np.nan, 12e9, 12e9, -2e9],
+            "CapitalExpenditure": [-5e9, -5e9, 5e9, -5e9],
+            "FreeCashFlow": [7e9, 7e9 + 1, 17e9, -7e9],
+        })
+        rows = lesson(16).explore(frame)
+        self.assertEqual(rows["Capex sign status"].tolist(),
+                         ["Outflow or zero", "Review positive capex", "Outflow or zero", "Outflow or zero"])
+        self.assertEqual(rows["Residual status"].tolist(),
+                         ["Matches within USD 1"] * 3 + ["Unavailable: missing input"])
+        self.assertAlmostEqual(rows.at[0, "Capex burden %"], 100 * 5 / 12)
+        self.assertTrue(rows["Capex burden %"].iloc[1:].isna().all())
+        self.assertEqual(rows.at[1, "Rebuilt FCF USD bn"], 17)
+        changed = lesson(16).explore(frame.assign(FreeCashFlow=frame["FreeCashFlow"] + 2))
+        self.assertEqual(changed.at[0, "Residual status"], "Difference to review")
+
     def test_working_capital_can_rise_while_current_ratio_falls(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2025-06-30", "2021-06-30", "2024-06-30", "2022-06-30"],

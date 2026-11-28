@@ -172,7 +172,7 @@ Does operating cash flow plus signed capital expenditure reproduce Yahoo’s FCF
 
 **Saved evidence:** `Difference USD bn` = **—** (row 1 of 5; captured 2026-11-27T15:21:48+00:00). [Lesson](../lessons/16_free_cash_flow.html) · [Calculation](../examples/16_free_cash_flow.py)
 
-**Financial cross-check:** Rebuild free cash flow from operations plus signed capex. A zero difference reconciles line items; it does not establish that reported capex will suffice to maintain the business.
+**Financial cross-check:** Check the cash-flow arithmetic and the capex convention separately. A positive capex value can agree with the reported FCF, but numerical agreement does not validate the sign or economic definition.
 
 **Limit:** FCF definitions vary. A mismatch is a reason to inspect the statement; do not silently force the difference to zero.
 

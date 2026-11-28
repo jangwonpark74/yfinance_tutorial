@@ -408,6 +408,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_fcf_bridge_preserves_residual_and_sign_audits_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/16_free_cash_flow.py", "--csv", "fcf.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "fcf.csv")
+        self.assertTrue(rows["Residual status"].eq("Matches within USD 1").all())
+        self.assertTrue(rows["Capex sign status"].eq("Outflow or zero").all())
+        self.assertAlmostEqual(rows.at[0, "Capex burden %"], 50)
+        self.assertAlmostEqual(rows.at[0, "Difference USD bn"], 0)
+
     def test_working_capital_bridge_reconciles_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/15_liquidity.py", "--csv", "capital.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

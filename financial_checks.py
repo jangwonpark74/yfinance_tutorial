@@ -63,7 +63,7 @@ CHECKS = {
     ),
     '16_free_cash_flow': (
         'Difference USD bn',
-        'Rebuild free cash flow from operations plus signed capex. A zero difference reconciles line items; it does not establish that reported capex will suffice to maintain the business.',
+        'Check the cash-flow arithmetic and the capex convention separately. A positive capex value can agree with the reported FCF, but numerical agreement does not validate the sign or economic definition.',
     ),
     '17_share_dilution': (
         'Increment %',
