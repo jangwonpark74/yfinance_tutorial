@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_bootstrap_withholds_large_blocks_without_removing_observed_mean(self):
+        moves = np.array([0.0625, -0.0625] * 10)
+        sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        run = lesson(67).explore
+        rows = run(sample.iloc[::-1]).set_index("Block")
+        self.assertEqual(rows["Complete blocks in sample"].tolist(), [20, 4, 1])
+        np.testing.assert_allclose(rows["Observed bp"], 0, atol=1e-10)
+        self.assertTrue(pd.isna(rows.at[20, "Lower bp"]))
+        self.assertTrue(pd.isna(rows.at[20, "Width bp"]))
+        self.assertGreater(rows.at[5, "Width bp"], 0)
+        self.assertEqual(rows.at[5, "Status"], "Reported")
+        short = run(sample.iloc[:-1]).set_index("Block")
+        self.assertEqual(short.at[5, "Complete blocks in sample"], 3)
+        self.assertTrue(pd.isna(short.at[5, "Upper bp"]))
+        self.assertTrue(pd.notna(short.at[5, "Observed bp"]))
+
     def test_second_moment_distinguishes_down_day_size_and_frequency(self):
         moves = np.array([0.0625, 0.0625, -0.125, 0])
         sample = panel({"Mixed": 100 * np.r_[1, np.cumprod(1 + moves)],

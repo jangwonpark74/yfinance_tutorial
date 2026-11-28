@@ -267,7 +267,7 @@ CHECKS = {
     ),
     '67_block_bootstrap': (
         'Block',
-        'Compare the interval endpoints across block lengths. Consecutive returns are kept together inside a block; a narrow interval from one resampling choice is not a guaranteed range for future daily returns.',
+        'Compare interval width and complete-block counts. A longer block preserves more neighbors but may leave too little history; a narrow interval is not a forecast range for individual returns.',
     ),
     '68_tail_dependence': (
         'SPY tail days',
