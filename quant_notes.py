@@ -46,9 +46,10 @@ QUANT_READINGS = {
     "54_downside_deviation": (
         "`clip(upper=0)` retains the full denominator. Computing a standard deviation "
         "only on losing days would both center the losses and change the denominator; it "
-        "estimates something else.",
-        "{Asset} has annualized downside deviation {Downside %}% and a zero-target "
-        "Sortino of {Sortino (zero target)}.",
+        "estimates something else. Convert the 5% effective annual hurdle to a daily rate, "
+        "then use that same rate for both excess return and shortfall.",
+        "{Asset} has annualized downside deviation {Downside %}% at zero and "
+        "{Downside at 5% hurdle %}% at the 5% annual hurdle.",
         1,
     ),
     "55_tail_losses": (
@@ -489,10 +490,9 @@ QUANT_VIEWS = {
         "bars",
         "Estimate zero-target downside deviation",
         "Asset",
-        ("Downside %", "Total vol %"),
-        "Annualized risk · %",
-        "The downside measure penalizes only negative deviations from zero. Total volatility measures "
-        "dispersion around the sample mean.",
+        ("Downside %", "Downside at 5% hurdle %"),
+        "Annualized downside deviation · %",
+        "Raising the hurdle cannot reduce downside deviation on the same dates. Total volatility in the table does not use a target.",
     ),
     55: (
         "bars",
