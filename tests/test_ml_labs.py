@@ -26,6 +26,28 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_calibration_gap_can_hide_different_brier_losses_and_empty_bands(self):
+        run = load(next(EXAMPLES.glob("108_*.py"))).reliability
+        dates = pd.date_range("2024-01-01", periods=2).strftime("%Y-%m-%d")
+        prob = pd.Series([0.46, 0.54], index=dates)
+        good = run(prob, pd.Series([0, 1], index=dates)).set_index("Band")
+        bad = run(prob, pd.Series([1, 0], index=dates)).set_index("Band")
+        for rows, loss in ((good, 0.2116), (bad, 0.2916)):
+            self.assertEqual(rows["Days"].tolist(), [0, 2, 0])
+            self.assertAlmostEqual(rows.at["45–55%", "Forecast less observed pp"], 0)
+            self.assertAlmostEqual(rows.at["45–55%", "Mean Brier loss"], loss)
+            self.assertTrue(pd.isna(rows.at["0–45%", "Mean Brier loss"]))
+            self.assertEqual(rows.at["55–100%", "Overall Brier contribution"], 0)
+            self.assertAlmostEqual(rows["Overall Brier contribution"].sum(), loss)
+        extra = pd.Series([0.45, 0.46, 0.55], index=[*dates, "2024-01-03"])
+        y = pd.Series([0, 1, 0], index=extra.index)
+        table = run(extra, y)
+        self.assertEqual(table["Days"].tolist(), [1, 2, 0])
+        self.assertAlmostEqual(table["Overall Brier contribution"].sum(),
+                               (extra - y).pow(2).mean())
+        with self.assertRaisesRegex(ValueError, "matching"):
+            run(extra, y.iloc[::-1])
+
     def test_next_close_changes_label_but_not_query_features_or_neighbors(self):
         f = prices()
         rows = ml.dataset(f)

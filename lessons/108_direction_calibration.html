@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Does a 55% probability behave like 55%?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A forecast of an up day is a statement of uncertainty, not a promise. If a model routinely assigns a particular chance of a rise, days given similar chances should rise roughly that often over many observations. That agreement is called calibration.</p><p><strong>How to read this example.</strong> Compare the average forecast in each group with the fraction that actually rose, and check the group’s size. A good match in a tiny group is weak evidence. Even a well-calibrated chance of rising says nothing about how large the losses might be.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare the number of forecasts in each probability band with the observed up rate. A band with very few days provides little evidence that a forecast of that size is well calibrated.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Calibration asks whether events assigned a probability p occur about p of the time. Ten forecasts near 60% with six subsequent up days could be well calibrated as a group, even though four individual calls would be wrong if treated as certain. A model that always predicts the unconditional up rate could also be calibrated while distinguishing no dates at all. Compare observed frequency with the mean forecast actually inside the bin, not the bin midpoint or the fraction of trades that made money after fees.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Calibration asks whether events assigned a probability p occur about p of the time. Ten forecasts near 60% with six subsequent up days could be well calibrated as a group, even though four individual calls would be wrong if treated as certain. A model that always predicts the unconditional up rate could also be calibrated while distinguishing no dates at all. Compare observed frequency with the mean forecast actually inside the bin, not the bin midpoint or the fraction of trades that made money after fees.</p><p>The calibration gap is mean forecast minus observed frequency, in percentage points. It can be zero even when the pairing between forecasts and outcomes matters. Two forecasts, 46% and 54%, with one up outcome have a zero gap in the middle band. If the 54% forecast precedes the up outcome, mean squared probability error (Brier loss) is 0.2116; if it precedes the non-up outcome, the loss is 0.2916. The average gap cannot tell them apart. Each band&#x27;s contribution to overall holdout Brier loss is its share of dates times its mean loss. Sum contributions, not band means. An empty band has no estimated loss and contributes zero to the overall sum.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Binary label / logistic regression</dt><dd>The label is one for a strictly positive next return and zero otherwise. Logistic regression maps the input features to a probability of that positive-return label.</dd><dt>Probability calibration</dt><dd>Agreement between forecast probabilities and observed event frequencies. For predictions near 55%, an up frequency near 55% supports calibration in that band, subject to its sample size.</dd><dt>Reliability versus discrimination</dt><dd>Reliability checks probability accuracy; discrimination asks whether cases are usefully ranked. A constant historical up rate can be calibrated while separating no individual days and providing no trading profit.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 108</p>
@@ -114,38 +114,10 @@
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">prob</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">up_probability</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">)</span>
-    <span class="n">observed</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-    <span class="n">bands</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span>
-        <span class="n">prob</span><span class="p">,</span>
-        <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"0–45%"</span><span class="p">,</span> <span class="s2">"45–55%"</span><span class="p">,</span> <span class="s2">"55–100%"</span><span class="p">],</span>
-        <span class="n">include_lowest</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">audit</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"Band"</span><span class="p">:</span> <span class="n">bands</span><span class="p">,</span> <span class="s2">"Mean forecast %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prob</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">observed</span><span class="p">}</span>
-    <span class="p">)</span>
-    <span class="n">means</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span>
-        <span class="p">[</span><span class="s2">"Mean forecast %"</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">means</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div><details><summary>Trace the features, labels and model timing</summary><p>Stand at the close of the feature date. You can measure the inputs now; the next SPY return is not yet known. Follow <code>Outcome date</code> to see when it becomes a usable training label.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>ml_input.py</span></div>
+    <span class="k">return</span> <span class="n">reliability</span><span class="p">(</span><span class="n">prob</span><span class="p">,</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span></code></pre></div><details><summary>Trace the features, labels and model timing</summary><p>Stand at the close of the feature date. You can measure the inputs now; the next SPY return is not yet known. Follow <code>Outcome date</code> to see when it becomes a usable training label.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>ml_input.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -227,7 +199,10 @@
       <th>Band</th>
       <th>Mean forecast %</th>
       <th>Observed up %</th>
+      <th>Mean Brier loss</th>
       <th>Days</th>
+      <th>Forecast less observed pp</th>
+      <th>Overall Brier contribution</th>
     </tr>
   </thead>
   <tbody>
@@ -235,19 +210,28 @@
       <td>0–45%</td>
       <td>40.875</td>
       <td>0.000</td>
+      <td>0.167</td>
       <td>2</td>
+      <td>40.875</td>
+      <td>0.003</td>
     </tr>
     <tr>
       <td>45–55%</td>
       <td>52.185</td>
       <td>59.524</td>
+      <td>0.250</td>
       <td>42</td>
+      <td>-7.338</td>
+      <td>0.087</td>
     </tr>
     <tr>
       <td>55–100%</td>
       <td>59.199</td>
       <td>58.442</td>
+      <td>0.243</td>
       <td>77</td>
+      <td>0.757</td>
+      <td>0.154</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 2.</b> In the 45–55% band, 42 forecasts averaged 52.185% probability of an up day; 59.524% of the outcomes were up. Read the count before judging the gap: a few observations can make a reliability estimate swing sharply.</p></section>
@@ -291,7 +275,19 @@
 36
 37
 38
-39</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ml_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ml</span>
@@ -311,7 +307,15 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">prob</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">up_probability</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">)</span>
-    <span class="n">observed</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">reliability</span><span class="p">(</span><span class="n">prob</span><span class="p">,</span> <span class="n">test</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reliability</span><span class="p">(</span><span class="n">prob</span><span class="p">,</span> <span class="n">observed</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Audit fixed bins using one finite forecast and one binary outcome per date."""</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">prob</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">observed</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need matching dated probabilities in [0, 1] and binary outcomes"</span><span class="p">)</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">bands</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span>
         <span class="n">prob</span><span class="p">,</span>
         <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.55</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
@@ -319,18 +323,23 @@
         <span class="n">include_lowest</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">audit</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"Band"</span><span class="p">:</span> <span class="n">bands</span><span class="p">,</span> <span class="s2">"Mean forecast %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prob</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">observed</span><span class="p">}</span>
+        <span class="p">{</span><span class="s2">"Band"</span><span class="p">:</span> <span class="n">bands</span><span class="p">,</span> <span class="s2">"Mean forecast %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prob</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">observed</span><span class="p">,</span>
+         <span class="s2">"Mean Brier loss"</span><span class="p">:</span> <span class="p">(</span><span class="n">prob</span> <span class="o">-</span> <span class="n">observed</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)}</span>
     <span class="p">)</span>
-    <span class="n">means</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)[</span>
-        <span class="p">[</span><span class="s2">"Mean forecast %"</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">means</span> <span class="o">=</span> <span class="n">groups</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">groups</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+    <span class="n">means</span><span class="p">[</span><span class="s2">"Forecast less observed pp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Mean forecast %"</span><span class="p">]</span> <span class="o">-</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Observed up %"</span><span class="p">]</span>
+    <span class="n">means</span><span class="p">[</span><span class="s2">"Overall Brier contribution"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">means</span><span class="p">[</span><span class="s2">"Mean Brier loss"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">means</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Try narrower bands. If the apparent calibration improves but a band now has only two observations, how much evidence did you gain?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Swap the outcomes paired with the 46% and 54% forecasts in the worked example. Which
+band statistics stay fixed, and which one sees that the predictions got worse?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Reliability is not profitability or proof of discrimination. The exercise describes probabilities for an adjusted close-to-close return, not tradable odds.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method guide: <a class="" href="https://scikit-learn.org/stable/common_pitfalls.html">[12] scikit-learn: preprocessing, pipelines and data leakage</a>. The examples use chronological data splits, not random folds.</p><a class="" href="107_ridge_returns.html#paper-lab">Apply these ideas: a paper-based sector forecasting experiment →</a><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/107_ridge_returns.html">← Can ridge regression beat a flat return forecast?</a><a class="" href="../lessons/109_forest_move_size.html">Next: Forecast move size instead of direction →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
