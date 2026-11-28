@@ -383,6 +383,17 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_rolling_origin_keeps_partial_fold_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/92_rolling_origin.py", "--csv", "folds.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        folds = pd.read_csv(self.unpacked / "folds.csv")
+        self.assertEqual(folds["Fold status"].iloc[-1], "Partial")
+        self.assertTrue(folds["N"].iloc[:-1].eq(63).all())
+        self.assertTrue(folds["Pooled N"].eq(folds["N"].cumsum()).all())
+        for kind in ["expanding", "zero"]:
+            expected = (folds[f"{kind.capitalize()} MAE bp"] * folds["N"]).cumsum() / folds["Pooled N"]
+            pd.testing.assert_series_equal(folds[f"Pooled {kind} MAE bp"], expected, check_names=False)
+
     def test_purged_label_audit_reconciles_in_the_extracted_course(self):
         subprocess.run([sys.executable, "examples/93_purged_labels.py", "--csv", "labels.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
