@@ -8,6 +8,37 @@ from test_advanced_labs import explore
 
 
 class EquityResearch(unittest.TestCase):
+    def test_target_distance_bridge_separates_quote_and_target_changes(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(24)
+        result = explore(24, frame.iloc[::-1]).set_index(["Snapshot date", "Statistic"])
+        old = result.loc[("2025-02-03", "median")]
+        new = result.loc[("2025-02-10", "median")]
+        self.assertAlmostEqual(old["Distance %"], 20)
+        self.assertTrue(pd.isna(old["Distance change pp"]))
+        self.assertAlmostEqual(new["Distance change pp"], new["Distance %"] - old["Distance %"])
+        self.assertAlmostEqual(new["Distance change pp"], new["Quote effect pp"] + new["Target effect pp"])
+        self.assertLess(new["Quote effect pp"], 0)
+        self.assertGreater(new["Target effect pp"], 0)
+        self.assertLess(new["Distance change pp"], 0)
+
+    def test_target_bridge_requires_comparable_snapshots_without_filling_missing_values(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(24)
+        with self.assertRaisesRegex(ValueError, "duplicate statistic"):
+            explore(24, pd.concat([frame, frame.iloc[[0]]], ignore_index=True))
+        frame.loc[0, "Current"] = 99
+        with self.assertRaisesRegex(ValueError, "common share price"):
+            explore(24, frame)
+        frame.loc[0, "Current"] = 100
+        prior_median = frame["Snapshot date"].eq("2025-02-03") & frame["Statistic"].eq("median")
+        out = explore(24, frame.loc[~prior_median])
+        median = out.loc[out["Statistic"].eq("median")].iloc[0]
+        self.assertAlmostEqual(median["Distance %"], 100 * (126 / 110 - 1))
+        self.assertTrue(pd.isna(median["Distance change pp"]))
+
     def test_sales_dispersion_distinguishes_agreement_from_insufficient_coverage(self):
         from examples.practice_data import practice_frame
 

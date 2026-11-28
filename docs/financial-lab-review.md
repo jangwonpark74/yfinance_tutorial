@@ -254,9 +254,9 @@ How far are high, median and low targets from the same quoted price?
 
 **Saved evidence:** `Distance %` = **-10.370** (row 1 of 4; captured 2026-11-27T15:21:57+00:00). [Lesson](../lessons/24_target_range.html) · [Calculation](../examples/24_target_range.py)
 
-**Financial cross-check:** Recompute the distance from the same current quote for the low, mean and high targets. These are price-only scenarios; they do not supply dividends, outcome probabilities or a guaranteed holding period.
+**Financial cross-check:** Recompute the distance from a common quote. For two dated snapshots, reconcile the quote and target effects before calling a lower distance a downgrade. These are price-only scenarios, not expected returns.
 
-**Limit:** Target distance is not an expected return or a probability. The service may not expose the age of each underlying forecast.
+**Limit:** Target distance is not an expected return or a probability. A changing summary may reflect contributor changes rather than revisions by the same analysts; the live response is not a vintage archive.
 
 ## Funds and discovery
 

@@ -34,7 +34,7 @@ OFFLINE_EXERCISES = {
     7: "Add a fictional row with an absent shortName. Which fields still identify a listing?",
     10: "Remove one event date. How does the count change, and why would a filled zero mislead?",
     20: "Compare the two horizons. Can a seven-day revision reverse the sign of the thirty-day change?",
-    24: "Add a median target of 100 to the example. What is its distance from the current price?",
+    24: "Set the later median target to 120, keeping prices unchanged. Which effect vanishes, and can you reconcile the remaining distance change?",
     25: "Construct a second fund with 85% bonds and 10% stocks. Which allocations change?",
     26: "Reconcile the final cumulative percentage to the two holdings. What would normalizing the list to 100% hide?",
     29: "Double the smaller company’s weight. What happens to the ratio against the leader?",
