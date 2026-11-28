@@ -88,28 +88,24 @@ def lesson_page(lab, course):
             notes = guide.READINGS[stem]
         explanation = notes.explore
         worked = guide.worked_reading(lab, notes)
-    command = f"uv run --offline --no-sync python examples/{lab.path.name}"
     previous = course[lab.number - 2] if lab.number > 1 else None
     following = course[lab.number] if lab.number < len(course) else None
     back = guide.link("../" + previous.url, "← Previous lab") if previous else guide.link("../index.html", "← Lesson index")
     onward = guide.link("../" + following.url, "Next lab →") if following else guide.link("../student_edition/workbook.html#capstone", "Submit the capstone →")
     sections = [('financial-meaning', 'Financial meaning'), ('theory', 'Theory'), ('terminology', 'Terms and units'),
-                ('run', 'Work with the input'), ('walkthrough', 'Trace the calculation'), ('visual', 'Visualization'),
+                ('walkthrough', 'Trace the calculation'), ('visual', 'Visualization'),
                 ('result', 'Check the result'), ('limits', 'Limits of the result'), ('practice', 'Try it yourself')]
     content = f'''<section id="financial-meaning"><h2>Financial meaning</h2>{meaning}</section>
 {guide.theory_section(lab)}
 <details id="terminology"><summary>Terms and units</summary><dl class="terminology">{terms}</dl></details>
-<section id="run"><h2>Work with the input</h2><p>The dates, symbols and values below belong to the classroom scenario.
-Predict the first output before running the calculation.</p>
+<section id="walkthrough"><h2>Trace the calculation</h2><p>Use these rows from the {guide.link('../samples/' + stem + '.json', 'synthetic classroom input (JSON)')} to predict the first output.</p>
 {guide.table(lab.sample.head(5), "First synthetic input rows")}
-<p>{guide.link("../samples/" + stem + ".json", "Full synthetic input (JSON)")} · {guide.link("../examples/" + lab.path.name, "Runnable Python file")}</p>
-{guide.block(command)}{guide.experiment_commands(lab, command)}</section><section id="walkthrough"><h2>Trace the calculation</h2><p>{guide.annotated(explanation)}</p>{source}
+<p>{guide.annotated(explanation)}</p>{source}<p>{guide.link('../examples/' + lab.path.name, lab.path.name)}</p>
 <details><summary>Read the live data example</summary><p>This function illustrates the data interface. The classroom replay uses the supplied synthetic JSON.</p>
 {guide.python_block(lab.fetch_code, lab.path.name)}{guide.ref(lab.source)}</details></section>
 {guide.visual_section(lab, guide.table)}
 <section id="result"><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
-Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}
-<p>Export every result row and the scenario label:</p>{guide.block(command + " --csv output/" + stem + ".csv")}</section>
+Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}</section>
 {guide.caution_section(lab)}
 <section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(prompt)}</p>
 <details><summary>Review your interpretation</summary><p>{escape(question)}</p></details></section>

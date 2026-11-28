@@ -10,14 +10,11 @@ sys.path.insert(0, str(ROOT))
 
 class SiteBuilder(unittest.TestCase):
 
-    def test_first_copyable_command_is_offline_and_the_live_command_is_separate(self):
+    def test_lesson_pages_omit_the_run_section_and_its_shortcuts(self):
         for page in (ROOT / 'lessons').glob('*.html'):
-            run = page.read_text().split('<section id="run">', 1)[1].split('</section>', 1)[0]
-            commands = [unescape(cmd) for cmd in re.findall(r'<code class="language-shell">(.*?)</code>', run, re.S)]
-            with self.subTest(page=page.stem):
-                self.assertEqual(commands[0], f'uv run --offline --no-sync python examples/{page.stem}.py')
-                self.assertTrue(any('--input ' in cmd for cmd in commands))
-                self.assertTrue(any(cmd.endswith(' --live') for cmd in commands[1:]))
+            html = page.read_text()
+            for marker in ('id="run"', 'href="#run"', 'Run the lab', 'Show run commands', 'Export the baseline (CSV)'):
+                self.assertFalse(marker in html, f'{page.name}: unexpected {marker}')
 
     def test_published_theory_matches_each_numbered_example(self):
         import ast

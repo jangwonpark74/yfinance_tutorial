@@ -223,8 +223,7 @@ body:has(.lab-reader) main { padding-top: 0; }
 .lab-content strong, .lab-content b { font-weight: 650; }
 .lab-content .cross-check { padding: .8rem 1rem; background: #edf2e8; border-left: 3px solid #6c8d68; }
 .cross-check strong { display: block; color: var(--forest); }
-.lab-content .steps { padding-left: 1.45rem; }
-.lab-content .steps li { padding: .25rem 0 .25rem .15rem; }
+
 .lab-content :is(p, li, dd, summary, h3) > code { padding: .04em .24em; background: #e9ede5; border-radius: 3px; }
 .lab-content .terminology { margin: .9rem 0 0; }
 .terminology dt { padding-top: .7rem; border-top: 1px solid var(--rule); }

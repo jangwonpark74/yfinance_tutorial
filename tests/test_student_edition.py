@@ -89,6 +89,8 @@ class StudentEdition(unittest.TestCase):
         self.assertIn('student_edition/trading_path.html', pages[self.unpacked / 'index.html'].targets)
         self.assertIn('trading_path.html', pages[self.unpacked / 'student_edition/workbook.html'].targets)
         for page, parser in pages.items():
+            if page.parent == self.unpacked / 'lessons':
+                self.assertNotIn('run', parser.ids, page.name)
             for target in parser.targets:
                 url = urlsplit(target)
                 if url.scheme or url.netloc:

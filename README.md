@@ -66,7 +66,7 @@ To change a calculation, edit `explore()` and run it on the same input. To chang
 
 ## Route through the course
 
-Start any lesson with **Financial meaning**. Before the commands, chart or Python walkthrough, it explains why a reader might care about that particular financial question, how to interpret the answer, and what the answer cannot establish. The lesson-specific introductions live in [financial_meaning.py](financial_meaning.py).
+Start any lesson with **Financial meaning**. Before the chart or Python walkthrough, it explains why a reader might care about that particular financial question, how to interpret the answer, and what the answer cannot establish. For commands, see [First five minutes](#first-five-minutes) or the [workbook setup](student_edition/workbook.html#setup). The lesson-specific introductions live in [financial_meaning.py](financial_meaning.py).
 
 Next, **Theory behind the example** explains the calculation itself. For example, [Lab 41](lessons/41_benchmark_beta.html#theory) shows how two funds can move in perfect lockstep yet have a beta other than one; [Lab 154](lessons/154_tail_contributions.html#theory) explains why a holding’s own worst days need not drive the portfolio’s losses. The theory lives in each numbered Python file’s opening docstring and appears in both editions. Hypothetical numbers in these notes illustrate the reasoning; the result tables below them come from the lab’s input.
 

@@ -275,23 +275,12 @@ def lab_layout(lab, course, content, sections):
     return f'''<div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
 <div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{track}</div>
 <h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>
-<div class="lab-actions">{link('#run', 'Show run commands ↓', 'button')}{link('#visual', 'View visualization')}</div>
+<div class="lab-actions">{link('#visual', 'View visualization', 'button')}</div>
 <p class="lab-api"><span>Python API</span> <code>{escape(lab.api)}</code></p></div>{preview}</div>
 <div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
 <summary>On this page</summary><ul>{items}</ul></details></nav>
 <article class="lab-content" aria-label="{escape(lab.title)}">{content}</article></div></div>
 <script src="../assets/lab.js" defer></script>'''
-
-
-def experiment_commands(lab, cmd):
-    stem = lab.path.stem
-    case = f'my-{lab.number:02d}.json'
-    return (f'<details><summary>Replay an edited copy offline</summary><p>Copy <code>samples/{escape(stem)}.json</code> '
-            f'to <code>{case}</code> beside <code>pyproject.toml</code>. Change one value in <code>rows</code> '
-            'and keep the lesson and source labels. Predict which output should change before running:</p>'
-            + block(f'{cmd} --input {case} --csv output/{stem}-experiment.csv')
-            + '<p>The CSV labels your result <b>Local experiment</b>, not a new market observation. '
-            + link('../student_edition/workbook.html#input-experiment', 'Try the worked missing-price experiment →') + '</p></details>')
 
 
 def worked_reading(lab, notes):
@@ -560,29 +549,11 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 
         download_detail = (f'<details><summary>How the close and EPS snapshot are matched</summary>'
                            f'{python_block(inspect.getsource(snapshot).rstrip(), "equity_input.py")}</details>')
-    steps = ''.join(f'<li>{escape(s)}</li>' for s in lab.steps.splitlines())
     terms = ''.join(f'<dt>{escape(term)}</dt><dd>{annotated(meaning)}</dd>'
                     for term, meaning in lab.model_terms)
     script = lab.path.read_text().split('"""', 2)[-1].strip()
     name = lab.path.name
-    cmd = f'uv run --offline --no-sync python examples/{name}'
-    export_name = {12: 'watchlist', 50: 'research_scorecard', 100: 'walkforward_audit', 105: 'paper_trade_ticket',
-                   111: 'ml_probability_audit'}.get(lab.number) or lab.path.stem
-    live_cmd = f'uv run --no-sync python examples/{name} --live'
-    shared = ' · ' + link('../examples/chain_input.py', 'Option-chain helper ↗') if lab.number in (11, 43, 44, 45, 46) else ''
-    if lab.path.stem in QUANT_READINGS:
-        shared = ' · ' + link('../examples/quant_input.py', 'Price validation and portfolio accounting ↗')
-    elif 154 <= lab.number <= 157:
-        shared = ' · ' + link('../docs/tail-risk-desk.md', 'Risk-desk workbook: equations and worked examples ↗')
-    elif 158 <= lab.number <= 161:
-        shared = ' · ' + link('../docs/volatility-measures.md', 'Volatility workbook: compare the two clocks ↗')
-    elif lab.number in (101, 102):
-        shared = ' · ' + link('../examples/equity_input.py', 'USD valuation input helper ↗')
-    elif lab.decision_code:
-        shared = (' · ' + link('../examples/trade_replay.py', 'Trading and cash-account assumptions ↗')
-                  + ' · ' + link(f'../assets/{lab.ledger_group}_ledgers/{lab.path.stem}.csv', 'Open the full dated ledger (CSV)'))
-        if lab.ledger_group == 'strategy':
-            shared += ' · ' + link('../examples/strategy_replay.py', 'Rule timing and missing indicators ↗')
+    ledger = link(f'../assets/{lab.ledger_group}_ledgers/{lab.path.stem}.csv', 'Full dated ledger (CSV)') if lab.decision_code else ''
     paper = {76: 9, 78: 8, 84: 10, 99: 10}.get(lab.number)
     background = (f'<p>Method background: {ref(paper)}. The paper motivates the concept, not the exact ETF rule or settings shown here.</p>' if paper else '')
     if lab.ledger_group == 'strategy':
@@ -600,7 +571,6 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
     if 106 <= lab.number <= 111:
         import ml_input
 
-        shared += ' · ' + link('../examples/ml_input.py', 'Features, outcomes and chronological splits ↗')
         helpers = [ml_input.dataset, ml_input.split]
         if lab.number in (108, 111):
             helpers.append(ml_input.up_probability)
@@ -628,7 +598,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
     sections = [('financial-meaning', 'Financial meaning'), ('theory', 'Theory')]
     if sector_html:
         sections.append(('sector-comparison', 'Sector comparison'))
-    sections.extend([('run', 'Run the lab'), ('terminology', 'New terminology'), ('visual', 'Visualization'),
+    sections.extend([('terminology', 'New terminology'), ('visual', 'Visualization'),
                      ('walkthrough', 'Code walkthrough'), ('result', 'Read the result')])
     if lab.number == 105:
         sections.append(('desk-memo', 'Worked research note'))
@@ -642,13 +612,6 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <p>{escape(why)}</p><p><strong>How to read this example.</strong> {escape(interpretation)}</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> {escape(CHECKS[lab.path.stem][1])}</p></section>
 {theory_section(lab)}{sector_html}
-<section id="run"><h2>Run the lab</h2><ol class="steps">{steps}</ol>
-<p>After {link('../index.html#setup', 'installing the environment')}, run this in the project directory. It replays the input used on this page without contacting a data provider.</p>{block(cmd)}
-<details><summary>Export the baseline (CSV)</summary>{block(cmd + ' --csv output/' + export_name + '.csv')}</details>
-<details><summary>Use the workbook’s invented data instead</summary><p>For the workbook answers, look for <b>Original synthetic teaching data</b> and the scenario name. Its prices and dates need not match the saved capture on this page.</p>{block(cmd + ' --practice')}</details>
-{experiment_commands(lab, cmd)}
-<details><summary>Optional: fetch from the provider (internet required)</summary><p>This is a new request, not the source of the numbers on this page. <code>--live</code> leaves the saved input alone; <code>--record</code> also contacts the provider and deliberately replaces that input.</p>{block(live_cmd)}</details>
-<p>{link('../examples/'+name, 'Open Python file ↗')} · {link('../samples/'+lab.path.stem+'.json','Inspect saved input ↗')}{shared}</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology">{terms}</dl></section>
 {visual_section(lab, table)}
@@ -656,16 +619,16 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p>{annotated(notes.fetch)}</p>{python_block(lab.fetch_code, name)}{download_detail}
 <details><summary>Preview the input to <code>explore()</code> · {len(lab.sample)} rows × {len(lab.sample.columns)} columns</summary>
-<p>These are the first {min(3, len(lab.sample))} saved input rows, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<p>These are the first {min(3, len(lab.sample))} rows of the {link('../samples/'+lab.path.stem+'.json', 'saved input (JSON)')}, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 {table(lab.sample.head(3), 'Saved input preview, horizontally scrollable')}</details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}{tail_risk_detail(lab)}{volatility_detail(lab)}{option_desk_detail(lab)}</section>
 <section id="result"><p class="kicker">OUTPUT / {escape(lab.source_mode.upper())}</p><h2>Read the result</h2>
 <p>Collected <time>{escape(lab.captured)}</time>. First {min(6,len(lab.result))} of {len(lab.result)} result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
-{table(lab.result.head(6), 'Sample output, horizontally scrollable')}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
+{table(lab.result.head(6), 'Sample output, horizontally scrollable')}{ledger}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
 {desk_memo(course) if lab.number == 105 else ''}{research_html or ''}
-<details><summary>Read the working Python source</summary>{python_block(script, name)}</details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed. {link('#run', 'Show run commands')}.</small></section>
+<details><summary>Read the working Python source</summary><p>{link('../examples/'+name, name)}</p>{python_block(script, name)}</details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed.</small></section>
 {caution_section(lab)}</div>
 <p>Reference: {ref(lab.source)} · {ref(27) if lab.number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>'''
     return shell(lab.title, lab_layout(lab, course, body, sections), '../')
