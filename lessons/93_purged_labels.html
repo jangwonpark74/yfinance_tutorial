@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Purge labels that cross a validation boundary"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Imagine making a training card on Monday that says what happened over the following week. The date on the front says Monday, but the answer on the back is not known until later. Using it for a Wednesday practice test would give the model information from the future.</p><p><strong>How to read this example.</strong> Check the ending date of the outcome as well as the date of the signal. Removing training cards whose answers overlap the test keeps that information out. Fewer usable examples can be more honest than a larger, contaminated training set.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconcile candidate signals to safe, purged and unavailable counts. Label endpoints equal to the test boundary are not safe under the strict timing policy.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent. A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate count but report their unavailable labels apart from observed labels that reach or cross the boundary. Only the latter enter the purged count.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent. A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate count but report their unavailable labels apart from observed labels that reach or cross the boundary. Only the latter enter the purged count.</p><p>Timing is a separate check from whether the data can identify the label at all. Run python examples/93_purged_labels.py --first-touch-case for an invented example. With an entry at 100, a target at 102 and a stop at 98, two tapes go through 103 and 97 in opposite order. Both bars have the same open, high, low and close. An OHLC-only audit must mark the first crossing ambiguous, even after the bar closes. A later bar cannot resolve the earlier order. A single touch is identifiable; a complete no-touch horizon expires, while a truncated horizon is pending. The case tracks observed crossings, not fills, and makes no claim about unobserved prices.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Forward label</dt><dd>A supervised-learning outcome measured after a signal date. A five-session label has an end date later than its start, so an old signal can still have an unresolved future outcome.</dd><dt>Purging</dt><dd>Removing training observations whose label windows overlap the evaluation boundary. This lab requires training outcomes to end strictly before the first test signal date.</dd><dt>Temporal leakage</dt><dd>Information from the evaluation future entering training. Splitting only on signal dates is insufficient when a training label extends into the test period.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 93</p>
@@ -262,7 +262,72 @@
 42
 43
 44
-45</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -305,8 +370,69 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">crossing</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">price</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"target first"</span>
+    <span class="k">if</span> <span class="n">price</span> <span class="o">&lt;=</span> <span class="n">stop</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"stop first"</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ohlc</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">first_touch</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">deadline</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Classify a contiguous prefix of complete bars, starting at entry.</span>
+
+<span class="sd">    A deadline is a count of scheduled whole bars. The example supplies a</span>
+<span class="sd">    known contiguous prefix; missing bars inside a real tape need separate</span>
+<span class="sd">    validation. Returns the label and one-based resolving bar, if any.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">target</span> <span class="ow">or</span> <span class="n">deadline</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered barriers and a positive bar deadline"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">bar</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">bars</span><span class="p">[:</span><span class="n">deadline</span><span class="p">],</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ordered</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">label</span> <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">bar</span>
+                           <span class="k">if</span> <span class="p">(</span><span class="n">label</span> <span class="o">:=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">opened</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">bar</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">high</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">,</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">stop</span>
+                <span class="k">if</span> <span class="n">up</span> <span class="ow">and</span> <span class="n">down</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="s2">"ambiguous"</span>
+                <span class="k">elif</span> <span class="n">up</span> <span class="ow">or</span> <span class="n">down</span><span class="p">:</span>
+                    <span class="n">result</span> <span class="o">=</span> <span class="s2">"target first"</span> <span class="k">if</span> <span class="n">up</span> <span class="k">else</span> <span class="s2">"stop first"</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">number</span>
+    <span class="k">return</span> <span class="p">(</span><span class="s2">"expired"</span><span class="p">,</span> <span class="n">deadline</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">deadline</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"pending"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">first_touch_case</span><span class="p">():</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Target then stop"</span><span class="p">,</span> <span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">97</span><span class="p">,</span> <span class="mi">101</span><span class="p">),</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">101</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"Stop then target"</span><span class="p">,</span> <span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">97</span><span class="p">,</span> <span class="mi">103</span><span class="p">,</span> <span class="mi">101</span><span class="p">),</span> <span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">101</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"One touch at target"</span><span class="p">,</span> <span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">99</span><span class="p">,</span> <span class="mi">101</span><span class="p">),)),</span>
+        <span class="p">(</span><span class="s2">"No touch by deadline"</span><span class="p">,</span> <span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">99</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">100</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"Truncated no-touch"</span><span class="p">,</span> <span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">99</span><span class="p">,</span> <span class="mi">100</span><span class="p">),)),</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | stop 98, target 102, deadline 2 bars"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Case | First bar O/H/L/C | Bar-only label | Ordered label"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
+        <span class="n">bars</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">ohlc</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">first_touch</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">first_touch</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">bar_label</span><span class="p">,</span> <span class="n">tape_label</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">label</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> at bar </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">labels</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'/'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">bars</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">bar_label</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">tape_label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--first-touch-case"</span><span class="p">]:</span>
+        <span class="n">first_touch_case</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare strict timing with inclusive timing, then truncate the tape. Which boundary labels move, and which outcomes are still unavailable?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a boundary audit, not a model performance estimate. Additional embargo rules depend on the feature and sampling process.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/92_rolling_origin.html">← Audit expanding-window forecast errors by fold</a><a class="" href="../lessons/94_block_placebo.html">Next: Compare active timing returns with a block sign placebo →</a></nav></article></div></div>

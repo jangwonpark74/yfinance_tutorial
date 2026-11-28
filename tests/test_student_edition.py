@@ -479,6 +479,18 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_first_touch_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/93_purged_labels.py", "--first-touch-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertIn("Target then stop | 100/103/97/101 | ambiguous at bar 1 | target first at bar 1", result)
+        self.assertIn("Stop then target | 100/103/97/101 | ambiguous at bar 1 | stop first at bar 1", result)
+        self.assertIn("One touch at target | 100/102/99/101 | target first at bar 1 | target first at bar 1", result)
+        self.assertIn("No touch by deadline | 100/101/99/100 | expired at bar 2 | expired at bar 2", result)
+        self.assertIn("Truncated no-touch | 100/101/99/100 | pending | pending", result)
+
     def test_sector_ic_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/87_rank_ic.py", "--sector-case"],

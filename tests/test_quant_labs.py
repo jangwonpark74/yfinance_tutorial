@@ -21,6 +21,25 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_first_touch_is_not_identified_by_same_bar_extremes(self):
+        lab = lesson(93)
+        a, b = (100, 103, 97, 101), (100, 97, 103, 101)
+        self.assertEqual(lab.ohlc(a), lab.ohlc(b))
+        follow = (101, 103, 101)
+        for tape, expected in ((a, "target first"), (b, "stop first")):
+            bars = tuple(map(lab.ohlc, (tape, follow)))
+            self.assertEqual(lab.first_touch(bars, 98, 102, 2), ("ambiguous", 1))
+            self.assertEqual(lab.first_touch((tape, follow), 98, 102, 2, ordered=True),
+                             (expected, 1))
+        quiet = (100, 101, 99, 100)
+        self.assertEqual(lab.first_touch((quiet,), 98, 102, 2), ("pending", None))
+        self.assertEqual(lab.first_touch((quiet, quiet), 98, 102, 2), ("expired", 2))
+        exact_stop = (100, 101, 98, 100)
+        self.assertEqual(lab.first_touch((exact_stop,), 98, 102, 2), ("stop first", 1))
+        gap = (103, 104, 97, 100)
+        self.assertEqual(lab.first_touch((quiet, gap), 98, 102, 2), ("target first", 2))
+        self.assertEqual(lab.first_touch((quiet, gap), 98, 102, 1), ("expired", 1))
+
     def test_shock_cannot_change_prior_zscore_baseline_but_changes_self_included_scale(self):
         prior = np.tile([1/16, -1/16], 10)
         cases = []
