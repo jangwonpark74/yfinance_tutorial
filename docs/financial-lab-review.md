@@ -760,7 +760,7 @@ How does inverse volatility redistribute a fixed capital budget?
 
 **Saved evidence:** `Inverse vol %` = **29.430** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/73_inverse_vol_weights.html) · [Calculation](../examples/73_inverse_vol_weights.py)
 
-**Financial cross-check:** Imagine two low-volatility assets that always move together. Large weights in both can still leave the portfolio concentrated in one risk, even though each asset looks safe on its own.
+**Financial cross-check:** Compare inverse-vol capital weights with actual risk shares under the same covariance. Equal weight times standalone volatility is not an equal risk contribution when correlation patterns differ.
 
 **Limit:** Full-window calibration is retrospective. The weights are not an out-of-sample performance result.
 

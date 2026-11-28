@@ -223,6 +223,20 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_inverse_vol_weights_do_not_equalize_risk_in_a_correlated_basket(self):
+        assets = ["A", "B", "C"]
+        covariance = pd.DataFrame(np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) * .04,
+                                  index=assets, columns=assets)
+        run = lesson(73).compare
+        rows = run(covariance).set_index("Asset")
+        np.testing.assert_allclose(rows["Inverse vol %"], [100 / 3] * 3)
+        np.testing.assert_allclose(rows["Inverse-vol risk share %"], [40, 40, 20])
+        np.testing.assert_allclose(rows["Equal-dollar risk share %"], [40, 40, 20])
+        hedge = pd.DataFrame([[.04, -.04], [-.04, .04]], index=assets[:2], columns=assets[:2])
+        offset = run(hedge)
+        self.assertEqual(offset["Inverse vol %"].tolist(), [50, 50])
+        self.assertTrue(offset["Inverse-vol risk share %"].isna().all())
+
     def test_ulcer_index_separates_drawdown_persistence_from_severity(self):
         frame = panel({"Short": [100, 90, 100, 100], "Long": [100, 90, 90, 90],
                        "Always peak": [100, 101, 101, 102]})

@@ -199,7 +199,7 @@ QUANT_READINGS = {
         "This equalizes weight times standalone volatility, not covariance-based risk "
         "contributions in general.",
         "{Asset} has annualized volatility {Annual vol %}% and receives {Inverse vol %}% "
-        "in the inverse-vol mix.",
+        "in the inverse-vol mix, but contributes {Inverse-vol risk share %}% of fitted portfolio risk.",
         1,
     ),
     "74_euler_risk": (
