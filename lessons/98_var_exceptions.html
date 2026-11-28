@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Backtest rolling historical VaR exceptions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A risk forecast can be checked against what happened next. Before each day, this lab draws a loss threshold using only earlier observations. A worse loss is called an exception: it tests how often the forecast left the investor outside its stated range.</p><p><strong>How to read this example.</strong> Read the number of exceptions alongside the number of forecasts. A 95% threshold is not supposed to prevent every breach. Counting breaches alone also misses severity: barely crossing the line and suffering a much deeper loss each count once.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare overall coverage with the rate after a prior breach and the rate after a nonbreach. A plausible overall rate can hide streaks; check the pair counts before interpreting either rate.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The rolling 126-loss history must exclude today: otherwise a severe loss could raise the very limit against which it is judged. Equality does not count as a breach here. The nominal 5% is a long-run calibration target, not a quota for every window. One very severe breach and one marginal breach count equally, so frequency alone cannot validate a reserve for tail severity. The same number of breaches can be isolated or arrive in streaks: the sequences 0,0,1,1,0,0 and 0,1,0,1,0,0 both have two breaches, but only the first has a breach immediately after another breach. Tabulate each next row by whether the prior row breached, using only pairs where both forecasts exist. A missing denominator gives an unavailable rate, not 0%. A high rate on a handful of pairs is weak evidence, not a formal independence result.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The rolling 126-loss history must exclude today: otherwise a severe loss could raise the very limit against which it is judged. Equality does not count as a breach here. The nominal 5% is a long-run calibration target, not a quota for every window. One very severe breach and one marginal breach count equally, so frequency alone cannot validate a reserve for tail severity. The same number of breaches can be isolated or arrive in streaks: the sequences 0,0,1,1,0,0 and 0,1,0,1,0,0 both have two breaches, but only the first has a breach immediately after another breach. Tabulate each next row by whether the prior row breached, using only pairs where both forecasts exist. A missing denominator gives an unavailable rate, not 0%. A high rate on a handful of pairs is weak evidence, not a formal independence result.</p><p>In the optional case, the prior 126 observations include seven 50% losses and 119 zero losses. Linear interpolation places the historical 95% threshold at 37.5%. The next loss is exactly 50%, so it exceeds that threshold. Replacing the oldest zero with the scored loss gives eight 50% losses and a 50% threshold; the same loss now ties its own limit. Neither window shrank, but only the first was available before the loss. The repeated losses are synthetic and chosen to make the strict equality boundary visible, not to model a plausible daily return history.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rolling historical VaR</dt><dd>A loss quantile re-estimated from a prior window. Here the previous 126 observations set the 95th-percentile loss threshold for the next evaluated date.</dd><dt>Exception / breach</dt><dd>A realized loss strictly greater than the prior VaR forecast. Ties are not breaches under this lab’s rule; the threshold is calculated before the evaluated return.</dd><dt>Coverage versus independence</dt><dd>Coverage asks whether the breach rate is near its nominal level; independence asks whether breaches cluster. An average rate near 5% alone does not validate a 95% VaR model.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 98</p>
@@ -141,7 +141,7 @@
 15
 16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
@@ -282,7 +282,36 @@
 50
 51
 52
-53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -315,9 +344,14 @@
     <span class="p">}</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Linear empirical 95th percentile of each complete, aligned 126-row window."""</span>
+    <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
@@ -333,9 +367,29 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">cutoff_case</span><span class="p">(</span><span class="n">scored_loss</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Hold the scored observation fixed and change only the history cutoff."""</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">119</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="p">[</span><span class="n">scored_loss</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">aligned</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Prior only"</span><span class="p">,</span> <span class="n">tape</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">126</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Includes scored loss"</span><span class="p">,</span> <span class="n">tape</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">127</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">aligned</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">end</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">threshold</span><span class="p">,</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="n">scored_loss</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">scored_loss</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Window"</span><span class="p">,</span> <span class="s2">"First history row"</span><span class="p">,</span> <span class="s2">"Last history row"</span><span class="p">,</span> <span class="s2">"History observations"</span><span class="p">,</span>
+        <span class="s2">"Threshold %"</span><span class="p">,</span> <span class="s2">"Scored loss %"</span><span class="p">,</span> <span class="s2">"Strict breach"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Remove the shift and compare the breach counts. Explain why the resulting test is not prospective.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">cutoff_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the script with `--case` to compare two 126-observation windows on the same fictional loss. Explain why the window that includes the scored loss is not prospective.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Adjacent-transition rates are descriptive, not a test of independence or loss severity. Missing calendar sessions cannot be inferred from the price panel.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/97_capped_vol_target.html">← Audit a lagged, unlevered volatility target</a><a class="" href="../lessons/99_frozen_selection.html">Next: Select a lookback before opening the holdout →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

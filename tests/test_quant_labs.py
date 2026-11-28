@@ -743,6 +743,18 @@ class QuantLabs(unittest.TestCase):
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
         self.assertEqual(flat.at["Selection", "Lookback"], 20)
 
+    def test_var_including_current_loss_can_hide_the_breach_at_constant_window_size(self):
+        run = lesson(98).cutoff_case
+        rows = run().set_index("Window")
+        expected = ["First history row", "Last history row", "History observations"]
+        self.assertEqual(rows[expected].values.tolist(), [[1, 126, 126], [2, 127, 126]])
+        self.assertEqual(rows["Scored loss %"].tolist(), [50, 50])
+        self.assertEqual(rows["Threshold %"].tolist(), [37.5, 50])
+        self.assertEqual(rows["Strict breach"].tolist(), [True, False])
+        changed = run(0.25).set_index("Window")
+        self.assertEqual(changed["Threshold %"].tolist(), [37.5, 43.75])
+        self.assertEqual(changed["Strict breach"].tolist(), [False, False])
+
     def test_var_transitions_distinguish_clustering_at_the_same_coverage(self):
         run = lesson(98).transitions
         hits = pd.DataFrame({
