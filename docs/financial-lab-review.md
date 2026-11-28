@@ -668,7 +668,7 @@ What share of squared movement came from down days?
 
 **Saved evidence:** `Down share %` = **44.031** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/64_partial_variance.html) · [Calculation](../examples/64_partial_variance.py)
 
-**Financial cross-check:** Compare the fraction of squared moves from down days with the fraction of days that fell. A few very large down moves can dominate risk without dominating the day count.
+**Financial cross-check:** Compare down-day frequency with its squared-movement share. Use the conditional RMS moves and frequencies to reconstruct the two contributions about zero.
 
 **Limit:** Uses daily observations around zero; it is not intraday realized semivariance.
 
