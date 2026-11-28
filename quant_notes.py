@@ -334,7 +334,8 @@ QUANT_READINGS = {
     "87_rank_ic": (
         "Pearson correlation of average ranks is Spearman correlation. Rows are dates and the "
         "cross-section contains four ETFs. The future label begins at the next close; it is for "
-        "evaluation, never for computing the rank. The report shows the last 24 anchors.",
+        "evaluation, never for computing the rank. The invalid label takes one extra interval "
+        "before entry. Both scores use the same assets and exit. The report shows the last 24 anchors.",
         "At {Signal date}, rank IC is {Rank IC}, scored from {Entry} through {Exit}.",
         1,
     ),
@@ -775,9 +776,9 @@ QUANT_VIEWS = {
         "lines",
         "Evaluate a signal with cross-sectional rank IC",
         "Signal date",
-        ("Rank IC",),
+        ("Rank IC", "Invalid early-start IC"),
         "Cross-sectional rank correlation",
-        "Above zero means higher signal ranks aligned with higher subsequent returns on that date.",
+        "Compare the actionable evaluation window with the invalid one. Positive rank IC need not mean positive returns.",
     ),
     88: (
         "bars",

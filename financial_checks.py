@@ -347,7 +347,7 @@ CHECKS = {
     ),
     '87_rank_ic': (
         'Rank IC',
-        'Trace one signal date through the delayed entry and later exit. Correctly ranking four funds on that date is neither a calibrated return forecast nor evidence that a spread survives costs.',
+        'Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking, and keep ranking skill separate from the actual direction of returns.',
     ),
     '88_state_transitions': (
         'Transitions',

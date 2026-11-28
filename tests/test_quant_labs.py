@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_rank_ic_can_reverse_when_the_untradeable_pre_entry_move_is_included(self):
+        levels = [110, 120, 130, 140]
+        jumps = [1.8, 1.4, 1.1, 0.9]
+        forward = [0.6, 0.7, 0.8, 0.9]
+        sample = panel({name: [100] * 21 + [level] + [level * gap] * 5 + [level * gap * end]
+                        for name, level, gap, end in zip("ABCD", levels, jumps, forward)})
+        run = lesson(87).explore
+        row = run(sample.iloc[::-1]).iloc[0]
+        self.assertEqual(row[["Signal date", "Entry", "Exit"]].tolist(),
+                         sample.iloc[[21, 22, 27]].Date.tolist())
+        self.assertEqual(row["Paired assets"], 4)
+        self.assertAlmostEqual(row["Median forward %"], -25)
+        self.assertAlmostEqual(row["Rank IC"], 1)
+        self.assertAlmostEqual(row["Invalid early-start IC"], -1)
+        self.assertTrue(pd.isna(run(sample.assign(A=100, B=100, C=100, D=100)).iloc[0]["Rank IC"]))
+
     def test_path_efficiency_reconciles_equal_endpoints_and_sign_reversal(self):
         from examples.practice_data import practice_frame
 
