@@ -291,7 +291,7 @@ CHECKS = {
     ),
     '73_inverse_vol_weights': (
         'Inverse vol %',
-        'Imagine two low-volatility assets that always move together. Large weights in both can still leave the portfolio concentrated in one risk, even though each asset looks safe on its own.',
+        'Compare inverse-vol capital weights with actual risk shares under the same covariance. Equal weight times standalone volatility is not an equal risk contribution when correlation patterns differ.',
     ),
     '74_euler_risk': (
         'Risk share %',

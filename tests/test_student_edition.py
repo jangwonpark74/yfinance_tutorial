@@ -551,6 +551,16 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_inverse_volatility_weights_and_risk_shares_reconcile_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/73_inverse_vol_weights.py", "--csv", "inv-vol.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "inv-vol.csv")
+        risk = rows["Inverse-vol risk share %"]
+        self.assertAlmostEqual(rows["Inverse vol %"].sum(), 100)
+        self.assertAlmostEqual(risk.sum(), 100)
+        self.assertAlmostEqual(rows["Equal-dollar risk share %"].sum(), 100)
+        self.assertGreater((risk - 25).abs().max(), 0.1)
+
     def test_ulcer_index_reconciles_depth_and_persistence_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/58_ulcer_index.py", "--csv", "ulcer.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
