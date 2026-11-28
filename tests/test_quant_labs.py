@@ -21,6 +21,25 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_payoff_break_even_compares_hit_rates_on_the_same_nonflat_basis(self):
+        moves = [0.0625, 0.0, 0.0625, 0.0625, -0.25]
+        frame = panel({
+            "Mixed": 100 * np.r_[1, np.cumprod(1 + np.array(moves))],
+            "Only wins": [100, 101, 102, 103, 104, 105],
+            "Flat": [100] * 6,
+        })
+        rows = lesson(53).explore(frame).set_index("Asset")
+        row = rows.loc["Mixed"]
+        self.assertAlmostEqual(row["Win days %"], 60)
+        self.assertAlmostEqual(row["Flat days %"], 20)
+        self.assertAlmostEqual(row["Nonflat win %"], 75)
+        self.assertAlmostEqual(row["Break-even nonflat win %"], 80)
+        self.assertAlmostEqual(row["Hit vs break-even pp"], -5)
+        self.assertAlmostEqual(row["Mean bp"], -125)
+        self.assertAlmostEqual(row["Mean bp"], row["Win contribution bp"] + row["Loss contribution bp"])
+        self.assertTrue(rows.loc[["Only wins", "Flat"], "Break-even nonflat win %"].isna().all())
+        self.assertTrue(pd.isna(rows.at["Flat", "Nonflat win %"]))
+
     def test_risk_budget_tilt_changes_fitted_shares_and_not_proportionally_capital(self):
         low = [0.0625, 0.0625, -0.0625, -0.0625]
         high = [0.125, -0.125, 0.125, -0.125]

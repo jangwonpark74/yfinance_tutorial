@@ -37,9 +37,10 @@ QUANT_READINGS = {
     "53_payoff_expectancy": (
         "Clipping replaces the opposite sign with zero rather than removing it. "
         "Consequently each component uses the full sample count and their sum recovers the "
-        "unconditional mean.",
+        "unconditional mean. Compare the break-even threshold only with the hit rate among "
+        "nonflat days, since the two conditional payoff sizes exclude flat days.",
         "For {Asset}, wins contribute {Win contribution bp} bp and losses contribute {Loss "
-        "contribution bp} bp per day.",
+        "contribution bp} bp per day. The nonflat hit-rate margin is {Hit vs break-even pp} pp.",
         1,
     ),
     "54_downside_deviation": (

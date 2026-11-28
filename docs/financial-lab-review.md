@@ -556,7 +556,7 @@ Can an asset have many winning days but a small average return?
 
 **Saved evidence:** `Loss contribution bp` = **-26.179** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/53_payoff_expectancy.html) · [Calculation](../examples/53_payoff_expectancy.py)
 
-**Financial cross-check:** Add the win and loss contributions and reconcile to the unconditional mean. A high win rate may conceal a negative average if the less frequent losses are large.
+**Financial cross-check:** Add the signed contributions to recover the unconditional mean. Compare the hit rate with its break-even threshold only on a matched nonflat basis; large losses can offset many wins.
 
 **Limit:** These are contributions per observed day, not average gains conditional on a win.
 

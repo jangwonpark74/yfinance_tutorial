@@ -211,7 +211,7 @@ CHECKS = {
     ),
     '53_payoff_expectancy': (
         'Loss contribution bp',
-        'Add the win and loss contributions and reconcile to the unconditional mean. A high win rate may conceal a negative average if the less frequent losses are large.',
+        'Add the signed contributions to recover the unconditional mean. Compare the hit rate with its break-even threshold only on a matched nonflat basis; large losses can offset many wins.',
     ),
     '54_downside_deviation': (
         'Downside %',
