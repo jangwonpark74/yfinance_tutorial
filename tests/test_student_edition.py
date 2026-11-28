@@ -80,6 +80,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+            "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
             "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
             "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
             "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
@@ -115,7 +116,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 173)
+        self.assertEqual(len(pages), 174)
+        self.assertIn("parity_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("revenue_vintage_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("feature_selection_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("universe_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
@@ -346,6 +348,28 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_european_parity_uses_quote_sides_and_withholds_stale_inputs(self):
+        cmd = [sys.executable, "student_edition/parity_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        lines = subprocess.run(cmd, **opts).stdout.splitlines()
+        self.assertIn("implied [101.0204, 104.0816]", lines[1])
+        self.assertIn("midpoint gap +1.5510; OVERLAP; separation 0.0000", lines[1])
+        self.assertIn("DISJOINT: investigate; separation 1.0204", lines[2])
+        self.assertIn("withheld (call: stale observation)", lines[3])
+        source = self.unpacked / "student_edition/parity_cases.json"
+        tape = json.loads(source.read_text())
+        tape["cases"][0]["call"]["available_utc"] = "2025-02-07T16:00:01Z"
+        tape["cases"][1]["call"]["observed_utc"] = "2025-02-07T15:59:40Z"
+        tape["cases"][2]["call"]["ask"] = "4"
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "quotes.json"
+            edited.write_text(json.dumps(tape))
+            changed = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+        self.assertIn("quote was not usable at the cutoff", changed)
+        self.assertIn("quote observations too far apart", changed)
+        self.assertIn("require positive, uncrossed quotes", changed)
+        self.assertNotIn("midpoint gap", changed)
 
     def test_revenue_vintages_use_availability_and_preserve_the_february_decision(self):
         cmd = [sys.executable, "student_edition/revenue_vintage_audit.py"]
