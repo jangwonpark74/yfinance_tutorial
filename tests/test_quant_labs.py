@@ -21,6 +21,59 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_frozen_hedge_can_amplify_variance_after_a_beta_reversal(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(70)
+        run = lesson(70).explore
+        rows = run(frame).set_index("Period")
+        self.assertAlmostEqual(rows.at["Calibration", "Residual beta"], 0)
+        held = rows.loc["Holdout"]
+        self.assertAlmostEqual(held["Beta used"], 1)
+        self.assertAlmostEqual(held["Observed beta"], -1)
+        self.assertAlmostEqual(held["Residual beta"], -2)
+        self.assertAlmostEqual(held["Residual vol %"], 2 * held["Raw vol %"])
+        self.assertAlmostEqual(held["Variance removed %"], -300)
+        frame.loc[frame.index[-1], "QQQ"] *= 0.9
+        changed = run(frame).set_index("Period")
+        pd.testing.assert_series_equal(changed.loc["Calibration"], rows.loc["Calibration"])
+        self.assertEqual(changed.at["Holdout", "Beta used"], held["Beta used"])
+
+    def test_hedge_diagnostic_keeps_undefined_beta_and_ratios_blank(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(70)
+        frame.loc[5:, "SPY"] = frame.loc[4, "SPY"]
+        frame.loc[5:, "QQQ"] = frame.loc[4, "QQQ"]
+        held = lesson(70).explore(frame).set_index("Period").loc["Holdout"]
+        self.assertEqual(held["Residual vol %"], 0)
+        for field in ("Observed beta", "Residual beta", "Variance removed %"):
+            self.assertTrue(pd.isna(held[field]))
+
+    def test_underwater_duration_separates_open_age_and_completed_recovery(self):
+        from examples.practice_data import practice_frame
+
+        rows = lesson(57).explore(practice_frame(57).iloc[::-1]).set_index("Asset")
+        spy = rows.loc["SPY"]
+        self.assertEqual((spy["Longest spell"], spy["Current spell"], spy["Longest recovered spell"]),
+                         (2, 2, 1))
+        self.assertEqual(spy["Longest recovered spell end"], "2024-06-05")
+        self.assertEqual(spy["Current status"], "Open at sample end")
+        self.assertEqual(spy["Current peak date"], "2024-06-06")
+        self.assertEqual(spy["Current trough date"], "2024-06-07")
+        self.assertAlmostEqual(spy["Current trough %"], -10)
+        self.assertEqual(rows.at["TLT", "Longest recovered spell"], 0)
+        self.assertTrue(pd.isna(rows.at["TLT", "Longest recovered spell end"]))
+        self.assertEqual(rows.at["QQQ", "Longest recovered spell"], 2)
+        self.assertTrue(pd.isna(rows.at["QQQ", "Current trough date"]))
+
+    def test_underwater_duration_chooses_earliest_completed_recovery_on_tie(self):
+        frame = panel({"SPY": [100, 90, 100, 80, 105, 100]})
+        row = lesson(57).explore(frame).iloc[0]
+        self.assertEqual(row["Longest recovered spell"], 1)
+        self.assertEqual(row["Longest recovered spell end"], "2024-01-03")
+        self.assertEqual(row["Current peak date"], "2024-01-05")
+
     def test_tail_loss_exact_mass_differs_from_the_inclusive_threshold_mean(self):
         from examples.practice_data import practice_frame
 

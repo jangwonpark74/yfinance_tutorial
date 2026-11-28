@@ -312,13 +312,13 @@ How much of the US semiconductor peer group is represented by its largest disclo
 
 ### 30. Estimate overlap from two top-holdings lists
 
-What minimum shared equity weight can you document for SPY and QQQ?
+What shared weight can you document for SPY and QQQ, and how much more might the undisclosed holdings add?
 
 **Saved evidence:** `Cumulative overlap %` = **7.701** (row 1 of 7; captured 2026-11-27T15:22:57+00:00). [Lesson](../lessons/30_fund_overlap.html) · [Calculation](../examples/30_fund_overlap.py)
 
-**Financial cross-check:** Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.
+**Financial cross-check:** Sum the smaller weights to get documented overlap. Then ask how much remaining fund weight can match names shown by only one fund. A conditional upper bound is not a forecast of total overlap.
 
-**Limit:** Disclosed overlap is not total overlap; omitted holdings may overlap too. Differing disclosure dates weaken the comparison.
+**Limit:** These bounds are conditional on exact whole-fund weights for the same date and comparable identifiers in fully invested, long-only portfolios. The provider snapshot does not establish those conditions.
 
 ## Markets, currencies and sessions
 
@@ -596,7 +596,7 @@ How long did each asset remain underwater without touching its high again?
 
 **Saved evidence:** `Current spell` = **16** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/57_underwater_duration.html) · [Calculation](../examples/57_underwater_duration.py)
 
-**Financial cross-check:** Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.
+**Financial cross-check:** Compare the current observed age with the longest completed recovery. An open spell can be the longest seen without telling you how long recovery will take. Read depth and duration separately.
 
 **Limit:** Counts use observed sessions, not calendar days. Peaks before the sample are unknown.
 
@@ -728,7 +728,7 @@ Does a hedge fitted in an earlier period still reduce day-to-day dispersion?
 
 **Saved evidence:** `Residual vol %` = **7.211** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/70_hedge_validation.html) · [Calculation](../examples/70_hedge_validation.py)
 
-**Financial cross-check:** Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.
+**Financial cross-check:** Compare the frozen hedge ratio with the observed holdout beta. A nonzero residual beta means benchmark exposure remains. Negative variance removed means the hedge made dispersion worse; neither result includes financing.
 
 **Limit:** The diagnostic omits financing, borrowing constraints, trading costs and basis risk.
 

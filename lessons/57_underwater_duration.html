@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Count consecutive sessions below a peak"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Imagine needing to withdraw savings before a fund recovers its previous high. A shallow loss lasting months can be harder to live with than a deeper loss repaired quickly. Duration measures that waiting experience separately from the size of the drop.</p><p><strong>How to read this example.</strong> Read the count as observed trading sessions below a prior high, not calendar days or the number of consecutive down days. There can be rallies while the fund is still underwater. A recovery after the sample ends is not yet observed here.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Duration measures the time spent waiting for recovery, not the distance below the peak. On hypothetical closes 100, 90, 95, 100, the spell lasts two observations: the rise from 90 to 95 improves wealth but does not end the wait. Returning exactly to 100 resets the count. If the series stops at 95, the reported current spell is still open; its observed length is a lower bound on the eventual time to recovery.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare the current observed age with the longest completed recovery. An open spell can be the longest seen without telling you how long recovery will take. Read depth and duration separately.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Duration measures the time spent waiting for recovery, not the distance below the peak. On hypothetical closes 100, 90, 95, 100, the spell lasts two observations: the rise from 90 to 95 improves wealth but does not end the wait. Returning exactly to 100 resets the count. If the series stops at 95, the reported current spell is still open; its observed length is a lower bound on the eventual time to recovery. Report the longest recovered spell separately: count only the observations below the peak, not the recovery date. If more than one recovered spell has the same length, use the earliest recovery. For an open spell, record the last peak before it began and its first deepest trough, but do not assign a recovery date to it. Zero recovered length and a blank recovery date mean no completed underwater spell was observed.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Underwater state</dt><dd>An adjusted price below its running historical peak. Being underwater describes the path relative to that peak rather than whether the latest daily return was negative.</dd><dt>Drawdown duration</dt><dd>The consecutive number of observed dates below the running peak. The counter resets when price equals or exceeds the peak; it counts sessions, not calendar days.</dd><dt>Unrecovered spell</dt><dd>An underwater stretch still ongoing at the sample end. Its observed length is a lower bound on eventual duration because the sample has not observed recovery.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 57</p>
@@ -138,18 +138,44 @@
 12
 13
 14
-15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">under</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">cummax</span><span class="p">())</span>
         <span class="n">age</span> <span class="o">=</span> <span class="n">under</span><span class="o">.</span><span class="n">groupby</span><span class="p">((</span><span class="o">~</span><span class="n">under</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">())</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
+        <span class="n">recovered</span> <span class="o">=</span> <span class="o">~</span><span class="n">under</span> <span class="o">&amp;</span> <span class="n">under</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">completed</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">recovered</span><span class="p">]</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">peak_date</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="n">current</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">trough_date</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="n">current</span><span class="p">:]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Asset"</span><span class="p">:</span> <span class="n">asset</span><span class="p">,</span>
                 <span class="s2">"Longest spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span>
-                <span class="s2">"Current spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+                <span class="s2">"Current spell"</span><span class="p">:</span> <span class="n">current</span><span class="p">,</span>
                 <span class="s2">"Peak or above days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">under</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Longest recovered spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">completed</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">completed</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="s2">"Longest recovered spell end"</span><span class="p">:</span> <span class="n">completed</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">completed</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"Current status"</span><span class="p">:</span> <span class="s2">"Open at sample end"</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="s2">"At sample peak"</span><span class="p">,</span>
+                <span class="s2">"Current peak date"</span><span class="p">:</span> <span class="n">peak_date</span><span class="p">,</span>
+                <span class="s2">"Current trough date"</span><span class="p">:</span> <span class="n">trough_date</span><span class="p">,</span>
+                <span class="s2">"Current trough %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">trough_date</span><span class="p">]</span> <span class="o">/</span> <span class="n">price</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">peak_date</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"As of"</span><span class="p">:</span> <span class="n">price</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -162,6 +188,13 @@
       <th>Longest spell</th>
       <th>Current spell</th>
       <th>Peak or above days</th>
+      <th>Longest recovered spell</th>
+      <th>Longest recovered spell end</th>
+      <th>Current status</th>
+      <th>Current peak date</th>
+      <th>Current trough date</th>
+      <th>Current trough %</th>
+      <th>As of</th>
     </tr>
   </thead>
   <tbody>
@@ -170,24 +203,52 @@
       <td>85</td>
       <td>16</td>
       <td>109</td>
+      <td>85</td>
+      <td>2023-11-30</td>
+      <td>Open at sample end</td>
+      <td>2024-12-06</td>
+      <td>2024-12-19</td>
+      <td>-3.572</td>
+      <td>2024-12-31</td>
     </tr>
     <tr>
       <td>QQQ</td>
       <td>83</td>
       <td>10</td>
       <td>102</td>
+      <td>83</td>
+      <td>2023-11-14</td>
+      <td>Open at sample end</td>
+      <td>2024-12-16</td>
+      <td>2024-12-31</td>
+      <td>-4.853</td>
+      <td>2024-12-31</td>
     </tr>
     <tr>
       <td>TLT</td>
       <td>436</td>
       <td>436</td>
       <td>9</td>
+      <td>53</td>
+      <td>2023-04-05</td>
+      <td>Open at sample end</td>
+      <td>2023-04-06</td>
+      <td>2023-10-19</td>
+      <td>-22.444</td>
+      <td>2024-12-31</td>
     </tr>
     <tr>
       <td>GLD</td>
       <td>145</td>
       <td>42</td>
       <td>59</td>
+      <td>145</td>
+      <td>2023-12-01</td>
+      <td>Open at sample end</td>
+      <td>2024-10-30</td>
+      <td>2024-11-15</td>
+      <td>-8.120</td>
+      <td>2024-12-31</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY spent up to 85 consecutive observations underwater; the ending spell is 16.</p></section>
@@ -226,7 +287,20 @@
 31
 32
 33
-34</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -247,12 +321,25 @@
     <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">under</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">cummax</span><span class="p">())</span>
         <span class="n">age</span> <span class="o">=</span> <span class="n">under</span><span class="o">.</span><span class="n">groupby</span><span class="p">((</span><span class="o">~</span><span class="n">under</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">())</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
+        <span class="n">recovered</span> <span class="o">=</span> <span class="o">~</span><span class="n">under</span> <span class="o">&amp;</span> <span class="n">under</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">completed</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">recovered</span><span class="p">]</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">peak_date</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="n">current</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">trough_date</span> <span class="o">=</span> <span class="n">price</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="n">current</span><span class="p">:]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Asset"</span><span class="p">:</span> <span class="n">asset</span><span class="p">,</span>
                 <span class="s2">"Longest spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span>
-                <span class="s2">"Current spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+                <span class="s2">"Current spell"</span><span class="p">:</span> <span class="n">current</span><span class="p">,</span>
                 <span class="s2">"Peak or above days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">under</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Longest recovered spell"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">completed</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">completed</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="s2">"Longest recovered spell end"</span><span class="p">:</span> <span class="n">completed</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">completed</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"Current status"</span><span class="p">:</span> <span class="s2">"Open at sample end"</span> <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="s2">"At sample peak"</span><span class="p">,</span>
+                <span class="s2">"Current peak date"</span><span class="p">:</span> <span class="n">peak_date</span><span class="p">,</span>
+                <span class="s2">"Current trough date"</span><span class="p">:</span> <span class="n">trough_date</span><span class="p">,</span>
+                <span class="s2">"Current trough %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">trough_date</span><span class="p">]</span> <span class="o">/</span> <span class="n">price</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">peak_date</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">current</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"As of"</span><span class="p">:</span> <span class="n">price</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -260,7 +347,7 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Construct two paths with the same deepest loss but different recovery speeds.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>In the synthetic SPY path, compare its longest recovered spell with its open spell. Which recovery date remains unknowable?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Counts use observed sessions, not calendar days. Peaks before the sample are unknown.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/56_multiday_loss.html">← Measure the worst five-session holding period</a><a class="" href="../lessons/58_ulcer_index.html">Next: Measure persistent drawdown with the Ulcer Index →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

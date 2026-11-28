@@ -100,6 +100,43 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_hedge_reversal_diagnostics_export_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "hedge.csv"
+            subprocess.run(
+                [sys.executable, "examples/70_hedge_validation.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Period")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertAlmostEqual(rows.at["Holdout", "Residual beta"], -2)
+        self.assertAlmostEqual(rows.at["Holdout", "Variance removed %"], -300)
+
+    def test_fund_overlap_bounds_export_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "overlap.csv"
+            subprocess.run(
+                [sys.executable, "examples/30_fund_overlap.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export)
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertAlmostEqual(rows["Documented overlap %"].iloc[0], 30)
+        self.assertAlmostEqual(rows["Conditional max overlap %"].iloc[0], 80)
+
+    def test_underwater_open_and_completed_ages_export_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "duration.csv"
+            subprocess.run(
+                [sys.executable, "examples/57_underwater_duration.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Asset")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertEqual(rows.at["SPY", "Current spell"], 2)
+        self.assertEqual(rows.at["SPY", "Longest recovered spell"], 1)
+        self.assertEqual(rows.at["SPY", "Current status"], "Open at sample end")
+
     def test_target_distance_bridge_reconciles_in_the_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "targets.csv"

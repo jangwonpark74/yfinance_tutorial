@@ -3,9 +3,9 @@
 Does a hedge fitted in an earlier period still reduce day-to-day dispersion?
 
 Read the saved adjusted closes for SPY, QQQ in date order.
-Fit QQQ beta to SPY on the first half, freeze it, and compare raw versus residual volatility on the remainder.
+Fit QQQ beta to SPY on the first half, freeze it, and compare volatility and remaining benchmark exposure on the remainder.
 
-Change only the last test price. Which reported coefficient must stay unchanged?
+In the synthetic reversal, why does the fixed hedge amplify volatility? Change only the last test price and check that the hedge ratio stays fixed.
 
 The diagnostic omits financing, borrowing constraints, trading costs and basis risk.
 
@@ -16,6 +16,14 @@ residual return r_QQQ − b × r_SPY per dollar of QQQ. The training covariance 
 variance is the b that minimizes the training variance of that residual. It need not minimize
 variance on later dates. A fair check freezes b first; re-estimating it on the holdout would
 answer how well a hedge could have fit prices already seen, before borrow or trading costs.
+
+Observed beta and residual beta are retrospective diagnostics. Residual beta
+is observed beta minus the frozen beta, provided the benchmark actually
+varied in that period. Variance removed is 100 times (1 − residual variance
+divided by raw variance). Negative means the hedge increased variance; it is
+not a negative volatility. When raw variance is zero, the ratio is undefined.
+In the student example, beta moves from +1 to −1, so the frozen +1 hedge
+leaves −2 residual beta and doubles volatility on the holdout.
 """
 
 import numpy as np
@@ -48,12 +56,18 @@ def explore(frame):
     rows = []
     for label, d in [("Calibration", train), ("Holdout", test)]:
         residual = d.QQQ - beta * d.SPY
+        benchmark_var = d.SPY.var()
+        raw_var, residual_var = d.QQQ.var(), residual.var()
+        observed_beta = d.QQQ.cov(d.SPY) / benchmark_var if benchmark_var > 0 else np.nan
         rows.append(
             {
                 "Period": label,
                 "Beta used": beta,
                 "Raw vol %": 100 * np.sqrt(252) * d.QQQ.std(),
                 "Residual vol %": 100 * np.sqrt(252) * residual.std(),
+                "Observed beta": observed_beta,
+                "Residual beta": observed_beta - beta,
+                "Variance removed %": 100 * (1 - residual_var / raw_var) if raw_var > 0 else np.nan,
             }
         )
     return pd.DataFrame(rows)

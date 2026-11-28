@@ -164,7 +164,8 @@ def _snapshots(number):
         28: ("symbol|shortname|exchange|quoteType", ("DEMO.T", "Example Motors", "JPX", "EQUITY"),
              ("DEMO", "Example Motors ADR", "NYQ", "EQUITY"), ("DEMO-F", "Example Fund", "NYQ", "ETF")),
         29: ("Symbol|name|market weight", ("DEMO-A", "Aster Works", 0.4), ("DEMO-B", "Birch Works", 0.15)),
-        30: ("Symbol|SPY|QQQ", ("DEMO-A", 0.10, 0.04), ("DEMO-B", 0.03, 0.06), ("DEMO-C", None, 0.12)),
+        30: ("Symbol|SPY|QQQ", ("DEMO-A", 0.40, 0.20), ("DEMO-B", 0.10, 0.15),
+             ("DEMO-C", 0.35, None), ("DEMO-D", None, 0.30)),
     }
     return _table(*cases[number])
 
@@ -236,10 +237,26 @@ def practice_frame(number):
             asset: 128 * np.cumprod(np.r_[1., 1 - np.asarray(moves), np.ones(27)])
             for asset, moves in shocks.items()
         }})
+    if number == 57:
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2024-06-03", periods=6).strftime("%Y-%m-%d"),
+            "SPY": [100, 90, 100, 100, 90, 95],
+            "QQQ": [100, 90, 95, 100, 100, 100],
+            "TLT": [100, 90, 91, 92, 93, 94],
+            "GLD": [100, 100, 101, 101, 102, 102],
+        })
+    if number == 70:
+        benchmark = np.array([1., -1.] * 4) / 64
+        asset = np.r_[benchmark[:4], -benchmark[4:]]
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2024-06-03", periods=9).strftime("%Y-%m-%d"),
+            "SPY": 100 * np.cumprod(np.r_[1., 1 + benchmark]),
+            "QQQ": 100 * np.cumprod(np.r_[1., 1 + asset]),
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")
-        if number in {69, 70, 82}:
+        if number in {69, 82}:
             return _panel("SPY", "QQQ")
         if number in {75, 78, 95, 96} or number >= 106:
             return _panel("SPY", "TLT")

@@ -119,7 +119,7 @@ CHECKS = {
     ),
     '30_fund_overlap': (
         'Cumulative overlap %',
-        'Across shared tickers sum the smaller of the two fund weights. Do not add both funds’ weights or assume an undisclosed position is a confirmed zero; this is disclosed overlap only.',
+        'Sum the smaller weights to get documented overlap. Then ask how much remaining fund weight can match names shown by only one fund. A conditional upper bound is not a forecast of total overlap.',
     ),
     '31_korean_listings': (
         'Close KRW',
@@ -227,7 +227,7 @@ CHECKS = {
     ),
     '57_underwater_duration': (
         'Current spell',
-        'Compare the length of the current spell with its depth. A shallow decline that has lasted months poses a different cash-planning problem from a sharp dip that recovered immediately.',
+        'Compare the current observed age with the longest completed recovery. An open spell can be the longest seen without telling you how long recovery will take. Read depth and duration separately.',
     ),
     '58_ulcer_index': (
         'Ulcer index %',
@@ -279,7 +279,7 @@ CHECKS = {
     ),
     '70_hedge_validation': (
         'Residual vol %',
-        'Freeze the hedge ratio from the first half and inspect residual risk in the second. A reduction in volatility is not a financed trading profit; borrow costs and position size still matter.',
+        'Compare the frozen hedge ratio with the observed holdout beta. A nonzero residual beta means benchmark exposure remains. Negative variance removed means the hedge made dispersion worse; neither result includes financing.',
     ),
     '71_weight_drift': (
         'Drift pp',
