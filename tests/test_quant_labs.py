@@ -447,6 +447,32 @@ class QuantLabs(unittest.TestCase):
             self.assertAlmostEqual(rows.iloc[2][name], expected * np.sqrt(decay))
         self.assertEqual(rows.iloc[1]["Last input date"], frame.iloc[21]["Date"])
 
+    def test_monthly_sharpe_shortcut_misranks_persistent_process_by_exact_path_moments(self):
+        from fractions import Fraction
+        from itertools import product
+
+        rows = lesson(60).sharpe_case().set_index("Case")
+        for name, stay_numerator in [("Independent", 2), ("Persistent", 3)]:
+            denominator = 2 * 4**11
+            total_weight = first_moment = second_moment = 0
+            for path in product((-1, 1), repeat=12):
+                stays = sum(a == b for a, b in zip(path, path[1:]))
+                weight = stay_numerator**stays * (4 - stay_numerator)**(11 - stays)
+                outcome = sum(path)
+                total_weight += weight
+                first_moment += weight * outcome
+                second_moment += weight * outcome**2
+            self.assertEqual(total_weight, denominator)
+            self.assertEqual(first_moment, 0)
+            variance = Fraction(second_moment, denominator)
+            self.assertEqual(rows.at[name, "Variance multiplier"], float(variance))
+            self.assertAlmostEqual(rows.at[name, "12-month sum ratio"], 6 / np.sqrt(float(variance)))
+        self.assertEqual(rows["Monthly Sharpe"].tolist(), [0.5, 0.5, 0.4])
+        persistent, control = "Persistent", "Lower monthly ratio, independent"
+        self.assertGreater(rows.at[persistent, "Square-root-of-12 shortcut"],
+                           rows.at[control, "Square-root-of-12 shortcut"])
+        self.assertLess(rows.at[persistent, "12-month sum ratio"], rows.at[control, "12-month sum ratio"])
+
     def test_variance_ratio_uses_distinct_complete_dates_for_each_anchor(self):
         powers = np.array([1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1, 6], dtype=float)
         prices = 100 * (2.0 ** np.r_[0, powers.cumsum()])

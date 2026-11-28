@@ -915,6 +915,13 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_monthly_sharpe_case_reverses_the_ranking_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/60_variance_ratio.py", "--sharpe-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Persistent[^\n]*11\.3139\s+1\.7321\s+1\.0606")
+        self.assertRegex(case.stdout, r"Lower monthly ratio, independent[^\n]*6\.9282\s+1\.3856\s+1\.3856")
+
     def test_portfolio_log_case_distinguishes_reset_wealth_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/51_log_compounding.py", "--case"],
                               cwd=self.unpacked, check=True, capture_output=True,
