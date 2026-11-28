@@ -166,6 +166,20 @@ class EquityResearch(unittest.TestCase):
         self.assertEqual(out.at["Bear", "Price gap %"], -40)
         self.assertTrue(pd.isna(out.at["Bull", "Price gap %"]))
 
+    def test_valuation_scenario_delta_reconciles_eps_multiple_and_interaction(self):
+        f = pd.DataFrame(
+            [{"Session": "2025-01-10", "Close": 80, "low": 3, "avg": 4, "high": 5}]
+        )
+        cases = explore(102, f).set_index("Case")
+        parts = ["EPS effect USD", "Multiple effect USD", "Interaction USD"]
+        self.assertEqual(cases.loc["Bull", parts].tolist(), [25, 20, 5])
+        self.assertEqual(cases.loc["Bear", parts].tolist(), [-25, -20, 5])
+        self.assertEqual(cases["Change from base USD"].tolist(), [-40, 0, 50])
+        self.assertEqual(cases[parts].sum(axis=1).tolist(), [-40, 0, 50])
+        cases = explore(102, f.assign(avg=0)).set_index("Case")
+        self.assertTrue(cases[parts + ["Change from base USD"]].isna().all().all())
+        self.assertEqual(cases.at["Bull", "Implied USD"], 150)
+
     def test_zero_buybacks_are_observed_but_unknown_buybacks_are_not(self):
         f = pd.DataFrame(
             {
