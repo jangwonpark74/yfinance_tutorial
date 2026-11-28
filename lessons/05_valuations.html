@@ -253,7 +253,10 @@
 112
 113
 114
-115</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+115
+116
+117
+118</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -331,17 +334,20 @@
     <span class="n">rolling_old</span><span class="p">,</span> <span class="n">rolling_new</span> <span class="o">=</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">new_eps</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Earlier fiscal end"</span><span class="p">:</span> <span class="n">old_fy</span><span class="p">,</span> <span class="s2">"Later fiscal end"</span><span class="p">:</span> <span class="n">new_fy</span><span class="p">,</span>
            <span class="s2">"Earlier rolling P/E"</span><span class="p">:</span> <span class="n">rolling_old</span><span class="p">,</span> <span class="s2">"Later rolling P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">}</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span><span class="p">)):</span>
-        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
-            <span class="p">(</span><span class="s2">"Earlier fixed P/E"</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">,</span> <span class="s2">"Price effect"</span><span class="p">,</span> <span class="s2">"Fiscal roll"</span><span class="p">,</span> <span class="s2">"Revision"</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-        <span class="p">))</span>
+    <span class="n">bridge</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Earlier fixed P/E"</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">,</span> <span class="s2">"Price effect"</span><span class="p">,</span> <span class="s2">"Fiscal roll"</span><span class="p">,</span> <span class="s2">"Revision"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span><span class="p">)):</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">bridge</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">out</span>
+
     <span class="n">at_old_period</span><span class="p">,</span> <span class="n">at_new_period</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">overlap</span>
-    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span>
-        <span class="s2">"Earlier fixed P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">overlap</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+        <span class="s2">"Earlier fixed P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">overlap</span><span class="p">,</span>
+        <span class="s2">"Later fixed P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
         <span class="s2">"Price effect"</span><span class="p">:</span> <span class="n">at_old_period</span> <span class="o">-</span> <span class="n">rolling_old</span><span class="p">,</span>
         <span class="s2">"Fiscal roll"</span><span class="p">:</span> <span class="n">at_new_period</span> <span class="o">-</span> <span class="n">at_old_period</span><span class="p">,</span>
         <span class="s2">"Revision"</span><span class="p">:</span> <span class="n">rolling_new</span> <span class="o">-</span> <span class="n">at_new_period</span><span class="p">,</span>
     <span class="p">})</span>
+    <span class="k">return</span> <span class="n">out</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fiscal_fixture</span><span class="p">():</span>
