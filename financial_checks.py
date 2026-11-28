@@ -59,7 +59,7 @@ CHECKS = {
     ),
     '15_liquidity': (
         'Current ratio',
-        'Compare current liabilities with the cash, receivables and inventory backing them. Reclassifying slow inventory changes liquidity risk even if the ratio and working-capital dollars stay the same.',
+        'Reconcile the dollar change to the two signed balance-sheet effects. The current ratio can fall even when working capital rises; neither metric shows when receivables arrive or bills come due.',
     ),
     '16_free_cash_flow': (
         'Difference USD bn',
