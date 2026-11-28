@@ -21,6 +21,25 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_breakout_memory_survives_the_entry_flag_and_keeps_the_same_delay(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(85)
+        rows = lesson(85).explore(frame.iloc[::-1])
+        self.assertEqual(rows.at[20, "Prior entry high"], 100)
+        self.assertEqual(rows.at[20, "Close event"], "Entry-channel break")
+        self.assertEqual(rows.at[20, "Held for interval"], 0)
+        self.assertEqual(rows.at[21, "Close event"], "Carry")
+        self.assertEqual(rows.at[22, "Held decision close"], frame.at[20, "Date"])
+        self.assertEqual(rows.at[22, "One-shot held"], 1)
+        self.assertEqual(rows.at[23, "One-shot held"], 0)
+        self.assertTrue(rows.at[23, "Continued exposure missed"])
+        self.assertEqual(rows.at[24, "Close event"], "Exit-channel break")
+        self.assertEqual(rows.at[24, "Held for interval"], 1)
+        self.assertEqual(rows.at[25, "Close event"], "Carry")
+        self.assertEqual(rows.at[26, "Held for interval"], 0)
+        self.assertEqual(rows["Continued exposure missed"].sum(), 3)
+
     def test_trend_delay_ledger_keeps_each_disagreement_and_prior_signal_dates(self):
         sample = panel({"SPY": [100] * 50 + [110, 121, 99, 90, 89]})
         run = lesson(84).explore
