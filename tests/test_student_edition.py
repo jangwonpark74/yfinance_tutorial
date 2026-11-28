@@ -941,6 +941,11 @@ class StudentEdition(unittest.TestCase):
                          == rows["Candidate signals"]).all())
 
     def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Prior only\s+1\s+126\s+126\s+37\.5\s+50\.0\s+True")
+        self.assertRegex(case.stdout, r"Includes scored loss\s+2\s+127\s+126\s+50\.0\s+50\.0\s+False")
         subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
         replay = pd.read_csv(self.unpacked / "var.csv")
