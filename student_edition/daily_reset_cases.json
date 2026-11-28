@@ -1,0 +1,8 @@
+{
+  "cost_bps_per_session": "5",
+  "cases": [
+    {"name": "Flat endpoint, no movement", "benchmark_closes": ["100", "100", "100"]},
+    {"name": "Flat endpoint, round trip", "benchmark_closes": ["100", "110", "100"]},
+    {"name": "Two gains in a row", "benchmark_closes": ["100", "110", "121"]}
+  ]
+}

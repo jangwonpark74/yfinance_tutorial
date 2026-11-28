@@ -80,6 +80,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+            "student_edition/daily_reset_audit.html", "student_edition/daily_reset_audit.py", "student_edition/daily_reset_cases.json",
             "student_edition/settlement_audit.html", "student_edition/settlement_audit.py", "student_edition/settlement_cases.json",
             "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
             "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
@@ -117,7 +118,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 175)
+        self.assertEqual(len(pages), 176)
+        self.assertIn("daily_reset_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("settlement_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("parity_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("revenue_vintage_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
@@ -350,6 +352,25 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_daily_reset_audit_separates_compounding_from_cost_in_extracted_course(self):
+        cmd = [sys.executable, "student_edition/daily_reset_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        rows = subprocess.run(cmd, **opts).stdout
+        self.assertIn("round trip | +2x | +0.0000% | +0.0000% | -1.8182% | -1.9163%", rows)
+        self.assertIn("round trip | -2x | +0.0000% | +0.0000% | -5.4545% | -5.5491%", rows)
+        self.assertIn("Two gains in a row | +2x | +21.0000% | +42.0000% | +44.0000%", rows)
+        source = self.unpacked / "student_edition/daily_reset_cases.json"
+        tape = json.loads(source.read_text())
+        tape["cost_bps_per_session"] = "0"
+        tape["cases"].append({"name": "Severe drop", "benchmark_closes": ["100", "50"]})
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "edited.json"
+            edited.write_text(json.dumps(tape))
+            changed = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+        self.assertIn("round trip | +2x | +0.0000% | +0.0000% | -1.8182% | -1.8182%", changed)
+        self.assertIn("round trip | -2x | +0.0000% | +0.0000% | -5.4545% | -5.4545%", changed)
+        self.assertIn("Severe drop | +2x | Withheld: nonpositive daily factor on session 1", changed)
 
     def test_settlement_uses_official_mark_and_the_contract_rule_at_cutoff(self):
         cmd = [sys.executable, "student_edition/settlement_audit.py"]
