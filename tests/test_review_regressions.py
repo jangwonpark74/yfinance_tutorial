@@ -510,6 +510,7 @@ class ReviewRegressions(unittest.TestCase):
     def test_nonfinite_peer_inputs_cannot_create_valuation_multiples(self):
         frame = pd.DataFrame(
             {"Ticker": ["A", "B", "C"], "Session": ["2025-01-10"] * 3,
+             "Horizon": "+1y", "Basis": "normalized USD",
              "Close": [100.0, 200.0, 600.0], "avg": [10.0, 10.0, 10.0]}
         )
         for column in ("Close", "avg"):

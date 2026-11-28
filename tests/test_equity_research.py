@@ -145,6 +145,8 @@ class EquityResearch(unittest.TestCase):
             {
                 "Ticker": ["A", "B", "C"],
                 "Session": ["2025-01-10"] * 3,
+                "Horizon": "+1y",
+                "Basis": "normalized USD",
                 "Close": [100, 200, 600],
                 "avg": [10, 10, 10],
             }
@@ -157,6 +159,25 @@ class EquityResearch(unittest.TestCase):
         f.loc[2, "Session"] = "2025-01-09"
         with self.assertRaisesRegex(ValueError, "session"):
             explore(101, f)
+
+    def test_midpoint_premium_does_not_mean_above_both_peers(self):
+        frame = pd.DataFrame({
+            "Ticker": ["A", "B", "C"], "Session": "2025-01-10",
+            "Horizon": "+1y", "Basis": "normalized USD",
+            "Close": [270, 180, 300], "avg": 10,
+        })
+        result = explore(101, frame).set_index("Ticker")
+        self.assertAlmostEqual(result.at["A", "Premium %"], 12.5)
+        self.assertEqual(result.loc["A", ["Peer low P/E", "Peer high P/E"]].tolist(), [18, 30])
+        self.assertEqual(result["Peer range position"].tolist(),
+                         ["Within peer range", "Below both", "Above both"])
+        frame.loc[1, "Horizon"] = "0y"
+        with self.assertRaisesRegex(ValueError, "horizon"):
+            explore(101, frame)
+        frame.loc[1, "Horizon"] = "+1y"
+        frame.loc[1, "Basis"] = "GAAP USD"
+        with self.assertRaisesRegex(ValueError, "basis"):
+            explore(101, frame)
 
     def test_valuation_cases_keep_assumptions_separate_from_observations(self):
         f = pd.DataFrame(

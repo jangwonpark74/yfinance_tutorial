@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Does Microsoft trade at a premium to two alternatives?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Saying that one share costs more than another tells you little about which business is more expensive. The companies can divide ownership into different numbers of shares. A more meaningful comparison asks what buyers pay for one dollar of each company’s expected profit.</p><p><strong>How to read this example.</strong> Read Microsoft’s multiple beside those of its peers. A premium means investors pay more for the same estimated earnings dollar. It could reflect expected growth or lower risk, or simply optimistic pricing; it does not by itself prove the shares are overpriced.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Change one of the two comparison companies, keeping Microsoft’s earnings and price unchanged. Its measured premium can change because of the comparator, not because its business became more expensive.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Leave the company being evaluated out of its own reference multiple. If the two other companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a 50% premium to that reference. Adding the expensive company to its own comparison changes the benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable, but a premium can still reflect different growth, capital needs or risk rather than mispricing.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Leave the company being evaluated out of its own reference multiple. If the two other companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a 50% premium to that reference. Adding the expensive company to its own comparison changes the benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable, but a premium can still reflect different growth, capital needs or risk rather than mispricing.</p><p>With only two peers, their median is their midpoint. At peer multiples of 18× and 30×, a 27× stock is 12.5% above the midpoint of 24× while still within the peer range. The reported span exposes that distinction and is withheld if either peer lacks a meaningful multiple. The input check matches the stated normalized USD basis and FY+1 horizon label. That label does not make the firms&#x27; fiscal year-ends identical or turn a recent estimate into a point-in-time observation.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Forward P/E / EPS basis</dt><dd>Ordinary share close divided by positive next-fiscal-year normalized EPS. Price and EPS are both USD here; using a different horizon or accounting basis would change the comparison.</dd><dt>Other-peer median</dt><dd>The median multiple of the other two companies, excluding the company under review. It supplies a relative reference without letting a company influence its own peer benchmark.</dd><dt>Valuation premium / discount</dt><dd>A multiple above or below the chosen peer reference. Differences in growth, risk and business mix can justify differences; a low relative multiple alone does not establish undervaluation.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 101</p>
@@ -184,11 +184,28 @@
 23
 24
 25
-26</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common price session for all three companies"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Ticker"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need three distinct companies"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need matching FY+1 horizon and normalized USD EPS basis"</span><span class="p">)</span>
     <span class="n">firms</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span>
     <span class="n">close</span> <span class="o">=</span> <span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span>
     <span class="n">eps</span> <span class="o">=</span> <span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span>
@@ -196,16 +213,27 @@
     <span class="n">peers</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">ticker</span> <span class="ow">in</span> <span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
         <span class="n">others</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">ticker</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-        <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
-    <span class="n">median</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">peers</span><span class="p">)</span>
+        <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">others</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
+        <span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="n">relative</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">NA</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"string"</span><span class="p">)</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">median</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Within peer range"</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span> <span class="o">&amp;</span> <span class="n">pe</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">low</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Below both"</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span> <span class="o">&amp;</span> <span class="n">pe</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">high</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Above both"</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">firms</span><span class="p">[[</span><span class="s2">"Session"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">]]</span>
+        <span class="n">firms</span><span class="p">[[</span><span class="s2">"Session"</span><span class="p">,</span> <span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">]]</span>
         <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"avg"</span><span class="p">:</span> <span class="s2">"FY+1 EPS USD"</span><span class="p">})</span>
         <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
             <span class="o">**</span><span class="p">{</span>
                 <span class="s2">"Forward P/E"</span><span class="p">:</span> <span class="n">pe</span><span class="p">,</span>
                 <span class="s2">"Other two P/E"</span><span class="p">:</span> <span class="n">median</span><span class="p">,</span>
                 <span class="s2">"Premium %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">pe</span> <span class="o">/</span> <span class="n">median</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Peer low P/E"</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span>
+                <span class="s2">"Peer high P/E"</span><span class="p">:</span> <span class="n">high</span><span class="p">,</span>
+                <span class="s2">"Peer range position"</span><span class="p">:</span> <span class="n">relative</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
@@ -217,40 +245,60 @@
     <tr style="text-align: right;">
       <th>Ticker</th>
       <th>Session</th>
+      <th>Horizon</th>
+      <th>Basis</th>
       <th>Close</th>
       <th>FY+1 EPS USD</th>
       <th>Forward P/E</th>
       <th>Other two P/E</th>
       <th>Premium %</th>
+      <th>Peer low P/E</th>
+      <th>Peer high P/E</th>
+      <th>Peer range position</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>MSFT</td>
       <td>2026-11-25</td>
+      <td>+1y</td>
+      <td>normalized USD</td>
       <td>489.930</td>
       <td>24.228</td>
       <td>20.222</td>
       <td>25.744</td>
       <td>-21.449</td>
+      <td>17.856</td>
+      <td>33.632</td>
+      <td>Within peer range</td>
     </tr>
     <tr>
       <td>AAPL</td>
       <td>2026-11-25</td>
+      <td>+1y</td>
+      <td>normalized USD</td>
       <td>355.580</td>
       <td>10.573</td>
       <td>33.632</td>
       <td>19.039</td>
       <td>76.650</td>
+      <td>17.856</td>
+      <td>20.222</td>
+      <td>Above both</td>
     </tr>
     <tr>
       <td>GOOGL</td>
       <td>2026-11-25</td>
+      <td>+1y</td>
+      <td>normalized USD</td>
       <td>273.100</td>
       <td>15.295</td>
       <td>17.856</td>
       <td>26.927</td>
       <td>-33.689</td>
+      <td>20.222</td>
+      <td>33.632</td>
+      <td>Below both</td>
     </tr>
   </tbody>
 </table></div><h3>Follow one result row</h3><p><b>Row 1.</b> At the 2026-11-25 close, MSFT cost $489.930 per share against estimated EPS of $24.228: 20.222 times earnings. The other two averaged 25.744 times, a relative premium of -21.449%. Before treating a discount as an opportunity, check whether slower expected growth or a more capital-intensive business explains it.</p></section>
@@ -297,7 +345,21 @@
 39
 40
 41
-42</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">equity_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot</span>
@@ -314,6 +376,9 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common price session for all three companies"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Ticker"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need three distinct companies"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need matching FY+1 horizon and normalized USD EPS basis"</span><span class="p">)</span>
     <span class="n">firms</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span>
     <span class="n">close</span> <span class="o">=</span> <span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">firms</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span>
     <span class="n">eps</span> <span class="o">=</span> <span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">firms</span><span class="o">.</span><span class="n">avg</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)))</span>
@@ -321,16 +386,27 @@
     <span class="n">peers</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">ticker</span> <span class="ow">in</span> <span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
         <span class="n">others</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">ticker</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-        <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
-    <span class="n">median</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">peers</span><span class="p">)</span>
+        <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">others</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
+        <span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="n">relative</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">NA</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"string"</span><span class="p">)</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">median</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Within peer range"</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span> <span class="o">&amp;</span> <span class="n">pe</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">low</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Below both"</span>
+    <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span> <span class="o">&amp;</span> <span class="n">pe</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">high</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Above both"</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">firms</span><span class="p">[[</span><span class="s2">"Session"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">]]</span>
+        <span class="n">firms</span><span class="p">[[</span><span class="s2">"Session"</span><span class="p">,</span> <span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">]]</span>
         <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"avg"</span><span class="p">:</span> <span class="s2">"FY+1 EPS USD"</span><span class="p">})</span>
         <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
             <span class="o">**</span><span class="p">{</span>
                 <span class="s2">"Forward P/E"</span><span class="p">:</span> <span class="n">pe</span><span class="p">,</span>
                 <span class="s2">"Other two P/E"</span><span class="p">:</span> <span class="n">median</span><span class="p">,</span>
                 <span class="s2">"Premium %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">pe</span> <span class="o">/</span> <span class="n">median</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"Peer low P/E"</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span>
+                <span class="s2">"Peer high P/E"</span><span class="p">:</span> <span class="n">high</span><span class="p">,</span>
+                <span class="s2">"Peer range position"</span><span class="p">:</span> <span class="n">relative</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
@@ -339,7 +415,8 @@
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace Alphabet with another US technology stock. Before running live, write down why its business mix and fiscal calendar make it a better or worse comparison.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare each stock with the range spanned by both peers. Can a stock trade at a premium
+to the peer midpoint without being more expensive than both peers?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a three-company comparison, not a sector percentile or a Seeking Alpha grade. Fiscal year ends differ, and a premium can reflect growth, margins or risk rather than mispricing.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/100_walkforward_audit.html">← Capstone: audit a walk-forward ETF allocation</a><a class="" href="../lessons/102_price_scenarios.html">Next: What would have to be true for MSFT to be worth more? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
