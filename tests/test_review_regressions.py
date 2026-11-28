@@ -183,6 +183,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_equal_pair_counts_can_still_imply_impossible_portfolio_variance(self):
+        tape, pairs, audit = lesson(40).incoherent_case()
+        self.assertEqual(list(zip(pairs["Asset"], pairs["Peer"])),
+                         [("A", "B"), ("A", "C"), ("B", "C")])
+        self.assertEqual(pairs["Paired returns"].tolist(), [4, 4, 4])
+        np.testing.assert_allclose(pairs["Correlation"], [1, 1, -1])
+        self.assertEqual(audit["Common return rows"], 0)
+        self.assertEqual(len(tape), 12)
+        self.assertAlmostEqual(audit["Smallest eigenvalue"], -1)
+        self.assertAlmostEqual(audit["Implied variance (unit variance inputs)"], -3)
+
     def test_reversed_beta_is_not_reciprocal_and_constant_predictor_is_undefined(self):
         rows = lesson(41).direction_case().set_index("Case")
         self.assertEqual(rows["Pairs"].tolist(), [4, 4, 4])
