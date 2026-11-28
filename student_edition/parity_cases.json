@@ -1,0 +1,27 @@
+{
+  "cutoff_utc": "2025-02-07T16:00:00Z",
+  "underlying": "DEMO-EUROPEAN-INDEX",
+  "expiry": "2025-06-20",
+  "strike": "100",
+  "discount_factor": "0.98",
+  "cases": [
+    {
+      "name": "Midpoint differs, ranges overlap",
+      "call": {"bid": "5", "ask": "7", "observed_utc": "2025-02-07T15:59:55Z", "available_utc": "2025-02-07T15:59:56Z"},
+      "put": {"bid": "3", "ask": "4", "observed_utc": "2025-02-07T15:59:56Z", "available_utc": "2025-02-07T15:59:57Z"},
+      "forward": {"bid": "100.50", "ask": "101.50", "observed_utc": "2025-02-07T15:59:57Z", "available_utc": "2025-02-07T15:59:59Z"}
+    },
+    {
+      "name": "Ranges are separated",
+      "call": {"bid": "5", "ask": "7", "observed_utc": "2025-02-07T15:59:55Z", "available_utc": "2025-02-07T15:59:56Z"},
+      "put": {"bid": "3", "ask": "4", "observed_utc": "2025-02-07T15:59:56Z", "available_utc": "2025-02-07T15:59:57Z"},
+      "forward": {"bid": "99", "ask": "100", "observed_utc": "2025-02-07T15:59:57Z", "available_utc": "2025-02-07T15:59:59Z"}
+    },
+    {
+      "name": "One option quote is stale",
+      "call": {"bid": "5", "ask": "7", "observed_utc": "2025-02-07T15:58:00Z", "available_utc": "2025-02-07T15:58:01Z"},
+      "put": {"bid": "3", "ask": "4", "observed_utc": "2025-02-07T15:59:56Z", "available_utc": "2025-02-07T15:59:57Z"},
+      "forward": {"bid": "99", "ask": "100", "observed_utc": "2025-02-07T15:59:57Z", "available_utc": "2025-02-07T15:59:59Z"}
+    }
+  ]
+}

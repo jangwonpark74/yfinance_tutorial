@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>European option parity audit · Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Derivatives / Professional case</p>
+<h1>Is a parity gap large enough to survive both spreads?</h1>
+<p class="lede">The call and put midpoints imply a forward above the quoted forward midpoint. Compare the price ranges before treating the difference as a discrepancy.</p>
+<section><h2>1. Match the contracts and clocks</h2>
+<p>All quotes in the <a href="parity_cases.json">invented tape</a> refer to one underlying and expiry, with the same currency and settlement. The call and put are European-style and use the same strike, 100. Premiums are per underlying unit and the independently supplied discount factor to expiry is 0.98. At the cutoff, all observations must be available, no quote may be more than 30 seconds old, and their observation times must be within five seconds of one another. These limits are classroom choices, not market rules.</p>
+</section>
+<section><h2>2. Use opposite sides of the call and put</h2>
+<p>For matching European options and a forward with the same settlement, call premium minus put premium equals <var>D</var> × (<var>F</var> − <var>K</var>), where <var>D</var> is the discount factor. The implied forward lower end is <var>K</var> + (call bid − put ask) ÷ <var>D</var>; the upper end is <var>K</var> + (call ask − put bid) ÷ <var>D</var>. This takes the opposite, not the same, side of each option. See <a href="https://cdn.cboe.com/resources/indices/governance/Cboe_American_and_European-Style_Theoretical_Options_Calculation_Methodology.pdf">Cboe’s option calculation methodology</a> for the European-style implied-forward convention.</p>
+<p>With a call quoted 5–7 and a put quoted 3–4, the implied range is 101.0204–104.0816. It overlaps a forward quoted at 100.50–101.50 despite a midpoint gap of about +1.55. Against a forward of 99–100, the ranges are disjoint by 1.0204, before fees. A stale call withholds the comparison instead of producing an apparent gap.</p>
+<pre><code>python student_edition/parity_audit.py</code></pre>
+<p>The <a href="parity_audit.py">offline script</a> uses only Python’s standard library. Copy the tape, then change a current quote’s availability to one second after the cutoff and replay with <code>--input path/to/your-copy.json</code>. It should withhold that comparison. Changing only the midpoint is not an adequate quote test: inspect the two sides and their timestamps.</p>
+</section>
+<section><h2>3. Keep the conclusion narrow</h2>
+<p><strong>Production boundary.</strong> A disjoint range warrants investigation. This tape does not model trade size, fees, leg risk, forward credit or available funding; it is not an executable arbitrage or an order. The contract labels above are assumptions of the case. Do not apply European parity uncritically to American-style contracts, and do not substitute last trade times for option quote times. <a href="../lessons/43_option_spreads.html">Lab 43</a> shows a yfinance quote-quality check.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>
