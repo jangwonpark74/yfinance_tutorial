@@ -8,6 +8,58 @@ from test_advanced_labs import explore
 
 
 class EquityResearch(unittest.TestCase):
+    def test_surprise_excludes_an_early_observation_published_after_the_decision(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(22)
+        out = explore(22, frame.iloc[::-1]).set_index("Quarter")
+        self.assertAlmostEqual(out.at["2024-09-30", "EPS surprise"], 0.2)
+        self.assertAlmostEqual(out.at["2024-12-31", "Surprise %"], 100 / 3)
+        self.assertEqual(out.at["2025-03-31", "Vintage status"], "No consensus available by decision")
+        self.assertTrue(pd.isna(out.at["2025-03-31", "EPS surprise"]))
+        self.assertTrue(pd.isna(out.at["2025-03-31", "Consensus observed"]))
+        # A version first available exactly at the cutoff is eligible.
+        frame.loc[1, "Consensus available"] = "2024-10-30T19:59:00Z"
+        changed = explore(22, frame).set_index("Quarter")
+        self.assertAlmostEqual(changed.at["2024-09-30", "EPS surprise"], -0.1)
+
+    def test_surprise_missing_latest_forecast_is_not_backfilled(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(22)
+        frame.loc[1, ["Consensus available", "epsEstimate"]] = ["2024-10-30T19:59:00Z", None]
+        out = explore(22, frame).set_index("Quarter")
+        self.assertEqual(out.at["2024-09-30", "Vintage status"], "Selected vintage has no estimate")
+        self.assertTrue(pd.isna(out.at["2024-09-30", "Surprise %"]))
+        bad = frame.copy()
+        bad.loc[0, "Consensus available"] = "2024-10-28T17:59:00Z"
+        with self.assertRaisesRegex(ValueError, "available before"):
+            explore(22, bad)
+        bad = frame.copy()
+        bad.loc[0, "Decision time"] = bad.loc[0, "Release time"]
+        with self.assertRaisesRegex(ValueError, "decision must precede"):
+            explore(22, bad)
+
+    def test_surprise_uses_latest_eligible_correction_to_same_observation(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(22)
+        correction = frame.iloc[[0]].assign(epsEstimate=1.9, **{
+            "Consensus available": "2024-10-29T18:05:00Z",
+        })
+        updated = pd.concat([correction, frame], ignore_index=True)
+        row = explore(22, updated).set_index("Quarter").loc["2024-09-30"]
+        self.assertAlmostEqual(row["EPS surprise"], 0.1)
+        with self.assertRaisesRegex(ValueError, "duplicate consensus vintage"):
+            explore(22, pd.concat([updated, correction], ignore_index=True))
+
+    def test_surprise_zero_estimate_keeps_only_dollar_result_without_archive(self):
+        frame = pd.DataFrame({"Quarter": ["2025-12-31"], "epsActual": [0.2], "epsEstimate": [0]})
+        row = explore(22, frame).iloc[0]
+        self.assertAlmostEqual(row["EPS surprise"], 0.2)
+        self.assertTrue(pd.isna(row["Surprise %"]))
+        self.assertNotIn("Vintage status", row.index)
+
     def test_premium_excludes_self_and_needs_two_observable_peers(self):
         f = pd.DataFrame(
             {

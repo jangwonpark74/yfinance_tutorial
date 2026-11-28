@@ -234,9 +234,9 @@ By how much did reported GAAP EPS differ from its estimate?
 
 **Saved evidence:** `Surprise %` = **34.076** (row 1 of 4; captured 2026-11-27T15:21:55+00:00). [Lesson](../lessons/22_earnings_surprises.html) · [Calculation](../examples/22_earnings_surprises.py)
 
-**Financial cross-check:** Compare a smaller-than-forecast loss with a positive-earnings beat. Both can produce positive surprise percentages; neither guarantees positive earnings or a positive subsequent open.
+**Financial cross-check:** In the synthetic archive, check when each consensus became available, not just when it was observed. Look for a withheld surprise when the only forecast arrived late. Separately, a smaller-than-forecast loss can still be an earnings beat.
 
-**Limit:** The quarter label is not the release timestamp. A surprise computed here was not actionable at that quarter’s closing price.
+**Limit:** The quarter label is not the release timestamp. Live and saved Yahoo rows lack a verified pre-release consensus timestamp. Even with an archive, the actual EPS is an outcome known after the decision, not an input to a strategy.
 
 ### 23. Turn rating counts into a distribution
 

@@ -98,6 +98,18 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_surprise_case_excludes_post_cutoff_consensus_from_extracted_course(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / "surprise.csv"
+            subprocess.run(
+                [sys.executable, "examples/22_earnings_surprises.py", "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export).set_index("Quarter")
+        self.assertEqual(set(rows["Source mode"]), {PROVIDER})
+        self.assertAlmostEqual(rows.at["2024-09-30", "epsEstimate"], 1.8)
+        self.assertTrue(pd.isna(rows.at["2025-03-31", "EPS surprise"]))
+
     def test_ridge_case_exports_paired_intervals_from_the_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "ridge.csv"
