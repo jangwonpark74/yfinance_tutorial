@@ -907,6 +907,14 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_swapping_regression_directions_changes_beta_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/41_benchmark_beta.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Exact fit\s+4\s+2\.0+\s+0\.50*\s+1\.0+\s+1\.0+")
+        self.assertRegex(case.stdout, r"Noisy fit\s+4\s+2\.0+\s+0\.25\s+0\.50*\s+0\.50*")
+        self.assertRegex(case.stdout, r"Constant benchmark\s+4\s+NaN\s+0\.0+\s+NaN\s+NaN")
+
     def test_downside_beta_reconciles_subsets_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/69_downside_beta.py", "--csv", "downside.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

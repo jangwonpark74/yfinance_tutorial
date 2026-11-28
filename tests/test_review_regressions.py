@@ -183,6 +183,16 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_reversed_beta_is_not_reciprocal_and_constant_predictor_is_undefined(self):
+        rows = lesson(41).direction_case().set_index("Case")
+        self.assertEqual(rows["Pairs"].tolist(), [4, 4, 4])
+        np.testing.assert_allclose(rows["Asset on benchmark"].iloc[:2], [2, 2])
+        np.testing.assert_allclose(rows["Benchmark on asset"], [0.5, 0.25, 0])
+        np.testing.assert_allclose(rows["Slope product"].iloc[:2], [1, 0.5])
+        np.testing.assert_allclose(rows["Slope product"], rows["Correlation squared"], equal_nan=True)
+        self.assertTrue(pd.isna(rows.at["Constant benchmark", "Asset on benchmark"]))
+        self.assertTrue(pd.isna(rows.at["Constant benchmark", "Correlation squared"]))
+
     def test_identical_split_and_close_pair_do_not_identify_holder_return(self):
         rows = lesson(33).share_basis_case()
         same_pair = ["Previous close", "Event close", "Split ratio", "Price move %"]
