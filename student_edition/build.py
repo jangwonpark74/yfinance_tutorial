@@ -1,5 +1,6 @@
 """Build a standalone, offline student ZIP from teaching source and invented inputs."""
 from html import escape
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_site as guide  # noqa: E402 - direct script execution needs the checkout root above
 from examples.practice_data import PROVIDER, SCENARIO  # noqa: E402 - same checkout root
+from student_edition.verify import MANIFEST, verify  # noqa: E402 - same checkout root
 
 DEST = ROOT / "output" / "quant-research-student.zip"
 FILES = (
@@ -116,7 +118,10 @@ Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.
 def add(archive, name, data):
     entry = ZipInfo(name, date_time=(2025, 1, 1, 0, 0, 0))
     entry.external_attr = 0o100644 << 16
+    if isinstance(data, str):
+        data = data.encode("utf-8")
     archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+    return hashlib.sha256(data).hexdigest()
 
 
 def build(destination=DEST):
@@ -128,20 +133,29 @@ def build(destination=DEST):
         scratch = Path(temp.name)
     try:
         with ZipFile(scratch, "w") as archive:
+            digests = {}
+
+            def write(name, data):
+                if name in digests or name == MANIFEST:
+                    raise ValueError(f"duplicate or reserved student payload name: {name}")
+                digests[name] = add(archive, name, data)
+
             for name in FILES:
-                add(archive, name, (ROOT / name).read_bytes())
-            add(archive, "index.html", start_page(course))
+                write(name, (ROOT / name).read_bytes())
+            write("index.html", start_page(course))
             for lab in course:
-                add(archive, "examples/" + lab.path.name, lab.path.read_bytes())
+                write("examples/" + lab.path.name, lab.path.read_bytes())
                 data = {"lesson": lab.path.stem, "provider": PROVIDER, "scenario": SCENARIO,
                         "columns": list(lab.sample.columns),
                         "rows": json.loads(lab.sample.to_json(orient="values", double_precision=15))}
-                add(archive, "samples/" + lab.path.stem + ".json", json.dumps(data, allow_nan=False, indent=1) + "\n")
-                add(archive, lab.url, lesson_page(lab, course))
-            add(archive, "START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
+                write("samples/" + lab.path.stem + ".json", json.dumps(data, allow_nan=False, indent=1) + "\n")
+                write(lab.url, lesson_page(lab, course))
+            write("START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
                 "After step 5, open student_edition/trading_path.html for the seven-step paper-desk practicum.\n"
                 "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
                 "Source and design: examples/practice_data.py. No market-data subscription is included.\n")
+            add(archive, MANIFEST, json.dumps(digests, sort_keys=True, indent=2) + "\n")
+        verify(scratch)
         scratch.replace(destination)
     finally:
         scratch.unlink(missing_ok=True)

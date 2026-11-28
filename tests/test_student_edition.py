@@ -1,5 +1,6 @@
 """Check the actual customer archive, the editable examples and the capstone arithmetic."""
 import ast
+import hashlib
 import json
 import re
 import shlex
@@ -17,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from test_course import Links, ROOT
-from student_edition import build, capstone
+from student_edition import build, capstone, verify
 from practice_data import PROVIDER, SCENARIO, practice_frame
 
 
@@ -37,14 +38,40 @@ class StudentEdition(unittest.TestCase):
 
         with patch.object(Path, "open", course_source):
             result = build.build(Path(cls.tmp.name) / "student.zip")
+        cls.archive = result
         with ZipFile(result) as archive:
             cls.names = archive.namelist()
             archive.extractall(cls.unpacked)
 
+    def test_archive_manifest_matches_packaged_payload_and_verifier_runs(self):
+        expected = len(self.names) - 1
+        self.assertEqual(verify.verify(self.archive), expected)
+        proc = subprocess.run([sys.executable, str(ROOT / "student_edition/verify.py"), str(self.archive)],
+                              capture_output=True, check=True, text=True, timeout=15)
+        self.assertIn(f"Verified internal manifest for {expected} files", proc.stdout)
+        self.assertIn(hashlib.sha256(self.archive.read_bytes()).hexdigest(), proc.stdout)
+
+    def test_archive_verifier_rejects_changed_or_extra_members(self):
+        digest = hashlib.sha256(b"expected").hexdigest()
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "edited.zip"
+            for payload, extra, problem in (
+                (b"changed", False, "content digest mismatch"),
+                (b"expected", True, "member lists differ"),
+            ):
+                with self.subTest(problem=problem):
+                    with ZipFile(path, "w") as archive:
+                        archive.writestr("example.txt", payload)
+                        archive.writestr(verify.MANIFEST, json.dumps({"example.txt": digest}))
+                        if extra:
+                            archive.writestr("extra.txt", b"unlisted")
+                    with self.assertRaisesRegex(ValueError, problem):
+                        verify.verify(path)
+
     def test_artifact_contains_only_teaching_files_and_generated_inputs(self):
         # Keep an independent inventory. An added historical HTML/CSV/screenshot needs review.
         expected = {
-            "START-HERE.txt", "index.html", "pyproject.toml", "uv.lock",
+            "CONTENTS.sha256.json", "START-HERE.txt", "index.html", "pyproject.toml", "uv.lock",
             "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
             "assets/lab.js", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
             "assets/fonts/dm-sans-OFL.txt", "assets/fonts/stix-two-text-OFL.txt",
