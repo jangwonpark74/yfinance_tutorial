@@ -295,7 +295,7 @@ CHECKS = {
     ),
     '74_euler_risk': (
         'Risk share %',
-        'Sum the component contributions to recover total risk and compare them with capital shares. An asset that hedges the rest can contribute little or even negatively despite a positive dollar holding.',
+        'Sum the components to recover total volatility. Compare the existing risk share with the exact volatility change from a one-point weight increase funded by reducing the other sleeves.',
     ),
     '75_diversification_ratio': (
         'Diversification ratio',

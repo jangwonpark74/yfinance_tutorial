@@ -223,6 +223,23 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_euler_risk_reconciles_and_funded_shift_uses_both_sides(self):
+        assets = ["Risk", "Hedge"]
+        cov = pd.DataFrame([[.04, -.015], [-.015, .01]], index=assets, columns=assets)
+        w = pd.Series(.5, index=assets)
+        rows = lesson(74).decompose(cov, w).set_index("Asset")
+        self.assertAlmostEqual(rows["Risk share %"].sum(), 100)
+        self.assertAlmostEqual(rows["Vol contribution pp"].sum(), rows.at["Risk", "Portfolio vol %"])
+        self.assertLess(rows.at["Hedge", "Risk share %"], 0)
+        new = pd.Series([.49, .51], index=assets)
+        original = np.sqrt(w @ cov @ w)
+        self.assertAlmostEqual(rows.at["Hedge", "Funded shift exact pp"],
+                               100 * (np.sqrt(new @ cov @ new) - original))
+        self.assertAlmostEqual(rows.at["Hedge", "Funded shift estimate pp"],
+                               ((cov @ w)["Hedge"] - (cov @ w)["Risk"]) / original)
+        self.assertGreaterEqual(rows.at["Hedge", "Funded shift exact pp"],
+                                rows.at["Hedge", "Funded shift estimate pp"])
+
     def test_downside_beta_is_not_a_ratio_of_mean_returns(self):
         returns = pd.DataFrame({"SPY": [-.03, -.02, -.01, 0., .02, .04],
                                 "QQQ": [-.07, -.05, -.03, .01, .03, .07]})
