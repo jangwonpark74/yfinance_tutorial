@@ -551,6 +551,15 @@ class StudentEdition(unittest.TestCase):
         pd.testing.assert_series_equal(peers["Joint vs independent"], peers["Joint days"] / reference,
                                        check_names=False)
 
+    def test_rebalancing_wealth_gap_reconciles_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/72_rebalance_paths.py", "--csv", "mix.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "mix.csv")
+        gap = rows["Constant mix"] - rows["Buy and hold"]
+        explained = rows["Cumulative allocation effect"] + rows["Cumulative compounding effect"]
+        np.testing.assert_allclose(rows["Mix minus hold"], gap, atol=1e-9)
+        np.testing.assert_allclose(rows["Mix minus hold"], explained, atol=1e-9)
+
     def test_inverse_volatility_weights_and_risk_shares_reconcile_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/73_inverse_vol_weights.py", "--csv", "inv-vol.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

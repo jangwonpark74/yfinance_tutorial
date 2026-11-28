@@ -750,7 +750,7 @@ Do two equal-weight portfolios stay equivalent if only one rebalances?
 
 **Saved evidence:** `Constant mix` = **100.000** (row 1 of 25; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/72_rebalance_paths.html) · [Calculation](../examples/72_rebalance_paths.py)
 
-**Financial cross-check:** Follow the two accounts from the same starting wealth. A constant mix sells relative winners to rebalance; any gross advantage must pay for that extra trading.
+**Financial cross-check:** Add the cumulative allocation and compounding effects to recover the wealth gap per 100 starting units. Any gross advantage must still pay for the extra trading.
 
 **Limit:** Daily rebalancing is frictionless in this comparison. Any difference is path-dependent, not a guaranteed rebalancing premium.
 

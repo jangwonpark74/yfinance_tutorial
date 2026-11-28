@@ -189,8 +189,10 @@ QUANT_READINGS = {
     "72_rebalance_paths": (
         "The order of averaging and compounding is the experiment: average first for "
         "constant weights, compound first for drift. Both start at 100 and use identical "
-        "asset observations. The chart samples the already-computed daily paths.",
-        "On {Date}, constant mix is {Constant mix} versus {Buy and hold} for buy and hold.",
+        "asset observations. Value each return difference at buy-and-hold opening wealth, then "
+        "add what the mix earns on the prior wealth gap. The chart samples already-computed paths.",
+        "On {Date}, the wealth gap of {Mix minus hold} units comprises {Cumulative allocation effect} "
+        "from allocation and {Cumulative compounding effect} from compounding earlier differences.",
         4,
     ),
     "73_inverse_vol_weights": (
