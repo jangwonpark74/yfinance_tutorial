@@ -26,6 +26,27 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_analogue_selection_audits_bond_feature_and_ties_on_the_same_dates(self):
+        dates = pd.date_range("2024-01-01", periods=21).strftime("%Y-%m-%d")
+        train = pd.DataFrame(0.0, index=dates[:20], columns=ml.FEATURES)
+        train["SPY 1d %"] = [0.] * 10 + [1.] * 10
+        train["TLT 5d %"] = [10.] * 10 + [0.] * 10
+        train[ml.TARGET] = [1.] * 10 + [-1.] * 10
+        train["Outcome date"] = dates[1:]
+        query = pd.DataFrame(0.0, index=["2024-01-31"], columns=ml.FEATURES)
+        query["SPY 1d %"] = 0.4
+        query[ml.TARGET] = 3.0
+        reverse = train.iloc[::-1]  # tie-break does not depend on reference row order
+        with patch.object(ml, "dataset"), patch.object(ml, "split", return_value=(reverse, query)):
+            audit = explore(106, None)
+        self.assertEqual(audit["Neighbor date"].tolist(), list(dates[10:15]))
+        self.assertEqual(audit["Neighbor outcome date"].tolist(), list(dates[11:16]))
+        self.assertEqual(audit["Stock-only neighbor date"].tolist(), list(dates[:5]))
+        self.assertEqual(audit["Stock-only outcome date"].tolist(), list(dates[1:6]))
+        self.assertTrue(audit["Shared neighbor dates"].eq(0).all())
+        self.assertTrue(audit["Forecast %"].eq(-1).all())
+        self.assertTrue(audit["Stock-only forecast %"].eq(1).all())
+
     def test_nearest_frozen_state_can_still_be_far_from_every_training_member(self):
         columns = ["SPY 20d vol %", "TLT 5d %"]
         train = pd.DataFrame([[1., 1.], [3., 3.], [9., 9.], [11., 11.]],
