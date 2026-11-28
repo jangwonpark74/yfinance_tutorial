@@ -351,7 +351,7 @@ CHECKS = {
     ),
     '88_state_transitions': (
         'Transitions',
-        'Use the count of transitions out of the starting state as the denominator. A persistent state with few observed exits is not strong evidence that the next transition probability is stable.',
+        'For both windows use transitions out of each starting state as its denominator. Verify both calibration cutoffs precede the same evaluation dates and that the boundary transition is excluded.',
     ),
     '89_event_study': (
         'Forward %',

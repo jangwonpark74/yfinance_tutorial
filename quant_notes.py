@@ -343,9 +343,9 @@ QUANT_READINGS = {
         "The threshold is learned before counting later transitions. Divide each row by "
         "the number of departures from its own prior state, not by all observations. The "
         "resulting probabilities describe classified states, not hidden Markov model "
-        "posteriors.",
-        "From {Prior state}, {Transitions} transitions give a {Next high %}% observed "
-        "frequency of next-state High.",
+        "posteriors. The two window lengths freeze their own medians on the same first 40 dates.",
+        "From {Prior state}, the observed frequency of next-state High is {Next high %}% "
+        "at 20 observations versus {5-observation next high %}% at five.",
         1,
     ),
     "89_event_study": (
@@ -784,9 +784,9 @@ QUANT_VIEWS = {
         "bars",
         "Estimate empirical volatility-state transitions",
         "Prior state",
-        ("Next high %", "Next low %"),
-        "Conditional transition frequency · %",
-        "Within a populated prior-state row the two destination percentages sum to 100.",
+        ("Next high %", "5-observation next high %"),
+        "Conditional frequency of next-state High · %",
+        "The bars use identical dates but each model defines its own states. Use the table to check denominators.",
     ),
     89: (
         "bars",
