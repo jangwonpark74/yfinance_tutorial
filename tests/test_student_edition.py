@@ -496,6 +496,17 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", result)
         self.assertRegex(result, r"3\s+3\s+2\s+\+4\.00\s+\+5\.00\s+\+1\.00\s+-1\.00\s+-0\.20\s+\+2\.20")
 
+    def test_fiscal_roll_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/05_valuations.py", "--fiscal-roll-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Earlier fiscal end: 2030-12-31", result)
+        self.assertIn("Later fiscal end: 2031-12-31", result)
+        self.assertIn("Earlier fixed P/E: 12.50", result)
+        self.assertIn("Later fixed P/E: 12.50", result)
+        self.assertIn("Price effect: 2.00\nFiscal roll: -8.25\nRevision: -1.25", result)
+
     def test_multiple_bridge_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/05_valuations.py", "--multiple-case"],

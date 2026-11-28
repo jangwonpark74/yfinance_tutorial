@@ -34,6 +34,24 @@ class AdvancedLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one common"):
             module.contributor_bridge(old, new.assign(Currency="KRW"), first, second)
 
+    def test_rolling_multiple_can_change_without_a_change_on_the_same_fiscal_year(self):
+        module = load(next(EXAMPLES.glob("05_*.py")))
+        prices, cutoffs, reports, tape = module.fiscal_fixture()
+        audit = module.fiscal_roll(prices, cutoffs, reports, tape)
+        self.assertEqual((audit["Earlier fiscal end"], audit["Later fiscal end"]),
+                         ("2030-12-31", "2031-12-31"))
+        self.assertEqual(audit["Earlier rolling P/E"], 20)
+        self.assertEqual(audit["Earlier fixed P/E"], 12.5)
+        self.assertAlmostEqual(audit["Later fixed P/E"], 12.5)
+        for key, expected in (("Price effect", 2), ("Fiscal roll", -8.25), ("Revision", -1.25)):
+            self.assertAlmostEqual(audit[key], expected)
+        tape.loc[1, "Available"] = "2031-02-01T12:00:01Z"
+        withheld = module.fiscal_roll(prices, cutoffs, reports, tape)
+        self.assertTrue(pd.isna(withheld["Fiscal roll"]))
+        self.assertTrue(pd.isna(withheld["Earlier fixed P/E"]))
+        self.assertEqual(withheld["Earlier rolling P/E"], 20)
+        self.assertAlmostEqual(withheld["Later rolling P/E"], 12.5)
+
     def test_multiple_contraction_can_accompany_a_rising_price(self):
         module = load(next(EXAMPLES.glob("05_*.py")))
         rows = module.multiple_case().set_index("Case")
