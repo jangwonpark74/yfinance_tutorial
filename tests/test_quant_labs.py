@@ -806,6 +806,12 @@ class QuantLabs(unittest.TestCase):
         self.assertLess(after_shock.loc[26, "Exposure"], 1)
         self.assertAlmostEqual(after_shock.loc[26, "Managed estimate"], 0.10)
 
+    def test_portfolio_logs_require_aggregating_simple_returns_first(self):
+        rows = lesson(51).portfolio_log_case().set_index("Method")
+        np.testing.assert_allclose(rows["Ending value on 100"], [156.25, 100, 100])
+        np.testing.assert_allclose(rows["Log sum"], [2 * np.log1p(0.25), 0, 0],
+                                   atol=1e-14)
+
     def test_compounding_cancels_a_round_trip_without_summing_returns(self):
         f = panel({"SPY": [100, 125, 100]})
         out = lesson(51).explore(f).iloc[0]
