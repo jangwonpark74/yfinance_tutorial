@@ -21,6 +21,25 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_disjoint_five_interval_blocks_can_split_a_rolling_loss(self):
+        sample = panel({"Asset": [100, 100, 100, 100, 100, 80, 64, 64, 64, 64, 64]})
+        run = lesson(56).explore
+        row = run(sample.iloc[::-1]).iloc[0]
+        self.assertAlmostEqual(row["Worst day %"], -20)
+        self.assertAlmostEqual(row["Worst five %"], -36)
+        self.assertEqual(row["Five-day start"], "2024-01-02")
+        self.assertEqual(row["Five-day end"], "2024-01-07")
+        self.assertAlmostEqual(row["Worst disjoint five %"], -20)
+        self.assertEqual(row["Disjoint worst end"], "2024-01-06")
+        self.assertEqual([row["Rolling windows"], row["Disjoint blocks"]], [6, 2])
+        appended = panel({"Asset": sample["Asset"].tolist() + [32]})
+        trailing = run(appended).iloc[0]
+        self.assertAlmostEqual(trailing["Worst five %"], -50)
+        self.assertEqual(trailing["Disjoint blocks"], 2)
+        self.assertAlmostEqual(trailing["Worst disjoint five %"], -20)
+        with self.assertRaisesRegex(ValueError, "six observed closes"):
+            run(sample.iloc[:5])
+
     def test_turnover_cap_applies_to_orders_but_only_fills_change_holdings(self):
         run = lesson(95).execution_case
         choices = run().set_index("Stage")

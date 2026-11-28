@@ -223,7 +223,7 @@ CHECKS = {
     ),
     '56_multiday_loss': (
         'Five-day end',
-        'Start with the reported end date and reconstruct the five-session compounded loss. Adjacent five-day windows share four returns, so a run of bad windows need not be a run of separate crises.',
+        'Reconstruct the compounded return from the reported endpoints. A rolling stress window can straddle two disjoint blocks, and overlapping bad windows need not be separate crises.',
     ),
     '57_underwater_duration': (
         'Current spell',
