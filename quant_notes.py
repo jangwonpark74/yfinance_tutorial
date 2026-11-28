@@ -161,8 +161,10 @@ QUANT_READINGS = {
     "69_downside_beta": (
         "Recompute both covariance and benchmark variance after filtering. Dividing the "
         "downside covariance by the full-sample variance would not be the regression slope for "
-        "the downside subsample.",
-        "The {Subset} subset uses {Pairs} observations and gives beta {Beta}.",
+        "the downside subsample. Flat benchmark returns enter the all-days fit but not the up or down fit. "
+        "The ratio of mean returns divides the two subset means; it is not the fitted slope.",
+        "The {Subset} subset uses {Pairs} observations with {SPY daily SD %}% daily benchmark dispersion, "
+        "giving beta {Beta} and a mean-return ratio of {Mean return ratio}.",
         2,
     ),
     "70_hedge_validation": (

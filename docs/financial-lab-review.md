@@ -716,9 +716,9 @@ Which ETFs also had weak days when SPY was in its own lower tail?
 
 Does QQQ have the same fitted market sensitivity on both sides of zero?
 
-**Saved evidence:** `Pairs` = **212** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/69_downside_beta.html) · [Calculation](../examples/69_downside_beta.py)
+**Saved evidence:** `Pairs` = **212** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/69_downside_beta.html) · [Calculation](../examples/69_downside_beta.py)
 
-**Financial cross-check:** Check how many up-market and down-market observations support each slope. A difference between beta estimates may reflect a few influential dates rather than a stable asymmetric hedge.
+**Financial cross-check:** Reconcile up, down and flat counts to the all-days fit. Compare beta against the ratio of mean returns, then check the pair count and benchmark dispersion before inferring an asymmetry.
 
 **Limit:** This is conditional descriptive exposure, not a hedge you could select using tomorrow’s return sign.
 

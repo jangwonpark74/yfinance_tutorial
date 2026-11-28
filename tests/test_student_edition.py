@@ -383,6 +383,15 @@ class StudentEdition(unittest.TestCase):
         self.assertGreater(holdout["Start"], selection["Selection cutoff"])
         self.assertEqual(selection["Lookback"], holdout["Lookback"])
 
+    def test_downside_beta_reconciles_subsets_in_extracted_course(self):
+        subprocess.run([sys.executable, "examples/69_downside_beta.py", "--csv", "downside.csv"],
+                       cwd=self.unpacked, check=True, capture_output=True, timeout=10)
+        rows = pd.read_csv(self.unpacked / "downside.csv").set_index("Subset")
+        self.assertEqual(rows.loc[["Up", "Down", "Flat"], "Pairs"].sum(), rows.at["All", "Pairs"])
+        down = rows.loc["Down"]
+        self.assertAlmostEqual(down["Mean return ratio"], down["QQQ mean %"] / down["SPY mean %"])
+        self.assertTrue(pd.isna(rows.at["Flat", "Beta"]))
+
     def test_cost_sensitivity_reconciles_terminal_drag_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/96_cost_sensitivity.py", "--csv", "fees.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
