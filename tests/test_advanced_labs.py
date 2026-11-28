@@ -164,8 +164,14 @@ class AdvancedLabs(unittest.TestCase):
         self.assertAlmostEqual(pairs['Call IV %'].iloc[0], .001)
         self.assertTrue(pairs['Put minus call pp'].iloc[:2].isna().all())
         self.assertAlmostEqual(pairs['Put minus call pp'].iloc[2], 1.998)
-        for number in (11, 46):
-            rows = explore(number, f.loc[f.Side == 'call']).set_index('strike')
-            with self.subTest(number=number):
-                self.assertTrue(pd.isna(rows.loc[100, 'Screened IV %']))
-                self.assertEqual(rows.loc[101, 'Screened IV %'], 25)
+        calls = f.loc[f.Side == 'call'].copy()
+        rows = explore(11, calls).set_index('strike')
+        self.assertTrue(pd.isna(rows.loc[100, 'Screened IV %']))
+        self.assertEqual(rows.loc[101, 'Screened IV %'], 25)
+
+        # The term lesson outputs one call per maturity, not a cross-strike slice.
+        calls.loc[calls['strike'].eq(101), ['Expiry', 'Days', 'Target']] = ['B', 30, 30]
+        term = explore(46, calls).set_index('strike')
+        self.assertEqual(term.index.tolist(), [100, 101])
+        self.assertTrue(pd.isna(term.loc[100, 'Screened IV %']))
+        self.assertEqual(term.loc[101, 'Screened IV %'], 25)
