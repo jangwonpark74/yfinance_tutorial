@@ -479,6 +479,16 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_canary_gate_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/81_skip_month.py", "--canary-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("A | -0.895% | 18.83 | +0.200%", result)
+        self.assertIn("12:4:2:1: Defensive | 40/30/20/10: Offensive", result)
+        self.assertIn("Flat case: Defensive (exact zero)", result)
+        self.assertIn("Missing endpoint: Withheld", result)
+
     def test_leaf_order_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/115_tree_leaf.py", "--leaf-case"],

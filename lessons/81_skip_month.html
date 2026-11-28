@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Rank trailing momentum without the latest month"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A fund could lead over the past year mainly because it surged in the last few weeks. Another could have a longer record of strength despite a recent wobble. Leaving out the most recent month asks whether the ranking depends on that final burst.</p><p><strong>How to read this example.</strong> Compare the order of the funds with and without the last month. A ranking change tells you something about when performance occurred. It does not show that the recent move was a mistake, or that ignoring it will improve the next investment.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Use the three observed closes to multiply the two subwindow growth factors. Compare ranks on the same asset universe, and attribute the rank shift to returns excluded from the score.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Both scores start at the same price 252 observed intervals ago. The skip score ends 21 intervals before today. The full growth factor equals the skip-period factor times the last-month factor; you cannot remove the month by simply subtracting two simple returns. A hypothetical path of 100 → 120 → 108 gives +20% before the skipped month and +8% over the full window, with no change in the earlier history. The “month” here is a count of sessions, not a calendar month-end.</p><p>The two ranks use the same assets and average tied positions. A positive rank improvement means skipping the latest 21 intervals moves an asset closer to rank one. Look at the separately compounded return on those excluded intervals to explain the shift. The three dates identify observed closes; this is not a simulation of a strategy or evidence that the improved rank predicts higher returns.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Both scores start at the same price 252 observed intervals ago. The skip score ends 21 intervals before today. The full growth factor equals the skip-period factor times the last-month factor; you cannot remove the month by simply subtracting two simple returns. A hypothetical path of 100 → 120 → 108 gives +20% before the skipped month and +8% over the full window, with no change in the earlier history. The “month” here is a count of sessions, not a calendar month-end.</p><p>The two ranks use the same assets and average tied positions. A positive rank improvement means skipping the latest 21 intervals moves an asset closer to rank one. Look at the separately compounded return on those excluded intervals to explain the shift. The three dates identify observed closes; this is not a simulation of a strategy or evidence that the improved rank predicts higher returns.</p><p>The separate synthetic case, python examples/81_skip_month.py --canary-case, audits an absolute-momentum gate at exact calendar month labels rather than a relative rank. Keller&#x27;s Bold Asset Allocation working paper (2022, footnote 7, SSRN 4166845) uses 1-, 3-, 6- and 12-month net returns weighted 12:4:2:1 for its fast momentum score. Subtracting one from each price ratio changes the weighted gross sum by exactly 19. Thus the gross cutoff is 19, not zero, even though the same weights give the same cross-sectional ordering. In the case, the 18.83 gross sum means −0.895% normalized net momentum. Changing the weights to 40/30/20/10 yields +0.200% for the same canary.</p><p>This classroom gate uses two fictional canaries and treats zero as defensive by convention, rather than claiming to reproduce the paper&#x27;s strategy. Each endpoint must already be known and on a consistent adjustment basis. Missing endpoints withhold the entire gate; future months and nearby observations are not substitutes.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Momentum</dt><dd>Past cumulative performance used as a descriptive signal. A trailing 252-session return compares two historical endpoints, rather than forecasting an assured continuation.</dd><dt>Skip-month window</dt><dd>A momentum window ending 21 observed sessions before the current endpoint. The lab retains the same starting price, removing the recent segment from the comparison.</dd><dt>Session approximation</dt><dd>Using 21 and 252 observations as approximate trading-month and trading-year lengths. They are not exact calendar-month or calendar-year boundaries.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 81</p>
@@ -282,7 +282,73 @@
 39
 40
 41
-42</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -322,8 +388,64 @@
     <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Skip rank"</span><span class="p">,</span> <span class="s2">"Asset"</span><span class="p">])</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">canary_gate</span><span class="p">(</span><span class="n">tapes</span><span class="p">,</span> <span class="n">decision_month</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Use known month-end levels keyed by YYYY-MM, not row offsets."""</span>
+    <span class="n">as_of</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Period</span><span class="p">(</span><span class="n">decision_month</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"M"</span><span class="p">)</span>
+    <span class="n">months</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">as_of</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">)]</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">alternate</span> <span class="o">=</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">tape</span> <span class="ow">in</span> <span class="n">tapes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">tape</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">months</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">months</span><span class="p">,</span> <span class="p">[],</span> <span class="s2">"Withheld"</span><span class="p">,</span> <span class="s2">"Withheld"</span>
+        <span class="n">latest</span><span class="p">,</span> <span class="o">*</span><span class="n">lagged</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="n">m</span><span class="p">]))</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">months</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">latest</span><span class="p">,</span> <span class="o">*</span><span class="n">lagged</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"month-end levels must be positive"</span><span class="p">)</span>
+        <span class="n">ratios</span> <span class="o">=</span> <span class="p">[</span><span class="n">latest</span> <span class="o">/</span> <span class="n">price</span> <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">lagged</span><span class="p">]</span>
+        <span class="n">net</span> <span class="o">=</span> <span class="p">[</span><span class="n">ratio</span> <span class="o">-</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">ratio</span> <span class="ow">in</span> <span class="n">ratios</span><span class="p">]</span>
+        <span class="n">score</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">r</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
+        <span class="n">gross</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">r</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+        <span class="n">alt</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">r</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">alternate</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">alternate</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">alt</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">branch</span><span class="p">(</span><span class="n">scores</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Offensive"</span> <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">score</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"Defensive"</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">months</span><span class="p">,</span> <span class="p">[],</span> <span class="s2">"Withheld"</span><span class="p">,</span> <span class="s2">"Withheld"</span>
+    <span class="k">return</span> <span class="n">months</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">branch</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">),</span> <span class="n">branch</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">canary_fixture</span><span class="p">():</span>
+    <span class="c1"># Fix today's level at 100 and back out exact historic levels.</span>
+    <span class="n">months</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"2024-11"</span><span class="p">,</span> <span class="s2">"2024-09"</span><span class="p">,</span> <span class="s2">"2024-06"</span><span class="p">,</span> <span class="s2">"2023-12"</span><span class="p">)</span>
+    <span class="n">ratios</span> <span class="o">=</span> <span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">975</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"A"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"2024-12"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">r</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)}},</span>
+        <span class="s2">"B"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"2024-12"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">101</span><span class="p">))},</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">print_canary_case</span><span class="p">():</span>
+    <span class="n">tapes</span> <span class="o">=</span> <span class="n">canary_fixture</span><span class="p">()</span>
+    <span class="n">months</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">original</span><span class="p">,</span> <span class="n">alternate</span> <span class="o">=</span> <span class="n">canary_gate</span><span class="p">(</span><span class="n">tapes</span><span class="p">,</span> <span class="s2">"2024-12"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | current, 1m, 3m, 6m, 12m"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">months</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Canary | 12:4:2:1 net % | Raw gross sum (cutoff 19) | 40/30/20/10 net %"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">alt</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">alt</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"12:4:2:1: </span><span class="si">{</span><span class="n">original</span><span class="si">}</span><span class="s2"> | 40/30/20/10: </span><span class="si">{</span><span class="n">alternate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">flat</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Flat"</span><span class="p">:</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="mi">100</span><span class="p">)}</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flat case: </span><span class="si">{</span><span class="n">canary_gate</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-12'</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2"> (exact zero)"</span><span class="p">)</span>
+    <span class="k">del</span> <span class="n">tapes</span><span class="p">[</span><span class="s2">"A"</span><span class="p">][</span><span class="s2">"2024-09"</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing endpoint: </span><span class="si">{</span><span class="n">canary_gate</span><span class="p">(</span><span class="n">tapes</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-12'</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--canary-case"</span><span class="p">]:</span>
+        <span class="n">print_canary_case</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare ranks before and after skipping the recent month. Which recent moves explain the changes?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A four-ETF cross-section is for demonstration. Lookbacks are trading-session approximations, not calendar months.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/80_stress_attribution.html">← Attribute a portfolio’s worst observed session</a><a class="" href="../lessons/82_residual_momentum.html">Next: Strip out market exposure before scoring momentum →</a></nav></article></div></div>

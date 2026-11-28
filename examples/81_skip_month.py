@@ -23,7 +23,26 @@ improvement means skipping the latest 21 intervals moves an asset closer to rank
 Look at the separately compounded return on those excluded intervals to explain
 the shift. The three dates identify observed closes; this is not a simulation of
 a strategy or evidence that the improved rank predicts higher returns.
+
+The separate synthetic case, python examples/81_skip_month.py --canary-case, audits an
+absolute-momentum gate at exact calendar month labels rather than a relative rank.
+Keller's Bold Asset Allocation working paper (2022, footnote 7, SSRN 4166845) uses
+1-, 3-, 6- and 12-month net returns weighted 12:4:2:1 for its fast momentum score.
+Subtracting one from each price ratio changes the weighted gross sum by exactly 19.
+Thus the gross cutoff is 19, not zero, even though the same weights give the same
+cross-sectional ordering. In the case, the 18.83 gross sum means −0.895% normalized
+net momentum. Changing the weights to 40/30/20/10 yields +0.200% for the same canary.
+
+This classroom gate uses two fictional canaries and treats zero as defensive by
+convention, rather than claiming to reproduce the paper's strategy. Each endpoint
+must already be known and on a consistent adjustment basis. Missing endpoints
+withhold the entire gate; future months and nearby observations are not substitutes.
 """
+
+from fractions import Fraction
+import sys
+
+import pandas as pd
 
 import lab
 import quant_input as q
@@ -65,5 +84,61 @@ def explore(frame):
     return out.sort_values(["Skip rank", "Asset"])
 
 
+def canary_gate(tapes, decision_month):
+    """Use known month-end levels keyed by YYYY-MM, not row offsets."""
+    as_of = pd.Period(decision_month, freq="M")
+    months = [str(as_of - m) for m in (0, 1, 3, 6, 12)]
+    weights = (12, 4, 2, 1)
+    alternate = (40, 30, 20, 10)
+    rows = []
+    for name, tape in tapes.items():
+        if any(tape.get(m) is None for m in months):
+            return months, [], "Withheld", "Withheld"
+        latest, *lagged = [Fraction(str(tape[m])) for m in months]
+        if min(latest, *lagged) <= 0:
+            raise ValueError("month-end levels must be positive")
+        ratios = [latest / price for price in lagged]
+        net = [ratio - 1 for ratio in ratios]
+        score = sum(w * r for w, r in zip(weights, net, strict=True)) / sum(weights)
+        gross = sum(w * r for w, r in zip(weights, ratios, strict=True))
+        alt = sum(w * r for w, r in zip(alternate, net, strict=True)) / sum(alternate)
+        rows.append((name, score, gross, alt))
+
+    def branch(scores):
+        return "Offensive" if all(score > 0 for score in scores) else "Defensive"
+
+    if not rows:
+        return months, [], "Withheld", "Withheld"
+    return months, rows, branch(r[1] for r in rows), branch(r[3] for r in rows)
+
+
+def canary_fixture():
+    # Fix today's level at 100 and back out exact historic levels.
+    months = ("2024-11", "2024-09", "2024-06", "2023-12")
+    ratios = (Fraction(975, 1000), Fraction(101, 100), Fraction(102, 100), Fraction(105, 100))
+    return {
+        "A": {"2024-12": 100, **{m: 100 / r for m, r in zip(months, ratios, strict=True)}},
+        "B": {"2024-12": 100, **dict.fromkeys(months, Fraction(10_000, 101))},
+    }
+
+
+def print_canary_case():
+    tapes = canary_fixture()
+    months, rows, original, alternate = canary_gate(tapes, "2024-12")
+    print("Original synthetic teaching data | current, 1m, 3m, 6m, 12m")
+    print(", ".join(months))
+    print("Canary | 12:4:2:1 net % | Raw gross sum (cutoff 19) | 40/30/20/10 net %")
+    for name, score, gross, alt in rows:
+        print(f"{name} | {float(100 * score):+.3f}% | {float(gross):.2f} | {float(100 * alt):+.3f}%")
+    print(f"12:4:2:1: {original} | 40/30/20/10: {alternate}")
+    flat = {"Flat": dict.fromkeys(months, 100)}
+    print(f"Flat case: {canary_gate(flat, '2024-12')[2]} (exact zero)")
+    del tapes["A"]["2024-09"]
+    print(f"Missing endpoint: {canary_gate(tapes, '2024-12')[2]}")
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--canary-case"]:
+        print_canary_case()
+    else:
+        lab.run(__file__, fetch, explore)
