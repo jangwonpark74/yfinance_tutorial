@@ -131,7 +131,7 @@ CHECKS = {
     ),
     '33_split_events': (
         'Split recorded',
-        'On the split date, ask whether prices already use post-split share units. Changing shares and retrospectively restating prices must not produce a windfall from the split itself.',
+        'Compare the supplied close move with the intentionally wrong double adjustment on the split row. Verify share basis independently; a large or small observed price move does not prove the basis.',
     ),
     '34_intraday_vwap': (
         'VWAP proxy',

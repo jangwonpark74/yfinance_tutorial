@@ -40,6 +40,22 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(lab=number, case='repeated oldest session'), self.assertRaisesRegex(ValueError, 'unique'):
                 explore(pd.concat([frame.iloc[:1], frame], ignore_index=True))
 
+    def test_split_audit_keeps_unknown_actions_and_quantifies_double_adjustment(self):
+        frame = pd.DataFrame({
+            "Date": pd.date_range("2025-01-06", periods=7).strftime("%Y-%m-%d"),
+            "Close": [50, 50, 50, 50, 50, np.nan, 50],
+            "Stock Splits": [0, 2, 0.5, -1, np.inf, np.nan, 2],
+        })
+        rows = lesson(33).explore(frame)
+        wrong = rows["Double-adjusted move % (wrong)"]
+        self.assertFalse(rows.at[0, "Split recorded"])
+        self.assertTrue(rows.at[1, "Split recorded"])
+        self.assertEqual(rows.at[1, "Price move %"], 0)
+        self.assertEqual(wrong.at[1], 100)
+        self.assertEqual(wrong.at[2], -50)
+        self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
+        self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
+
     def test_a_bad_close_invalidates_both_adjacent_returns_but_not_the_peer(self):
         dates = ['2025-01-06', '2025-01-07', '2025-01-08', '2025-01-09']
         for bad in (0, -1, np.inf, np.nan):

@@ -15,8 +15,8 @@
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Audit a stock split in price history"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A stock split is like cutting the same cake into more slices. A shareholder receives more shares, each representing a smaller part of the company; the split alone does not create a windfall or wipe out wealth.</p><p><strong>How to read this example.</strong> Check the split event beside the historical prices. A data provider may already restate earlier prices in today’s share units, even in its ordinary close column. Applying the split again would manufacture a jump that shareholders never experienced.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> On the split date, ask whether prices already use post-split share units. Changing shares and retrospectively restating prices must not produce a windfall from the split itself.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A split changes the unit of ownership, not the claim on the company. Suppose one $100 share becomes two $50 shares. The position still totals $100. If the provider has already restated earlier closes to the new share unit, both closes in that example read $50. The split field can therefore be positive on a day with no mechanical price move. Dividing the restated series by the split ratio again would manufacture a return.</p></section>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare the supplied close move with the intentionally wrong double adjustment on the split row. Verify share basis independently; a large or small observed price move does not prove the basis.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A split changes the unit of ownership, not the claim on the company. Suppose one $100 share becomes two $50 shares. The position still totals $100. If the provider has already restated earlier closes to the new share unit, both closes in that example read $50. The split field can therefore be positive on a day with no mechanical price move. Dividing the restated previous close by the split ratio again would manufacture a return. If both supplied closes are $50 and the factor is 2-for-1, that mistake reports $50 / $25 − 1 = +100%, not the observed 0%. The counterfactual is not a way to infer the provider’s share basis from price movements. A missing or invalid action entry is not evidence of no split.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Stock split / split factor</dt><dd>A change in the number of shares per existing share. A 10-for-1 factor describes ten new shares for one old share; it is not a tenfold investment return.</dd><dt>Corporate action</dt><dd>An issuer event affecting shares or distributions, such as a split or dividend. The action column records the event separately from the price series.</dd><dt>Historical share basis</dt><dd>The share units used to express past prices. Ordinary Close can already reflect splits even with auto-adjust disabled, so applying the split factor again can distort the history.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 33</p>
@@ -101,7 +101,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>gt(0)</code> identifies a positive split factor; the following <code>.where()</code> keeps an unknown action distinct from a known zero. <code>pct_change()</code> uses the supplied close on each side of the event without applying that factor again. The factor is share-count information, not the day’s return.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>33_split_events.py</span></div>
+<p>The price move uses the supplied close on each side without applying the split. On a valid event row, multiply the close growth factor by the split factor to show what dividing an already restated prior close again would do. Unknown actions stay distinct from a recorded zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>33_split_events.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -111,14 +111,20 @@
 7
 8
 9
-10</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">valid_action</span> <span class="o">=</span> <span class="n">factor</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">factor</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">split</span> <span class="o">=</span> <span class="n">factor</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid_action</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
         <span class="o">**</span><span class="p">{</span>
-            <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">]</span>
-            <span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()),</span>
-            <span class="s2">"Price move %"</span><span class="p">:</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">split</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"boolean"</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid_action</span><span class="p">),</span>
+            <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">change</span><span class="p">,</span>
+            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -131,6 +137,7 @@
       <th>Stock Splits</th>
       <th>Split recorded</th>
       <th>Price move %</th>
+      <th>Double-adjusted move % (wrong)</th>
     </tr>
   </thead>
   <tbody>
@@ -140,6 +147,7 @@
       <td>0.000</td>
       <td>False</td>
       <td>—</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>2024-06-07</td>
@@ -147,6 +155,7 @@
       <td>0.000</td>
       <td>False</td>
       <td>-0.091</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>2024-06-10</td>
@@ -154,6 +163,7 @@
       <td>10.000</td>
       <td>True</td>
       <td>0.746</td>
+      <td>907.461</td>
     </tr>
     <tr>
       <td>2024-06-11</td>
@@ -161,6 +171,7 @@
       <td>0.000</td>
       <td>False</td>
       <td>-0.723</td>
+      <td>—</td>
     </tr>
     <tr>
       <td>2024-06-12</td>
@@ -168,9 +179,10 @@
       <td>0.000</td>
       <td>False</td>
       <td>3.548</td>
+      <td>—</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> On 2024-06-10 the split field is 10.000, the flag is True, and the price move is 0.746%. Compare the last figure to adjacent close values: it comes from prices, not from converting the split factor to percent.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> On 2024-06-10 the split field is 10.000. The supplied closes give 0.746%; the deliberately wrong second adjustment would give 907.461%. A blank counterfactual is expected on a nonsplit row or when a price is missing.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/33_split_events.py">33_split_events.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>33_split_events.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -199,7 +211,12 @@
 24
 25
 26
-27</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+27
+28
+29
+30
+31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"history(actions=True)"</span><span class="p">,</span> <span class="s2">"Split event and price context"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -214,12 +231,15 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">valid_action</span> <span class="o">=</span> <span class="n">factor</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">factor</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">split</span> <span class="o">=</span> <span class="n">factor</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid_action</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
         <span class="o">**</span><span class="p">{</span>
-            <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">]</span>
-            <span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-            <span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()),</span>
-            <span class="s2">"Price move %"</span><span class="p">:</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">split</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"boolean"</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid_action</span><span class="p">),</span>
+            <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">change</span><span class="p">,</span>
+            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span>
 

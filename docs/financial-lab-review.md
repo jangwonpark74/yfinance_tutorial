@@ -348,7 +348,7 @@ How does Yahoo represent NVIDIA’s split in June 2024?
 
 **Saved evidence:** `Split recorded` = **False** (row 1 of 5; captured 2026-11-27T15:23:00+00:00). [Lesson](../lessons/33_split_events.html) · [Calculation](../examples/33_split_events.py)
 
-**Financial cross-check:** On the split date, ask whether prices already use post-split share units. Changing shares and retrospectively restating prices must not produce a windfall from the split itself.
+**Financial cross-check:** Compare the supplied close move with the intentionally wrong double adjustment on the split row. Verify share basis independently; a large or small observed price move does not prove the basis.
 
 **Limit:** Yahoo ordinary closes can already reflect splits. The absence of an event inside a narrow window does not establish as-traded share units.
 
