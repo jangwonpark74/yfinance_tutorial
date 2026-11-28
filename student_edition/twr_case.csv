@@ -1,0 +1,4 @@
+event_utc,event,value_before,external_flow,value_after
+2025-01-06T21:00:00Z,start,100,0,100
+2025-01-07T15:00:00Z,flow,90,110,200
+2025-01-08T21:00:00Z,end,220,0,220

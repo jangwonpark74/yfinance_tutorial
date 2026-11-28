@@ -79,6 +79,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/trading_path.html", "student_edition/desk_practicum.py",
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
+            "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
             "docs/option-strategy-desk.md",
             *("examples/" + name + ".py" for name in ("lab", "practice_data", "quant_input", "ml_input",
                                                       "equity_input", "chain_input", "option_desk", "trade_replay", "strategy_replay", "holding_period", "tail_risk", "volatility_input")),
@@ -111,7 +112,9 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 169)
+        self.assertEqual(len(pages), 170)
+        self.assertIn("student_edition/twr_audit.html", pages[self.unpacked / "index.html"].targets)
+        self.assertIn("twr_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("student_edition/fx_performance.html", pages[self.unpacked / "index.html"].targets)
         self.assertIn('student_edition/trading_path.html', pages[self.unpacked / 'index.html'].targets)
         self.assertIn('trading_path.html', pages[self.unpacked / 'student_edition/workbook.html'].targets)
@@ -337,6 +340,40 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_twr_audit_runs_from_the_extracted_course(self):
+        command = [sys.executable, "student_edition/twr_audit.py"]
+        opts = dict(cwd=self.unpacked, capture_output=True, text=True, timeout=10)
+        baseline = subprocess.run(command, check=True, **opts)
+        self.assertIn("Time-weighted return: -1.00%", baseline.stdout)
+        self.assertIn("Raw balance change (not a performance return): +120.00%", baseline.stdout)
+        self.assertIn("(currency units): +10.00", baseline.stdout)
+        self.assertIn("0.900000", baseline.stdout)
+        self.assertIn("1.100000", baseline.stdout)
+
+        ledger = (self.unpacked / "student_edition/twr_case.csv").read_text()
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "edited.csv"
+            for name, text, expected_twr, expected_pnl in (
+                ("withdrawal", ledger.replace("90,110,200", "90,-50,40").replace("220,0,220", "44,0,44"),
+                 "-1.00%", "-6.00"),
+                ("no flow", "\n".join(line for line in ledger.splitlines() if ",flow," not in line),
+                 "+120.00%", "+120.00"),
+            ):
+                with self.subTest(name=name):
+                    edited.write_text(text)
+                    result = subprocess.run(command + ["--input", str(edited)], check=True, **opts)
+                    self.assertIn(f"Time-weighted return: {expected_twr}", result.stdout)
+                    self.assertIn(f"(currency units): {expected_pnl}", result.stdout)
+            for bad, reason in ((",110,200", "complete flow record"),
+                                ("90,110,201", "does not reconcile")):
+                with self.subTest(bad=bad):
+                    edited.write_text(ledger.replace("90,110,200", bad))
+                    result = subprocess.run(command + ["--input", str(edited)], **opts)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("Exact TWR withheld", result.stderr)
+                    self.assertIn(reason, result.stderr)
+                    self.assertEqual(result.stdout, "")
 
     def test_practitioner_drills_run_from_the_extracted_course(self):
         proc = subprocess.run([sys.executable, 'student_edition/desk_practicum.py'], cwd=self.unpacked,
