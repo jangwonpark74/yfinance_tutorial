@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call quote convexity · Field Guide</title><link rel="stylesheet" href="../assets/course.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Course"><a class="brand" href="../index.html">Quant Research Field Guide</a>
+<a href="trading_path.html">Quant trading practicum</a></nav></header>
+<main id="main">
+<p class="kicker">Derivatives research / Professional case</p>
+<h1>Check call-price convexity before fitting a volatility model</h1>
+<p class="lede">A negative midpoint butterfly may be a spread effect. Check whether any prices within three synchronized quote bands can satisfy local convexity.</p>
+<section><h2>1. Match contracts and derive the legs</h2>
+<p>Use the <a href="convexity_cases.json">synthetic tape</a>. Match the underlying, expiry, settlement, currency, multiplier and deliverable of three European calls. A usable quote was observed no later than its availability or the cutoff; it is at most 30 seconds old, and the three observations lie within five seconds. These are classroom limits, not rules for every venue.</p>
+<p>At strikes 90, 100 and 120, the gaps are 10 and 20. The outer calls must be weighted in the opposite proportion, giving the smallest integer package +2, −3, +1. The terminal payoff is zero below 90 and above 120, and reaches 20 at 100, before applying the contract multiplier. Prices consistent with that nonnegative payoff give the package a nonnegative value. See <a href="https://wrap.warwick.ac.uk/id/eprint/32556/">Davis and Hobson on option price consistency</a>.</p>
+</section>
+<section><h2>2. Use the bid and ask on the correct side</h2>
+<p>For the lowest package value, use bid on positive legs and ask on the negative leg; reverse the sides for the highest value. In the first case the midpoint is −1.00, but the band runs from −2.50 to +0.50. A convex set of prices is possible. Raise just the middle bid to 9.10 and even the best package value is −0.70. An upper bound of exactly zero is still feasible. All values are in premium units before the multiplier.</p>
+<pre><code>python student_edition/convexity_audit.py</code></pre>
+<p>Run the <a href="convexity_audit.py">standard-library audit</a> from the course root. Copy the tape, set one availability timestamp after the cutoff, and rerun with <code>--input path/to/your-copy.json</code>. The affected comparison should be withheld.</p>
+</section>
+<section><h2>3. Do not overread a local check</h2>
+<p>A failure flags this strike triple for investigation. A pass does not certify the rest of the expiry or surface. The tape contains no depth, fill, fee or funding evidence, so this is not an execution claim. Continue with the <a href="parity_audit.html">call/put parity audit</a> and <a href="../lessons/46_iv_term_structure.html">Lab 46 on IV selection</a>.</p>
+</section>
+</main><footer>Student edition · Original synthetic teaching data</footer></body>
+</html>

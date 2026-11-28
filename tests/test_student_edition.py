@@ -84,6 +84,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/daily_reset_audit.html", "student_edition/daily_reset_audit.py", "student_edition/daily_reset_cases.json",
             "student_edition/settlement_audit.html", "student_edition/settlement_audit.py", "student_edition/settlement_cases.json",
             "student_edition/parity_audit.html", "student_edition/parity_audit.py", "student_edition/parity_cases.json",
+            "student_edition/convexity_audit.html", "student_edition/convexity_audit.py", "student_edition/convexity_cases.json",
             "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
             "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
             "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
@@ -130,7 +131,7 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 177)
+        self.assertEqual(len(pages), 178)
         self.assertIn("fx_hedge_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("daily_reset_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("settlement_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
@@ -432,6 +433,28 @@ class StudentEdition(unittest.TestCase):
             edited.write_text(json.dumps(tape))
             wrong_rule = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout.splitlines()
             self.assertTrue(wrong_rule[5].endswith("Pending official mark | Unavailable"))
+
+    def test_call_convexity_uses_unequal_strikes_exact_bands_and_matched_quotes(self):
+        cmd = [sys.executable, "student_edition/convexity_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        output = subprocess.run(cmd, **opts).stdout
+        self.assertIn("legs +2/-3/+1; midpoint -1.00; band [-2.50, +0.50]; POSSIBLE", output)
+        self.assertIn("midpoint -1.60; band [-2.50, -0.70]; INCONSISTENT", output)
+        tape = json.loads((self.unpacked / "student_edition/convexity_cases.json").read_text())
+        base = tape["cases"][0]
+        tape["cases"] = [json.loads(json.dumps(base)) for _ in range(4)]
+        tape["cases"][0]["calls"][0]["ask"] = "11.95"
+        tape["cases"][1]["calls"][1]["available_utc"] = "2025-02-07T16:00:01Z"
+        tape["cases"][2]["calls"][0]["observed_utc"] = "2025-02-07T15:59:50Z"
+        tape["cases"][3]["calls"][2]["settlement"] = "AM cash"
+        with TemporaryDirectory() as folder:
+            edited = Path(folder) / "quotes.json"
+            edited.write_text(json.dumps(tape))
+            changed = subprocess.run(cmd + ["--input", str(edited)], **opts).stdout
+        self.assertIn("band [-2.50, +0.00]; POSSIBLE", changed)
+        self.assertIn("quote was not usable at the cutoff", changed)
+        self.assertIn("quote observations too far apart", changed)
+        self.assertIn("call contract terms do not match", changed)
 
     def test_european_parity_uses_quote_sides_and_withholds_stale_inputs(self):
         cmd = [sys.executable, "student_edition/parity_audit.py"]

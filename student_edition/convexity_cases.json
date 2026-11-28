@@ -1,0 +1,105 @@
+{
+  "cutoff_utc": "2025-02-07T16:00:00Z",
+  "cases": [
+    {
+      "name": "Midpoint fails",
+      "calls": [
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "90",
+          "bid": "11.80",
+          "ask": "12.20",
+          "observed_utc": "2025-02-07T15:59:56Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        },
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "100",
+          "bid": "8.70",
+          "ask": "9.30",
+          "observed_utc": "2025-02-07T15:59:57Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        },
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "120",
+          "bid": "1.80",
+          "ask": "2.20",
+          "observed_utc": "2025-02-07T15:59:58Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        }
+      ]
+    },
+    {
+      "name": "Bands fail",
+      "calls": [
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "90",
+          "bid": "11.80",
+          "ask": "12.20",
+          "observed_utc": "2025-02-07T15:59:56Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        },
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "100",
+          "bid": "9.10",
+          "ask": "9.30",
+          "observed_utc": "2025-02-07T15:59:57Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        },
+        {
+          "underlying": "DEMO",
+          "kind": "call",
+          "style": "European",
+          "expiry": "2025-03-21",
+          "settlement": "PM cash",
+          "currency": "USD",
+          "multiplier": "100",
+          "deliverable": "DEMO cash index points",
+          "strike": "120",
+          "bid": "1.80",
+          "ask": "2.20",
+          "observed_utc": "2025-02-07T15:59:58Z",
+          "available_utc": "2025-02-07T15:59:59Z"
+        }
+      ]
+    }
+  ]
+}
