@@ -5,7 +5,7 @@ How much does the risk estimate depend on extreme returns?
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Compare sample standard deviation to a normal-consistent median absolute deviation.
 
-Inject a single extreme observation and compare the two estimators.
+Replace the last return with a hypothetical 15% loss and compare how both estimates change.
 
 A robust estimate describes central dispersion and can understate the size of genuine tail exposures.
 
@@ -16,6 +16,11 @@ Median absolute deviation instead finds the typical distance from the median ret
 multiplier 1.4826 puts MAD on the standard-deviation scale for a normal distribution; it is
 not a universal conversion for heavy tails. For instance, a series with most days exactly
 flat can have zero MAD and still contain a large crash. Robust does not mean comprehensive.
+
+The stress replaces the final observed return with −15% for each asset. It does not
+add a day or rewrite any input prices. The historical estimates and the counterfactual
+thus use the same number of returns. Both scales use the same √252 convention; a
+stress estimate is not a forecast and does not say the loss actually occurred.
 """
 
 import numpy as np
@@ -33,13 +38,28 @@ def fetch():
     return q.adjusted("SPY", "QQQ", "TLT", "GLD")
 
 
+def scales(returns):
+    mad = returns.sub(returns.median()).abs().median()
+    scale = 100 * np.sqrt(252)
+    return scale * returns.std(ddof=1), scale * 1.4826 * mad
+
+
 def explore(frame):
     r = q.returns(frame)
-    mad = r.sub(r.median()).abs().median()
-    scale = 100 * np.sqrt(252)
-    return q.by_asset(
-        {"Sample vol %": scale * r.std(), "MAD vol %": scale * 1.4826 * mad}
-    )
+    sample, mad = scales(r)
+    stressed = r.copy()
+    stressed.iloc[-1] = -0.15
+    stress_sample, stress_mad = scales(stressed)
+    return q.by_asset({
+        "Sample vol %": sample,
+        "MAD vol %": mad,
+        "Stress sample vol %": stress_sample,
+        "Stress MAD vol %": stress_mad,
+        "Sample change pp": stress_sample - sample,
+        "MAD change pp": stress_mad - mad,
+        "Replaced return end": r.index[-1],
+        "Observations": len(r),
+    })
 
 
 if __name__ == "__main__":

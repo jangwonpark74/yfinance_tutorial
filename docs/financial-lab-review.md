@@ -658,7 +658,7 @@ How much does the risk estimate depend on extreme returns?
 
 **Saved evidence:** `MAD vol %` = **11.271** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/63_robust_scale.html) · [Calculation](../examples/63_robust_scale.py)
 
-**Financial cross-check:** Stress one return while leaving the median largely unchanged. The robust estimate can stay calm while the conventional estimate jumps; neither result makes that extreme loss irrelevant.
+**Financial cross-check:** Replace one return without changing the observation count. The robust estimate can stay unchanged while measured sample volatility jumps; neither result makes the hypothetical loss irrelevant.
 
 **Limit:** A robust estimate describes central dispersion and can understate the size of genuine tail exposures.
 

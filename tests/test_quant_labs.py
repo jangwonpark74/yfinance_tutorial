@@ -21,6 +21,23 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_robust_scale_stress_replaces_one_return_without_adding_days(self):
+        moves = np.array([-0.0625, 0.0625, 0, 0, 0, 0.0625, -0.0625])
+        sample = panel({"Variable": 100 * np.r_[1, np.cumprod(1 + moves)], "Flat": 100.0})
+        rows = lesson(63).explore(sample.iloc[::-1]).set_index("Asset")
+        row = rows.loc["Variable"]
+        self.assertEqual(row["Observations"], len(moves))
+        self.assertEqual(row["Replaced return end"], sample.iloc[-1]["Date"])
+        stressed = moves.copy()
+        stressed[-1] = -0.15
+        scale = 100 * np.sqrt(252)
+        self.assertAlmostEqual(row["Sample vol %"], scale * moves.std(ddof=1))
+        self.assertAlmostEqual(row["Stress sample vol %"], scale * stressed.std(ddof=1))
+        self.assertGreater(row["Sample change pp"], 0)
+        self.assertAlmostEqual(row["MAD change pp"], 0)
+        self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
+        self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
+
     def test_hac_bandwidth_changes_uncertainty_without_changing_the_mean(self):
         moves = np.array([0.0625, -0.0625] * 6)
         sample = panel({"A": 100 * np.r_[1, np.cumprod(1 + moves)]})
