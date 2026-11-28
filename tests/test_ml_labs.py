@@ -26,6 +26,20 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_probability_budget_reconciles_to_actual_cash_spent(self):
+        module = load(next(EXAMPLES.glob("120_*.py")))
+        np.testing.assert_allclose(module.cash_fraction([.5, .55, .6, .7, .9]), [0, .25, .5, 1, 1])
+        self.assertEqual(float(module.cash_fraction(.70)), 1)
+        audit = module.budget_case()
+        self.assertEqual(audit["Requested"].tolist(), [24, 24, 0])
+        self.assertEqual(audit["Filled"].tolist(), [24, 0, 0])
+        np.testing.assert_allclose(audit["Reserved USD"], [2449.224, 2449.224, 0])
+        np.testing.assert_allclose(audit["Spent USD"], [2401.2, 0, 0])
+        np.testing.assert_allclose(audit["Rounding USD"], [50.776, 50.776, 50])
+        np.testing.assert_allclose(audit["Released USD"], [48.024, 2449.224, 0])
+        np.testing.assert_allclose(audit["Budget USD"] - audit["Spent USD"],
+                                   audit["Rounding USD"] + audit["Released USD"])
+
     def test_veto_can_raise_win_rate_while_lowering_net_pnl_on_the_same_tickets(self):
         module = load(next(EXAMPLES.glob("119_*.py")))
         audit = module.veto_case()
