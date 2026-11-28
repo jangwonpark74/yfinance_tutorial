@@ -238,6 +238,38 @@ class ReviewRegressions(unittest.TestCase):
             self.assertEqual(spreads["Usable quote"].tolist(), [True, False, False])
             self.assertTrue(spreads["Spread / mid %"].iloc[1:].isna().all())
 
+    def test_spread_tape_withholds_stale_skewed_and_post_decision_quotes(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(43)
+        results = lesson(43).explore(frame.iloc[::-1]).set_index("strike")
+        self.assertEqual(results["Usable quote"].tolist(), [True, False, False, False])
+        self.assertEqual(results["Quote time status"].tolist(),
+                         ["Within time limits", "Stale side", "Side timestamps too far apart",
+                          "Side not yet available"])
+        self.assertAlmostEqual(results.at[95, "Spread / mid %"], 100 * 0.2 / 7)
+        self.assertTrue(results.loc[[100, 102, 105], "Spread / mid %"].isna().all())
+        self.assertEqual(results.at[105, "ask"], 1.1)
+
+    def test_spread_tape_time_limits_include_the_boundary_and_require_all_clocks(self):
+        from examples.practice_data import practice_frame
+
+        module = lesson(43)
+        frame = practice_frame(43)
+        frame.loc[0, ["Bid available", "Ask available"]] = [
+            "2025-03-07T13:14:00-05:00", "2025-03-07T18:14:10Z",
+        ]
+        self.assertTrue(module.explore(frame).iloc[0]["Usable quote"])
+        frame.loc[0, "Bid available"] = None
+        row = module.explore(frame).iloc[0]
+        self.assertEqual(row["Quote time status"], "Missing quote clock")
+        self.assertTrue(pd.isna(row["Spread / mid %"]))
+        with self.assertRaisesRegex(ValueError, "all three quote clocks"):
+            module.explore(frame.drop(columns="Ask available"))
+        frame.loc[0, "Bid available"] = "2025-03-07T18:14:00"
+        with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
+            module.explore(frame)
+
     def test_paired_and_term_structure_iv_require_finite_positive_values(self):
         for invalid in (0, -1, np.inf, -np.inf):
             paired = pd.DataFrame(

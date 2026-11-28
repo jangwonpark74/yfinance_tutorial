@@ -100,6 +100,18 @@ def _chain(number):
     if number == 11:
         calls = frame.loc[frame.Side == "call"].copy()
         return calls.assign(contractSymbol="DEMO-C-" + calls.strike.astype(str))
+    if number == 43:
+        return _table(
+            "Expiry|strike|Side|bid|ask|Bid available|Ask available|Decision time",
+            ("2025-03-14", 95, "call", 6.9, 7.1, "2025-03-07T18:14:55Z",
+             "2025-03-07T18:14:58Z", "2025-03-07T18:15:00Z"),
+            ("2025-03-14", 100, "call", 1.9, 2.1, "2025-03-07T18:13:58Z",
+             "2025-03-07T18:14:58Z", "2025-03-07T18:15:00Z"),
+            ("2025-03-14", 102, "call", 1.4, 1.5, "2025-03-07T18:14:40Z",
+             "2025-03-07T18:14:58Z", "2025-03-07T18:15:00Z"),
+            ("2025-03-14", 105, "call", 0.9, 1.1, "2025-03-07T18:14:59Z",
+             "2025-03-07T18:15:02Z", "2025-03-07T18:15:00Z"),
+        )
     if number == 46:
         atm = frame.loc[frame.strike == 100]
         near = atm.assign(Days=7, Target=7)

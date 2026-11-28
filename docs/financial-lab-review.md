@@ -452,9 +452,9 @@ How wide is each near-the-money call spread relative to its own midpoint?
 
 **Saved evidence:** `Spread / mid %` = **0.345** (row 1 of 7; captured 2026-11-27T15:24:29+00:00). [Lesson](../lessons/43_option_spreads.html) · [Calculation](../examples/43_option_spreads.py)
 
-**Financial cross-check:** Convert the full relative spread back to dollars. Half the spread is a one-way midpoint cost only under symmetric execution assumptions; neither the displayed size nor a fill is established.
+**Financial cross-check:** On the synthetic tape, find a narrow-looking quote whose two sides were not usable at the decision time. On the historical tape, convert the full relative spread back to dollars without assuming the displayed prices were executable.
 
-**Limit:** Quotes may be stale or nonsynchronous. A narrow displayed spread does not guarantee a fill.
+**Limit:** Historical and live inputs do not establish when either side was available. Even a timestamp-qualified spread does not establish displayed size, quote persistence or a fill.
 
 ### 44. Separate trading volume from open interest
 

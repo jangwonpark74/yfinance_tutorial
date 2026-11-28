@@ -171,7 +171,7 @@ CHECKS = {
     ),
     '43_option_spreads': (
         'Spread / mid %',
-        'Convert the full relative spread back to dollars. Half the spread is a one-way midpoint cost only under symmetric execution assumptions; neither the displayed size nor a fill is established.',
+        'On the synthetic tape, find a narrow-looking quote whose two sides were not usable at the decision time. On the historical tape, convert the full relative spread back to dollars without assuming the displayed prices were executable.',
     ),
     '44_option_activity': (
         'Volume / OI',
