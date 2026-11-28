@@ -1,0 +1,12 @@
+{
+  "cutoffs_utc": ["2025-01-15T18:00:00Z", "2025-01-15T21:10:00Z"],
+  "contracts": [
+    {"underlying": "DEMO-INDEX", "root": "DEMO-AM", "expiry": "2025-01-15", "rule": "AM opening SOQ", "strike": "5000", "right": "call", "multiplier": "100"},
+    {"underlying": "DEMO-INDEX", "root": "DEMO-PM", "expiry": "2025-01-15", "rule": "PM official close", "strike": "5000", "right": "call", "multiplier": "100"}
+  ],
+  "marks": [
+    {"underlying": "DEMO-INDEX", "root": "DEMO-AM", "expiry": "2025-01-15", "rule": "AM opening SOQ", "kind": "screen proxy", "available_utc": "2025-01-15T14:31:00Z", "level": "5010"},
+    {"underlying": "DEMO-INDEX", "root": "DEMO-AM", "expiry": "2025-01-15", "rule": "AM opening SOQ", "kind": "official", "available_utc": "2025-01-15T15:04:00Z", "level": "4980"},
+    {"underlying": "DEMO-INDEX", "root": "DEMO-PM", "expiry": "2025-01-15", "rule": "PM official close", "kind": "official", "available_utc": "2025-01-15T21:10:00Z", "level": "5040"}
+  ]
+}
