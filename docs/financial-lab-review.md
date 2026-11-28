@@ -612,11 +612,11 @@ Can two assets with similar worst losses differ in how much time they spend near
 
 ### 59. Read a return autocorrelation profile
 
-Do past SPY returns line up with returns one, five or ten observations later?
+Do the direction and size of past SPY moves show the same serial pattern?
 
 **Saved evidence:** `Pairs` = **500** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/59_serial_dependence.html) · [Calculation](../examples/59_serial_dependence.py)
 
-**Financial cross-check:** Compare the available return pairs at each lag. Selecting the largest sample correlation after looking at many lags is not an independently tested trading signal.
+**Financial cross-check:** Use identical pairs at each lag to distinguish signed moves from magnitude persistence. Selecting the largest coefficient after scanning lags is not an independently tested signal.
 
 **Limit:** Scanning many lags increases the chance of finding an apparently interesting coefficient.
 

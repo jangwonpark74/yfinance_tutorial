@@ -235,7 +235,7 @@ CHECKS = {
     ),
     '59_serial_dependence': (
         'Pairs',
-        'Compare the available return pairs at each lag. Selecting the largest sample correlation after looking at many lags is not an independently tested trading signal.',
+        'Use identical pairs at each lag to distinguish signed moves from magnitude persistence. Selecting the largest coefficient after scanning lags is not an independently tested signal.',
     ),
     '60_variance_ratio': (
         'Complete blocks',

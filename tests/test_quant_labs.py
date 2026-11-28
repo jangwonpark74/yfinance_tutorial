@@ -21,6 +21,20 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_serial_dependence_separates_direction_and_magnitude_on_matching_pairs(self):
+        moves = np.array([0.0625, -0.0625] * 3 + [0.25, -0.25] * 3)
+        frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        run = lesson(59).explore
+        rows = run(frame.iloc[::-1]).set_index("Lag")
+        self.assertEqual(rows["Pairs"].tolist(), [11, 10, 7, 2])
+        self.assertAlmostEqual(rows.at[1, "Correlation"], np.corrcoef(moves[1:], moves[:-1])[0, 1])
+        self.assertLess(rows.at[1, "Correlation"], 0)
+        self.assertAlmostEqual(rows.at[1, "Absolute return correlation"], 5 / 6)
+        self.assertTrue(pd.isna(rows.at[10, "Correlation"]))
+        self.assertTrue(pd.isna(rows.at[10, "Absolute return correlation"]))
+        flat = run(frame.assign(SPY=100.0))
+        self.assertTrue(flat[["Correlation", "Absolute return correlation"]].isna().all().all())
+
     def test_disjoint_five_interval_blocks_can_split_a_rolling_loss(self):
         sample = panel({"Asset": [100, 100, 100, 100, 100, 80, 64, 64, 64, 64, 64]})
         run = lesson(56).explore
