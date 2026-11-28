@@ -232,12 +232,19 @@
 43
 44
 45
-46</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
 
 <span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
 <span class="sd">    not rebalance. Fees model bps per dollar of absolute risky notional change</span>
 <span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
+<span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
@@ -269,15 +276,20 @@
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
         <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
-        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
+        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
         <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">))</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+            <span class="n">record</span> <span class="o">+=</span> <span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="o">-</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">moves</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span>
-        <span class="s2">"Date"</span>
-    <span class="p">)</span></code></pre></div></details></section>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
+        <span class="n">columns</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span></code></pre></div></details></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">

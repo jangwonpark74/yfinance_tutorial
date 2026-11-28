@@ -1705,7 +1705,7 @@ If you expect SPY to finish in a range, selling two options brings in premium. H
 
 You already own 100 shares. If you buy a downside put and write a covered call to help fund it, how does your outcome compare with buying the put alone or keeping the shares unhedged?
 
-**Saved evidence:** `Collar P/L USD` = **-1,657.300** (row 1 of 5; captured 2026-11-28T00:26:54+00:00). [Lesson](../lessons/165_protective_collar.html) · [Calculation](../examples/165_protective_collar.py)
+**Saved evidence:** `Collar P/L USD` = **-1,657.300** (row 1 of 6; captured 2026-11-28T00:26:54+00:00). [Lesson](../lessons/165_protective_collar.html) · [Calculation](../examples/165_protective_collar.py)
 
 **Financial cross-check:** Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.
 

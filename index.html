@@ -92,7 +92,7 @@
 <code>yf.Search</code></a></li><li><a class="lab-row" href="lessons/29_industry_peers.html">
 <span class="lab-id">29</span><span><strong>Read industry peer weights</strong><small>How much of the US semiconductor peer group is represented by its largest disclosed firms?</small></span>
 <code>yf.Industry</code></a></li><li><a class="lab-row" href="lessons/30_fund_overlap.html">
-<span class="lab-id">30</span><span><strong>Estimate overlap from two top-holdings lists</strong><small>What minimum shared equity weight can you document for SPY and QQQ?</small></span>
+<span class="lab-id">30</span><span><strong>Estimate overlap from two top-holdings lists</strong><small>What shared weight can you document for SPY and QQQ, and how much more might the undisclosed holdings add?</small></span>
 <code>funds_data.top_holdings</code></a></li></ol></details><details class="lab-track" id="track-31">
 <summary><span>Markets, currencies and sessions</span><small>Labs 31–36</small></summary><ol><li><a class="lab-row" href="lessons/31_korean_listings.html">
 <span class="lab-id">31</span><span><strong>Read a Korean stock and ETF in local units</strong><small>How do you retain leading zeros, the .KS suffix and KRW units in a report?</small></span>
@@ -134,7 +134,7 @@
 <code>history(keepna=True)</code></a></li><li><a class="lab-row" href="lessons/48_calendar_alignment.html">
 <span class="lab-id">48</span><span><strong>Audit a cross-market date join</strong><small>Which US and Korean prices actually coexist on the same date label?</small></span>
 <code>yf.download + outer alignment</code></a></li><li><a class="lab-row" href="lessons/49_lagged_volume.html">
-<span class="lab-id">49</span><span><strong>Build a volume baseline without looking ahead</strong><small>Was today’s volume unusual compared with the preceding five observations?</small></span>
+<span class="lab-id">49</span><span><strong>Build a volume baseline without looking ahead</strong><small>Was today’s volume unusual compared with the preceding five comparable observations?</small></span>
 <code>history + shift + rolling</code></a></li><li><a class="lab-row" href="lessons/50_research_scorecard.html">
 <span class="lab-id">50</span><span><strong>Build a coverage-gated ETF research scorecard</strong><small>Can you export comparative risk and return without hiding incomplete price histories?</small></span>
 <code>yf.download + coverage gate</code></a></li></ol></details></div></section><section class="stage" id="stage-51"><div class="stage-intro"><p class="guide-label">Stage 03 / Labs 51–100</p>
@@ -156,7 +156,7 @@
 <code>yf.download + underwater duration</code></a></li><li><a class="lab-row" href="lessons/58_ulcer_index.html">
 <span class="lab-id">58</span><span><strong>Measure persistent drawdown with the Ulcer Index</strong><small>Can two assets with similar worst losses differ in how much time they spend near the bottom?</small></span>
 <code>yf.download + ulcer index</code></a></li><li><a class="lab-row" href="lessons/59_serial_dependence.html">
-<span class="lab-id">59</span><span><strong>Read a return autocorrelation profile</strong><small>Do past SPY returns line up with returns one, five or ten observations later?</small></span>
+<span class="lab-id">59</span><span><strong>Read a return autocorrelation profile</strong><small>Do the direction and size of past SPY moves show the same serial pattern?</small></span>
 <code>yf.download + serial dependence</code></a></li><li><a class="lab-row" href="lessons/60_variance_ratio.html">
 <span class="lab-id">60</span><span><strong>Test variance scaling across disjoint blocks</strong><small>Does multi-day log-return variance scale in proportion to the horizon?</small></span>
 <code>yf.download + variance ratio</code></a></li></ol></details><details class="lab-track" id="track-61">
@@ -200,7 +200,7 @@
 <code>yf.download + min variance</code></a></li><li><a class="lab-row" href="lessons/79_equal_risk_budget.html">
 <span class="lab-id">79</span><span><strong>Solve equal risk budgets with correlated assets</strong><small>Can four long-only sleeves each supply the same fraction of total portfolio variance?</small></span>
 <code>yf.download + equal risk budget</code></a></li><li><a class="lab-row" href="lessons/80_stress_attribution.html">
-<span class="lab-id">80</span><span><strong>Attribute a portfolio’s worst observed session</strong><small>On the worst equal-weight portfolio day, did every sleeve lose money?</small></span>
+<span class="lab-id">80</span><span><strong>Attribute a portfolio’s worst observed session</strong><small>On the worst portfolio day, did every sleeve lose money? Does the stress date change when starting weights differ from equal weight?</small></span>
 <code>yf.download + stress attribution</code></a></li></ol></details><details class="lab-track" id="track-81">
 <summary><span>Signals and factor research</span><small>Labs 81–90</small></summary><ol><li><a class="lab-row" href="lessons/81_skip_month.html">
 <span class="lab-id">81</span><span><strong>Rank trailing momentum without the latest month</strong><small>How does skipping recent returns change a trailing momentum ranking?</small></span>
