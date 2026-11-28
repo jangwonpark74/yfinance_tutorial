@@ -1078,7 +1078,7 @@ Before holding MSFT through earnings, compare what it reported with how its shar
 
 **Financial cross-check:** Verify the release time and compare the stock’s opening gap with QQQ on the same interval. A beat followed by a relative decline is possible; the comparison cannot separate guidance, market news and prior expectations.
 
-**Limit:** These are retrospective associations. The fixed 16:00 New York screen misses earlier after-close releases on shortened sessions; the next observed row is not proof that no session was omitted. Verify the release timestamp independently. QQQ contains MSFT, and subtracting its gap does not isolate the effect of earnings.
+**Limit:** These are retrospective associations. Without explicit calendar fields, the fixed 16:00 screen misses earlier after-close releases on shortened sessions, and the next observed row can skip an omitted session. Supplied dates are checked for consistency, not verified against an exchange calendar. Verify the release timestamp independently. QQQ contains MSFT, and subtracting its gap does not isolate the effect of earnings.
 
 ### 105. Turn a breakout thesis into a cash-limited paper ticket
 
