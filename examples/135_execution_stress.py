@@ -17,8 +17,23 @@ of charging more for an unchanged policy; it does not ask which policy would be 
 the higher fee. A new fee affects both current buying power and accumulated cash.
 Consequently the whole-share counts can diverge, and tripling the per-side fee need not
 triple the final dollar drag.
+
+Separate synthetic size case: run python examples/135_execution_stress.py --impact-case
+from the course root. Model one full fill with $1 million average daily dollar volume,
+2% daily volatility, a coefficient of 0.5, 20 bp gross edge and a 5 bp linear charge.
+For notional Q, charge a modeled impact rate of 0.5 × 2% × √(Q / $1 million).
+Q divided by daily volume is a size-to-ADV proxy, not realized intraday participation.
+The $10,000 order nets +$5 and the $40,000 order nets −$20. Quadrupling size doubles the
+impact rate but multiplies dollar impact by eight. Break-even is $22,500, where impact
+uses the 15 bp left after the linear charge. This prespecified shape and coefficient
+are not calibrated to SPY or Korean equities. There is no separate exit leg, fill
+model, spread, opportunity cost or proof of a tradable capacity limit.
 """
 
+import sys
+from math import sqrt
+
+import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import Ridge
@@ -53,5 +68,38 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE, refit=63, stress=True)
 
 
+def size_impact_case():
+    """Fictional single-event sizing stress, separate from the historical replay."""
+    adv_usd = 1_000_000
+    daily_vol = 0.02
+    coefficient = 0.5
+    gross_bp, linear_bp = 20, 5
+    impact_scale_bp = 10_000 * coefficient * daily_vol
+    break_even = adv_usd * ((gross_bp - linear_bp) / impact_scale_bp) ** 2
+
+    rows = []
+    for label, notional in (("Small", 10_000), ("Break-even", break_even), ("Large", 40_000)):
+        size_to_adv = notional / adv_usd
+        impact_bp = impact_scale_bp * sqrt(size_to_adv)
+        gross, linear, impact = (notional * bp / 10_000 for bp in (gross_bp, linear_bp, impact_bp))
+        rows.append({
+            "Case": label,
+            "Order USD": notional,
+            "Size to ADV %": 100 * size_to_adv,
+            "Gross bp": gross_bp,
+            "Linear fee bp": linear_bp,
+            "Impact bp": impact_bp,
+            "Gross USD": gross,
+            "Linear fee USD": linear,
+            "Impact USD": impact,
+            "Net USD": gross - linear - impact,
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--impact-case"]:
+        print("Synthetic size impact: one full fill; not calibrated to market data.")
+        print(size_impact_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

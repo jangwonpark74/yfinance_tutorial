@@ -754,6 +754,17 @@ class StudentEdition(unittest.TestCase):
                          later["Net cash draw %"]):
             self.assertLess(residual.abs().max(), 1e-9)
 
+    def test_size_impact_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/135_execution_stress.py", "--impact-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        )
+        self.assertIn("Synthetic size impact", result.stdout)
+        rows = {line.split()[0]: line.split()[1:] for line in result.stdout.splitlines()
+                if line.lstrip().startswith(("Small", "Break-even", "Large"))}
+        self.assertEqual([float(rows[name][-1]) for name in ("Small", "Break-even", "Large")],
+                         [5, 0, -20])
+
     def test_turnover_execution_case_runs_from_the_extracted_course(self):
         case = subprocess.run(
             [sys.executable, "examples/95_drift_turnover.py", "--execution-case"],

@@ -1394,7 +1394,7 @@ Does a seemingly usable SPY signal survive when the same decisions face more exp
 
 **Saved evidence:** `Stress equity USD` = **10,000.000** (row 1 of 250; captured 2026-11-27T16:21:17+00:00). [Lesson](../lessons/135_execution_stress.html) · [Calculation](../examples/135_execution_stress.py)
 
-**Financial cross-check:** Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.
+**Financial cross-check:** Reconcile the fixed-cost ledgers on identical decisions. In the separate synthetic size case, reconcile the linear charge and nonlinear impact in dollars before comparing net edge across sizes.
 
 **Limit:** The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.
 

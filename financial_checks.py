@@ -539,7 +539,7 @@ CHECKS = {
     ),
     '135_execution_stress': (
         'Stress equity USD',
-        'Reconcile the stressed balance with the same sequence of allocation decisions but the higher cost on each side. Share counts can change as cash changes; subtracting a flat extra fee from the last balance is not equivalent.',
+        'Reconcile the fixed-cost ledgers on identical decisions. In the separate synthetic size case, reconcile the linear charge and nonlinear impact in dollars before comparing net edge across sizes.',
     ),
     '136_mean_reversion_zscore': (
         'Price z',
