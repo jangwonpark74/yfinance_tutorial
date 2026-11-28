@@ -1,0 +1,14 @@
+{
+  "signal_utc": "2025-01-06T21:00:00Z",
+  "outcome_utc": "2025-01-13T21:00:00Z",
+  "later_snapshot_utc": "2025-01-16T21:00:00Z",
+  "membership_events": [
+    {"asset": "A", "known_utc": "2025-01-02T18:00:00Z", "effective_utc": "2025-01-03T21:00:00Z", "member": true},
+    {"asset": "B", "known_utc": "2025-01-02T18:00:00Z", "effective_utc": "2025-01-03T21:00:00Z", "member": true},
+    {"asset": "C", "known_utc": "2025-01-02T18:00:00Z", "effective_utc": "2025-01-03T21:00:00Z", "member": true},
+    {"asset": "D", "known_utc": "2025-01-02T18:00:00Z", "effective_utc": "2025-01-03T21:00:00Z", "member": true},
+    {"asset": "D", "known_utc": "2025-01-06T19:00:00Z", "effective_utc": "2025-01-15T21:00:00Z", "member": false}
+  ],
+  "scores": {"A": 1, "B": 2, "C": 3, "D": 4},
+  "forward_returns": {"A": 0.01, "B": 0.02, "C": 0.03, "D": -0.20}
+}
