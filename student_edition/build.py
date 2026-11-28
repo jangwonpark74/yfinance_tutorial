@@ -27,6 +27,7 @@ FILES = (
     "student_edition/auction_cases.csv", "student_edition/research_record.md",
     "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
     "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+    "student_edition/revenue_vintage_audit.html", "student_edition/revenue_vintage_audit.py", "student_edition/revenue_vintages.csv",
     "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
     "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
 )
