@@ -192,9 +192,9 @@ QUANT_READINGS = {
     "71_weight_drift": (
         "Equal initial dollars imply different unit counts, not equal shares. After rebasing, "
         "each sleeve’s value changes only with its own total-return proxy. Normalizing by the "
-        "row total produces portfolio weights that still sum to one.",
-        "{Asset} moves from {Start %}% to {End %}% without trading, a drift of {Drift pp} "
-        "points.",
+        "row total produces portfolio weights that still sum to one. The tilted run puts twice "
+        "the initial dollars in TLT relative to each other holding, then rescales to the same total.",
+        "{Asset} drifts {Drift pp} pp from an equal start and {Tilted drift pp} pp from the tilted start.",
         1,
     ),
     "72_rebalance_paths": (
@@ -639,9 +639,9 @@ QUANT_VIEWS = {
         "bars",
         "Follow buy-and-hold weight drift",
         "Asset",
-        ("Start %", "End %"),
-        "Portfolio weight · %",
-        "Compare endpoints to see passive drift, not trade decisions.",
+        ("Drift pp", "Tilted drift pp"),
+        "Change in portfolio weight · pp",
+        "Compare changes from each portfolio’s own starting weights. Neither change requires a trade.",
     ),
     72: (
         "lines",

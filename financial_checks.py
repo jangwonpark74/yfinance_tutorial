@@ -283,7 +283,7 @@ CHECKS = {
     ),
     '71_weight_drift': (
         'Drift pp',
-        'With no trades, the winner should grow as a share of the portfolio. A new overweight at the end is evidence of relative performance, not an intentional purchase.',
+        'Subtract each portfolio’s own starting weight to isolate drift. Comparing end weights across portfolios also reflects the different beginning allocations, not just asset moves.',
     ),
     '72_rebalance_paths': (
         'Constant mix',
