@@ -265,6 +265,16 @@ def practice_frame(number):
                       ("2024-06-04", 90, 100, 100, 100, 0.10, 0.05, 0.10, 0.25),
                       ("2024-06-05", 90, 80, 100, 100, 0.25, 0.25, 0.25, 0.25),
                       ("2024-06-06", 90, 80, 100, 100, None, None, None, None))
+    if number == 65:
+        # Same log-return multiset, different order. Deliberately extreme but fictional.
+        isolated = np.array([0, 1, 0, 1, 0, 1, 0])
+        clustered = np.array([0, 1, 1, 1, 0, 0, 0])
+        return pd.DataFrame({
+            "Date": pd.bdate_range("2025-03-03", periods=8).strftime("%Y-%m-%d"),
+            "Separate moves": 100 * 2.0 ** np.r_[0, isolated.cumsum()],
+            "Adjacent moves": 100 * 2.0 ** np.r_[0, clustered.cumsum()],
+            "Flat": 100.0,
+        })
     if 51 <= number <= 100 or 106 <= number <= 111:
         if number in {59, 61, 67, 83, 84, 85, 88, 89, 91, 92, 93, 94, 97, 99}:
             return _panel("SPY")

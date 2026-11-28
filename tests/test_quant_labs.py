@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_bipower_gap_can_turn_negative_when_the_same_large_moves_cluster(self):
+        from examples.practice_data import practice_frame
+
+        sample = practice_frame(65)
+        rows = lesson(65).explore(sample.iloc[::-1]).set_index("Asset")
+        separate, clustered = rows.loc["Separate moves"], rows.loc["Adjacent moves"]
+        self.assertAlmostEqual(separate["Quadratic"], 3 * np.log(2)**2)
+        self.assertAlmostEqual(clustered["Quadratic"], separate["Quadratic"])
+        self.assertEqual(separate["Bipower"], 0)
+        self.assertEqual(separate["Positive gap share %"], 100)
+        self.assertAlmostEqual(clustered["Bipower"] / clustered["Quadratic"], 7 * np.pi / 18)
+        self.assertAlmostEqual(clustered["Signed gap share %"], 100 * (1 - 7 * np.pi / 18))
+        self.assertEqual(clustered["Positive gap share %"], 0)
+        self.assertEqual(clustered["Adjacent pairs"], 6)
+        self.assertTrue(pd.isna(rows.loc["Flat", "Signed gap share %"]))
+
     def test_square_root_impact_changes_net_edge_without_changing_fill_assumptions(self):
         rows = lesson(135).size_impact_case().set_index("Case")
         np.testing.assert_allclose(rows["Order USD"], [10000, 22500, 40000])

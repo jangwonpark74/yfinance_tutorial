@@ -259,7 +259,7 @@ CHECKS = {
     ),
     '65_bipower_proxy': (
         'Positive gap share %',
-        'Inspect the dates around an unusually large return. A positive difference between the variation measures is not an identified news jump, particularly with daily rather than intraday sampling.',
+        'Inspect the neighbors of large moves. Reordering does not change the quadratic sum but can change the bipower estimate. A zero floored gap is not evidence of no jumps.',
     ),
     '66_hac_precision': (
         'HAC SE bp',
