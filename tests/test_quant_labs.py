@@ -21,6 +21,22 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_sortino_positive_hurdle_changes_both_terms_without_dropping_sessions(self):
+        rows = lesson(54).explore(panel({"Flat": [100, 100, 100],
+                                         "Mixed": [100, 90, 90],
+                                         "Above": [100, 102, 104]})).set_index("Asset")
+        daily = 1.05**(1 / 252) - 1
+        self.assertAlmostEqual(rows.at["Flat", "5% hurdle daily bp"], 1e4 * daily)
+        self.assertEqual(rows.at["Flat", "Downside %"], 0)
+        self.assertTrue(pd.isna(rows.at["Flat", "Sortino (zero target)"]))
+        self.assertAlmostEqual(rows.at["Flat", "Downside at 5% hurdle %"], 100 * np.sqrt(252) * daily)
+        self.assertAlmostEqual(rows.at["Flat", "Sortino (5% hurdle)"], -np.sqrt(252))
+        shortfall = np.sqrt(252 * (((-0.10 - daily)**2 + daily**2) / 2))
+        self.assertAlmostEqual(rows.at["Mixed", "Downside at 5% hurdle %"], 100 * shortfall)
+        self.assertAlmostEqual(rows.at["Mixed", "Sortino (5% hurdle)"], 252 * (-0.05 - daily) / shortfall)
+        self.assertEqual(rows.at["Above", "Downside at 5% hurdle %"], 0)
+        self.assertTrue(pd.isna(rows.at["Above", "Sortino (5% hurdle)"]))
+
     def test_payoff_break_even_compares_hit_rates_on_the_same_nonflat_basis(self):
         moves = [0.0625, 0.0, 0.0625, 0.0625, -0.25]
         frame = panel({

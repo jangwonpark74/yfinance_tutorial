@@ -566,9 +566,9 @@ What changes when only shortfalls below zero count as risk?
 
 **Saved evidence:** `Downside %` = **8.556** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/54_downside_deviation.html) · [Calculation](../examples/54_downside_deviation.py)
 
-**Financial cross-check:** Keep the non-loss sessions in the denominator when measuring shortfall against zero. Computing volatility only among losing sessions answers a different question.
+**Financial cross-check:** Keep all sessions in each shortfall denominator. Changing the hurdle requires changing both the excess-return numerator and shortfall denominator, not filtering to losing days.
 
-**Limit:** The Sortino ratio uses zero daily target and a 252-observation convention, not a cash-rate series.
+**Limit:** Both Sortino ratios use a 252-observation convention. The positive hurdle is a fixed classroom assumption, not a cash-rate series.
 
 ### 55. Separate historical VaR from expected shortfall
 

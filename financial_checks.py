@@ -215,7 +215,7 @@ CHECKS = {
     ),
     '54_downside_deviation': (
         'Downside %',
-        'Keep the non-loss sessions in the denominator when measuring shortfall against zero. Computing volatility only among losing sessions answers a different question.',
+        'Keep all sessions in each shortfall denominator. Changing the hurdle requires changing both the excess-return numerator and shortfall denominator, not filtering to losing days.',
     ),
     '55_tail_losses': (
         'Tail days',
