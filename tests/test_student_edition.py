@@ -80,6 +80,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/auction_cases.csv", "student_edition/research_record.md",
             "student_edition/fx_performance.html", "student_edition/fx_performance.py", "student_edition/fx_case.csv",
             "student_edition/twr_audit.html", "student_edition/twr_audit.py", "student_edition/twr_case.csv",
+            "student_edition/feature_selection_audit.html", "student_edition/feature_selection_audit.py", "student_edition/feature_selection_case.csv",
             "student_edition/universe_audit.html", "student_edition/universe_audit.py", "student_edition/universe_case.json",
             "docs/option-strategy-desk.md",
             *("examples/" + name + ".py" for name in ("lab", "practice_data", "quant_input", "ml_input",
@@ -113,7 +114,8 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 171)
+        self.assertEqual(len(pages), 172)
+        self.assertIn("feature_selection_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("universe_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("student_edition/twr_audit.html", pages[self.unpacked / "index.html"].targets)
         self.assertIn("twr_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
@@ -342,6 +344,29 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Original synthetic teaching data", proc.stdout)
         self.assertIn("-0.15 percentage points", proc.stdout)
         self.assertIn("krw_per_usd_available_utc", (self.unpacked / "fx.csv").read_text())
+
+    def test_feature_selection_leakage_from_an_extracted_archive(self):
+        cmd = [sys.executable, "student_edition/feature_selection_audit.py"]
+        opts = dict(cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)
+        baseline = subprocess.run(cmd, **opts).stdout
+        self.assertIn("Training correlations: A=+1.00, B=+0.50", baseline)
+        self.assertIn("Full-tape correlations (leaked): A=-0.20, B=+0.80", baseline)
+        self.assertIn("Train-only: A; training slope +1.00, intercept +0.00; later MSE 4.00", baseline)
+        self.assertIn("Hindsight (invalid): B; training slope +0.50, intercept +0.00; later MSE 0.25", baseline)
+        self.assertIn("Zero-forecast later MSE: 1.00", baseline)
+
+        source = self.unpacked / "student_edition/feature_selection_case.csv"
+        edited = pd.read_csv(source)
+        after = edited["date"].gt("2025-01-08")
+        edited.loc[after, "outcome"] *= -1
+        with TemporaryDirectory() as folder:
+            tape = Path(folder) / "flipped.csv"
+            edited.to_csv(tape, index=False)
+            changed = subprocess.run(cmd + ["--input", str(tape)], **opts).stdout
+        self.assertIn("Train-only: A; training slope +1.00, intercept +0.00; later MSE 0.00", changed)
+        self.assertIn("Hindsight (invalid): A", changed)
+        clean_preds = next(line for line in baseline.splitlines() if line.startswith("Train-only predictions:"))
+        self.assertIn(clean_preds, changed.splitlines())
 
     def test_universe_audit_respects_two_membership_clocks_and_requires_all_outcomes(self):
         cmd = [sys.executable, "student_edition/universe_audit.py"]
