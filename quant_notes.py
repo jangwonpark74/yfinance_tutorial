@@ -413,8 +413,9 @@ QUANT_READINGS = {
     ),
     "99_frozen_selection": (
         "The common warm-up keeps the longest lookback from receiving a different training "
-        "period. Select by compounded training wealth, then index the untouched block with "
-        "that one choice. Reporting the best test candidate would spend the holdout a "
+        "period. Select by compounded training wealth through the fixed calendar cutoff, "
+        "using the shorter lookback for exact ties. Appending observations must not move the cutoff. "
+        "Reporting the best test candidate would spend the holdout a "
         "second time.",
         "{Period} uses the frozen {Lookback}-session lookback from {Start} through {End}; "
         "rule return is {Rule return %}%.",

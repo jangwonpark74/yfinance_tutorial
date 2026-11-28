@@ -124,6 +124,26 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(ratios.SPY, 1.)
         self.assertTrue(pd.isna(ratios.Flat))
 
+    def test_frozen_selection_keeps_holdout_rows_out_when_history_grows(self):
+        calculator = lesson(99)
+        dates = pd.bdate_range("2023-01-02", periods=420)
+        price = 100 + np.linspace(0, 20, len(dates)) + 5 * np.sin(np.arange(len(dates)) / 7)
+        frame = pd.DataFrame({"Date": dates.strftime("%Y-%m-%d"), "SPY": price})
+        initial = calculator.explore(frame.iloc[:410]).set_index("Period")
+        appended = frame.copy()
+        first_test = appended.Date.gt(calculator.SELECTION_END).idxmax()
+        appended.loc[first_test, "SPY"] *= 1.5
+        revised = calculator.explore(appended).set_index("Period")
+        pd.testing.assert_series_equal(initial.loc["Selection"], revised.loc["Selection"])
+        self.assertLessEqual(revised.at["Selection", "End"], calculator.SELECTION_END)
+        self.assertGreater(revised.at["Untouched test", "Start"], calculator.SELECTION_END)
+        self.assertEqual(revised.at["Untouched test", "Observations"],
+                         initial.at["Untouched test", "Observations"] + 10)
+        with self.assertRaisesRegex(ValueError, "fixed cutoff"):
+            calculator.explore(frame.loc[frame.Date.le(calculator.SELECTION_END)])
+        flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
+        self.assertEqual(flat.at["Selection", "Lookback"], 20)
+
     def test_var_transitions_distinguish_clustering_at_the_same_coverage(self):
         run = lesson(98).transitions
         hits = pd.DataFrame({

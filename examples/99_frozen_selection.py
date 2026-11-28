@@ -3,9 +3,9 @@
 What happens when a trend lookback is selected once in training and then frozen?
 
 Read the saved adjusted closes for SPY in date order.
-Compare three prespecified lookbacks on identical training dates and evaluate only the selected one on the holdout.
+Compare three prespecified lookbacks on identical selection dates through a fixed June 2024 cutoff. Evaluate only the winner on later observations.
 
-Change only the final test price. Check that the selected lookback and training return stay fixed.
+Append a later test price or change the first test price. Check that the selection dates, chosen lookback and selection return stay fixed.
 
 This is one illustrative split with frictionless execution and zero cash yield. Repeated redesign after viewing the holdout is not out-of-sample research.
 
@@ -16,6 +16,11 @@ All three lookbacks therefore compete on dates for which even the slowest rule h
 and only the selection period chooses the winner. The later return asks what happened to that
 single frozen choice relative to passive ownership. Switching to the best-looking test
 lookback after reading the table would turn the holdout into another selection period.
+The cutoff is a fixed classroom calendar choice, not a function of the file length.
+A fraction-based split would move when observations are appended and could silently
+feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or
+holiday does not need a price row. Appending observations does not protect against
+revisions to the original selection prices; retain the original input for that audit.
 """
 
 import pandas as pd
@@ -33,6 +38,9 @@ def fetch():
     return q.adjusted("SPY")
 
 
+SELECTION_END = "2024-06-30"
+
+
 def explore(frame):
     p = q.prices(frame)["SPY"]
     r = p.pct_change(fill_method=None)
@@ -42,12 +50,11 @@ def explore(frame):
         held = p.gt(ma).where(ma.notna()).astype(float).shift(2)
         candidates[n] = held * r
     panel = pd.DataFrame(candidates).dropna()
-    if len(panel) < 3:
-        raise ValueError("need at least three common post-warmup observations for selection and holdout")
-    split = len(panel) * 2 // 3
-    train = panel.iloc[:split]
-    test = panel.iloc[split:]
-    selected = (1 + train).prod().idxmax()
+    in_selection = panel.index <= SELECTION_END
+    train, test = panel.loc[in_selection], panel.loc[~in_selection]
+    if len(train) < 2 or test.empty:
+        raise ValueError("need two common post-warmup selection rows and a row after the fixed cutoff")
+    selected = (1 + train).prod().idxmax()  # Exact ties go to the shortest lookback.
     rows = []
     for label, d in [("Selection", train), ("Untouched test", test)]:
         gross = 100 * ((1 + d[selected]).prod() - 1)
@@ -56,6 +63,8 @@ def explore(frame):
             {
                 "Period": label,
                 "Lookback": int(selected),
+                "Selection cutoff": SELECTION_END,
+                "Observations": len(d),
                 "Start": d.index[0],
                 "End": d.index[-1],
                 "Rule return %": gross,

@@ -395,7 +395,7 @@ CHECKS = {
     ),
     '99_frozen_selection': (
         'Lookback',
-        'Record the selected lookback before inspecting the holdout. Changing the parameter after reading the second period turns that period into training data, even if its dates are labeled holdout.',
+        'Record the cutoff and selected lookback before opening the holdout. Appending observations must not expand the selection window or move old holdout rows into training.',
     ),
     '100_walkforward_audit': (
         'Traded wealth multiples',
