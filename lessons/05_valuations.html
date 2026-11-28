@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Read a valuation table"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Buying a share means buying a claim on part of a business. The price-to-earnings ratio asks how much the market charges today for a dollar of annual profit per share. This gives you a common unit: for example, a $120 share with $6 in annual earnings per share costs 20 times earnings. That is not a promise to pay the buyer $6 each year.</p><p><strong>How to read this example.</strong> If the forward ratio is lower than the trailing ratio at the same price, expected earnings are higher than past earnings, assuming both are positive. That is an expectation, not a discount you can lock in: profit estimates can be cut.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Hold price fixed and lower expected earnings. The forward multiple rises without the investor earning anything. Check that both earnings denominators are positive and on comparable accounting bases before comparing them.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get smaller because the stock fell. If expected EPS instead approaches zero, the multiple can soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale. Check both the earnings basis and the observation date before comparing rows.</p><p>Run python examples/05_valuations.py --multiple-case. Keep the earnings horizon and basis fixed in this invented comparison. A price change from 120 to 132 USD alone would lift P/E from 20× to 22×. Increasing EPS from 6 to 8 USD alone would lower P/E to 15×. Together the new multiple is 16.5×: the price rose 10% but P/E fell 17.5%. The exact change factor is the price growth factor divided by the EPS growth factor. The two one-input revaluations do not generally add up to the combined change. If new EPS is zero or negative, keep the observed price move but withhold the new multiple and its change; do not rank the firm on that basis.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get smaller because the stock fell. If expected EPS instead approaches zero, the multiple can soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale. Check both the earnings basis and the observation date before comparing rows.</p><p>Run python examples/05_valuations.py --multiple-case. Keep the earnings horizon and basis fixed in this invented comparison. A price change from 120 to 132 USD alone would lift P/E from 20× to 22×. Increasing EPS from 6 to 8 USD alone would lower P/E to 15×. Together the new multiple is 16.5×: the price rose 10% but P/E fell 17.5%. The exact change factor is the price growth factor divided by the EPS growth factor. The two one-input revaluations do not generally add up to the combined change. If new EPS is zero or negative, keep the observed price move but withhold the new multiple and its change; do not rank the firm on that basis.</p><p>In the separate --fiscal-roll-case, a fictional label selects the earliest fiscal year whose annual report has not yet arrived. The label moves from December 2030 to December 2031. Its P/E drops from 20× to 12.5× even though the multiple for December 2031 was 12.5× at both observations. Update price first, then substitute the new fiscal end using only its earlier known forecast, then apply the later forecast revision. The three changes are +2.00×, −8.25× and −1.25×. This ordered bridge is withheld if the overlapping earlier forecast was not available. This is a fictional label rule, not a definition of Yahoo&#x27;s Forward P/E or of an NTM multiple.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>P/E multiple</dt><dd>Price-to-earnings ratio: share price divided by earnings per share. A P/E of 20 means 20 units of price per unit of annual EPS, not a 20% return.</dd><dt>Trailing versus forward</dt><dd>Trailing earnings refer to a past reporting window; forward earnings are estimates for a future window. Comparing the multiples mixes observed and estimated earnings, so check their periods and basis.</dd><dt>Transpose</dt><dd>Swap rows and columns with <code>.T</code>. The lab turns measures listed vertically into columns so one observation can show trailing and forward P/E side by side.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 05</p>
@@ -189,7 +189,71 @@
 48
 49
 50
-51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -233,11 +297,75 @@
     <span class="p">}))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">instant</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="n">ts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="ow">or</span> <span class="n">ts</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"use explicit offsets for report, quote and cutoff times"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ts</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fiscal_roll</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">cutoffs</span><span class="p">,</span> <span class="n">reports</span><span class="p">,</span> <span class="n">forecasts</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fictional issuer and one fixed EPS basis; reports define the rolling label."""</span>
+    <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">instant</span><span class="p">,</span> <span class="n">cutoffs</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">old</span> <span class="o">&gt;=</span> <span class="n">new</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prices</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered cutoffs and positive prices"</span><span class="p">)</span>
+    <span class="n">released</span> <span class="o">=</span> <span class="p">{</span><span class="n">fy</span><span class="p">:</span> <span class="n">instant</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="k">if</span> <span class="n">ts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">forecasts</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Available</span><span class="o">=</span><span class="n">forecasts</span><span class="o">.</span><span class="n">Available</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">instant</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">tape</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"Fiscal end"</span><span class="p">,</span> <span class="s2">"Available"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique releases within each fiscal period"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">period</span><span class="p">(</span><span class="n">ts</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">((</span><span class="n">fy</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">stamp</span> <span class="ow">in</span> <span class="n">released</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">stamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">stamp</span> <span class="o">&gt;</span> <span class="n">ts</span><span class="p">),</span>
+                   <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">known</span><span class="p">(</span><span class="n">fy</span><span class="p">,</span> <span class="n">ts</span><span class="p">):</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Fiscal end"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">fy</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">tape</span><span class="o">.</span><span class="n">Available</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">ts</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">rows</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Available"</span><span class="p">)</span><span class="o">.</span><span class="n">EPS</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">eps</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)</span> <span class="ow">and</span> <span class="n">eps</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+
+    <span class="n">old_fy</span><span class="p">,</span> <span class="n">new_fy</span> <span class="o">=</span> <span class="n">period</span><span class="p">(</span><span class="n">old</span><span class="p">),</span> <span class="n">period</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+    <span class="n">p0</span><span class="p">,</span> <span class="n">p1</span> <span class="o">=</span> <span class="n">prices</span>
+    <span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span> <span class="o">=</span> <span class="n">known</span><span class="p">(</span><span class="n">old_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">),</span> <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">new</span><span class="p">),</span> <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+    <span class="n">rolling_old</span><span class="p">,</span> <span class="n">rolling_new</span> <span class="o">=</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">new_eps</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Earlier fiscal end"</span><span class="p">:</span> <span class="n">old_fy</span><span class="p">,</span> <span class="s2">"Later fiscal end"</span><span class="p">:</span> <span class="n">new_fy</span><span class="p">,</span>
+           <span class="s2">"Earlier rolling P/E"</span><span class="p">:</span> <span class="n">rolling_old</span><span class="p">,</span> <span class="s2">"Later rolling P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">}</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+            <span class="p">(</span><span class="s2">"Earlier fixed P/E"</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">,</span> <span class="s2">"Price effect"</span><span class="p">,</span> <span class="s2">"Fiscal roll"</span><span class="p">,</span> <span class="s2">"Revision"</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="p">))</span>
+    <span class="n">at_old_period</span><span class="p">,</span> <span class="n">at_new_period</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">overlap</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span>
+        <span class="s2">"Earlier fixed P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">overlap</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
+        <span class="s2">"Price effect"</span><span class="p">:</span> <span class="n">at_old_period</span> <span class="o">-</span> <span class="n">rolling_old</span><span class="p">,</span>
+        <span class="s2">"Fiscal roll"</span><span class="p">:</span> <span class="n">at_new_period</span> <span class="o">-</span> <span class="n">at_old_period</span><span class="p">,</span>
+        <span class="s2">"Revision"</span><span class="p">:</span> <span class="n">rolling_new</span> <span class="o">-</span> <span class="n">at_new_period</span><span class="p">,</span>
+    <span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fiscal_fixture</span><span class="p">():</span>
+    <span class="n">past</span> <span class="o">=</span> <span class="s2">"2031-01-10T12:00:00Z"</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2031-02-01T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2031-03-01T12:00:00Z"</span><span class="p">),</span>
+        <span class="p">{</span><span class="s2">"2030-12-31"</span><span class="p">:</span> <span class="s2">"2031-02-15T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">:</span> <span class="kc">None</span><span class="p">},</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+            <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2030-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">],</span>
+            <span class="s2">"Available"</span><span class="p">:</span> <span class="p">[</span><span class="n">past</span><span class="p">,</span> <span class="n">past</span><span class="p">,</span> <span class="s2">"2031-02-20T12:00:00Z"</span><span class="p">],</span> <span class="s2">"EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.8</span><span class="p">],</span>
+        <span class="p">}),</span>
+    <span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--multiple-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | same forward EPS basis"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">multiple_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span>
                                        <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--fiscal-roll-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | earliest fiscal year not yet reported"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fiscal_roll</span><span class="p">(</span><span class="o">*</span><span class="n">fiscal_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span>
+                  <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the offline multiple bridge. How can the share price rise while forward P/E
