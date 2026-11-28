@@ -1654,9 +1654,9 @@ Keep the VKOSPI quote at its original date. How does the variance priced by Kore
 
 **Saved evidence:** `Variance gap pt²` = **111.852** (row 1 of 63; captured 2026-11-27T23:31:42+00:00). [Lesson](../lessons/160_vkospi_forward_variance.html) · [Calculation](../examples/160_vkospi_forward_variance.py)
 
-**Financial cross-check:** Subtract the realized variance, not the realized volatility, from the squared origin quote. Is the expiry exactly 30 days later? A blank gap is not a perfect forecast.
+**Financial cross-check:** Subtract realized variance, not realized volatility, from the squared origin quote. Deleting an expected interior close withholds the realized leg in the student tape; a scheduled closure does not. A blank gap is not a perfect forecast.
 
-**Limit:** An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns.
+**Limit:** An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns. When no calendar records are supplied, session coverage is unverified even for scored origins.
 
 ### 161. Which US VIX close was known when Seoul closed?
 

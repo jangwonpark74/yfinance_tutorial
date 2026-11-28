@@ -57,8 +57,14 @@ def _volatility_case(number):
         close = 800 * np.exp(.025 * np.sin(t / 2) - .06 * (t == 25))
         frame = pd.DataFrame({'Date': dates, 'High': close * 1.008, 'Low': close * .995, 'Close': close})[kr_open].round(3)
     elif number == 160:
-        spot = np.round(200 * np.exp(.02 * np.sin(t / 2) - .09 * (t == 25)), 2)
-        frame = pd.DataFrame({'Date': dates, 'VKOSPI': vkospi, 'KOSPI 200': spot})[kr_open]
+        sessions = pd.bdate_range('2024-06-03', '2024-07-12', freq='C', holidays=['2024-06-06'])
+        labels = sessions.strftime('%Y-%m-%d')
+        observations = pd.DataFrame({'Date': labels, 'VKOSPI': 20.,
+                                     'KOSPI 200': np.where(labels == '2024-06-04', 110., 100.),
+                                     'Record': 'observation'})
+        calendar = pd.DataFrame({'Date': labels, 'VKOSPI': np.nan, 'KOSPI 200': np.nan,
+                                 'Record': 'session'})
+        frame = pd.concat([observations, calendar], ignore_index=True)
     else:
         frame = pd.DataFrame({'Date': dates, 'VKOSPI': np.where(kr_open, vkospi, np.nan),
                               '^VIX': np.where(us_open, vix, np.nan)})[us_open | kr_open]
