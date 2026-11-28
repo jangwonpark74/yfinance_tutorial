@@ -145,10 +145,10 @@ QUANT_READINGS = {
     ),
     "66_hac_precision": (
         "Each lag covariance receives less weight as its lag increases. Divide the long-run "
-        "variance by the observation count before taking the square root. With lag count zero "
-        "the two standard errors coincide under this divisor convention.",
-        "For {Asset}, allowing five lags changes the mean-return SE from {IID SE bp} to {HAC "
-        "SE bp} bp.",
+        "variance by the observation count before taking the square root. Here IID is the "
+        "zero-lag calculation. Compare it with five and ten lags without changing estimate dates.",
+        "For {Asset}, the standard errors are {IID SE bp}, {HAC SE bp} and {HAC 10-lag SE bp} bp "
+        "at zero, five and ten lags, respectively.",
         1,
     ),
     "67_block_bootstrap": (
@@ -595,9 +595,9 @@ QUANT_VIEWS = {
         "bars",
         "Estimate uncertainty in mean returns with HAC",
         "Asset",
-        ("IID SE bp", "HAC SE bp"),
+        ("IID SE bp", "HAC SE bp", "HAC 10-lag SE bp"),
         "Standard error of daily mean · bp",
-        "These are standard errors of the mean, not the volatility of a single day.",
+        "Changing the number of lags changes the standard error, not the estimated mean or the volatility of a single day.",
     ),
     67: (
         "bars",

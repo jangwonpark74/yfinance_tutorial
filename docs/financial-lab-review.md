@@ -688,9 +688,9 @@ How does allowing short-lag dependence change the standard error of the daily me
 
 **Saved evidence:** `HAC SE bp` = **3.509** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/66_hac_precision.html) · [Calculation](../examples/66_hac_precision.py)
 
-**Financial cross-check:** Compare uncertainty about the mean with the variability of individual returns. Changing the lag choice can change the former without changing the observed average or the account’s risk on one day.
+**Financial cross-check:** Compare zero, five and ten lags on identical returns. Check the highest-lag pair count before interpreting the change in uncertainty about the mean.
 
-**Limit:** Bandwidth five is illustrative. HAC addresses certain dependence, not regime change or selection bias.
+**Limit:** Both nonzero bandwidths are illustrative. HAC addresses certain dependence, not regime change or selection bias.
 
 ### 67. Bootstrap an interval for mean daily return
 

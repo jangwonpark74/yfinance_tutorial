@@ -21,6 +21,24 @@ def panel(values):
 
 
 class QuantLabs(unittest.TestCase):
+    def test_hac_bandwidth_changes_uncertainty_without_changing_the_mean(self):
+        moves = np.array([0.0625, -0.0625] * 6)
+        sample = panel({"A": 100 * np.r_[1, np.cumprod(1 + moves)]})
+        run = lesson(66).explore
+        row = run(sample.iloc[::-1]).iloc[0]
+        n = len(moves)
+        distance = np.abs(np.arange(n)[:, None] - np.arange(n))
+        x = moves - moves.mean()
+        for col, lag in (("IID SE bp", 0), ("HAC SE bp", 5), ("HAC 10-lag SE bp", 10)):
+            weights = np.maximum(1 - distance / (lag + 1), 0)
+            self.assertAlmostEqual(row[col], 10000 * np.sqrt(x @ weights @ x) / n)
+        self.assertLess(row["HAC SE bp"], row["IID SE bp"])
+        self.assertAlmostEqual(row["Mean bp"], 0)
+        self.assertEqual([row["Lag 5 pairs"], row["Lag 10 pairs"]], [7, 2])
+        short = run(sample.iloc[:10]).iloc[0]
+        self.assertTrue(pd.notna(short["HAC SE bp"]))
+        self.assertTrue(pd.isna(short["HAC 10-lag SE bp"]))
+
     def test_bipower_gap_can_turn_negative_when_the_same_large_moves_cluster(self):
         from examples.practice_data import practice_frame
 

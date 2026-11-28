@@ -263,7 +263,7 @@ CHECKS = {
     ),
     '66_hac_precision': (
         'HAC SE bp',
-        'Compare uncertainty about the mean with the variability of individual returns. Changing the lag choice can change the former without changing the observed average or the account’s risk on one day.',
+        'Compare zero, five and ten lags on identical returns. Check the highest-lag pair count before interpreting the change in uncertainty about the mean.',
     ),
     '67_block_bootstrap': (
         'Block',
