@@ -28,9 +28,10 @@ QUANT_READINGS = {
         1,
     ),
     "52_growth_drag": (
-        "The geometric mean is the constant daily return that reproduces final wealth. Comparing "
-        "daily rates avoids mixing a compounded annual rate with an annualized arithmetic mean.",
-        "{Asset} has a gap of {Gap bp} basis points per observation.",
+        "The geometric mean reproduces final wealth. The approximation divides the observed "
+        "mean squared deviation by twice one plus the arithmetic daily mean. A positive residual "
+        "means the approximation understated the exact effect of compounding.",
+        "{Asset}: exact gap {Gap bp} bp versus approximate {Second-order gap bp} bp per day.",
         1,
     ),
     "53_payoff_expectancy": (
@@ -470,9 +471,9 @@ QUANT_VIEWS = {
         "bars",
         "Measure the arithmetic–geometric growth gap",
         "Asset",
-        ("Mean daily bp", "Geometric daily bp"),
-        "Daily return · bp",
-        "Compare both rates for one asset. The difference depends on the path’s dispersion.",
+        ("Gap bp", "Second-order gap bp"),
+        "Observed growth gap · bp per day",
+        "Compare the exact and approximate gaps for each asset; similar bars in this sample do not guarantee accuracy for large moves.",
     ),
     53: (
         "bars",
