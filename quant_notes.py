@@ -392,10 +392,12 @@ QUANT_READINGS = {
     "97_capped_vol_target": (
         "Exposure equals target volatility divided by estimated asset volatility, capped "
         "at 100%. Two shifts place a full close between the risk estimate and earned "
-        "return. With zero estimated variance the cap binds; warm-up dates are excluded "
-        "for both policies.",
+        "return. The mean sizing estimate averages the volatility forecast after scaling "
+        "by each session’s exposure; it is not the volatility of realized returns. A positive "
+        "estimate below 10% needs leverage to reach target; zero estimates are counted "
+        "separately. Both policies drop the same warm-up dates.",
         "{Policy} has {Mean exposure %}% average exposure and {Realized vol %}% realized "
-        "annualized volatility.",
+        "annualized volatility, against {Mean sizing estimate %}% mean sizing-time volatility.",
         2,
     ),
     "98_var_exceptions": (

@@ -1004,7 +1004,7 @@ How closely does a capped exposure rule approach a 10% annual volatility target?
 
 **Saved evidence:** `Realized vol %` = **12.584** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/97_capped_vol_target.html) · [Calculation](../examples/97_capped_vol_target.py)
 
-**Financial cross-check:** Compare both realized volatilities over the same eligible returns. Only the managed account has a target; the exposure cap and delayed estimate can leave it above or below that target.
+**Financial cross-check:** Compare realized volatility on matched dates. Separate sizing-time shortfall (a positive estimate that would need leverage, or a zero estimate) from realized volatility that misses the target despite the forecast.
 
 **Limit:** Zero cash return, no fees and no leverage in the base rule. Trailing volatility cannot guarantee future realized volatility.
 

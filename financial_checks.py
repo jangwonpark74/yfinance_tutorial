@@ -387,7 +387,7 @@ CHECKS = {
     ),
     '97_capped_vol_target': (
         'Realized vol %',
-        'Compare both realized volatilities over the same eligible returns. Only the managed account has a target; the exposure cap and delayed estimate can leave it above or below that target.',
+        'Compare realized volatility on matched dates. Separate sizing-time shortfall (a positive estimate that would need leverage, or a zero estimate) from realized volatility that misses the target despite the forecast.',
     ),
     '98_var_exceptions': (
         'Forecasts',
