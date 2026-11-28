@@ -26,6 +26,20 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_gaussian_bayes_counts_duplicate_evidence_twice_and_needs_both_classes(self):
+        module = load(next(EXAMPLES.glob("121_*.py")))
+        audit = module.evidence_case()
+        self.assertEqual(audit["Order"].tolist(), ["No", "Yes"])
+        single, double = audit["Success odds"]
+        self.assertAlmostEqual(single, np.exp(.12))
+        self.assertAlmostEqual(double, single ** 2)
+        training = pd.DataFrame({"x": [0., 1.], module.tr.Y: [0., 0.]})
+        with self.assertRaisesRegex(ValueError, "both fee-clearing"):
+            module.decide(training, training, columns=["x"])
+        training = training.assign(x=0., **{module.tr.Y: [0., 20.]})
+        with self.assertRaisesRegex(ValueError, "variation"):
+            module.decide(training, training, columns=["x"])
+
     def test_probability_budget_reconciles_to_actual_cash_spent(self):
         module = load(next(EXAMPLES.glob("120_*.py")))
         np.testing.assert_allclose(module.cash_fraction([.5, .55, .6, .7, .9]), [0, .25, .5, 1, 1])
