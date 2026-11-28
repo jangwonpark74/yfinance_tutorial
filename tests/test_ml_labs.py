@@ -26,6 +26,15 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_lower_quantile_size_is_fixed_before_realized_risk_budget_breach(self):
+        module = load(next(EXAMPLES.glob("125_*.py")))
+        audit = module.risk_budget_case()
+        self.assertEqual(audit["Shares"].tolist(), [46, 46])
+        np.testing.assert_allclose(audit["Allocation %"], 10_000 / (200 + module.tr.HURDLE))
+        np.testing.assert_allclose(audit["Loss budget USD"], [100, 100])
+        np.testing.assert_allclose(audit["Net loss USD"], [96.554, 234.485])
+        self.assertEqual(audit["Above budget"].tolist(), ["No", "Yes"])
+
     def test_gaussian_bayes_counts_duplicate_evidence_twice_and_needs_both_classes(self):
         module = load(next(EXAMPLES.glob("121_*.py")))
         audit = module.evidence_case()

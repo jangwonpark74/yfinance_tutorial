@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Size SPY against a learned lower-tail move"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Two SPY sessions can offer similar upside but very different downside. To choose a position size, this lab asks what a relatively bad outcome looked like under similar conditions. More estimated downside means fewer dollars committed under the same account risk budget.</p><p><strong>How to read this example.</strong> The tenth percentile estimates a return that roughly one session in ten would fall below under similar conditions. It is not the worst possible loss. Using it to size a position can reduce exposure, but a sharp selloff can still take the account past its intended loss budget.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Count how often the realized intraday return falls below the fitted lower decile. Such losses are expected sometimes; a decile forecast is not a hard stop-loss price.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A lower-quantile forecast targets a return boundary rather than the average return below it. The asymmetric training loss penalizes forecasting too high more heavily at the tenth percentile. For sizing, suppose the lower return estimate is −200 bp. Adding roughly 10 bp of costs puts the sizing denominator near 210 bp, so a 100 bp portfolio budget requests about 48% exposure. This is a loss scenario scaled by the requested fraction, not a guarantee that 90% of future losses stay within budget.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
+<section id="theory"><h2>Theory behind the example</h2><p>A lower-quantile forecast targets a return boundary rather than the average return below it. The asymmetric training loss penalizes forecasting too high more heavily at the tenth percentile. For sizing, suppose the lower return estimate is −200 bp. Adding roughly 10 bp of costs puts the sizing denominator near 210 bp, so a 100 bp portfolio budget requests about 48% exposure. This is a loss scenario scaled by the requested fraction, not a guarantee that 90% of future losses stay within budget.</p><p>Run python examples/125_quantile_sizing.py --risk-budget-case. The 10,000 USD accounts each budget a 100 USD loss under the same estimated −200 bp move. The opening limit, entry fee and whole-share rounding keep the orders at 46 shares. A realized −200 bp move loses 96.55 USD after both fees; a realized −500 bp move loses about 234.49 USD. The later close does not change the order size. The loss budget is a sizing input, not a stop order or a bound on realized losses.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
 <p>After costs, <b>1 of 11</b> sector accounts made money and <b>5 of 11</b> beat daily entry in their own ETF. These answer different questions: staying in cash can beat a losing comparator without earning anything.</p>
 <p>One US-listed ETF per S&amp;P 500 sector, in sector order. Each starts with its own $10,000. The model is fitted separately on each ETF’s earlier observations; only the fitting procedure is shared. All rows use the same 250 observed sessions (2025-01-02 to 2025-12-31), opening limit, same-day exit and 5 bp per side. Daily entry is the same trade attempted every session, not overnight buy-and-hold. Drawdown is the worst fall from a previous closing account high.</p>
 <p><b>What if you simply held the ETF?</b> Passive hold uses adjusted closes from the close before the first test session through the final close, including overnight moves and distributions, before investor trading costs. It is an alternative use of the money, not a test with identical market exposure.</p>
@@ -1547,15 +1547,13 @@
 4
 5
 6
-7
-8</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">features</span><span class="p">):</span>
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">features</span><span class="p">):</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">GradientBoostingRegressor</span><span class="p">(</span>
         <span class="n">loss</span><span class="o">=</span><span class="s2">"quantile"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">min_samples_leaf</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span>
     <span class="p">)</span>
     <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">X</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">Y</span><span class="p">])</span>
     <span class="n">lower</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
-    <span class="n">risk_bp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="n">lower</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">tr</span><span class="o">.</span><span class="n">HURDLE</span>
-    <span class="k">return</span> <span class="n">lower</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">risk_bp</span><span class="p">)</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
+    <span class="k">return</span> <span class="n">lower</span><span class="p">,</span> <span class="n">risk_fraction</span><span class="p">(</span><span class="n">lower</span><span class="p">)</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1876,7 +1874,43 @@
 30
 31
 32
-33</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">GradientBoostingRegressor</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
@@ -1899,17 +1933,48 @@
     <span class="p">)</span>
     <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">X</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">Y</span><span class="p">])</span>
     <span class="n">lower</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
-    <span class="n">risk_bp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="n">lower</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">tr</span><span class="o">.</span><span class="n">HURDLE</span>
-    <span class="k">return</span> <span class="n">lower</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">risk_bp</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">lower</span><span class="p">,</span> <span class="n">risk_fraction</span><span class="p">(</span><span class="n">lower</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">risk_fraction</span><span class="p">(</span><span class="n">lower</span><span class="p">):</span>
+    <span class="n">risk_bp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">tr</span><span class="o">.</span><span class="n">HURDLE</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">risk_bp</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">risk_budget_case</span><span class="p">():</span>
+    <span class="n">lower</span> <span class="o">=</span> <span class="o">-</span><span class="mf">200.0</span>
+    <span class="n">loss_budget</span> <span class="o">=</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">tr</span><span class="o">.</span><span class="n">START_USD</span>
+    <span class="n">fraction</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">risk_fraction</span><span class="p">(</span><span class="n">lower</span><span class="p">))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">close</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"At forecast"</span><span class="p">,</span> <span class="mf">98.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Larger shock"</span><span class="p">,</span> <span class="mf">95.0</span><span class="p">)):</span>
+        <span class="n">prices</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Signal close USD"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">],</span> <span class="s2">"Open USD"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">],</span>
+                               <span class="s2">"Close USD"</span><span class="p">:</span> <span class="p">[</span><span class="n">close</span><span class="p">]})</span>
+        <span class="n">account</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="p">[</span><span class="n">fraction</span><span class="p">])</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">account</span><span class="p">[</span><span class="s2">"Net USD"</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"Scenario"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+            <span class="n">SCORE</span><span class="p">:</span> <span class="n">lower</span><span class="p">,</span>
+            <span class="s2">"Allocation %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">fraction</span><span class="p">,</span>
+            <span class="s2">"Shares"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">account</span><span class="p">[</span><span class="s2">"Shares"</span><span class="p">]),</span>
+            <span class="s2">"Loss budget USD"</span><span class="p">:</span> <span class="n">loss_budget</span><span class="p">,</span>
+            <span class="s2">"Net loss USD"</span><span class="p">:</span> <span class="n">loss</span><span class="p">,</span>
+            <span class="s2">"Above budget"</span><span class="p">:</span> <span class="s2">"Yes"</span> <span class="k">if</span> <span class="n">loss</span> <span class="o">&gt;</span> <span class="n">loss_budget</span> <span class="k">else</span> <span class="s2">"No"</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Locate the day with the smallest allocation. Did the realized market loss exceed its predicted tenth-percentile loss?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--risk-budget-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | same size before both outcomes"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">risk_budget_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the offline risk-budget case and hold the forecast fixed. Compare the realized
+loss on the forecast move and on the larger shock.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A tenth percentile is not a maximum loss. The position can lose more than the target budget. A simulated fill is not a broker transaction.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/124_payoff_asymmetry.html">← Separate win frequency from payoff size</a><a class="" href="../lessons/126_residual_buffer.html">Next: Budget for a forecast miss using calibration residuals →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

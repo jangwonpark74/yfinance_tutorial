@@ -479,6 +479,15 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("require positive, uncrossed quotes", changed)
         self.assertNotIn("midpoint gap", changed)
 
+    def test_quantile_risk_budget_case_runs_from_the_extracted_course(self):
+        result = subprocess.run(
+            [sys.executable, "examples/125_quantile_sizing.py", "--risk-budget-case"],
+            cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        self.assertIn("Original synthetic teaching data", result)
+        self.assertRegex(result, r"At forecast.*46\s+100\.000\s+96\.554\s+No")
+        self.assertRegex(result, r"Larger shock.*46\s+100\.000\s+234\.485\s+Yes")
+
     def test_bayes_duplicate_evidence_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/121_bayes_evidence.py", "--evidence-case"],
