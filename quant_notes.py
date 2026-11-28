@@ -292,8 +292,9 @@ QUANT_READINGS = {
         "The market response is frozen before scoring. The residual for each score date is "
         "actual QQQ return minus intercept minus beta times that day’s SPY return. Adding "
         "residuals measures cumulative unexpected return in arithmetic points, not "
-        "compounded wealth.",
-        "Through {Date}, raw returns sum to {Raw sum pp} points while residuals sum to "
+        "compounded wealth. The invalid same-window fit uses scoring outcomes and cannot "
+        "be interpreted as a signal even though its final residual sum is zero.",
+        "Through {Date}, the model fitted through {Calibration end} gives residuals totaling "
         "{Residual sum pp} points.",
         5,
     ),
@@ -732,9 +733,9 @@ QUANT_VIEWS = {
         "lines",
         "Strip out market exposure before scoring momentum",
         "Date",
-        ("Raw sum pp", "Residual sum pp"),
+        ("Raw sum pp", "Residual sum pp", "Invalid same-window sum pp"),
         "Cumulative arithmetic return points",
-        "Look for a separation between raw movement and the part not explained by the frozen market model.",
+        "The invalid fit sees scoring outcomes, so its endpoint of zero is a mathematical artifact.",
     ),
     83: (
         "lines",

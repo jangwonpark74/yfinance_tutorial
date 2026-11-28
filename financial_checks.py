@@ -327,7 +327,7 @@ CHECKS = {
     ),
     '82_residual_momentum': (
         'Residual sum pp',
-        'Inspect the interval used to fit beta, separately from the subsequent scoring interval. A positive sum of residuals means outperformance of that fitted model, not a compounded trade return.',
+        'Verify the calibration cutoff precedes the scoring interval. Contrast the genuine frozen residual sum with the forced zero from refitting on the same outcomes.',
     ),
     '83_prior_zscore': (
         'Prior SD %',
