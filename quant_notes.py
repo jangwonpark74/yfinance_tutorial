@@ -62,10 +62,10 @@ QUANT_READINGS = {
     ),
     "56_multiday_loss": (
         "A five-interval move requires six price observations. `idxmin` identifies the end, "
-        "not the start, of the worst window. No square-root-of-time assumption enters the "
-        "calculation.",
-        "For {Asset}, the worst five-session window ended {Five-day end} with a return of "
-        "{Worst five %}%.",
+        "not the start, of the worst window. The disjoint comparison keeps every fifth end "
+        "from the first eligible window. Fix this anchor before examining the path.",
+        "For {Asset}, the worst rolling return is {Worst five %}% versus {Worst disjoint five %}% "
+        "using the disjoint blocks.",
         1,
     ),
     "57_underwater_duration": (
@@ -509,9 +509,9 @@ QUANT_VIEWS = {
         "bars",
         "Measure the worst five-session holding period",
         "Asset",
-        ("Worst day %", "Worst five %"),
-        "Worst observed return · %",
-        "Both series show returns, so losses point left. Compare observed extremes, not confidence limits.",
+        ("Worst five %", "Worst disjoint five %"),
+        "Worst five-interval return · %",
+        "Disjoint blocks are a subset, so their worst loss cannot exceed the rolling worst loss.",
     ),
     57: (
         "bars",

@@ -586,7 +586,7 @@ How does an observed multi-session loss differ from a worst single day?
 
 **Saved evidence:** `Five-day end` = **2024-08-07** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/56_multiday_loss.html) · [Calculation](../examples/56_multiday_loss.py)
 
-**Financial cross-check:** Start with the reported end date and reconstruct the five-session compounded loss. Adjacent five-day windows share four returns, so a run of bad windows need not be a run of separate crises.
+**Financial cross-check:** Reconstruct the compounded return from the reported endpoints. A rolling stress window can straddle two disjoint blocks, and overlapping bad windows need not be separate crises.
 
 **Limit:** Adjacent five-day windows overlap. Do not count them as independent stress events.
 
