@@ -329,6 +329,16 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_weighted_ridge_is_invariant_only_when_alpha_is_rescaled_too(self):
+        module = load(next(EXAMPLES.glob("133_*.py")))
+        audit = module.weight_scale_case()
+        self.assertEqual(audit["Total weight"].tolist(), [4, 1, 1])
+        self.assertEqual(audit["Alpha per weight"].tolist(), [6.25, 25, 6.25])
+        np.testing.assert_allclose(audit[module.SCORE], [400 / 29, 100 / 26, 400 / 29])
+        self.assertEqual(audit["Order"].tolist(), [True, False, True])
+        totals = [module.decay_weights(252, h).sum() for h in (126, 252)]
+        np.testing.assert_allclose(totals, [136.71002518684, 182.02968975966])
+
     def test_fixed_rare_state_order_depends_on_one_training_payoff(self):
         module = load(next(EXAMPLES.glob("129_*.py")))
         audit = module.state_case()

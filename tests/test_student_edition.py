@@ -456,6 +456,16 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_weighted_ridge_scale_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/133_*.py")
+        case = subprocess.run([sys.executable, str(file), "--weight-scale-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Unit weights\s+4\.000\s+25\.000\s+6\.250\s+13\.793\s+True")
+        self.assertRegex(case.stdout, r"Quarter weights\s+1\.000\s+25\.000\s+25\.000\s+3\.846\s+False")
+        self.assertRegex(case.stdout, r"Quarter weights and alpha\s+1\.000\s+6\.250\s+6\.250\s+13\.793\s+True")
+        page, = (self.unpacked / "lessons").glob("133_*.html")
+        self.assertIn("<mfrac>", page.read_text())
+
     def test_rolling_replay_calendar_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/131_*.py")
         case = subprocess.run([sys.executable, str(file), "--calendar-case"], cwd=self.unpacked,
