@@ -4,7 +4,7 @@ How many cash distributions did SPY record in each calendar quarter?
 
 Load daily dividend events across a fixed calendar year.
 Group by calendar quarter and distinguish observed daily bars from rows with a positive cash dividend.
-Sum cash per share only when every supplied bar has a dividend field; show missing-bar counts alongside known events.
+Sum cash per share only when every supplied row has a usable dividend value; count missing and invalid values separately.
 
 Run the optional --case. Which quarter earns each distribution, and which receives it as cash? Reconcile the change in dividend receivables.
 
@@ -15,8 +15,10 @@ Theory
 Cash per share is additive across distributions, unlike returns. Hypothetical quarterly
 entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share;
 ten such shares would generate $7.50 before tax. A missing field cannot be treated like the
-reported zero. The event count can still show known positive entries while the total remains
-unknown. A yield would also need a price denominator, and a reinvested return would need a
+reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate
+this cash-distribution field convention. The event count can still show known
+positive entries while the total remains unknown. These field checks cannot
+count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a
 reinvestment convention.
 
 Do not use the provider's ex-date as a substitute for the payment date in a cash budget.
@@ -47,14 +49,19 @@ def fetch():
 def explore(frame):
     daily = lab.daily_panel(frame)
     quarter = pd.DatetimeIndex(daily.index).to_period("Q").astype(str).rename("Quarter")
-    values = daily["Dividends"].groupby(quarter)
-    missing = values.size() - values.count()
+    raw = daily["Dividends"]
+    numeric = pd.to_numeric(raw, errors="coerce")
+    usable = numeric.ge(0) & numeric.lt(float("inf"))
+    values = numeric.where(usable).groupby(quarter)
+    missing = raw.isna().groupby(quarter).sum()
+    invalid = values.size() - values.count() - missing
     return pd.DataFrame(
         {
             "Bars with data": values.count(),
-            "Missing bars": missing,
+            "Missing dividend fields": missing,
+            "Invalid dividend fields": invalid,
             "Positive events": values.apply(lambda x: x.gt(0).sum()),
-            "Cash / share USD": values.sum(min_count=1).where(missing.eq(0)),
+            "Cash / share USD": values.sum(min_count=1).where((missing + invalid).eq(0)),
         }
     ).reset_index()
 
