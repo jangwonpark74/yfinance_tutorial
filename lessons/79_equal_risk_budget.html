@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Solve equal risk budgets with correlated assets"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Equal-risk investing starts with a different idea of fairness: let each holding account for a similar share of portfolio swings, even if they receive very different dollar amounts. Both the asset’s own variability and its relationship to other holdings matter.</p><p><strong>How to read this example.</strong> Compare the capital weights with the estimated risk shares. A quiet fund can require more money to contribute similar risk. Equal risk shares are not equal expected gains, and the balance can change when markets start moving together differently.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare fitted risk shares with each target, then check how all capital weights change when the first relative target doubles. These shares depend on the fitted covariance, not future realized correlations.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The risk share assigned to holding i is wᵢ(Σw)ᵢ / (wᵀΣw), not its capital weight. The solver first finds positive unscaled positions x with xᵢ(Σx)ᵢ equal to the target budget. Scaling all positions to sum to one multiplies both numerator and denominator of each share by the same factor squared, so normalization preserves the shares. This is why the test of success is equal risk shares rather than equal dollars, and why changing one correlation can alter several allocations.</p><p>The tilt doubles one unnormalized budget, not the resulting risk share. With four assets, equal targets of 25% become 40% for the first asset and 20% for each other asset. Both runs use the same covariance matrix. The capital change measures the solver’s response to the altered targets, not a forecast or a trade recommendation.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The risk share assigned to holding i is wᵢ(Σw)ᵢ / (wᵀΣw), not its capital weight. The solver first finds positive unscaled positions x with xᵢ(Σx)ᵢ equal to the target budget. Scaling all positions to sum to one multiplies both numerator and denominator of each share by the same factor squared, so normalization preserves the shares. This is why the test of success is equal risk shares rather than equal dollars, and why changing one correlation can alter several allocations.</p><p>The tilt doubles one unnormalized budget, not the resulting risk share. With four assets, equal targets of 25% become 40% for the first asset and 20% for each other asset. Both runs use the same covariance matrix. The capital change measures the solver’s response to the altered targets, not a forecast or a trade recommendation.</p><p>The optional hierarchical risk parity (HRP) case uses three synthetic assets with unit variance and correlation 0.5 between every pair. It isolates the ordered bisection step used by PyPortfolioOpt, rather than asking a clustering library to break the tie. An equal-weight pair has variance 3/4, versus 1 for a singleton. Allocate 3/7 to the singleton and 4/7 to the pair by inverse block variance; split that pair evenly. Switch the singleton from A to C. Both portfolios have variance 33/49, but trading from one target to the other would turn over 1/7 (14.29%) of NAV one way, measured as half the sum of absolute weight changes with no intervening price moves. Risk shares are 5/11 for the singleton and 3/11 each for the paired names, not equal thirds. This is not the flat equal-risk-budget solver above. Equal capital is shown as a symmetry control, and the case does not predict which tied order a specific library will return.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Risk budget</dt><dd>A target share of portfolio risk contribution. Equal budgets request equal risk shares, which generally requires unequal capital weights when volatilities and correlations differ.</dd><dt>Coordinate update / convergence</dt><dd>An iterative solver changes one variable at a time and repeats until its residual is small enough. The lab checks the risk-budget equation and raises an error if it fails to converge.</dd><dt>Positive definite covariance</dt><dd>A covariance matrix with strictly positive variance in every nonzero direction. The solver requires it here to avoid singular or invalid risk-budget calculations.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 79</p>
@@ -294,7 +294,49 @@
 63
 64
 65
-66</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -358,9 +400,47 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">hrp_tie_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare two fixed tied leaf orders without data or a clustering dependency."""</span>
+    <span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">]</span>
+    <span class="n">cov</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">assets</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">assets</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cluster_variance</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">cov</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">names</span><span class="p">,</span> <span class="n">names</span><span class="p">]</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">/</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">w</span> <span class="o">@</span> <span class="n">block</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">@</span> <span class="n">w</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">bisect</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+        <span class="n">singleton</span><span class="p">,</span> <span class="n">pair</span> <span class="o">=</span> <span class="n">order</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+        <span class="n">v_single</span> <span class="o">=</span> <span class="n">cluster_variance</span><span class="p">(</span><span class="n">singleton</span><span class="p">)</span>
+        <span class="n">v_pair</span> <span class="o">=</span> <span class="n">cluster_variance</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>
+        <span class="n">single_weight</span> <span class="o">=</span> <span class="n">v_pair</span> <span class="o">/</span> <span class="p">(</span><span class="n">v_single</span> <span class="o">+</span> <span class="n">v_pair</span><span class="p">)</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="p">[</span><span class="n">single_weight</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">single_weight</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">single_weight</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span>
+
+    <span class="n">first</span> <span class="o">=</span> <span class="n">bisect</span><span class="p">([</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">])</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A | B, C"</span><span class="p">:</span> <span class="n">first</span><span class="p">,</span> <span class="s2">"C | B, A"</span><span class="p">:</span> <span class="n">bisect</span><span class="p">([</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">]),</span>
+             <span class="s2">"Equal-capital control"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">assets</span><span class="p">)}</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="n">cases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">contributions</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">cov</span> <span class="o">@</span> <span class="n">weights</span><span class="p">)</span>
+        <span class="n">variance</span> <span class="o">=</span> <span class="n">contributions</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">shares</span> <span class="o">=</span> <span class="n">contributions</span> <span class="o">/</span> <span class="n">variance</span>
+        <span class="n">turnover</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">weights</span> <span class="o">-</span> <span class="n">first</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">label</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="p">),</span> <span class="n">variance</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">shares</span><span class="p">),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">turnover</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Split"</span><span class="p">,</span> <span class="s2">"A weight %"</span><span class="p">,</span> <span class="s2">"B weight %"</span><span class="p">,</span> <span class="s2">"C weight %"</span><span class="p">,</span> <span class="s2">"Variance"</span><span class="p">,</span>
+        <span class="s2">"A risk share %"</span><span class="p">,</span> <span class="s2">"B risk share %"</span><span class="p">,</span> <span class="s2">"C risk share %"</span><span class="p">,</span> <span class="s2">"Turnover vs A split %"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--hrp-tie-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">hrp_tie_case</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Then run the optional --hrp-tie-case to see how a clustering tie can affect turnover even when portfolio variance is unchanged.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/78_min_variance.html">← Solve a two-asset minimum-variance allocation</a><a class="" href="../lessons/80_stress_attribution.html">Next: Attribute a portfolio’s worst observed session →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

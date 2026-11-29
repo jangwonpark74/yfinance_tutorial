@@ -896,6 +896,18 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_tied_hrp_bisections_can_change_weights_without_changing_variance(self):
+        rows = lesson(79).hrp_tie_case().set_index("Split")
+        weights = ["A weight %", "B weight %", "C weight %"]
+        risk = ["A risk share %", "B risk share %", "C risk share %"]
+        a, c, equal = (rows.loc[label] for label in ("A | B, C", "C | B, A", "Equal-capital control"))
+        np.testing.assert_allclose(a[weights].to_numpy(dtype=float), np.array([3, 2, 2]) * 100 / 7)
+        np.testing.assert_allclose(c[weights].to_numpy(dtype=float), np.array([2, 2, 3]) * 100 / 7)
+        np.testing.assert_allclose(rows["Variance"], [33 / 49, 33 / 49, 2 / 3])
+        np.testing.assert_allclose(a[risk].to_numpy(dtype=float), np.array([5, 3, 3]) * 100 / 11)
+        np.testing.assert_allclose(equal[risk].to_numpy(dtype=float), [100 / 3] * 3)
+        self.assertAlmostEqual(c["Turnover vs A split %"], 100 / 7)
+
     def test_two_asset_min_variance_caps_can_bind_or_leave_the_optimum_unchanged(self):
         symbols = ["SPY", "TLT"]
         covariance = pd.DataFrame([[.09, .02], [.02, .01]], index=symbols, columns=symbols)
