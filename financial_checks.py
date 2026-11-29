@@ -139,7 +139,7 @@ CHECKS = {
     ),
     '35_cash_distributions': (
         'Cash / share USD',
-        'Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.',
+        'Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Try replacing a zero with a blank, then with a negative amount. Each withholds the quarterly total without erasing known positive events; the field counts distinguish the two cases.',
     ),
     '36_common_base': (
         'SPY index',

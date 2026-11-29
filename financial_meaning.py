@@ -297,8 +297,8 @@ FINANCIAL_MEANING = {
         'An investor studying fund income needs to distinguish recorded distributions from price '
         'gains. This ledger groups distributions by their ex-dividend dates, when a new buyer '
         'loses entitlement to the payment, rather than when cash arrives in the account.',
-        'Read known positive events beside total cash per share and missing-bar counts. Any '
-        'unknown dividend field leaves the quarterly total unknown; an absent trading date '
+        'Read known positive events beside total cash per share and counts of missing or invalid dividend fields. An '
+        'unusable field leaves the quarterly total unknown; an absent trading date '
         'cannot be detected here. Without a purchase price the total is not a yield, and '
         'without price changes it is not the investor’s total return.',
     ),

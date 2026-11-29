@@ -368,7 +368,7 @@ How many cash distributions did SPY record in each calendar quarter?
 
 **Saved evidence:** `Cash / share USD` = **1.696** (row 1 of 4; captured 2026-11-27T15:23:02+00:00). [Lesson](../lessons/35_cash_distributions.html) · [Calculation](../examples/35_cash_distributions.py)
 
-**Financial cross-check:** Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.
+**Financial cross-check:** Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Try replacing a zero with a blank, then with a negative amount. Each withholds the quarterly total without erasing known positive events; the field counts distinguish the two cases.
 
 **Limit:** Yahoo’s historical dividend event date is generally the ex-date, not the cash payment date. Missing trading bars can hide events.
 

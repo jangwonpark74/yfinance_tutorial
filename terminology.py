@@ -180,7 +180,7 @@ TERMINOLOGY = {
         ('VWAP proxy', 'A volume-weighted average price approximation: \\(\\frac{\\sum_i P_i V_i}{\\sum_i V_i}\\) within a session. Bar summaries cannot reproduce exact trade-by-trade VWAP.'),
     ),
     '35_cash_distributions': (
-        ('Distribution ledger', 'A dated record of cash paid per share. Summing these events measures cash distributions, independently of adjusted-price returns or reinvestment assumptions.'),
+        ('Distribution ledger', 'A dated record of cash distributions per share. The historical events here are dated by entitlement (ex-date), not by when the cash was paid.'),
         ('Calendar quarter', 'One of the January–March, April–June, July–September or October–December groups. These buckets need not coincide with a company’s fiscal quarters.'),
         ('Cash amount versus yield', 'Cash per share is a currency amount; yield divides a cash amount by a price. This lab has no price denominator, so its quarterly totals are not yields.'),
     ),

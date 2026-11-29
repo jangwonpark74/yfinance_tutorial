@@ -14,11 +14,11 @@
 <div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
 <article class="lab-content" aria-label="Build a quarterly distribution ledger"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>An investor studying fund income needs to distinguish recorded distributions from price gains. This ledger groups distributions by their ex-dividend dates, when a new buyer loses entitlement to the payment, rather than when cash arrives in the account.</p><p><strong>How to read this example.</strong> Read known positive events beside total cash per share and missing-bar counts. Any unknown dividend field leaves the quarterly total unknown; an absent trading date cannot be detected here. Without a purchase price the total is not a yield, and without price changes it is not the investor’s total return.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Preserve an unknown total when a supplied dividend field is missing, even if other events were observed.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. The event count can still show known positive entries while the total remains unknown. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p><p>Do not use the provider&#x27;s ex-date as a substitute for the payment date in a cash budget. The optional case uses a separate fictional ledger with both dates and a continuously eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x02212;</mo><msub><mi>C</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}</annotation></semantics></math>. This case uses complete toy payment dates, not dates inferred from Yahoo.</p></section>
+<p>An investor studying fund income needs to distinguish recorded distributions from price gains. This ledger groups distributions by their ex-dividend dates, when a new buyer loses entitlement to the payment, rather than when cash arrives in the account.</p><p><strong>How to read this example.</strong> Read known positive events beside total cash per share and counts of missing or invalid dividend fields. An unusable field leaves the quarterly total unknown; an absent trading date cannot be detected here. Without a purchase price the total is not a yield, and without price changes it is not the investor’s total return.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Try replacing a zero with a blank, then with a negative amount. Each withholds the quarterly total without erasing known positive events; the field counts distinguish the two cases.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate this cash-distribution field convention. The event count can still show known positive entries while the total remains unknown. These field checks cannot count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p><p>Do not use the provider&#x27;s ex-date as a substitute for the payment date in a cash budget. The optional case uses a separate fictional ledger with both dates and a continuously eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x02212;</mo><msub><mi>C</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}</annotation></semantics></math>. This case uses complete toy payment dates, not dates inferred from Yahoo.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
-<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Distribution ledger</dt><dd>A dated record of cash paid per share. Summing these events measures cash distributions, independently of adjusted-price returns or reinvestment assumptions.</dd><dt>Calendar quarter</dt><dd>One of the January–March, April–June, July–September or October–December groups. These buckets need not coincide with a company’s fiscal quarters.</dd><dt>Cash amount versus yield</dt><dd>Cash per share is a currency amount; yield divides a cash amount by a price. This lab has no price denominator, so its quarterly totals are not yields.</dd></dl></section>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Distribution ledger</dt><dd>A dated record of cash distributions per share. The historical events here are dated by entitlement (ex-date), not by when the cash was paid.</dd><dt>Calendar quarter</dt><dd>One of the January–March, April–June, July–September or October–December groups. These buckets need not coincide with a company’s fiscal quarters.</dd><dt>Cash amount versus yield</dt><dd>Cash per share is a currency amount; yield divides a cash amount by a price. This lab has no price denominator, so its quarterly totals are not yields.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 35</p>
 <h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Cash distributions per share by quarter</h3><p>Bar length is the cash total per share. Equal payment counts need not produce equal cash totals, and neither measure is a yield.</p></figcaption>
 <div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
@@ -116,7 +116,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p><code>to_period(&quot;Q&quot;)</code> assigns daily rows to calendar quarters. Within each group, <code>count()</code> counts observed dividend fields including zeros; <code>gt(0).sum()</code> counts known positive events. Group size minus the count exposes missing fields. The cash total stays unknown if any supplied bar lacks its dividend value; an unknown event must not be treated as zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>35_cash_distributions.py</span></div>
+<p><code>to_period(&quot;Q&quot;)</code> assigns daily rows to calendar quarters. Within each quarter, count finite nonnegative amounts, then count only positive amounts as events. Keep separate counts of blank fields and invalid amounts on supplied rows. If either count is positive, withhold the total. This does not test whether any trading session is missing entirely.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>35_cash_distributions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -129,17 +129,27 @@
 10
 11
 12
-13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+13
+14
+15
+16
+17
+18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">daily</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">quarter</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">to_period</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"Dividends"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span>
-    <span class="n">missing</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="o">-</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"Dividends"</span><span class="p">]</span>
+    <span class="n">numeric</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">usable</span> <span class="o">=</span> <span class="n">numeric</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numeric</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">numeric</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">usable</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">invalid</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="o">-</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">-</span> <span class="n">missing</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"Bars with data"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
-            <span class="s2">"Missing bars"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
+            <span class="s2">"Missing dividend fields"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
+            <span class="s2">"Invalid dividend fields"</span><span class="p">:</span> <span class="n">invalid</span><span class="p">,</span>
             <span class="s2">"Positive events"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">missing</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
         <span class="p">}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -149,7 +159,8 @@
     <tr style="text-align: right;">
       <th>Quarter</th>
       <th>Bars with data</th>
-      <th>Missing bars</th>
+      <th>Missing dividend fields</th>
+      <th>Invalid dividend fields</th>
       <th>Positive events</th>
       <th>Cash / share USD</th>
     </tr>
@@ -159,12 +170,14 @@
       <td>2025Q1</td>
       <td>60</td>
       <td>0</td>
+      <td>0</td>
       <td>1</td>
       <td>1.696</td>
     </tr>
     <tr>
       <td>2025Q2</td>
       <td>62</td>
+      <td>0</td>
       <td>0</td>
       <td>1</td>
       <td>1.761</td>
@@ -173,6 +186,7 @@
       <td>2025Q3</td>
       <td>64</td>
       <td>0</td>
+      <td>0</td>
       <td>1</td>
       <td>1.831</td>
     </tr>
@@ -180,11 +194,12 @@
       <td>2025Q4</td>
       <td>64</td>
       <td>0</td>
+      <td>0</td>
       <td>1</td>
       <td>1.993</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> In 2025Q1, the number of bars with dividend data is 60, but the count of positive events is 1. The sum is $1.696 per share for that quarter. A yield would also require a price denominator.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> In 2025Q1, the number of bars with dividend data is 60, but the count of positive events is 1. The sum for the supplied rows is $1.696 per share for that quarter. A yield would also require a price denominator.</p></section>
 
 <details><summary>Read the working Python source</summary><p><a class="" href="../examples/35_cash_distributions.py">35_cash_distributions.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>35_cash_distributions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -244,7 +259,12 @@
 55
 56
 57
-58</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+58
+59
+60
+61
+62
+63</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
@@ -263,14 +283,19 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">daily</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">quarter</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">to_period</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"Dividends"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span>
-    <span class="n">missing</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="o">-</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"Dividends"</span><span class="p">]</span>
+    <span class="n">numeric</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">usable</span> <span class="o">=</span> <span class="n">numeric</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numeric</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">numeric</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">usable</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">invalid</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="o">-</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">-</span> <span class="n">missing</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"Bars with data"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
-            <span class="s2">"Missing bars"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
+            <span class="s2">"Missing dividend fields"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
+            <span class="s2">"Invalid dividend fields"</span><span class="p">:</span> <span class="n">invalid</span><span class="p">,</span>
             <span class="s2">"Positive events"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">missing</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
         <span class="p">}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 

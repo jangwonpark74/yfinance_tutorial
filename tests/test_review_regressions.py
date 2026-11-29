@@ -426,8 +426,20 @@ class ReviewRegressions(unittest.TestCase):
         with self.subTest(field="cash total"):
             self.assertTrue(pd.isna(quarter["Cash / share USD"]))
         with self.subTest(field="missing count"):
-            self.assertIn("Missing bars", quarter.index)
-            self.assertEqual(quarter["Missing bars"], 1)
+            self.assertEqual(quarter["Missing dividend fields"], 1)
+            self.assertEqual(quarter["Invalid dividend fields"], 0)
+
+    def test_dividend_ledger_separates_invalid_and_missing_fields(self):
+        dates = [f"2025-01-{day:02d}" for day in range(6, 12)] + ["2025-04-01"]
+        frame = pd.DataFrame({"Date": dates, "Dividends": [0, pd.NA, 1.5, -1, float("inf"), "?", 0]})
+        quarters = lesson(35).explore(frame.iloc[::-1]).set_index("Quarter")
+        first, second = quarters.loc["2025Q1"], quarters.loc["2025Q2"]
+        self.assertEqual(first["Bars with data"], 2)
+        self.assertEqual(first["Missing dividend fields"], 1)
+        self.assertEqual(first["Invalid dividend fields"], 3)
+        self.assertEqual(first["Positive events"], 1)
+        self.assertTrue(pd.isna(first["Cash / share USD"]))
+        self.assertEqual(second["Cash / share USD"], 0)
 
     def test_week_without_closes_is_not_a_week_without_sessions(self):
         frame = pd.DataFrame({'Date': ['2025-01-06', '2025-01-07', '2025-01-21'],
