@@ -37,7 +37,7 @@ distinguish any dates. A second set assigns 25% to four dates with one up and
 calibrated in the example. Yet Brier loss is 0.2500 for the constant forecast
 and 0.1875 for the separated forecast. The improvement of 0.0625 equals the
 weighted spread of the two observed group frequencies around 0.50:
-(	frac12(0.25-0.50)^2+	frac12(0.75-0.50)^2). This is resolution on an
+\(\tfrac12(0.25-0.50)^2+\tfrac12(0.75-0.50)^2\). This is resolution on an
 invented tape, not evidence that zero bin gaps imply a model will generalize.
 """
 
