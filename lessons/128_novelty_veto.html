@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Skip NVIDIA sessions unlike the training sample"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Sometimes the issue is not whether the forecast is bullish, but whether today resembles anything the model has seen. This NVIDIA rule stays out when the combination of inputs looks unusually unfamiliar. Cash is an explicit decision rather than a missing prediction.</p><p><strong>How to read this example.</strong> Compare a skipped session with what the same-day benchmark actually experienced. Being unusual is not another way to say bearish. A filter that avoids unfamiliar conditions can miss a sharp rally just as easily as it can avoid a loss.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare returns on both admitted and vetoed dates. A low inlier score identifies an unusual set of features, not a negative future return; skipping a rebound has an opportunity cost.</p></section>
-<section id="theory"><h2>How the example works</h2><p>An isolation tree repeatedly splits feature space. A point in a sparse region tends to be isolated in fewer splits than one buried in a dense cluster. The training contamination setting anchors a cutoff; the sign of the decision score tells the policy whether the current point looks ordinary enough to admit. No next-session returns train this detector, so a negative score means unusual, not an expected loss. A new market can also put more than 10% of test observations below the training cutoff.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
+<section id="theory"><h2>How the example works</h2><p>An isolation tree repeatedly splits feature space. A point in a sparse region tends to be isolated in fewer splits than one buried in a dense cluster. The training contamination setting anchors a cutoff; the sign of the decision score tells the policy whether the current point looks ordinary enough to admit. No next-session returns train this detector, so a negative score means unusual, not an expected loss. A new market can also put more than 10% of test observations below the training cutoff.</p><p>The signed inlier score <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">d_t</annotation></semantics></math> is measured relative to the fitted cutoff. The policy, including its boundary tie, is <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>w</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><mn>0</mn></mtd><mtd columnalign="left"><msub><mi>d</mi><mi>t</mi></msub><mo>&#x0003C;</mo><mn>0</mn><mo>&#x0002C;</mo></mtd></mtr><mtr><mtd columnalign="left"><mn>1</mn></mtd><mtd columnalign="left"><msub><mi>d</mi><mi>t</mi></msub><mo>&#x02265;</mo><mn>0</mn><mo>&#x0002E;</mo></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">w_t=\begin{cases}0 &amp; d_t&lt;0,\\1 &amp; d_t\ge 0.\end{cases}</annotation></semantics></math> The 10% setting is a training calibration choice, not a quota for new sessions. The offline case supplies fictional signed scores, not a second fitted forest. One of ten training scores is negative, but six of ten later scores are negative with the same frozen cutoff. A score of zero is still admitted. For comparison, forcing a single veto by taking the lowest-scored day in the entire later block would admit five days that crossed the frozen boundary. That retrospective rule uses future scores to set each day&#x27;s decision; it is included only as a counterexample, not a usable replay policy. Neither veto count measures the direction or size of subsequent returns.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
 <p>After costs, <b>0 of 11</b> sector accounts made money and <b>1 of 11</b> beat daily entry in their own ETF. These answer different questions: staying in cash can beat a losing comparator without earning anything.</p>
 <p>One US-listed ETF per S&amp;P 500 sector, in sector order. Each starts with its own $10,000. The model is fitted separately on each ETF’s earlier observations; only the fitting procedure is shared. All rows use the same 250 observed sessions (2025-01-02 to 2025-12-31), opening limit, same-day exit and 5 bp per side. Daily entry is the same trade attempted every session, not overnight buy-and-hold. Drawdown is the worst fall from a previous closing account high.</p>
 <p><b>What if you simply held the ETF?</b> Passive hold uses adjusted closes from the close before the first test session through the final close, including overnight moves and distributions, before investor trading costs. It is an alternative use of the money, not a test with identical market exposure.</p>
@@ -1551,7 +1551,7 @@
         <span class="n">n_estimators</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">contamination</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span>
     <span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">X</span><span class="p">])</span>
     <span class="n">normality</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">decision_function</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">normality</span><span class="p">,</span> <span class="n">normality</span> <span class="o">&gt;=</span> <span class="mi">0</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
+    <span class="k">return</span> <span class="n">normality</span><span class="p">,</span> <span class="n">admit</span><span class="p">(</span><span class="n">normality</span><span class="p">)</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>trade_replay.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1869,7 +1869,43 @@
 27
 28
 29
-30</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">IsolationForest</span>
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">IsolationForest</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -1885,21 +1921,49 @@
     <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">bars</span><span class="p">(</span><span class="s2">"NVDA"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">admit</span><span class="p">(</span><span class="n">normality</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">normality</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">features</span><span class="p">):</span>
     <span class="n">detector</span> <span class="o">=</span> <span class="n">IsolationForest</span><span class="p">(</span>
         <span class="n">n_estimators</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">contamination</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=</span><span class="mi">1</span>
     <span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">tr</span><span class="o">.</span><span class="n">X</span><span class="p">])</span>
     <span class="n">normality</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">decision_function</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">normality</span><span class="p">,</span> <span class="n">normality</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">normality</span><span class="p">,</span> <span class="n">admit</span><span class="p">(</span><span class="n">normality</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">shift_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare a frozen zero cutoff with a retrospective quota on invented scores."""</span>
+    <span class="n">training</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.14</span><span class="p">,</span> <span class="mf">0.16</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">])</span>
+    <span class="n">later</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">0.20</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.00</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">])</span>
+    <span class="n">by_quota</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">later</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">by_quota</span><span class="p">[</span><span class="n">later</span><span class="o">.</span><span class="n">argmin</span><span class="p">()]</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"Session"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">later</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"Training score"</span><span class="p">:</span> <span class="n">training</span><span class="p">,</span>
+         <span class="s2">"Training admitted"</span><span class="p">:</span> <span class="n">admit</span><span class="p">(</span><span class="n">training</span><span class="p">),</span> <span class="s2">"Later score"</span><span class="p">:</span> <span class="n">later</span><span class="p">,</span>
+         <span class="s2">"Frozen cutoff admitted"</span><span class="p">:</span> <span class="n">admit</span><span class="p">(</span><span class="n">later</span><span class="p">),</span> <span class="s2">"Retrospective quota admitted"</span><span class="p">:</span> <span class="n">by_quota</span><span class="p">}</span>
+    <span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare a vetoed session with the benchmark on that date. Did the veto avoid a loss or miss a gain?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--shift-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | no returns or fitted detector"</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">shift_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"Training"</span><span class="p">,</span> <span class="s2">"Training admitted"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Later with frozen cutoff"</span><span class="p">,</span> <span class="s2">"Frozen cutoff admitted"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Later with retrospective quota (not tradable)"</span><span class="p">,</span> <span class="s2">"Retrospective quota admitted"</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="p">(</span><span class="o">~</span><span class="n">result</span><span class="p">[</span><span class="n">column</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="si">}</span><span class="s2"> vetoed"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run --shift-case to see why freezing a training cutoff does not keep the later veto rate at 10%. Check what happens to a score exactly at zero.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Unusual is not synonymous with bearish. The filter may remove some of the best days. A simulated fill is not a broker transaction.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/127_neighbor_tail.html">← Size from losses among similar Microsoft sessions</a><a class="" href="../lessons/129_state_policy.html">Next: Learn an intraday policy for each small-cap state →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

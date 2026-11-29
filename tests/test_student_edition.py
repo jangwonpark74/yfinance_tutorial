@@ -456,6 +456,16 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_isolation_shift_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/128_*.py")
+        case = subprocess.run([sys.executable, str(file), "--shift-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertIn("Training: 1/10 vetoed", case.stdout)
+        self.assertIn("Later with frozen cutoff: 6/10 vetoed", case.stdout)
+        self.assertIn("Later with retrospective quota (not tradable): 1/10 vetoed", case.stdout)
+        page, = (self.unpacked / "lessons").glob("128_*.html")
+        self.assertIn("<mtable>", page.read_text())
+
     def test_residual_quantile_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/126_*.py")
         case = subprocess.run([sys.executable, str(file), "--buffer-case"], cwd=self.unpacked,

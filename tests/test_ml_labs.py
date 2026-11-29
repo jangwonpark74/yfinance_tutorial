@@ -329,6 +329,16 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_frozen_isolation_cutoff_is_not_a_holdout_quota(self):
+        module = load(next(EXAMPLES.glob("128_*.py")))
+        audit = module.shift_case()
+        frozen, quota = audit["Frozen cutoff admitted"], audit["Retrospective quota admitted"]
+        self.assertEqual((~audit["Training admitted"]).sum(), 1)
+        self.assertEqual((~frozen).sum(), 6)
+        self.assertEqual((~quota).sum(), 1)
+        self.assertEqual((quota & ~frozen).sum(), 5)
+        self.assertEqual(frozen.loc[audit["Later score"].eq(0)].tolist(), [True])
+
     def test_higher_residual_quantile_jumps_on_a_small_calibration_tape(self):
         module = load(next(EXAMPLES.glob("126_*.py")))
         audit = module.buffer_case()
