@@ -2,7 +2,7 @@
 
 Separate two ways a valuation thesis can fail: earnings disappoint, or investors pay less for each dollar of earnings.
 
-Use the low, mean and high normalized EPS estimates for the same next fiscal year.
+Use one dated MSFT snapshot whose price and normalized next-fiscal-year EPS are both labeled in USD.
 Pair them with assumed P/E multiples of 20, 25 and 30. Compare the resulting prices with the observed close and calculate the EPS needed just to match it.
 
 Reconcile each scenario's distance from base into an EPS effect, a multiple effect,
@@ -25,6 +25,13 @@ to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the
 interaction. The terms are measured against the base scenario, not the market close.
 Without usable base earnings there is no bridge; valid joint scenario prices can
 still be reported independently.
+
+The snapshot labels are part of the calculation. A current-year EPS may be
+numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS
+with a USD close makes the price-gap comparison meaningless. Reject a different
+ticker, a missing or incompatible horizon or basis, or an invalid price date.
+Valid labels document the intended inputs; they do not establish when consensus
+was first available or make the snapshot point-in-time evidence.
 """
 
 from math import isfinite
@@ -48,6 +55,11 @@ def fetch():
 def explore(frame):
     if len(frame) != 1:
         raise ValueError("need exactly one MSFT valuation snapshot")
+    for field, expected in (("Ticker", "MSFT"), ("Horizon", "+1y"), ("Basis", "normalized USD")):
+        if field not in frame or not frame[field].eq(expected).fillna(False).all():
+            raise ValueError("need MSFT, FY+1 horizon and normalized USD basis")
+    if "Session" not in frame or not lab.valid_session_dates(frame["Session"]).all():
+        raise ValueError("need a valid price session in YYYY-MM-DD format")
     row = frame.iloc[0]
     close = row["Close"]
     if pd.isna(close) or not isfinite(close) or close <= 0:
