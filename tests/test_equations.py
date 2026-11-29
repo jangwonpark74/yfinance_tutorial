@@ -1,0 +1,62 @@
+"""Native MathML stays self-contained and preserves the course's TeX."""
+import re
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from equation_markup import markdown, prose
+
+ROOT = Path(__file__).resolve().parents[1]
+NS = "http://www.w3.org/1998/Math/MathML"
+Q = lambda s: f"{{{NS}}}{s}"
+
+
+def equations(html):
+    for raw in re.findall(r"<math\b.*?</math>", html, flags=re.S):
+        node = ET.fromstring(raw)
+        assert node.tag == Q("math")
+        yield node
+
+
+class Equations(unittest.TestCase):
+    def test_preserves_tex_and_typesets_math_without_treating_currency_as_math(self):
+        source = r"Cash is $100. Inline \(\frac{x}{2}<3\). Display \[\sum_{i=1}^n r_i\]."
+        html = prose(source)
+        self.assertIn("Cash is $100.", html)
+        inline, display = equations(html)
+        self.assertEqual([inline.get("display"), display.get("display")], ["inline", "block"])
+        self.assertIsNotNone(inline.find(".//" + Q("mfrac")))
+        self.assertEqual(inline.find(".//" + Q("annotation")).text, r"\frac{x}{2}<3")
+        self.assertEqual(display.find(".//" + Q("annotation")).get("encoding"), "application/x-tex")
+        self.assertIn(chr(36) + r"\frac{x}{2}<3" + chr(36), markdown(source))
+        self.assertIn(chr(36) * 2 + "\n" + r"\sum_{i=1}^n r_i", markdown(source))
+
+    def test_literal_and_code_are_escaped(self):
+        t = "Plain <tag>. " + chr(96) + r"\(x\)" + chr(96)
+        self.assertEqual(prose(t, code=True), r"Plain &lt;tag&gt;. <code>\(x\)</code>")
+        self.assertEqual(list(equations(prose(t))), [])
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            prose(r"broken \( x")
+        with self.assertRaisesRegex(ValueError, "empty"):
+            prose(r"\(\)")
+
+    def test_math_in_published_course_has_source_and_no_active_content(self):
+        typeset = 0
+        for page in [ROOT / "index.html", *(ROOT / "lessons").glob("*.html"),
+                     *(ROOT / "student_edition").glob("*.html")]:
+            html = page.read_text()
+            raw_count = len(re.findall(r"<math\b", html))
+            nodes = list(equations(html))
+            self.assertEqual(raw_count, len(nodes), page.name)
+            for node in nodes:
+                with self.subTest(page=page.name):
+                    tex = node.find(".//" + Q("annotation"))
+                    self.assertEqual(tex.get("encoding"), "application/x-tex")
+                    self.assertTrue(tex.text.strip())
+                    self.assertIsNotNone(node.find(Q("semantics")))
+                    for child in node.iter():
+                        self.assertTrue(child.tag.startswith("{" + NS + "}"))
+                        self.assertFalse(any(k.rsplit("}", 1)[-1].lower().startswith(("href", "src", "on"))
+                                             for k in child.attrib))
+            typeset += len(nodes)
+        self.assertGreater(typeset, 100)

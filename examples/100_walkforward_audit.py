@@ -1,4 +1,4 @@
-"""Capstone: audit a walk-forward ETF allocation
+r"""Capstone: audit a walk-forward ETF allocation
 
 Can you compare a forecast-driven allocation with a fair baseline after costs, without using future prices?
 
@@ -12,7 +12,7 @@ Two years of four US-listed ETFs is a teaching sample, not evidence of robust al
 Theory
 ------
 Trace one rebalance backward before reading its return. For a return at row i, the 63-return
-estimation window ends at i−2. Row i−1 is left out so that the target can be decided before
+estimation window ends at \(i-2\). Row \(i-1\) is left out so that the target can be decided before
 it takes effect. The account then lets weights drift between scheduled trades. Equal weight
 faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its
 orders can have different sizes. Compare net wealth and drawdown against initial cash, not

@@ -1,4 +1,4 @@
-"""Decompose mean return into wins and losses
+r"""Decompose mean return into wins and losses
 
 Can an asset have many winning days but a small average return?
 
@@ -19,7 +19,7 @@ question and cannot be added directly to the conditional average loss.
 
 Let W be the average gain on winning days and L the positive magnitude of the average
 loss on losing days. If p is the win fraction among nonflat days, their average
-return is pW − (1 − p)L. Break-even occurs at p = L / (W + L). Flat days dilute
+return is \(pW-(1-p)L\). Break-even occurs at \(p=\frac{L}{W+L}\). Flat days dilute
 the all-day mean but do not enter this comparison. With no wins or no losses, both
 conditional payoffs cannot be estimated, so the threshold is blank. This is a
 description of sample payoffs, not a forecast or a break-even estimate after costs.

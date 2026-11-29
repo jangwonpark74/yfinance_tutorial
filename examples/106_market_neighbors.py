@@ -1,4 +1,4 @@
-"""Find historical neighbors of a market close
+r"""Find historical neighbors of a market close
 
 If today resembles an earlier stock-and-bond session, what happened after those analogues, and how different were their outcomes?
 
@@ -15,7 +15,7 @@ Theory
 ------
 “Nearest” depends on the choice of ruler. Standardizing by earlier means and standard
 deviations makes a one-standard-deviation change on any input count equally in distance. Two
-such differences give distance √2, smaller than a two-standard-deviation mismatch on a single
+such differences give distance \(\sqrt2\), smaller than a two-standard-deviation mismatch on a single
 input. Select the neighbors without seeing their following returns, then average those
 outcomes. Correlated features can still count similar information twice, and five close
 analogues can disagree sharply about what happened next.

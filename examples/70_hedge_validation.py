@@ -1,4 +1,4 @@
-"""Test a fitted hedge ratio out of sample
+r"""Test a fitted hedge ratio out of sample
 
 Does a hedge fitted in an earlier period still reduce day-to-day dispersion?
 
@@ -12,19 +12,18 @@ The diagnostic omits financing, borrowing constraints, trading costs and basis r
 Theory
 ------
 Holding one dollar of QQQ against a hypothetical short position of b dollars of SPY gives
-residual return r_QQQ − b × r_SPY per dollar of QQQ. The training covariance divided by SPY
+residual return \(r_{\mathrm{QQQ}}-b\,r_{\mathrm{SPY}}\) per dollar of QQQ. The training covariance divided by SPY
 variance is the b that minimizes the training variance of that residual. It need not minimize
 variance on later dates. A fair check freezes b first; re-estimating it on the holdout would
 answer how well a hedge could have fit prices already seen, before borrow or trading costs.
 
 Observed beta and residual beta are retrospective diagnostics. Residual beta
 is observed beta minus the frozen beta, provided the benchmark actually
-varied in that period. Variance removed is 100 times (1 − residual variance
-divided by raw variance). Negative means the hedge increased variance; it is
+varied in that period. Variance removed is \(100\left(1-\frac{\operatorname{Var}(r_{\mathrm{res}})}{\operatorname{Var}(r_{\mathrm{QQQ}})}\right)\). Negative means the hedge increased variance; it is
 not a negative volatility. When raw variance is zero, the ratio is undefined.
 An identical return on every date provides no variation even if the price
-changes every day. For example, 27 → 18 → 12 → 8 gives three identical
-returns of −1/3. Floating-point rounding can leave a tiny reported variance
+changes every day. For example, \(27\to18\to12\to8\) gives three identical
+returns of \(-\tfrac13\). Floating-point rounding can leave a tiny reported variance
 for those identical values. Check that returns actually differ before
 estimating beta or dividing by raw variance.
 In the student example, beta moves from +1 to −1, so the frozen +1 hedge

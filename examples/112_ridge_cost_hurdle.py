@@ -1,4 +1,4 @@
-"""Trade only when a ridge forecast clears costs
+r"""Trade only when a ridge forecast clears costs
 
 Does a forecast of a positive SPY session still warrant a trade after entry and exit costs?
 
@@ -12,8 +12,8 @@ Small return forecasts are sensitive to even modest execution costs. A simulated
 
 Theory
 ------
-For a filled share bought at O with fee rate f, the entry costs O(1 + f) and a sale at C
-yields C(1 − f). Breaking even requires C/O = (1 + f)/(1 − f). At 5 bp per side the gross
+For a filled share bought at O with fee rate f, the entry costs \(O(1+f)\) and a sale at C
+yields \(C(1-f)\). Breaking even requires \(\frac CO=\frac{1+f}{1-f}\). At 5 bp per side the gross
 session return must exceed about 10.005 bp to make a profit, slightly more than adding the
 two quoted rates. Ridge forecasts that daytime return, not the overnight gap. Passing the
 hurdle justifies a simulated order; it guarantees neither a fill nor that the realized return

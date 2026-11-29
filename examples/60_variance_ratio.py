@@ -1,4 +1,4 @@
-"""Test variance scaling across disjoint blocks
+r"""Test variance scaling across disjoint blocks
 
 Does multi-day log-return variance scale in proportion to the horizon?
 
@@ -28,9 +28,9 @@ The optional reporting case uses a separate population model of monthly excess r
 Two strategies each take values of −1% and +3%, with equal stationary
 odds. Both have a 1% mean, 2% standard deviation, and monthly Sharpe of 0.50. For independent
 months the standard deviation of the 12-month sum is 6.93%. With a 75% chance of remaining
-in the same state, correlation at lag k is 0.5 to the power k, and the standard deviation of
+in the same state, correlation at lag k is \(0.5^k\), and the standard deviation of
 the sum rises to 11.31%. Aggregate variance is monthly variance times
-12 + 2 × Σ [(12 − k) × correlation at lag k], for k = 1 through 11.
+\(12+2\sum_{k=1}^{11}(12-k)\rho_k\).
 The conventional square-root-of-12 scaling assigns both a Sharpe of 1.73, although the
 persistent strategy's 12-month ratio is only 1.06. An independent strategy with monthly
 Sharpe of 0.40 scores 1.39 over 12 months, reversing the shortcut's ranking.

@@ -316,11 +316,13 @@
 49
 50
 51
-52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+52
+53</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
 
 <span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
-<span class="sd">    not rebalance. Fees model bps per dollar of absolute risky notional change</span>
+<span class="sd">    not rebalance. A missing return or a missing weight inside a supplied target</span>
+<span class="sd">    row is invalid. Fees model bps per dollar of absolute risky notional change</span>
 <span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
 <span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
 <span class="sd">    """</span>
@@ -330,7 +332,7 @@
         <span class="ow">or</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
         <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_monotonic_increasing</span>
         <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
         <span class="ow">or</span> <span class="p">(</span><span class="n">returns</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
     <span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique ordered dates and finite returns greater than -1"</span><span class="p">)</span>
@@ -343,7 +345,7 @@
         <span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="n">targets</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
         <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
         <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="o">+</span> <span class="mf">1e-10</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
     <span class="p">):</span>

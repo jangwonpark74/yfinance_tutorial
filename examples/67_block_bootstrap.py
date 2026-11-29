@@ -1,4 +1,4 @@
-"""Bootstrap an interval for mean daily return
+r"""Bootstrap an interval for mean daily return
 
 How precisely does one dependent history estimate SPY’s mean return?
 
@@ -19,7 +19,7 @@ The percentiles describe uncertainty about the mean daily return, not the range 
 95% of future daily returns.
 
 The classroom reporting rule requires enough observed returns to contain at least
-four complete blocks of the selected length. Count them as floor(n / block length)
+four complete blocks of the selected length. Count them as \(\left\lfloor\frac{n}{\ell}\right\rfloor\)
 before allowing circular wrap or resampling. This is a coverage check, not a count
 of independent blocks or a promise of valid 95% coverage. When it fails, keep the
 same observed mean but leave the interval blank. In particular, wrapping a block

@@ -1,4 +1,4 @@
-"""Measure co-exceedance in the lower tail
+r"""Measure co-exceedance in the lower tail
 
 Which ETFs also had weak days when SPY was in its own lower tail?
 
@@ -17,7 +17,7 @@ ten tail days, its unconditional frequency is 10% but its conditional frequency 
 Dividing by 100 would instead estimate the joint frequency. This is a finite-threshold
 comparison, not a correlation or a claim about arbitrarily rare crashes.
 The independence reference is SPY tail count times the asset’s observed tail
-frequency: in this example 10 × 10% = one joint day. Three joint days are
+frequency: in this example \(10\times 10\%=1\). Three joint days are
 three times that reference. Ties at the inclusive cutoff can push either
 observed tail frequency above 10%, so do not plug in 10% by assumption.
 The reference is descriptive, not a test, and does not apply to SPY versus itself.

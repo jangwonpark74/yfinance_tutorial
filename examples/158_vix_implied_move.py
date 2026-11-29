@@ -1,4 +1,4 @@
-"""What move does a VIX quote imply for the S&P 500?
+r"""What move does a VIX quote imply for the S&P 500?
 
 If VIX closes at 20, is the options market pricing a 20% fall over the next month? Translate the quote into a move size before giving it a direction.
 
@@ -13,7 +13,7 @@ Theory
 ------
 VIX summarizes the price of variance over the next 30 calendar days using S&P 500 index options across strikes. Its quotation is the square root of that implied annualized variance, in percent. It is not the trailing standard deviation of VIX itself or the implied volatility of one at-the-money option.
 
-Variance scales with time in this conversion; standard deviation scales with its square root. For a hypothetical VIX of 20, the 30-day scale is 20 × √(30/365) = 5.734%. At an SPX level of 5,000 that corresponds to about 286.691 index points in either direction. This is a first-order move scale, not a claim that 68% of real-world outcomes will land inside those bounds. Option prices also reflect what investors pay to transfer risk.
+Variance scales with time in this conversion; standard deviation scales with its square root. For a hypothetical VIX of 20, the 30-day scale is \(20\%\sqrt{\frac{30}{365}}\approx5.734\%\). At an SPX level of 5,000 that corresponds to about 286.691 index points in either direction. This is a first-order move scale, not a claim that 68% of real-world outcomes will land inside those bounds. Option prices also reflect what investors pay to transfer risk.
 """
 import numpy as np
 import yfinance as yf

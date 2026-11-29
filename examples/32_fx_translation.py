@@ -1,4 +1,4 @@
-"""Translate a won-denominated close to dollars
+r"""Translate a won-denominated close to dollars
 
 When USD/KRW rises, what happens to the USD value of a fixed KRW stock price?
 
@@ -12,8 +12,7 @@ The equity and FX daily closes are not simultaneous. This translation is illustr
 
 Theory
 ------
-Write the units before choosing between multiplication and division: (KRW/share) ÷ (KRW/USD)
-= USD/share. A ₩70,000 share is $50 at ₩1,400 per dollar but $56 at ₩1,250, even if its
+Write the units before choosing between multiplication and division: \(\frac{\mathrm{KRW}/\mathrm{share}}{\mathrm{KRW}/\mathrm{USD}}=\mathrm{USD}/\mathrm{share}\). A ₩70,000 share is $50 at ₩1,400 per dollar but $56 at ₩1,250, even if its
 Korean price never moves. Across two dates the dollar growth factor equals the local
 share-price factor divided by the exchange-rate factor. Matching date labels gives an
 indicative translation; it does not establish that the FX and equity quotes were executable

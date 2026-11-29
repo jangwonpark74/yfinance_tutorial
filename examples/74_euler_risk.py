@@ -1,4 +1,4 @@
-"""Decompose portfolio volatility by asset
+r"""Decompose portfolio volatility by asset
 
 Which equal-dollar sleeves account for the most portfolio risk?
 
@@ -11,10 +11,10 @@ Risk shares depend on the estimated covariance and may change sharply in a crisi
 
 Theory
 ------
-Let Σ be the covariance matrix and w the weights. Portfolio volatility is σ = √(wᵀΣw); (Σw)ᵢ
+Let \(\Sigma\) be the covariance matrix and \(w\) the weights. Portfolio volatility is \(\sigma=\sqrt{w^{\mathsf T}\Sigma w}\); \((\Sigma w)_i\)
 is holding i’s covariance with the whole portfolio. Its marginal effect on volatility is
-(Σw)ᵢ / σ. Multiplying by its weight gives its component, and summing the components recovers
-wᵀΣw / σ = σ. The percentage-point contributions therefore sum to volatility, while their
+\(\frac{(\Sigma w)_i}{\sigma}\). Multiplying by its weight gives its component, and summing the components recovers
+\(\frac{w^{\mathsf T}\Sigma w}{\sigma}=\sigma\). The percentage-point contributions therefore sum to volatility, while their
 shares sum to 100%. A holding that moves against the portfolio can have a negative
 contribution despite positive standalone volatility.
 A contribution measures existing exposure. A funded weight shift is different:

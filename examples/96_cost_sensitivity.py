@@ -1,4 +1,4 @@
-"""Stress a rebalancing rule with one-way costs
+r"""Stress a rebalancing rule with one-way costs
 
 At what rate do trading frictions erode a constant-mix illustration?
 
@@ -13,8 +13,7 @@ Theory
 ------
 A fee in basis points is charged on the notional traded, not on every dollar held each day.
 Trading 20% of wealth at 5 bp costs 1 bp of wealth under this convention. The account then
-earns the gross portfolio return on what remains: net growth = (1 − fee fraction) × (1 +
-gross return). Gross and net balances therefore compound on different bases. Their ending gap
+earns the gross portfolio return on what remains: \(G_{\mathrm{net}}=(1-f)(1+r_{\mathrm{gross}})\). Gross and net balances therefore compound on different bases. Their ending gap
 need not equal a simple sum of quoted fee rates.
 For 100 initial units, a fee actually paid is the period's fee fraction times
 the net account's opening wealth. To express that fee in terminal units, grow

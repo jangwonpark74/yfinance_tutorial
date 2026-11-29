@@ -1,4 +1,4 @@
-"""Measure the arithmetic–geometric growth gap
+r"""Measure the arithmetic–geometric growth gap
 
 How much does dispersion reduce the constant daily rate equivalent to the observed path?
 
@@ -13,15 +13,15 @@ Theory
 ------
 The arithmetic mean answers “what was the average one-day return?” The geometric mean asks
 for the constant daily rate that would reproduce the same ending wealth. With returns of +10%
-and −10%, the arithmetic mean is zero but the geometric rate is √0.99 − 1, about −0.50% per
+and −10%, the arithmetic mean is zero but the geometric rate is \(\sqrt{0.99}-1\), about −0.50% per
 day. Variability makes the two means diverge even with no fees. This gap is a property of
 compounding, not a cash charge deducted from the account.
 
-For small fluctuations around the arithmetic mean a, expand log(1 + r) around a.
+For small fluctuations around the arithmetic mean a, expand \(\log(1+r)\) around a.
 The linear term averages to zero and the quadratic term lowers mean log growth by
-v / [2(1 + a)²], with v the mean squared deviation over the observed path (ddof=0).
-Transforming back to simple returns gives an approximate daily gap v / [2(1 + a)],
-close to v / 2 when a is near zero. For +50% and −50%, the exact gap is about
+\(\frac{v}{2(1+a)^2}\), with v the mean squared deviation over the observed path (ddof=0).
+Transforming back to simple returns gives an approximate daily gap \(\frac{v}{2(1+a)}\),
+close to \(\frac v2\) when a is near zero. For +50% and −50%, the exact gap is about
 1,339.75 bp, versus 1,250 bp from the approximation. Use the exact gap for observed
 compounding; the approximation need not be accurate for large or skewed moves.
 """

@@ -1,4 +1,4 @@
-"""Estimate zero-target downside deviation
+r"""Estimate zero-target downside deviation
 
 What changes when only shortfalls below zero count as risk?
 
@@ -19,9 +19,9 @@ downside observations the Sortino denominator vanishes, so the lab does not repo
 reward-to-downside ratio.
 
 The second fit uses a hypothetical 5% effective annual hurdle. Convert it to daily
-as (1 + 0.05)^(1/252) − 1, about 1.94 bp. Subtract this daily hurdle from every
+as \((1+0.05)^{1/252}-1\), about 1.94 bp. Subtract this daily hurdle from every
 return in both parts of Sortino: annualize the mean excess by 252 and annualize the
-root-mean-square shortfall by √252. A flat day can be a shortfall against 5%, even
+root-mean-square shortfall by \(\sqrt{252}\). A flat day can be a shortfall against 5%, even
 though the asset did not lose money. Neither ratio is a forecast or a compounded
 annual return.
 """

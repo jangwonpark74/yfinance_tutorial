@@ -1,4 +1,4 @@
-"""Audit a stock split in price history
+r"""Audit a stock split in price history
 
 How does Yahoo represent NVIDIA’s split in June 2024?
 
@@ -17,7 +17,7 @@ becomes two $50 shares. The position still totals $100. If the provider has alre
 earlier closes to the new share unit, both closes in that example read $50. The split field
 can therefore be positive on a day with no mechanical price move. Dividing the restated
 previous close by the split ratio again would manufacture a return. If both supplied
-closes are $50 and the factor is 2-for-1, that mistake reports $50 / $25 − 1 = +100%,
+closes are $50 and the factor is 2-for-1, that mistake reports \(\frac{50}{25}-1=+100\%\),
 not the observed 0%. The counterfactual is not a way to infer the provider’s share
 basis from price movements. A missing or invalid action entry is not evidence of no split.
 

@@ -1,10 +1,10 @@
-"""Build an intraday volume-weighted price proxy
+r"""Build an intraday volume-weighted price proxy
 
 Why must a session-to-date volume-weighted average restart every morning?
 
 Request regular-session 15-minute SPY bars with timezone-aware interval-start labels.
 Approximate each bar’s typical price by averaging high, low and close, then multiply by volume.
-Count the expected 15-minute starts from 09:30 through each observed bar. Accumulate price × volume and volume only on an unbroken session prefix.
+Count the expected 15-minute starts from 09:30 through each observed bar. Accumulate \(P\times V\) and volume only on an unbroken session prefix.
 
 Delete the 09:30 row and compare it with a reported zero-volume bar. Then run the optional --trade-case: can identical bars put a $100 fill on opposite sides of true VWAP?
 
@@ -15,7 +15,7 @@ Theory
 A volume-weighted price answers “at what price did the average share trade?”, not “what was
 the average bar price?” If two bars have representative prices $10 and $20 with volumes 100
 and 300, the weighted price is $17.50 rather than $15. This lab gives every share in a bar
-the same representative price, (high + low + close) / 3. The actual trades inside that bar
+the same representative price, \(\frac{H+L+C}{3}\). The actual trades inside that bar
 are unknown, so the session reset and volume weights cannot make it a tick-level VWAP.
 
 In the optional case two fictional trade tapes open and close at $100, touch $98 and

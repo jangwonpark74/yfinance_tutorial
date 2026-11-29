@@ -1,4 +1,4 @@
-"""Turn a breakout thesis into a cash-limited paper ticket
+r"""Turn a breakout thesis into a cash-limited paper ticket
 
 If MSFT clears its recent high next session, what size fits a hypothetical cash account, and what happens if it gaps through the stop?
 
@@ -14,7 +14,7 @@ Theory
 ------
 The share count must satisfy two limits at once: cash must cover the purchase including its
 fee, and the planned loss at the stop must fit the dollar risk budget. With a hypothetical
-$100 entry, $96 stop and 0.1% fee per side, each share risks $100.10 − $95.904 = $4.196. A
+$100 entry, $96 stop and 0.1% fee per side, each share risks \(100.10-95.904=4.196\ \mathrm{USD}\). A
 $50 loss budget permits 11 whole shares, not 12. That budget assumes execution at the stop; a
 lower gap exit increases loss per share even though the number ordered never changes.
 

@@ -1,4 +1,4 @@
-"""Solve equal risk budgets with correlated assets
+r"""Solve equal risk budgets with correlated assets
 
 Can four long-only sleeves each supply the same fraction of total portfolio variance?
 
@@ -11,8 +11,8 @@ This is a full-window risk-budget illustration. Singular covariance, unstable co
 
 Theory
 ------
-The risk share assigned to holding i is wᵢ(Σw)ᵢ / (wᵀΣw), not its capital weight. The solver
-first finds positive unscaled positions x with xᵢ(Σx)ᵢ equal to the target budget. Scaling
+The risk share assigned to holding i is \(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\), not its capital weight. The solver
+first finds positive unscaled positions x with \(x_i(\Sigma x)_i\) equal to the target budget. Scaling
 all positions to sum to one multiplies both numerator and denominator of each share by the
 same factor squared, so normalization preserves the shares. This is why the test of success
 is equal risk shares rather than equal dollars, and why changing one correlation can alter
@@ -26,12 +26,12 @@ response to the altered targets, not a forecast or a trade recommendation.
 The optional hierarchical risk parity (HRP) case uses three synthetic assets with unit
 variance and correlation 0.5 between every pair. It isolates the ordered bisection step
 used by PyPortfolioOpt, rather than asking a clustering library to break the tie. An
-equal-weight pair has variance 3/4, versus 1 for a singleton. Allocate 3/7 to the
-singleton and 4/7 to the pair by inverse block variance; split that pair evenly.
-Switch the singleton from A to C. Both portfolios have variance 33/49, but trading
-from one target to the other would turn over 1/7 (14.29%) of NAV one way, measured as
+equal-weight pair has variance \(\tfrac34\), versus 1 for a singleton. Allocate \(\tfrac37\) to the
+singleton and \(\tfrac47\) to the pair by inverse block variance; split that pair evenly.
+Switch the singleton from A to C. Both portfolios have variance \(\frac{33}{49}\), but trading
+from one target to the other would turn over \(\tfrac17\) (14.29%) of NAV one way, measured as
 half the sum of absolute weight changes with no intervening price moves. Risk shares
-are 5/11 for the singleton and 3/11 each for the paired names, not equal thirds.
+are \(\tfrac5{11}\) for the singleton and \(\tfrac3{11}\) each for the paired names, not equal thirds.
 This is not the flat equal-risk-budget solver above. Equal capital is shown as a symmetry
 control, and the case does not predict which tied order a specific library will return.
 """

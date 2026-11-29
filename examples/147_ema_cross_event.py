@@ -1,4 +1,4 @@
-"""Trade the session after a bullish EMA crossover
+r"""Trade the session after a bullish EMA crossover
 
 If the fast EMA crosses above the slow EMA at today’s close, which session can you actually trade?
 
@@ -11,7 +11,7 @@ A crossover is not a fill. If the next open exceeds the buy limit, the order exp
 
 Theory
 ------
-For a span N, start the EMA at the first adjusted close. Each session, add 2/(N+1) times the difference between the new adjusted close and the previous EMA to that EMA. The 10-session line reacts faster than the 30-session line. Each is displayed only after N closes. The rule needs today’s spread and yesterday’s, so it cannot recognize a crossover before the 31st close. Equal EMAs today are not a bullish cross; equal EMAs yesterday followed by a positive spread today can be.
+For a span N, start the EMA at the first adjusted close. Each session, add \(\frac{2}{N+1}\) times the difference between the new adjusted close and the previous EMA to that EMA. The 10-session line reacts faster than the 30-session line. Each is displayed only after N closes. The rule needs today’s spread and yesterday’s, so it cannot recognize a crossover before the 31st close. Equal EMAs today are not a bullish cross; equal EMAs yesterday followed by a positive spread today can be.
 
 Separate the signal clock from the trade clock. The chart marks the close where the spread turned positive. The ticket uses the next session’s ordinary open and close, not the adjusted EMA levels. The 2025 window is defined by trade date: the previous year’s last close can supply the first signal, but the last close of 2025 has no next trade in this window.
 

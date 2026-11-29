@@ -1,4 +1,4 @@
-"""Solve a two-asset minimum-variance allocation
+r"""Solve a two-asset minimum-variance allocation
 
 When does a long-only minimum-variance solution land on a boundary?
 
@@ -11,9 +11,8 @@ The unconstrained solution can short or lever; it is a comparison, not a suggest
 
 Theory
 ------
-If w is the stock weight, portfolio variance is w²a + (1 − w)²b + 2w(1 − w)c, where a and b
-are stock and bond variances and c is their covariance. Setting the slope to zero gives w =
-(b − c) / (a + b − 2c). The denominator is the variance of the return difference: if the two
+If w is the stock weight, portfolio variance is \(w^2a+(1-w)^2b+2w(1-w)c\), where a and b
+are stock and bond variances and c is their covariance. Setting the slope to zero gives \(w=\frac{b-c}{a+b-2c}\). The denominator is the variance of the return difference: if the two
 returns move identically there is no curvature to identify a unique optimum. On a curved
 two-asset problem the long-only solution is the nearest feasible weight to that unconstrained
 minimum. Use the same labeled asset order for the weights and the covariance matrix;

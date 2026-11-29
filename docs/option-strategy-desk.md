@@ -6,7 +6,7 @@
 
 ## 1. Hold the quote fixed; change the window
 
-Goyal and Saretto compare historical realized volatility with at-the-money implied volatility **across stocks**.[1] Lab 162 asks a smaller question on **one SPY snapshot**. Write down the chain date, actual expiry and last close used for RV. The target is 30 calendar days, not a guarantee that a 30-day contract exists. RV uses the previous 10 or 20 adjacent log price returns on observed dates (sample standard deviation, annualized with √252). The underlying quote’s entire New York session is excluded, even when replaying after the close. A missing close is not an unchanged price. An absent calendar session is not independently detectable from this tape.
+Goyal and Saretto compare historical realized volatility with at-the-money implied volatility **across stocks**.[1] Lab 162 asks a smaller question on **one SPY snapshot**. Write down the chain date, actual expiry and last close used for RV. The target is 30 calendar days, not a guarantee that a 30-day contract exists. RV uses the previous 10 or 20 adjacent log price returns on observed dates (sample standard deviation, annualized with $\sqrt{252}$). The underlying quote’s entire New York session is excluded, even when replaying after the close. A missing close is not an unchanged price. An absent calendar session is not independently detectable from this tape.
 
 **Try the classroom data.** From the installed project or extracted student ZIP:
 
