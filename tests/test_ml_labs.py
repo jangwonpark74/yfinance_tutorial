@@ -329,6 +329,16 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_two_stage_sizing_keeps_acceptance_separate_from_fills(self):
+        module = load(next(EXAMPLES.glob("134_*.py")))
+        case = module.sizing_case()
+        self.assertEqual(case["Accepted"].tolist(), [True, True, True, False])
+        self.assertEqual(case["Sized allocation %"].tolist(), [50, 25, 50, 0])
+        self.assertEqual(case["Sized shares"].tolist(), [48, 24, 0, 0])
+        self.assertEqual(case["Full shares"].tolist(), [97, 95, 0, 0])
+        np.testing.assert_allclose(case["Sized net USD"], [-148.728, 117.54, 0, 0])
+        np.testing.assert_allclose(case["Full net USD"], [-300.5545, 465.2625, 0, 0])
+
     def test_weighted_ridge_is_invariant_only_when_alpha_is_rescaled_too(self):
         module = load(next(EXAMPLES.glob("133_*.py")))
         audit = module.weight_scale_case()
