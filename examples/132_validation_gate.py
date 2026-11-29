@@ -1,11 +1,11 @@
-"""Choose the entry threshold before the trading year
+r"""Choose the entry threshold before the trading year
 
 Can a trade threshold be selected without spending the final evaluation period?
 
-Train a logistic forecast on early history. On a later calibration block compare three probability thresholds using the same opening-order and cash rules. Freeze the winning threshold and the original classifier before evaluating 2025.
+Train a logistic forecast on early history. On a later calibration block compare three probability thresholds using the same opening-order and cash rules. Freeze the selected threshold and the classifier fitted on early history before evaluating 2025.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Compare the selected rule against a fixed 50% gate. Why must the choice not use the 2025 ending balance?
+Run --gate-tie-case to distinguish accepted signals, filled trades and ending validation equity. What actually selects the gate when all three books tie?
 
 Searching three thresholds still creates selection risk even when the test year is untouched. A simulated fill is not a broker transaction.
 
@@ -17,9 +17,26 @@ paid after fees, whole-share sizing and skipped fills. A threshold can win by av
 large loss even if it changes few classifications. The reported score is probability minus
 the selected gate: +0.02 means two probability points above the boundary, not a 2% expected
 return. The chosen gate must stay fixed on the evaluation dates.
+
+The candidate order is 48%, 52%, then 56%. Among thresholds with the exact
+highest ending validation equity, the first candidate is selected. This
+resolves a tie deterministically; it does not mean the loosest gate earned more.
+The entry test is strict: \(p_t>g\), where \(p_t\) is the probability of clearing
+fees and \(g\) is the selected gate.
+
+In the fictional audit the three thresholds accept three, two and one validation
+signals, respectively. Every validation open is above the limit, so no orders
+fill and all three books end at $10,000. The rule selects 48% by candidate order
+alone. Only after selection, a separate fictional 50% forecast with an eligible
+open illustrates why the tie still matters: 48% would enter, while 52% and 56%
+would not. The holdout example does not choose the gate or provide evidence of
+profitability. Report fill counts along with equity when evaluating a threshold.
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 import lab
 import trade_replay as tr
 
@@ -29,20 +46,31 @@ TERMS = {
     "Opening limit": "A maximum entry price fixed before the next open. In this replay an opening price above it means no trade that day.",
 }
 SCORE = "Probability minus gate"
+GATES = (0.48, 0.52, 0.56)
 
 
 def fetch():
     return tr.bars("SPY")
 
 
+def validation_audit(validation, probabilities):
+    """Compare fixed candidate gates with separate validation accounts."""
+    rows = []
+    for gate in GATES:
+        signals = probabilities > gate
+        account = tr.account(validation, signals)
+        rows.append((gate, signals.sum(), account.Shares.gt(0).sum(), account["Equity USD"].iloc[-1]))
+    audit = pd.DataFrame(rows, columns=["Gate", "Accepted signals", "Fills", "Ending equity USD"])
+    first_best = int(np.argmax(audit["Ending equity USD"].to_numpy()))
+    audit["Selected"] = audit.index == first_best
+    return audit
+
+
 def decide(train, features):
     fit, validation = tr.inner_split(train)
     p_valid = tr.classifier(fit, validation[tr.X])
-    gates = [0.48, 0.52, 0.56]
-    wealth = [
-        tr.account(validation, p_valid > gate)["Equity USD"].iloc[-1] for gate in gates
-    ]
-    gate = gates[int(np.argmax(wealth))]
+    audit = validation_audit(validation, p_valid)
+    gate = audit.loc[audit.Selected, "Gate"].item()
     p = tr.classifier(fit, features)
     return p - gate, p > gate
 
@@ -51,5 +79,22 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def gate_tie_case():
+    """Demonstrate a zero-fill validation tie on original teaching data."""
+    validation = pd.DataFrame({"Signal close USD": [100] * 3, "Open USD": [103] * 3,
+                               "Close USD": [104] * 3})
+    audit = validation_audit(validation, np.array([0.50, 0.54, 0.58]))
+    # Separate holdout illustration: this quote never enters the selection function.
+    holdout = pd.DataFrame({"Signal close USD": [100], "Open USD": [100], "Close USD": [99]})
+    audit["Illustrative holdout shares"] = [
+        tr.account(holdout, [0.50 > gate]).Shares.iloc[0] for gate in audit.Gate
+    ]
+    return audit.rename(columns={"Gate": "Gate %"}).assign(**{"Gate %": 100 * audit.Gate})
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--gate-tie-case"]:
+        print("Original synthetic teaching data | exact validation tie, no fills")
+        print(gate_tie_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
