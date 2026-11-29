@@ -6,7 +6,7 @@ Fetch each disclosed top-holdings list and align symbols exactly.
 For shared symbols take the smaller fund weight. It is the amount both funds report holding.
 Sum the documented matches, then bound the most overlap the undisclosed weight could add under a long-only, same-date assumption.
 
-In the student tape, explain why 30% overlap is documented but even the most favorable completion cannot reach 100%.
+In the student tape, explain why 30% overlap is documented but even the most favorable completion cannot reach 100%. Then replay two disjoint lists and compare their coverage with the overlap bounds.
 
 These bounds are conditional on exact whole-fund weights for the same date and comparable identifiers in fully invested, long-only portfolios. The provider snapshot does not establish those conditions.
 
@@ -25,6 +25,14 @@ disclosed holding uses unknown weight from only one side; matching two
 unknown holdings consumes it on both sides. A missing weight is never a
 confirmed zero. The classroom lists cover 85% of SPY and 65% of QQQ: 30%
 is documented, and at most 80% can overlap under these assumptions.
+
+Zero jointly disclosed names does not prove zero portfolio overlap. If
+one list reports 60% in X and the other 70% in Z, the undocumented 40% and
+30% can match the other fund’s known holdings: documented overlap is 0%,
+but the conditional maximum is 70%. If both lists instead account for 100%
+and share no names, both bounds are zero. With no common rows the output is
+a summary, not a security. If either side supplies no usable weight at all,
+stop instead of interpreting a failed disclosure as a zero-match result.
 """
 
 import pandas as pd
@@ -52,12 +60,12 @@ def explore(frame):
     valid_weight = weights.notna() & weights.ge(0) & weights.le(1)
     if (raw.notna() & ~valid_weight).any().any():
         raise ValueError("reported weights must be fractions between zero and one")
+    if not valid_weight.any().all():
+        raise ValueError("each fund needs at least one valid disclosed weight")
     disclosed = weights.sum()
     if disclosed.gt(1 + 1e-9).any():
         raise ValueError("disclosed weights cannot exceed the whole fund")
     shared = frame.dropna(subset=["SPY", "QQQ"]).copy()
-    if shared.empty:
-        raise ValueError("no jointly disclosed weighted holdings")
     shared["Shared weight %"] = 100 * weights.loc[shared.index].min(axis=1)
     shared = shared.sort_values("Shared weight %", ascending=False, kind="stable")
     shared["Cumulative overlap %"] = shared["Shared weight %"].cumsum()
@@ -70,6 +78,11 @@ def explore(frame):
     match_unknown = min(unknown["QQQ"] - match_spy, unknown["SPY"] - match_qqq)
     lower = shared["Shared weight %"].sum()
     upper = min(100, lower + 100 * (match_spy + match_qqq + match_unknown))
+    if shared.empty:
+        # Keep the fund-level result without inventing a ticker or per-name overlap.
+        shared = shared.reindex([0]).assign(**{"Row type": "Summary: no jointly disclosed holdings"})
+    else:
+        shared = shared.assign(**{"Row type": "Shared holding"})
     return shared.assign(**{"SPY disclosed %": 100 * disclosed["SPY"],
                             "QQQ disclosed %": 100 * disclosed["QQQ"],
                             "Documented overlap %": lower,
