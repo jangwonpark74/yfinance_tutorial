@@ -5,7 +5,7 @@ Does combining equity momentum, equity volatility and bond momentum predict the 
 Fit a scaler and a ridge regression on the earlier dates only. The fixed penalty shrinks the coefficients of correlated inputs.
 Freeze the fit. Compare the model with zero and the training mean on identical later sessions. OOS R2 vs zero measures the percentage reduction in squared error: negative means the model did worse than forecasting no change.
 
-Start with the paired squared-error gain and its interval. Does the interval rule out zero? Then increase the ridge penalty substantially. Which baseline does the prediction approach?
+Start with the paired squared-error gain and its interval. Then run --duplicate-case. Did the copied input add information, or did keeping alpha fixed change the penalty on the existing signal?
 
 Root mean squared error penalizes large misses more heavily than mean absolute error. An interval spanning zero is inconclusive, not proof that the forecasts are equivalent. Neither metric includes fills, costs or the size of a position.
 
@@ -29,7 +29,19 @@ many models. Five sessions is a fixed teaching choice, not a calibrated
 dependence length. This exercise reports an interval only with at least ten
 complete blocks (50 paired dates); a shorter sample still gets a point
 estimate. That reporting floor does not guarantee coverage.
+
+The optional case uses four fictional training rows and the same two later rows for
+each fit. At alpha 4, one feature produces slope 1 and later mean squared error 1.
+Two identical copies split the fitted slope, giving two weights of 2/3 and an error
+of 4/9. For combined slope b, equal splitting minimizes the squared-coefficient
+penalty at b²/2 instead of b². The copy added no information; it weakened the penalty
+on the same signal. Alpha 8 restores the one-feature penalty in this isolated case.
+Doubling alpha in a larger model would also change shrinkage on other features, so
+this is not a general correction. In real comparisons, choose feature sets and penalties
+on earlier validation data, leaving the final holdout untouched.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -107,5 +119,32 @@ def explore(frame):
     return result
 
 
+def duplicate_case():
+    """Score fixed-alpha and penalty-matched comparisons on the same fictional outcomes."""
+    earlier = np.array([[-1.0], [1.0], [-1.0], [1.0]])
+    later = np.array([[-1.0], [1.0]])
+    y_train = 2 * earlier[:, 0]
+    y_later = 2 * later[:, 0]
+    rows = []
+    for label, copies, alpha in (
+        ("One feature", 1, 4),
+        ("Two copies, same alpha", 2, 4),
+        ("Two copies, matched penalty", 2, 8),
+    ):
+        model = make_pipeline(StandardScaler(), Ridge(alpha=alpha))
+        model.fit(np.repeat(earlier, copies, axis=1), y_train)
+        predictions = model.predict(np.repeat(later, copies, axis=1))
+        slopes = model.named_steps["ridge"].coef_
+        rows.append((label, alpha, slopes[0], slopes[1] if copies == 2 else np.nan,
+                     slopes.sum(), *predictions, np.mean((y_later - predictions)**2)))
+    return pd.DataFrame(rows, columns=[
+        "Case", "Alpha", "First slope", "Copy slope", "Combined slope",
+        "Prediction at -1", "Prediction at +1", "Holdout MSE",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--duplicate-case"]:
+        print(duplicate_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    else:
+        lab.run(__file__, fetch, explore)

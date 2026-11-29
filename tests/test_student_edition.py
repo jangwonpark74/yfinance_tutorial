@@ -337,6 +337,14 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows.at["2024-09-30", "epsEstimate"], 1.8)
         self.assertTrue(pd.isna(rows.at["2025-03-31", "EPS surprise"]))
 
+    def test_ridge_duplicate_feature_changes_shrinkage_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/107_ridge_returns.py", "--duplicate-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"One feature\s+4\s+1\.0000\s+NaN\s+1\.0000[^\n]*1\.0000")
+        self.assertRegex(run.stdout, r"Two copies, same alpha\s+4\s+0\.6667\s+0\.6667[^\n]*0\.4444")
+        self.assertRegex(run.stdout, r"Two copies, matched penalty\s+8\s+0\.5000\s+0\.5000[^\n]*1\.0000")
+
     def test_ridge_case_exports_paired_intervals_from_the_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "ridge.csv"

@@ -263,6 +263,18 @@ class MachineLearningLabs(unittest.TestCase):
         np.testing.assert_allclose(forest["Mean predicted %"], 1, atol=1e-10)
         np.testing.assert_allclose(forest["MAE pp"], 0, atol=1e-10)
 
+    def test_ridge_copies_reduce_effective_shrinkage_without_adding_information(self):
+        module = load(next(EXAMPLES.glob("107_*.py")))
+        rows = module.duplicate_case()
+        self.assertEqual(rows["Alpha"].tolist(), [4, 4, 8])
+        np.testing.assert_allclose(rows["First slope"], [1, 2/3, 0.5])
+        self.assertTrue(pd.isna(rows.loc[0, "Copy slope"]))
+        np.testing.assert_allclose(rows["Copy slope"].iloc[1:], [2/3, 0.5])
+        np.testing.assert_allclose(rows["Combined slope"], [1, 4/3, 1])
+        np.testing.assert_allclose(rows["Prediction at -1"], [-1, -4/3, -1])
+        np.testing.assert_allclose(rows["Prediction at +1"], [1, 4/3, 1])
+        np.testing.assert_allclose(rows["Holdout MSE"], [1, 4/9, 1])
+
     def test_ridge_paired_interval_handles_short_and_constant_differences(self):
         lab107 = load(next(EXAMPLES.glob("107_*.py")))
         short = lab107.paired_gain(np.ones(49))
