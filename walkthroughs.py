@@ -167,7 +167,7 @@ READINGS = {
         'On {Date}, compare the adjusted close of ${Adj Close} with its running peak of ${Running peak}. The drawdown is {Drawdown %}%; this measures distance from that peak, not the change since the preceding session.'),
     '39_true_range': Reading(
         'High and low describe the current session only. Keeping the Close column across dates makes it possible to include a jump between the preceding close and today’s traded range without needing a separate overnight dataset.',
-        '`shift()` places the preceding close beside the current high and low. The three candidate distances become columns via `concat(axis=1)`; the row maximum takes the largest. `skipna=False` prevents a missing prior close from quietly giving an ordinary day range. `rolling(14).mean()` then averages complete ranges in dollars, not returns.',
+        'First reject a close as an anchor if it contradicts its own available high or low. Then `shift()` places the preceding row’s usable close beside the current high and low. The row maximum takes the largest of the three distances. `skipna=False` prevents a missing prior close from quietly giving an ordinary day range. `rolling(14).mean()` then averages complete ranges in dollars, not returns.',
         'On {Date}, compare the within-day range (${Day range}) to the true range (${True range}). They agree when the prior close is inside today’s interval. The 14-bar mean (${14-bar mean}) smooths those gap-aware ranges.'),
     '40_return_correlation': Reading(
         'A single panel holds adjusted closes for SPY, TLT and GLD. Preserve all requested columns and dates: the bonds versus equities comparison should not lose a date just because the gold ETF has a missing price.',
