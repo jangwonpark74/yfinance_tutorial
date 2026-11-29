@@ -15,8 +15,10 @@ First choose 60 comparable earlier feature vectors without consulting their futu
 Then average the six worst realized session returns among those neighbors. This estimates the
 severity of the local lower tail, not the return of the sixth-worst neighbor alone. Making
 the single worst outcome worse can shrink the allocation even when the boundary of the worst
-six stays fixed. Six historical losses offer little information about shocks unlike any of
-the neighbors.
+six stays fixed. If feature distances tie at the neighbor cutoff, take the earlier observed
+dates before inspecting their outcomes. Choosing a tied neighbor because it later lost more
+would change both the estimated tail and the exposure using the outcome. Six historical
+losses offer little information about shocks unlike any of the neighbors.
 """
 
 import numpy as np
@@ -39,8 +41,13 @@ def fetch():
 
 def decide(train, features):
     scaler = StandardScaler().fit(train[tr.X])
-    search = NearestNeighbors(n_neighbors=60).fit(scaler.transform(train[tr.X]))
-    indices = search.kneighbors(scaler.transform(features), return_distance=False)
+    if len(train) < 60 or not train.index.is_unique:
+        raise ValueError("need at least 60 distinct training dates")
+    search = NearestNeighbors(n_neighbors=len(train)).fit(scaler.transform(train[tr.X]))
+    distances, candidates = search.kneighbors(scaler.transform(features))
+    # Include the entire cutoff tie before sorting by date and truncating.
+    rank = np.lexsort((train.index.to_numpy()[candidates], distances), axis=1)[:, :60]
+    indices = np.take_along_axis(candidates, rank, axis=1)
     tail = np.sort(train[tr.Y].to_numpy()[indices], axis=1)[:, :6].mean(axis=1)
     return tail, np.minimum(1, 100 / (np.maximum(-tail, 1) + tr.HURDLE))
 

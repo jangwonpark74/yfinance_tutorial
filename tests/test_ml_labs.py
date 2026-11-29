@@ -193,6 +193,25 @@ class MachineLearningLabs(unittest.TestCase):
         self.assertGreater(rows.at[2, "Right component %"], rows.at[1, "Right component %"])
         self.assertLess(rows.at[2, "Mixture log-density"], rows.at[1, "Mixture log-density"])
 
+    def test_local_tail_neighbor_cutoff_tie_is_by_date_not_outcome(self):
+        import trade_replay as tr
+
+        dates = pd.bdate_range("2024-01-02", periods=61).strftime("%Y-%m-%d")
+        train = pd.DataFrame(0., index=dates, columns=tr.X)
+        train[tr.Y] = -200.
+        train.at[dates[-1], tr.Y] = -1200.
+        query = train[tr.X].iloc[:2].copy()
+        run = load(next(EXAMPLES.glob("127_*.py"))).decide
+        tail, target = run(train, query)
+        np.testing.assert_allclose(tail, [-200, -200])
+        np.testing.assert_allclose(target, [100 / (200 + tr.HURDLE)] * 2)
+        reversed_tail, reversed_target = run(train.iloc[::-1], query)
+        np.testing.assert_array_equal(reversed_tail, tail)
+        np.testing.assert_array_equal(reversed_target, target)
+        # Move that adverse outcome to an eligible date; it now enters the tail.
+        train.at[dates[0], tr.Y] = -1200.
+        np.testing.assert_allclose(run(train, query)[0], [-2200 / 6] * 2)
+
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
         train[ml.TARGET] = [-2.0, 2.0] * 10
