@@ -664,6 +664,19 @@ class ReviewRegressions(unittest.TestCase):
                     row = lesson(44).explore(changed).iloc[0]
                     self.assertTrue(pd.isna(row["Volume / OI"]))
 
+    def test_option_activity_refuses_nullable_strike_before_aggregation(self):
+        frame = pd.DataFrame({
+            "Expiry": "2025-01-17", "Side": "call",
+            "strike": pd.Series([100, pd.NA], dtype="Float64"),
+            "volume": [10, 2000], "openInterest": [20, 100],
+        })
+        run = lesson(44).explore
+        for candidate in (frame, frame.iloc[1:]):
+            with self.assertRaisesRegex(ValueError, "invalid expiry, side or strike"):
+                run(candidate)
+        repaired = frame.assign(strike=frame["strike"].fillna(101))
+        self.assertEqual(run(repaired).iloc[0]["Volume"], 2010)
+
     def test_option_activity_rejects_ambiguous_contract_keys(self):
         from examples.practice_data import practice_frame
 
