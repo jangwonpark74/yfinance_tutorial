@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Translate a won-denominated close to dollars"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A dollar-based investor in Korean shares has two sources of change: the share price in won and the value of each won in dollars. Even if the company’s local price stays flat, the investment’s dollar value can move.</p><p><strong>How to read this example.</strong> The quote here is won needed to buy one US dollar. When that number rises, a fixed pile of won buys fewer dollars. Matching the date labels makes the conversion informative, but the equity and currency prices need not be simultaneous tradable quotes.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Hold the won share price fixed and weaken the won. The translated dollar price must fall. The Korea close and FX fixing need separate timestamps before claiming a hedge could be executed at that rate.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Write the units before choosing between multiplication and division: (KRW/share) ÷ (KRW/USD) = USD/share. A ₩70,000 share is $50 at ₩1,400 per dollar but $56 at ₩1,250, even if its Korean price never moves. Across two dates the dollar growth factor equals the local share-price factor divided by the exchange-rate factor. Matching date labels gives an indicative translation; it does not establish that the FX and equity quotes were executable at the same instant.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Write the units before choosing between multiplication and division: (KRW/share) ÷ (KRW/USD) = USD/share. A ₩70,000 share is $50 at ₩1,400 per dollar but $56 at ₩1,250, even if its Korean price never moves. Across two dates the dollar growth factor equals the local share-price factor divided by the exchange-rate factor. Matching date labels gives an indicative translation; it does not establish that the FX and equity quotes were executable at the same instant.</p><p>The separate fictional dividend case keeps a 1,400 KRW per-share entitlement fixed. It is worth $1.00 at the ex-date translation rate of 1,400 KRW/USD. If the payment rate is 1,250, the same cash translates to $1.12; at 1,600 it translates to $0.875. The difference is currency revaluation of the receivable, not a second dividend. Without a payment-date FX mark, the KRW entitlement and ex-date valuation are still known, but the USD payment valuation and revaluation are withheld. These are reporting translations, not actual conversion proceeds, and omit taxes and fees.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>FX quotation</dt><dd>The units of an exchange rate. <code>KRW=X</code> is won per US dollar here, so dividing KRW per share by KRW per USD leaves USD per share.</dd><dt>Currency translation</dt><dd>Expressing the same observed price in another currency. It does not create a separately traded USD listing or remove foreign-exchange exposure.</dd><dt>Nonsynchronous observations</dt><dd>Prices carrying the same date label can be recorded at different times. The daily equity and FX conversion is indicative rather than a simultaneous executable dollar quote.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 32</p>
@@ -126,12 +126,10 @@
 2
 3
 4
-5
-6</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s2">"005930.KS"</span><span class="p">,</span> <span class="s2">"KRW=X"</span><span class="p">]])</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"Indicative USD"</span><span class="p">:</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"005930.KS"</span><span class="p">]</span> <span class="o">/</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"KRW=X"</span><span class="p">]}</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"Indicative USD"</span><span class="p">:</span> <span class="n">translated_usd</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"005930.KS"</span><span class="p">],</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"KRW=X"</span><span class="p">])}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:22:59+00:00</time>. First 6 of 8 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -214,7 +212,33 @@
 27
 28
 29
-30</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + FX cross"</span><span class="p">,</span> <span class="s2">"Indicative USD translation"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -234,17 +258,37 @@
     <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">symbols</span><span class="p">))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">translated_usd</span><span class="p">(</span><span class="n">won</span><span class="p">,</span> <span class="n">krw_per_usd</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">won</span><span class="p">)</span> <span class="o">/</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">krw_per_usd</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[[</span><span class="s2">"005930.KS"</span><span class="p">,</span> <span class="s2">"KRW=X"</span><span class="p">]])</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"Indicative USD"</span><span class="p">:</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"005930.KS"</span><span class="p">]</span> <span class="o">/</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"KRW=X"</span><span class="p">]}</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"Indicative USD"</span><span class="p">:</span> <span class="n">translated_usd</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"005930.KS"</span><span class="p">],</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"KRW=X"</span><span class="p">])}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">dividend_fx_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Translate the same fictional cash entitlement at two valuation marks."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Stronger won at payment"</span><span class="p">,</span> <span class="s2">"Weaker won at payment"</span><span class="p">,</span> <span class="s2">"Missing FX at payment"</span><span class="p">],</span>
+        <span class="s2">"Dividend KRW"</span><span class="p">:</span> <span class="mi">1400</span><span class="p">,</span>
+        <span class="s2">"Ex-date KRW per USD"</span><span class="p">:</span> <span class="mi">1400</span><span class="p">,</span>
+        <span class="s2">"Payment-date KRW per USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1250</span><span class="p">,</span> <span class="mi">1600</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Ex-date value USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">translated_usd</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Dividend KRW"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Ex-date KRW per USD"</span><span class="p">])</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Payment value USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">translated_usd</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Dividend KRW"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Payment-date KRW per USD"</span><span class="p">])</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"FX revaluation USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Payment value USD"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Ex-date value USD"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rows</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Keep the share price fixed and raise KRW per USD by 10%. Which direction does the USD value move?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--dividend-fx-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">dividend_fx_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run --dividend-fx-case. The dividend amount in won is fixed. Why can its dollar value change between the ex-date and payment?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The equity and FX daily closes are not simultaneous. This translation is illustrative, not an executable FX hedge.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/31_korean_listings.html">← Read a Korean stock and ETF in local units</a><a class="" href="../lessons/33_split_events.html">Next: Audit a stock split in price history →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
