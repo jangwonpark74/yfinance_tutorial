@@ -17,7 +17,8 @@ above the high contradicts the definition of the high. Two otherwise valid rows 
 same session date could double-count volume. But multiplying all four prices by the same
 erroneous factor preserves their ordering and can pass every within-row price check. Keep
 flagged rows visible and reconcile suspicious prices or dates with another record before
-using them.
+using them. A missing value must stay missing whether pandas represents it as
+NaN or as the nullable value pd.NA.
 For this price-only diagnostic a session needs one dated bar with complete,
 positive and consistent OHLC. A volume-only problem still fails the row audit
 but does not withhold a price move. Mark a quarantined date as missing on the
@@ -42,15 +43,14 @@ def explore(frame):
     fields = ["Open", "High", "Low", "Close", "Volume"]
     x = frame[fields].apply(pd.to_numeric, errors="coerce")
     prices = x[["Open", "High", "Low", "Close"]]
+    finite = (x.gt(-float("inf")) & x.lt(float("inf"))).fillna(False)
     flags = pd.DataFrame(
         {
-            "missing/nonfinite": ~((x > -float("inf")) & (x < float("inf"))).all(
-                axis=1
-            ),
+            "missing/nonfinite": ~finite.all(axis=1),
             "nonpositive price": prices.le(0).any(axis=1),
-            "negative volume": x["Volume"].lt(0),
-            "invalid OHLC": (x["High"] < prices.max(axis=1))
-            | (x["Low"] > prices.min(axis=1)),
+            "negative volume": x["Volume"].lt(0).fillna(False),
+            "invalid OHLC": ((x["High"] < prices.max(axis=1))
+                             | (x["Low"] > prices.min(axis=1))).fillna(False),
             "invalid date": ~lab.valid_session_dates(frame["Date"]),
             "duplicate date": frame["Date"].duplicated(keep=False),
         }
@@ -60,7 +60,7 @@ def explore(frame):
     dates = frame["Date"]
     grid = pd.Index(sorted(dates.loc[~flags["invalid date"]].unique()))
     price_ok = (
-        ((prices > 0) & (prices < float("inf"))).all(axis=1)
+        (prices.gt(0) & finite[prices.columns]).all(axis=1)
         & ~flags[["invalid OHLC", "invalid date", "duplicate date"]].any(axis=1)
     )
     closes = x.loc[price_ok, "Close"].set_axis(dates.loc[price_ok]).reindex(grid)

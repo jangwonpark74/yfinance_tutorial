@@ -182,6 +182,26 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fractions from zero to one"):
             run.explore(frame.assign(**{"Holding Percent": [0, 8, 0.05]}))
 
+    def test_bar_audit_treats_nullable_and_numpy_missing_values_alike(self):
+        run = lesson(47)
+        frame = pd.DataFrame({
+            "Date": pd.date_range("2025-01-06", periods=5, freq="D").strftime("%Y-%m-%d"),
+            "Open": [100.0] * 5, "High": [110.0] * 5, "Low": [90.0] * 5,
+            "Close": [100.0, None, 102.0, 103.0, 104.0],
+            "Volume": [100.0, 100.0, 100.0, None, 100.0],
+        })
+        nullable = frame.astype({name: "Float64" for name in frame.columns[1:]})
+        expected = run.explore(frame)
+        actual = run.explore(nullable)
+        for name in ("Audit", "Price move status"):
+            self.assertListEqual(actual[name].tolist(), expected[name].tolist())
+        self.assertEqual(actual.loc[1, "Audit"], "missing/nonfinite")
+        self.assertEqual(actual.loc[1, "Price move status"], "Current price bar withheld")
+        self.assertEqual(actual.loc[2, "Price move status"], "Previous price bar withheld")
+        self.assertEqual(actual.loc[3, "Audit"], "missing/nonfinite")
+        self.assertEqual(actual.loc[3, "Price move status"], "Eligible")
+        self.assertAlmostEqual(actual.loc[3, "Observed close move %"], 100 * (103 / 102 - 1))
+
     def test_working_capital_can_rise_while_current_ratio_falls(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2025-06-30", "2021-06-30", "2024-06-30", "2022-06-30"],
