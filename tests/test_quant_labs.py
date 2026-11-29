@@ -40,6 +40,25 @@ class QuantLabs(unittest.TestCase):
         self.assertIsNone(lab.window_audit(marks, eligible, 2024)[2])
         self.assertIsNone(lab.window_audit(marks.drop(index=2023), eligible, 2020)[2])
 
+    def test_selloff_requires_an_actual_loss_even_with_a_positive_threshold(self):
+        moves = [0.01] * 60 + [0.005, 0.0, -0.02] + [0.01] * 6
+        frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + np.array(moves))]})
+        run = lesson(89).explore
+        rows = run(frame)
+        self.assertEqual(rows["Event"].tolist(), [frame.at[63, "Date"]])
+        self.assertEqual(rows["Entry"].tolist(), [frame.at[64, "Date"]])
+        self.assertEqual(rows["Exit"].tolist(), [frame.at[69, "Date"]])
+        self.assertAlmostEqual(rows.at[0, "Prior threshold %"], 1)
+        self.assertAlmostEqual(rows.at[0, "Trigger %"], -2)
+        self.assertEqual(rows.at[0, "Completed triggers"], 1)
+        self.assertEqual(rows.at[0, "Excluded by spacing"], 0)
+
+        no_selloff = frame.copy()
+        rising = [0.01] * 60 + [0.005, 0.0, 0.005] + [0.01] * 6
+        no_selloff["SPY"] = 100 * np.r_[1, np.cumprod(1 + np.array(rising))]
+        with self.assertRaisesRegex(ValueError, "no eligible completed selloff"):
+            run(no_selloff)
+
     def test_canary_net_and_gross_cutoffs_are_equivalent_at_exact_month_ends(self):
         from fractions import Fraction
 
