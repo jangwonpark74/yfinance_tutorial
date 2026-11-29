@@ -32,6 +32,14 @@ class Equations(unittest.TestCase):
         self.assertIn(chr(36) + r"\frac{x}{2}<3" + chr(36), markdown(source))
         self.assertIn(chr(36) * 2 + "\n" + r"\sum_{i=1}^n r_i", markdown(source))
 
+    def test_calibration_resolution_example_typesets_both_halves(self):
+        page = ROOT / "lessons/108_direction_calibration.html"
+        section = page.read_text().split('id="theory"', 1)[1].split("</section>", 1)[0]
+        node, = equations(section)
+        self.assertEqual(len(node.findall(".//" + Q("mfrac"))), 2)
+        self.assertEqual(node.find(".//" + Q("annotation")).text,
+                         r"\tfrac12(0.25-0.50)^2+\tfrac12(0.75-0.50)^2")
+
     def test_literal_and_code_are_escaped(self):
         t = "Plain <tag>. " + chr(96) + r"\(x\)" + chr(96)
         self.assertEqual(prose(t, code=True), r"Plain &lt;tag&gt;. <code>\(x\)</code>")

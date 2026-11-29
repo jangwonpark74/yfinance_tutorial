@@ -449,6 +449,13 @@ class StudentEdition(unittest.TestCase):
         lesson = (self.unpacked / "lessons/107_ridge_returns.html").read_text()
         self.assertIn("circular block-bootstrap interval", lesson)
 
+    def test_calibration_resolution_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/108_direction_calibration.py", "--resolution-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
+        self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
+
     def test_earnings_case_withholds_gap_if_scheduled_bar_is_absent(self):
         original = self.unpacked / "samples/104_earnings_reaction.json"
         modified = json.loads(original.read_text())
