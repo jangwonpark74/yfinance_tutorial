@@ -152,7 +152,7 @@ How much of a sales dollar remains after production costs and operating expenses
 
 **Saved evidence:** `Gap pp` = **27.147** (row 1 of 4; captured 2026-11-27T15:21:46+00:00). [Lesson](../lessons/14_profit_margins.html) · [Calculation](../examples/14_profit_margins.py)
 
-**Financial cross-check:** Translate the gross-to-operating gap into cents per sales dollar. Then reconcile the annual dollar change with the sales and margin effects. Missing comparable years do not become a two-year annual bridge.
+**Financial cross-check:** Translate the gross-to-operating gap into cents per sales dollar. Reconcile the annual dollar change with both effects when both margins are available. Remove one revenue figure: the effects should disappear, but the reported income difference should remain. Missing fiscal years do not become a two-year annual bridge.
 
 **Limit:** A margin bridge is descriptive. Different business mixes and accounting policies complicate comparisons.
 
