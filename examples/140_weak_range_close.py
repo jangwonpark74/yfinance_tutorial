@@ -1,8 +1,8 @@
-"""Fade a close near the session low
+r"""Fade a close near the session low
 
 Does a weak close within today’s range precede a stronger next session?
 
-Locate the close within its own high–low range: (close − low) / (high − low). Zero means a close at the low, one means a close at the high. Enter in the bottom quarter, including 0.25.
+Locate the close within its own high–low range: \(\frac{C-L}{H-L}\). Zero means a close at the low, one means a close at the high. Enter in the bottom quarter, including 0.25.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
 Find a qualifying day that still closed above the previous close. Why can range position disagree with the daily return?

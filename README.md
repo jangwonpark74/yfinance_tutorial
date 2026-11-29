@@ -2,6 +2,8 @@
 
 A local, executable course with **165 labs** for yfinance **1.8.0**. New here? [Read your first price bar](lessons/01_first_bars.html), then [change one input and check the result](student_edition/workbook.html#input-experiment). If you already work with market data, [choose labs by goal](index.html#shortlist), [compare SPY option IV with trailing RV](lessons/162_chain_iv_vs_rv.html), [study VIX and Korean volatility](lessons/158_vix_implied_move.html), or browse the [complete lesson index](index.html#course). The guide and [capability map](capabilities.html) open from disk without a server or API key.
 
+Equations are authored in LaTeX and compiled to native MathML for both HTML editions, with no external scripts or fonts. See [authoring equations](docs/equation-authoring.md) for syntax and rebuilding.
+
 ## Which labs should I take?
 
 | Goal | Recommended order | What you should be able to show |

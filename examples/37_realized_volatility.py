@@ -1,4 +1,4 @@
-"""Estimate rolling realized volatility
+r"""Estimate rolling realized volatility
 
 How different are the recent 10- and 20-observation volatility estimates for SPY?
 
@@ -15,7 +15,7 @@ Theory
 Standard deviation first subtracts the average daily return, so it measures variation around
 that average, not the size of a loss. A series of identical negative returns has zero sample
 volatility despite losing wealth every day. The 10- and 20-day estimates use complete rolling
-sets of returns, not just that many prices. Multiplying daily volatility by √252 translates
+sets of returns, not just that many prices. Multiplying daily volatility by \(\sqrt{252}\) translates
 units under a stable-variance, uncorrelated-return assumption; it does not reveal the next
 year’s risk.
 

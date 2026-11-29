@@ -1,4 +1,4 @@
-"""Compare robust and conventional volatility
+r"""Compare robust and conventional volatility
 
 How much does the risk estimate depend on extreme returns?
 
@@ -19,7 +19,7 @@ flat can have zero MAD and still contain a large crash. Robust does not mean com
 
 The stress replaces the final observed return with −15% for each asset. It does not
 add a day or rewrite any input prices. The historical estimates and the counterfactual
-thus use the same number of returns. Both scales use the same √252 convention; a
+thus use the same number of returns. Both scales use the same \(\sqrt{252}\) convention; a
 stress estimate is not a forecast and does not say the loss actually occurred.
 """
 

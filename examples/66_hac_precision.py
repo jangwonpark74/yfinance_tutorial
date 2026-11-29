@@ -1,4 +1,4 @@
-"""Estimate uncertainty in mean returns with HAC
+r"""Estimate uncertainty in mean returns with HAC
 
 How does allowing short-lag dependence change the standard error of the daily mean?
 
@@ -16,8 +16,8 @@ divided by n. Dependence adds cross-day covariance terms. Here the five-lag esti
 twice each lag covariance, with a larger weight for nearby pairs, before dividing by n and
 taking the square root. Positive persistence can widen the standard error; alternation can
 narrow it. All columns attach uncertainty to the same mean, not to the return on the next
-trade. Compare L = 0, 5 and 10 without choosing a bandwidth based on the preferred
-error bar. L = 0 is the zero-autocovariance benchmark. At lag k there are n − k
+trade. Compare \(L\in\{0,5,10\}\) without choosing a bandwidth based on the preferred
+error bar. \(L=0\) is the zero-autocovariance benchmark. At lag k there are \(n-k\)
 pairs, but each autocovariance is divided by n under this Bartlett convention.
 A bandwidth is omitted if its highest lag has no pairs. Having a single pair at
 that lag makes the calculation possible, not the inference reliable.

@@ -128,7 +128,7 @@ Every lab in this edition uses original synthetic data.</p>
 
 def lesson_page(lab, course):
     stem = lab.path.stem
-    meaning = ''.join(f"<p>{escape(p)}</p>" for p in guide.FINANCIAL_MEANING[stem])
+    meaning = ''.join(f"<p>{guide.math_prose(p)}</p>" for p in guide.FINANCIAL_MEANING[stem])
     terms = ''.join(f"<dt>{escape(k)}</dt><dd>{guide.annotated(v)}</dd>" for k, v in lab.model_terms)
     field, question = guide.CHECKS[stem]
     prompt = OFFLINE_EXERCISES.get(lab.number, lab.exercise)
@@ -164,8 +164,8 @@ def lesson_page(lab, course):
 <section id="result"><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
 Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}</section>
 {guide.caution_section(lab)}
-<section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(prompt)}</p>
-<details><summary>Review your interpretation</summary><p>{escape(question)}</p></details></section>
+<section class="callout" id="practice"><h2>Try it yourself</h2><p>{guide.math_prose(prompt)}</p>
+<details><summary>Review your interpretation</summary><p>{guide.math_prose(question)}</p></details></section>
 <nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>'''
     return shell(lab.title, guide.lab_layout(lab, course, content, sections), "../")
 

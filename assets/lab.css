@@ -281,3 +281,6 @@ body:has(.lab-reader) main { padding-top: 0; }
   .sample-bar { display: none; }
   .lab-reader, .sample-panel, .lab-content .terminal-block { background: white; }
 }
+
+/* Equations use native MathML and require no browser scripts or fonts. */
+math[display="block"] { display: block; margin: .8rem 0; overflow-x: auto; }

@@ -1,4 +1,4 @@
-"""How far must SPY move to pay for a long straddle?
+r"""How far must SPY move to pay for a long straddle?
 
 You expect a large move but have no view on its direction. What must one call and one put earn at expiry just to recover their combined purchase price?
 
@@ -11,7 +11,7 @@ These are hypothetical expiry settlements, not realized SPY returns. The two ask
 
 Theory
 ------
-At expiry a call pays max(S − K, 0) per share and a put pays max(K − S, 0). At a common strike K, one or both expire worthless and their sum is the absolute terminal distance |S − K|. Subtract both asks and the per-share equivalent of the two entry fees. The worst settlement is exactly K. Upside profit has no fixed ceiling; on the downside SPY cannot fall below zero.
+At expiry a call pays \(\max(S-K,0)\) per share and a put pays \(\max(K-S,0)\). At a common strike K, one or both expire worthless and their sum is the absolute terminal distance \(\lvert S-K\rvert\). Subtract both asks and the per-share equivalent of the two entry fees. The worst settlement is exactly K. Upside profit has no fixed ceiling; on the downside SPY cannot fall below zero.
 
 Suppose the call costs $2.10 and the put $2.00 at strike $100. Premiums cost $410 for the pair; two entry fees bring the total to $411.30. A $4 move from the strike still loses money. Expiration break-even is a premium hurdle, not a one-standard-deviation IV forecast. A volatile path can end back at the strike and lose the entire debit if the position is held unhedged to expiry.
 """

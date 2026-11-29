@@ -15,6 +15,7 @@ package = false
 
 [dependency-groups]
 dev = [
+    "latex2mathml==3.81.1",
     "matplotlib>=3.11.2",
     "pygments>=2.21.0",
 ]

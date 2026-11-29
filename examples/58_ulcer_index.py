@@ -1,4 +1,4 @@
-"""Measure persistent drawdown with the Ulcer Index
+r"""Measure persistent drawdown with the Ulcer Index
 
 Can two assets with similar worst losses differ in how much time they spend near the bottom?
 
@@ -19,7 +19,7 @@ summary of an underwater path, not the volatility of daily returns.
 The overall root-mean-square drawdown equals the underwater-only RMS depth
 times the square root of the fraction of observed dates underwater. The two
 sample paths both have a 10% RMS depth on underwater dates, but the fractions
-are 1/4 and 3/4. A path always at its peak has index 0 and no conditional
+are \(\tfrac14\text{ and }\tfrac34\). A path always at its peak has index 0 and no conditional
 depth estimate. Fractions count observed marks, not elapsed calendar time.
 """
 

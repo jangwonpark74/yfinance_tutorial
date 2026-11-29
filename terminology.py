@@ -16,7 +16,7 @@ TERMINOLOGY = {
     '02_prices_and_dividends': (
         ('Cash dividend', 'A cash payment per share to eligible holders. The Dividends field records that amount on the provider’s event date; it is dollars per share, not a percentage return.'),
         ('Adjusted close', 'A historical close restated by the provider for corporate actions such as splits and dividends. Its percentage change already reflects those adjustments; adding the cash dividend again double counts it.'),
-        ('Simple return', 'The change relative to the preceding price: new / old − 1. A move from 100 to 102 is 0.02, displayed as 2% after multiplying by 100.'),
+        ('Simple return', 'The change relative to the preceding price: \\(\\frac{P_t}{P_{t-1}}-1\\). A move from 100 to 102 is 0.02, displayed as 2% after multiplying by 100.'),
     ),
     '03_batch_returns': (
         ('Panel / alignment', 'A panel places several series on common row labels. Aligning by date compares SPY and QQQ on the same labelled row; missing prices remain unknown.'),
@@ -70,7 +70,7 @@ TERMINOLOGY = {
     ),
     '13_revenue_growth': (
         ('Revenue / fiscal year', 'Revenue is sales recognized during a reporting period. A fiscal year is the company’s accounting year and can end in a month other than December; compare matching fiscal ends.'),
-        ('YoY growth', 'Year-over-year growth compares a period with the corresponding period one year earlier: current revenue / prior revenue − 1. Missing the matching prior year leaves growth undefined.'),
+        ('YoY growth', 'Year-over-year growth compares a period with the corresponding period one year earlier: \\(\\frac{S_t}{S_{t-1}}-1\\). Missing the matching prior year leaves growth undefined.'),
         ('USD billions', 'A display scale obtained by dividing dollar amounts by one billion. Scaling both periods changes the displayed amounts but leaves their growth ratio unchanged.'),
     ),
     '14_profit_margins': (
@@ -100,7 +100,7 @@ TERMINOLOGY = {
     ),
     '19_sales_estimates': (
         ('Consensus / horizon', 'Consensus summarizes analysts’ forecasts for a specified future reporting period. Keep that horizon attached to the revenue estimate; next-quarter and next-year sales are not comparable amounts.'),
-        ('Estimate dispersion', 'The spread between analyst estimates. Here (high − low) / average measures the range relative to consensus; it is not a confidence interval or a probability distribution.'),
+        ('Estimate dispersion', 'The spread between analyst estimates. Here \\(\\frac{\\mathrm{high}-\\mathrm{low}}{\\mathrm{average}}\\) measures the range relative to consensus; it is not a confidence interval or a probability distribution.'),
         ('Analyst count', 'The number of contributors reported for the estimate. A narrow range based on few analysts need not convey the same evidence as a similarly narrow range with broad coverage.'),
     ),
     '20_eps_vintages': (
@@ -109,7 +109,7 @@ TERMINOLOGY = {
         ('EPS-unit change', 'Current EPS estimate minus an earlier estimate, in currency per share. This subtraction stays interpretable near zero, where dividing by the earlier EPS can produce unstable percentages.'),
     ),
     '21_revision_breadth': (
-        ('Revision breadth', 'The balance of upward and downward forecast revisions. Here breadth is (up − down) / (up + down), so +1 means all observed revisions were upward.'),
+        ('Revision breadth', 'The balance of upward and downward forecast revisions. Here breadth is \\(\\frac{N_{\\mathrm{up}}-N_{\\mathrm{down}}}{N_{\\mathrm{up}}+N_{\\mathrm{down}}}\\), so +1 means all observed revisions were upward.'),
         ('Activity denominator', 'Upward plus downward revisions in the selected window. No activity gives a zero denominator and undefined breadth, rather than a neutral score of zero.'),
         ('Fixed comparison window', 'The common 30-day period used for both counts. Mixing upward 7-day revisions with downward 30-day revisions would measure different opportunities to revise.'),
     ),
@@ -126,7 +126,7 @@ TERMINOLOGY = {
     '24_target_range': (
         ('Price target', 'An analyst’s projected price under a stated horizon and assumptions. The provider’s target summary is an expectations snapshot, not a guaranteed payoff or an executable quote.'),
         ('Mean versus median', 'The mean averages all values; the median is the middle ranked value. Extreme targets can pull the mean away from the median, so keep their labels distinct.'),
-        ('Target distance', 'Target / current quote − 1, displayed in percent. A target of 110 against 100 is 10% above the quote; the calculation assigns no probability of reaching it.'),
+        ('Target distance', '\\(\\frac{P_{\\mathrm{target}}}{P_{\\mathrm{quote}}}-1\\), displayed in percent. A target of 110 against 100 is 10% above the quote; the calculation assigns no probability of reaching it.'),
     ),
     '25_asset_mix': (
         ('Asset class', 'A broad investment category such as stocks, bonds or cash. This lab reads the provider’s categories rather than inferring the fund’s allocation from its name.'),
@@ -177,7 +177,7 @@ TERMINOLOGY = {
         ('Intraday bar', 'An observation covering part of a session; here 15 minutes. Its timestamp marks the interval start with an exchange offset, rather than a complete daily close.'),
         ('Missing intervals', 'Expected 15-minute starts from 09:30 through this bar that did not appear. Zero says the prefix is present; it does not say that the whole trading day has finished.'),
         ('Typical price', 'Here (High + Low + Close) / 3 for one bar. It approximates a representative price inside the interval rather than observing every trade price.'),
-        ('VWAP proxy', 'A volume-weighted average price approximation: cumulative typical-price × volume divided by cumulative volume within a session. Bar summaries cannot reproduce exact trade-by-trade VWAP.'),
+        ('VWAP proxy', 'A volume-weighted average price approximation: \\(\\frac{\\sum_i P_i V_i}{\\sum_i V_i}\\) within a session. Bar summaries cannot reproduce exact trade-by-trade VWAP.'),
     ),
     '35_cash_distributions': (
         ('Distribution ledger', 'A dated record of cash paid per share. Summing these events measures cash distributions, independently of adjusted-price returns or reinvestment assumptions.'),
@@ -196,11 +196,11 @@ TERMINOLOGY = {
     ),
     '38_drawdown': (
         ('Running peak', 'The highest adjusted price observed up to the current date. It uses past and current prices rather than a future maximum.'),
-        ('Drawdown', 'Current price / running peak − 1. A price of 80 after a peak of 100 is a −20% drawdown; a new peak has zero drawdown.'),
+        ('Drawdown', '\\(\\frac{P_t}{\\max_{s\\le t}P_s}-1\\). A price of 80 after a peak of 100 is a −20% drawdown; a new peak has zero drawdown.'),
         ('Recovery asymmetry', 'The gain needed to regain a peak differs from the preceding loss. Recovering from 80 to 100 requires 25%, even though falling from 100 to 80 lost 20%.'),
     ),
     '39_true_range': (
-        ('True range', 'The largest of High − Low, |High − prior Close| and |Low − prior Close|. Including prior Close captures overnight gaps that the intraday high-low range can miss.'),
+        ('True range', '\\(\\max\\left(H_t-L_t,\\lvert H_t-C_{t-1}\\rvert,\\lvert L_t-C_{t-1}\\rvert\\right)\\). Including prior Close captures overnight gaps that the intraday high-low range can miss.'),
         ('ATR / simple rolling average', 'Average True Range smooths true ranges. This lab uses a simple average of 14 complete ranges in dollars per share; other ATR implementations can use different smoothing.'),
         ('Lag / shift', 'Moving an observation to a later row so the current row can access an earlier value. `shift(1)` aligns the previous observed close with today’s High and Low.'),
     ),
@@ -215,9 +215,9 @@ TERMINOLOGY = {
         ('Benchmark variance', 'The dispersion of benchmark returns squared. A constant benchmark gives zero variance, so it cannot identify a meaningful beta.'),
     ),
     '42_overnight_session': (
-        ('Close-to-open return', 'Current Open / previous observed Close − 1. This is an overnight leg if the sessions are consecutive on the exchange. A weekend or holiday can extend the calendar span, but so can a missing bar.'),
-        ('Session return', 'Current Close / current Open − 1. It measures the open-to-close move during the regular session and excludes the preceding overnight gap.'),
-        ('Gross return factor', 'One plus a simple return. Multiply the opening-gap and session factors to reconstruct the price change between the two observed closes: (1 + gap) × (1 + session) − 1.'),
+        ('Close-to-open return', '\\(\\frac{O_t}{C_{t-1}}-1\\). This is an overnight leg if the sessions are consecutive on the exchange. A weekend or holiday can extend the calendar span, but so can a missing bar.'),
+        ('Session return', '\\(\\frac{C_t}{O_t}-1\\). It measures the open-to-close move during the regular session and excludes the preceding overnight gap.'),
+        ('Gross return factor', 'One plus a simple return. Multiply the opening-gap and session factors to reconstruct the price change between the two observed closes: \\((1+r_{\\mathrm{gap}})(1+r_{\\mathrm{session}})-1\\).'),
     ),
     '43_option_spreads': (
         ('Bid-ask spread / midpoint', 'The quoted ask minus bid is the spread; their average is the midpoint. A bid of 2 and ask of 2.20 give a 0.20 spread around a 2.10 midpoint.'),
@@ -260,19 +260,19 @@ TERMINOLOGY = {
         ('Excess return in pp', 'Asset return minus SPY return in percentage points on that window. It remains undefined when the asset or benchmark fails coverage; missing performance is not a zero score.'),
     ),
     '51_log_compounding': (
-        ('Log return', 'The natural logarithm of a price ratio: log(new / old), equivalently `log1p(simple_return)`. Log returns add across consecutive intervals, while simple returns generally do not.'),
-        ('Compounding', 'Multiplying successive growth factors to follow accumulated wealth. A 10% rise followed by a 10% fall gives 1.10 × 0.90 − 1 = −1%, despite the simple returns summing to zero.'),
+        ('Log return', 'The natural logarithm of a price ratio: \\(\\log\\!\\left(\\frac{P_t}{P_{t-1}}\\right)\\), equivalently `log1p(simple_return)`. Log returns add across consecutive intervals, while simple returns generally do not.'),
+        ('Compounding', 'Multiplying successive growth factors to follow accumulated wealth. A 10% rise followed by a 10% fall gives \\(1.10\\times0.90-1=-1\\%\\), despite the simple returns summing to zero.'),
         ('Log-to-simple conversion', 'Exponentiate the sum of log returns and subtract one to recover compounded simple return. `expm1()` performs that conversion accurately even for small inputs.'),
     ),
     '52_growth_drag': (
         ('Arithmetic mean return', 'The sum of daily simple returns divided by their count. It describes an average one-period observation rather than the constant rate that reproduces the compounded path.'),
-        ('Geometric growth rate', 'The constant per-period rate matching compounded growth. Here it is exp(mean log return) − 1; variability usually puts it below the arithmetic mean.'),
+        ('Geometric growth rate', 'The constant per-period rate matching compounded growth. Here it is \\(\\exp\\!\\left(\\overline{r_{\\log}}\\right)-1\\); variability usually puts it below the arithmetic mean.'),
         ('Growth drag / basis point (bp)', 'The arithmetic mean minus geometric growth, displayed in basis points. One bp is 0.01 percentage point, so multiplying a fractional return by 10,000 converts it to bp.'),
     ),
     '53_payoff_expectancy': (
         ('Win rate', 'The share of all observed days with a positive return. Flat days remain in the denominator here, so the positive-day and negative-day frequencies need not sum to one.'),
         ('Conditional payoff', 'The average return within positive days or within negative days. These conditional averages describe move sizes separately from how often each type occurs.'),
-        ('Expectancy', 'Frequency-weighted average payoff: positive-day frequency × mean gain plus negative-day frequency × mean negative return. A high win rate alone can coexist with a negative average payoff.'),
+        ('Expectancy', 'Frequency-weighted average payoff: \\(p_+\\bar r_+ + p_-\\bar r_-\\). A high win rate alone can coexist with a negative average payoff.'),
     ),
     '54_downside_deviation': (
         ('Downside deviation', 'The square root of the average squared shortfall below a target. This lab uses zero as the target and averages over all days, assigning zero shortfall to nonnegative returns.'),
@@ -285,7 +285,7 @@ TERMINOLOGY = {
         ('Expected shortfall / tail mean', 'A summary of loss severity beyond the quantile. This example averages sample losses at or above VaR, including ties; this empirical convention can differ from formal quantile-weighted expected shortfall in discrete samples.'),
     ),
     '56_multiday_loss': (
-        ('Holding-period return', 'The compounded return between two endpoints. A five-interval return uses price at t divided by price at t−5, minus one, rather than adding five simple percentages.'),
+        ('Holding-period return', 'The compounded return between two endpoints. A five-interval return uses \\(\\frac{P_t}{P_{t-5}}-1\\), rather than adding five simple percentages.'),
         ('Overlapping windows', 'Successive five-interval returns share most of their daily observations. Their count therefore overstates the number of independent five-day experiences.'),
         ('Square-root time rule', 'A conventional volatility scaling rule under restrictive assumptions. It does not generally convert a one-day loss quantile into the actual five-day loss quantile measured here.'),
     ),
@@ -321,7 +321,7 @@ TERMINOLOGY = {
     ),
     '63_robust_scale': (
         ('Robust scale', 'A variability estimate designed to be less sensitive to extreme observations. Comparing it with standard deviation shows how strongly large sample moves influence the usual scale estimate.'),
-        ('Median absolute deviation (MAD)', 'The median of |return − median return|. It measures typical distance from the median rather than averaging squared distances from the mean.'),
+        ('Median absolute deviation (MAD)', 'The median of \\(\\lvert r_i-\\operatorname{median}(r)\\rvert\\). It measures typical distance from the median rather than averaging squared distances from the mean.'),
         ('Normal-consistent scaling', 'Multiplying MAD by about 1.4826 makes it comparable to standard deviation for a normal population. This calibration does not establish that the observed returns are normally distributed.'),
     ),
     '64_partial_variance': (
@@ -385,7 +385,7 @@ TERMINOLOGY = {
         ('Common risk estimate', 'All displayed stock/bond allocations use the same sample covariance. This isolates the weight comparison, while leaving uncertainty about future covariance unresolved.'),
     ),
     '76_covariance_shrinkage': (
-        ('Shrinkage target / intensity', 'Blend sample covariance S with a simpler target D: (1 − a)S + aD. Here D keeps the diagonal variances and sets covariances to zero; a controls the blend.'),
+        ('Shrinkage target / intensity', 'Blend sample covariance S with a simpler target D: \\((1-a)S+aD\\). Here D keeps the diagonal variances and sets covariances to zero; a controls the blend.'),
         ('Eigenvalue', 'A variance scale along a matrix’s corresponding eigenvector direction. A very small eigenvalue can make calculations using inverse covariance numerically fragile.'),
         ('Condition number', 'Here the largest eigenvalue divided by the smallest positive eigenvalue. Lower values indicate improved numerical conditioning, without establishing better future investment performance.'),
     ),
@@ -516,7 +516,7 @@ TERMINOLOGY = {
     ),
     '102_price_scenarios': (
         ('Bear / base / bull case', 'Three labelled combinations of EPS estimates and assumed valuation multiples. They are scenarios rather than assigned probabilities or forecasts guaranteed by the data provider.'),
-        ('Implied price', 'EPS × assumed P/E. For example, 10 USD of EPS at an assumed 25× multiple gives 250 USD per share; the multiple is an analyst assumption, not a disclosed fact.'),
+        ('Implied price', '\\(\\mathrm{EPS}\\times\\mathrm{PE}_{\\mathrm{assumed}}\\). For example, 10 USD of EPS at an assumed 25× multiple gives 250 USD per share; the multiple is an analyst assumption, not a disclosed fact.'),
         ('Break-even EPS', 'Reference close divided by assumed P/E. It is the earnings level that supports that reference price under the multiple, rather than the EPS needed for the company to avoid an accounting loss.'),
     ),
     '103_payout_funding': (
@@ -561,8 +561,8 @@ TERMINOLOGY = {
     ),
     '111_walkforward_probabilities': (
         ('Expanding-window refit / fold', 'At each new evaluation block, retrain using eligible earlier outcomes, then freeze the fit within that block. Training labels must end before the first test close; old feature dates alone are insufficient.'),
-        ('Brier loss', 'The average squared difference between a predicted probability and its zero-or-one outcome. Predicting 0.7 when the outcome is one contributes (0.7 − 1)² = 0.09; lower average loss is better.'),
-        ('Brier skill / pooled loss', 'Skill is 100 × (1 − model loss / baseline loss). Pool fold losses using test counts before computing skill; averaging fold skill percentages gives a different result. Negative skill means worse probability loss than the baseline.'),
+        ('Brier loss', 'The average squared difference between a predicted probability and its zero-or-one outcome. Predicting 0.7 when the outcome is one contributes \\((0.7-1)^2=0.09\\); lower average loss is better.'),
+        ('Brier skill / pooled loss', 'Skill is \\(1-\\frac{\\mathrm{Brier}_{\\mathrm{model}}}{\\mathrm{Brier}_{\\mathrm{baseline}}}\\), shown as a percentage. Pool fold losses using test counts before computing skill; averaging fold skill percentages gives a different result. Negative skill means worse probability loss than the baseline.'),
     ),
     '112_ridge_cost_hurdle': (
         ('Cost hurdle', 'The predicted return needed to offset assumed entry and exit costs. A positive forecast can still fall below this hurdle and therefore lead to no order.'),
@@ -625,7 +625,7 @@ TERMINOLOGY = {
         ('Purged calibration block', 'A separate block with overlapping outcome windows removed at its boundary. This keeps training labels from reaching into calibration decisions and preserves the intended information order.'),
     ),
     '124_payoff_asymmetry': (
-        ('Payoff asymmetry', 'Gains and losses can differ in size. A 60% win probability with average gain 1 and average loss 2 gives 0.6 × 1 − 0.4 × 2 = −0.2 before costs.'),
+        ('Payoff asymmetry', 'Gains and losses can differ in size. A 60% win probability with average gain 1 and average loss 2 gives \\(0.6\\times1-0.4\\times2=-0.2\\) before costs.'),
         ('Expected payoff', 'Probability-weighted gain plus probability-weighted non-up outcome. This lab estimates those outcome sizes from training and combines them with the forecast probability before deducting fees.'),
         ('Conditional payoff assumption', 'The average outcome within each sign group is held fixed. Future large losses or changing payoff sizes can invalidate that simplification even when directional probabilities look reasonable.'),
     ),
@@ -758,7 +758,7 @@ TERMINOLOGY = {
     '153_forecast_target_audit': (
         ('Target comparison', 'Fit the same predictor twice. The only changed training input is the outcome column: adjusted close-to-close versus open-to-close return.'),
         ('Session RMSE', 'Root mean squared error in basis points against the actual open-to-close return on every evaluation date. A yes/no entry rule does not supply a numeric forecast to score.'),
-        ('Fee hurdle', 'The return needed for selling proceeds after the sell fee to exceed entry cost including the buy fee. For one-way decimal fee f the threshold is (1+f)/(1−f) − 1, not simply f.'),
+        ('Fee hurdle', 'The return needed for selling proceeds after the sell fee to exceed entry cost including the buy fee. For one-way decimal fee f the threshold is \\(\\frac{1+f}{1-f}-1\\), not simply f.'),
     ),
     '154_tail_contributions': (
         ('Expected shortfall (ES)', 'Average loss in precisely the worst α fraction of scenario probability. It is neither the single worst loss nor a ceiling on loss.'),
@@ -802,7 +802,7 @@ TERMINOLOGY = {
     ),
     '162_chain_iv_vs_rv': (
         ('At-the-money (ATM) IV', 'Mean of screened call and put IV at the listed strike nearest the chain’s SPY spot, at one expiry. Raw 0.20 means 20% annualized. This is not an across-strike index.'),
-        ('Trailing realized volatility (RV)', 'Sample standard deviation of earlier daily log price returns, scaled by √252. The quote-session close and all subsequent closes are deliberately excluded.'),
+        ('Trailing realized volatility (RV)', 'Sample standard deviation of earlier daily log price returns, scaled by \\(\\sqrt{252}\\). The quote-session close and all subsequent closes are deliberately excluded.'),
         ('Volatility vs variance spread', 'IV minus RV uses percentage points. IV² minus RV² uses squared points. Neither is a cash flow. A zero spread is different from missing inputs.'),
     ),
     '163_long_straddle': (

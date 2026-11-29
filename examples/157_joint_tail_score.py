@@ -1,4 +1,4 @@
-"""Which forecast priced the severity of a breach better?
+r"""Which forecast priced the severity of a breach better?
 
 Two models can call exactly the same breaches yet disagree about the losses beyond the limit. How can a risk desk compare both promises on the same sessions?
 
@@ -12,7 +12,7 @@ The score is not a return and the interval is not a probability of future victor
 Theory
 ------
 Write L for the realized loss, v for forecast VaR, e for positive forecast ES, and α for the
-tail probability. The joint score is max(L − v, 0)/(αe) + v/e + log(e) − 1. It charges for
+tail probability. The joint score is \(\frac{\max(L-v,0)}{\alpha e}+\frac ve+\log(e)-1\). It charges for
 the excess above VaR, while the log term prevents a desk from improving its average score
 simply by promising an arbitrarily large ES. All three loss quantities must use the same
 units.

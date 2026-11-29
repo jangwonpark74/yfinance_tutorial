@@ -18,6 +18,7 @@ class SiteBuilder(unittest.TestCase):
 
     def test_published_theory_matches_each_numbered_example(self):
         import ast
+        from equation_markup import prose
 
         seen = set()
         for path in sorted((ROOT / 'examples').glob('[0-9]*_*.py')):
@@ -31,7 +32,7 @@ class SiteBuilder(unittest.TestCase):
             self.assertIn('href="#theory"', page, path.name)
             section = page.split('id="theory"', 1)[1].split('</section>', 1)[0]
             for paragraph in theory.split('\n\n'):
-                self.assertIn(escape(' '.join(paragraph.splitlines())), section, path.name)
+                self.assertIn(prose(' '.join(paragraph.splitlines())), section, path.name)
 
     def test_manual_setup_covers_both_replaying_and_rebuilding_the_release(self):
         import shlex

@@ -1,4 +1,4 @@
-"""Reconcile opening gaps and session moves
+r"""Reconcile opening gaps and session moves
 
 How does an opening gap combine with the open-to-close move?
 
@@ -13,8 +13,8 @@ The close-to-open leg is an overnight return only if the two bars are consecutiv
 Theory
 ------
 Follow one dollar carried from the previous observed close through today’s open and close. Its value is
-multiplied first by open / prior close and then by close / open; the intermediate open
-cancels. A 10% gap up followed by a 10% session loss leaves 1.10 × 0.90 = 0.99 dollars, not
+multiplied first by \(\frac O{C_{t-1}}\) and then by \(\frac{C_t}O\); the intermediate open
+cancels. A 10% gap up followed by a 10% session loss leaves \(1.10\times0.90=0.99\) dollars, not
 one dollar. Only the second leg belongs to someone who enters at the open. This calculation
 uses price moves, not cash dividends.
 

@@ -17,6 +17,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
+from equation_markup import markdown as math_markdown, mathml, prose as math_prose
 from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
 from lesson_visuals import visual_section
@@ -202,17 +203,16 @@ def table(rows, label):
 
 def annotated(text):
     """Style backticked Python names without accepting HTML in teaching notes."""
-    return ''.join(f'<code>{escape(part)}</code>' if i % 2 else escape(part)
-                   for i, part in enumerate(text.split('`')))
+    return math_prose(text, code=True)
 
 
 def theory_section(lab):
-    paragraphs = ''.join(f'<p>{escape(" ".join(p.splitlines()))}</p>' for p in lab.theory.split('\n\n'))
+    paragraphs = ''.join(f'<p>{math_prose(" ".join(p.splitlines()))}</p>' for p in lab.theory.split('\n\n'))
     return f'<section id="theory"><h2>How the example works</h2>{paragraphs}</section>'
 
 
 def caution_section(lab):
-    return f'<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>{escape(lab.caution)}</p></section>'
+    return f'<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>{math_prose(lab.caution)}</p></section>'
 
 
 def display_value(value):
@@ -274,7 +274,7 @@ def lab_layout(lab, course, content, sections):
     preview = result_preview(lab, lab.source_mode)
     return f'''<div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
 <div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{track}</div>
-<h1>{escape(lab.title)}</h1><p class="lede">{escape(lab.question)}</p>
+<h1>{escape(lab.title)}</h1><p class="lede">{math_prose(lab.question)}</p>
 <div class="lab-actions">{link('#visual', 'View visualization', 'button')}</div>
 <p class="lab-api"><span>Python API</span> <code>{escape(lab.api)}</code></p></div>{preview}</div>
 <div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
@@ -288,7 +288,7 @@ def worked_reading(lab, notes):
     number = min(notes.row, len(lab.result))
     row = lab.result.iloc[number - 1].to_dict()
     text = re.sub(r'\{([^{}]+)\}', lambda m: display_value(row[m.group(1)]), notes.result)
-    return f'<h3>Follow one result row</h3><p><b>Row {number}.</b> {escape(text)}</p>'
+    return f'<h3>Follow one result row</h3><p><b>Row {number}.</b> {math_prose(text)}</p>'
 
 
 def holding_period_detail(lab):
@@ -375,7 +375,7 @@ def financial_review(course):
         sections.extend([f'### {lab.number:02d}. {lab.title}', lab.question,
                          f'**Saved evidence:** `{field}` = **{value}** (row 1 of {len(lab.result):,}; captured {lab.captured}). [Lesson](../{lab.url}) · [Calculation](../examples/{lab.path.name})',
                          f'**Financial cross-check:** {check}', f'**Limit:** {lab.caution}'])
-    return '\n\n'.join(sections) + '\n'
+    return math_markdown('\n\n'.join(sections)) + '\n'
 
 
 def desk_memo(course):
@@ -442,14 +442,16 @@ def trading_ticket(lab):
         return summary + '<h3>Follow one result row</h3><p>No order filled in this replay. Compare Requested and Shares to distinguish staying in cash from a missed opening limit.</p>'
     t = filled.iloc[0]
     if lab.number == 136:
-        summary += (f'<p>Check the first entry yourself: (adjusted close {t["Adjusted close"]:.3f} − prior mean {t["Prior mean"]:.3f}) '
-                    f'/ prior standard deviation {t["Prior SD"]:.3f} = {t["Price z"]:.3f}. It met the −1.5 cutoff. '
+        first_z = mathml(rf"z=\frac{{{t['Adjusted close']:.3f}-{t['Prior mean']:.3f}}}{{{t['Prior SD']:.3f}}}\approx {t['Price z']:.3f}")
+        summary += (f'<p>Check the first entry yourself: {first_z}. It met the −1.5 cutoff. '
                     'That decides whether to submit an order, not whether the trade will be profitable.</p>')
+    pnl = mathml(rf"\mathrm{{P/L}}={int(t.Shares)}\times(P_{{\mathrm{{close}}}}-P_{{\mathrm{{open}}}})"
+                 rf"-{t['Costs USD']:.2f}\approx {t['Net USD']:.2f}\ \mathrm{{USD}}")
     return summary + (f'<h3>Follow one result row · first filled ticket</h3><p>After the {escape(t["Signal date"])} close, '
                       f'{escape(lab.score_name)} was {t[lab.score_name]:.3f}. The signal allocated {100*t.Allocation:.1f}% and requested '
                       f'{int(t.Requested)} shares of {escape(t.Ticker)} with a ${t["Limit USD"]:.2f} opening limit. '
                       f'On {escape(t["Trade date"])} the reported open was ${t["Open USD"]:.2f} and the close was ${t["Close USD"]:.2f}. '
-                      f'Modeled P/L = {int(t.Shares)} × (close − open) − ${t["Costs USD"]:.2f} in costs = <b>${t["Net USD"]:.2f}</b>. '
+                      f"Modeled profit or loss after costs: {pnl}. "
                       'This is the first fill in date order, not the best trade.</p>')
 
 
@@ -584,14 +586,16 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
         if lab.number == 109:
             background += f'<p>{ref(13)} introduces the estimator, not a claim that it forecasts SPY moves.</p>'
         if lab.number == 111:
-            folds = lab.result
+            folds = lab.result.loc[lab.result['Fold'].ne('Pooled')]
             n = folds['Test N']
             model_loss = (n * folds['Model Brier']).sum() / n.sum()
             base_loss = (n * folds['Baseline Brier']).sum() / n.sum()
+            skill = mathml(r"\mathrm{Skill}=1-\frac{B_{\mathrm{model}}}{B_{\mathrm{base}}}"
+                           rf"\approx {100 * (1-model_loss/base_loss):.3f}\%")
             worked_solution = (f'<details><summary>Check your pooled Brier calculation</summary>'
                                f'<p>Multiply each unrounded fold loss by its test count, sum, then divide by {n.sum()} predictions. '
                                f'The pooled model loss is {model_loss:.5f} versus {base_loss:.5f} for the baseline. '
-                               f'Only now calculate skill: 100 × (1 − model loss / baseline loss) = {100 * (1 - model_loss / base_loss):.3f}%. '
+                               f"Only now calculate skill: {skill}. "
                                'A short final fold should not have the same influence as a full one.</p></details>')
     previous = link('../'+course[lab.number-2].url, '← '+course[lab.number-2].title) if lab.number > 1 else link('../index.html', '← Start here')
     nxt = link('../'+course[lab.number].url, 'Next: '+course[lab.number].title+' →') if lab.number < len(course) else link('../capabilities.html', 'Explore the capability map →')
@@ -609,8 +613,8 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
     if lab.number == 150:
         sections.append(('strategy-comparison', 'Compare the rules'))
     body = f'''<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>{escape(why)}</p><p><strong>How to read this example.</strong> {escape(interpretation)}</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> {escape(CHECKS[lab.path.stem][1])}</p></section>
+<p>{math_prose(why)}</p><p><strong>How to read this example.</strong> {math_prose(interpretation)}</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> {math_prose(CHECKS[lab.path.stem][1])}</p></section>
 {theory_section(lab)}{sector_html}
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology">{terms}</dl></section>
@@ -628,7 +632,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 {table(lab.result.head(6), 'Sample output, horizontally scrollable')}{ledger}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
 {desk_memo(course) if lab.number == 105 else ''}{research_html or ''}
 <details><summary>Read the working Python source</summary><p>{link('../examples/'+name, name)}</p>{python_block(script, name)}</details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{escape(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{math_prose(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed.</small></section>
 {caution_section(lab)}</div>
 <p>Reference: {ref(lab.source)} · {ref(27) if lab.number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>'''
     return shell(lab.title, lab_layout(lab, course, body, sections), '../')
@@ -700,7 +704,7 @@ def price_bar_figure(lab):
 <div class="plot-dates">{''.join(days)}</div></div>
 <div class="plot-key"><span class="rise-key">Close ≥ open</span><span class="fall-key">Close &lt; open</span></div>
 <p class="chart-reading">The wick spans the day’s low and high. The body connects its opening and closing prices.</p>
-<figcaption><div><span class="figure-meta">{date:%b %d} / HIGH − LOW</span><strong>${first.High:.2f} − ${first.Low:.2f}</strong></div><div><span class="figure-meta">SESSION RANGE</span><strong>${first['Range USD']:.2f}</strong></div></figcaption></figure>'''
+<figcaption><div><span class="figure-meta">{date:%b %d} / HIGH − LOW</span><strong>{mathml(f'{first.High:.2f}-{first.Low:.2f}')} USD</strong></div><div><span class="figure-meta">SESSION RANGE</span><strong>${first['Range USD']:.2f}</strong></div></figcaption></figure>'''
 
 
 def course_directory(course):
@@ -717,7 +721,7 @@ def course_directory(course):
                 continue
             labs = [lab for lab in course if lab.track == track]
             rows = ''.join(f'''<li><a class="lab-row" href="{lab.url}">
-<span class="lab-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong><small>{escape(lab.question)}</small></span>
+<span class="lab-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong><small>{math_prose(lab.question)}</small></span>
 <code>{escape(lab.api)}</code></a></li>''' for lab in labs)
             tracks.append(f'''<details class="lab-track" id="track-{track_start:02d}"{' open' if track_start == 1 else ''}>
 <summary><span>{escape(track)}</span><small>Labs {track_start:02d}–{labs[-1].number:02d}</small></summary><ol>{rows}</ol></details>''')

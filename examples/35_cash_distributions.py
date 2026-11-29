@@ -1,4 +1,4 @@
-"""Build a quarterly distribution ledger
+r"""Build a quarterly distribution ledger
 
 How many cash distributions did SPY record in each calendar quarter?
 
@@ -24,7 +24,7 @@ The optional case uses a separate fictional ledger with both dates and a continu
 eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter
 ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder
 earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity
-is opening receivable + accrued distributions − cash received = closing receivable.
+is \(R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}\).
 This case uses complete toy payment dates, not dates inferred from Yahoo.
 """
 

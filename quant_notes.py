@@ -264,7 +264,7 @@ QUANT_READINGS = {
     ),
     "79_equal_risk_budget": (
         "Holding other coordinates fixed reduces the first-order condition to a quadratic "
-        "in one positive weight. Cycle until each unnormalized component xᵢ(Σx)ᵢ matches "
+        "in one positive weight. Cycle until each unnormalized component \\(x_i(\\Sigma x)_i\\) matches "
         "its budget, then normalize capital. Relative risk shares are invariant to that "
         "common scaling. The first relative budget doubles before renormalization; change no "
         "covariance inputs. Confirm that the realized-in-fit shares match both sets of targets.",
@@ -462,7 +462,7 @@ QUANT_READINGS = {
         2,
     ),
     "100_walkforward_audit": (
-        "At return row i the training slice ends at i−2: 63 known returns, then one "
+        "At return row i the training slice ends at \\(i-2\\): 63 known returns, then one "
         "observation left out before the earned interval. Targets are sparse; between "
         "trades the shared accountant lets weights drift. Both books start in cash, pay "
         "the same fee rate on each trade, and compute drawdown against initial wealth "

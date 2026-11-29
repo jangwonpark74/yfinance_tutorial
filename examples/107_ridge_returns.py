@@ -1,4 +1,4 @@
-"""Can ridge regression beat a flat return forecast?
+r"""Can ridge regression beat a flat return forecast?
 
 Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?
 
@@ -19,7 +19,7 @@ next adjusted close-to-close return. A smaller RMSE than zero or the training me
 evidence about forecast error, not profit available to an opening buyer.
 
 On each test date, subtract ridge squared error from baseline squared error.
-Average these paired differences in squared percentage points (pp²). Positive
+Average these paired differences in squared percentage points (\(\mathrm{pp}^2\)). Positive
 means ridge lost less. Do not subtract RMSEs or resample errors independently.
 A 95% circular block-bootstrap interval resamples contiguous five-session
 blocks of these differences, wrapping at the end, to preserve some short-run
@@ -32,9 +32,9 @@ estimate. That reporting floor does not guarantee coverage.
 
 The optional case uses four fictional training rows and the same two later rows for
 each fit. At alpha 4, one feature produces slope 1 and later mean squared error 1.
-Two identical copies split the fitted slope, giving two weights of 2/3 and an error
-of 4/9. For combined slope b, equal splitting minimizes the squared-coefficient
-penalty at b²/2 instead of b². The copy added no information; it weakened the penalty
+Two identical copies split the fitted slope, giving two weights of \(\tfrac23\) and an error
+of \(\tfrac49\). For combined slope b, equal splitting minimizes the squared-coefficient
+penalty at \(\tfrac{b^2}{2}\) instead of \(b^2\). The copy added no information; it weakened the penalty
 on the same signal. Alpha 8 restores the one-feature penalty in this isolated case.
 Doubling alpha in a larger model would also change shrinkage on other features, so
 this is not a general correction. In real comparisons, choose feature sets and penalties

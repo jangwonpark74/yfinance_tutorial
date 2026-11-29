@@ -1,4 +1,4 @@
-"""Quantify diversification at several stock weights
+r"""Quantify diversification at several stock weights
 
 How much smaller is portfolio volatility than the weighted sum of standalone risks?
 
@@ -13,7 +13,7 @@ Theory
 ------
 The numerator weights each asset’s standalone volatility as if all risk pointed in the same
 direction; the denominator uses the actual covariances. For equal weights in two uncorrelated
-assets of equal volatility, the ratio is √2. If the two returns instead move perfectly
+assets of equal volatility, the ratio is \(\sqrt2\). If the two returns instead move perfectly
 together in the same direction, it is one. A larger ratio describes more cancellation
 relative to that mix’s own numerator; it need not identify the mix with the lowest absolute
 volatility.
@@ -22,7 +22,7 @@ The stress replaces only the covariance with the product of the two sample stand
 deviations. For a long-only mix, that makes portfolio volatility exactly the
 weighted sum of standalone volatilities; the ratio is one wherever volatility
 is positive. A constant sleeve has no defined correlation; its covariance stays zero.
-We report the volatility increase in percentage points using √252
+We report the volatility increase in percentage points using \(\sqrt{252}\)
 for both fits. This is a conditional stress on the same inputs, not a forecast
 that stock and bond returns will start moving together.
 """

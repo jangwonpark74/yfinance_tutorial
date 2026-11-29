@@ -1,4 +1,4 @@
-"""Audit an ensemble at two execution costs
+r"""Audit an ensemble at two execution costs
 
 Does a seemingly usable SPY signal survive when the same decisions face more expensive fills?
 
@@ -21,7 +21,7 @@ triple the final dollar drag.
 Separate synthetic size case: run python examples/135_execution_stress.py --impact-case
 from the course root. Model one full fill with $1 million average daily dollar volume,
 2% daily volatility, a coefficient of 0.5, 20 bp gross edge and a 5 bp linear charge.
-For notional Q, charge a modeled impact rate of 0.5 × 2% × √(Q / $1 million).
+For notional Q, charge a modeled impact rate of \(0.5\times2\%\times\sqrt{\frac{Q}{1{,}000{,}000\ \mathrm{USD}}}\).
 Q divided by daily volume is a size-to-ADV proxy, not realized intraday participation.
 The $10,000 order nets +$5 and the $40,000 order nets −$20. Quadrupling size doubles the
 impact rate but multiplies dollar impact by eight. Break-even is $22,500, where impact

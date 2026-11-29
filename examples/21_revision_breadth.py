@@ -1,4 +1,4 @@
-"""Count upward versus downward EPS revisions
+r"""Count upward versus downward EPS revisions
 
 Are more analysts revising estimates up or down?
 
@@ -13,7 +13,7 @@ Counts capture direction, not revision size. Do not add the overlapping 7-day an
 Theory
 ------
 Breadth weights revision directions equally, not by the size of the EPS change. Three upward
-revisions and one downward revision give (3 − 1) / (3 + 1) = 50%; thirty up and ten down give
+revisions and one downward revision give \(\frac{3-1}{3+1}=50\%\); thirty up and ten down give
 the same percentage with more activity. One large cut could still outweigh all the small
 increases in the consensus EPS level. No revisions means no direction to measure, not an even
 split.

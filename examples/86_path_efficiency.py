@@ -1,4 +1,4 @@
-"""Separate net movement from distance travelled
+r"""Separate net movement from distance travelled
 
 Which asset travelled most directly from its start to its finish?
 
@@ -19,8 +19,8 @@ recover direction. A completely flat path gives zero divided by zero, not eviden
 perfect trend.
 
 Write U for the sum of positive log moves and D for the absolute sum of negative
-ones. Net movement is U − D, travelled distance is U + D, and the distance that
-cancels is U + D − |U − D| = 2 × min(U, D). Reversing every log-return sign swaps
+ones. Net movement is \(U-D\), travelled distance is \(U+D\), and the distance that
+cancels is \(U+D-\lvert U-D\rvert=2\min(U,D)\). Reversing every log-return sign swaps
 U and D without changing path efficiency. The synthetic examples end at the same
 price after either a single direct move or repeated reversals. The metric also
 ignores ordering if the same steps are rearranged; it is not a drawdown measure.

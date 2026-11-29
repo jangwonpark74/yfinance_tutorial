@@ -1,4 +1,4 @@
-"""Allocate by inverse standalone volatility
+r"""Allocate by inverse standalone volatility
 
 How does inverse volatility redistribute a fixed capital budget?
 
@@ -18,7 +18,7 @@ volatility is the same. With several assets that does not generally equalize con
 total portfolio risk, because those also depend on correlations. Annualizing every input by
 the same factor does not change the weights.
 For either mix, the share of portfolio variance assigned to asset i is
-wᵢ(Σw)ᵢ divided by total portfolio variance. These are also the shares of
+\(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\). These are also the shares of
 Euler volatility contributions. With three equal-volatility sleeves, two of
 which move identically while the third is uncorrelated, equal capital gives
 40%, 40% and 20% of portfolio risk. If variance is zero, risk shares are

@@ -1,4 +1,4 @@
-"""Measure range including overnight gaps
+r"""Measure range including overnight gaps
 
 What does true range capture that high minus low misses?
 
@@ -19,8 +19,7 @@ price at which a buyer could necessarily trade. Averaging these widths keeps the
 dollars per share; it does not estimate a percentage return.
 
 The optional comparison seeds Wilder's 14-bar average with the same first 14 complete
-true ranges as the simple mean. Each later value is (13 × prior smoothed value + current
-range) / 14. After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
+true ranges as the simple mean. Each later value is \(\frac{13\,\mathrm{ATR}_{t-1}+\mathrm{TR}_t}{14}\). After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
 Thirteen quiet bars later the simple average is still $3. The next quiet bar removes the
 shock from that window, returning the mean to $2, while Wilder smoothing retains about
 $0.35 of the shock. These are distinct indicators, not alternative names for the same

@@ -1,4 +1,4 @@
-"""Compare implied volatility across expirations
+r"""Compare implied volatility across expirations
 
 Is the near-spot call IV the same around one week and one month?
 
@@ -13,8 +13,7 @@ Snapshots across expiries are not simultaneous. This compares observed listed ma
 Theory
 ------
 Volatility is quoted at an annual rate; time to expiry determines how much uncertainty can
-accumulate. Under a constant-variance illustration, cumulative variance scales as IV² × time
-in years. Thus two expiries can show identical annualized IV while the longer option spans
+accumulate. Under a constant-variance illustration, cumulative variance scales as \(\mathrm{IV}^2 T\). Thus two expiries can show identical annualized IV while the longer option spans
 more potential price movement. Conversely, a high near-term IV may reflect a single event
 concentrated into fewer days. Compare the actual days and strikes before attributing a slope
 to the passage of time.

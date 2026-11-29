@@ -1,4 +1,4 @@
-"""Discover market states without future-return labels
+r"""Discover market states without future-return labels
 
 Can stock volatility and bond momentum separate SPY sessions into two recognizable groups without using tomorrow’s outcome?
 
@@ -33,7 +33,7 @@ test dates. Those outcomes play no role in assignment or in the distance flag.
 The optional synthetic Gaussian mixture illustrates the analogous distinction for
 probabilistic assignments. Give two components equal prior weights, means of −1 and +1,
 and unit variance. The probability of the right component conditional on the observation
-rises from 88.08% at x=1 to almost 100% at x=8, but the mixture log-density falls from
+rises from 88.08% at \(x=1\) to almost 100% at \(x=8\), but the mixture log-density falls from
 −1.485 to −26.112. The assignment is more decisive even though both components explain
 the latter observation poorly. In scikit-learn, predict_proba gives the conditional
 component probabilities and score_samples gives the mixture log-density. In a rolling

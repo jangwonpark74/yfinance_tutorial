@@ -1,4 +1,4 @@
-"""Ask nearby Nasdaq sessions to vote on an entry
+r"""Ask nearby Nasdaq sessions to vote on an entry
 
 Do sessions with similar price and volume features tend to pay back the round-trip cost?
 
@@ -22,7 +22,7 @@ Run python examples/116_neighbor_vote.py --vote-case. In this invented case, fiv
 35 neighbors have the same standardized features as the query and all five beat the
 fee hurdle; the other 30 did not. With scikit-learn distance weighting, a computed
 zero distance gives weight only to the zero-distance neighbors. The resulting vote of
-100% comes from five contributing outcomes. Equal weights give 5/35, or about 14.29%,
+100% comes from five contributing outcomes. Equal weights give \(\tfrac5{35}\), or about 14.29%,
 on those same 35 rows. This is not a calibrated 100% chance. If training only observed
 one outcome class, read the probability by the fitted class label rather than assuming
 a second probability column exists: all failures give a vote of zero and all successes

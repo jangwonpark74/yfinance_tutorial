@@ -1,4 +1,4 @@
-"""Measure concentration in disclosed holdings
+r"""Measure concentration in disclosed holdings
 
 How much of QQQ is accounted for by its first three disclosed positions?
 
@@ -14,7 +14,7 @@ Theory
 ------
 The cumulative column estimates the exposure carried by the largest disclosed holdings, using
 the whole fund as denominator. Two names at 8% and 5% account for 13 cents per fund dollar.
-Calling the first name 8/13 of the fund instead would mistake the selected list for the
+Calling the first name \(\frac{8}{13}\) of the fund instead would mistake the selected list for the
 portfolio.
 
 In the synthetic replay, A is 8%, B is 5%, and C is unreported. A and B still
