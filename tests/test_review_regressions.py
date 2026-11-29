@@ -183,6 +183,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_realized_volatility_does_not_compress_a_missing_scheduled_close(self):
+        rows = lesson(37).gap_case().set_index("Date")
+        ten, twenty = "10-day vol %", "20-day vol %"
+        wrong = "Compressed 10-day vol % (wrong)"
+        self.assertTrue(rows[ten].iloc[:2].isna().all())
+        self.assertTrue(rows[twenty].iloc[:-1].isna().all())
+        self.assertAlmostEqual(rows[wrong].iloc[0], 10 * np.sqrt(252 / 10))
+        self.assertEqual(rows[ten].first_valid_index(), "2025-02-04")
+        self.assertEqual(rows[twenty].first_valid_index(), "2025-02-18")
+        self.assertEqual(rows.at["2025-02-18", twenty], 0)
+
     def test_drawdown_carries_only_a_known_past_peak_and_preserves_missing_marks(self):
         run = lesson(38)
         result = run.peak_case()
