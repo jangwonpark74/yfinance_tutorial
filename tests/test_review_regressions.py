@@ -183,6 +183,22 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_drawdown_carries_only_a_known_past_peak_and_preserves_missing_marks(self):
+        run = lesson(38)
+        result = run.peak_case()
+        self.assertEqual(result["Window peak"].tolist(), [100, 100, 100, 125])
+        self.assertEqual(result["With prior peak"].tolist(), [120, 120, 120, 125])
+        np.testing.assert_allclose(result["Window drawdown %"], [0, -10, -5, 0])
+        np.testing.assert_allclose(result["Drawdown with prior peak %"],
+                                   100 * (np.array([100, 90, 95, 125]) / [120, 120, 120, 125] - 1))
+        bars = result[["Date", "Close"]].rename(columns={"Close": "Adj Close"})
+        bars.loc[0, "Adj Close"] = 0
+        calculated = run.drawdown_table(bars.iloc[::-1], opening_peak=120)
+        self.assertTrue(pd.isna(calculated.loc[0, "Drawdown %"]))
+        self.assertAlmostEqual(calculated.loc[1, "Drawdown %"], -25)
+        with self.assertRaisesRegex(ValueError, "finite positive"):
+            run.drawdown_table(bars, opening_peak=np.inf)
+
     def test_expected_schedule_withholds_only_the_unidentified_overnight_gap(self):
         run = lesson(42)
         rows = run.schedule_case()
