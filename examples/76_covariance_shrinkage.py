@@ -1,11 +1,11 @@
-"""Stabilize a covariance matrix by shrinkage
+r"""Stabilize a covariance matrix by shrinkage
 
 How does shrinking correlations toward zero affect numerical conditioning?
 
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Blend the sample covariance with its diagonal and inspect the ratio of largest to smallest eigenvalue.
 
-Duplicate an asset column and compare the smallest eigenvalue before and after shrinkage.
+Run --rank-case to compare a duplicated asset with an asset that never moves.
 Compare the two illustrative holdouts. Which estimate gives lower subsequent volatility in each?
 
 A better condition number is numerical evidence, not proof of better future allocations.
@@ -26,7 +26,22 @@ minimum-variance weights in training. Then apply the same fixed weights to each 
 fictional later paths, as if rebalanced daily without costs, and score sample standard
 deviation in daily %. The four-observation paths illustrate a counterexample, not
 confidence in a model. Selecting shrinkage from either later path would reuse test data.
+
+The optional rank case separates two reasons for singularity. Two identical,
+varying assets have an original covariance with unit variances and unit
+covariance. Cutting the off-diagonal entries in half gives eigenvalues \(0.5\)
+and \(1.5\), hence a condition number of 3. This regularizes the matrix, not
+the underlying evidence: the second series still contains no independent
+observations. An asset that never moves instead has a zero diagonal and zero
+covariances. Blending with its own diagonal leaves it that way, so the
+matrix remains singular even at full shrinkage. Before forming a ratio,
+count eigenvalues above \(n\epsilon\lambda_{\max}\), for matrix dimension n
+and machine epsilon \(\epsilon\). A numerically rank-deficient matrix has a
+blank condition number, not a large finite value driven by roundoff. This is
+a numerical floor, not a recommended threshold for investment decisions.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -46,6 +61,30 @@ def fetch():
 
 def shrink_to_diagonal(s, intensity):
     return (1 - intensity) * s + intensity * np.diag(np.diag(s))
+
+
+def condition_audit(covariance):
+    """Eigenvalue diagnostics for a finite symmetric PSD covariance matrix."""
+    eig = np.linalg.eigvalsh(covariance)
+    cutoff = np.finfo(eig.dtype).eps * len(eig) * eig[-1]
+    rank = int(np.count_nonzero(eig > cutoff))
+    condition = eig[-1] / eig[0] if rank == len(eig) else np.nan
+    return condition, float(eig[0]), rank
+
+
+def rank_case():
+    """Contrast two synthetic two-asset matrices with distinct sources of singularity."""
+    rows = []
+    for name, source in (
+        ("Duplicated series", np.ones((2, 2))),
+        ("Constant series", np.diag([1.0, 0.0])),
+    ):
+        for intensity in (0.0, 0.5, 1.0):
+            matrix = shrink_to_diagonal(source, intensity)
+            condition, minimum, rank = condition_audit(matrix)
+            rows.append((name, 100 * intensity, minimum, rank, condition))
+    return pd.DataFrame(rows, columns=["Matrix", "Shrinkage %", "Smallest eigenvalue",
+                                      "Numerical rank", "Condition number"])
 
 
 def synthetic_returns():
@@ -68,7 +107,7 @@ def frozen_weight_check(training, later_a, later_b):
         rows.append(
             {
                 "Shrinkage %": 100 * intensity,
-                "Synthetic train condition": np.linalg.cond(model),
+                "Synthetic train condition": condition_audit(model)[0],
                 "Synthetic A weight %": 100 * weight_a,
                 "Later path 1 daily vol %": np.std(later_a @ weights, ddof=1),
                 "Later path 2 daily vol %": np.std(later_b @ weights, ddof=1),
@@ -78,16 +117,19 @@ def frozen_weight_check(training, later_a, later_b):
 
 
 def explore(frame):
-    s = q.returns(frame).cov().to_numpy()
+    returns = q.returns(frame)
+    s = returns.cov().to_numpy(copy=True)
+    constant = returns.nunique().to_numpy() == 1
+    s[constant, :] = s[:, constant] = 0.0  # Exact zero for constant returns.
     rows = []
     for a in (0, 0.25, 0.5, 0.75, 1):
         shrunk = shrink_to_diagonal(s, a)
-        eig = np.linalg.eigvalsh(shrunk)
+        condition, minimum, _ = condition_audit(shrunk)
         rows.append(
             {
                 "Shrinkage %": 100 * a,
-                "Condition number": eig[-1] / eig[0] if eig[0] > 0 else np.nan,
-                "Smallest daily variance": eig[0],
+                "Condition number": condition,
+                "Smallest daily variance": minimum,
             }
         )
     worked = frozen_weight_check(*synthetic_returns())
@@ -95,4 +137,8 @@ def explore(frame):
 
 
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--rank-case"]:
+        print("Original synthetic teaching data | two-asset covariance matrices")
+        print(rank_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

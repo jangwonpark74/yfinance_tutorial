@@ -1107,6 +1107,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Baseline\s+11\s+-3\.000\s+-0\.823\s+0\.369\s+0\.366")
         self.assertRegex(case.stdout, r"One replacement\s+11\s+-30\.000\s+-0\.414\s+0\.086\s+-0\.066")
 
+    def test_shrinkage_rank_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/76_covariance_shrinkage.py", "--rank-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Duplicated series\s+50\.000\s+0\.500\s+2\s+3\.000")
+        self.assertRegex(case.stdout, r"Constant series\s+100\.000\s+0\.000\s+1\s+NaN")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
