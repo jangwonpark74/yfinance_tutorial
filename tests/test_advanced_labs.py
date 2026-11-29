@@ -150,6 +150,24 @@ class AdvancedLabs(unittest.TestCase):
         self.assertAlmostEqual(full_row["Documented overlap %"], 70)
         self.assertAlmostEqual(full_row["Conditional max overlap %"], 70)
 
+    def test_no_shared_rows_reports_partial_and_exact_zero_overlap_differently(self):
+        partial = pd.DataFrame({"Symbol": ["X", "Z"], "SPY": [0.6, None], "QQQ": [None, 0.7]})
+        for frame, spy, qqq, upper in (
+            (partial, 60, 70, 70),
+            (partial.assign(SPY=[1, None], QQQ=[None, 1]), 100, 100, 0),
+        ):
+            out = explore(30, frame)
+            self.assertEqual(len(out), 1)
+            row = out.iloc[0]
+            self.assertEqual(row["Row type"], "Summary: no jointly disclosed holdings")
+            self.assertTrue(row[["Symbol", "Shared weight %", "Cumulative overlap %"]].isna().all())
+            self.assertAlmostEqual(row["SPY disclosed %"], spy)
+            self.assertAlmostEqual(row["QQQ disclosed %"], qqq)
+            self.assertEqual(row["Documented overlap %"], 0)
+            self.assertAlmostEqual(row["Conditional max overlap %"], upper)
+        with self.assertRaisesRegex(ValueError, "each fund needs at least one valid"):
+            explore(30, partial.assign(SPY=None))
+
     def test_partial_overlap_rejects_ambiguous_weights(self):
         from examples.practice_data import practice_frame
 

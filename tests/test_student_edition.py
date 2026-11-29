@@ -255,6 +255,29 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Documented overlap %"].iloc[0], 30)
         self.assertAlmostEqual(rows["Conditional max overlap %"].iloc[0], 80)
 
+    def test_disjoint_fund_overlap_exports_a_summary_from_edited_student_input(self):
+        relative = Path("samples/30_fund_overlap.json")
+        tape = json.loads((self.unpacked / relative).read_text())
+        tape["rows"] = [["X", 0.60, None], ["Z", None, 0.70]]
+        with TemporaryDirectory() as folder:
+            edited, export = (Path(folder) / name for name in ("disjoint.json", "overlap.csv"))
+            edited.write_text(json.dumps(tape))
+            proc = subprocess.run(
+                [sys.executable, "examples/30_fund_overlap.py", "--input", str(edited), "--csv", str(export)],
+                cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
+            )
+            rows = pd.read_csv(export)
+        self.assertIn("Summary: no jointly disclosed holdings", proc.stdout)
+        self.assertEqual(len(rows), 1)
+        row = rows.iloc[0]
+        self.assertEqual(row["Source mode"], "Local experiment")
+        self.assertEqual(row["Parent source"], PROVIDER)
+        self.assertTrue(pd.isna(row["Symbol"]))
+        self.assertAlmostEqual(row["SPY disclosed %"], 60)
+        self.assertAlmostEqual(row["QQQ disclosed %"], 70)
+        self.assertEqual(row["Documented overlap %"], 0)
+        self.assertAlmostEqual(row["Conditional max overlap %"], 70)
+
     def test_underwater_open_and_completed_ages_export_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "duration.csv"
