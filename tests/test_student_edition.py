@@ -955,6 +955,14 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows.at[0, "Capex burden %"], 50)
         self.assertAlmostEqual(rows.at[0, "Difference USD bn"], 0)
 
+    def test_sector_tilt_can_help_or_hurt_in_extracted_course(self):
+        lab, = (self.unpacked / "examples").glob("27_*.py")
+        case = subprocess.run([sys.executable, str(lab), "--allocation-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Tech leads\s+10\.00\s+3\.00\s+2\.00\s+0\.80\s+0\.20\s+1\.00\s+1\.00")
+        self.assertRegex(case.stdout, r"Tech lags\s+10\.00\s+-3\.00\s+-2\.00\s+-0\.80\s+-0\.20\s+-1\.00\s+-1\.00")
+
     def test_missing_holding_weight_withholds_ranking_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/26_holdings_concentration.py", "--missing-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
