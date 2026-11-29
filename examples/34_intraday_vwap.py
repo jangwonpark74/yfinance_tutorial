@@ -6,7 +6,7 @@ Request regular-session 15-minute SPY bars with timezone-aware interval-start la
 Approximate each bar’s typical price by averaging high, low and close, then multiply by volume.
 Count the expected 15-minute starts from 09:30 through each observed bar. Accumulate price × volume and volume only on an unbroken session prefix.
 
-Delete the 09:30 row from a copy of one session. How does the next bar differ from a run where the 09:30 row is present with zero volume? Check the first bar on the next date.
+Delete the 09:30 row and compare it with a reported zero-volume bar. Then run the optional --trade-case: can identical bars put a $100 fill on opposite sides of true VWAP?
 
 This is a bar approximation, not trade-level VWAP. A last observed bar can be intraday, not the closing bar. The check uses the SPY regular-session grid, not a holiday or halt calendar; a missing bar is not proof of zero trading.
 
@@ -17,7 +17,15 @@ the average bar price?” If two bars have representative prices $10 and $20 wit
 and 300, the weighted price is $17.50 rather than $15. This lab gives every share in a bar
 the same representative price, (high + low + close) / 3. The actual trades inside that bar
 are unknown, so the session reset and volume weights cannot make it a tick-level VWAP.
+
+In the optional case two fictional trade tapes open and close at $100, touch $98 and
+$102, and trade 100 shares. If 97 shares trade at the high, trade VWAP is $101.92.
+If those shares trade at the low instead, it is $98.08. The bar proxy is exactly $100
+for both tapes. A hypothetical $100 buy is below the first trade benchmark and above
+the second. Even a full, gap-free bar cannot identify trade-level execution quality.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -59,5 +67,31 @@ def explore(frame):
     return frame.loc[edges].reset_index(drop=True)
 
 
+def trade_case():
+    """Aggregate matching fictional bars whose volume is allocated to different trades."""
+    prices = pd.Series([100, 98, 102, 100])
+    rows = []
+    for label, quantities in (
+        ("Volume at high", pd.Series([1, 1, 97, 1])),
+        ("Volume at low", pd.Series([1, 97, 1, 1])),
+    ):
+        bar = pd.DataFrame({
+            "Bar start": ["2025-01-06T09:30:00-05:00"],
+            "Open": [prices.iloc[0]], "High": [prices.max()], "Low": [prices.min()],
+            "Close": [prices.iloc[-1]], "Volume": [quantities.sum()],
+        })
+        proxy = explore(bar).at[0, "VWAP proxy"]
+        trade_vwap = (prices * quantities).sum() / quantities.sum()
+        rows.append((label, *bar.loc[0, ["Open", "High", "Low", "Close", "Volume"]],
+                     proxy, trade_vwap, 100 - trade_vwap))
+    return pd.DataFrame(rows, columns=[
+        "Tape", "Open", "High", "Low", "Close", "Volume", "Bar VWAP proxy",
+        "Trade VWAP", "$100 fill minus trade VWAP",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--trade-case"]:
+        print(trade_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)
