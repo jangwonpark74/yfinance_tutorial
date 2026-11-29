@@ -912,6 +912,31 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cap from 50%"):
             run(equal, cap=.49)
 
+    def test_two_asset_min_variance_respects_labels_and_covariance_units(self):
+        symbols = ["SPY", "TLT"]
+        cov = pd.DataFrame([[.09, .02], [.02, .01]], index=symbols, columns=symbols)
+        run = lesson(78).solve
+        expected = run(cov)
+        for candidate in (cov.iloc[::-1, ::-1], cov.iloc[::-1], cov.iloc[:, ::-1]):
+            pd.testing.assert_frame_equal(run(candidate), expected)
+        self.assertAlmostEqual(expected.loc[2, "Vol %"], 100 * np.sqrt(252 * .01))
+
+        rescaled = run(cov * 1e-18)
+        np.testing.assert_allclose(rescaled["SPY %"], expected["SPY %"])
+        np.testing.assert_allclose(rescaled["Vol %"] / 1e-9, expected["Vol %"])
+
+        for values, reason in (
+            ([[1, .1], [.2, 1]], "symmetric"),
+            ([[1, 2], [2, 1]], "positive semidefinite"),
+            ([[1, 1], [1, 1]], "curvature"),
+            ([[1, np.inf], [np.inf, 1]], "finite"),
+        ):
+            with self.subTest(values=values), self.assertRaisesRegex(ValueError, reason):
+                run(pd.DataFrame(values, index=symbols, columns=symbols))
+
+        opposite = pd.DataFrame([[1, -1], [-1, 1]], index=symbols, columns=symbols)
+        self.assertEqual(run(opposite).loc[2, "Vol %"], 0)
+
     def test_constant_mix_wealth_gap_reconciles_allocation_and_compounding(self):
         f = panel({"A": [100, 200, 100, 150], "B": [100, 100, 100, 100]})
         run = lesson(72).explore
