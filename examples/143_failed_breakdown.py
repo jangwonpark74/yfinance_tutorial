@@ -1,11 +1,11 @@
-"""Buy a failed breakdown below prior support
+r"""Buy a failed breakdown below prior support
 
 Can a new low and a recovery above support be separated from a genuine closing breakdown?
 
 Freeze support at the lowest low of the previous ten sessions. Today must trade strictly below that floor but close back at or above it. Use daily bars, not an assumed intraday entry at support.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Find a session that pierced the floor but closed below it. What would be wrong with counting the low alone as a reversal?
+Run --reclaim-case to compare a touch, a closing breakdown, a close exactly at support and a next-open order that expires.
 
 The daily bar does not reveal a feasible fill at the floor or the time spent below it.
 
@@ -17,7 +17,27 @@ Touching the floor without breaking it is not a failed breakdown. The two record
 distances distinguish how deep the breach was from how far the close recovered. They do not
 tell you how long the price stayed below the floor or what an intraday order there would have
 earned.
+
+For today’s low \(L_t\), close \(C_t\), and prior floor
+\(F_t=\min(L_{t-10},\ldots,L_{t-1})\), the rule requires both
+\[
+F_t-L_t>0,\qquad C_t-F_t\ge 0.
+\]
+The equalities behave differently: a low at the floor does not qualify, but
+a close at the floor qualifies after a genuine breach.
+
+In four independent fictional replays, the prior floor is $100. A $100 low
+and $101 close is only a touch. A $98 low followed by a $99 close breaks
+the floor but does not reclaim it. A $98 low and $100 close does qualify,
+with the opening limit fixed at $102. An opening price of $101 fills
+in the assumed model; $103 expires the same requested order. Thus a valid
+signal can exist without a fill. No policy buys at the intraday low or
+makes use of the following open to decide whether the prior close qualified.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -45,5 +65,31 @@ def explore(frame):
     return sr.replay(frame, decide)
 
 
+def reclaim_case():
+    """Hold the prior floor fixed across independent fictional sessions."""
+    dates = pd.bdate_range("2025-01-06", periods=12).strftime("%Y-%m-%d")
+    rows = []
+    for case, low, close, opening in (
+        ("Touch only", 100, 101, 101),
+        ("Closes below", 98, 99, 101),
+        ("Reclaims, fills", 98, 100, 101),
+        ("Reclaims, gaps above", 98, 100, 103),
+    ):
+        bars = pd.DataFrame({
+            "Date": dates, "Ticker": "DEMO", "Open": [101] * 11 + [opening],
+            "High": [104] * 12, "Low": [100] * 10 + [low, 100],
+            "Close": [101] * 10 + [close, 102], "Adj Close": [101] * 10 + [close, 102],
+            "Volume": 1000,
+        })
+        ticket = explore(bars).iloc[-1]
+        rows.append({"Case": case, **ticket[["Prior floor USD", SCORE, "Reclaim USD", "Rule state",
+                                            "Limit USD", "Open USD", "Requested", "Shares"]].to_dict()})
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--reclaim-case"]:
+        print("Original synthetic teaching data | prior floor fixed; independent accounts")
+        print(reclaim_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
