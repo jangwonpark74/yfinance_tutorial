@@ -17,7 +17,7 @@ the excess above VaR, while the log term prevents a desk from improving its aver
 simply by promising an arbitrarily large ES. All three loss quantities must use the same
 units.
 
-Suppose nineteen losses are below a 2% VaR and the twentieth is 6%, with α = 0.05. Holding
+Suppose nineteen losses are below a 2% VaR and the twentieth is 6%, with \(\alpha=0.05\). Holding
 VaR fixed, ES forecasts of 3% and 6% both have one breach. Using percentage-point units their
 mean scores are about 2.099 and 1.792: the lower score rewards the better severity estimate.
 On the replay, subtract scores on the same outcome date before resampling blocks so a

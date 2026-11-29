@@ -1,6 +1,7 @@
 """Native MathML stays self-contained and preserves the course's TeX."""
 import re
 import unittest
+from html import unescape
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -39,6 +40,15 @@ class Equations(unittest.TestCase):
             prose(r"broken \( x")
         with self.assertRaisesRegex(ValueError, "empty"):
             prose(r"\(\)")
+
+    def test_visible_math_relations_do_not_fall_back_to_plain_text(self):
+        excluded = re.compile(r"<(math|pre|code|script|style|svg)\b[^>]*>.*?</\1\s*>",
+                              re.IGNORECASE | re.DOTALL)
+        pages = [ROOT / "index.html", *(ROOT / "lessons").glob("*.html"),
+                 *(ROOT / "student_edition").glob("*.html")]
+        for page in pages:
+            plain = unescape(re.sub(r"<[^>]*>", " ", excluded.sub(" ", page.read_text())))
+            self.assertNotRegex(plain, r"[≤≥≈≃≠≡∝]", page.name)
 
     def test_math_in_published_course_has_source_and_no_active_content(self):
         typeset = 0

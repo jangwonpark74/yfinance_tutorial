@@ -17,9 +17,9 @@ rises after either sign of surprise. The shift puts that new estimate beside the
 day’s outcome. A single absolute move is only a noisy comparison with predicted volatility,
 not the true volatility for that date.
 
-Compare λ = 0.94 with λ = 0.98. The larger value puts 2% rather than 6% weight on
+Compare \(\lambda=0.94\) with \(\lambda=0.98\). The larger value puts 2% rather than 6% weight on
 the newest squared return, so the immediate response is smaller and older shocks
-decay more slowly. A shock’s weight halves after log(0.5) / log(λ) updates, about
+decay more slowly. A shock’s weight halves after \(\frac{\log(0.5)}{\log(\lambda)}\) updates, about
 11.2 and 34.3 observations respectively. Both series seed with the first squared
 return and wait for 20 prior observations before printing a forecast. The dates are
 observed bars, not a check against an exchange calendar. This is a fixed-parameter

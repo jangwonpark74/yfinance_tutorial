@@ -696,13 +696,15 @@ def price_bar_figure(lab):
     ticks = ''.join(f'<div class="gridline" style="bottom:{n}%"><span>{bottom + n / 100 * (top-bottom):.1f}</span></div>' for n in (0, 50, 100))
     first = complete.iloc[0]
     date = pd.Timestamp(first.Date)
+    rise = mathml(r"\mathrm{Close}\ge\mathrm{Open}")
+    fall = mathml(r"\mathrm{Close}<\mathrm{Open}")
     return f'''<figure class="bar-figure">
 <div class="figure-meta"><span>FIG. 01 / DAILY BARS</span><span>{escape(lab.source_mode.upper())}</span></div>
 <h2>Reading a price bar</h2><p class="market-label">SPY <span>/</span> Price in USD <span>/</span> {date:%Y}</p>
 <div class="bar-plot" role="img" aria-label="SPY daily candlesticks. Wicks span each session’s low to high. Bodies connect the open and close. The first session ranged from ${first.Low:.2f} to ${first.High:.2f}.">
 <div class="plot-grid">{ticks}<div class="sessions">{''.join(marks)}</div></div>
 <div class="plot-dates">{''.join(days)}</div></div>
-<div class="plot-key"><span class="rise-key">Close ≥ open</span><span class="fall-key">Close &lt; open</span></div>
+<div class="plot-key"><span class="rise-key">{rise}</span><span class="fall-key">{fall}</span></div>
 <p class="chart-reading">The wick spans the day’s low and high. The body connects its opening and closing prices.</p>
 <figcaption><div><span class="figure-meta">{date:%b %d} / HIGH − LOW</span><strong>{mathml(f'{first.High:.2f}-{first.Low:.2f}')} USD</strong></div><div><span class="figure-meta">SESSION RANGE</span><strong>${first['Range USD']:.2f}</strong></div></figcaption></figure>'''
 
