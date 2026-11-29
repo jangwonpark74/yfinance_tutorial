@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Audit a cross-market date join"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A US holiday need not be a Korean holiday. One market can react to news while the other is closed. Repeating the old price simply to fill a table would make the closed market look as though investors traded it at an unchanged price.</p><p><strong>How to read this example.</strong> Separate dates when both markets reported from dates when only one did. Even shared calendar dates do not mean the exchanges closed at the same instant. That matters particularly when asking which market reacted first to news.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Separate matching date labels from simultaneously tradable prices. A US close on the same date may still be future information for a decision at the Korean close.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A common date label is weaker than a common information set. On a date with both observations, the Korean close occurs before the US close, so today’s US close was not available to someone at today’s Korean close. On a one-sided date, a blank could reflect either a holiday or unavailable data. Forward-filling would turn that ambiguity into a zero return and could make the two markets appear less volatile or shift their apparent lead–lag relation.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A common date label is weaker than a common information set. On a date with both observations, the Korean close occurs before the US close, so today’s US close was not available to someone at today’s Korean close. On a one-sided date, a blank could reflect either a holiday or unavailable data. Forward-filling would turn that ambiguity into a zero return and could make the two markets appear less volatile or shift their apparent lead–lag relation.</p><p>The optional synthetic replay has two dates that pair cleanly. At the February 4 Korean decision, a same-date join would expose the later US close of 112 instead of the available prior close of 101. At the February 5 decision, yesterday&#x27;s 112 has already closed, but this fictional feed delivers it one minute after the decision. Joining on the close timestamp leaks 112 anyway; joining on the record&#x27;s first usable timestamp still returns 101 and shows its age since close. Next day the decision can use 112. UTC timestamps, availability and prices are fictional, and no correction or replacement of an earlier observation occurs in this tape. The lab&#x27;s downloaded daily bars cannot supply these arrival times. For a point-in-time study, save availability separately and set a maximum usable age suited to the strategy; the displayed age is diagnostic, not approval to trade.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Union versus intersection</dt><dd>A union keeps dates supplied by either market; an intersection keeps dates supplied by both. Retaining the union exposes US-only and Korea-only observations.</dd><dt>Forward fill</dt><dd>Carrying the most recent value into a missing date. The lab avoids it because a repeated old close would manufacture a price observation on a market holiday.</dd><dt>Calendar-date alignment</dt><dd>Matching date labels rather than simultaneous trading instants. Korean and US sessions with the same label still occur at different times.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 48</p>
@@ -225,7 +225,56 @@
 30
 31
 32
-33</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -256,9 +305,54 @@
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Coverage</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">asof_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use a declared fictional tape to contrast the timelines, not the prices."""</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"US date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">],</span>
+        <span class="s2">"US close at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
+            <span class="s2">"2025-02-03 21:00"</span><span class="p">,</span> <span class="s2">"2025-02-04 21:00"</span><span class="p">,</span> <span class="s2">"2025-02-05 21:00"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"US usable at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
+            <span class="s2">"2025-02-03 21:02"</span><span class="p">,</span> <span class="s2">"2025-02-05 06:31"</span><span class="p">,</span> <span class="s2">"2025-02-06 06:31"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"US price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">112</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">decisions</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Korea decision"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
+            <span class="s2">"2025-02-04 06:30"</span><span class="p">,</span> <span class="s2">"2025-02-05 06:30"</span><span class="p">,</span> <span class="s2">"2025-02-06 06:30"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+        <span class="s2">"Korea date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">decisions</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+        <span class="n">us</span><span class="p">[[</span><span class="s2">"US date"</span><span class="p">,</span> <span class="s2">"US price"</span><span class="p">]],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea date"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s2">"US date"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"US price"</span><span class="p">:</span> <span class="s2">"Same-date price"</span><span class="p">})</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"US date"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">last_known</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
+            <span class="n">decisions</span><span class="p">,</span> <span class="n">us</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea decision"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
+            <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span> <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="n">closes</span><span class="p">,</span> <span class="n">available</span> <span class="o">=</span> <span class="n">last_known</span><span class="p">(</span><span class="s2">"US close at"</span><span class="p">),</span> <span class="n">last_known</span><span class="p">(</span><span class="s2">"US usable at"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"Close-time price"</span><span class="p">:</span> <span class="n">closes</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">],</span>
+            <span class="s2">"Usable price"</span><span class="p">:</span> <span class="n">available</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">],</span>
+            <span class="s2">"Usable close date"</span><span class="p">:</span> <span class="n">available</span><span class="p">[</span><span class="s2">"US date"</span><span class="p">],</span>
+            <span class="s2">"Age since close h"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="n">available</span><span class="p">[</span><span class="s2">"Korea decision"</span><span class="p">]</span> <span class="o">-</span> <span class="n">available</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">]</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Korea date"</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare with an inner join. Which dates disappear and what information about coverage disappears with them?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times.</p></section></div>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--asof-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">asof_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare with an inner join. Which dates disappear and what information about coverage disappears with them? Run --asof-case to compare same-date, close-time and data-availability joins.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times. A past close is not yet usable if the input record has not arrived.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/47_bar_audit.html">← Audit price bars before analysis</a><a class="" href="../lessons/49_lagged_volume.html">Next: Build a volume baseline without looking ahead →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -506,7 +506,7 @@ Which US and Korean prices actually coexist on the same date label?
 
 **Financial cross-check:** Separate matching date labels from simultaneously tradable prices. A US close on the same date may still be future information for a decision at the Korean close.
 
-**Limit:** An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times.
+**Limit:** An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times. A past close is not yet usable if the input record has not arrived.
 
 ### 49. Build a volume baseline without looking ahead
 

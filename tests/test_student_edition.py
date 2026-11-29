@@ -997,6 +997,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"No arrivals\s+3\s+1\s+3\s+1\s+0\s+0\s+0\s+50\.00\s+(?:NaN|<NA>)")
         self.assertRegex(case.stdout, r"Expired \+ replaced\s+3\s+1\s+3\s+1\s+1\s+1\s+0\s+50\.00\s+100\.00")
 
+    def test_cross_market_join_requires_input_availability_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/48_calendar_alignment.py", "--asof-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-02-04 06:30:00\+00:00\s+112\.00\s+101\s+101\s+2025-02-03\s+9\.50")
+        self.assertRegex(case.stdout, r"2025-02-05 06:30:00\+00:00\s+120\.00\s+112\s+101\s+2025-02-03\s+33\.50")
+        self.assertRegex(case.stdout, r"2025-02-06 06:30:00\+00:00\s+NaN\s+120\s+112\s+2025-02-04\s+33\.50")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
