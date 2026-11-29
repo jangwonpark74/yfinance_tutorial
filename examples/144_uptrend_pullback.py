@@ -1,11 +1,11 @@
-"""Buy a dip only above the long-term average
+r"""Buy a dip only above the long-term average
 
 How does a long-term trend filter change a short-term pullback strategy?
 
 Require SPY’s adjusted close to be above its trailing 200-session average. In that uptrend, enter only after a three-session adjusted return of −2% or worse. Both conditions must hold at the signal close.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Find a three-day selloff that failed the trend filter. Inspect what the unfiltered next-session trade would have earned after fees.
+Run --trend-filter-case to compare the filtered and unfiltered tickets for the same three-session return and next-session prices.
 
 Long moving averages react slowly at turning points. Filtering losses can also discard profitable rebounds.
 
@@ -17,7 +17,29 @@ can therefore produce opposite entry decisions. The slow condition compares toda
 level with its average; it does not require the average itself to be rising. To test whether
 that filter adds value, the useful comparator is the same pullback rule without the slow
 condition, on the same eligible sessions and after the same costs.
+
+For adjusted close \(C_t\) and current trailing average \(M_t\), write the
+three-session return as \(r_t=C_t/C_{t-3}-1\). The filtered policy requires
+\[
+r_t\le -0.02,\qquad C_t>M_t.
+\]
+The unfiltered comparator removes only the inequality involving \(M_t\).
+It still waits for both indicators to be available so neither policy gets
+earlier opportunities simply because it needs less history. Both books
+use the same opening rule and fees but compound independently.
+
+In the offline exercise, each fictional path has the same $100 to $97
+three-session decline, followed by the same $97 opening price and $99 close.
+An earlier $90 baseline puts the signal above its 200-session average;
+an earlier $110 baseline puts it below. The unfiltered book takes both
+trades. The filtered book skips the below-average one and misses that
+rebound in the simulated ledger. This isolates the filter on these tapes;
+it does not establish a general advantage for either policy.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -31,16 +53,43 @@ def fetch():
     return tr.bars("SPY")
 
 
-def decide(b):
+def decide(b, *, trend_filter=True):
     c = b["Adj Close"]
     r = 100 * c.pct_change(3, fill_method=None)
     trend = 100 * (c / c.rolling(200).mean() - 1)
-    return sr.signal((r <= -2) & (trend > 0), **{SCORE: r, "Above SMA200 %": trend})
+    pullback = r <= -2
+    entry = pullback & (trend > 0) if trend_filter else pullback
+    return sr.signal(entry, **{SCORE: r, "Above SMA200 %": trend})
 
 
-def explore(frame):
-    return sr.replay(frame, decide)
+def explore(frame, *, trend_filter=True):
+    return sr.replay(frame, lambda bars: decide(bars, trend_filter=trend_filter))
+
+
+def trend_filter_case():
+    """Hold the pullback and execution prices fixed, change only older history."""
+    dates = pd.bdate_range(end="2025-01-10", periods=202).strftime("%Y-%m-%d")
+    rows = []
+    for context, baseline in (("Above average", 90), ("Below average", 110)):
+        close = pd.Series([baseline] * 196 + [100, 100, 99, 99, 97, 99])
+        opening = close.shift(fill_value=baseline)
+        bars = pd.DataFrame({
+            "Date": dates, "Ticker": "DEMO", "Open": opening, "Close": close,
+            "High": pd.concat([opening, close], axis=1).max(axis=1),
+            "Low": pd.concat([opening, close], axis=1).min(axis=1),
+            "Adj Close": close, "Volume": 1000,
+        })
+        filtered = explore(bars).iloc[-1]
+        unfiltered = explore(bars, trend_filter=False).iloc[-1]
+        rows.append((context, filtered[SCORE], filtered["Above SMA200 %"], filtered.Shares,
+                     unfiltered.Shares, filtered["Net USD"], unfiltered["Net USD"]))
+    return pd.DataFrame(rows, columns=["Context", SCORE, "Above SMA200 %", "Filtered shares",
+                                      "Unfiltered shares", "Filtered net USD", "Unfiltered net USD"])
 
 
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--trend-filter-case"]:
+        print("Original synthetic teaching data | same pullback and execution marks")
+        print(trend_filter_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

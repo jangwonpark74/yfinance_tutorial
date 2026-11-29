@@ -16,6 +16,20 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_trend_filter_comparator_shares_eligibility_and_only_removes_trend_gate(self):
+        module = load(next(EXAMPLES.glob("144_*.py")))
+        warmup = pd.DataFrame({"Adj Close": [100, 100, 100, 97]})
+        self.assertEqual(module.decide(warmup, trend_filter=False)["Rule state"].tolist(),
+                         ["Unavailable"] * 4)
+        audit = module.trend_filter_case()
+        np.testing.assert_allclose(audit[module.SCORE], [-3, -3])
+        self.assertGreater(audit["Above SMA200 %"].iloc[0], 0)
+        self.assertLess(audit["Above SMA200 %"].iloc[1], 0)
+        self.assertEqual(audit["Filtered shares"].tolist(), [101, 0])
+        self.assertEqual(audit["Unfiltered shares"].tolist(), [101, 101])
+        np.testing.assert_allclose(audit["Filtered net USD"], [192.102, 0])
+        np.testing.assert_allclose(audit["Unfiltered net USD"], [192.102, 192.102])
+
     def test_failed_breakdown_separates_breach_reclaim_and_execution(self):
         module = load(next(EXAMPLES.glob("143_*.py")))
         table = module.reclaim_case()
