@@ -181,7 +181,8 @@ class EquityResearch(unittest.TestCase):
 
     def test_valuation_cases_keep_assumptions_separate_from_observations(self):
         f = pd.DataFrame(
-            [{"Session": "2025-01-10", "Close": 100, "low": 3, "avg": 4, "high": None}]
+            [{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",
+              "Session": "2025-01-10", "Close": 100, "low": 3, "avg": 4, "high": None}]
         )
         out = explore(102, f).set_index("Case")
         self.assertEqual(out.at["Base", "Implied USD"], 100)
@@ -190,7 +191,8 @@ class EquityResearch(unittest.TestCase):
 
     def test_valuation_scenario_delta_reconciles_eps_multiple_and_interaction(self):
         f = pd.DataFrame(
-            [{"Session": "2025-01-10", "Close": 80, "low": 3, "avg": 4, "high": 5}]
+            [{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",
+              "Session": "2025-01-10", "Close": 80, "low": 3, "avg": 4, "high": 5}]
         )
         cases = explore(102, f).set_index("Case")
         parts = ["EPS effect USD", "Multiple effect USD", "Interaction USD"]

@@ -736,10 +736,23 @@ class ReviewRegressions(unittest.TestCase):
                 lesson(number).explore(frame.copy())
 
     def test_valuation_scenarios_require_one_finite_snapshot(self):
-        frame = pd.DataFrame([{"Session": "2025-01-10", "Close": 100.0, "low": 3.0, "avg": 4.0, "high": 5.0}])
-        for invalid in (pd.concat([frame, frame], ignore_index=True), frame.assign(Close=np.inf)):
-            with self.subTest(frame=invalid.to_dict("list")), self.assertRaises(ValueError):
-                lesson(102).explore(invalid)
+        frame = pd.DataFrame([{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",
+                               "Session": "2025-01-10", "Close": 100.0,
+                               "low": 3.0, "avg": 4.0, "high": 5.0}])
+        run = lesson(102).explore
+        self.assertEqual(run(frame).loc[1, "Implied USD"], 100)
+        for invalid, reason in (
+            (pd.concat([frame, frame], ignore_index=True), "exactly one"),
+            (frame.assign(Close=np.inf), "positive MSFT close"),
+            (frame.assign(Ticker="AAPL"), "MSFT"),
+            (frame.assign(Horizon="0y"), r"FY\+1 horizon"),
+            (frame.assign(Basis="normalized EUR"), "normalized USD basis"),
+            (frame.assign(Basis=pd.Series([pd.NA], dtype="string")), "normalized USD basis"),
+            (frame.drop(columns="Horizon"), r"FY\+1 horizon"),
+            (frame.assign(Session="2025-02-30"), "valid price session"),
+        ):
+            with self.subTest(frame=invalid.to_dict("list")), self.assertRaisesRegex(ValueError, reason):
+                run(invalid)
 
     def test_nonfinite_peer_inputs_cannot_create_valuation_multiples(self):
         frame = pd.DataFrame(
