@@ -290,6 +290,24 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(exit_day["Idealized less delayed pp"], 100 * (1 - 90 / 99))
         self.assertEqual(rows.index.tolist(), sample.iloc[[51, 53, 54]].Date.tolist())
 
+    def test_residual_momentum_requires_benchmark_variation(self):
+        lab = lesson(82)
+        train = pd.DataFrame({"SPY": -1 / 3, "QQQ": np.arange(126) / 1000},
+                             index=pd.RangeIndex(126, name="Date"))
+        score = pd.DataFrame({"SPY": -1 / 3, "QQQ": np.arange(21) / 1000},
+                             index=pd.RangeIndex(126, 147, name="Date"))
+        with self.assertRaisesRegex(ValueError, "varied calibration"):
+            lab.score_window(train, score)
+        train["SPY"] = np.tile([-0.01, 0.01], 63)
+        visible = lab.score_window(train, score)
+        self.assertTrue(visible["Invalid same-window sum pp"].isna().all())
+        self.assertTrue(np.isfinite(visible["Residual sum pp"]).all())
+        case = lab.beta_shift_case().iloc[0]
+        self.assertAlmostEqual(case["Frozen beta"], 1.2)
+        self.assertAlmostEqual(case["Frozen intercept bp"], case["True score intercept bp"])
+        self.assertAlmostEqual(case["Frozen residual sum pp"], 12.6)
+        self.assertAlmostEqual(case["Invalid same-window sum pp"], 0)
+
     def test_residual_momentum_exposes_same_window_fit_as_a_zero_sum_artifact(self):
         market = np.array([0.0625, -0.0625] * 74)[:147]
         asset = 1 / 128 + 1.5 * market
