@@ -525,6 +525,16 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(bad["Reconstruction status"], "Missing close pair")
         self.assertTrue(pd.isna(bad["Cash-inclusive return %"]))
 
+    def test_equal_quote_spreads_do_not_imply_equal_filled_cost_or_quantity(self):
+        rows = lesson(43).depth_case()
+        self.assertEqual(rows[["Bid", "Ask", "Requested"]].values.tolist(), [[4.9, 5.1, 10]] * 3)
+        self.assertEqual(rows["Filled"].tolist(), [10, 10, 5])
+        self.assertEqual(rows["Unfilled"].tolist(), [0, 0, 5])
+        self.assertEqual(rows["Premium paid USD"].tolist(), [5100, 5240, 2590])
+        np.testing.assert_allclose(rows["Average filled price"], [5.1, 5.24, 5.18])
+        np.testing.assert_allclose(rows["Average filled price"] * rows["Filled"] * 100,
+                                   rows["Premium paid USD"])
+
     def test_spread_tape_withholds_stale_skewed_and_post_decision_quotes(self):
         from examples.practice_data import practice_frame
 

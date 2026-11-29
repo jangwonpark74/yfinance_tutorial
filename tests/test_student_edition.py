@@ -319,6 +319,14 @@ class StudentEdition(unittest.TestCase):
         self.assertEqual(row["Status"], "missing expected close")
         self.assertTrue(pd.isna(row["Realized var pt²"]))
 
+    def test_quote_depth_case_reports_partial_fill_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/43_option_spreads.py", "--depth-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"At top\s+4\.90\s+5\.10\s+10\s+10\s+0\s+5\.10\s+5100")
+        self.assertRegex(run.stdout, r"Sweep within limit\s+4\.90\s+5\.10\s+10\s+10\s+0\s+5\.24\s+5240")
+        self.assertRegex(run.stdout, r"Insufficient within limit\s+4\.90\s+5\.10\s+10\s+5\s+5\s+5\.18\s+2590")
+
     def test_spread_case_withholds_unavailable_quote_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "spreads.csv"
