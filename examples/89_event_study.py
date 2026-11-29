@@ -5,9 +5,9 @@ What followed unusually negative sessions without repeatedly counting the same r
 Read the saved adjusted closes for SPY in date order.
 Require a negative return below the prior-window threshold. Retain only events with a complete five-session outcome, then apply the spacing rule.
 
-Compare all completed triggers with those retained after spacing. Identify which late triggers lack an observed exit.
+Compare all completed triggers with those retained after spacing. Use --completion-case to compare no selloff, a trigger still awaiting an exit, and the same trigger after a complete holding window.
 
-Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
+Shows up to 12 completed qualifying events, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
 
 Theory
 ------
@@ -27,7 +27,17 @@ more conservative than merely forbidding shared holding returns. Count every
 raw trigger first, then separate triggers with no observed exit from completed
 ones that were excluded by spacing. Full-sample counts are repeated below even
 when the output shows only the last 12 selected events.
+
+In the offline completion case, a flat tape produces no trigger. A separate tape
+ends on a drop from 100 to 90: one trigger, no exit, and no reported forward
+return. Extend that same tape with six observed closes. The first is 99, which is
+the delayed entry mark; the exit is 103.95, leaving a 5% outcome. The preceding
+bounce from 90 to 99 is not earned. A counts-only row leaves dates and returns
+blank; it is not an event with zero return. These are changes to the observation
+cutoff of a fictional tape, not a claim that incomplete outcomes resolve favorably.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -43,6 +53,8 @@ def fetch():
 
 def explore(frame):
     p = q.prices(frame)["SPY"]
+    if len(p) < 62:
+        raise ValueError("need 60 prior returns and at least one eligible trigger date")
     r = p.pct_change(fill_method=None)
     threshold = r.shift().rolling(60).quantile(0.10)
     triggers = np.flatnonzero(r.lt(0) & r.lt(threshold))
@@ -62,9 +74,8 @@ def explore(frame):
             "Forward %": 100 * move,
         })
         next_free = t + 6
-    if not rows:
-        raise ValueError("no eligible completed selloff events")
-    return pd.DataFrame(rows).assign(**{
+    detail = ["Event", "Entry", "Exit", "Trigger %", "Prior threshold %", "Forward %"]
+    return pd.DataFrame(rows or [dict.fromkeys(detail, np.nan)], columns=detail).assign(**{
         "Completed triggers": len(complete),
         "Retained after spacing": len(rows),
         "Excluded by spacing": len(complete) - len(rows),
@@ -72,5 +83,25 @@ def explore(frame):
     }).tail(12)
 
 
+def completion_case():
+    def replay(values):
+        dates = pd.bdate_range("2025-01-02", periods=len(values)).strftime("%Y-%m-%d")
+        return explore(pd.DataFrame({"Date": dates, "SPY": values}))
+
+    flat = [100.0] * 61
+    trigger = [*flat, 90.0]
+    complete = [*trigger, *([99.0] * 5), 103.95]
+    return pd.concat([
+        replay([*flat, 100.0]).assign(Cutoff="No selloff"),
+        replay(trigger).assign(Cutoff="Trigger close"),
+        replay(complete).assign(Cutoff="Exit observed"),
+    ], ignore_index=True)[["Cutoff", "Completed triggers", "Retained after spacing",
+                           "Incomplete triggers", "Trigger %", "Forward %"]]
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--completion-case"]:
+        print("Original synthetic teaching data | forward return starts at the next observed close")
+        print(completion_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

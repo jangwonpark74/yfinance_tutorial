@@ -925,7 +925,7 @@ What followed unusually negative sessions without repeatedly counting the same r
 
 **Financial cross-check:** Trace event, entry and exit separately. Reconcile raw completed triggers to kept and excluded outcomes, and do not count a trigger without an observed exit as a completed event.
 
-**Limit:** Shows the most recent completed qualifying events. Conditional outcomes are descriptive, not causal evidence of a rebound.
+**Limit:** Shows up to 12 completed qualifying events, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
 
 ### 90. Attribute ETF returns with a multi-factor regression
 

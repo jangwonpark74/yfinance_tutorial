@@ -1128,6 +1128,14 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("true intercept unchanged", case.stdout)
         self.assertRegex(case.stdout, r"1\.2\s+1\.8\s+5\.0\s+5\.0\s+12\.6\s+-?0\.0")
 
+    def test_selloff_completion_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/89_event_study.py", "--completion-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"No selloff\s+0\s+0\s+0\s+NaN\s+NaN")
+        self.assertRegex(case.stdout, r"Trigger close\s+0\s+0\s+1\s+NaN\s+NaN")
+        self.assertRegex(case.stdout, r"Exit observed\s+1\s+1\s+0\s+-10\.00\s+5\.00")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
