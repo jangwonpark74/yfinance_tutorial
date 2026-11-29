@@ -764,6 +764,8 @@ def home(course):
 
 def capability_graph(course):
     """Render the curriculum as an offline stage → track → lab tree."""
+    # Safari can suppress the list role when CSS hides markers outside navigation.
+    # https://bugs.webkit.org/show_bug.cgi?id=259487
     tracks = {name: [] for name in TRACKS.values()}
     for lab in course:
         tracks[lab.track].append(lab)
@@ -787,11 +789,11 @@ def capability_graph(course):
             )
             branches.append(f'''<li><details class="cap-track"{' open' if num == 1 else ''}>
 <summary><span>{escape(title)}</span><small>{tag(len(labs), 'lab')}</small></summary>
-<ul class="cap-labs">{leaves}</ul></details></li>''')
+<ul class="cap-labs" role="list">{leaves}</ul></details></li>''')
         stages.append(f'''<li><details class="cap-stage"{' open' if i == 1 else ''}>
 <summary><span><span class="cap-id">Stage {i:02d}</span><strong>{escape(name)}</strong></span>
 <small>{tag(len(branches), 'track')} · {tag(end - start + 1, 'lab')}</small></summary>
-<p class="cap-outcome">{escape(outcome)}</p><ul class="cap-tracks">{''.join(branches)}</ul>
+<p class="cap-outcome">{escape(outcome)}</p><ul class="cap-tracks" role="list">{''.join(branches)}</ul>
 </details></li>''')
 
     return f'''<section class="cap-graph" id="capability-graph" aria-labelledby="cap-graph-title">
@@ -801,7 +803,7 @@ Lines show how the course is organized, not prerequisites.</p>
 <p>{link('#capability-table', 'Skip to the full table ↓')}</p>
 <div class="cap-tree"><p class="cap-root"><strong>yfinance Field Guide</strong>
 <small>{tag(len(STAGES), 'stage')} · {tag(len(tracks), 'track')} · {tag(len(course), 'lab')}</small></p>
-<ul class="cap-stages">{''.join(stages)}</ul></div></section>'''
+<ul class="cap-stages" role="list">{''.join(stages)}</ul></div></section>'''
 
 
 def capability_table(course):

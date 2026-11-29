@@ -133,6 +133,12 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Every lab in this edition uses original synthetic data.", graph)
         self.assertIn('href="assets/capability-graph.css"', graph)
         self.assertNotIn("<script", graph)
+        # Preserve each hierarchy level when the graph CSS suppresses native markers.
+        for markup in (graph, (ROOT / "capabilities.html").read_text()):
+            for group, count in (("stages", 1), ("tracks", 5), ("labs", 26)):
+                with self.subTest(group=group):
+                    self.assertEqual(markup.count(f'<ul class="cap-{group}" role="list">'), count)
+                    self.assertEqual(markup.count(f'<ul class="cap-{group}"'), count)
         self.assertEqual(graph.count('<details class="cap-stage"'), 5)
         self.assertEqual(graph.count('<details class="cap-track"'), 26)
         self.assertEqual(re.findall(r'<a class="cap-leaf" href="([^"]+)">', graph),
