@@ -456,6 +456,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_validation_gate_tie_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/132_*.py")
+        case = subprocess.run([sys.executable, str(file), "--gate-tie-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"48\.00\s+3\s+0\s+10000\.00\s+True\s+97")
+        self.assertRegex(case.stdout, r"52\.00\s+2\s+0\s+10000\.00\s+False\s+0")
+        self.assertRegex(case.stdout, r"56\.00\s+1\s+0\s+10000\.00\s+False\s+0")
+
     def test_overlapping_streak_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/138_*.py")
         case = subprocess.run([sys.executable, str(file), "--streak-case"], cwd=self.unpacked,

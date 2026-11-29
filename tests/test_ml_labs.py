@@ -329,6 +329,16 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_validation_gate_tie_is_not_evidence_of_filled_trades(self):
+        module = load(next(EXAMPLES.glob("132_*.py")))
+        audit = module.gate_tie_case()
+        np.testing.assert_allclose(audit["Gate %"], [48, 52, 56])
+        self.assertEqual(audit["Accepted signals"].tolist(), [3, 2, 1])
+        self.assertEqual(audit["Fills"].tolist(), [0, 0, 0])
+        self.assertEqual(audit["Ending equity USD"].tolist(), [10_000] * 3)
+        self.assertEqual(audit["Selected"].tolist(), [True, False, False])
+        self.assertEqual(audit["Illustrative holdout shares"].tolist(), [97, 0, 0])
+
     def test_two_stage_sizing_keeps_acceptance_separate_from_fills(self):
         module = load(next(EXAMPLES.glob("134_*.py")))
         case = module.sizing_case()
