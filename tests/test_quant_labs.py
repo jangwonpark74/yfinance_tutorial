@@ -140,6 +140,18 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(holdout["Hindsight-centered R2"]))
         self.assertAlmostEqual(rows.at["Train", "Relative R2"], rows.at["Train", "Hindsight-centered R2"])
 
+    def test_leverage_can_hide_a_miss_only_when_outcome_is_in_fit(self):
+        past_only, hindsight = [row for _, row in lesson(91).leverage_case().iterrows()]
+        self.assertFalse(past_only["Saw last outcome?"])
+        self.assertTrue(hindsight["Saw last outcome?"])
+        self.assertEqual(past_only["Actual bp"], hindsight["Actual bp"])
+        self.assertAlmostEqual(past_only["Prediction bp"], 0)
+        self.assertAlmostEqual(past_only["Actual minus prediction bp"], 100)
+        self.assertTrue(pd.isna(past_only["In-fit leverage"]))
+        self.assertAlmostEqual(hindsight["Actual minus prediction bp"], 600 / 251)
+        self.assertAlmostEqual(hindsight["In-fit leverage"], 245 / 251)
+        self.assertAlmostEqual(hindsight["Deletion error bp"], past_only["Actual minus prediction bp"])
+
     def test_factor_attribution_changes_with_basis_but_fitted_returns_do_not(self):
         market = np.array([1, 1, 1, 1, -1, -1, -1, -1]) / 32 + 1/64
         bonds = np.array([1, 1, -1, -1] * 2) / 32 + 1/128
