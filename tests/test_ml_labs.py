@@ -329,6 +329,14 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_rank_preserving_rescaling_changes_probability_loss_and_decisions(self):
+        module = load(next(EXAMPLES.glob("123_*.py")))
+        case = module.ranking_case()
+        np.testing.assert_allclose(case["ROC AUC"], [2 / 3] * 3)
+        np.testing.assert_allclose(case["Brier loss"], [0.22416666666666667, 0.2607, 0.2607])
+        self.assertEqual(case["Cutoff %"].tolist(), [50, 50, 30])
+        self.assertEqual(case["Selected sessions"].tolist(), ["4, 5, 6", "6", "4, 5, 6"])
+
     def test_boosting_stages_use_the_same_fit_and_can_cross_costs(self):
         lab = load(next(EXAMPLES.glob("118_*.py")))
         case = lab.stage_case().set_index("Stage")
