@@ -456,6 +456,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_boosting_stage_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/118_*.py")
+        case = subprocess.run([sys.executable, str(file), "--stage-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertIn("First high-group order: stage 35", case.stdout)
+        self.assertRegex(case.stdout, r"30\s+4\.175\s+9\.825\s+False\s+False")
+        self.assertRegex(case.stdout, r"60\s+3\.345\s+10\.655\s+False\s+True")
+
     def test_earnings_case_withholds_gap_if_scheduled_bar_is_absent(self):
         original = self.unpacked / "samples/104_earnings_reaction.json"
         modified = json.loads(original.read_text())
