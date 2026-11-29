@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Compare working capital with the current ratio"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A profitable company can still have bills due before customers pay. Current assets and current liabilities compare resources expected in the near term with obligations due soon. Their difference describes a dollar cushion; their ratio describes the cushion relative to the bills.</p><p><strong>How to read this example.</strong> A growing business can have more spare dollars and less coverage per dollar owed at the same time. Also ask what those assets consist of: cash can pay a supplier now, while inventory must usually be sold first.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconcile the dollar change to the two signed balance-sheet effects. The current ratio can fall even when working capital rises; neither metric shows when receivables arrive or bills come due.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Working capital measures a dollar cushion; the current ratio measures coverage per dollar due. Suppose a firm with $120 of current assets and $100 of current liabilities borrows another $30 short term and keeps the cash. Its $20 cushion is unchanged, but its ratio falls from 1.20 to about 1.15. Neither number tells you whether receivables will arrive before the bills fall due. To explain the dollar change, add the change in current assets and subtract the change in current liabilities. Match only the same fiscal month and day one year earlier in this fixed-year-end example. If either balance is unavailable or the fiscal date changes, do not turn the difference into an annual bridge. This bridge reconciles two balance sheets; it is not a statement of cash flows.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Working capital measures a dollar cushion; the current ratio measures coverage per dollar due. Suppose a firm with $120 of current assets and $100 of current liabilities borrows another $30 short term and keeps the cash. Its $20 cushion is unchanged, but its ratio falls from 1.20 to about 1.15. Neither number tells you whether receivables will arrive before the bills fall due. To explain the dollar change, add the change in current assets and subtract the change in current liabilities. Match only the same fiscal month and day one year earlier in this fixed-year-end example. If either balance is unavailable or the fiscal date changes, do not turn the difference into an annual bridge. This bridge reconciles two balance sheets; it is not a statement of cash flows.</p><p>In the fictional timing replay, each firm has $20 of cash, $100 of receivables and $100 of current liabilities: working capital is $20 and the current ratio is 1.20 for both. A $70 bill comes due on day 7 and another $30 on day 30. With collection on day 5, the first firm never runs short. With collection on day 20, the second has a $50 funding gap at day 7 even though both finish with $20 on day 30. A negative balance here is a projected shortfall before financing, not an assumed overdraft or completed payment. This scenario excludes all other flows and assumes full collection on the stated day. It uses a separate payment schedule, not payment dates inferred from Yahoo&#x27;s balance sheet.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Current assets / liabilities</dt><dd>Assets expected to be realized or used, and obligations expected to be settled, within the operating cycle or usual short-term reporting horizon. These are balance-sheet stocks at a date, not annual cash flows.</dd><dt>Working capital</dt><dd>Current assets minus current liabilities. This lab displays the dollar difference in billions; a positive balance alone does not establish that all assets can quickly become cash.</dd><dt>Current ratio</dt><dd>Current assets divided by current liabilities. Assets of 120 and liabilities of 80 give 1.5 times coverage; the ratio has no dollar unit and needs a positive denominator here.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 15</p>
@@ -277,7 +277,47 @@
 37
 38
 39
-40</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_balance_sheet"</span><span class="p">,</span> <span class="s2">"Working capital &amp; current ratio"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -315,9 +355,43 @@
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">timing_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Exact-dollar, end-of-day scenario with no financing or other flows."""</span>
+    <span class="n">cash</span><span class="p">,</span> <span class="n">receivables</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">100</span>
+    <span class="n">bills</span> <span class="o">=</span> <span class="p">{</span><span class="mi">7</span><span class="p">:</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">30</span><span class="p">:</span> <span class="mi">30</span><span class="p">}</span>
+    <span class="n">liabilities</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">bills</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">snapshots</span><span class="p">,</span> <span class="n">ledger</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">collection_day</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Early collection"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Late collection"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)):</span>
+        <span class="n">balance</span><span class="p">,</span> <span class="n">peak_shortfall</span> <span class="o">=</span> <span class="n">cash</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">collection_day</span><span class="p">,</span> <span class="o">*</span><span class="n">bills</span><span class="p">}):</span>
+            <span class="n">receipts</span> <span class="o">=</span> <span class="n">receivables</span> <span class="k">if</span> <span class="n">day</span> <span class="o">==</span> <span class="n">collection_day</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="n">due</span> <span class="o">=</span> <span class="n">bills</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="n">balance</span> <span class="o">+=</span> <span class="n">receipts</span> <span class="o">-</span> <span class="n">due</span>
+            <span class="n">shortfall</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">balance</span><span class="p">)</span>
+            <span class="n">peak_shortfall</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">peak_shortfall</span><span class="p">,</span> <span class="n">shortfall</span><span class="p">)</span>
+            <span class="n">ledger</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">receipts</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">balance</span><span class="p">,</span> <span class="n">shortfall</span><span class="p">))</span>
+        <span class="n">snapshots</span><span class="o">.</span><span class="n">append</span><span class="p">((</span>
+            <span class="n">name</span><span class="p">,</span> <span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span> <span class="o">-</span> <span class="n">liabilities</span><span class="p">,</span> <span class="p">(</span><span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span><span class="p">)</span> <span class="o">/</span> <span class="n">liabilities</span><span class="p">,</span>
+            <span class="n">peak_shortfall</span><span class="p">,</span> <span class="n">balance</span><span class="p">,</span>
+        <span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">snapshots</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Working capital $"</span><span class="p">,</span> <span class="s2">"Current ratio"</span><span class="p">,</span> <span class="s2">"Peak funding gap $"</span><span class="p">,</span> <span class="s2">"Day 30 cash $"</span><span class="p">,</span>
+        <span class="p">]),</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Day"</span><span class="p">,</span> <span class="s2">"Received $"</span><span class="p">,</span> <span class="s2">"Due $"</span><span class="p">,</span> <span class="s2">"Before financing $"</span><span class="p">,</span> <span class="s2">"Funding gap $"</span><span class="p">,</span>
+        <span class="p">]),</span>
+    <span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Make current assets rise by $40 and current liabilities by $35 from $120 and $100 respectively. Explain how the dollar cushion grows while the ratio falls.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--timing-case"</span><span class="p">]:</span>
+        <span class="n">summary</span><span class="p">,</span> <span class="n">ledger</span> <span class="o">=</span> <span class="n">timing_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">ledger</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Make current assets rise by $40 and current liabilities by $35 from $120 and $100 respectively. Explain how the dollar cushion grows while the ratio falls. Then run --timing-case and find which firm needs cash before its bills fall due.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that assets can be sold quickly.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/14_profit_margins.html">← Trace a dollar of sales through the income statement</a><a class="" href="../lessons/16_free_cash_flow.html">Next: Reconcile free cash flow →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

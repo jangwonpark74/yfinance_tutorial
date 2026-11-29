@@ -935,6 +935,15 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows.at[0, "Capex burden %"], 50)
         self.assertAlmostEqual(rows.at[0, "Difference USD bn"], 0)
 
+    def test_current_ratio_does_not_detect_funding_gap_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/15_liquidity.py", "--timing-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Early collection\s+20\s+1\.20\s+0\s+20")
+        self.assertRegex(case.stdout, r"Late collection\s+20\s+1\.20\s+50\s+20")
+        self.assertRegex(case.stdout, r"Late collection\s+7\s+0\s+70\s+-50\s+50")
+        self.assertRegex(case.stdout, r"Late collection\s+20\s+100\s+0\s+50\s+0")
+
     def test_working_capital_bridge_reconciles_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/15_liquidity.py", "--csv", "capital.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)

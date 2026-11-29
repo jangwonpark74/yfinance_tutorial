@@ -6,7 +6,7 @@ Select current assets and current liabilities on the balance sheet.
 Subtract the two balances and scale dollars to billions.
 Divide current assets by positive current liabilities. Reconcile the annual change in working capital to changes in both balance-sheet lines.
 
-Make current assets rise by $40 and current liabilities by $35 from $120 and $100 respectively. Explain how the dollar cushion grows while the ratio falls.
+Make current assets rise by $40 and current liabilities by $35 from $120 and $100 respectively. Explain how the dollar cushion grows while the ratio falls. Then run --timing-case and find which firm needs cash before its bills fall due.
 
 This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that assets can be sold quickly.
 
@@ -22,8 +22,21 @@ change in current liabilities. Match only the same fiscal month and day one
 year earlier in this fixed-year-end example. If either balance is unavailable
 or the fiscal date changes, do not turn the difference into an annual bridge.
 This bridge reconciles two balance sheets; it is not a statement of cash flows.
+
+In the fictional timing replay, each firm has $20 of cash, $100 of receivables
+and $100 of current liabilities: working capital is $20 and the current ratio
+is 1.20 for both. A $70 bill comes due on day 7 and another $30 on day 30.
+With collection on day 5, the first firm never runs short. With collection on
+day 20, the second has a $50 funding gap at day 7 even though both finish with
+$20 on day 30. A negative balance here is a projected shortfall before financing,
+not an assumed overdraft or completed payment. This scenario excludes all other
+flows and assumes full collection on the stated day. It uses a separate payment
+schedule, not payment dates inferred from Yahoo's balance sheet.
 """
 
+import sys
+
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -62,5 +75,39 @@ def explore(frame):
     ).reset_index(drop=True)
 
 
+def timing_case():
+    """Exact-dollar, end-of-day scenario with no financing or other flows."""
+    cash, receivables = 20, 100
+    bills = {7: 70, 30: 30}
+    liabilities = sum(bills.values())
+    snapshots, ledger = [], []
+    for name, collection_day in (("Early collection", 5), ("Late collection", 20)):
+        balance, peak_shortfall = cash, 0
+        for day in sorted({collection_day, *bills}):
+            receipts = receivables if day == collection_day else 0
+            due = bills.get(day, 0)
+            balance += receipts - due
+            shortfall = max(0, -balance)
+            peak_shortfall = max(peak_shortfall, shortfall)
+            ledger.append((name, day, receipts, due, balance, shortfall))
+        snapshots.append((
+            name, cash + receivables - liabilities, (cash + receivables) / liabilities,
+            peak_shortfall, balance,
+        ))
+    return (
+        pd.DataFrame(snapshots, columns=[
+            "Case", "Working capital $", "Current ratio", "Peak funding gap $", "Day 30 cash $",
+        ]),
+        pd.DataFrame(ledger, columns=[
+            "Case", "Day", "Received $", "Due $", "Before financing $", "Funding gap $",
+        ]),
+    )
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--timing-case"]:
+        summary, ledger = timing_case()
+        print(summary.to_string(index=False, float_format="{:.2f}".format))
+        print(ledger.to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
