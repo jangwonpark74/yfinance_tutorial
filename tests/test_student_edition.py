@@ -456,6 +456,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_matched_trend_filter_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/144_*.py")
+        case = subprocess.run([sys.executable, str(file), "--trend-filter-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Above average\s+-3\.000\s+\d+\.\d+\s+101\s+101\s+192\.102\s+192\.102")
+        self.assertRegex(case.stdout, r"Below average\s+-3\.000\s+-\d+\.\d+\s+0\s+101\s+0\.000\s+192\.102")
+
     def test_failed_breakdown_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/143_*.py")
         case = subprocess.run([sys.executable, str(file), "--reclaim-case"], cwd=self.unpacked,
