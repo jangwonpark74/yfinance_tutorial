@@ -6,7 +6,7 @@ Retrieve the fund’s asset_classes mapping rather than inferring allocation fro
 Turn fractional weights into percentages without renormalizing the disclosed values.
 Sort largest first and inspect small or zero positions alongside the dominant allocation.
 
-Try a bond ETF. Which categories change and does the reported total equal exactly 100%?
+Try a bond ETF. Which categories change and does the reported total equal exactly 100%? Run --lookthrough-case to convert a sector share of the equity sleeve into a share of the whole fund.
 
 A reported zero and a missing category are different. Rounding and update timing can affect the total.
 
@@ -17,7 +17,19 @@ rows show 70% stocks and 20% bonds, the visible rows account for 90% of the fund
 Renormalizing them would assume away the rest; labeling the residual cash would invent its
 identity. Even a complete list of class weights does not tell you an equity sleeve’s sector
 exposure or a bond sleeve’s sensitivity to interest rates.
+
+In the fictional look-through case, technology is 30% of each fund's equity
+sleeve, but stocks are 70% of one fund and 40% of another. The two funds
+therefore have 21% and 12% of total NAV in technology equities. These are
+nested weights: multiply a sector share whose denominator is the equity sleeve
+by the equity share of the whole fund. Never multiply a sector weight already
+quoted as a share of total NAV. An unknown sleeve or sector share leaves
+the result unknown in this example; no uncovered weight is assigned to cash.
+Use matching dates and consistent treatment of overlapping holdings and
+derivatives when applying this to actual portfolios.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -43,5 +55,21 @@ def explore(frame):
     )
 
 
+def lookthrough_case():
+    """Fictional equity-sector weights with the denominator stated explicitly."""
+    rows = pd.DataFrame({
+        "Fund": ["Equity-heavy", "Bond-heavy", "Undisclosed sleeve"],
+        "Equities / NAV %": [70.0, 40.0, None],
+        "Technology / equities %": [30.0, 30.0, 30.0],
+    })
+    return rows.assign(**{
+        "Technology equities / NAV %":
+            rows["Equities / NAV %"] * rows["Technology / equities %"] / 100,
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--lookthrough-case"]:
+        print(lookthrough_case().to_string(index=False, na_rep="Unknown", float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

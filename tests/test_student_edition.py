@@ -973,6 +973,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Tech leads\s+10\.00\s+3\.00\s+2\.00\s+0\.80\s+0\.20\s+1\.00\s+1\.00")
         self.assertRegex(case.stdout, r"Tech lags\s+10\.00\s+-3\.00\s+-2\.00\s+-0\.80\s+-0\.20\s+-1\.00\s+-1\.00")
 
+    def test_lookthrough_uses_equity_sleeve_denominator_in_extracted_course(self):
+        lab, = (self.unpacked / "examples").glob("25_*.py")
+        case = subprocess.run([sys.executable, str(lab), "--lookthrough-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Equity-heavy\s+70\.00\s+30\.00\s+21\.00")
+        self.assertRegex(case.stdout, r"Bond-heavy\s+40\.00\s+30\.00\s+12\.00")
+        self.assertRegex(case.stdout, r"Undisclosed sleeve\s+Unknown\s+30\.00\s+Unknown")
+
     def test_missing_holding_weight_withholds_ranking_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/26_holdings_concentration.py", "--missing-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
