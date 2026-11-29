@@ -592,6 +592,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(result, r"Lower issue price.*0\.00\s+5\.00\s+4\.00\s+1\.00\s+101\.00")
         self.assertRegex(result, r"Higher issue price.*0\.00\s+2\.50\s+4\.00\s+-1\.50\s+98\.50")
 
+    def test_zero_cash_share_bridge_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/103_payout_funding.py", "--zero-cash-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"No issuance\s+100\.00\s+0\.00\s+4\.00\s+96\.00")
+        self.assertRegex(case.stdout, r"Missing issue price\s+0\.00\s+NaN\s+4\.00\s+NaN")
+        self.assertRegex(case.stdout, r"Missing issue amount\s+NaN\s+NaN\s+4\.00\s+NaN")
+
     def test_contributor_eps_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
             [sys.executable, "examples/20_eps_vintages.py", "--contributor-case"],
