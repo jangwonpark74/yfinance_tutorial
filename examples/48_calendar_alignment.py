@@ -6,7 +6,7 @@ Request SPY and the KODEX 200 ETF across a fixed window spanning US Thanksgiving
 Keep the union of provider date labels. Record whether each market supplied a price on that row.
 Separate paired, US-only and Korea-only observations; never forward-fill to manufacture a match.
 
-Compare with an inner join. Which dates disappear and what information about coverage disappears with them? Run --asof-case to compare same-date, close-time and data-availability joins.
+Compare with an inner join. Which dates disappear and what information about coverage disappears with them? Run --asof-case to compare same-date, close-time and data-availability joins. Run --revision-case to replay delayed corrections.
 
 An absent quote may mean a holiday or a provider gap. Equal local date labels do not imply simultaneous closing times. A past close is not yet usable if the input record has not arrived.
 
@@ -30,10 +30,21 @@ fictional, and no correction or replacement of an earlier observation occurs
 in this tape. The lab's downloaded daily bars cannot supply these arrival times.
 For a point-in-time study, save availability separately and set a maximum usable
 age suited to the strategy; the displayed age is diagnostic, not approval to trade.
+
+The separate synthetic revision case distinguishes when a close occurred from
+when each version of it became usable. Choose the most recent close among rows
+visible by the cutoff, then the latest visible version of that close. At the
+February 5 Korean decision, a late correction makes 99 the last arrival, but it
+revises an older close. The newer February 4 close remains 112 at that decision;
+its own correction to 110 is available only after the cutoff. Replaying February 4
+from the fully corrected archive would also replace the 101 actually known then
+with 99. The toy feed has no later closes or retractions. In a production tape,
+keep original versions and availability timestamps rather than overwriting them.
 """
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -107,8 +118,57 @@ def asof_case():
     ).drop(columns="Korea date")
 
 
+def replay_versions(tape, decisions):
+    """One instrument: latest close, then latest visible version of that close."""
+    def utc(value):
+        stamp = pd.Timestamp(value)
+        if pd.isna(stamp) or stamp.tzinfo is None:
+            raise ValueError("close, availability and decision require explicit time offsets")
+        return stamp.tz_convert("UTC")
+
+    versions = tape.assign(
+        **{name: tape[name].map(utc) for name in ("US close at", "US usable at")}
+    )
+    if versions["US usable at"].lt(versions["US close at"]).any():
+        raise ValueError("a close cannot be usable before it occurs")
+    if versions.duplicated(["US close at", "US usable at"]).any():
+        raise ValueError("need one version per close and availability timestamp")
+    price = pd.to_numeric(versions["US price"], errors="coerce").astype(float)
+    if not (np.isfinite(price) & price.gt(0)).all():
+        raise ValueError("need positive finite close prices")
+    versions = versions.assign(**{"US price": price}).sort_values(["US close at", "US usable at"])
+    rows = []
+    for decision in map(utc, decisions):
+        visible = versions.loc[versions["US usable at"].le(decision)]
+        if visible.empty:
+            rows.append((decision, pd.NaT, pd.NaT, np.nan, np.nan))
+            continue
+        chosen = visible.iloc[-1]
+        # Only a diagnostic comparator; the last arrival may revise an older close.
+        last = visible.loc[visible["US usable at"].eq(visible["US usable at"].max())]
+        rows.append((decision, chosen["US close at"], chosen["US usable at"], chosen["US price"],
+                     last["US price"].item() if len(last) == 1 else np.nan))
+    return pd.DataFrame(rows, columns=["Korea decision", "Selected close at", "Version usable at",
+                                      "As-of price", "Last arrival price"])
+
+
+def revision_fixture():
+    return pd.DataFrame(
+        [
+            ("2025-02-03T21:00Z", "2025-02-03T21:02Z", 101),
+            ("2025-02-04T21:00Z", "2025-02-04T21:02Z", 112),
+            ("2025-02-03T21:00Z", "2025-02-05T05:00Z", 99),
+            ("2025-02-04T21:00Z", "2025-02-05T07:00Z", 110),
+        ],
+        columns=["US close at", "US usable at", "US price"],
+    ), ["2025-02-04T06:30Z", "2025-02-05T06:30Z", "2025-02-06T06:30Z"]
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--asof-case"]:
         print(asof_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--revision-case"]:
+        print("Original synthetic teaching data | all timestamps UTC")
+        print(replay_versions(*revision_fixture()).to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)
