@@ -1,0 +1,98 @@
+.cap-graph {
+  --branch: #7b9d92;
+  background: #eff5f1;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(.8rem, 3vw, 2rem);
+}
+.cap-tree { max-width: 56rem; margin-top: 1.4rem }
+.cap-tree ul { list-style: none; padding: 0; margin: 0 }
+.cap-tree li { max-width: none; margin: 0 }
+.cap-tree details { margin: 0 }
+.cap-root {
+  display: inline-grid;
+  gap: .1rem;
+  margin: 0;
+  padding: .65rem 1rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+}
+.cap-root small { color: #d7ebe3 }
+.cap-tree .cap-stages, .cap-tree .cap-tracks, .cap-tree .cap-labs {
+  --indent: clamp(.7rem, 3vw, 2rem);
+  padding-inline-start: var(--indent);
+  margin-inline-start: .6rem;
+}
+.cap-tree li { position: relative; padding-top: .55rem }
+.cap-tree li::before, .cap-tree li::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: calc(-1 * var(--indent));
+}
+.cap-tree li::before {
+  inset-block: 0;
+  border-inline-start: 2px solid var(--branch);
+}
+.cap-tree li::after {
+  top: 1.9rem;
+  width: var(--indent);
+  border-top: 2px solid var(--branch);
+}
+.cap-tree li:last-child::before { bottom: auto; height: 1.9rem }
+.cap-tree summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .15rem .65rem;
+  align-items: center;
+  min-height: 48px;
+  padding: .5rem .6rem .5rem 2rem;
+  color: var(--ink);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.cap-tree summary::-webkit-details-marker { display: none }
+.cap-tree summary::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: .75rem;
+  top: 1.05rem;
+  width: .53rem;
+  height: .53rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.cap-tree details[open] > summary::before { transform: rotate(45deg) }
+.cap-tree .cap-stage > summary { background: #ddf3e8; border-color: #98b6a9 }
+.cap-tree summary:hover, .cap-tree .cap-leaf:hover { border-color: var(--accent) }
+.cap-id {
+  display: block;
+  color: var(--accent);
+  font: 700 .73rem/1.35 ui-monospace, monospace;
+  letter-spacing: .04em;
+}
+.cap-outcome { margin: .45rem 0 .2rem .6rem; color: var(--muted); font-size: .91rem }
+.cap-leaf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .65rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: white;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.cap-leaf .cap-id { margin-top: .21rem }
+.cap-leaf code, .cap-leaf small { display: block; color: var(--muted); font-size: .81rem }
+.cap-leaf:hover strong { text-decoration: underline }
+@media (max-width: 560px) {
+  .cap-tree summary { grid-template-columns: minmax(0, 1fr); }
+  .cap-tree .cap-stages, .cap-tree .cap-tracks, .cap-tree .cap-labs {
+    --indent: .7rem;
+    margin-inline-start: .28rem;
+  }
+}

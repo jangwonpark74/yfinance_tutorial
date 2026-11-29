@@ -71,9 +71,9 @@ class StudentEdition(unittest.TestCase):
     def test_artifact_contains_only_teaching_files_and_generated_inputs(self):
         # Keep an independent inventory. An added historical HTML/CSV/screenshot needs review.
         expected = {
-            "CONTENTS.sha256.json", "START-HERE.txt", "index.html", "pyproject.toml", "uv.lock",
+            "CONTENTS.sha256.json", "START-HERE.txt", "index.html", "capabilities.html", "pyproject.toml", "uv.lock",
             "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
-            "assets/lab.js", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
+            "assets/lab.js", "assets/capability-graph.css", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
             "assets/fonts/dm-sans-OFL.txt", "assets/fonts/stix-two-text-OFL.txt",
             "student_edition/workbook.html", "student_edition/capstone.py",
             "student_edition/trading_path.html", "student_edition/desk_practicum.py",
@@ -126,13 +126,26 @@ class StudentEdition(unittest.TestCase):
         self.assertCountEqual(parser.targets, expected)
         self.assertIn("index.html#professional-cases", (self.unpacked / "START-HERE.txt").read_text())
 
+    def test_capability_graph_links_every_synthetic_lab_exactly_once(self):
+        page = (self.unpacked / "capabilities.html").read_text()
+        graph, _ = page.split('<section id="capability-table">', 1)
+        self.assertIn("Every lab in this edition uses original synthetic data.", graph)
+        self.assertIn('href="assets/capability-graph.css"', graph)
+        self.assertNotIn("<script", graph)
+        self.assertEqual(graph.count('<details class="cap-stage"'), 5)
+        self.assertEqual(graph.count('<details class="cap-track"'), 26)
+        self.assertEqual(re.findall(r'<a class="cap-leaf" href="([^"]+)">', graph),
+                         sorted((n for n in self.names if n.startswith("lessons/")),
+                                key=lambda name: int(Path(name).stem.split("_")[0])))
+        self.assertIn('href="capabilities.html"', (self.unpacked / "index.html").read_text())
+
     def test_all_packaged_links_and_fragments_resolve_inside_the_archive(self):
         pages = {}
         for page in self.unpacked.rglob("*.html"):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 179)
+        self.assertEqual(len(pages), 180)
         self.assertIn("fx_hedge_audit.html", pages[self.unpacked / "student_edition/fx_performance.html"].targets)
         self.assertIn("daily_reset_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
         self.assertIn("settlement_audit.html", pages[self.unpacked / "student_edition/trading_path.html"].targets)
