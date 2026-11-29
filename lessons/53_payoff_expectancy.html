@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Decompose mean return into wins and losses"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Ask a trader not only how often they won, but how much they usually won and lost. Many small gains can be erased by a few large losses. The same reasoning applies to a fund’s daily returns even when there is no trading strategy involved.</p><p><strong>How to read this example.</strong> Read winning-day frequency beside the positive and negative contribution columns. Each contribution already includes its frequency across all observed days; together they explain the historical average daily return. This differs from compounded wealth, and frequent positive days alone are not a reason to buy.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Add the signed contributions to recover the unconditional mean. Compare the hit rate with its break-even threshold only on a matched nonflat basis; large losses can offset many wins.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Think of expectancy as win frequency times average win plus loss frequency times average loss, with flat days contributing zero. Three gains of 10 bp and one loss of 50 bp produce contributions of +7.5 and −12.5 bp per observation: the mean is −5 bp despite a 75% win rate. Each contribution divides by all four days. Averaging just the winners answers a different question and cannot be added directly to the conditional average loss.</p><p>Let W be the average gain on winning days and L the positive magnitude of the average loss on losing days. If p is the win fraction among nonflat days, their average return is pW − (1 − p)L. Break-even occurs at p = L / (W + L). Flat days dilute the all-day mean but do not enter this comparison. With no wins or no losses, both conditional payoffs cannot be estimated, so the threshold is blank. This is a description of sample payoffs, not a forecast or a break-even estimate after costs.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Think of expectancy as win frequency times average win plus loss frequency times average loss, with flat days contributing zero. Three gains of 10 bp and one loss of 50 bp produce contributions of +7.5 and −12.5 bp per observation: the mean is −5 bp despite a 75% win rate. Each contribution divides by all four days. Averaging just the winners answers a different question and cannot be added directly to the conditional average loss.</p><p>Let W be the average gain on winning days and L the positive magnitude of the average loss on losing days. If p is the win fraction among nonflat days, their average return is pW − (1 − p)L. Break-even occurs at p = L / (W + L). Flat days dilute the all-day mean but do not enter this comparison. With no wins or no losses, both conditional payoffs cannot be estimated, so the threshold is blank. This is a description of sample payoffs, not a forecast or a break-even estimate after costs.</p><p>The optional fee case has ten opportunities, four completed trades and six idle observations. Gross trade outcomes are +12, +12, −10 and 0 basis points on equal notional. A 4 bp round-trip fee applies to every completed trade, including the flat one, but not to idle capital. The aggregate changes from +14 to −2 bp, or from +1.4 to −0.2 bp per opportunity. The gross nonflat hit rate is two out of three; after costs it is two out of four. A 3.5 bp fee per completed trade would exactly exhaust gross expectancy in this sample. These are fixed-notional arithmetic contributions, not compounded account returns.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Win rate</dt><dd>The share of all observed days with a positive return. Flat days remain in the denominator here, so the positive-day and negative-day frequencies need not sum to one.</dd><dt>Conditional payoff</dt><dd>The average return within positive days or within negative days. These conditional averages describe move sizes separately from how often each type occurs.</dd><dt>Expectancy</dt><dd>Frequency-weighted average payoff: positive-day frequency × mean gain plus negative-day frequency × mean negative return. A high win rate alone can coexist with a negative average payoff.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 53</p>
@@ -271,7 +271,37 @@
 37
 38
 39
-40</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -309,9 +339,33 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">fee_case</span><span class="p">(</span><span class="n">round_trip_bp</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep idle opportunities and executed flat trades distinct on fixed notional."""</span>
+    <span class="n">gross</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="n">executed</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="kc">True</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="n">fees</span> <span class="o">=</span> <span class="n">executed</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">*</span> <span class="n">round_trip_bp</span>
+    <span class="n">ledger</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Executed"</span><span class="p">:</span> <span class="n">executed</span><span class="p">,</span> <span class="s2">"Gross bp"</span><span class="p">:</span> <span class="n">gross</span><span class="p">,</span>
+                           <span class="s2">"Fee bp"</span><span class="p">:</span> <span class="n">fees</span><span class="p">,</span> <span class="s2">"Net bp"</span><span class="p">:</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">fees</span><span class="p">})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">basis</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">):</span>
+        <span class="n">moves</span> <span class="o">=</span> <span class="n">ledger</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">basis</span><span class="si">}</span><span class="s2"> bp"</span><span class="p">]</span>
+        <span class="n">wins</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">moves</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">losses</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">moves</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">basis</span><span class="p">,</span> <span class="n">wins</span><span class="p">,</span> <span class="n">losses</span><span class="p">,</span> <span class="n">moves</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">moves</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"Nonflat wins"</span><span class="p">,</span> <span class="s2">"Nonflat losses"</span><span class="p">,</span> <span class="s2">"Total bp"</span><span class="p">,</span> <span class="s2">"Mean per opportunity bp"</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">ledger</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">gross</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">executed</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare each nonflat win rate with its break-even threshold. Explain why a high hit rate can still lose money.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--fee-case"</span><span class="p">]:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">threshold</span> <span class="o">=</span> <span class="n">fee_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Break-even fee per completed trade: </span><span class="si">{</span><span class="n">threshold</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> bp"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare gross win rates with their thresholds. Then run --fee-case and explain why a flat gross fill is not the same as an idle observation.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These are contributions per observed day, not average gains conditional on a win.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/52_growth_drag.html">← Measure the arithmetic–geometric growth gap</a><a class="" href="../lessons/54_downside_deviation.html">Next: Estimate zero-target downside deviation →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
