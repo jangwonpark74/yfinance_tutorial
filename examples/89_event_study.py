@@ -3,7 +3,7 @@
 What followed unusually negative sessions without repeatedly counting the same recovery?
 
 Read the saved adjusted closes for SPY in date order.
-Trigger on a prior-window downside threshold and admit only events with a complete, non-overlapping five-session outcome.
+Require a negative return below the prior-window threshold. Retain only events with a complete five-session outcome, then apply the spacing rule.
 
 Compare all completed triggers with those retained after spacing. Identify which late triggers lack an observed exit.
 
@@ -12,7 +12,10 @@ Shows the most recent completed qualifying events. Conditional outcomes are desc
 Theory
 ------
 An event is defined relative to the market’s own recent history: a loss can be extreme in a
-quiet window and ordinary in a volatile one. The forward return starts at the close after the
+quiet window and ordinary in a volatile one. In a steadily rising window the historical
+10th percentile can be positive. A +0.5% day below a +1% threshold is a relative weak day,
+not a selloff. Require the trigger return to be strictly below both zero and the prior
+threshold. The forward return starts at the close after the
 trigger, so it includes neither the triggering fall nor an immediate bounce before that
 entry. Skipping overlapping holding windows avoids counting one rebound several times. It
 still leaves a conditional historical sample, not a control group showing that selloffs
@@ -42,7 +45,7 @@ def explore(frame):
     p = q.prices(frame)["SPY"]
     r = p.pct_change(fill_method=None)
     threshold = r.shift().rolling(60).quantile(0.10)
-    triggers = np.flatnonzero(r.lt(threshold))
+    triggers = np.flatnonzero(r.lt(0) & r.lt(threshold))
     complete = triggers[triggers + 6 < len(p)]
     rows = []
     next_free = 0
