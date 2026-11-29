@@ -5,7 +5,7 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Use cyclic positive coordinate updates for a log-barrier risk-budget objective, then verify the risk shares.
 
-Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change.
+Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Then run the optional --hrp-tie-case to see how a clustering tie can affect turnover even when portfolio variance is unchanged.
 
 This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
 
@@ -22,7 +22,21 @@ The tilt doubles one unnormalized budget, not the resulting risk share. With fou
 equal targets of 25% become 40% for the first asset and 20% for each other asset.
 Both runs use the same covariance matrix. The capital change measures the solver’s
 response to the altered targets, not a forecast or a trade recommendation.
+
+The optional hierarchical risk parity (HRP) case uses three synthetic assets with unit
+variance and correlation 0.5 between every pair. It isolates the ordered bisection step
+used by PyPortfolioOpt, rather than asking a clustering library to break the tie. An
+equal-weight pair has variance 3/4, versus 1 for a singleton. Allocate 3/7 to the
+singleton and 4/7 to the pair by inverse block variance; split that pair evenly.
+Switch the singleton from A to C. Both portfolios have variance 33/49, but trading
+from one target to the other would turn over 1/7 (14.29%) of NAV one way, measured as
+half the sum of absolute weight changes with no intervening price moves. Risk shares
+are 5/11 for the singleton and 3/11 each for the paired names, not equal thirds.
+This is not the flat equal-risk-budget solver above. Equal capital is shown as a symmetry
+control, and the case does not predict which tied order a specific library will return.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -88,5 +102,43 @@ def explore(frame):
     )
 
 
+def hrp_tie_case():
+    """Compare two fixed tied leaf orders without data or a clustering dependency."""
+    assets = ["A", "B", "C"]
+    cov = pd.DataFrame(0.5 + 0.5 * np.eye(3), index=assets, columns=assets)
+
+    def cluster_variance(names):
+        block = cov.loc[names, names]
+        w = 1 / np.diag(block)
+        w = w / w.sum()
+        return w @ block.to_numpy() @ w
+
+    def bisect(order):
+        singleton, pair = order[:1], order[1:]
+        v_single = cluster_variance(singleton)
+        v_pair = cluster_variance(pair)
+        single_weight = v_pair / (v_single + v_pair)
+        weights = [single_weight, (1 - single_weight) / 2, (1 - single_weight) / 2]
+        return pd.Series(weights, index=order).reindex(assets)
+
+    first = bisect(["A", "B", "C"])
+    cases = {"A | B, C": first, "C | B, A": bisect(["C", "B", "A"]),
+             "Equal-capital control": pd.Series(1 / 3, index=assets)}
+    rows = []
+    for label, weights in cases.items():
+        contributions = weights * (cov @ weights)
+        variance = contributions.sum()
+        shares = contributions / variance
+        turnover = 0.5 * (weights - first).abs().sum()
+        rows.append([label, *(100 * weights), variance, *(100 * shares), 100 * turnover])
+    return pd.DataFrame(rows, columns=[
+        "Split", "A weight %", "B weight %", "C weight %", "Variance",
+        "A risk share %", "B risk share %", "C risk share %", "Turnover vs A split %",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--hrp-tie-case"]:
+        print(hrp_tie_case().round(6).to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
