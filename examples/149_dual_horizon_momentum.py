@@ -1,11 +1,11 @@
-"""Require two momentum horizons to agree
+r"""Require two momentum horizons to agree
 
 Does persistent strength earn enough during the day to justify repeatedly entering and exiting?
 
 Measure 21- and 63-session adjusted returns. Submit the next opening order only when both are positive; stay in cash when either horizon is flat or negative. Consecutive signals incur fresh costs.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Find a stretch of consecutive entries. Sum the fees and compare them with gross P/L; why is this not a buy-and-hold momentum trade?
+Run --horizon-case to compare the overlapping 21- and 63-session signals with the separate earlier 42-session segment.
 
 Momentum on closing prices includes overnight moves, but this ledger earns only intraday changes.
 
@@ -17,7 +17,26 @@ contains the whole shorter one. Its growth factor is the product of growth over 
 even when the earlier segment was weak. The rule asks for both endpoint comparisons to be
 positive at the close; it does not require an uninterrupted uptrend or capture gains before
 the next open.
+
+Writing \(R_{42,\mathrm{early}}\) for the adjusted return from session
+\(t-63\) to \(t-21\), and \(R_{21}\) for the return from \(t-21\) to \(t\),
+the endpoint identity is
+\[
+1+R_{63}=(1+R_{42,\mathrm{early}})(1+R_{21}).
+\]
+A 10% earlier loss and a 20% recent gain compound to +8%, so the
+overlapping rule approves even though the earlier segment fell. A 20%
+earlier loss and a 20% recent gain leave −4%, so the same recent gain
+does not pass. A move from 100 to 80 then back to 100 leaves the long
+horizon exactly flat, which is also not an entry. Read the earlier
+42-session return to diagnose overlap; requiring it to be positive
+would define a different strategy. These are fictional signal decisions,
+not realized trade returns.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -48,5 +67,25 @@ def explore(frame):
     return sr.replay(frame, decide)
 
 
+def horizon_case():
+    """Use the same rule on invented paths with explicit endpoint prices."""
+    rows = []
+    for name, middle, latest in (
+        ("Recent gain overcomes loss", 90, 108),
+        ("Same recent gain falls short", 80, 96),
+        ("Exactly flat long horizon", 80, 100),
+    ):
+        prices = pd.Series([100] * 42 + [middle] * 21 + [latest])
+        signal = decide(pd.DataFrame({"Adj Close": prices})).iloc[-1]
+        early = 100 * (middle / 100 - 1)
+        rows.append((name, early, signal[SCORE], signal["63-session return %"], signal["Rule state"]))
+    return pd.DataFrame(rows, columns=["Case", "Earlier 42-session return %", SCORE,
+                                      "63-session return %", "Rule state"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--horizon-case"]:
+        print("Original synthetic teaching data | overlapping versus disjoint horizon returns")
+        print(horizon_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
