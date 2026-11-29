@@ -990,6 +990,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Closed Wednesday[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+0\s+5\.00")
         self.assertRegex(case.stdout, r"Missing Wednesday bar[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+1\s+NaN")
 
+    def test_revision_window_roll_does_not_identify_arrivals_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/21_revision_breadth.py", "--roll-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"No arrivals\s+3\s+1\s+3\s+1\s+0\s+0\s+0\s+50\.00\s+(?:NaN|<NA>)")
+        self.assertRegex(case.stdout, r"Expired \+ replaced\s+3\s+1\s+3\s+1\s+1\s+1\s+0\s+50\.00\s+100\.00")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

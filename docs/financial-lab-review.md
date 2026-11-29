@@ -226,7 +226,7 @@ Are more analysts revising estimates up or down?
 
 **Financial cross-check:** Read upward and downward counts together with total activity. One upward revision and no cuts gives maximum breadth but little breadth of evidence; zero activity does not mean balanced opinions.
 
-**Limit:** Counts capture direction, not revision size. Do not add the overlapping 7-day and 30-day windows.
+**Limit:** Counts capture direction, not revision size. Do not add the overlapping 7-day and 30-day windows or treat differences between successive snapshots as new revisions.
 
 ### 22. Reconstruct an earnings surprise
 
