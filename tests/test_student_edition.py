@@ -456,6 +456,17 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_margin_ranking_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/123_calibrated_margin.py", "--ranking-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Original\s+50\.0000\s+0\.6667\s+0\.2242\s+4, 5, 6")
+        self.assertRegex(case.stdout, r"Rescaled, same cutoff\s+50\.0000\s+0\.6667\s+0\.2607\s+6\b")
+        self.assertRegex(case.stdout, r"Rescaled, equivalent cutoff\s+30\.0000\s+0\.6667\s+0\.2607\s+4, 5, 6")
+        page = (self.unpacked / "lessons/123_calibrated_margin.html").read_text()
+        self.assertIn("<mfrac>", page)
+        self.assertIn("strictly increasing", page)
+
     def test_boosting_stage_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/118_*.py")
         case = subprocess.run([sys.executable, str(file), "--stage-case"], cwd=self.unpacked,
