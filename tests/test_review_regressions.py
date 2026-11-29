@@ -183,6 +183,14 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
+        rows = lesson(34).trade_case()
+        bar = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertEqual(rows[bar].values.tolist(), [[100, 102, 98, 100, 100]] * 2)
+        self.assertEqual(rows["Bar VWAP proxy"].tolist(), [100, 100])
+        np.testing.assert_allclose(rows["Trade VWAP"], [101.92, 98.08])
+        np.testing.assert_allclose(rows["$100 fill minus trade VWAP"], [-1.92, 1.92])
+
     def test_wilder_retains_shock_after_simple_window_expires_and_reseeds(self):
         run = lesson(39)
         result = run.atr_case().set_index("Stage")

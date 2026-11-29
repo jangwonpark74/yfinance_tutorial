@@ -915,6 +915,13 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_matching_bars_hide_trade_vwap_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/34_intraday_vwap.py", "--trade-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Volume at high\s+100\s+102\s+98\s+100\s+100\s+100\.00\s+101\.92\s+-1\.92")
+        self.assertRegex(case.stdout, r"Volume at low\s+100\s+102\s+98\s+100\s+100\s+100\.00\s+98\.08\s+1\.92")
+
     def test_atr_window_expires_before_the_wilder_shock_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/39_true_range.py", "--atr-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
