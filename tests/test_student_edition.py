@@ -1100,6 +1100,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"2025-02-05 06:30:00\+00:00[^\n]*112\.00\s+99\.00")
         self.assertRegex(case.stdout, r"2025-02-06 06:30:00\+00:00[^\n]*110\.00\s+110\.00")
 
+    def test_volatility_clustering_shock_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/62_vol_clustering.py", "--shock-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Baseline\s+11\s+-3\.000\s+-0\.823\s+0\.369\s+0\.366")
+        self.assertRegex(case.stdout, r"One replacement\s+11\s+-30\.000\s+-0\.414\s+0\.086\s+-0\.066")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
