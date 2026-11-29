@@ -208,7 +208,7 @@ def annotated(text):
 
 def theory_section(lab):
     paragraphs = ''.join(f'<p>{escape(" ".join(p.splitlines()))}</p>' for p in lab.theory.split('\n\n'))
-    return f'<section id="theory"><h2>Theory behind the example</h2>{paragraphs}</section>'
+    return f'<section id="theory"><h2>How the example works</h2>{paragraphs}</section>'
 
 
 def caution_section(lab):
