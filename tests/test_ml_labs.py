@@ -329,6 +329,16 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_boosting_stages_use_the_same_fit_and_can_cross_costs(self):
+        lab = load(next(EXAMPLES.glob("118_*.py")))
+        case = lab.stage_case().set_index("Stage")
+        self.assertFalse(case["Low order"].any())
+        self.assertEqual(case.index[case["High order"]][0], 35)
+        self.assertFalse(case.loc[30, "High order"])
+        self.assertTrue(case.loc[60, "High order"])
+        for stage in (1, 30, 35, 60):
+            self.assertAlmostEqual(case.loc[stage, "High forecast bp"], 11 - 4 * 0.96**stage)
+
     def test_ridge_copies_reduce_effective_shrinkage_without_adding_information(self):
         module = load(next(EXAMPLES.glob("107_*.py")))
         rows = module.duplicate_case()
