@@ -704,6 +704,25 @@ class QuantLabs(unittest.TestCase):
         for field in ("Observed beta", "Residual beta", "Variance removed %"):
             self.assertTrue(pd.isna(held[field]))
 
+    def test_constant_nonzero_returns_do_not_identify_beta_or_variance_reduction(self):
+        run = lesson(70).explore
+        # Prices change on every date; the first three returns are all -1/3.
+        constant_training = [27, 18, 12, 8, 9, 8, 10]
+        with self.assertRaisesRegex(ValueError, "benchmark must vary in training"):
+            run(panel({"SPY": constant_training, "QQQ": constant_training}))
+
+        constant_holdout = [100, 90, 110, 27, 18, 12, 8]
+        held = run(panel({"SPY": constant_holdout, "QQQ": constant_holdout})).iloc[-1]
+        self.assertEqual((held["Raw vol %"], held["Residual vol %"]), (0.0, 0.0))
+        for field in ("Observed beta", "Residual beta", "Variance removed %"):
+            self.assertTrue(pd.isna(held[field]), field)
+
+        varied_holdout = [100, 90, 110, 27, 28, 26, 30]
+        mixed = run(panel({"SPY": varied_holdout, "QQQ": constant_holdout})).iloc[-1]
+        self.assertAlmostEqual(mixed["Observed beta"], 0)
+        self.assertGreater(mixed["Residual vol %"], 0)
+        self.assertTrue(pd.isna(mixed["Variance removed %"]))
+
     def test_underwater_duration_separates_open_age_and_completed_recovery(self):
         from examples.practice_data import practice_frame
 

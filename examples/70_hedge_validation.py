@@ -22,6 +22,11 @@ is observed beta minus the frozen beta, provided the benchmark actually
 varied in that period. Variance removed is 100 times (1 − residual variance
 divided by raw variance). Negative means the hedge increased variance; it is
 not a negative volatility. When raw variance is zero, the ratio is undefined.
+An identical return on every date provides no variation even if the price
+changes every day. For example, 27 → 18 → 12 → 8 gives three identical
+returns of −1/3. Floating-point rounding can leave a tiny reported variance
+for those identical values. Check that returns actually differ before
+estimating beta or dividing by raw variance.
 In the student example, beta moves from +1 to −1, so the frozen +1 hedge
 leaves −2 residual beta and doubles volatility on the holdout.
 """
@@ -42,6 +47,11 @@ def fetch():
     return q.adjusted("SPY", "QQQ")
 
 
+def sample_variance(series):
+    """Avoid spurious nonzero variance from centering a constant series."""
+    return series.var(ddof=1) if series.nunique() > 1 else 0.0
+
+
 def explore(frame):
     r = q.returns(frame)
     split = len(r) // 2
@@ -49,22 +59,22 @@ def explore(frame):
     test = r.iloc[split:]
     if min(len(train), len(test)) < 2:
         raise ValueError("need at least two returns in both calibration and holdout")
-    v = train.SPY.var()
+    v = sample_variance(train.SPY)
     if v <= 0:
         raise ValueError("benchmark must vary in training")
     beta = train.QQQ.cov(train.SPY) / v
     rows = []
     for label, d in [("Calibration", train), ("Holdout", test)]:
         residual = d.QQQ - beta * d.SPY
-        benchmark_var = d.SPY.var()
-        raw_var, residual_var = d.QQQ.var(), residual.var()
+        benchmark_var = sample_variance(d.SPY)
+        raw_var, residual_var = sample_variance(d.QQQ), sample_variance(residual)
         observed_beta = d.QQQ.cov(d.SPY) / benchmark_var if benchmark_var > 0 else np.nan
         rows.append(
             {
                 "Period": label,
                 "Beta used": beta,
-                "Raw vol %": 100 * np.sqrt(252) * d.QQQ.std(),
-                "Residual vol %": 100 * np.sqrt(252) * residual.std(),
+                "Raw vol %": 100 * np.sqrt(252) * np.sqrt(raw_var),
+                "Residual vol %": 100 * np.sqrt(252) * np.sqrt(residual_var),
                 "Observed beta": observed_beta,
                 "Residual beta": observed_beta - beta,
                 "Variance removed %": 100 * (1 - residual_var / raw_var) if raw_var > 0 else np.nan,
