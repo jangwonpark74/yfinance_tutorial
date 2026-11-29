@@ -339,6 +339,22 @@ class ReviewRegressions(unittest.TestCase):
         np.testing.assert_allclose(rows["Trade VWAP"], [101.92, 98.08])
         np.testing.assert_allclose(rows["$100 fill minus trade VWAP"], [-1.92, 1.92])
 
+    def test_true_range_does_not_use_a_close_outside_its_own_bounds(self):
+        frame = pd.DataFrame({
+            "Date": [f"2025-01-{n:02d}" for n in range(6, 13)],
+            "High": pd.Series([101, 101, 101, pd.NA, 101, 101, 101], dtype="Int64"),
+            "Low": pd.Series([99, 99, 99, 99, 99, pd.NA, 99], dtype="Int64"),
+            "Close": pd.Series([100, 120, 99, 100, 100, 120, 100], dtype="Int64"),
+        })
+        rows = lesson(39).range_table(frame.iloc[::-1])
+        self.assertEqual(rows.loc[1, "Close"], 120)
+        self.assertEqual(rows.loc[1, "True range"], 2)
+        self.assertTrue(pd.isna(rows.loc[2, "Prior close used"]))
+        self.assertTrue(pd.isna(rows.loc[2, "True range"]))
+        self.assertTrue(pd.isna(rows.loc[3, "True range"]))
+        self.assertEqual(rows.loc[4, "True range"], 2)
+        self.assertTrue(pd.isna(rows.loc[6, "True range"]))
+
     def test_wilder_retains_shock_after_simple_window_expires_and_reseeds(self):
         run = lesson(39)
         result = run.atr_case().set_index("Stage")

@@ -2,7 +2,7 @@ r"""Measure range including overnight gaps
 
 What does true range capture that high minus low misses?
 
-Fetch ordinary high, low and close for SPY. Shift close by one row to obtain the previous observed session close.
+Fetch ordinary high, low and close for SPY. Check each close against its available same-session high and low, then shift usable closes by one row.
 Compute three distances: high minus low, high to prior close, and low to prior close. Retain the largest of the three.
 Average 14 complete true ranges. Leave the first range and incomplete windows missing under this strict definition.
 
@@ -17,6 +17,14 @@ today’s high and low. If the prior close was $100 and every trade today took p
 $105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a
 price at which a buyer could necessarily trade. Averaging these widths keeps the units in
 dollars per share; it does not estimate a percentage return.
+
+Use a close as tomorrow’s anchor only if it is finite, positive, and does not
+contradict either available bound from its own bar. If a $120 close is printed
+on a $99–$101 bar, do not turn the next day’s $99–$101 range into an apparent
+$21 shock. Keep that close visible as raw input but withhold the next day’s true
+range. Today's range can still be calculated from its valid high and low and
+yesterday's usable close; today's close is not one of those inputs. A missing
+high or low does not by itself invalidate an otherwise usable close.
 
 The optional comparison seeds Wilder's 14-bar average with the same first 14 complete
 true ranges as the simple mean. Each later value is \(\frac{13\,\mathrm{ATR}_{t-1}+\mathrm{TR}_t}{14}\). After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
@@ -43,13 +51,16 @@ def fetch():
 def range_table(frame):
     frame = lab.daily_panel(frame).reset_index()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
-    previous = prices["Close"].shift()
-    frame["Day range"] = (prices["High"] - prices["Low"]).where(prices["High"] >= prices["Low"])
+    high, low, close = (prices[col] for col in ("High", "Low", "Close"))
+    contradicts_bar = (close.gt(high).fillna(False) | close.lt(low).fillna(False))
+    previous = close.mask(contradicts_bar).shift()
+    frame["Day range"] = (high - low).where(high.ge(low))
+    frame["Prior close used"] = previous
     parts = pd.concat(
         [
             frame["Day range"],
-            (prices["High"] - previous).abs(),
-            (prices["Low"] - previous).abs(),
+            (high - previous).abs(),
+            (low - previous).abs(),
         ],
         axis=1,
     )
