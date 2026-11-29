@@ -55,6 +55,14 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session type"):
             run(sample.assign(**{"Session type": "unknown"}))
 
+    def test_volume_split_case_requires_documented_share_basis(self):
+        rows = lesson(49).split_volume_case()
+        self.assertEqual(rows["Displayed prior median"].tolist(), [100, 100])
+        self.assertEqual(rows["Current new shares"].tolist(), [200, 200])
+        self.assertEqual(rows["Prior median in new shares"].tolist(), [200, 100])
+        self.assertEqual(rows["Comparable multiple"].tolist(), [1.0, 2.0])
+        self.assertEqual(rows["Wrong-basis multiple"].tolist(), [2.0, 1.0])
+
     def test_session_measurements_do_not_depend_on_file_order_or_count_a_date_twice(self):
         from examples.practice_data import practice_frame
 
