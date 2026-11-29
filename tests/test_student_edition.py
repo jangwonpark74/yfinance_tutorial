@@ -456,6 +456,16 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_state_payoff_sensitivity_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/129_*.py")
+        case = subprocess.run([sys.executable, str(file), "--state-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"All observations\s+4\s+15\.000\s+True")
+        self.assertRegex(case.stdout, r"Omit session 1\s+3\s+23\.333\s+True")
+        self.assertRegex(case.stdout, r"Omit session 4\s+3\s+-10\.000\s+False")
+        page, = (self.unpacked / "lessons").glob("129_*.html")
+        self.assertIn("<mfrac>", page.read_text())
+
     def test_isolation_shift_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/128_*.py")
         case = subprocess.run([sys.executable, str(file), "--shift-case"], cwd=self.unpacked,
