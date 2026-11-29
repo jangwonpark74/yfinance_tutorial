@@ -183,6 +183,22 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_expected_schedule_withholds_only_the_unidentified_overnight_gap(self):
+        run = lesson(42)
+        rows = run.schedule_case()
+        self.assertEqual(rows["Calendar days"].tolist(), [2, 2])
+        self.assertEqual(rows["Skipped scheduled sessions"].tolist(), [0, 1])
+        np.testing.assert_allclose(rows["Close to open %"], [5, 5])
+        np.testing.assert_allclose(rows["Session %"], [5, 5])
+        np.testing.assert_allclose(rows["Compounded %"], [10.25, 10.25])
+        np.testing.assert_allclose(rows["Compounded %"], rows["Close move %"])
+        self.assertAlmostEqual(rows["Overnight on consecutive sessions %"].iloc[0], 5)
+        self.assertTrue(pd.isna(rows["Overnight on consecutive sessions %"].iloc[1]))
+        bars = pd.DataFrame({"Date": ["2025-01-07", "2025-01-09"],
+                             "Open": [100, 105], "Close": [100, 110.25]})
+        with self.assertRaisesRegex(ValueError, "outside the supplied"):
+            run.explore(bars, expected_sessions=["2025-01-07"])
+
     def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
         rows = lesson(34).trade_case()
         bar = ["Open", "High", "Low", "Close", "Volume"]
