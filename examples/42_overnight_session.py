@@ -6,9 +6,9 @@ Fetch SPY ordinary opens and closes and order the observed daily bars by date.
 Show the prior close date and the number of calendar days to the current open. Divide the open by that prior observed close, and the close by the same day's open.
 Multiply the two gross factors. Compare the resulting move with the direct close-to-close price change.
 
-Run --schedule-case with identical observed closes and opens. Which calendar warrants calling the gap overnight, and what evidence survives when it does not?
+Run --schedule-case with identical observed closes and opens. Which calendar warrants calling the gap overnight, and what evidence survives when it does not? Then run --stop-case. Can the same opening trade trigger both orders without filling either at that trade?
 
-The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs.
+The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs. A daily open is a mark, not evidence of an executable fill.
 
 Theory
 ------
@@ -25,6 +25,22 @@ If Wednesday was a session whose bar is missing, keep the observed 5% multi-sess
 bridge but withhold a Thursday overnight return. The Thursday open-to-close return
 still uses only Thursday prices. Supply a complete schedule from an independent source;
 the bars themselves cannot distinguish these calendars.
+
+In the separate synthetic stop-order replay, hold 100 shares bought at the prior
+$100 close. A $98 sell stop implies a $200 loss only if all shares fill at $98;
+that is not a loss cap. The $95 opening trade triggers both orders and marks
+the position down $500, but is not a fill. The first subsequent bid is $94.80
+for 150 shares. The stop-market fills 100 shares there for a $520 realized loss.
+The stop-limit will not sell below its $97 limit. No later bid in this replay
+meets that floor, so it retains 100 shares and has a $600 unrealized loss at
+the $94 close. Neither branch includes fees.
+
+Replay each order separately. Only last-sale events trigger orders in this
+model; only later bid events can fill them. Assume the bid size is accessible
+with no queue or routing delay. This artificial event tape is not reconstructed
+from yfinance bars. Real brokers can use different trigger rules, and displayed
+depth does not guarantee execution. SEC investor bulletin:
+https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-15
 """
 
 import sys
@@ -81,8 +97,57 @@ def schedule_case():
     return pd.DataFrame(rows)
 
 
+def replay_stop(events, *, shares, cost, stop, limit, close):
+    """Chronological (time, last/bid, price in cents, accessible bid shares) events."""
+    remaining, realized = shares, 0
+    trigger = None
+    fills = []
+    for time, kind, price, size in events:
+        if trigger is None:
+            if kind == "last" and price <= stop:
+                trigger = time, price
+        elif kind == "bid" and (limit is None or price >= limit):
+            quantity = min(remaining, size)
+            if quantity:
+                fills.append((time, price, quantity))
+                remaining -= quantity
+                realized += (price - cost) * quantity
+            if remaining == 0:
+                break
+    return trigger, fills, remaining, realized, (close - cost) * remaining
+
+
+def stop_case():
+    shares, cost, stop, close = 100, 10_000, 9_800, 9_400
+    tape = (
+        ("09:30:00", "last", 9_500, 0),
+        ("09:30:01", "bid", 9_480, 150),
+        ("10:00:00", "bid", 9_600, 200),
+        ("15:59:59", "bid", 9_390, 100),
+    )
+    rows = []
+    for name, limit in (("Stop-market", None), ("Stop-limit", 9_700)):
+        trigger, fills, remaining, realized, unrealized = replay_stop(
+            tape, shares=shares, cost=cost, stop=stop, limit=limit, close=close,
+        )
+        rows.append({
+            "Order": name,
+            "Trigger": f"{trigger[0]} @ ${trigger[1] / 100:.2f}",
+            "Fills": ", ".join(f"{time} @ ${price / 100:.2f}" for time, price, _ in fills) or "None",
+            "Sold": shares - remaining,
+            "Held": remaining,
+            "Realized $": realized / 100,
+            "Unrealized $": unrealized / 100,
+        })
+    print(f"Illustrative P&L at the stop: ${(stop - cost) * shares / 100:,.2f} (not a loss cap)")
+    print(f"Opening mark: ${(tape[0][2] - cost) * shares / 100:,.2f} (not a fill)")
+    print(pd.DataFrame(rows).to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--schedule-case"]:
         print(schedule_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    elif sys.argv[1:] == ["--stop-case"]:
+        stop_case()
     else:
         lab.run(__file__, fetch, explore)

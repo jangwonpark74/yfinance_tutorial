@@ -237,6 +237,22 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the supplied"):
             run.explore(bars, expected_sessions=["2025-01-07"])
 
+    def test_sell_stop_limit_uses_post_trigger_bids_and_includes_the_floor(self):
+        run = lesson(42)
+        events = (
+            ("09:29:59", "bid", 9_700, 100),  # Not triggered by this bid.
+            ("09:30:00", "last", 9_800, 0),  # Trigger equality.
+            ("09:30:01", "bid", 9_699, 300),  # Below the limit.
+            ("09:30:02", "bid", 9_700, 40),  # Partial fill at the limit.
+            ("09:30:03", "bid", 9_720, 20),
+        )
+        params = dict(shares=100, cost=10_000, stop=9_800, limit=9_700, close=9_400)
+        self.assertEqual(run.replay_stop(events[:1], **params), (None, [], 100, 0, -60_000))
+        self.assertEqual(run.replay_stop(events, **params), (
+            ("09:30:00", 9_800), [("09:30:02", 9_700, 40), ("09:30:03", 9_720, 20)],
+            40, -17_600, -24_000,
+        ))
+
     def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
         rows = lesson(34).trade_case()
         bar = ["Open", "High", "Low", "Close", "Volume"]
