@@ -456,6 +456,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_overlapping_streak_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/138_*.py")
+        case = subprocess.run([sys.executable, str(file), "--streak-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-01-10\s+2025-01-13\s+3\.000\s+Enter\s+\d+\s+-\d+\.\d+\s+Enter")
+        self.assertRegex(case.stdout, r"2025-01-13\s+2025-01-14\s+3\.000\s+Enter\s+\d+\s+\d+\.\d+\s+Cash\s+0\s+0\.000")
+        page, = (self.unpacked / "lessons").glob("138_*.html")
+        self.assertIn("first-only", page.read_text())
+
     def test_matched_gate_sizing_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/134_*.py")
         case = subprocess.run([sys.executable, str(file), "--sizing-case"], cwd=self.unpacked,

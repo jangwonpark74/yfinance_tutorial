@@ -16,6 +16,21 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
+        module = load(next(EXAMPLES.glob("138_*.py")))
+        tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})
+        self.assertEqual(module.decide(tape)["Rule state"].tolist(),
+                         ["Unavailable"] * 3 + ["Enter", "Enter"])
+        self.assertEqual(module.decide(tape, first_only=True)["Rule state"].tolist(),
+                         ["Unavailable"] * 4 + ["Cash"])
+        audit = module.streak_case()
+        self.assertEqual(audit["Every window"].tolist(), ["Enter", "Enter"])
+        self.assertEqual(audit["First window"].tolist(), ["Enter", "Cash"])
+        self.assertEqual(audit["First shares"].iloc[0], audit["Every shares"].iloc[0])
+        self.assertEqual(audit["First shares"].iloc[1], 0)
+        self.assertGreater(audit["Every shares"].iloc[1], 0)
+        self.assertGreater(audit["Every net USD"].iloc[1], 0)
+
     def test_independent_session_schedule_refuses_missing_and_unscheduled_bars(self):
         labels = ["2025-01-07", "2025-01-08", "2025-01-09"]
         bars = pd.DataFrame({"Date": labels[::2]})
