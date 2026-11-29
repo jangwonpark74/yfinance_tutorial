@@ -16,6 +16,16 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_channel_breakout_uses_prior_high_and_requires_strict_closing_confirmation(self):
+        module = load(next(EXAMPLES.glob("146_*.py")))
+        case = module.channel_case()
+        self.assertEqual(case["Prior ceiling USD"].tolist(), [100] * 3)
+        self.assertEqual(case["Inclusive ceiling USD"].tolist(), [105] * 3)
+        self.assertEqual(case["Prior-only rule"].tolist(), ["Cash", "Cash", "Enter"])
+        self.assertFalse(case["Inclusive strict pass"].any())
+        complete = pd.DataFrame({"High": [100] * 20, "Close": [99] * 20})
+        self.assertTrue(module.decide(complete)["Rule state"].eq("Unavailable").all())
+
     def test_nested_momentum_can_pass_with_a_losing_disjoint_early_segment(self):
         module = load(next(EXAMPLES.glob("149_*.py")))
         audit = module.horizon_case()
