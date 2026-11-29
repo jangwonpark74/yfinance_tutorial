@@ -937,6 +937,24 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(old["Forecast daily %"], new["Forecast daily %"])
         self.assertGreater(new["Absolute move %"], old["Absolute move %"])
 
+    def test_risk_budget_checks_the_entire_covariance_and_reports_achieved_shares(self):
+        lab = lesson(79)
+        desired = np.array([0.5, 0.5])
+        with self.assertRaisesRegex(ValueError, "symmetric"):
+            lab.solve([[1, 0.8], [0, 1]], desired)
+        with self.assertRaisesRegex(ValueError, "square"):
+            lab.solve([[1, 0, 0], [0, 1, 0]], desired)
+        with self.assertRaisesRegex(ValueError, "positive definite"):
+            lab.solve([[1, 1], [1, 1]], desired)
+        for unit in (1e-20, 1, 1e20):
+            weights, achieved = lab.solve(unit * np.array([[1, 0.75], [0.75, 9]]), desired)
+            np.testing.assert_allclose(weights, [0.75, 0.25])
+            np.testing.assert_allclose(achieved, desired)
+        case = lab.cap_case()
+        np.testing.assert_allclose(case[["A capital %", "B capital %"]], [[75, 25], [60, 40]])
+        np.testing.assert_allclose(case[["A risk %", "B risk %"]], [[50, 50], [25, 75]])
+        self.assertEqual(case["Equal budget met"].tolist(), [True, False])
+
     def test_equal_risk_budgets_reconcile_without_equal_capital(self):
         shocks = np.array([[0.02, 0.01], [0.02, -0.01], [-0.02, 0.01], [-0.02, -0.01]])
         prices = 100 * np.vstack([np.ones(2), (1 + shocks).cumprod(axis=0)])

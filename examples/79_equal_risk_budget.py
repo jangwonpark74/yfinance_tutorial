@@ -5,9 +5,9 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Use cyclic positive coordinate updates for a log-barrier risk-budget objective, then verify the risk shares.
 
-Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Then run the optional --hrp-tie-case to see how a clustering tie can affect turnover even when portfolio variance is unchanged.
+Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Run --cap-case to check whether the equal-risk target is feasible under a capital cap, or --hrp-tie-case to see how a clustering tie can change turnover.
 
-This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
+This is a full-window illustration with a positive definite symmetric covariance. The main solver does not impose capital caps.
 
 Theory
 ------
@@ -34,6 +34,16 @@ half the sum of absolute weight changes with no intervening price moves. Risk sh
 are \(\tfrac5{11}\) for the singleton and \(\tfrac3{11}\) each for the paired names, not equal thirds.
 This is not the flat equal-risk-budget solver above. Equal capital is shown as a symmetry
 control, and the case does not predict which tied order a specific library will return.
+
+The separate synthetic cap case gives A and B volatilities of 10% and 30%, with
+correlation 0.25. For two assets the cross term is the same in both risk
+contributions and cancels when they are set equal. Equal contributions therefore
+require \(w_A\sigma_A=w_B\sigma_B\), giving 75% in A and 25% in B. With both
+weights capped at 60%, A can hold only 40% to 60%, so exact equal-risk budgeting
+is infeasible. At the nearest feasible A weight of 60%, the achieved risk shares
+are 25% and 75%, not 50% each. Recalculate risk from implemented capital weights
+before claiming a budget was met. This is an illustrative two-asset adjustment,
+not a general algorithm for optimizing constrained risk budgets.
 """
 
 import sys
@@ -55,8 +65,21 @@ def fetch():
 
 
 def solve(s, budget):
-    if not np.isfinite(s).all() or np.linalg.eigvalsh(s)[0] <= 0:
-        raise ValueError("need a finite positive definite covariance")
+    s = np.asarray(s, dtype=float)
+    budget = np.asarray(budget, dtype=float)
+    if s.ndim != 2 or not len(s) or s.shape[0] != s.shape[1] or not np.isfinite(s).all():
+        raise ValueError("need a nonempty square finite covariance")
+    scale = np.abs(s).max()
+    if scale == 0:
+        raise ValueError("need a positive definite covariance")
+    scaled = s / scale
+    if not np.allclose(scaled, scaled.T, rtol=0, atol=16 * np.finfo(float).eps):
+        raise ValueError("need a symmetric covariance")
+    # eigvalsh reads one triangle, while the updates use the whole matrix.
+    # Use the same symmetric matrix in both after allowing roundoff only.
+    s = (scaled + scaled.T) / 2
+    if np.linalg.eigvalsh(s)[0] <= 0:
+        raise ValueError("need a positive definite covariance")
     if (budget.shape != (len(s),) or not np.isfinite(budget).all()
             or np.any(budget <= 0) or not np.isclose(budget.sum(), 1)):
         raise ValueError("need positive normalized budgets for each asset")
@@ -102,6 +125,26 @@ def explore(frame):
     )
 
 
+def cap_case():
+    """Two assets, fully invested, with a 60% cap; not a general optimizer."""
+    sigma = np.array([0.10, 0.30])
+    cov = np.outer(sigma, sigma) * np.array([[1.0, 0.25], [0.25, 1.0]])
+    target = np.array([0.5, 0.5])
+    free, _ = solve(cov, target)
+    cap = 0.60
+    bounded_a = np.clip(free[0], 1 - cap, cap)
+    rows = []
+    for name, capital in (("Uncapped budget fit", free), ("Feasible cap illustration", [bounded_a, 1 - bounded_a])):
+        capital = np.asarray(capital)
+        component = capital * (cov @ capital)
+        variance = component.sum()
+        achieved = component / variance
+        rows.append((name, * (100 * capital), * (100 * achieved), 100 * np.sqrt(variance),
+                     np.allclose(achieved, target, rtol=0, atol=1e-8)))
+    return pd.DataFrame(rows, columns=["Case", "A capital %", "B capital %", "A risk %",
+                                      "B risk %", "Vol %", "Equal budget met"])
+
+
 def hrp_tie_case():
     """Compare two fixed tied leaf orders without data or a clustering dependency."""
     assets = ["A", "B", "C"]
@@ -140,5 +183,8 @@ def hrp_tie_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--hrp-tie-case"]:
         print(hrp_tie_case().round(6).to_string(index=False))
+    elif sys.argv[1:] == ["--cap-case"]:
+        print("Original synthetic teaching data | maximum capital weight is 60%")
+        print(cap_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

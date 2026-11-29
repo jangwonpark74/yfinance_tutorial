@@ -1114,6 +1114,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Duplicated series\s+50\.000\s+0\.500\s+2\s+3\.000")
         self.assertRegex(case.stdout, r"Constant series\s+100\.000\s+0\.000\s+1\s+NaN")
 
+    def test_risk_budget_cap_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/79_equal_risk_budget.py", "--cap-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Uncapped budget fit\s+75\.000\s+25\.000\s+50\.000\s+50\.000[^\n]*True")
+        self.assertRegex(case.stdout, r"Feasible cap illustration\s+60\.000\s+40\.000\s+25\.000\s+75\.000[^\n]*False")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
