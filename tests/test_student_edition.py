@@ -456,6 +456,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_nested_momentum_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/149_*.py")
+        case = subprocess.run([sys.executable, str(file), "--horizon-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Recent gain overcomes loss\s+-10\.000\s+20\.000\s+8\.000\s+Enter")
+        self.assertRegex(case.stdout, r"Same recent gain falls short\s+-20\.000\s+20\.000\s+-4\.000\s+Cash")
+        self.assertRegex(case.stdout, r"Exactly flat long horizon\s+-20\.000\s+25\.000\s+0\.000\s+Cash")
+
     def test_narrow_range_confirmation_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/148_*.py")
         case = subprocess.run([sys.executable, str(file), "--confirmation-case"], cwd=self.unpacked,

@@ -16,6 +16,14 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_nested_momentum_can_pass_with_a_losing_disjoint_early_segment(self):
+        module = load(next(EXAMPLES.glob("149_*.py")))
+        audit = module.horizon_case()
+        np.testing.assert_allclose(audit["Earlier 42-session return %"], [-10, -20, -20])
+        np.testing.assert_allclose(audit[module.SCORE], [20, 20, 25])
+        np.testing.assert_allclose(audit["63-session return %"], [8, -4, 0])
+        self.assertEqual(audit["Rule state"].tolist(), ["Enter", "Cash", "Cash"])
+
     def test_narrow_range_confirmation_does_not_credit_pre_entry_move(self):
         module = load(next(EXAMPLES.glob("148_*.py")))
         case = module.confirmation_case()
