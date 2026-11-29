@@ -283,6 +283,22 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite positive"):
             run.drawdown_table(bars, opening_peak=np.inf)
 
+    def test_drawdown_keeps_the_known_peak_without_inventing_a_missing_close(self):
+        run = lesson(38)
+        bars = pd.DataFrame({
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09", "2025-01-10"],
+            "Adj Close": pd.Series([pd.NA, 100, pd.NA, 90, 125], dtype="Int64"),
+        })
+        current = run.drawdown_table(bars.iloc[::-1])
+        np.testing.assert_allclose(current["Running peak"], [np.nan, 100, 100, 100, 125])
+        np.testing.assert_allclose(current["Drawdown %"], [np.nan, 0, np.nan, -10, 0])
+        carried = run.drawdown_table(bars, opening_peak=120.5)
+        np.testing.assert_allclose(carried["Running peak"], [120.5] * 4 + [125])
+        self.assertTrue(carried["Drawdown %"].iloc[[0, 2]].isna().all())
+        self.assertAlmostEqual(carried.loc[3, "Drawdown %"], 100 * (90 / 120.5 - 1))
+        self.assertEqual(run.explore(bars)["Date"].tolist(),
+                         ["2025-01-09", "2025-01-07", "2025-01-10"])
+
     def test_expected_schedule_withholds_only_the_unidentified_overnight_gap(self):
         run = lesson(42)
         rows = run.schedule_case()
