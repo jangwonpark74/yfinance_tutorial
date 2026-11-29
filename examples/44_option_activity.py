@@ -6,7 +6,7 @@ Keep the same near-spot strike neighbourhood for calls and puts.
 Reject duplicate contract keys, then sum volume and open interest by expiry and side, tracking the number of nonmissing fields.
 Compare volume to open interest only for complete sides and a positive denominator.
 
-Duplicate one option row with a different volume/open-interest ratio from its peers. Why would counting it again change the aggregate? Then set one volume to missing and observe why the ratio is withheld.
+Try a duplicate or a missing volume. Then run --interest-case: how many trades could have opened positions on both sides, even if volume and both open-interest snapshots are known?
 
 Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow. Completeness checks apply to returned contracts; they cannot prove that no strike was omitted.
 
@@ -24,7 +24,18 @@ contract. Count it only once. An exact repeat and a conflicting repeat are
 both ambiguous without separate evidence about which record is authoritative.
 Reject the tape rather than deduplicating by row order or losing rows with a
 missing expiry or side in the aggregation.
+
+Even perfectly matched dates do not identify the underlying trade mix. In the optional
+single-contract case, 40 contracts trade while open interest rises from 100 to 110.
+Trades with two opening sides add one, trades with two closing sides remove one,
+and mixed trades do neither. Both 10 opening, 0 closing, 30 mixed and 25 opening,
+15 closing, 0 mixed reconcile to the same observations. Here the opening counts
+refer to trades with both sides opening, not buyer-initiated order flow.
+This trade-only identity excludes exercises, expirations and adjustments and is not
+a way to reconstruct flows from a yfinance snapshot.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -75,5 +86,25 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def interest_case():
+    """Show extreme feasible trade mixes for one synthetic series and matched snapshots."""
+    before, after, volume = 100, 110, 40
+    change = after - before
+    least = max(change, 0)
+    most = (volume + change) // 2
+    rows = []
+    for label, both_open in [("Fewest both-open", least), ("Most both-open", most)]:
+        both_close = both_open - change
+        mixed = volume - both_open - both_close
+        rows.append((label, both_open, both_close, mixed,
+                     both_open + both_close + mixed, before, before + both_open - both_close))
+    return pd.DataFrame(rows, columns=[
+        "Scenario", "Both open", "Both close", "Mixed", "Volume", "Start OI", "End OI",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--interest-case"]:
+        print(interest_case().to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)

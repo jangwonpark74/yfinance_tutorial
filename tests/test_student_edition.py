@@ -278,6 +278,13 @@ class StudentEdition(unittest.TestCase):
         self.assertTrue(pd.isna(rows.at["+1q", "Range / avg %"]))
         self.assertEqual(rows.at["0y", "Range / avg %"], 0)
 
+    def test_option_interest_case_has_identical_snapshots_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/44_option_activity.py", "--interest-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"Fewest both-open\s+10\s+0\s+30\s+40\s+100\s+110")
+        self.assertRegex(run.stdout, r"Most both-open\s+25\s+15\s+0\s+40\s+100\s+110")
+
     def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
         original = self.unpacked / "samples/44_option_activity.json"
         modified = json.loads(original.read_text())

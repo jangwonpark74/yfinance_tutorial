@@ -434,6 +434,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(result["Trade date"].between("2025-01-01", "2025-12-31").all())
         self.assertTrue((result["Last fit outcome"] < result.index).all())
 
+    def test_option_volume_and_change_in_interest_do_not_identify_trade_mix(self):
+        rows = lesson(44).interest_case()
+        self.assertEqual(rows[["Both open", "Both close", "Mixed"]].values.tolist(),
+                         [[10, 0, 30], [25, 15, 0]])
+        self.assertEqual(rows[["Volume", "Start OI", "End OI"]].values.tolist(),
+                         [[40, 100, 110], [40, 100, 110]])
+        self.assertEqual((rows["Both open"] - rows["Both close"]).tolist(), [10, 10])
+        feasible = {opened for opened in range(41) for closed in range(41)
+                    if opened - closed == 10 and opened + closed <= 40}
+        self.assertEqual((min(feasible), max(feasible)), (10, 25))
+
     def test_option_activity_keeps_expirations_separate(self):
         frame = pd.DataFrame(
             {"Expiry": ["2025-01-17", "2025-02-21", "2025-01-17"],
