@@ -5,7 +5,7 @@ Does yesterday’s return improve a one-step forecast relative to a frozen train
 Read the saved adjusted closes for SPY in date order.
 Fit a simple lagged-return regression on the first chronological half and score both halves against one fixed baseline.
 
-Contrast the frozen benchmark with a hindsight benchmark that knows the outcome mean. Which is usable before forecasting?
+Contrast the frozen benchmark with a hindsight benchmark that knows the outcome mean. Which is usable before forecasting? Then run --leverage-case. Why can the same realized outcome give errors of 2.39 bp and 100 bp?
 
 This prediction uses a prior close to forecast a later return. It does not model a trading fill or profit.
 
@@ -25,7 +25,21 @@ return is the same, this denominator is zero and its score is blank, while the
 frozen-mean comparison can still be defined. Inspect the fit cutoff and outcome
 dates before interpreting held-out errors. The time split is for this replay,
 not a standing cut date across independently updated input histories.
+
+In the optional fictional case, the first three outcomes are all zero. Their
+predictor values are 0, 1 and 2; on the fourth session the predictor is 10 and
+its outcome is 100 bp. The forecast fitted before the last outcome is known
+is zero, so the actual-minus-forecast error is 100 bp. If you wrongly refit
+using that outcome, the fitted residual shrinks to about 2.39 bp. The extreme
+predictor has leverage \(h_{ii}=245/251\): the outcome can pull the fit toward
+itself. For this full-rank ordinary least-squares fit, the error from deleting
+that row is \(e_i/(1-h_{ii})\), again 100 bp. This equals the chronological
+error here because the row is last; deleting an interior row can leave future
+outcomes in the fit. Lab 126 uses later observations not used in fitting to
+calibrate an error buffer, with the opposite sign convention.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -79,5 +93,30 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def leverage_case():
+    """Show actual-minus-prediction errors with and without last-outcome leakage."""
+    design = np.column_stack([np.ones(4), [0, 1, 2, 10]])
+    outcomes = np.array([0, 0, 0, 100])
+    chronological = np.linalg.lstsq(design[:-1], outcomes[:-1], rcond=None)[0]
+    full = np.linalg.lstsq(design, outcomes, rcond=None)[0]
+    forecast, fitted = (design[-1] @ coef for coef in (chronological, full))
+    # For an orthonormal basis Q, diag(Q Q.T) is the hat-matrix diagonal.
+    q_basis, _ = np.linalg.qr(design)
+    leverage = q_basis[-1] @ q_basis[-1]
+    actual = outcomes[-1]
+    residual = actual - fitted
+    return pd.DataFrame([
+        ("Fit first three", False, actual, forecast, actual - forecast, None, None),
+        ("Fit all four (hindsight)", True, actual, fitted, residual, leverage,
+         residual / (1 - leverage)),
+    ], columns=[
+        "Fit", "Saw last outcome?", "Actual bp", "Prediction bp",
+        "Actual minus prediction bp", "In-fit leverage", "Deletion error bp",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--leverage-case"]:
+        print(leverage_case().to_string(index=False, float_format="{:.4f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
