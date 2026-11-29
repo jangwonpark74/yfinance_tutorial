@@ -179,6 +179,22 @@ class EquityResearch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "basis"):
             explore(101, frame)
 
+    def test_breakout_ticket_requires_complete_bars_with_nullable_prices(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(105)
+        fields = ["High", "Low", "Close"]
+        typed = frame.astype(dict.fromkeys(fields, "Float64"))
+        pd.testing.assert_frame_equal(explore(105, typed), explore(105, frame))
+        for field in fields:
+            for offset in (0, -6):
+                invalid = typed.copy()
+                invalid.at[typed.index[offset], field] = pd.NA
+                with self.subTest(field=field, offset=offset), self.assertRaisesRegex(
+                    ValueError, "21 valid, positive daily bars"
+                ):
+                    explore(105, invalid)
+
     def test_valuation_cases_keep_assumptions_separate_from_observations(self):
         f = pd.DataFrame(
             [{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",

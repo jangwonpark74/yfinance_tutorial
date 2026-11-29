@@ -17,6 +17,12 @@ fee, and the planned loss at the stop must fit the dollar risk budget. With a hy
 $100 entry, $96 stop and 0.1% fee per side, each share risks $100.10 − $95.904 = $4.196. A
 $50 loss budget permits 11 whole shares, not 12. That budget assumes execution at the stop; a
 lower gap exit increases loss per share even though the number ordered never changes.
+
+Require a valid high, low and close on all 21 observed bars before sizing.
+A missing high can hide the highest entry reference; a missing prior close
+can hide an overnight gap. A maximum over whatever terms remain is not the
+true range. Withhold the ticket rather than trading more shares on the basis
+of an understated range. This does not prove every scheduled session is present.
 """
 
 from math import floor
@@ -45,12 +51,9 @@ def fetch():
 def explore(frame):
     prices = lab.daily_panel(frame).tail(21)
     high, low, close = prices.High, prices.Low, prices.Close
-    valid = (low > 0) & (low <= close) & (close <= high)
-    if (
-        len(prices) != 21
-        or not valid.all()
-        or not np.isfinite(prices[["High", "Low", "Close"]]).all().all()
-    ):
+    finite = np.isfinite(prices[["High", "Low", "Close"]]).fillna(False)
+    valid = ((low > 0) & (low <= close) & (close <= high)).fillna(False)
+    if len(prices) != 21 or not finite.all().all() or not valid.all():
         raise ValueError("need 21 valid, positive daily bars")
     prev = close.shift(1)
     true_range = pd.concat(
