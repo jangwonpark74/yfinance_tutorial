@@ -45,6 +45,21 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 module.replay_versions(malformed, decisions)
 
+    def test_volatility_clustering_does_not_display_degenerate_lag_correlations(self):
+        module = lesson(62)
+        dates = pd.date_range("2025-01-01", periods=5).strftime("%Y-%m-%d")
+        short = module.explore(pd.DataFrame({"Date": dates[:4], "A": [1, 2, 3, 2]}))
+        self.assertTrue(short[["Signed lag 1", "Magnitude lag 1"]].isna().all().all())
+        alternating = module.explore(pd.DataFrame({"Date": dates, "A": [1, 1.5, .75, 1.125, .5625]}))
+        self.assertAlmostEqual(alternating["Signed lag 1"].item(), -1)
+        self.assertTrue(pd.isna(alternating["Magnitude lag 1"].item()))
+        self.assertTrue(pd.isna(module.lag_one(pd.Series([1, 1, 1, 2]))))
+        self.assertTrue(pd.isna(module.lag_one(pd.Series([2, 1, 1, 1]))))
+        case = module.shock_case()
+        self.assertEqual(case["Pairs"].tolist(), [11, 11])
+        self.assertGreater(case["Magnitude lag 1"].iloc[1], 0)
+        self.assertLess(case["Squared lag 1"].iloc[1], 0)
+
     def test_volume_baseline_uses_only_prior_comparable_regular_rows(self):
         from examples.practice_data import practice_frame
 
