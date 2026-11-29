@@ -447,6 +447,32 @@ class QuantLabs(unittest.TestCase):
             self.assertAlmostEqual(rows.iloc[2][name], expected * np.sqrt(decay))
         self.assertEqual(rows.iloc[1]["Last input date"], frame.iloc[21]["Date"])
 
+    def test_monthly_sharpe_shortcut_misranks_persistent_process_by_exact_path_moments(self):
+        from fractions import Fraction
+        from itertools import product
+
+        rows = lesson(60).sharpe_case().set_index("Case")
+        for name, stay_numerator in [("Independent", 2), ("Persistent", 3)]:
+            denominator = 2 * 4**11
+            total_weight = first_moment = second_moment = 0
+            for path in product((-1, 1), repeat=12):
+                stays = sum(a == b for a, b in zip(path, path[1:]))
+                weight = stay_numerator**stays * (4 - stay_numerator)**(11 - stays)
+                outcome = sum(path)
+                total_weight += weight
+                first_moment += weight * outcome
+                second_moment += weight * outcome**2
+            self.assertEqual(total_weight, denominator)
+            self.assertEqual(first_moment, 0)
+            variance = Fraction(second_moment, denominator)
+            self.assertEqual(rows.at[name, "Variance multiplier"], float(variance))
+            self.assertAlmostEqual(rows.at[name, "12-month sum ratio"], 6 / np.sqrt(float(variance)))
+        self.assertEqual(rows["Monthly Sharpe"].tolist(), [0.5, 0.5, 0.4])
+        persistent, control = "Persistent", "Lower monthly ratio, independent"
+        self.assertGreater(rows.at[persistent, "Square-root-of-12 shortcut"],
+                           rows.at[control, "Square-root-of-12 shortcut"])
+        self.assertLess(rows.at[persistent, "12-month sum ratio"], rows.at[control, "12-month sum ratio"])
+
     def test_variance_ratio_uses_distinct_complete_dates_for_each_anchor(self):
         powers = np.array([1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1, 6], dtype=float)
         prices = 100 * (2.0 ** np.r_[0, powers.cumsum()])
@@ -743,6 +769,18 @@ class QuantLabs(unittest.TestCase):
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
         self.assertEqual(flat.at["Selection", "Lookback"], 20)
 
+    def test_var_including_current_loss_can_hide_the_breach_at_constant_window_size(self):
+        run = lesson(98).cutoff_case
+        rows = run().set_index("Window")
+        expected = ["First history row", "Last history row", "History observations"]
+        self.assertEqual(rows[expected].values.tolist(), [[1, 126, 126], [2, 127, 126]])
+        self.assertEqual(rows["Scored loss %"].tolist(), [50, 50])
+        self.assertEqual(rows["Threshold %"].tolist(), [37.5, 50])
+        self.assertEqual(rows["Strict breach"].tolist(), [True, False])
+        changed = run(0.25).set_index("Window")
+        self.assertEqual(changed["Threshold %"].tolist(), [37.5, 43.75])
+        self.assertEqual(changed["Strict breach"].tolist(), [False, False])
+
     def test_var_transitions_distinguish_clustering_at_the_same_coverage(self):
         run = lesson(98).transitions
         hits = pd.DataFrame({
@@ -793,6 +831,23 @@ class QuantLabs(unittest.TestCase):
         self.assertFalse(after_shock.loc[26, "Leverage needed"])
         self.assertLess(after_shock.loc[26, "Exposure"], 1)
         self.assertAlmostEqual(after_shock.loc[26, "Managed estimate"], 0.10)
+
+    def test_expectancy_charges_a_flat_execution_but_not_a_day_without_a_trade(self):
+        run = lesson(53).fee_case
+        ledger, summary, hurdle = run()
+        self.assertEqual(ledger["Fee bp"].tolist(), [4, 4, 4, 4] + [0] * 6)
+        self.assertEqual(ledger["Net bp"].tolist(), [8, 8, -14, -4] + [0] * 6)
+        self.assertEqual(summary[["Nonflat wins", "Nonflat losses"]].values.tolist(),
+                         [[2, 1], [2, 2]])
+        self.assertEqual(summary["Mean per opportunity bp"].tolist(), [1.4, -0.2])
+        self.assertEqual(hurdle, 3.5)
+        self.assertEqual(run(hurdle)[0]["Net bp"].sum(), 0)
+
+    def test_portfolio_logs_require_aggregating_simple_returns_first(self):
+        rows = lesson(51).portfolio_log_case().set_index("Method")
+        np.testing.assert_allclose(rows["Ending value on 100"], [156.25, 100, 100])
+        np.testing.assert_allclose(rows["Log sum"], [2 * np.log1p(0.25), 0, 0],
+                                   atol=1e-14)
 
     def test_compounding_cancels_a_round_trip_without_summing_returns(self):
         f = panel({"SPY": [100, 125, 100]})

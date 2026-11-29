@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Audit a stock split in price history"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A stock split is like cutting the same cake into more slices. A shareholder receives more shares, each representing a smaller part of the company; the split alone does not create a windfall or wipe out wealth.</p><p><strong>How to read this example.</strong> Check the split event beside the historical prices. A data provider may already restate earlier prices in today’s share units, even in its ordinary close column. Applying the split again would manufacture a jump that shareholders never experienced.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare the supplied close move with the intentionally wrong double adjustment on the split row. Verify share basis independently; a large or small observed price move does not prove the basis.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A split changes the unit of ownership, not the claim on the company. Suppose one $100 share becomes two $50 shares. The position still totals $100. If the provider has already restated earlier closes to the new share unit, both closes in that example read $50. The split field can therefore be positive on a day with no mechanical price move. Dividing the restated previous close by the split ratio again would manufacture a return. If both supplied closes are $50 and the factor is 2-for-1, that mistake reports $50 / $25 − 1 = +100%, not the observed 0%. The counterfactual is not a way to infer the provider’s share basis from price movements. A missing or invalid action entry is not evidence of no split.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A split changes the unit of ownership, not the claim on the company. Suppose one $100 share becomes two $50 shares. The position still totals $100. If the provider has already restated earlier closes to the new share unit, both closes in that example read $50. The split field can therefore be positive on a day with no mechanical price move. Dividing the restated previous close by the split ratio again would manufacture a return. If both supplied closes are $50 and the factor is 2-for-1, that mistake reports $50 / $25 − 1 = +100%, not the observed 0%. The counterfactual is not a way to infer the provider’s share basis from price movements. A missing or invalid action entry is not evidence of no split.</p><p>The optional case keeps the same original holding of one share and the same 2-for-1 split in three rows. With as-traded closes of $100 and $50 the position is worth $100 both times. The same unchanged position can be recorded as $50 and $50 if the prior price and share count are both stated in post-split units. But if $100 and $50 are already in post-split units, the original one share was worth $200 and the two new shares are now worth $100. The same visible $100-to-$50 price pair and ratio then imply a genuine 50% loss. Consult the source&#x27;s price-basis documentation; do not infer it from the size of the price move.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Stock split / split factor</dt><dd>A change in the number of shares per existing share. A 10-for-1 factor describes ten new shares for one old share; it is not a tenfold investment return.</dd><dt>Corporate action</dt><dd>An issuer event affecting shares or distributions, such as a split or dividend. The action column records the event separately from the price series.</dd><dt>Historical share basis</dt><dd>The share units used to express past prices. Ordinary Close can already reflect splits even with auto-adjust disabled, so applying the split factor again can distort the history.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 33</p>
@@ -215,7 +215,38 @@
 28
 29
 30
-31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -244,9 +275,36 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">share_basis_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Reconcile a one-share position across a fictional 2-for-1 split, without cash flows."""</span>
+    <span class="n">old_shares</span><span class="p">,</span> <span class="n">split_ratio</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>
+    <span class="n">event_shares</span><span class="p">,</span> <span class="n">event_close</span> <span class="o">=</span> <span class="n">old_shares</span> <span class="o">*</span> <span class="n">split_ratio</span><span class="p">,</span> <span class="mi">50</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">previous_close</span><span class="p">,</span> <span class="n">restated</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"As-traded, unchanged"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Restated, unchanged"</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Restated, real loss"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">previous_units</span> <span class="o">=</span> <span class="n">event_shares</span> <span class="k">if</span> <span class="n">restated</span> <span class="k">else</span> <span class="n">old_shares</span>
+        <span class="n">value_before</span> <span class="o">=</span> <span class="n">previous_close</span> <span class="o">*</span> <span class="n">previous_units</span>
+        <span class="n">value_after</span> <span class="o">=</span> <span class="n">event_close</span> <span class="o">*</span> <span class="n">event_shares</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">previous_close</span><span class="p">,</span> <span class="n">event_close</span><span class="p">,</span> <span class="n">split_ratio</span><span class="p">,</span> <span class="n">previous_units</span><span class="p">,</span>
+                     <span class="n">event_shares</span><span class="p">,</span> <span class="n">value_before</span><span class="p">,</span> <span class="n">value_after</span><span class="p">,</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">event_close</span> <span class="o">/</span> <span class="n">previous_close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">value_after</span> <span class="o">/</span> <span class="n">value_before</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Price basis and outcome"</span><span class="p">,</span> <span class="s2">"Previous close"</span><span class="p">,</span> <span class="s2">"Event close"</span><span class="p">,</span> <span class="s2">"Split ratio"</span><span class="p">,</span>
+        <span class="s2">"Previous shares in quoted units"</span><span class="p">,</span> <span class="s2">"Event shares"</span><span class="p">,</span> <span class="s2">"Value before"</span><span class="p">,</span> <span class="s2">"Value after"</span><span class="p">,</span>
+        <span class="s2">"Price move %"</span><span class="p">,</span> <span class="s2">"Holder return %"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Locate the split row. What error would you introduce by dividing an already split-restated historical close again?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">share_basis_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Locate the split row. Run the optional --case to compare the position value under two documented share bases. Can identical closes and split ratios imply different holder returns?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Yahoo ordinary closes can already reflect splits. The absence of an event inside a narrow window does not establish as-traded share units.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/32_fx_translation.html">← Translate a won-denominated close to dollars</a><a class="" href="../lessons/34_intraday_vwap.html">Next: Build an intraday volume-weighted price proxy →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

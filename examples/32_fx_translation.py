@@ -6,7 +6,7 @@ Fetch the Korean share close and KRW=X, quoted as won per US dollar.
 Align by date label only; do not fill FX or equity holidays from another session.
 Divide the KRW close by positive KRW per USD to obtain an indicative USD price.
 
-Keep the share price fixed and raise KRW per USD by 10%. Which direction does the USD value move?
+Run --dividend-fx-case. The dividend amount in won is fixed. Why can its dollar value change between the ex-date and payment?
 
 The equity and FX daily closes are not simultaneous. This translation is illustrative, not an executable FX hedge.
 
@@ -18,8 +18,19 @@ Korean price never moves. Across two dates the dollar growth factor equals the l
 share-price factor divided by the exchange-rate factor. Matching date labels gives an
 indicative translation; it does not establish that the FX and equity quotes were executable
 at the same instant.
+
+The separate fictional dividend case keeps a 1,400 KRW per-share entitlement fixed.
+It is worth $1.00 at the ex-date translation rate of 1,400 KRW/USD. If the payment
+rate is 1,250, the same cash translates to $1.12; at 1,600 it translates to $0.875.
+The difference is currency revaluation of the receivable, not a second dividend.
+Without a payment-date FX mark, the KRW entitlement and ex-date valuation are still
+known, but the USD payment valuation and revaluation are withheld. These are reporting
+translations, not actual conversion proceeds, and omit taxes and fees.
 """
 
+import sys
+
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -40,13 +51,33 @@ def fetch():
     return lab.dated(lab.check(raw)["Close"].reindex(columns=symbols))
 
 
+def translated_usd(won, krw_per_usd):
+    return lab.usable_prices(won) / lab.usable_prices(krw_per_usd)
+
+
 def explore(frame):
     frame = lab.daily_panel(frame).reset_index()
-    prices = lab.usable_prices(frame[["005930.KS", "KRW=X"]])
     return frame.assign(
-        **{"Indicative USD": prices["005930.KS"] / prices["KRW=X"]}
+        **{"Indicative USD": translated_usd(frame["005930.KS"], frame["KRW=X"])}
     ).tail(8)
 
 
+def dividend_fx_case():
+    """Translate the same fictional cash entitlement at two valuation marks."""
+    rows = pd.DataFrame({
+        "Case": ["Stronger won at payment", "Weaker won at payment", "Missing FX at payment"],
+        "Dividend KRW": 1400,
+        "Ex-date KRW per USD": 1400,
+        "Payment-date KRW per USD": [1250, 1600, None],
+    })
+    rows["Ex-date value USD"] = translated_usd(rows["Dividend KRW"], rows["Ex-date KRW per USD"])
+    rows["Payment value USD"] = translated_usd(rows["Dividend KRW"], rows["Payment-date KRW per USD"])
+    rows["FX revaluation USD"] = rows["Payment value USD"] - rows["Ex-date value USD"]
+    return rows
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--dividend-fx-case"]:
+        print(dividend_fx_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    else:
+        lab.run(__file__, fetch, explore)

@@ -157,6 +157,22 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_dividend_entitlement_and_fx_revaluation_stay_separate_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/32_fx_translation.py", "--dividend-fx-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Stronger won at payment[^\n]*1\.0000\s+1\.1200\s+0\.1200")
+        self.assertRegex(case.stdout, r"Weaker won at payment[^\n]*1\.0000\s+0\.8750\s+-0\.1250")
+        self.assertRegex(case.stdout, r"Missing FX at payment[^\n]*1400[^\n]*1\.0000\s+NaN\s+NaN")
+
+    def test_dividend_timing_reconciles_across_quarters_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/35_cash_distributions.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025Q1\s+0\s+60\s+0\s+60")
+        self.assertRegex(case.stdout, r"2025Q2\s+60\s+40\s+80\s+20")
+        self.assertRegex(case.stdout, r"2025Q3\s+20\s+0\s+20\s+0")
+
     def test_cash_inclusive_dividend_return_exports_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "dividends.csv"
@@ -270,6 +286,13 @@ class StudentEdition(unittest.TestCase):
         self.assertTrue(pd.isna(rows.at["+1q", "Range / avg %"]))
         self.assertEqual(rows.at["0y", "Range / avg %"], 0)
 
+    def test_option_interest_case_has_identical_snapshots_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/44_option_activity.py", "--interest-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"Fewest both-open\s+10\s+0\s+30\s+40\s+100\s+110")
+        self.assertRegex(run.stdout, r"Most both-open\s+25\s+15\s+0\s+40\s+100\s+110")
+
     def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
         original = self.unpacked / "samples/44_option_activity.json"
         modified = json.loads(original.read_text())
@@ -304,6 +327,14 @@ class StudentEdition(unittest.TestCase):
         self.assertEqual(row["Status"], "missing expected close")
         self.assertTrue(pd.isna(row["Realized var pt²"]))
 
+    def test_quote_depth_case_reports_partial_fill_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/43_option_spreads.py", "--depth-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"At top\s+4\.90\s+5\.10\s+10\s+10\s+0\s+5\.10\s+5100")
+        self.assertRegex(run.stdout, r"Sweep within limit\s+4\.90\s+5\.10\s+10\s+10\s+0\s+5\.24\s+5240")
+        self.assertRegex(run.stdout, r"Insufficient within limit\s+4\.90\s+5\.10\s+10\s+5\s+5\s+5\.18\s+2590")
+
     def test_spread_case_withholds_unavailable_quote_from_extracted_course(self):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "spreads.csv"
@@ -328,6 +359,14 @@ class StudentEdition(unittest.TestCase):
         self.assertEqual(set(rows["Source mode"]), {PROVIDER})
         self.assertAlmostEqual(rows.at["2024-09-30", "epsEstimate"], 1.8)
         self.assertTrue(pd.isna(rows.at["2025-03-31", "EPS surprise"]))
+
+    def test_ridge_duplicate_feature_changes_shrinkage_in_extracted_course(self):
+        run = subprocess.run([sys.executable, "examples/107_ridge_returns.py", "--duplicate-case"],
+                             cwd=self.unpacked, check=True, capture_output=True,
+                             text=True, timeout=10)
+        self.assertRegex(run.stdout, r"One feature\s+4\s+1\.0000\s+NaN\s+1\.0000[^\n]*1\.0000")
+        self.assertRegex(run.stdout, r"Two copies, same alpha\s+4\s+0\.6667\s+0\.6667[^\n]*0\.4444")
+        self.assertRegex(run.stdout, r"Two copies, matched penalty\s+8\s+0\.5000\s+0\.5000[^\n]*1\.0000")
 
     def test_ridge_case_exports_paired_intervals_from_the_extracted_course(self):
         with TemporaryDirectory() as folder:
@@ -885,6 +924,11 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Current ratio change"].iloc[1], -0.5)
 
     def test_split_audit_shows_the_wrong_return_only_on_split_rows(self):
+        case = subprocess.run([sys.executable, "examples/33_split_events.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"As-traded, unchanged\s+100\s+50\s+2\s+1\s+2\s+100\s+100\s+-50\.0\s+0\.0")
+        self.assertRegex(case.stdout, r"Restated, real loss\s+100\s+50\s+2\s+2\s+2\s+200\s+100\s+-50\.0\s+-50\.0")
         subprocess.run([sys.executable, "examples/33_split_events.py", "--csv", "split.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
         rows = pd.read_csv(self.unpacked / "split.csv")
@@ -901,6 +945,82 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Vol contribution pp"].sum(), rows["Portfolio vol %"].iloc[0])
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
+
+    def test_missing_close_withholds_realized_volatility_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/37_realized_volatility.py", "--gap-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-01-21\s+NaN\s+NaN\s+50\.20")
+        self.assertRegex(case.stdout, r"2025-02-04\s+0\.00\s+NaN")
+        self.assertRegex(case.stdout, r"2025-02-18\s+0\.00\s+0\.00")
+
+    def test_carried_peak_changes_early_drawdown_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/38_drawdown.py", "--peak-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-01-07\s+90\s+100\s+120\s+-10\.00\s+-25\.00")
+        self.assertRegex(case.stdout, r"2025-01-09\s+125\s+125\s+125\s+0\.00\s+0\.00")
+
+    def test_gap_requires_consecutive_scheduled_sessions_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--schedule-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Closed Wednesday[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+0\s+5\.00")
+        self.assertRegex(case.stdout, r"Missing Wednesday bar[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+1\s+NaN")
+
+    def test_expectancy_case_counts_fills_and_idle_opportunities_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/53_payoff_expectancy.py", "--fee-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Gross\s+2\s+1\s+14\s+1\.40")
+        self.assertRegex(case.stdout, r"Net\s+2\s+2\s+-2\s+-0\.20")
+        self.assertIn("Break-even fee per completed trade: 3.50 bp", case.stdout)
+
+    def test_matching_bars_hide_trade_vwap_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/34_intraday_vwap.py", "--trade-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Volume at high\s+100\s+102\s+98\s+100\s+100\s+100\.00\s+101\.92\s+-1\.92")
+        self.assertRegex(case.stdout, r"Volume at low\s+100\s+102\s+98\s+100\s+100\s+100\.00\s+98\.08\s+1\.92")
+
+    def test_atr_window_expires_before_the_wilder_shock_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/39_true_range.py", "--atr-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Shock\s+16\.0000\s+3\.0000\s+3\.0000")
+        self.assertRegex(case.stdout, r"Quiet bar 14\s+2\.0000\s+2\.0000\s+2\.3543")
+
+    def test_monthly_sharpe_case_reverses_the_ranking_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/60_variance_ratio.py", "--sharpe-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Persistent[^\n]*11\.3139\s+1\.7321\s+1\.0606")
+        self.assertRegex(case.stdout, r"Lower monthly ratio, independent[^\n]*6\.9282\s+1\.3856\s+1\.3856")
+
+    def test_portfolio_log_case_distinguishes_reset_wealth_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/51_log_compounding.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"50/50 reset\s+0\.446287\s+156\.250000")
+        self.assertRegex(case.stdout, r"50/50 buy and hold\s+-?0\.000000\s+100\.000000")
+        self.assertRegex(case.stdout, r"Weighted asset logs \(wrong\)\s+-?0\.000000\s+100\.000000")
+
+    def test_pairwise_correlation_can_imply_negative_variance_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/40_return_correlation.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"B\s+C\s+4\s+-1\.0")
+        self.assertIn("Common return rows: 0", case.stdout)
+        self.assertIn("Smallest eigenvalue: -1.0", case.stdout)
+        self.assertIn("Implied variance (unit variance inputs): -3.0", case.stdout)
+
+    def test_swapping_regression_directions_changes_beta_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/41_benchmark_beta.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Exact fit\s+4\s+2\.0+\s+0\.50*\s+1\.0+\s+1\.0+")
+        self.assertRegex(case.stdout, r"Noisy fit\s+4\s+2\.0+\s+0\.25\s+0\.50*\s+0\.50*")
+        self.assertRegex(case.stdout, r"Constant benchmark\s+4\s+NaN\s+0\.0+\s+NaN\s+NaN")
 
     def test_downside_beta_reconciles_subsets_in_extracted_course(self):
         subprocess.run([sys.executable, "examples/69_downside_beta.py", "--csv", "downside.csv"],
@@ -941,6 +1061,11 @@ class StudentEdition(unittest.TestCase):
                          == rows["Candidate signals"]).all())
 
     def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Prior only\s+1\s+126\s+126\s+37\.5\s+50\.0\s+True")
+        self.assertRegex(case.stdout, r"Includes scored loss\s+2\s+127\s+126\s+50\.0\s+50\.0\s+False")
         subprocess.run([sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
                        cwd=self.unpacked, check=True, capture_output=True, timeout=10)
         replay = pd.read_csv(self.unpacked / "var.csv")

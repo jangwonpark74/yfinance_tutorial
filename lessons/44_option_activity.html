@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Separate trading volume from open interest"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Option volume counts contracts traded today. Open interest counts outstanding contracts at the reporting point. A contract position can change hands repeatedly, much as a used share can be traded many times without the company issuing new shares.</p><p><strong>How to read this example.</strong> Volume larger than open interest is possible. It does not mean every trade opened a new position, and active calls do not automatically signal optimism: each transaction has both a buyer and a seller, with motives this table cannot reveal.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Check that each expiry, side and strike appears once before interpreting aggregate activity. An omitted contract is still possible; without open/close indicators this ratio cannot identify bullish buyers.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Volume counts transactions during a period; open interest counts outstanding contracts at a reference time. A contract can change hands repeatedly without creating a new open position, so volume divided by open interest can exceed one. The lab divides the group totals, not the average of strike-level ratios: a small strike should not get the same influence as a large one merely because each occupies one row. Neither count tells you whether buyers or sellers initiated the trades.</p><p>Within this single-underlying slice, expiry, side and strike identify a contract. Count it only once. An exact repeat and a conflicting repeat are both ambiguous without separate evidence about which record is authoritative. Reject the tape rather than deduplicating by row order or losing rows with a missing expiry or side in the aggregation.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Volume counts transactions during a period; open interest counts outstanding contracts at a reference time. A contract can change hands repeatedly without creating a new open position, so volume divided by open interest can exceed one. The lab divides the group totals, not the average of strike-level ratios: a small strike should not get the same influence as a large one merely because each occupies one row. Neither count tells you whether buyers or sellers initiated the trades.</p><p>Within this single-underlying slice, expiry, side and strike identify a contract. Count it only once. An exact repeat and a conflicting repeat are both ambiguous without separate evidence about which record is authoritative. Reject the tape rather than deduplicating by row order or losing rows with a missing expiry or side in the aggregation.</p><p>Even perfectly matched dates do not identify the underlying trade mix. In the optional single-contract case, 40 contracts trade while open interest rises from 100 to 110. Trades with two opening sides add one, trades with two closing sides remove one, and mixed trades do neither. Both 10 opening, 0 closing, 30 mixed and 25 opening, 15 closing, 0 mixed reconcile to the same observations. Here the opening counts refer to trades with both sides opening, not buyer-initiated order flow. This trade-only identity excludes exercises, expirations and adjustments and is not a way to reconstruct flows from a yfinance snapshot.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Volume versus open interest</dt><dd>Volume counts contracts traded during the reported session; open interest counts outstanding contracts at its reporting time. They measure activity and existing positions at different clocks.</dd><dt>Turnover proxy</dt><dd>Here total disclosed volume divided by total disclosed open interest for a selected side and strike slice. Contracts can trade repeatedly, so a ratio above one is possible.</dd><dt>Call / put side</dt><dd>Calls and puts are distinct contract groups. Compare their totals within the same selected strike neighbourhood, without interpreting volume as uniquely bullish or bearish positioning.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 44</p>
@@ -262,7 +262,31 @@
 48
 49
 50
-51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">near_strikes</span>
@@ -311,9 +335,29 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">interest_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Show extreme feasible trade mixes for one synthetic series and matched snapshots."""</span>
+    <span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">,</span> <span class="n">volume</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">40</span>
+    <span class="n">change</span> <span class="o">=</span> <span class="n">after</span> <span class="o">-</span> <span class="n">before</span>
+    <span class="n">least</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">change</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">most</span> <span class="o">=</span> <span class="p">(</span><span class="n">volume</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">both_open</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Fewest both-open"</span><span class="p">,</span> <span class="n">least</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Most both-open"</span><span class="p">,</span> <span class="n">most</span><span class="p">)]:</span>
+        <span class="n">both_close</span> <span class="o">=</span> <span class="n">both_open</span> <span class="o">-</span> <span class="n">change</span>
+        <span class="n">mixed</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">-</span> <span class="n">both_open</span> <span class="o">-</span> <span class="n">both_close</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">both_open</span><span class="p">,</span> <span class="n">both_close</span><span class="p">,</span> <span class="n">mixed</span><span class="p">,</span>
+                     <span class="n">both_open</span> <span class="o">+</span> <span class="n">both_close</span> <span class="o">+</span> <span class="n">mixed</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">before</span> <span class="o">+</span> <span class="n">both_open</span> <span class="o">-</span> <span class="n">both_close</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Scenario"</span><span class="p">,</span> <span class="s2">"Both open"</span><span class="p">,</span> <span class="s2">"Both close"</span><span class="p">,</span> <span class="s2">"Mixed"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">,</span> <span class="s2">"Start OI"</span><span class="p">,</span> <span class="s2">"End OI"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Duplicate one option row with a different volume/open-interest ratio from its peers. Why would counting it again change the aggregate? Then set one volume to missing and observe why the ratio is withheld.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--interest-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">interest_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Try a duplicate or a missing volume. Then run --interest-case: how many trades could have opened positions on both sides, even if volume and both open-interest snapshots are known?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Volume is turnover and open interest is a stock of contracts, often on a different refresh clock. Their ratio is not net buying or closing flow. Completeness checks apply to returned contracts; they cannot prove that no strike was omitted.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/43_option_spreads.html">← Compare spreads on a common scale</a><a class="" href="../lessons/45_paired_iv.html">Next: Compare put and call IV at matched strikes →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

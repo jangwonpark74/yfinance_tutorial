@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Reconcile log returns with compounded wealth"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Imagine starting with $100. A 10% gain takes you to $110. A 10% loss the next day costs $11, leaving $99, not the $100 you started with. The two percentages look equal and opposite, but they applied to different amounts of money.</p><p><strong>How to read this example.</strong> Ordinary returns describe the change in wealth over one interval. Log returns express that same growth in units that add across time. Convert the total back to ordinary growth before describing what happened to the investor’s money.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Use the ratio of the final to the initial adjusted price as an independent check. Adding two offsetting percentage changes does not generally recover the change in a dollar of wealth.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Simple returns apply to changing amounts of capital. A 10% rise followed by a 10% fall takes $100 to $99 although the two percentages sum to zero. Logarithms turn a product into a sum: log(1 + r₁) + log(1 + r₂) is log of the ending wealth factor. Exponentiate that sum and subtract one to recover the −1% holding-period return. The log sum itself is not the percentage change in wealth.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Simple returns apply to changing amounts of capital. A 10% rise followed by a 10% fall takes $100 to $99 although the two percentages sum to zero. Logarithms turn a product into a sum: log(1 + r₁) + log(1 + r₂) is log of the ending wealth factor. Exponentiate that sum and subtract one to recover the −1% holding-period return. The log sum itself is not the percentage change in wealth.</p><p>For a portfolio, first add the constituent simple returns weighted by their actual beginning-of-interval weights, then take the log of the portfolio growth factor. The weighted logs instead describe a weighted geometric mean of the asset growth factors, not the account&#x27;s weighted arithmetic growth factor. In the synthetic two-interval case, the assets alternate +100% and −50%. Each asset&#x27;s own wealth factor ends at 1. A frictionless portfolio reset to 50/50 before each interval earns 25% each time, taking $100 to $156.25. A 50/50 buy-and-hold portfolio starts with the same weights but ends at $100 because it does not restore the weights after the first interval. These deliberately large returns expose the aggregation error and are not evidence of a realizable rebalancing premium.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Log return</dt><dd>The natural logarithm of a price ratio: log(new / old), equivalently <code>log1p(simple_return)</code>. Log returns add across consecutive intervals, while simple returns generally do not.</dd><dt>Compounding</dt><dd>Multiplying successive growth factors to follow accumulated wealth. A 10% rise followed by a 10% fall gives 1.10 × 0.90 − 1 = −1%, despite the simple returns summing to zero.</dd><dt>Log-to-simple conversion</dt><dd>Exponentiate the sum of log returns and subtract one to recover compounded simple return. <code>expm1()</code> performs that conversion accurately even for small inputs.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 51</p>
@@ -216,7 +216,33 @@
 26
 27
 28
-29</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -243,9 +269,29 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">portfolio_log_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare actual wealth logs to a fixed-weight average of two assets' logs."""</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">],</span> <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="n">reset</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">target</span><span class="p">)[</span><span class="s2">"Net"</span><span class="p">]</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">target</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">1</span><span class="p">])[</span><span class="s2">"Net"</span><span class="p">]</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">logs</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"50/50 reset"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">reset</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s2">"50/50 buy and hold"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">hold</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s2">"Weighted asset logs (wrong)"</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span> <span class="o">*</span> <span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)),</span>
+    <span class="p">):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">logs</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">total</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Method"</span><span class="p">,</span> <span class="s2">"Log sum"</span><span class="p">,</span> <span class="s2">"Ending value on 100"</span><span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace two adjacent returns with a gain and an equal percentage loss. Which totals still agree?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">portfolio_log_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case. Both assets finish where they started. Why does averaging their log returns miss the wealth of a rebalanced portfolio?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>All three columns use the same observations; the sum of simple returns is not a portfolio growth rate.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/50_research_scorecard.html">← Build a coverage-gated ETF research scorecard</a><a class="" href="../lessons/52_growth_drag.html">Next: Measure the arithmetic–geometric growth gap →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Reconcile opening gaps and session moves"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Holding a fund from one close to the next includes two different bets: what happens while the exchange is closed and what happens after it reopens. A trader who buys at the open cannot earn a jump that already happened overnight.</p><p><strong>How to read this example.</strong> Start with the two dates. If a trading day is absent, the opening gap includes more than one session break. The daytime leg starts at the stated open either way; it does not include anything that happened before that price.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Check the two dates before calling an opening gap overnight. Multiplying its growth factor by the session factor recovers the move between the observed closes, even across an omitted bar. Only the session leg belongs to the opening buyer.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>Follow one dollar carried from the previous observed close through today’s open and close. Its value is multiplied first by open / prior close and then by close / open; the intermediate open cancels. A 10% gap up followed by a 10% session loss leaves 1.10 × 0.90 = 0.99 dollars, not one dollar. Only the second leg belongs to someone who enters at the open. This calculation uses price moves, not cash dividends.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>Follow one dollar carried from the previous observed close through today’s open and close. Its value is multiplied first by open / prior close and then by close / open; the intermediate open cancels. A 10% gap up followed by a 10% session loss leaves 1.10 × 0.90 = 0.99 dollars, not one dollar. Only the second leg belongs to someone who enters at the open. This calculation uses price moves, not cash dividends.</p><p>The optional example uses fictional calendar labels. The same Tuesday close at $100 and Thursday open at $105 give a 5% move across two calendar days. If Wednesday was closed, these are consecutive scheduled sessions and the overnight gap is 5%. If Wednesday was a session whose bar is missing, keep the observed 5% multi-session bridge but withhold a Thursday overnight return. The Thursday open-to-close return still uses only Thursday prices. Supply a complete schedule from an independent source; the bars themselves cannot distinguish these calendars.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Close-to-open return</dt><dd>Current Open / previous observed Close − 1. This is an overnight leg if the sessions are consecutive on the exchange. A weekend or holiday can extend the calendar span, but so can a missing bar.</dd><dt>Session return</dt><dd>Current Close / current Open − 1. It measures the open-to-close move during the regular session and excludes the preceding overnight gap.</dd><dt>Gross return factor</dt><dd>One plus a simple return. Multiply the opening-gap and session factors to reconstruct the price change between the two observed closes: (1 + gap) × (1 + session) − 1.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 42</p>
@@ -128,25 +128,35 @@
 16
 17
 18
-19</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+19
+20
+21
+22
+23
+24</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">opening</span><span class="p">,</span> <span class="n">close</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Open"</span><span class="p">]),</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span>
     <span class="n">gap</span> <span class="o">=</span> <span class="n">opening</span> <span class="o">/</span> <span class="n">close</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
     <span class="n">session</span> <span class="o">=</span> <span class="n">close</span> <span class="o">/</span> <span class="n">opening</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="n">frame</span><span class="p">[[</span><span class="s2">"Date"</span><span class="p">]]</span>
-        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-            <span class="o">**</span><span class="p">{</span>
-                <span class="s2">"From close date"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span>
-                <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'Int64'</span><span class="p">),</span>
-                <span class="s2">"Close to open %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Session %"</span><span class="p">:</span> <span class="p">(</span><span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Compounded %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">*</span> <span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Close move %"</span><span class="p">:</span> <span class="n">close</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-        <span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
-    <span class="p">)</span></code></pre></div></section>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Date"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"From close date"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span>
+            <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">),</span>
+            <span class="s2">"Close to open %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Session %"</span><span class="p">:</span> <span class="p">(</span><span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Compounded %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">*</span> <span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Close move %"</span><span class="p">:</span> <span class="n">close</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">schedule</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">expected_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="n">label</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">schedule</span><span class="p">)})</span>
+        <span class="k">if</span> <span class="n">positions</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observed bar lies outside the supplied session schedule"</span><span class="p">)</span>
+        <span class="n">skipped</span> <span class="o">=</span> <span class="n">positions</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"Skipped scheduled sessions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">skipped</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"Overnight on consecutive sessions %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Close to open %"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">skipped</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:27+00:00</time>. First 6 of 6 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -254,7 +264,33 @@
 32
 33
 34
-35</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -266,30 +302,52 @@
     <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">opening</span><span class="p">,</span> <span class="n">close</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Open"</span><span class="p">]),</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span>
     <span class="n">gap</span> <span class="o">=</span> <span class="n">opening</span> <span class="o">/</span> <span class="n">close</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
     <span class="n">session</span> <span class="o">=</span> <span class="n">close</span> <span class="o">/</span> <span class="n">opening</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="n">frame</span><span class="p">[[</span><span class="s2">"Date"</span><span class="p">]]</span>
-        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-            <span class="o">**</span><span class="p">{</span>
-                <span class="s2">"From close date"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span>
-                <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'Int64'</span><span class="p">),</span>
-                <span class="s2">"Close to open %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Session %"</span><span class="p">:</span> <span class="p">(</span><span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Compounded %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">*</span> <span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-                <span class="s2">"Close move %"</span><span class="p">:</span> <span class="n">close</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-        <span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Date"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"From close date"</span><span class="p">:</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span>
+            <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">),</span>
+            <span class="s2">"Close to open %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Session %"</span><span class="p">:</span> <span class="p">(</span><span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Compounded %"</span><span class="p">:</span> <span class="p">(</span><span class="n">gap</span> <span class="o">*</span> <span class="n">session</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"Close move %"</span><span class="p">:</span> <span class="n">close</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="p">}</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">schedule</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">expected_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">positions</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="n">label</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">schedule</span><span class="p">)})</span>
+        <span class="k">if</span> <span class="n">positions</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observed bar lies outside the supplied session schedule"</span><span class="p">)</span>
+        <span class="n">skipped</span> <span class="o">=</span> <span class="n">positions</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"Skipped scheduled sessions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">skipped</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"Overnight on consecutive sessions %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Close to open %"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">skipped</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">schedule_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Hold observed prices fixed and change only the independent fictional calendar."""</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-07"</span><span class="p">,</span> <span class="s2">"2025-01-09"</span><span class="p">]</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"Open"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">105</span><span class="p">],</span> <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mf">110.25</span><span class="p">]})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">calendar</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Closed Wednesday"</span><span class="p">,</span> <span class="n">dates</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Missing Wednesday bar"</span><span class="p">,</span> <span class="p">[</span><span class="n">dates</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"2025-01-08"</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="mi">1</span><span class="p">]]),</span>
+    <span class="p">):</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">calendar</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"Calendar"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span> <span class="o">**</span><span class="n">last</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Remove the second-to-last row from a copy. Which close date does the final opening gap refer to now? Why does the final session return stay the same even if the compounded move changes?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--schedule-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">schedule_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run --schedule-case with identical observed closes and opens. Which calendar warrants calling the gap overnight, and what evidence survives when it does not?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/41_benchmark_beta.html">← Estimate sensitivity to a benchmark</a><a class="" href="../lessons/43_option_spreads.html">Next: Compare spreads on a common scale →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

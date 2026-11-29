@@ -6,7 +6,7 @@ Take a small set of strikes near the reported underlying price at the first avai
 Require both quotes, a strictly positive bid, and an ask at least as large as the bid.
 Divide ask minus bid by the midpoint. The student tape also screens both quote timestamps against a stated decision time.
 
-Compare a $0.10 spread on a $1 option and on a $10 option. Then replay the synthetic tape: what happens when the bid is older than the ask?
+First replay the timestamp checks. Then run --depth-case: if three books have the same best quotes, what changes when you ask to buy ten contracts?
 
 Historical and live inputs do not establish when either side was available. Even a timestamp-qualified spread does not establish displayed size, quote persistence or a fill.
 
@@ -25,7 +25,17 @@ than 60 seconds, and the timestamps are no more than 10 seconds apart.
 These thresholds are not a venue rule. Keep the raw prices and failure reason
 even when the spread is withheld. With no side timestamps the historical and
 live examples show arithmetic on displayed prices only, not a freshness test.
+
+The optional depth case gives three fictional books the same $4.90 bid and $5.10
+ask. A ten-contract buy could average $5.10 or $5.24 if it can fill from the
+shown offers. When only five contracts are shown within the $5.30 limit, the
+exercise reports five unfilled; it does not assume the rest trade at the last
+known offer. Premium dollars use a 100-share multiplier in this fixture.
+This is a displayed-depth replay with no queue or changing quotes, not permission
+to infer available size from a yfinance chain or a guarantee of an actual fill.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -74,5 +84,35 @@ def explore(frame):
     return rows.sort_values("strike")
 
 
+def depth_case():
+    """Replay ten contracts against fictional offers at or below 530 cents."""
+    order_size, limit_cents, multiplier = 10, 530, 100
+    rows = []
+    for label, levels in (
+        ("At top", [(510, 10)]),
+        ("Sweep within limit", [(510, 3), (530, 7)]),
+        ("Insufficient within limit", [(510, 3), (530, 2), (540, 20)]),
+    ):
+        remaining = order_size
+        premium_cents = 0
+        for price, available in levels:
+            if price > limit_cents:
+                break
+            quantity = min(remaining, available)
+            premium_cents += price * quantity
+            remaining -= quantity
+        filled = order_size - remaining
+        average = premium_cents / (100 * filled) if filled else None
+        rows.append((label, 4.90, 5.10, order_size, filled, remaining, average,
+                     premium_cents * multiplier // 100))
+    return pd.DataFrame(rows, columns=[
+        "Book", "Bid", "Ask", "Requested", "Filled", "Unfilled",
+        "Average filled price", "Premium paid USD",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--depth-case"]:
+        print(depth_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)

@@ -183,6 +183,120 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_dividend_currency_revaluation_does_not_change_the_won_entitlement(self):
+        run = lesson(32)
+        rows = run.dividend_fx_case()
+        self.assertEqual(rows["Dividend KRW"].tolist(), [1400, 1400, 1400])
+        self.assertEqual(rows["Ex-date value USD"].tolist(), [1, 1, 1])
+        np.testing.assert_allclose(rows["Payment value USD"].iloc[:2], [1.12, 0.875])
+        np.testing.assert_allclose(rows["FX revaluation USD"].iloc[:2], [0.12, -0.125])
+        self.assertTrue(rows[["Payment value USD", "FX revaluation USD"]].iloc[-1].isna().all())
+        invalid = run.translated_usd(pd.Series([1400, 1400]), pd.Series([0, np.inf]))
+        self.assertTrue(invalid.isna().all())
+
+    def test_realized_volatility_does_not_compress_a_missing_scheduled_close(self):
+        rows = lesson(37).gap_case().set_index("Date")
+        ten, twenty = "10-day vol %", "20-day vol %"
+        wrong = "Compressed 10-day vol % (wrong)"
+        self.assertTrue(rows[ten].iloc[:2].isna().all())
+        self.assertTrue(rows[twenty].iloc[:-1].isna().all())
+        self.assertAlmostEqual(rows[wrong].iloc[0], 10 * np.sqrt(252 / 10))
+        self.assertEqual(rows[ten].first_valid_index(), "2025-02-04")
+        self.assertEqual(rows[twenty].first_valid_index(), "2025-02-18")
+        self.assertEqual(rows.at["2025-02-18", twenty], 0)
+
+    def test_drawdown_carries_only_a_known_past_peak_and_preserves_missing_marks(self):
+        run = lesson(38)
+        result = run.peak_case()
+        self.assertEqual(result["Window peak"].tolist(), [100, 100, 100, 125])
+        self.assertEqual(result["With prior peak"].tolist(), [120, 120, 120, 125])
+        np.testing.assert_allclose(result["Window drawdown %"], [0, -10, -5, 0])
+        np.testing.assert_allclose(result["Drawdown with prior peak %"],
+                                   100 * (np.array([100, 90, 95, 125]) / [120, 120, 120, 125] - 1))
+        bars = result[["Date", "Close"]].rename(columns={"Close": "Adj Close"})
+        bars.loc[0, "Adj Close"] = 0
+        calculated = run.drawdown_table(bars.iloc[::-1], opening_peak=120)
+        self.assertTrue(pd.isna(calculated.loc[0, "Drawdown %"]))
+        self.assertAlmostEqual(calculated.loc[1, "Drawdown %"], -25)
+        with self.assertRaisesRegex(ValueError, "finite positive"):
+            run.drawdown_table(bars, opening_peak=np.inf)
+
+    def test_expected_schedule_withholds_only_the_unidentified_overnight_gap(self):
+        run = lesson(42)
+        rows = run.schedule_case()
+        self.assertEqual(rows["Calendar days"].tolist(), [2, 2])
+        self.assertEqual(rows["Skipped scheduled sessions"].tolist(), [0, 1])
+        np.testing.assert_allclose(rows["Close to open %"], [5, 5])
+        np.testing.assert_allclose(rows["Session %"], [5, 5])
+        np.testing.assert_allclose(rows["Compounded %"], [10.25, 10.25])
+        np.testing.assert_allclose(rows["Compounded %"], rows["Close move %"])
+        self.assertAlmostEqual(rows["Overnight on consecutive sessions %"].iloc[0], 5)
+        self.assertTrue(pd.isna(rows["Overnight on consecutive sessions %"].iloc[1]))
+        bars = pd.DataFrame({"Date": ["2025-01-07", "2025-01-09"],
+                             "Open": [100, 105], "Close": [100, 110.25]})
+        with self.assertRaisesRegex(ValueError, "outside the supplied"):
+            run.explore(bars, expected_sessions=["2025-01-07"])
+
+    def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
+        rows = lesson(34).trade_case()
+        bar = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertEqual(rows[bar].values.tolist(), [[100, 102, 98, 100, 100]] * 2)
+        self.assertEqual(rows["Bar VWAP proxy"].tolist(), [100, 100])
+        np.testing.assert_allclose(rows["Trade VWAP"], [101.92, 98.08])
+        np.testing.assert_allclose(rows["$100 fill minus trade VWAP"], [-1.92, 1.92])
+
+    def test_wilder_retains_shock_after_simple_window_expires_and_reseeds(self):
+        run = lesson(39)
+        result = run.atr_case().set_index("Stage")
+        self.assertEqual(result["True range"].tolist(), [2, 16, 2, 2])
+        self.assertEqual(result["14-bar mean"].tolist(), [2, 3, 3, 2])
+        np.testing.assert_allclose(result["Wilder 14-bar"],
+                                   [2, 3, 2 + (13/14)**13, 2 + (13/14)**14])
+        ranges = pd.Series([2] * 14 + [16, None] + [4] * 14, dtype=float)
+        smooth = run.wilder_14(ranges)
+        self.assertEqual(smooth.iloc[13:15].tolist(), [2, 3])
+        self.assertTrue(smooth.iloc[15:29].isna().all())
+        self.assertEqual(smooth.iloc[29], 4)
+
+    def test_dividend_receivable_bridges_ex_date_and_payment_quarters(self):
+        rows = lesson(35).timing_case().set_index("Quarter")
+        self.assertEqual(rows.index.tolist(), ["2025Q1", "2025Q2", "2025Q3"])
+        self.assertEqual(rows.values.tolist(), [[0, 60, 0, 60], [60, 40, 80, 20], [20, 0, 20, 0]])
+        residual = (rows["Opening receivable cents"] + rows["Ex-date accrual cents"]
+                    - rows["Cash received cents"] - rows["Closing receivable cents"])
+        self.assertTrue(residual.eq(0).all())
+
+    def test_equal_pair_counts_can_still_imply_impossible_portfolio_variance(self):
+        tape, pairs, audit = lesson(40).incoherent_case()
+        self.assertEqual(list(zip(pairs["Asset"], pairs["Peer"])),
+                         [("A", "B"), ("A", "C"), ("B", "C")])
+        self.assertEqual(pairs["Paired returns"].tolist(), [4, 4, 4])
+        np.testing.assert_allclose(pairs["Correlation"], [1, 1, -1])
+        self.assertEqual(audit["Common return rows"], 0)
+        self.assertEqual(len(tape), 12)
+        self.assertAlmostEqual(audit["Smallest eigenvalue"], -1)
+        self.assertAlmostEqual(audit["Implied variance (unit variance inputs)"], -3)
+
+    def test_reversed_beta_is_not_reciprocal_and_constant_predictor_is_undefined(self):
+        rows = lesson(41).direction_case().set_index("Case")
+        self.assertEqual(rows["Pairs"].tolist(), [4, 4, 4])
+        np.testing.assert_allclose(rows["Asset on benchmark"].iloc[:2], [2, 2])
+        np.testing.assert_allclose(rows["Benchmark on asset"], [0.5, 0.25, 0])
+        np.testing.assert_allclose(rows["Slope product"].iloc[:2], [1, 0.5])
+        np.testing.assert_allclose(rows["Slope product"], rows["Correlation squared"], equal_nan=True)
+        self.assertTrue(pd.isna(rows.at["Constant benchmark", "Asset on benchmark"]))
+        self.assertTrue(pd.isna(rows.at["Constant benchmark", "Correlation squared"]))
+
+    def test_identical_split_and_close_pair_do_not_identify_holder_return(self):
+        rows = lesson(33).share_basis_case()
+        same_pair = ["Previous close", "Event close", "Split ratio", "Price move %"]
+        self.assertEqual(rows.iloc[0][same_pair].tolist(), rows.iloc[2][same_pair].tolist())
+        self.assertEqual(rows["Previous shares in quoted units"].tolist(), [1, 2, 2])
+        self.assertEqual(rows["Event shares"].tolist(), [2, 2, 2])
+        self.assertEqual(rows["Value before"].tolist(), [100, 100, 200])
+        self.assertEqual(rows["Value after"].tolist(), [100, 100, 100])
+        self.assertEqual(rows["Holder return %"].tolist(), [0, 0, -50])
+
     def test_a_bad_close_invalidates_both_adjacent_returns_but_not_the_peer(self):
         dates = ['2025-01-06', '2025-01-07', '2025-01-08', '2025-01-09']
         for bad in (0, -1, np.inf, np.nan):
@@ -342,6 +456,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(result["Trade date"].between("2025-01-01", "2025-12-31").all())
         self.assertTrue((result["Last fit outcome"] < result.index).all())
 
+    def test_option_volume_and_change_in_interest_do_not_identify_trade_mix(self):
+        rows = lesson(44).interest_case()
+        self.assertEqual(rows[["Both open", "Both close", "Mixed"]].values.tolist(),
+                         [[10, 0, 30], [25, 15, 0]])
+        self.assertEqual(rows[["Volume", "Start OI", "End OI"]].values.tolist(),
+                         [[40, 100, 110], [40, 100, 110]])
+        self.assertEqual((rows["Both open"] - rows["Both close"]).tolist(), [10, 10])
+        feasible = {opened for opened in range(41) for closed in range(41)
+                    if opened - closed == 10 and opened + closed <= 40}
+        self.assertEqual((min(feasible), max(feasible)), (10, 25))
+
     def test_option_activity_keeps_expirations_separate(self):
         frame = pd.DataFrame(
             {"Expiry": ["2025-01-17", "2025-02-21", "2025-01-17"],
@@ -421,6 +546,16 @@ class ReviewRegressions(unittest.TestCase):
         bad = run(frame).set_index("Date").loc["2025-03-19"]
         self.assertEqual(bad["Reconstruction status"], "Missing close pair")
         self.assertTrue(pd.isna(bad["Cash-inclusive return %"]))
+
+    def test_equal_quote_spreads_do_not_imply_equal_filled_cost_or_quantity(self):
+        rows = lesson(43).depth_case()
+        self.assertEqual(rows[["Bid", "Ask", "Requested"]].values.tolist(), [[4.9, 5.1, 10]] * 3)
+        self.assertEqual(rows["Filled"].tolist(), [10, 10, 5])
+        self.assertEqual(rows["Unfilled"].tolist(), [0, 0, 5])
+        self.assertEqual(rows["Premium paid USD"].tolist(), [5100, 5240, 2590])
+        np.testing.assert_allclose(rows["Average filled price"], [5.1, 5.24, 5.18])
+        np.testing.assert_allclose(rows["Average filled price"] * rows["Filled"] * 100,
+                                   rows["Premium paid USD"])
 
     def test_spread_tape_withholds_stale_skewed_and_post_decision_quotes(self):
         from examples.practice_data import practice_frame
