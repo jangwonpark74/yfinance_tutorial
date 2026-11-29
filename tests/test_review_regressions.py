@@ -448,6 +448,24 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(column=column):
                 self.assertTrue(pd.isna(week[column]))
 
+    def test_nullable_bad_quote_prices_are_explicitly_unusable(self):
+        frame = pd.DataFrame({
+            "Expiry": "2025-02-21", "Side": "call", "strike": [95, 96, 97, 98, 99],
+            "bid": pd.Series([2, 0, 3, 2, pd.NA], dtype="Float64"),
+            "ask": pd.Series([2, 1, 2, float("inf"), 4], dtype="Float64"),
+            "Bid available": "2025-02-04T14:59:59+00:00",
+            "Ask available": "2025-02-04T14:59:59+00:00",
+            "Decision time": "2025-02-04T15:00:00+00:00",
+        })
+        rows = lesson(43).explore(frame)
+        self.assertEqual(rows["Quote price status"].tolist(),
+                         ["Valid displayed prices", "Nonpositive bid", "Crossed quote",
+                          "Nonfinite side", "Missing side"])
+        self.assertTrue(rows["Quote time status"].eq("Within time limits").all())
+        self.assertEqual(rows["Usable quote"].tolist(), [True, False, False, False, False])
+        self.assertEqual(rows["Spread / mid %"].iloc[0], 0.0)
+        self.assertTrue(rows["Spread / mid %"].iloc[1:].isna().all())
+
     def test_beta_constant_nonzero_predictor_is_unidentified(self):
         slope = lesson(41).paired_slope
         constant = pd.Series([0.1] * 7)

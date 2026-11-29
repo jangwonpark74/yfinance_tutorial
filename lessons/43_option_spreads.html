@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Compare spreads on a common scale"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An option buyer can lose money immediately without any change in the underlying stock: buying at the ask and selling back at the bid crosses the spread. The same few cents matter much more on a low-priced contract than on an expensive one.</p><p><strong>How to read this example.</strong> Compare each spread with the middle of its own two quotes. A wide percentage spread warns that entering and leaving could consume a meaningful part of a gain. A midpoint on the screen is not a promise that either order would fill there.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> On the synthetic tape, find a narrow-looking quote whose two sides were not usable at the decision time. On the historical tape, convert the full relative spread back to dollars without assuming the displayed prices were executable.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a $2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full distance from bid to ask relative to a common reference. Someone marking a single purchase at mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides if the quote stays unchanged.</p><p>The fictional tape supplies the times when each side was visible to the desk; the last trade time is not a bid or ask timestamp. The classroom policy keeps a quote only if both sides were available by the decision, neither is older than 60 seconds, and the timestamps are no more than 10 seconds apart. These thresholds are not a venue rule. Keep the raw prices and failure reason even when the spread is withheld. With no side timestamps the historical and live examples show arithmetic on displayed prices only, not a freshness test.</p><p>The optional depth case gives three fictional books the same $4.90 bid and $5.10 ask. A ten-contract buy could average $5.10 or $5.24 if it can fill from the shown offers. When only five contracts are shown within the $5.30 limit, the exercise reports five unfilled; it does not assume the rest trade at the last known offer. Premium dollars use a 100-share multiplier in this fixture. This is a displayed-depth replay with no queue or changing quotes, not permission to infer available size from a yfinance chain or a guarantee of an actual fill.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a $2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full distance from bid to ask relative to a common reference: for bid <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math> and ask <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math>, the spread fraction is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>b</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">(a-b)/(b+(a-b)/2)</annotation></semantics></math>. Someone marking a single purchase at mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides if the quote stays unchanged.</p><p>The fictional tape supplies the times when each side was visible to the desk; the last trade time is not a bid or ask timestamp. The classroom policy keeps a quote only if both sides were available by the decision, neither is older than 60 seconds, and the timestamps are no more than 10 seconds apart. These thresholds are not a venue rule. Report price and time failures separately: quotes can be recent but crossed. Keep raw prices and failure reasons even when the spread is withheld. Equal positive quotes are locked, not crossed, and the price arithmetic yields zero. With no side timestamps the historical and live examples show arithmetic on displayed prices only, not a freshness test.</p><p>The optional depth case gives three fictional books the same $4.90 bid and $5.10 ask. A ten-contract buy could average $5.10 or $5.24 if it can fill from the shown offers. When only five contracts are shown within the $5.30 limit, the exercise reports five unfilled; it does not assume the rest trade at the last known offer. Premium dollars use a 100-share multiplier in this fixture. This is a displayed-depth replay with no queue or changing quotes, not permission to infer available size from a yfinance chain or a guarantee of an actual fill.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Bid-ask spread / midpoint</dt><dd>The quoted ask minus bid is the spread; their average is the midpoint. A bid of 2 and ask of 2.20 give a 0.20 spread around a 2.10 midpoint.</dd><dt>Relative spread</dt><dd>Spread divided by midpoint, shown as a percentage. It compares quoted friction across options with different premium levels; the midpoint is not a guaranteed fill.</dd><dt>Crossed / invalid quote</dt><dd>An ask below bid is crossed, and a missing or nonpositive bid fails this lab’s usability rule. Such rows stay visible with undefined spread percentages.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 43</p>
@@ -204,14 +204,28 @@
 23
 24
 25
-26</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+26
+27
+28
+29
+30
+31
+32
+33
+34</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">supplied</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">CLOCKS</span><span class="p">)</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">supplied</span> <span class="ow">and</span> <span class="n">supplied</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">CLOCKS</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"provide all three quote clocks or none"</span><span class="p">)</span>
     <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"bid"</span><span class="p">,</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">CLOCKS</span> <span class="k">if</span> <span class="n">supplied</span> <span class="k">else</span> <span class="p">())]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">),</span> <span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span>
-    <span class="n">valid</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">price_status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Valid displayed prices"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Crossed quote"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bid</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Nonpositive bid"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ask</span><span class="p">))</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Nonfinite side"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bid</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span> <span class="n">ask</span><span class="o">.</span><span class="n">isna</span><span class="p">()]</span> <span class="o">=</span> <span class="s2">"Missing side"</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Quote price status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">price_status</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">price_status</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"Valid displayed prices"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">supplied</span><span class="p">:</span>
         <span class="n">bid_at</span><span class="p">,</span> <span class="n">ask_at</span><span class="p">,</span> <span class="n">decision</span> <span class="o">=</span> <span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">exchange_times</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"UTC"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CLOCKS</span><span class="p">)</span>
         <span class="n">bid_age</span> <span class="o">=</span> <span class="p">(</span><span class="n">decision</span> <span class="o">-</span> <span class="n">bid_at</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
@@ -226,9 +240,11 @@
         <span class="n">rows</span><span class="p">[</span><span class="s2">"Side timestamp skew s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">skew</span>
         <span class="n">rows</span><span class="p">[</span><span class="s2">"Quote time status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
         <span class="n">valid</span> <span class="o">&amp;=</span> <span class="n">status</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"Within time limits"</span><span class="p">)</span>
-    <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">bid</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ask</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+    <span class="n">usable_bid</span><span class="p">,</span> <span class="n">usable_ask</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">),</span> <span class="n">ask</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">usable_ask</span> <span class="o">-</span> <span class="n">usable_bid</span>
+    <span class="n">mid</span> <span class="o">=</span> <span class="n">usable_bid</span> <span class="o">+</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Usable quote"</span><span class="p">]</span> <span class="o">=</span> <span class="n">valid</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"Spread / mid %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">ask</span> <span class="o">-</span> <span class="n">bid</span><span class="p">)</span> <span class="o">/</span> <span class="n">mid</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Spread / mid %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">/</span> <span class="n">mid</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:29+00:00</time>. First 6 of 7 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -239,6 +255,7 @@
       <th>strike</th>
       <th>bid</th>
       <th>ask</th>
+      <th>Quote price status</th>
       <th>Usable quote</th>
       <th>Spread / mid %</th>
     </tr>
@@ -249,6 +266,7 @@
       <td>720.000</td>
       <td>2.890</td>
       <td>2.900</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>0.345</td>
     </tr>
@@ -257,6 +275,7 @@
       <td>721.000</td>
       <td>2.300</td>
       <td>2.310</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>0.434</td>
     </tr>
@@ -265,6 +284,7 @@
       <td>722.000</td>
       <td>1.780</td>
       <td>1.800</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>1.117</td>
     </tr>
@@ -273,6 +293,7 @@
       <td>723.000</td>
       <td>1.350</td>
       <td>1.360</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>0.738</td>
     </tr>
@@ -281,6 +302,7 @@
       <td>724.000</td>
       <td>1.000</td>
       <td>1.010</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>0.995</td>
     </tr>
@@ -289,6 +311,7 @@
       <td>725.000</td>
       <td>0.760</td>
       <td>0.770</td>
+      <td>Valid displayed prices</td>
       <td>True</td>
       <td>1.307</td>
     </tr>
@@ -376,8 +399,18 @@
 78
 79
 80
-81</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -404,7 +437,13 @@
     <span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"bid"</span><span class="p">,</span> <span class="s2">"ask"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">CLOCKS</span> <span class="k">if</span> <span class="n">supplied</span> <span class="k">else</span> <span class="p">())]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Side"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"call"</span><span class="p">),</span> <span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span>
-    <span class="n">valid</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
+    <span class="n">price_status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Valid displayed prices"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Crossed quote"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bid</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Nonpositive bid"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ask</span><span class="p">))</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="s2">"Nonfinite side"</span>
+    <span class="n">price_status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bid</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span> <span class="n">ask</span><span class="o">.</span><span class="n">isna</span><span class="p">()]</span> <span class="o">=</span> <span class="s2">"Missing side"</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Quote price status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">price_status</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">price_status</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"Valid displayed prices"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">supplied</span><span class="p">:</span>
         <span class="n">bid_at</span><span class="p">,</span> <span class="n">ask_at</span><span class="p">,</span> <span class="n">decision</span> <span class="o">=</span> <span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">exchange_times</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"UTC"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CLOCKS</span><span class="p">)</span>
         <span class="n">bid_age</span> <span class="o">=</span> <span class="p">(</span><span class="n">decision</span> <span class="o">-</span> <span class="n">bid_at</span><span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
@@ -419,9 +458,11 @@
         <span class="n">rows</span><span class="p">[</span><span class="s2">"Side timestamp skew s"</span><span class="p">]</span> <span class="o">=</span> <span class="n">skew</span>
         <span class="n">rows</span><span class="p">[</span><span class="s2">"Quote time status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
         <span class="n">valid</span> <span class="o">&amp;=</span> <span class="n">status</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"Within time limits"</span><span class="p">)</span>
-    <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">bid</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ask</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+    <span class="n">usable_bid</span><span class="p">,</span> <span class="n">usable_ask</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">),</span> <span class="n">ask</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">usable_ask</span> <span class="o">-</span> <span class="n">usable_bid</span>
+    <span class="n">mid</span> <span class="o">=</span> <span class="n">usable_bid</span> <span class="o">+</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">2</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Usable quote"</span><span class="p">]</span> <span class="o">=</span> <span class="n">valid</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"Spread / mid %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">ask</span> <span class="o">-</span> <span class="n">bid</span><span class="p">)</span> <span class="o">/</span> <span class="n">mid</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Spread / mid %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">width</span> <span class="o">/</span> <span class="n">mid</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span>
 
 
