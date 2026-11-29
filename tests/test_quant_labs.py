@@ -832,6 +832,17 @@ class QuantLabs(unittest.TestCase):
         self.assertLess(after_shock.loc[26, "Exposure"], 1)
         self.assertAlmostEqual(after_shock.loc[26, "Managed estimate"], 0.10)
 
+    def test_expectancy_charges_a_flat_execution_but_not_a_day_without_a_trade(self):
+        run = lesson(53).fee_case
+        ledger, summary, hurdle = run()
+        self.assertEqual(ledger["Fee bp"].tolist(), [4, 4, 4, 4] + [0] * 6)
+        self.assertEqual(ledger["Net bp"].tolist(), [8, 8, -14, -4] + [0] * 6)
+        self.assertEqual(summary[["Nonflat wins", "Nonflat losses"]].values.tolist(),
+                         [[2, 1], [2, 2]])
+        self.assertEqual(summary["Mean per opportunity bp"].tolist(), [1.4, -0.2])
+        self.assertEqual(hurdle, 3.5)
+        self.assertEqual(run(hurdle)[0]["Net bp"].sum(), 0)
+
     def test_portfolio_logs_require_aggregating_simple_returns_first(self):
         rows = lesson(51).portfolio_log_case().set_index("Method")
         np.testing.assert_allclose(rows["Ending value on 100"], [156.25, 100, 100])

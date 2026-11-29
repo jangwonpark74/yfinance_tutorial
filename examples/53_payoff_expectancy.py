@@ -5,7 +5,7 @@ Can an asset have many winning days but a small average return?
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Weight positive and negative daily moves by their frequencies, counting flat days in the denominator.
 
-Compare each nonflat win rate with its break-even threshold. Explain why a high hit rate can still lose money.
+Compare gross win rates with their thresholds. Then run --fee-case and explain why a flat gross fill is not the same as an idle observation.
 
 These are contributions per observed day, not average gains conditional on a win.
 
@@ -23,8 +23,19 @@ return is pW − (1 − p)L. Break-even occurs at p = L / (W + L). Flat days dil
 the all-day mean but do not enter this comparison. With no wins or no losses, both
 conditional payoffs cannot be estimated, so the threshold is blank. This is a
 description of sample payoffs, not a forecast or a break-even estimate after costs.
+
+The optional fee case has ten opportunities, four completed trades and six idle
+observations. Gross trade outcomes are +12, +12, −10 and 0 basis points on equal notional.
+A 4 bp round-trip fee applies to every completed trade, including the flat one, but
+not to idle capital. The aggregate changes from +14 to −2 bp, or from +1.4 to −0.2 bp
+per opportunity. The gross nonflat hit rate is two out of three; after costs it is two
+out of four. A 3.5 bp fee per completed trade would exactly exhaust gross expectancy in
+this sample. These are fixed-notional arithmetic contributions, not compounded account returns.
 """
 
+import sys
+
+import pandas as pd
 import lab
 import quant_input as q
 
@@ -63,5 +74,29 @@ def explore(frame):
     )
 
 
+def fee_case(round_trip_bp=4):
+    """Keep idle opportunities and executed flat trades distinct on fixed notional."""
+    gross = pd.Series([12, 12, -10, 0, 0, 0, 0, 0, 0, 0])
+    executed = pd.Series([True] * 4 + [False] * 6)
+    fees = executed.astype(int) * round_trip_bp
+    ledger = pd.DataFrame({"Executed": executed, "Gross bp": gross,
+                           "Fee bp": fees, "Net bp": gross - fees})
+    rows = []
+    for basis in ("Gross", "Net"):
+        moves = ledger[f"{basis} bp"]
+        wins = int(moves.gt(0).sum())
+        losses = int(moves.lt(0).sum())
+        rows.append((basis, wins, losses, moves.sum(), moves.mean()))
+    summary = pd.DataFrame(rows, columns=[
+        "Basis", "Nonflat wins", "Nonflat losses", "Total bp", "Mean per opportunity bp",
+    ])
+    return ledger, summary, gross.sum() / executed.sum()
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--fee-case"]:
+        _, summary, threshold = fee_case()
+        print(summary.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+        print(f"Break-even fee per completed trade: {threshold:.2f} bp")
+    else:
+        lab.run(__file__, fetch, explore)
