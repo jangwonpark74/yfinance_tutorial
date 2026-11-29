@@ -6,7 +6,7 @@ Read the sector-weight mapping separately for each fund.
 Outer-align sector names, leaving an undisclosed sector missing instead of silently assigning zero.
 Subtract SPY’s weight from QQQ’s and convert the difference to percentage points.
 
-Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector? Then run --allocation-case. Can the same positive tilt help in one market and hurt in another?
+Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector? Then run --allocation-case. Can the same positive tilt help in one market and hurt in another? Run --reporting-case to compare contribution, attribution and compounded active return.
 
 Two funds can report their weights on different dates. A difference in sector weights compares allocations; it does not tell you how much that sector contributed to either fund’s return.
 
@@ -28,6 +28,24 @@ return. To break it down by sector, multiply each beginning weight difference
 by that sector's return minus the benchmark's total return. The two sector
 allocation effects sum to the fund return minus benchmark return. Current
 yfinance weights are not beginning weights for a past attribution window.
+
+The two-month reporting case resets beginning weights at no cost: 60% tech in
+the fund, 50% in the benchmark, and the rest in another sector. In month two,
+technology rises 1%, contributing +0.60 pp to the fund's absolute return.
+But the benchmark earns 6%, so overweighting technology detracts −0.50 pp
+from relative performance for that sector. The arithmetic sector effects are
+computed within each month only.
+
+Starting with $100 each and no flows, compound the fund's +16% and +5% and
+the benchmark's +15% and +6% separately. The ending values are $121.80 and
+$121.90. Monthly active returns sum to zero, but the cumulative return gap
+is −0.10 pp, and relative wealth is about −0.0820%. The latter divides
+ending fund wealth by ending benchmark wealth, then subtracts one. Neither
+number is obtained by summing monthly sector effects; linking those effects
+is a separate method. CFA Institute's Guide for Return Attribution Reporting
+discusses why to present absolute contribution and benchmark-relative
+attribution side by side, and state the method used:
+https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-reporting
 """
 
 import sys
@@ -79,8 +97,45 @@ def allocation_case():
     return pd.DataFrame(rows)
 
 
+def reporting_case():
+    """Two fictional months with frictionless resets and no fees or flows."""
+    sector_returns = pd.DataFrame(
+        {"Technology": [0.20, 0.01], "Other": [0.10, 0.11]},
+        index=pd.Index(["Month 1", "Month 2"], name="Period"),
+    )
+    fund_weights = pd.Series({"Technology": 0.60, "Other": 0.40})
+    benchmark_weights = pd.Series({"Technology": 0.50, "Other": 0.50})
+    contributions = sector_returns * fund_weights
+    fund = contributions.sum(axis=1)
+    benchmark = sector_returns @ benchmark_weights
+    effects = sector_returns.sub(benchmark, axis=0) * (fund_weights - benchmark_weights)
+    rows = pd.DataFrame({
+        "Fund %": fund * 100,
+        "Benchmark %": benchmark * 100,
+        "Tech absolute contribution pp": contributions["Technology"] * 100,
+        "Tech allocation pp": effects["Technology"] * 100,
+        "Other allocation pp": effects["Other"] * 100,
+        "Active return pp": (fund - benchmark) * 100,
+    }).reset_index()
+    fund_end = 100 * (1 + fund).prod()
+    benchmark_end = 100 * (1 + benchmark).prod()
+    return rows, fund_end, benchmark_end
+
+
+def print_reporting_case():
+    rows, fund, benchmark = reporting_case()
+    print(rows.to_string(index=False, float_format="{:.2f}".format))
+    monthly_sum = round(rows["Active return pp"].sum(), 10) + 0.0
+    print(f"Sum of monthly active returns (not compounded): {monthly_sum:.2f} pp")
+    print(f"Ending wealth per $100: fund ${fund:.2f}, benchmark ${benchmark:.2f}")
+    print(f"Cumulative return difference: {(fund - benchmark) / 100 * 100:.2f} pp")
+    print(f"Relative wealth: {(fund / benchmark - 1) * 100:.4f}%")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--allocation-case"]:
         print(allocation_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--reporting-case"]:
+        print_reporting_case()
     else:
         lab.run(__file__, fetch, explore)
