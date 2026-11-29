@@ -2,11 +2,11 @@
 
 Does the vendor report the same volatility for a call and put at the same strike?
 
-Keep each contract’s expiry, strike, side and quoted IV.
+Validate each contract’s expiry, strike and side. Normalize strikes numerically and reject repeated keys before pairing.
 Pivot to pair calls and puts only at identical expiry and strike. Treat a nonpositive quoted IV as unavailable.
 Retain positive reported IVs in percent. Withhold the gap if either leg is missing or at most 0.001%: a tiny value warrants inspection, not a pricing conclusion.
 
-Compare the paired gap across adjacent strikes. What happens if one side has no reported IV?
+Compare the paired gap across adjacent strikes. Try striking out one leg, then try a second row for the same expiry, side and strike written in a different numeric format.
 
 Provider IV is model-derived; stale prices, tiny placeholder values and wide spreads can distort the comparison. This is not an arbitrage signal.
 
@@ -17,8 +17,16 @@ model, not the option’s realized return. Pairing a put and call at the same st
 holds the contractual reference price and remaining life fixed. If the quoted IVs are 28% and
 25%, the put-minus-call gap is 3 volatility points. Different quote times, pricing
 assumptions or a suspect near-zero input can produce a gap without implying a riskless trade.
+
+The comparison is only defined after the key is unambiguous. Numeric 100 and text
+100.00 are the same strike; they should match across sides. But two call rows with
+those labels and the same expiry are duplicates, not separate contracts. Reject the
+input rather than averaging their IV or picking the first row. This key assumes
+one underlying and a common deliverable; the example does not merge special
+deliverables or other contract roots into the same key.
 """
 
+import pandas as pd
 import yfinance as yf
 import lab
 from chain_input import iv_percentages, near_strikes
@@ -35,7 +43,15 @@ def fetch():
 
 
 def explore(frame):
-    raw = frame.pivot(index=["Expiry", "strike"], columns="Side", values="impliedVolatility").reindex(
+    strike = pd.to_numeric(frame["strike"], errors="coerce")
+    keys_ok = (lab.valid_session_dates(frame["Expiry"]) & strike.gt(0) & strike.lt(float("inf"))
+               & frame["Side"].isin(["call", "put"]))
+    if not keys_ok.all():
+        raise ValueError("invalid expiry, side or strike; cannot pair contract")
+    keyed = frame.assign(strike=strike)
+    if keyed.duplicated(["Expiry", "strike", "Side"]).any():
+        raise ValueError("duplicate contract key after strike normalization")
+    raw = keyed.pivot(index=["Expiry", "strike"], columns="Side", values="impliedVolatility").reindex(
         columns=["call", "put"]
     )
     reported, screened = iv_percentages(raw)
