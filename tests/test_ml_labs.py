@@ -317,6 +317,18 @@ class MachineLearningLabs(unittest.TestCase):
         np.testing.assert_allclose(forest["Mean predicted %"], 1, atol=1e-10)
         np.testing.assert_allclose(forest["MAE pp"], 0, atol=1e-10)
 
+    def test_calibration_can_match_with_or_without_resolution(self):
+        lab = load(next(EXAMPLES.glob("108_*.py")))
+        case = lab.resolution_case()
+        self.assertEqual(case["Occupied bands"].tolist(), [1, 2])
+        self.assertEqual(case["Largest calibration gap pp"].tolist(), [0, 0])
+        self.assertEqual(case["Brier loss"].tolist(), [0.25, 0.1875])
+        self.assertEqual(case["Grouped resolution"].tolist(), [0, 0.0625])
+        test = lab.reliability(pd.Series([0, .45, .55, 1.0]), pd.Series([0, 1, 0, 1]))
+        self.assertEqual(test["Days"].tolist(), [2, 1, 1])
+        with self.assertRaisesRegex(ValueError, "dated probabilities"):
+            lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
+
     def test_ridge_copies_reduce_effective_shrinkage_without_adding_information(self):
         module = load(next(EXAMPLES.glob("107_*.py")))
         rows = module.duplicate_case()
