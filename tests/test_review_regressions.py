@@ -493,6 +493,27 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(weight=weight), self.assertRaises(ValueError):
                 q.account(returns, target)
 
+    def test_portfolio_book_distinguishes_sparse_targets_from_nullable_missing_cells(self):
+        returns = pd.DataFrame({"SPY": [0.10, 0.20], "TLT": [0.0, -0.10]},
+                               index=["a", "b"], dtype="Float64")
+        target = pd.DataFrame({"SPY": [1.0], "TLT": [0.0]}, index=["a"], dtype="Float64")
+
+        # An omitted target date means hold the previous allocation.
+        result = q.account(returns, target)
+        np.testing.assert_allclose(result["Net"], [0.10, 0.20])
+        np.testing.assert_allclose(result["Traded"], [1.0, 0.0])
+
+        missing_return = returns.copy()
+        missing_return.at["b", "SPY"] = pd.NA
+        with self.assertRaisesRegex(ValueError, "finite returns"):
+            q.account(missing_return, target)
+
+        # A partially specified target is not a hold instruction or a zero weight.
+        incomplete = target.reindex(returns.index)
+        incomplete.at["b", "SPY"] = 0.5
+        with self.assertRaisesRegex(ValueError, "finite long-only weights"):
+            q.account(returns, incomplete)
+
     def test_trade_book_rejects_invalid_costs(self):
         days = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [101.0]})
         for fee in (-1, np.nan, np.inf, 10_000, 20_000):
