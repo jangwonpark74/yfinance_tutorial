@@ -254,6 +254,23 @@ class EquityResearch(unittest.TestCase):
         self.assertTrue(missing["End shares m"].isna().all())
         self.assertEqual(missing["Net cash buyback USD m"].tolist(), [0, 0, 0])
 
+    def test_zero_cash_amount_does_not_need_a_transaction_price(self):
+        module = load(next(EXAMPLES.glob("103_*.py")))
+        rows = module.zero_cash_case()
+        self.assertEqual(rows["Repurchased shares m"].tolist(), [4, 4, 4])
+        self.assertEqual(rows["Net cash buyback USD m"].iloc[:2].tolist(), [100, 0])
+        self.assertEqual(rows["Issued shares m"].iloc[0], 0)
+        self.assertEqual(rows["End shares m"].iloc[0], 96)
+        self.assertTrue(rows["End shares m"].iloc[1:].isna().all())
+        self.assertTrue(pd.isna(rows["Net cash buyback USD m"].iloc[-1]))
+        f = pd.DataFrame({"Begin shares m": [100.] * 4, "Issue USD m": [0, 0, 0, 0],
+                          "Buyback USD m": [0., -10., float("inf"), 200.],
+                          "Issue USD/share": [pd.NA] * 4, "Buyback USD/share": [None, 1, 1, 1]})
+        check = module.share_count_bridge(f)
+        self.assertEqual(check["End shares m"].iloc[0], 100)
+        self.assertTrue(check["End shares m"].iloc[1:].isna().all())
+        self.assertTrue(check["Net cash buyback USD m"].iloc[1:3].isna().all())
+
     def test_zero_buybacks_are_observed_but_unknown_buybacks_are_not(self):
         f = pd.DataFrame(
             {
