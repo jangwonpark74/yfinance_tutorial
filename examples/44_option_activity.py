@@ -1,4 +1,4 @@
-"""Separate trading volume from open interest
+r"""Separate trading volume from open interest
 
 Can today’s trading volume exceed outstanding open interest?
 
@@ -23,7 +23,8 @@ Within this single-underlying slice, expiry, side and strike identify a
 contract. Count it only once. An exact repeat and a conflicting repeat are
 both ambiguous without separate evidence about which record is authoritative.
 Reject the tape rather than deduplicating by row order or losing rows with a
-missing expiry or side in the aggregation.
+missing expiry, side or strike in the aggregation. A nullable field is
+not a valid key even if all other rows pass the checks.
 
 Even perfectly matched dates do not identify the underlying trade mix. In the optional
 single-contract case, 40 contracts trade while open interest rises from 100 to 110.
@@ -31,7 +32,12 @@ Trades with two opening sides add one, trades with two closing sides remove one,
 and mixed trades do neither. Both 10 opening, 0 closing, 30 mixed and 25 opening,
 15 closing, 0 mixed reconcile to the same observations. Here the opening counts
 refer to trades with both sides opening, not buyer-initiated order flow.
-This trade-only identity excludes exercises, expirations and adjustments and is not
+Let \(V\) be volume, \(\Delta I\) the open-interest change and \(B\) the
+number of both-open trades. Since both-close trades number \(B-\Delta I\)
+and mixed trades number \(V-2B+\Delta I\), the feasible integer bounds are
+\[\max(\Delta I,0)\leq B\leq\left\lfloor\frac{V+\Delta I}{2}\right\rfloor.\]
+If \(|\Delta I|>V\), no trade-only mix can reconcile the observations.
+This identity excludes exercises, expirations and adjustments and is not
 a way to reconstruct flows from a yfinance snapshot.
 """
 
@@ -60,7 +66,7 @@ def explore(frame):
     strike = pd.to_numeric(frame["strike"], errors="coerce")
     valid = (lab.valid_session_dates(frame["Expiry"]) & frame["Side"].isin(["call", "put"])
              & strike.gt(0) & strike.lt(float("inf")))
-    if not valid.all():
+    if not valid.fillna(False).all():
         raise ValueError("invalid expiry, side or strike; cannot identify contract")
     normalized_keys = frame[KEY].assign(strike=strike)
     if normalized_keys.duplicated().any():
