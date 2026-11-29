@@ -165,6 +165,20 @@ class OptionStrategyLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'quote'):
             run(paired.assign(bid=paired.bid.mask(paired.strike.eq(99),0)))
 
+    def test_chain_rejects_missing_and_normalized_duplicate_strikes(self):
+        import option_desk as desk
+
+        tape = chain()
+        missing = tape.assign(strike=tape["strike"].astype("Float64"))
+        missing.iloc[0, missing.columns.get_loc("strike")] = pd.NA
+        with self.assertRaisesRegex(ValueError, "finite positive spot and strikes"):
+            desk.book(missing)
+        alias = tape.iloc[[0]].assign(strike=lambda row: row["strike"].map("{:.2f}".format))
+        with self.assertRaisesRegex(ValueError, "one row per side and strike"):
+            desk.book(pd.concat([tape, alias], ignore_index=True))
+        text_strikes = tape.assign(strike=tape["strike"].map("{:.2f}".format))
+        self.assertEqual(desk.book(text_strikes).strike(1.0), 100)
+
     def test_capture_selects_a_listed_expiry_and_requests_only_earlier_history(self):
         import option_desk as desk
         from unittest.mock import Mock

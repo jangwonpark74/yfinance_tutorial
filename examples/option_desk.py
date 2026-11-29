@@ -87,11 +87,15 @@ def book(frame):
         raise ValueError('expected only SPY option legs or SPY close observations')
     rows = frame.loc[frame.Side.ne('close')].copy()
     meta = rows[['Spot', 'Chain date', 'Spot time UTC', 'Expiry']].drop_duplicates()
-    if len(meta) != 1 or meta.isna().any().any() or rows.duplicated(['Side', 'strike']).any():
+    if len(meta) != 1 or meta.isna().any().any():
         raise ValueError('need one chain snapshot and one row per side and strike')
     spot, as_of, stamp, expiry = meta.iloc[0]
-    if not 0 < spot < np.inf or not (rows.strike.gt(0) & rows.strike.lt(np.inf)).all():
+    rows['strike'] = pd.to_numeric(rows['strike'], errors='coerce')
+    strikes_ok = (rows.strike.gt(0) & rows.strike.lt(np.inf)).fillna(False)
+    if not 0 < spot < np.inf or not strikes_ok.all():
         raise ValueError('expected finite positive spot and strikes')
+    if rows.duplicated(['Side', 'strike']).any():
+        raise ValueError('need one chain snapshot and one row per side and strike')
     if not lab.valid_session_dates(pd.Series([as_of, expiry])).all() or expiry <= as_of:
         raise ValueError('expected a real chain date and an unexpired listed expiry')
     stamp = datetime.fromisoformat(stamp)

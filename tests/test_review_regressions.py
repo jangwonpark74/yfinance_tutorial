@@ -664,6 +664,18 @@ class ReviewRegressions(unittest.TestCase):
                     row = lesson(44).explore(changed).iloc[0]
                     self.assertTrue(pd.isna(row["Volume / OI"]))
 
+    def test_paired_iv_refuses_a_nullable_strike_instead_of_pairing_on_it(self):
+        frame = pd.DataFrame({
+            "Expiry": "2025-01-17", "Side": ["call", "put"],
+            "strike": pd.Series([pd.NA, pd.NA], dtype="Float64"),
+            "impliedVolatility": [.20, .25],
+        })
+        run = lesson(45).explore
+        with self.assertRaisesRegex(ValueError, "cannot pair contract"):
+            run(frame)
+        rows = run(frame.assign(strike=frame["strike"].fillna(100)))
+        self.assertAlmostEqual(rows.iloc[0]["Put minus call pp"], 5)
+
     def test_option_activity_refuses_nullable_strike_before_aggregation(self):
         frame = pd.DataFrame({
             "Expiry": "2025-01-17", "Side": "call",
