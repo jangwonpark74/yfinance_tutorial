@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Compare two funds’ sector allocations"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Owning two stock funds need not mean owning the same mix of businesses. If QQQ allocates more to technology than SPY, a technology selloff can affect the two differently even when many of their company names overlap.</p><p><strong>How to read this example.</strong> Read a positive difference as more of each invested dollar going to that sector in QQQ than in SPY. It is a difference between two portfolio weights, not a forecast that the sector will outperform. An undisclosed weight is not necessarily zero.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> A positive QQQ-minus-SPY tilt is active exposure in percentage points. To attribute a performance difference you also need sector returns, timing and within-sector holdings.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A sector tilt subtracts benchmark weight from fund weight. A hypothetical 30% allocation against 20% is +10 percentage points, not “10% more” (it is 50% larger relative to the benchmark weight). The subtraction answers how many cents per invested dollar are reallocated. It does not attribute performance: that also depends on sector returns and which securities each fund held inside the sector.</p><p>The fictional attribution case starts with 30% technology in the fund versus 20% in the benchmark. The rest is invested in a second sector. Both portfolios earn the same return within each sector, so the only difference is allocation. If technology earns 10% and the other sector earns 0%, the benchmark earns 2% and the fund 3%; if technology earns −10%, those returns are −2% and −3%. The same +10 pp technology tilt therefore adds or subtracts 1 pp of total active return. To break it down by sector, multiply each beginning weight difference by that sector&#x27;s return minus the benchmark&#x27;s total return. The two sector allocation effects sum to the fund return minus benchmark return. Current yfinance weights are not beginning weights for a past attribution window.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A sector tilt subtracts benchmark weight from fund weight. A hypothetical 30% allocation against 20% is +10 percentage points, not “10% more” (it is 50% larger relative to the benchmark weight). The subtraction answers how many cents per invested dollar are reallocated. It does not attribute performance: that also depends on sector returns and which securities each fund held inside the sector.</p><p>The fictional attribution case starts with 30% technology in the fund versus 20% in the benchmark. The rest is invested in a second sector. Both portfolios earn the same return within each sector, so the only difference is allocation. If technology earns 10% and the other sector earns 0%, the benchmark earns 2% and the fund 3%; if technology earns −10%, those returns are −2% and −3%. The same +10 pp technology tilt therefore adds or subtracts 1 pp of total active return. To break it down by sector, multiply each beginning weight difference by that sector&#x27;s return minus the benchmark&#x27;s total return. The two sector allocation effects sum to the fund return minus benchmark return. Current yfinance weights are not beginning weights for a past attribution window.</p><p>The two-month reporting case resets beginning weights at no cost: 60% tech in the fund, 50% in the benchmark, and the rest in another sector. In month two, technology rises 1%, contributing +0.60 pp to the fund&#x27;s absolute return. But the benchmark earns 6%, so overweighting technology detracts −0.50 pp from relative performance for that sector. The arithmetic sector effects are computed within each month only.</p><p>Starting with $100 each and no flows, compound the fund&#x27;s +16% and +5% and the benchmark&#x27;s +15% and +6% separately. The ending values are $121.80 and $121.90. Monthly active returns sum to zero, but the cumulative return gap is −0.10 pp, and relative wealth is about −0.0820%. The latter divides ending fund wealth by ending benchmark wealth, then subtracts one. Neither number is obtained by summing monthly sector effects; linking those effects is a separate method. CFA Institute&#x27;s Guide for Return Attribution Reporting discusses why to present absolute contribution and benchmark-relative attribution side by side, and state the method used: https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-reporting</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Benchmark / sector tilt</dt><dd>A benchmark supplies the comparison allocation. Here tilt is QQQ’s sector weight minus SPY’s corresponding weight; positive means more exposure than SPY.</dd><dt>Overweight / underweight</dt><dd>Relative allocation descriptions. A 30% sector weight versus a 20% benchmark weight is a 10-percentage-point overweight, independent of the sector’s return.</dd><dt>Label alignment</dt><dd>Match sector names before subtracting weights. An undisclosed sector stays missing; row order and a presumed zero are not reliable substitutes for matching labels.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 27</p>
@@ -244,7 +244,44 @@
 51
 52
 53
-54</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
@@ -293,12 +330,49 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">reporting_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Two fictional months with frictionless resets and no fees or flows."""</span>
+    <span class="n">sector_returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"Technology"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">],</span> <span class="s2">"Other"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">]},</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">([</span><span class="s2">"Month 1"</span><span class="p">,</span> <span class="s2">"Month 2"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Period"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">fund_weights</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"Technology"</span><span class="p">:</span> <span class="mf">0.60</span><span class="p">,</span> <span class="s2">"Other"</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">})</span>
+    <span class="n">benchmark_weights</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"Technology"</span><span class="p">:</span> <span class="mf">0.50</span><span class="p">,</span> <span class="s2">"Other"</span><span class="p">:</span> <span class="mf">0.50</span><span class="p">})</span>
+    <span class="n">contributions</span> <span class="o">=</span> <span class="n">sector_returns</span> <span class="o">*</span> <span class="n">fund_weights</span>
+    <span class="n">fund</span> <span class="o">=</span> <span class="n">contributions</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">benchmark</span> <span class="o">=</span> <span class="n">sector_returns</span> <span class="o">@</span> <span class="n">benchmark_weights</span>
+    <span class="n">effects</span> <span class="o">=</span> <span class="n">sector_returns</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">benchmark</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">fund_weights</span> <span class="o">-</span> <span class="n">benchmark_weights</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Fund %"</span><span class="p">:</span> <span class="n">fund</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="s2">"Benchmark %"</span><span class="p">:</span> <span class="n">benchmark</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="s2">"Tech absolute contribution pp"</span><span class="p">:</span> <span class="n">contributions</span><span class="p">[</span><span class="s2">"Technology"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="s2">"Tech allocation pp"</span><span class="p">:</span> <span class="n">effects</span><span class="p">[</span><span class="s2">"Technology"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="s2">"Other allocation pp"</span><span class="p">:</span> <span class="n">effects</span><span class="p">[</span><span class="s2">"Other"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="s2">"Active return pp"</span><span class="p">:</span> <span class="p">(</span><span class="n">fund</span> <span class="o">-</span> <span class="n">benchmark</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">fund_end</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fund</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span>
+    <span class="n">benchmark_end</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">benchmark</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">fund_end</span><span class="p">,</span> <span class="n">benchmark_end</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">print_reporting_case</span><span class="p">():</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">fund</span><span class="p">,</span> <span class="n">benchmark</span> <span class="o">=</span> <span class="n">reporting_case</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="n">monthly_sum</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Active return pp"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mi">10</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sum of monthly active returns (not compounded): </span><span class="si">{</span><span class="n">monthly_sum</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> pp"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Ending wealth per $100: fund $</span><span class="si">{</span><span class="n">fund</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, benchmark $</span><span class="si">{</span><span class="n">benchmark</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cumulative return difference: </span><span class="si">{</span><span class="p">(</span><span class="n">fund</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">benchmark</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> pp"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Relative wealth: </span><span class="si">{</span><span class="p">(</span><span class="n">fund</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">benchmark</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--allocation-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">allocation_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--reporting-case"</span><span class="p">]:</span>
+        <span class="n">print_reporting_case</span><span class="p">()</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector? Then run --allocation-case. Can the same positive tilt help in one market and hurt in another?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector? Then run --allocation-case. Can the same positive tilt help in one market and hurt in another? Run --reporting-case to compare contribution, attribution and compounded active return.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Two funds can report their weights on different dates. A difference in sector weights compares allocations; it does not tell you how much that sector contributed to either fund’s return.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/26_holdings_concentration.html">← Measure concentration in disclosed holdings</a><a class="" href="../lessons/28_symbol_search.html">Next: Resolve a company name to a tradable symbol →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

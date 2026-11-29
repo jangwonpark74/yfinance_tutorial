@@ -955,6 +955,16 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows.at[0, "Capex burden %"], 50)
         self.assertAlmostEqual(rows.at[0, "Difference USD bn"], 0)
 
+    def test_sector_contribution_and_relative_return_report_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/27_sector_tilts.py", "--reporting-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Month 2\s+5\.00\s+6\.00\s+0\.60\s+-0\.50\s+-0\.50\s+-1\.00")
+        self.assertIn("Sum of monthly active returns (not compounded): 0.00 pp", case.stdout)
+        self.assertIn("Ending wealth per $100: fund $121.80, benchmark $121.90", case.stdout)
+        self.assertIn("Cumulative return difference: -0.10 pp", case.stdout)
+        self.assertIn("Relative wealth: -0.0820%", case.stdout)
+
     def test_sector_tilt_can_help_or_hurt_in_extracted_course(self):
         lab, = (self.unpacked / "examples").glob("27_*.py")
         case = subprocess.run([sys.executable, str(lab), "--allocation-case"],
