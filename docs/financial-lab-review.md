@@ -278,7 +278,7 @@ How much of QQQ is accounted for by its first three disclosed positions?
 
 **Financial cross-check:** Keep top-holding weights relative to the whole fund. Renormalizing the disclosed list to 100% would make a partial report appear to describe all the shareholder’s exposure.
 
-**Limit:** Only a published subset is visible. Do not treat this list as the fund’s complete portfolio.
+**Limit:** Only a published subset is visible. Do not treat this list as the fund’s complete portfolio. An unavailable weight can change the ranking even when other weights are valid.
 
 ### 27. Compare two funds’ sector allocations
 

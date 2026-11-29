@@ -148,6 +148,21 @@ class ReviewRegressions(unittest.TestCase):
         changed = lesson(16).explore(frame.assign(FreeCashFlow=frame["FreeCashFlow"] + 2))
         self.assertEqual(changed.at[0, "Residual status"], "Difference to review")
 
+    def test_unknown_holding_weight_prevents_asserting_a_ranked_total(self):
+        run = lesson(26)
+        missing = run.missing_case().set_index("Ticker")
+        self.assertEqual(missing.loc["B", "Known cumulative %"], 13)
+        self.assertTrue(pd.isna(missing.loc["C", "Fund weight %"]))
+        self.assertTrue(missing["Cumulative %"].isna().all())
+        frame = pd.DataFrame({"Ticker": ["C", "A", "B"], "Holding Percent": [0, 0.08, 0.05]})
+        known = run.explore(frame)
+        self.assertEqual(known["Ticker"].tolist(), ["A", "B", "C"])
+        self.assertEqual(known["Cumulative %"].tolist(), [8, 13, 13])
+        with self.assertRaisesRegex(ValueError, "unique nonblank"):
+            run.explore(frame.assign(Ticker=["C", "A", " a "]))
+        with self.assertRaisesRegex(ValueError, "fractions from zero to one"):
+            run.explore(frame.assign(**{"Holding Percent": [0, 8, 0.05]}))
+
     def test_working_capital_can_rise_while_current_ratio_falls(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2025-06-30", "2021-06-30", "2024-06-30", "2022-06-30"],

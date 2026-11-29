@@ -4,21 +4,32 @@ How much of QQQ is accounted for by its first three disclosed positions?
 
 Retrieve top_holdings and keep Yahoo’s symbol index and fractional weights.
 Sort disclosed holdings by weight. Do not rescale them to sum to one.
-Accumulate their weights: the third row shows the fund share accounted for by the three largest disclosed positions.
+Accumulate the known weights. If every disclosed weight is available, the third row shows the fund share accounted for by the three largest disclosed positions.
 
-Compare the first and fifth cumulative values. Would normalizing the top list to 100% answer the same question?
+Compare the first and fifth cumulative values. Would normalizing the top list to 100% answer the same question? Then run --missing-case. Can the 8% position be called the largest disclosed position when another weight is unknown?
 
-Only a published subset is visible. Do not treat this list as the fund’s complete portfolio.
+Only a published subset is visible. Do not treat this list as the fund’s complete portfolio. An unavailable weight can change the ranking even when other weights are valid.
 
 Theory
 ------
 The cumulative column estimates the exposure carried by the largest disclosed holdings, using
 the whole fund as denominator. Two names at 8% and 5% account for 13 cents per fund dollar.
 Calling the first name 8/13 of the fund instead would mistake the selected list for the
-portfolio. If a holding weight is unknown, the cumulative total from that row on is also
-unknown, even when a later individual weight is available.
+portfolio.
+
+In the synthetic replay, A is 8%, B is 5%, and C is unreported. A and B still
+account for 13% of fund weight. That is the sum of two named positions, not
+proof that 13% is the weight of the largest two disclosed positions: C may be
+above either. The table shows the running total of known positions, withholds
+the ranked total whenever any disclosed weight is unknown, and never treats
+missing weight as a zero-weight position. An explicit zero is still a known
+weight. For this long-only example, reject impossible fractions and duplicate
+ticker labels rather than choosing one row or double-counting a position.
 """
 
+import sys
+
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -31,11 +42,30 @@ def fetch():
 
 
 def explore(frame):
-    rows = frame.sort_values("Holding Percent", ascending=False).copy()
-    rows["Fund weight %"] = 100 * rows.pop("Holding Percent")
-    rows["Cumulative %"] = rows["Fund weight %"].cumsum(skipna=False)
+    rows = frame.copy()
+    ticker = rows["Ticker"].astype("string").str.strip().str.upper()
+    if ticker.isna().any() or ticker.eq("").any() or ticker.duplicated().any():
+        raise ValueError("each disclosed holding needs a unique nonblank ticker")
+    weight = pd.to_numeric(rows.pop("Holding Percent"), errors="raise")
+    if not weight.dropna().between(0, 1).all():
+        raise ValueError("disclosed weights must be fractions from zero to one")
+    rows["Fund weight %"] = 100 * weight
+    rows = rows.sort_values("Fund weight %", ascending=False, kind="stable")
+    known = rows["Fund weight %"]
+    rows["Known cumulative %"] = known.cumsum()
+    rows["Cumulative %"] = known.cumsum() if known.notna().all() else float("nan")
     return rows
 
 
+def missing_case():
+    rows = pd.DataFrame({
+        "Ticker": ["A", "B", "C"], "Holding Percent": [0.08, 0.05, None],
+    })
+    return explore(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--missing-case"]:
+        print(missing_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
