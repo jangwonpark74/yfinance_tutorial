@@ -456,6 +456,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_residual_quantile_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/126_*.py")
+        case = subprocess.run([sys.executable, str(file), "--buffer-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"90\.000\s+12\s+15\s+50\s+-35\s+100\.000")
+        self.assertRegex(case.stdout, r"95\.000\s+12\s+15\s+90\s+-75\s+88\.230")
+        page, = (self.unpacked / "lessons").glob("126_*.html")
+        self.assertIn("<mfrac>", page.read_text())
+
     def test_payoff_break_even_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/124_payoff_asymmetry.py", "--payoff-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
