@@ -935,6 +935,14 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows.at[0, "Capex burden %"], 50)
         self.assertAlmostEqual(rows.at[0, "Difference USD bn"], 0)
 
+    def test_missing_holding_weight_withholds_ranking_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/26_holdings_concentration.py", "--missing-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"A\s+8\.00\s+8\.00\s+NaN")
+        self.assertRegex(case.stdout, r"B\s+5\.00\s+13\.00\s+NaN")
+        self.assertRegex(case.stdout, r"C\s+NaN\s+NaN\s+NaN")
+
     def test_current_ratio_does_not_detect_funding_gap_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/15_liquidity.py", "--timing-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
