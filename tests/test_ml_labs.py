@@ -329,6 +329,14 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_break_even_probability_depends_on_payoff_and_fees(self):
+        module = load(next(EXAMPLES.glob("124_*.py")))
+        case = module.payoff_case()
+        self.assertEqual(case["Up probability %"].tolist(), [75, 75])
+        self.assertEqual(case["Expected gross bp"].tolist(), [15, 0])
+        np.testing.assert_allclose(case["Break-even probability %"], [70.00500250125, 87.50625312656])
+        self.assertEqual(case["Order"].tolist(), [True, False])
+
     def test_rank_preserving_rescaling_changes_probability_loss_and_decisions(self):
         module = load(next(EXAMPLES.glob("123_*.py")))
         case = module.ranking_case()

@@ -456,6 +456,16 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_payoff_break_even_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/124_payoff_asymmetry.py", "--payoff-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertIn("strict gross hurdle 10.005 bp", case.stdout)
+        self.assertRegex(case.stdout, r"Original gain\s+75\.000\s+40\s+-60\s+70\.005\s+15\.000\s+True")
+        self.assertRegex(case.stdout, r"Half gain\s+75\.000\s+20\s+-60\s+87\.506\s+0\.000\s+False")
+        page = (self.unpacked / "lessons/124_payoff_asymmetry.html").read_text()
+        self.assertIn("<mfrac>", page)
+
     def test_margin_ranking_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/123_calibrated_margin.py", "--ranking-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

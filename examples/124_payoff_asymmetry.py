@@ -1,11 +1,11 @@
-"""Separate win frequency from payoff size
+r"""Separate win frequency from payoff size
 
 Could Apple rise more often than it falls and still have a negative expected payoff?
 
 Fit a logistic model for a positive session, then estimate the average up and non-up outcomes separately from training. Weight each payoff by its predicted probability before deducting costs.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Keep the probabilities fixed but halve the average gain in the formula. Find a previously accepted ticket that disappears.
+Run --payoff-case. Keep the 75% up probability fixed, halve the average gain and explain why the same forecast no longer qualifies.
 
 Conditional payoff sizes are held constant within each sign; large losses can be underestimated. A simulated fill is not a broker transaction.
 
@@ -16,9 +16,31 @@ plus probability of a non-gain times average non-gain. This lab lets the probabi
 on the features but takes both payoff sizes from training history. A 60% chance of +20 bp and
 a 40% chance of −60 bp imply −12 bp before fees. The classifier can favor an up day while the
 payoff calculation correctly declines the trade; the sign label here means above zero, not
-above the fee hurdle.
+above the fee hurdle. Flat outcomes belong to the non-up group.
+
+Let \(p\) be the probability of a strictly positive open-to-close return, \(g\) its
+conditional mean in basis points, and \(m\) the conditional mean of non-up returns.
+With \(g>0\), \(m\le 0\), and gross fee hurdle \(h\) in the same units, the score and
+strict probability cutoff are
+\[
+E[R]=pg+(1-p)m,\qquad
+E[R]>h\ \Longleftrightarrow\ p>\frac{h-m}{g-m}.
+\]
+If the cutoff is at least 100%, no probability passes. The 5 bp fee on each side
+implies a gross hurdle of about 10.005 bp because the exit fee is on sale proceeds,
+not on entry notional.
+
+On the fictional tape, a 75% up forecast with a +40 bp average gain and a −60 bp
+average non-up return implies +15 bp gross. The strict cutoff is about 70.005%.
+Halving the average gain to +20 bp keeps the probability and the downside unchanged,
+but reduces the score to 0 bp and raises the cutoff to about 87.506%. Only the first
+case clears costs. These are decisions under stated synthetic assumptions, not
+realized fills or evidence that the payoff averages are stable.
 """
 
+import sys
+
+import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -37,11 +59,15 @@ def fetch():
     return tr.bars("AAPL")
 
 
+def expected_gross_bp(up_probability, up_mean_bp, nonup_mean_bp):
+    return up_probability * up_mean_bp + (1 - up_probability) * nonup_mean_bp
+
+
 def decide(train, features):
     up = train[tr.Y] > 0
     model = make_pipeline(StandardScaler(), LogisticRegression()).fit(train[tr.X], up)
     p = model.predict_proba(features)[:, 1]
-    bp = p * train.loc[up, tr.Y].mean() + (1 - p) * train.loc[~up, tr.Y].mean()
+    bp = expected_gross_bp(p, train.loc[up, tr.Y].mean(), train.loc[~up, tr.Y].mean())
     return bp, bp > tr.HURDLE
 
 
@@ -49,5 +75,21 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def payoff_case():
+    """Change one payoff size at fixed probability, non-up mean and fees."""
+    p, nonup_mean = 0.75, -60
+    rows = []
+    for name, up_mean in (("Original gain", 40), ("Half gain", 20)):
+        gross = expected_gross_bp(p, up_mean, nonup_mean)
+        cutoff = (tr.HURDLE - nonup_mean) / (up_mean - nonup_mean)
+        rows.append((name, 100 * p, up_mean, nonup_mean, 100 * cutoff, gross, gross > tr.HURDLE))
+    return pd.DataFrame(rows, columns=["Case", "Up probability %", "Mean up bp", "Mean non-up bp",
+                                      "Break-even probability %", "Expected gross bp", "Order"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--payoff-case"]:
+        print(f"Original synthetic teaching data | strict gross hurdle {tr.HURDLE:.3f} bp")
+        print(payoff_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
