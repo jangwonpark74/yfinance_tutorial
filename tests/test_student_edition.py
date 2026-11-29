@@ -465,6 +465,25 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Missing scheduled opening row", proc.stdout)
         self.assertIn("2025-12-01", proc.stdout)
 
+    def test_earnings_case_withholds_gap_on_equal_release_and_close_timestamps(self):
+        original = self.unpacked / "samples/104_earnings_reaction.json"
+        edited = json.loads(original.read_text())
+        day = edited["columns"].index("Date")
+        event = edited["columns"].index("Event time")
+        for row in edited["rows"]:
+            if row[day] == "2025-11-28":
+                row[event] = "2025-11-28T18:00:00Z"
+        with TemporaryDirectory() as folder:
+            data, export = Path(folder) / "equal-time.json", Path(folder) / "gap.csv"
+            data.write_text(json.dumps(edited))
+            subprocess.run([sys.executable, "examples/104_earnings_reaction.py", "--input", str(data),
+                            "--csv", str(export)], cwd=self.unpacked, check=True,
+                           capture_output=True, text=True, timeout=10)
+            row = pd.read_csv(export).set_index("Date").loc["2025-11-28"]
+        self.assertEqual(row["Gap status"], "Release/close order unresolved")
+        self.assertFalse(pd.isna(row["EPS surprise %"]))
+        self.assertTrue(row[["MSFT gap %", "QQQ gap %", "Relative gap pp"]].isna().all())
+
     def test_fx_case_runs_from_the_extracted_course(self):
         proc = subprocess.run([sys.executable, "student_edition/fx_performance.py", "--csv", "fx.csv"],
                               cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=10)

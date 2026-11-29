@@ -3,7 +3,7 @@
 Before holding MSFT through earnings, compare what it reported with how its shares actually opened relative to QQQ.
 
 Align the earnings timestamps to New York dates. Use the supplied session close and next scheduled date when both calendar fields are present.
-Otherwise the live and historical inputs use a 16:00 screen and the next observed date. Subtract QQQ's gap in percentage points, not dollars.
+Otherwise the live and historical inputs use a 16:00 screen and the next observed date. For supplied schedules, retain release/close timestamp ties but withhold their gaps. Subtract QQQ's gap in percentage points, not dollars.
 
 Find a beat that did not outperform QQQ at the open, if one exists. Which missing evidence would you check in the earnings release before blaming guidance?
 
@@ -25,7 +25,13 @@ December 1, not the next row with a usable price. See Nasdaq's November 2025
 holiday notice: https://m.nasdaqtrader.com/TraderNews.aspx?id=ETA2025-92
 In an input copy, change the report to 12:55 and confirm it drops out. Then
 restore 13:05, remove the entire December 1 price row, and confirm the report
-remains visible with no gap rather than using the December 2 bar.
+remains visible with no gap rather than using the December 2 bar. Try 13:00
+exactly with the December 1 prices restored. The EPS surprise stays visible,
+but equal reported timestamps do not tell you whether the closing mark saw
+the release. The gap is withheld even with both price legs. A finer timestamp
+or an independent sequence of events would be needed to resolve the order.
+This exact-timestamp rule uses the supplied schedule; the legacy 16:00 screen
+remains an approximation.
 """
 
 import pandas as pd
@@ -79,6 +85,7 @@ def explore(frame):
     supplied = fields.intersection(days.columns)
     if supplied and supplied != fields:
         raise ValueError("provide both Session close and Next scheduled session")
+    close_tie = pd.Series(False, index=days.index)
     if supplied:
         close_at = lab.exchange_times(days["Session close"], "America/New_York", match_session=True)
         next_session = days["Next scheduled session"]
@@ -87,6 +94,7 @@ def explore(frame):
         valid_next = valid_date & next_session.where(valid_date).gt(days.index.to_series())
         if ((specified | reports) & (close_at.isna() | ~valid_next)).any():
             raise ValueError("a scheduled report needs a session close and a valid later next session")
+        close_tie = reports & release.eq(close_at)
         keep = reports & release.ge(close_at)
     else:
         # Legacy approximation: shift the observed panel, never the selected reports.
@@ -105,13 +113,14 @@ def explore(frame):
         close = lab.usable_prices(days[f"{ticker} Close"])
         observed_opens = lab.usable_prices(days[f"{ticker} Open"])
         opening = next_session.map(observed_opens)
-        result[f"{ticker} gap %"] = 100 * (opening / close - 1)
+        result[f"{ticker} gap %"] = (100 * (opening / close - 1)).mask(close_tie)
     result["Relative gap pp"] = result["MSFT gap %"] - result["QQQ gap %"]
     if supplied:
         result["Calendar basis"] = "Supplied schedule"
         result["Gap status"] = "Calculated"
         result.loc[result["Relative gap pp"].isna(), "Gap status"] = "Missing or unusable price"
         result.loc[~next_session.isin(days.index), "Gap status"] = "Missing scheduled opening row"
+        result.loc[close_tie, "Gap status"] = "Release/close order unresolved"
     return lab.check(result.loc[keep]).sort_index(ascending=False).reset_index()
 
 
