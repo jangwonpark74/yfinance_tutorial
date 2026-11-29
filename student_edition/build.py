@@ -16,7 +16,7 @@ from student_edition.verify import MANIFEST, verify  # noqa: E402 - same checkou
 DEST = ROOT / "output" / "quant-research-student.zip"
 FILES = (
     "pyproject.toml", "uv.lock", "assets/course.css", "assets/lab.css", "assets/guide.css", "assets/guide.js",
-    "assets/lab.js", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
+    "assets/lab.js", "assets/capability-graph.css", "assets/fonts/dm-sans-latin.woff2", "assets/fonts/stix-two-text-latin.woff2",
     "assets/fonts/dm-sans-OFL.txt", "assets/fonts/stix-two-text-OFL.txt",
     "examples/lab.py", "examples/practice_data.py", "examples/quant_input.py", "examples/ml_input.py",
     "examples/equity_input.py", "examples/chain_input.py", "examples/trade_replay.py", "examples/strategy_replay.py",
@@ -76,8 +76,10 @@ OFFLINE_EXERCISES = {
 }
 
 
-def shell(title, body, prefix="", home=False):
+def shell(title, body, prefix="", home=False, extra_css=""):
     theme = f'<link rel="stylesheet" href="{prefix}assets/guide.css">' if home else ""
+    if extra_css:
+        theme += f'<link rel="stylesheet" href="{prefix}{escape(extra_css)}">'
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · Quant Research Field Guide</title>
 <link rel="stylesheet" href="{prefix}assets/course.css"><link rel="stylesheet" href="{prefix}assets/lab.css">{theme}</head>
@@ -107,7 +109,7 @@ def start_page(course):
 <p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
 {case_directory()}
@@ -115,6 +117,13 @@ All {len(course)} labs run on original synthetic data.</p><div class="intro-acti
 <label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section></div>
 <script src="assets/guide.js" defer></script>''', home=True)
+
+
+def capability_page(course):
+    return shell("Capability map", f'''<p class="kicker">STUDENT EDITION / CAPABILITY MAP</p>
+<h1>What can I build?</h1><p class="lede">Find a lab by topic, Python entry point, or output.
+Every lab in this edition uses original synthetic data.</p>
+{guide.capability_graph(course)}{guide.capability_table(course)}''', extra_css="assets/capability-graph.css")
 
 
 def lesson_page(lab, course):
@@ -189,6 +198,7 @@ def build(destination=DEST):
             for name in FILES:
                 write(name, (ROOT / name).read_bytes())
             write("index.html", start_page(course))
+            write("capabilities.html", capability_page(course))
             for lab in course:
                 write("examples/" + lab.path.name, lab.path.read_bytes())
                 data = {"lesson": lab.path.stem, "provider": PROVIDER, "scenario": SCENARIO,
@@ -198,6 +208,7 @@ def build(destination=DEST):
                 write(lab.url, lesson_page(lab, course))
             write("START-HERE.txt", "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
                 "After step 5, open student_edition/trading_path.html for the seven-step paper-desk practicum.\n"
+                "Open capabilities.html to explore the stage, track and lab graph.\n"
                 "Open index.html#professional-cases to pick a standalone reporting, research or payoff audit.\n"
                 "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
                 "Source and design: examples/practice_data.py. No market-data subscription is included.\n")

@@ -148,7 +148,7 @@ Each independent account starts with $10,000. After the signal close, size whole
 
 On any lesson page, choose **Code walkthrough** to trace the actual `fetch()` and `explore()` functions. Expand **Preview the input** to see the saved rows before the calculation, then use **Follow one result row** below the output table to check what the numbers mean. The walkthrough uses the runnable source and the result of replaying the sample, so rebuilding with `make guide` updates the snippets and worked values together.
 
-Every HTML lesson links to its runnable `.py` file, the captured JSON input, upstream documentation, and the adjacent lessons. The capability map also connects the five release families (1.4.x–1.8.x) to concrete labs.
+Every HTML lesson links to its runnable `.py` file, the captured JSON input, upstream documentation, and the adjacent lessons. The capability map includes a keyboard-friendly stage → track → lab graph and a complete task/API/output table. The graph works offline in the guide and the student download. The guide also connects five release families (1.4.x–1.8.x) to concrete labs.
 
 ## Validation
 

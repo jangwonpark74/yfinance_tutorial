@@ -762,17 +762,64 @@ def home(course):
     return shell('Start here', body, extra_css='assets/guide.css')
 
 
+def capability_graph(course):
+    """Render the curriculum as an offline stage → track → lab tree."""
+    tracks = {name: [] for name in TRACKS.values()}
+    for lab in course:
+        tracks[lab.track].append(lab)
+
+    def tag(count, noun):
+        return f'{count} {noun}{"s" if count != 1 else ""}'
+
+    stages = []
+    for i, (start, name, outcome) in enumerate(STAGES, 1):
+        end = STAGES[i][0] - 1 if i < len(STAGES) else len(course)
+        branches = []
+        for num, title in TRACKS.items():
+            if not start <= num <= end:
+                continue
+            labs = tracks[title]
+            leaves = ''.join(
+                f'<li><a class="cap-leaf" href="{escape(lab.url)}">'
+                f'<span class="cap-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong>'
+                f'<code>{escape(lab.api)}</code><small>{escape(lab.output)}</small></span></a></li>'
+                for lab in labs
+            )
+            branches.append(f'''<li><details class="cap-track"{' open' if num == 1 else ''}>
+<summary><span>{escape(title)}</span><small>{tag(len(labs), 'lab')}</small></summary>
+<ul class="cap-labs">{leaves}</ul></details></li>''')
+        stages.append(f'''<li><details class="cap-stage"{' open' if i == 1 else ''}>
+<summary><span><span class="cap-id">Stage {i:02d}</span><strong>{escape(name)}</strong></span>
+<small>{tag(len(branches), 'track')} · {tag(end - start + 1, 'lab')}</small></summary>
+<p class="cap-outcome">{escape(outcome)}</p><ul class="cap-tracks">{''.join(branches)}</ul>
+</details></li>''')
+
+    return f'''<section class="cap-graph" id="capability-graph" aria-labelledby="cap-graph-title">
+<p class="kicker">COURSE GRAPH</p><h2 id="cap-graph-title">Explore capabilities by topic</h2>
+<p>Open a stage, then a track. Each lab node shows what it uses and what it produces.
+Lines show how the course is organized, not prerequisites.</p>
+<p>{link('#capability-table', 'Skip to the full table ↓')}</p>
+<div class="cap-tree"><p class="cap-root"><strong>yfinance Field Guide</strong>
+<small>{tag(len(STAGES), 'stage')} · {tag(len(tracks), 'track')} · {tag(len(course), 'lab')}</small></p>
+<ul class="cap-stages">{''.join(stages)}</ul></div></section>'''
+
+
+def capability_table(course):
+    rows = ''.join(f'<tr id="track-{lab.number:02d}"><th scope="row">{link(lab.url, f"{lab.number:02d} · {lab.title}")}</th><td><code>{escape(lab.api)}</code></td><td>{escape(lab.output)}</td></tr>' for lab in course)
+    return f'''<section id="capability-table"><h2>All capabilities</h2>{track_links()}
+<div class="scroll" role="region" aria-label="Capabilities table, scroll horizontally" tabindex="0"><table><thead><tr><th scope="col">Task & lesson</th><th scope="col">Python entry point</th><th scope="col">Output</th></tr></thead><tbody>{rows}</tbody></table></div></section>'''
+
+
 def capabilities(course):
-    cols = ''.join(f'<tr id="track-{lab.number:02d}"><th scope="row">{link(lab.url, f"{lab.number:02d} · {lab.title}")}</th><td><code>{escape(lab.api)}</code></td><td>{escape(lab.output)}</td></tr>' for lab in course)
     releases = [ ('1.4.x', 6, 'Region-scoped sector and industry views.'), ('1.5.x', 5, 'Valuation retrieval switched to the time-series API. 1.5.0 was retracted; study 1.5.1.'), ('1.6.x', 7, 'Dividend fields for equity screener queries.'), ('1.7.x', 8, 'Lazy access to tradingPeriods.'), ('1.8.x', 9, 'Choose GAAP or normalized EPS; fetch multi-ticker calendars (lab 10) with bounded concurrency.') ]
     history = ''.join(f'<li><b>{v}</b> {escape(s)} {link(course[n-1].url,f"Open lab {n:02d} →")}</li>' for v,n,s in releases)
     body = f'''<p class="kicker">REFERENCE / CAPABILITY MAP</p><h1>What can I build?</h1><p class="lede">Match a task to its Python entry point and the actual output it produces.</p>
-<p>Every lab can replay its <b>saved sample</b>, use <b>--practice</b> for invented data, or use <b>--input JSON</b> for a local experiment. These modes work offline after setup. <b>--csv PATH</b> exports all rows: look for <code>Captured UTC</code> for a provider capture, <code>Scenario</code> for classroom data, or parent source and input SHA-256 for an edited copy. Only <b>--live</b> and <b>--record</b> contact a provider.</p>{track_links()}
-<div class="scroll" role="region" aria-label="Capabilities table, scroll horizontally" tabindex="0"><table><thead><tr><th>Task & lesson</th><th>Python entry point</th><th>Output</th></tr></thead><tbody>{cols}</tbody></table></div>
+<p>Every lab can replay its <b>saved sample</b>, use <b>--practice</b> for invented data, or use <b>--input JSON</b> for a local experiment. These modes work offline after setup. <b>--csv PATH</b> exports all rows: look for <code>Captured UTC</code> for a provider capture, <code>Scenario</code> for classroom data, or parent source and input SHA-256 for an edited copy. Only <b>--live</b> and <b>--record</b> contact a provider.</p>
+{capability_graph(course)}{capability_table(course)}
 <section><p class="kicker">VERSION LENS</p><h2>Five release families in practice</h2><p>These are changes introduced in each family, all demonstrated on the pinned 1.8.0 environment. {ref(6)} · {ref(7)}</p><ul class="versions">{history}</ul></section>
 <section class="caution"><h2>If a live request fails</h2><p>Read the error before retrying. With empty data, check the symbol, exchange suffix, date window and available fields. With a rate limit, stop and try a smaller request later. Remove --live to keep learning from the saved sample; the program never substitutes it silently.</p></section>
 <h2>Sources & further reading</h2><ul>{''.join('<li>'+ref(i)+'</li>' for i in SOURCES)}</ul>'''
-    return shell('Capability map', body)
+    return shell('Capability map', body, extra_css='assets/capability-graph.css')
 
 
 if __name__ == '__main__':
