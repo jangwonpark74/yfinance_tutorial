@@ -1,11 +1,11 @@
-"""Strip out market exposure before scoring momentum
+r"""Strip out market exposure before scoring momentum
 
 How much of a recent QQQ move is left after applying an earlier market model?
 
 Read the saved adjusted closes for SPY, QQQ in date order.
 Fit an intercept and beta on 126 older returns; sum unexpected returns on the following 21 observations.
 
-Compare the frozen model with a deliberately invalid fit on the score window. Why does the latter finish at zero?
+Compare the frozen model with a deliberately invalid fit on the score window. Why does the latter finish at zero? Run --beta-shift-case to see whether a large residual requires a change in intercept.
 
 A one-factor residual can still contain omitted-factor, sector and estimation risk.
 
@@ -24,8 +24,22 @@ fitting on the scoring rows erases the final residual sum even if the frozen mod
 detects a large change. Do not use intermediate values from that column either:
 their fitted coefficients already saw the end of the score window. The audit
 withholds that diagnostic if the market return is constant during scoring.
+A constant nonzero market return cannot identify a slope either, even if a
+floating-point variance computation returns a tiny positive number.
+
+In the optional synthetic replay, the true daily intercept stays at 5 bp. The
+market sensitivity changes from 1.2 in calibration to 1.8 in the 21 scored
+returns. With a 1% mean market return during scoring, the frozen model's residual
+sum is \(21\times(1.8-1.2)\times1\%=12.6\%\), reported as 12.6 percentage
+points of daily residuals added together. This is not compounded performance.
+Here the entire residual comes from a change in exposure, not from a change in
+the intercept. The data-generating parameters are known only in this synthetic
+case; a positive residual in real data does not identify why the model missed.
 """
 
+import sys
+
+import numpy as np
 import pandas as pd
 import lab
 import quant_input as q
@@ -41,22 +55,25 @@ def fetch():
     return q.adjusted("SPY", "QQQ")
 
 
+def market_var(window):
+    return window.SPY.var() if window.SPY.nunique() > 1 else 0.0
+
+
 def fit_market(window):
-    market_variance = window.SPY.var()
-    beta = window.QQQ.cov(window.SPY) / market_variance
+    variance = market_var(window)
+    if not np.isfinite(variance) or variance <= 0:
+        raise ValueError("need finite, varying benchmark returns to fit a slope")
+    beta = window.QQQ.cov(window.SPY) / variance
     return window.QQQ.mean() - beta * window.SPY.mean(), beta
 
 
-def explore(frame):
-    r = q.returns(frame)
-    train = r.iloc[-147:-21]
-    score = r.iloc[-21:]
-    if len(train) != 126 or train.SPY.var() <= 0:
+def score_window(train, score):
+    if len(train) != 126 or not market_var(train) > 0:
         raise ValueError("need 126 varied calibration returns")
     alpha, beta = fit_market(train)
     fitted = alpha + beta * score.SPY
     same_window = float("nan")
-    if score.SPY.var() > 0:
+    if market_var(score) > 0:
         invalid_alpha, invalid_beta = fit_market(score)
         same_window = 100 * (score.QQQ - (invalid_alpha + invalid_beta * score.SPY)).cumsum()
     return pd.DataFrame(
@@ -71,5 +88,33 @@ def explore(frame):
     ).reset_index()
 
 
+def explore(frame):
+    r = q.returns(frame)
+    return score_window(r.iloc[-147:-21], r.iloc[-21:])
+
+
+def beta_shift_case():
+    """Keep the intercept fixed while deliberately changing true exposure."""
+    dates = pd.bdate_range("2025-01-02", periods=147).strftime("%Y-%m-%d")
+    intercept, old_beta, new_beta = 0.0005, 1.2, 1.8
+    earlier = np.tile([-0.01, 0.01], 63)
+    later = np.tile([0.0, 0.01, 0.02], 7)
+    train = pd.DataFrame({"SPY": earlier, "QQQ": intercept + old_beta * earlier}, index=dates[:126])
+    score = pd.DataFrame({"SPY": later, "QQQ": intercept + new_beta * later}, index=dates[126:])
+    last = score_window(train, score).iloc[-1]
+    return pd.DataFrame([{
+        "Frozen beta": last["Frozen beta"],
+        "True score beta": new_beta,
+        "Frozen intercept bp": last["Frozen intercept bp"],
+        "True score intercept bp": 1e4 * intercept,
+        "Frozen residual sum pp": last["Residual sum pp"],
+        "Invalid same-window sum pp": last["Invalid same-window sum pp"],
+    }])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--beta-shift-case"]:
+        print("Original synthetic teaching data | true intercept unchanged")
+        print(beta_shift_case().round(3).to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)

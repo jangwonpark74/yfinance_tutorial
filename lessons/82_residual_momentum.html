@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Strip out market exposure before scoring momentum"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>If the broad market rallied, some of QQQ’s gain might have been ordinary for a fund that usually moves with it. An investor looking for unusual strength wants to separate that familiar market response from what was left over.</p><p><strong>How to read this example.</strong> The leftover return is relative to a relationship estimated on earlier days. A positive remainder means QQQ did better than that model expected, not necessarily that it rose in absolute terms. An omitted influence can also explain the remainder.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Verify the calibration cutoff precedes the scoring interval. Contrast the genuine frozen residual sum with the forced zero from refitting on the same outcomes.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Fit an intercept and SPY slope on the earlier window, then ask how much of each later QQQ move the frozen relationship failed to explain. With an intercept of 0.1% per day, beta of 1.5 and a 1% SPY gain, a 2% QQQ gain leaves a +0.4 percentage-point residual. The column accumulates these differences by addition; it is not compounded hedge wealth. A persistent residual could reflect a changed market sensitivity rather than an independent source of alpha.</p><p>The same-window column is a counterexample, not an alternative signal. An ordinary least-squares fit with an intercept forces its own residuals to sum to zero, so fitting on the scoring rows erases the final residual sum even if the frozen model detects a large change. Do not use intermediate values from that column either: their fitted coefficients already saw the end of the score window. The audit withholds that diagnostic if the market return is constant during scoring.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Fit an intercept and SPY slope on the earlier window, then ask how much of each later QQQ move the frozen relationship failed to explain. With an intercept of 0.1% per day, beta of 1.5 and a 1% SPY gain, a 2% QQQ gain leaves a +0.4 percentage-point residual. The column accumulates these differences by addition; it is not compounded hedge wealth. A persistent residual could reflect a changed market sensitivity rather than an independent source of alpha.</p><p>The same-window column is a counterexample, not an alternative signal. An ordinary least-squares fit with an intercept forces its own residuals to sum to zero, so fitting on the scoring rows erases the final residual sum even if the frozen model detects a large change. Do not use intermediate values from that column either: their fitted coefficients already saw the end of the score window. The audit withholds that diagnostic if the market return is constant during scoring. A constant nonzero market return cannot identify a slope either, even if a floating-point variance computation returns a tiny positive number.</p><p>In the optional synthetic replay, the true daily intercept stays at 5 bp. The market sensitivity changes from 1.2 in calibration to 1.8 in the 21 scored returns. With a 1% mean market return during scoring, the frozen model&#x27;s residual sum is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>21</mn><mo>&#x000D7;</mo><mo stretchy="false">&#x00028;</mo><mn>1.8</mn><mo>&#x02212;</mo><mn>1.2</mn><mo stretchy="false">&#x00029;</mo><mo>&#x000D7;</mo><mn>1</mn><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>12.6</mn><mi>&#x00025;</mi></mrow><annotation encoding="application/x-tex">21\times(1.8-1.2)\times1\%=12.6\%</annotation></semantics></math>, reported as 12.6 percentage points of daily residuals added together. This is not compounded performance. Here the entire residual comes from a change in exposure, not from a change in the intercept. The data-generating parameters are known only in this synthetic case; a positive residual in real data does not identify why the model missed.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Regression intercept / beta</dt><dd>An intercept captures the fitted constant term; beta captures SPY return sensitivity. They are estimated on older observations before calculating subsequent residuals.</dd><dt>Residual momentum</dt><dd>The sum of later returns left unexplained by that frozen intercept-and-beta model. It measures a model-relative historical trend rather than proving company-specific alpha.</dd><dt>Estimation / measurement separation</dt><dd>Use one window to fit exposures and the following window to measure unexpected returns. Fitting on the later window would change what counts as unexpected.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 82</p>
@@ -225,47 +225,9 @@
 <p>The market response is frozen before scoring. The residual for each score date is actual QQQ return minus intercept minus beta times that day’s SPY return. Adding residuals measures cumulative unexpected return in arithmetic points, not compounded wealth. The invalid same-window fit uses scoring outcomes and cannot be interpreted as a signal even though its final residual sum is zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>82_residual_momentum.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+3</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">train</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">147</span><span class="p">:</span><span class="o">-</span><span class="mi">21</span><span class="p">]</span>
-    <span class="n">score</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">21</span><span class="p">:]</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">126</span> <span class="ow">or</span> <span class="n">train</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 126 varied calibration returns"</span><span class="p">)</span>
-    <span class="n">alpha</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">fit_market</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
-    <span class="n">fitted</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span>
-    <span class="n">same_window</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">invalid_alpha</span><span class="p">,</span> <span class="n">invalid_beta</span> <span class="o">=</span> <span class="n">fit_market</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
-        <span class="n">same_window</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="p">(</span><span class="n">invalid_alpha</span> <span class="o">+</span> <span class="n">invalid_beta</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span><span class="p">))</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span>
-            <span class="s2">"Raw sum pp"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">QQQ</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
-            <span class="s2">"Residual sum pp"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="n">fitted</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(),</span>
-            <span class="s2">"Invalid same-window sum pp"</span><span class="p">:</span> <span class="n">same_window</span><span class="p">,</span>
-            <span class="s2">"Calibration end"</span><span class="p">:</span> <span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-            <span class="s2">"Frozen intercept bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">alpha</span><span class="p">,</span>
-            <span class="s2">"Frozen beta"</span><span class="p">:</span> <span class="n">beta</span><span class="p">,</span>
-        <span class="p">}</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">score_window</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">147</span><span class="p">:</span><span class="o">-</span><span class="mi">21</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">21</span><span class="p">:])</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 6 of 21 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -385,7 +347,44 @@
 44
 45
 46
-47</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -400,22 +399,25 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">market_var</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="k">if</span> <span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">fit_market</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
-    <span class="n">market_variance</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span>
-    <span class="n">beta</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">QQQ</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span> <span class="o">/</span> <span class="n">market_variance</span>
+    <span class="n">variance</span> <span class="o">=</span> <span class="n">market_var</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span> <span class="ow">or</span> <span class="n">variance</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need finite, varying benchmark returns to fit a slope"</span><span class="p">)</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">QQQ</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span> <span class="o">/</span> <span class="n">variance</span>
     <span class="k">return</span> <span class="n">window</span><span class="o">.</span><span class="n">QQQ</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">window</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">beta</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">train</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">147</span><span class="p">:</span><span class="o">-</span><span class="mi">21</span><span class="p">]</span>
-    <span class="n">score</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">21</span><span class="p">:]</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">126</span> <span class="ow">or</span> <span class="n">train</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">score_window</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">score</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">126</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">market_var</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 126 varied calibration returns"</span><span class="p">)</span>
     <span class="n">alpha</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">fit_market</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
     <span class="n">fitted</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span>
     <span class="n">same_window</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span><span class="o">.</span><span class="n">var</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">market_var</span><span class="p">(</span><span class="n">score</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">invalid_alpha</span><span class="p">,</span> <span class="n">invalid_beta</span> <span class="o">=</span> <span class="n">fit_market</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
         <span class="n">same_window</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="p">(</span><span class="n">invalid_alpha</span> <span class="o">+</span> <span class="n">invalid_beta</span> <span class="o">*</span> <span class="n">score</span><span class="o">.</span><span class="n">SPY</span><span class="p">))</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
@@ -430,9 +432,37 @@
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">score_window</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">147</span><span class="p">:</span><span class="o">-</span><span class="mi">21</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">21</span><span class="p">:])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">beta_shift_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Keep the intercept fixed while deliberately changing true exposure."""</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-02"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">147</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">intercept</span><span class="p">,</span> <span class="n">old_beta</span><span class="p">,</span> <span class="n">new_beta</span> <span class="o">=</span> <span class="mf">0.0005</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">1.8</span>
+    <span class="n">earlier</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">],</span> <span class="mi">63</span><span class="p">)</span>
+    <span class="n">later</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="n">train</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="n">earlier</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">:</span> <span class="n">intercept</span> <span class="o">+</span> <span class="n">old_beta</span> <span class="o">*</span> <span class="n">earlier</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">[:</span><span class="mi">126</span><span class="p">])</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="n">later</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">:</span> <span class="n">intercept</span> <span class="o">+</span> <span class="n">new_beta</span> <span class="o">*</span> <span class="n">later</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">[</span><span class="mi">126</span><span class="p">:])</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="n">score_window</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
+        <span class="s2">"Frozen beta"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Frozen beta"</span><span class="p">],</span>
+        <span class="s2">"True score beta"</span><span class="p">:</span> <span class="n">new_beta</span><span class="p">,</span>
+        <span class="s2">"Frozen intercept bp"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Frozen intercept bp"</span><span class="p">],</span>
+        <span class="s2">"True score intercept bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">intercept</span><span class="p">,</span>
+        <span class="s2">"Frozen residual sum pp"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Residual sum pp"</span><span class="p">],</span>
+        <span class="s2">"Invalid same-window sum pp"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Invalid same-window sum pp"</span><span class="p">],</span>
+    <span class="p">}])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the frozen model with a deliberately invalid fit on the score window. Why does the latter finish at zero?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--beta-shift-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | true intercept unchanged"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">beta_shift_case</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the frozen model with a deliberately invalid fit on the score window. Why does the latter finish at zero? Run --beta-shift-case to see whether a large residual requires a change in intercept.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A one-factor residual can still contain omitted-factor, sector and estimation risk.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/81_skip_month.html">← Rank trailing momentum without the latest month</a><a class="" href="../lessons/83_prior_zscore.html">Next: Standardize a move against a prior-only baseline →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

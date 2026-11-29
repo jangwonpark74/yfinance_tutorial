@@ -1121,6 +1121,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Uncapped budget fit\s+75\.000\s+25\.000\s+50\.000\s+50\.000[^\n]*True")
         self.assertRegex(case.stdout, r"Feasible cap illustration\s+60\.000\s+40\.000\s+25\.000\s+75\.000[^\n]*False")
 
+    def test_residual_momentum_beta_shift_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/82_residual_momentum.py", "--beta-shift-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertIn("true intercept unchanged", case.stdout)
+        self.assertRegex(case.stdout, r"1\.2\s+1\.8\s+5\.0\s+5\.0\s+12\.6\s+-?0\.0")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
