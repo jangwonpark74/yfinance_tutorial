@@ -1,11 +1,11 @@
-"""Give direction and risk to different models
+r"""Give direction and risk to different models
 
 When a directional signal is favorable, how much NVIDIA exposure can a volatile session support?
 
 Use a classifier to decide whether to enter and a forest trained on absolute intraday moves to size the trade. A predicted 200 bp move gets half the exposure of a 100 bp move, up to the cash cap.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Compare the same accepted trades at full size. Does the risk model reduce large losses, or mainly reduce participation?
+Run --sizing-case to compare risk-sized and full-size books with the same entry gate. Separate accepted signals from actual fills.
 
 An average absolute move is not a loss quantile. The 100 bp budget is a sizing scale, not a guaranteed bound. A simulated fill is not a broker transaction.
 
@@ -16,9 +16,34 @@ clearing costs. If it does, the forest’s estimated absolute move sets the size
 forecast gives a half-budget request under the 100 bp sizing rule. The same large move
 forecast gives no order if the probability gate fails. An absolute move treats rallies and
 declines alike; it is a scale estimate, not a stop distance or a bound on downside loss.
+
+Write the classifier's probability of clearing fees as \(p_t\) and the expected
+absolute move in basis points as \(m_t\). Compare the two policies at a common
+entry gate:
+\[
+a_t=\mathbf{1}_{\{p_t>0.50\}},\qquad
+w_t^{\mathrm{sized}}=a_t\min\!\left(1,\frac{100}{\max(1,m_t)}\right),
+\qquad w_t^{\mathrm{full}}=a_t.
+\]
+The comparator is not the daily-entry benchmark: it accepts exactly the same
+signals as the sized book. Each policy compounds from its own cash and rounds
+to whole shares at the same opening limit. A matching signal does not guarantee
+a matching fill: an opening gap can block both, and a small budget can round to
+zero shares in just one book.
+
+The optional case holds four fictional forecasts and execution bars fixed. An
+accepted loss and an accepted gain both fill; the sized book reduces the dollar
+loss but captures less of the dollar gain. A third accepted signal gaps above
+the limit and fills neither book, and the signal exactly at 50% stays in cash.
+The comparison attributes differences to sizing and its effect on available
+cash, not to different model predictions. It is not evidence of better returns
+or risk-adjusted performance.
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 import lab
 import trade_replay as tr
@@ -35,6 +60,10 @@ def fetch():
     return tr.bars("NVDA")
 
 
+def size_fraction(probability, predicted_move_bp):
+    return (probability > 0.50) * np.minimum(1, 100 / np.maximum(1, predicted_move_bp))
+
+
 def decide(train, features):
     p = tr.classifier(train, features)
     risk = RandomForestRegressor(
@@ -42,12 +71,38 @@ def decide(train, features):
     )
     risk.fit(train[tr.X], train[tr.Y].abs())
     move = risk.predict(features)
-    return move, (p > 0.50) * np.minimum(1, 100 / np.maximum(1, move))
+    return move, size_fraction(p, move)
 
 
 def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def sizing_case():
+    """Compare two funded books on one original synthetic signal and price tape."""
+    days = pd.DataFrame({"Signal close USD": [100] * 4, "Open USD": [100, 100, 103, 100],
+                         "Close USD": [97, 105, 104, 109]})
+    probability = np.array([0.60, 0.60, 0.60, 0.50])
+    move_bp = np.array([200, 400, 200, 100])
+    accepted = probability > 0.50
+    weight = size_fraction(probability, move_bp)
+    sized = tr.account(days, weight)
+    full = tr.account(days, accepted)
+    return pd.DataFrame({
+        "Session": np.arange(1, len(days) + 1),
+        "Probability %": 100 * probability,
+        "Accepted": accepted,
+        "Sized allocation %": 100 * weight,
+        "Sized shares": sized.Shares,
+        "Full shares": full.Shares,
+        "Sized net USD": sized["Net USD"],
+        "Full net USD": full["Net USD"],
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--sizing-case"]:
+        print("Original synthetic teaching data | same entry signals, different sizes")
+        print(sizing_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

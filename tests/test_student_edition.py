@@ -456,6 +456,16 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_matched_gate_sizing_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/134_*.py")
+        case = subprocess.run([sys.executable, str(file), "--sizing-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"1\s+60\.000\s+True\s+50\.000\s+48\s+97")
+        self.assertRegex(case.stdout, r"3\s+60\.000\s+True\s+50\.000\s+0\s+0")
+        self.assertRegex(case.stdout, r"4\s+50\.000\s+False\s+0\.000\s+0\s+0")
+        page, = (self.unpacked / "lessons").glob("134_*.html")
+        self.assertIn("<mfrac>", page.read_text())
+
     def test_weighted_ridge_scale_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/133_*.py")
         case = subprocess.run([sys.executable, str(file), "--weight-scale-case"], cwd=self.unpacked,
