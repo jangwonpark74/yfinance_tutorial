@@ -183,6 +183,16 @@ class MachineLearningLabs(unittest.TestCase):
         np.testing.assert_allclose(report["Center TLT 5d %"], [-2, 4])
         self.assertEqual(report["Next absolute move %"].tolist(), [8, 1])
 
+    def test_mixture_case_can_be_more_decisive_on_a_worse_fit(self):
+        rows = load(next(EXAMPLES.glob("110_*.py"))).mixture_case()
+        self.assertEqual(rows["Observation x"].tolist(), [0, 1, 8])
+        np.testing.assert_allclose(rows["Right component %"],
+                                   [50, 88.0797077978, 99.9999887465])
+        np.testing.assert_allclose(rows["Mixture log-density"],
+                                   [-1.4189385332, -1.4851577027, -26.1120856012])
+        self.assertGreater(rows.at[2, "Right component %"], rows.at[1, "Right component %"])
+        self.assertLess(rows.at[2, "Mixture log-density"], rows.at[1, "Mixture log-density"])
+
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
         train[ml.TARGET] = [-2.0, 2.0] * 10
