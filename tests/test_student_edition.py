@@ -157,6 +157,14 @@ class StudentEdition(unittest.TestCase):
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, (page, target))
 
+    def test_dividend_entitlement_and_fx_revaluation_stay_separate_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/32_fx_translation.py", "--dividend-fx-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Stronger won at payment[^\n]*1\.0000\s+1\.1200\s+0\.1200")
+        self.assertRegex(case.stdout, r"Weaker won at payment[^\n]*1\.0000\s+0\.8750\s+-0\.1250")
+        self.assertRegex(case.stdout, r"Missing FX at payment[^\n]*1400[^\n]*1\.0000\s+NaN\s+NaN")
+
     def test_dividend_timing_reconciles_across_quarters_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/35_cash_distributions.py", "--case"],
                               cwd=self.unpacked, check=True, capture_output=True,

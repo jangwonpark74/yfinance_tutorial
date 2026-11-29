@@ -183,6 +183,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_dividend_currency_revaluation_does_not_change_the_won_entitlement(self):
+        run = lesson(32)
+        rows = run.dividend_fx_case()
+        self.assertEqual(rows["Dividend KRW"].tolist(), [1400, 1400, 1400])
+        self.assertEqual(rows["Ex-date value USD"].tolist(), [1, 1, 1])
+        np.testing.assert_allclose(rows["Payment value USD"].iloc[:2], [1.12, 0.875])
+        np.testing.assert_allclose(rows["FX revaluation USD"].iloc[:2], [0.12, -0.125])
+        self.assertTrue(rows[["Payment value USD", "FX revaluation USD"]].iloc[-1].isna().all())
+        invalid = run.translated_usd(pd.Series([1400, 1400]), pd.Series([0, np.inf]))
+        self.assertTrue(invalid.isna().all())
+
     def test_realized_volatility_does_not_compress_a_missing_scheduled_close(self):
         rows = lesson(37).gap_case().set_index("Date")
         ten, twenty = "10-day vol %", "20-day vol %"
