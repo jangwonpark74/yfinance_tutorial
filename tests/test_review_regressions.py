@@ -27,6 +27,24 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_cross_market_revisions_preserve_the_original_information_set(self):
+        module = lesson(48)
+        tape, decisions = module.revision_fixture()
+        labels = ["2025-02-03T20:59Z", *decisions, "2025-02-05T07:00Z"]
+        rows = module.replay_versions(tape.iloc[::-1], labels)
+        self.assertTrue(pd.isna(rows["As-of price"].iloc[0]))
+        self.assertEqual(rows["As-of price"].iloc[1:].tolist(), [101, 112, 110, 110])
+        self.assertEqual(rows["Last arrival price"].iloc[1:].tolist(), [101, 99, 110, 110])
+        self.assertEqual(rows["Version usable at"].iloc[2], pd.Timestamp("2025-02-04T21:02Z"))
+        for malformed, reason in (
+            (pd.concat([tape, tape.iloc[:1]]), "one version"),
+            (tape.assign(**{"US usable at": "2025-02-03T20:00Z"}), "before it occurs"),
+            (tape.assign(**{"US close at": "2025-02-03 21:00"}), "explicit time offsets"),
+            (tape.assign(**{"US price": pd.NA}), "positive finite"),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                module.replay_versions(malformed, decisions)
+
     def test_volume_baseline_uses_only_prior_comparable_regular_rows(self):
         from examples.practice_data import practice_frame
 
