@@ -212,6 +212,18 @@ class MachineLearningLabs(unittest.TestCase):
         train.at[dates[0], tr.Y] = -1200.
         np.testing.assert_allclose(run(train, query)[0], [-2200 / 6] * 2)
 
+    def test_fee_stress_bridge_separates_rate_and_share_count_effects(self):
+        rows = load(next(EXAMPLES.glob("135_*.py"))).fee_bridge_case()
+        self.assertEqual(rows["Base shares"].tolist(), [100, 98])
+        self.assertEqual(rows["Stress shares"].tolist(), [99, 98])
+        np.testing.assert_allclose(rows["Fee-rate effect USD"], [-19.9, -19.502])
+        np.testing.assert_allclose(rows["Share-count effect USD"], [-0.7015, 0])
+        np.testing.assert_allclose(rows["Fee-rate effect USD"] + rows["Share-count effect USD"],
+                                   rows["Net P/L difference USD"])
+        np.testing.assert_allclose(rows["Net P/L difference USD"].cumsum(),
+                                   rows["Equity difference USD"])
+        self.assertAlmostEqual(rows["Equity difference USD"].iloc[-1], -40.1035)
+
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
         train[ml.TARGET] = [-2.0, 2.0] * 10

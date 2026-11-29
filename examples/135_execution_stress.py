@@ -5,7 +5,7 @@ Does a seemingly usable SPY signal survive when the same decisions face more exp
 Refit a ridge forecast and a shallow boosting forecast every 63 sessions. Average their predictions equally, apply the base-cost entry gate once, then replay the resulting allocations at both 5 and 15 bp per side.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Export the ledger and reconcile the final base and stressed equity. Which differences come from per-share costs and which from buying fewer whole shares later?
+Export the ledger and reconcile the final base and stressed equity. Run the optional --fee-bridge-case to separate the higher per-share cost from the effect of changed share counts.
 
 The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.
 
@@ -17,6 +17,18 @@ of charging more for an unchanged policy; it does not ask which policy would be 
 the higher fee. A new fee affects both current buying power and accumulated cash.
 Consequently the whole-share counts can diverge, and tripling the per-side fee need not
 triple the final dollar drag.
+
+Run python examples/135_execution_stress.py --fee-bridge-case to reconcile two
+fictional sessions. First charge the fee increase on the base share count.
+Then value the change in share count at stressed net P/L per share. With
+opening and closing prices \(O\) and \(C\), base and stress counts \(q_b,q_s\),
+and decimal fees per side \(f_b,f_s\), the daily stress-minus-base P/L is
+\[-q_b(f_s-f_b)(O+C)+(q_s-q_b)\bigl[C-O-f_s(O+C)\bigr].\]
+The first term holds quantity fixed. The second includes any quantity change
+from current buying power or past cash differences; it does not claim to split
+those two causes. Fewer shares can cushion a loss or reduce a gain. Both books
+start with the same cash, so summing the daily differences gives the ending
+equity difference.
 
 Separate synthetic size case: run python examples/135_execution_stress.py --impact-case
 from the course root. Model one full fill with $1 million average daily dollar volume,
@@ -97,9 +109,35 @@ def size_impact_case():
     return pd.DataFrame(rows)
 
 
+def fee_bridge_case():
+    """Reconcile higher fees and changed quantities for an identical order policy."""
+    days = pd.DataFrame({"Signal close USD": [97.92, 100.0],
+                         "Open USD": [99.0, 100.0], "Close USD": [100.0, 99.0]})
+    base_fee, stress_fee = tr.FEE_BP, 15.0
+    base = tr.account(days, [1, 1], fee_bp=base_fee)
+    stress = tr.account(days, [1, 1], fee_bp=stress_fee)
+    round_trip = days["Open USD"] + days["Close USD"]
+    stress_per_share = (days["Close USD"] - days["Open USD"]
+                        - round_trip * stress_fee / 10_000)
+    rate_effect = -base.Shares * (stress_fee - base_fee) / 10_000 * round_trip
+    size_effect = (stress.Shares - base.Shares) * stress_per_share
+    return pd.DataFrame({
+        "Session": [1, 2],
+        "Base shares": base.Shares,
+        "Stress shares": stress.Shares,
+        "Fee-rate effect USD": rate_effect,
+        "Share-count effect USD": size_effect,
+        "Net P/L difference USD": stress["Net USD"] - base["Net USD"],
+        "Equity difference USD": stress["Equity USD"] - base["Equity USD"],
+    })
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--impact-case"]:
         print("Synthetic size impact: one full fill; not calibrated to market data.")
         print(size_impact_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--fee-bridge-case"]:
+        print("Synthetic fee bridge: differences are stress minus base.")
+        print(fee_bridge_case().round(4).to_string(index=False))
     else:
         lab.run(__file__, fetch, explore)
