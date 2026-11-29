@@ -170,6 +170,19 @@ class MachineLearningLabs(unittest.TestCase):
         self.assertEqual(audit["Next absolute move %"].tolist(), [1, 3])
         pd.testing.assert_frame_equal(audit.iloc[:, :-1], changed.iloc[:, :-1])
 
+    def test_frozen_states_do_not_claim_volatility_order_when_the_centers_tie(self):
+        columns = ["SPY 20d vol %", "TLT 5d %"]
+        train = pd.DataFrame([[2., -3.], [2., -1.], [2., 3.], [2., 5.]], columns=columns)
+        test = pd.DataFrame([[2., -2., 8.], [2., 4., -1.]], columns=[*columns, ml.TARGET])
+        run = load(next(EXAMPLES.glob("110_*.py"))).explore
+        with patch.object(ml, "dataset"), patch.object(ml, "split", return_value=(train, test)):
+            report = run(None)
+        self.assertEqual(report["State"].tolist(),
+                         ["Lower bond-momentum center", "Higher bond-momentum center"])
+        np.testing.assert_allclose(report["Center daily vol %"], [2, 2])
+        np.testing.assert_allclose(report["Center TLT 5d %"], [-2, 4])
+        self.assertEqual(report["Next absolute move %"].tolist(), [8, 1])
+
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
         train[ml.TARGET] = [-2.0, 2.0] * 10
