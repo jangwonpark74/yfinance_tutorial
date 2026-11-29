@@ -1033,9 +1033,9 @@ What happens when a trend lookback is selected once in training and then frozen?
 
 Can you compare a forecast-driven allocation with a fair baseline after costs, without using future prices?
 
-**Saved evidence:** `Traded wealth multiples` = **2.354** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/100_walkforward_audit.html) · [Calculation](../examples/100_walkforward_audit.py)
+**Saved evidence:** `Traded notional per 100` = **257.202** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/100_walkforward_audit.html) · [Calculation](../examples/100_walkforward_audit.py)
 
-**Financial cross-check:** Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the actual trade and the next earned return before interpreting a gap in final wealth.
+**Financial cross-check:** Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the modeled trade. Multiply each traded fraction by its own opening wealth before comparing total notional and fees.
 
 **Limit:** Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.
 

@@ -398,8 +398,8 @@ CHECKS = {
         'Record the cutoff and selected lookback before opening the holdout. Appending observations must not expand the selection window or move old holdout rows into training.',
     ),
     '100_walkforward_audit': (
-        'Traded wealth multiples',
-        'Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the actual trade and the next earned return before interpreting a gap in final wealth.',
+        'Traded notional per 100',
+        'Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the modeled trade. Multiply each traded fraction by its own opening wealth before comparing total notional and fees.',
     ),
     '101_peer_valuation': (
         'Premium %',

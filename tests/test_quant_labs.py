@@ -1119,6 +1119,24 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out.Bought + out.Sold, out.Traded)
         np.testing.assert_allclose(out.Net, [(1 - 0.001) * 1.5 - 1, 0, -0.001 / 3])
 
+    def test_walkforward_notional_uses_opening_wealth_not_only_target_turnover(self):
+        lab = lesson(100)
+        targets = pd.DataFrame({"SPY": [1.0, 0.0]}, index=["Entry", "Exit"])
+        for move, expected in [(0.5, 248.5), (-0.5, 149.5)]:
+            returns = pd.DataFrame({"SPY": [move, 0]}, index=targets.index)
+            book = q.account(returns, targets, cost_bps=100)
+            self.assertAlmostEqual(book.Traded.sum(), 2.0)
+            self.assertAlmostEqual(lab.traded_notional((1 + book.Net).cumprod(), book.Traded),
+                                   expected)
+
+        returns = np.tile([.012, -.007, .004, -.005], 25)
+        frame = panel({"SPY": 100 * (1 + returns).cumprod(),
+                       "TLT": 100 * (1 + returns / 2).cumprod()})
+        report = lab.explore(frame, cost_bps=25)
+        np.testing.assert_allclose(report["Fees paid per 100"],
+                                   report["Traded notional per 100"] * .0025)
+        np.testing.assert_allclose(report["One-way fee bp"], [25, 25])
+
     def test_trade_signals_and_walkforward_weights_use_only_available_data(self):
         shock = np.tile([0.012, -0.007, 0.004, -0.005], 50)
         f = panel(

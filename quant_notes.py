@@ -465,7 +465,7 @@ QUANT_READINGS = {
         "At return row i the training slice ends at i−2: 63 known returns, then one "
         "observation left out before the earned interval. Targets are sparse; between "
         "trades the shared accountant lets weights drift. Both books start in cash, pay "
-        "the same entry and rebalance fees, and compute drawdown against initial wealth "
+        "the same fee rate on each trade, and compute drawdown against initial wealth "
         "as well as later peaks.",
         "{Policy}: {Rebalances} scheduled allocations through {Through} produce {Net %}% "
         "net return and a worst drawdown of {Worst drawdown %}%.",
