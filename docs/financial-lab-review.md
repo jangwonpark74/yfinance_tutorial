@@ -308,7 +308,7 @@ How much of the US semiconductor peer group is represented by its largest disclo
 
 **Financial cross-check:** Divide by the largest disclosed industry weight to check relative size. A leader score of one is a normalization, not 100% economic market share or a valuation recommendation.
 
-**Limit:** This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights.
+**Limit:** This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
 
 ### 30. Estimate overlap from two top-holdings lists
 

@@ -148,6 +148,25 @@ class ReviewRegressions(unittest.TestCase):
         changed = lesson(16).explore(frame.assign(FreeCashFlow=frame["FreeCashFlow"] + 2))
         self.assertEqual(changed.at[0, "Residual status"], "Difference to review")
 
+    def test_industry_leader_uses_coverage_before_truncating_display(self):
+        run = lesson(29)
+        weights = [0.16, 0.12, 0.10, 0.08, 0.06, 0.04, 0.03, 0.02, 0.0]
+        frame = pd.DataFrame({"Symbol": list("ABCDEFGHI"), "market weight": weights})
+        known = run.explore(frame)
+        self.assertEqual(known["Symbol"].tolist(), list("ABCDEFGH"))
+        self.assertEqual(known["Leader = 1"].iloc[0], 1)
+        self.assertAlmostEqual(known["Leader = 1"].iloc[1], 0.75)
+        for unknown in (float("nan"), float("inf"), -0.01, 2.0):
+            frame.loc[8, "market weight"] = unknown
+            rows = run.explore(frame)
+            self.assertEqual(rows["Symbol"].tolist(), list("ABCDEFGH"))
+            self.assertEqual(rows["Industry weight %"].tolist(), known["Industry weight %"].tolist())
+            self.assertTrue(rows["Leader = 1"].isna().all())
+            self.assertTrue(rows["Unknown peer weights"].eq(1).all())
+        zero_only = run.explore(frame.assign(**{"market weight": 0.0}))
+        self.assertTrue(zero_only["Leader = 1"].isna().all())
+        self.assertTrue(zero_only["Unknown peer weights"].eq(0).all())
+
     def test_unknown_holding_weight_prevents_asserting_a_ranked_total(self):
         run = lesson(26)
         missing = run.missing_case().set_index("Ticker")

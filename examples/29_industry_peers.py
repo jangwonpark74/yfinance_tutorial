@@ -4,11 +4,11 @@ How much of the US semiconductor peer group is represented by its largest disclo
 
 Query Industry with the semiconductors key and an explicit US region.
 Keep symbol and provider market weight. Sort the returned peers by weight, not rating.
-Compare each weight to the largest visible peer on a relative scale of one.
+Compare each weight to the largest returned peer on a relative scale of one, only when the response identifies that leader.
 
 Change the industry. Does the second company have nearly the same weight as the first?
 
-This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights.
+This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
 
 Theory
 ------
@@ -17,8 +17,15 @@ denominator cancels. If one name has a 6% industry weight and the leader has 12%
 is half the weight of the leader, not half the industry. Its ratio could fall simply because
 the leader grew. Keep the original industry percentages when the question is about
 concentration rather than the ranking of peers.
+
+Check every returned peer before cutting the display to eight rows. An unreported
+weight may belong to a larger peer even if its row sorts off the screen. We still
+show available individual percentages, but withhold the leader-relative values
+unless all weights in the returned set are known and at least one is positive.
+An explicit zero is a known weight. This rule says nothing about unreturned peers.
 """
 
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -33,11 +40,15 @@ def fetch():
 
 
 def explore(frame):
-    rows = frame.sort_values("market weight", ascending=False).head(8).copy()
-    w = rows.pop("market weight")
-    rows["Industry weight %"] = 100 * w
-    rows["Leader = 1"] = w / w.max() if w.max() > 0 else float("nan")
-    return rows
+    rows = frame.copy()
+    weight = pd.to_numeric(rows.pop("market weight"), errors="coerce")
+    weight = weight.where(weight.between(0, 1))
+    missing = int(weight.isna().sum())
+    leader = weight.max()
+    rows["Industry weight %"] = 100 * weight
+    rows["Leader = 1"] = weight / leader if not missing and pd.notna(leader) and leader > 0 else float("nan")
+    rows["Unknown peer weights"] = missing
+    return rows.sort_values("Industry weight %", ascending=False, kind="stable").head(8)
 
 
 if __name__ == "__main__":
