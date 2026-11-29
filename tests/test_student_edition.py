@@ -456,6 +456,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_rolling_replay_calendar_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/131_*.py")
+        case = subprocess.run([sys.executable, str(file), "--calendar-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Wednesday closed\s+Dates match")
+        self.assertRegex(case.stdout, r"Wednesday scheduled\s+Refused.*1 missing: 2025-01-08")
+
     def test_state_payoff_sensitivity_in_extracted_course(self):
         file, = self.unpacked.glob("examples/129_*.py")
         case = subprocess.run([sys.executable, str(file), "--state-case"], cwd=self.unpacked,

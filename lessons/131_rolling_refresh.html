@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Refresh a Microsoft classifier every 21 sessions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A rule learned in an old market can grow stale. This Microsoft classifier refreshes after a fixed number of sessions and lets older observations expire. Updating less often gives a steadier rule; updating more often may make it respond to temporary noise.</p><p><strong>How to read this example.</strong> The last training outcome should precede the signal that uses it. Inside a block, probabilities can change because new market inputs arrive even though the model has not been refitted. A fresh score is not the same thing as a newly trained rule.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Check that the last training outcome precedes each block and stays unchanged inside it. A shift in forecasts between updates can reflect changing inputs rather than a newly fitted classifier.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Two clocks govern this forecast. At each 21-session refit the most recent 252 eligible labeled sessions determine the coefficients; between refits new features change the probability without changing those coefficients. Rolling the training window removes the oldest data rather than merely adding new data. That can help when relationships drift, at the cost of fewer observations than an expanding fit. A loss realized today cannot retroactively change the probability used to trade today.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
+<section id="theory"><h2>How the example works</h2><p>Two clocks govern this forecast. At each 21-session refit the most recent 252 eligible labeled sessions determine the coefficients; between refits new features change the probability without changing those coefficients. Rolling the training window removes the oldest data rather than merely adding new data. That can help when relationships drift, at the cost of fewer observations than an expanding fit. A loss realized today cannot retroactively change the probability used to trade today.</p><p>By default, 21 means 21 observed evaluation bars. The data alone do not show whether an absent date was an exchange closure or a missing observation. Shifting across a missing scheduled bar would link the current signal to a later open and misstate the one-session design. For research on local inputs, pass expected_sessions to explore (or to the shared trade_replay.replay function): provide the complete independent list of ISO session dates for the full input period, including the training window. The guard refuses missing or unexpected bars before building features, labels or model fits. It does not fetch a calendar, infer closures, or prove intraday data completeness.</p><p>In the fictional case the file has Tuesday and Thursday bars. If Wednesday was closed, the same two dates match the schedule. If Wednesday was a trading session, the guard withholds the replay. This checks dates only; two bars do not suffice to fit the model.</p></section><section id="sector-comparison"><p class="kicker">SAME METHOD / DIFFERENT ASSETS</p><h2>Does it work across sectors?</h2>
 <p>After costs, <b>4 of 11</b> sector accounts made money and <b>9 of 11</b> beat daily entry in their own ETF. These answer different questions: staying in cash can beat a losing comparator without earning anything.</p>
 <p>One US-listed ETF per S&amp;P 500 sector, in sector order. Each starts with its own $10,000. The model is fitted separately on each ETF’s earlier observations; only the fitting procedure is shared. All rows use the same 250 observed sessions (2025-01-02 to 2025-12-31), opening limit, same-day exit and 5 bp per side. Daily entry is the same trade attempted every session, not overnight buy-and-hold. Drawdown is the worst fall from a previous closing account high.</p>
 <p><b>What if you simply held the ETF?</b> Passive hold uses adjusted closes from the close before the first test session through the final close, including overnight moves and distributions, before investor trading costs. It is an alternative use of the money, not a test with identical market exposure.</p>
@@ -1537,10 +1537,10 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>At each block boundary take only the most recent 252 eligible labels and refit the classifier. Use the resulting probability throughout that block without updating its coefficients.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>131_rolling_refresh.py</span></div>
+<p>At each 21-observation block boundary take only the most recent 252 eligible labels and refit the classifier. Use the resulting probability throughout that block without updating its coefficients.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>131_rolling_refresh.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="n">refit</span><span class="o">=</span><span class="mi">21</span><span class="p">)</span></code></pre></div><h3>3. Fit the model and decide the allocation</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>131_rolling_refresh.py</span></div>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="n">refit</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span></code></pre></div><h3>3. Fit the model and decide the allocation</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>131_rolling_refresh.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1862,7 +1862,37 @@
 24
 25
 26
-27</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + Rolling fit"</span><span class="p">,</span> <span class="s2">"MSFT dated trade ledger"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -1883,13 +1913,35 @@
     <span class="k">return</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.50</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="n">refit</span><span class="o">=</span><span class="mi">21</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">tr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="n">refit</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calendar_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""One fictional gap, two calendars; check dates without attempting to fit."""</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-01-07"</span><span class="p">,</span> <span class="s2">"2025-01-09"</span><span class="p">]</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">observed</span><span class="p">})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">scenario</span><span class="p">,</span> <span class="n">schedule</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Wednesday closed"</span><span class="p">,</span> <span class="n">observed</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Wednesday scheduled"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"2025-01-07"</span><span class="p">,</span> <span class="s2">"2025-01-08"</span><span class="p">,</span> <span class="s2">"2025-01-09"</span><span class="p">]),</span>
+    <span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">tr</span><span class="o">.</span><span class="n">require_session_schedule</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">schedule</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scenario</span><span class="p">,</span> <span class="s2">"Refused"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">scenario</span><span class="p">,</span> <span class="s2">"Dates match"</span><span class="p">,</span> <span class="s2">"Calendar check only"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Fictional calendar"</span><span class="p">,</span> <span class="s2">"Date check"</span><span class="p">,</span> <span class="s2">"Detail"</span><span class="p">])</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare Last fit outcome at the start and end of two adjacent blocks. Which data would have been unavailable to the earlier fit?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--calendar-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | no fitted model or execution"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">calendar_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare Last fit outcome at the start and end of two adjacent blocks. Which data would have been unavailable to the earlier fit? Run --calendar-case to see when a gap in the bar dates blocks the replay.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. A simulated fill is not a broker transaction.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/130_component_forecast.html">← Compress correlated inputs before fitting Nasdaq returns</a><a class="" href="../lessons/132_validation_gate.html">Next: Choose the entry threshold before the trading year →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

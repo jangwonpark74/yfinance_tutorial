@@ -16,6 +16,27 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_independent_session_schedule_refuses_missing_and_unscheduled_bars(self):
+        labels = ["2025-01-07", "2025-01-08", "2025-01-09"]
+        bars = pd.DataFrame({"Date": labels[::2]})
+        tr.require_session_schedule(bars.iloc[::-1], labels[::2])
+        with self.assertRaisesRegex(ValueError, r"1 missing: 2025-01-08"):
+            tr.replay(bars, self.fail, "Never fits", expected_sessions=labels)
+        with self.assertRaisesRegex(ValueError, r"1 unexpected: 2025-01-09"):
+            tr.replay(bars, self.fail, "Never fits", expected_sessions=labels[:1])
+        with self.assertRaisesRegex(ValueError, "unique observed session dates"):
+            tr.require_session_schedule(bars, [labels[0], labels[0], labels[2]])
+
+    def test_rolling_replay_keeps_outputs_when_independent_schedule_matches(self):
+        path = next(EXAMPLES.glob("131_*.py"))
+        module = load(path)
+        frame, _ = saved(path)
+        result = module.explore(frame)
+        pd.testing.assert_frame_equal(result, module.explore(frame, expected_sessions=frame.Date))
+        scheduled = frame.Date.tolist()
+        with self.assertRaisesRegex(ValueError, scheduled[300]):
+            module.explore(frame.drop(index=300), expected_sessions=scheduled)
+
     def test_next_bar_changes_pnl_not_preopen_order(self):
         path = next(EXAMPLES.glob('135_*.py'))
         frame, _ = saved(path)

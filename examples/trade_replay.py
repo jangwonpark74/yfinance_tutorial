@@ -170,7 +170,23 @@ def account(days, fractions, fee_bp=FEE_BP):
     )
 
 
-def replay(frame, decide, score_name, *, refit=None, stress=False):
+def require_session_schedule(frame, expected_sessions):
+    """Require an exact match to a caller-supplied calendar for the entire input."""
+    observed = lab.daily_panel(frame).index
+    expected = lab.daily_panel(pd.DataFrame({"Date": expected_sessions})).index
+    missing = expected.difference(observed)
+    unexpected = observed.difference(expected)
+    if len(missing) or len(unexpected):
+        details = []
+        for label, dates in (("missing", missing), ("unexpected", unexpected)):
+            if len(dates):
+                details.append(f"{len(dates)} {label}: {', '.join(dates[:3])}")
+        raise ValueError("bar dates do not match supplied session schedule (" + "; ".join(details) + ")")
+
+
+def replay(frame, decide, score_name, *, refit=None, stress=False, expected_sessions=None):
+    if expected_sessions is not None:
+        require_session_schedule(frame, expected_sessions)
     days = signals(panel(frame), decide, refit)
     result = days[
         [
