@@ -1,4 +1,4 @@
-"""Estimate sensitivity to a benchmark
+r"""Estimate sensitivity to a benchmark
 
 How large was QQQ’s historical response to a one-unit move in SPY?
 
@@ -12,7 +12,8 @@ This is a short-window regression slope of raw returns, not a CAPM estimate with
 
 Theory
 ------
-Beta is a slope: covariance of QQQ with SPY divided by SPY’s variance. Equivalently, it is
+Beta is a slope: \(\beta=\operatorname{Cov}(r_{\mathrm{QQQ}},r_{\mathrm{SPY}})/\operatorname{Var}(r_{\mathrm{SPY}})\)
+on the same return pairs. Equivalently, it is
 their correlation times the ratio of QQQ volatility to SPY volatility on the same dates. If
 every QQQ return were exactly twice the corresponding varying SPY return, correlation would
 be one but beta would be two. That describes sensitivity to benchmark moves; a high beta
@@ -25,10 +26,14 @@ uncorrelated with the benchmark leaves the forward slope at 2 but lowers the rev
 from 0.50 to 0.25. Inverting the forward slope would wrongly give 0.50 in both cases.
 If the benchmark is constant, the forward slope and correlation are undefined; the
 reverse slope of that constant response is still zero if its predictor varies.
+This also holds for constant nonzero returns: a tiny positive variance
+from floating-point centering is not evidence of variation. Check for
+distinct observed predictor values before taking the ratio.
 """
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -52,13 +57,21 @@ def fetch():
 
 def paired_slope(response, predictor):
     """Slope with an intercept on the supplied common return pairs."""
+    if (not response.index.equals(predictor.index) or not response.index.is_unique
+            or not all(np.isfinite(x).fillna(False).all() for x in (response, predictor))):
+        raise ValueError("beta requires finite, aligned return pairs with unique dates")
+    if predictor.nunique() < 2:
+        return None
     variance = predictor.var()
-    return response.cov(predictor) / variance if variance > 0 else None
+    if not np.isfinite(variance) or variance <= 0:
+        return None
+    return 0.0 if response.nunique() == 1 else response.cov(predictor) / variance
 
 
 def explore(frame):
     prices = lab.usable_prices(lab.daily_panel(frame)[["QQQ", "SPY"]])
-    r = prices.pct_change(fill_method=None).dropna()
+    r = prices.pct_change(fill_method=None)
+    r = r.where(np.isfinite(r)).dropna()
     if len(r) < 3:
         raise ValueError("need at least three paired returns")
     beta = paired_slope(r["QQQ"], r["SPY"])

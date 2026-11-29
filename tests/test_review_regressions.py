@@ -448,6 +448,19 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(column=column):
                 self.assertTrue(pd.isna(week[column]))
 
+    def test_beta_constant_nonzero_predictor_is_unidentified(self):
+        slope = lesson(41).paired_slope
+        constant = pd.Series([0.1] * 7)
+        varying = pd.Series([-.1, .2, -.3, .4, -.5, .6, -.7])
+        self.assertIsNone(slope(varying, constant))
+        self.assertEqual(slope(constant, varying), 0.0)
+        near = pd.Series([0.1, 0.1 + 1e-14] * 4)
+        self.assertAlmostEqual(slope(near * 2, near), 2)
+        with self.assertRaisesRegex(ValueError, "finite, aligned"):
+            slope(varying, constant.iloc[::-1])
+        with self.assertRaisesRegex(ValueError, "finite, aligned"):
+            slope(varying, constant.astype("Float64").mask(constant.index == 3))
+
     def test_quarterly_distributions_do_not_sum_across_missing_events(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"], "Dividends": [0, np.nan, 1]}
