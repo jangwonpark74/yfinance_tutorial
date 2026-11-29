@@ -338,6 +338,25 @@ class EquityResearch(unittest.TestCase):
         frame.loc[friday, "Event time"] = "2025-11-28T12:55:00-05:00"
         self.assertNotIn("2025-11-28", explore(104, frame)["Date"].tolist())
 
+    def test_earnings_at_same_timestamp_does_not_establish_after_close_order(self):
+        from examples.practice_data import practice_frame
+
+        f = practice_frame(104)
+        date = "2025-11-28"
+        friday = f["Date"].eq(date)
+        expected = explore(104, f).set_index("Date").loc[date, "EPS surprise %"]
+        f.loc[friday, "Event time"] = "2025-11-28T18:00:00Z"
+        for tape in (f, f.loc[f["Date"].ne("2025-12-01")]):
+            row = explore(104, tape).set_index("Date").loc[date]
+            self.assertEqual(row["Gap status"], "Release/close order unresolved")
+            self.assertEqual(row["Next session"], "2025-12-01")
+            self.assertEqual(row["EPS surprise %"], expected)
+            self.assertTrue(row[["MSFT gap %", "QQQ gap %", "Relative gap pp"]].isna().all())
+        f.loc[friday, "Event time"] = "2025-11-28T18:00:01Z"
+        row = explore(104, f).set_index("Date").loc[date]
+        self.assertEqual(row["Gap status"], "Calculated")
+        self.assertAlmostEqual(row["Relative gap pp"], 2)
+
     def test_earnings_rejects_incomplete_or_inconsistent_supplied_calendar(self):
         from examples.practice_data import practice_frame
 
