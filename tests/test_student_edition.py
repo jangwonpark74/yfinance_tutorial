@@ -456,6 +456,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_shifted_channel_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/146_*.py")
+        case = subprocess.run([sys.executable, str(file), "--channel-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Closes at ceiling\s+105\s+100\s+100\.00\s+105\.00\s+Cash\s+False")
+        self.assertRegex(case.stdout, r"Closes above\s+105\s+103\s+100\.00\s+105\.00\s+Enter\s+False")
+
     def test_nested_momentum_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/149_*.py")
         case = subprocess.run([sys.executable, str(file), "--horizon-case"], cwd=self.unpacked,
