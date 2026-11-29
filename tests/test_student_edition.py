@@ -456,6 +456,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_failed_breakdown_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/143_*.py")
+        case = subprocess.run([sys.executable, str(file), "--reclaim-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Touch only\s+100\.00\s+0\.00\s+1\.00\s+Cash")
+        self.assertRegex(case.stdout, r"Closes below\s+100\.00\s+2\.00\s+-1\.00\s+Cash")
+        self.assertRegex(case.stdout, r"Reclaims, fills\s+100\.00\s+2\.00\s+0\.00\s+Enter\s+102\.00\s+101\.00\s+97\s+97")
+        self.assertRegex(case.stdout, r"Reclaims, gaps above\s+100\.00\s+2\.00\s+0\.00\s+Enter\s+102\.00\s+103\.00\s+97\s+0")
+
     def test_validation_gate_tie_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/132_*.py")
         case = subprocess.run([sys.executable, str(file), "--gate-tie-case"], cwd=self.unpacked,

@@ -16,6 +16,16 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_failed_breakdown_separates_breach_reclaim_and_execution(self):
+        module = load(next(EXAMPLES.glob("143_*.py")))
+        table = module.reclaim_case()
+        self.assertEqual(table["Prior floor USD"].tolist(), [100] * 4)
+        self.assertEqual(table[module.SCORE].tolist(), [0, 2, 2, 2])
+        self.assertEqual(table["Reclaim USD"].tolist(), [1, -1, 0, 0])
+        self.assertEqual(table["Rule state"].tolist(), ["Cash", "Cash", "Enter", "Enter"])
+        self.assertEqual(table["Requested"].tolist(), [0, 0, 97, 97])
+        self.assertEqual(table["Shares"].tolist(), [0, 0, 97, 0])
+
     def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
         module = load(next(EXAMPLES.glob("138_*.py")))
         tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})
