@@ -990,6 +990,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Closed Wednesday[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+0\s+5\.00")
         self.assertRegex(case.stdout, r"Missing Wednesday bar[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+1\s+NaN")
 
+    def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertIn("Illustrative P&L at the stop: $-200.00 (not a loss cap)", case.stdout)
+        self.assertIn("Opening mark: $-500.00 (not a fill)", case.stdout)
+        self.assertRegex(case.stdout, r"Stop-market\s+09:30:00 @ \$95\.00\s+09:30:01 @ \$94\.80\s+100\s+0\s+-520\.00\s+0\.00")
+        self.assertRegex(case.stdout, r"Stop-limit\s+09:30:00 @ \$95\.00\s+None\s+0\s+100\s+0\.00\s+-600\.00")
+
     def test_expectancy_case_counts_fills_and_idle_opportunities_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/53_payoff_expectancy.py", "--fee-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

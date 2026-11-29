@@ -442,7 +442,7 @@ How does an opening gap combine with the open-to-close move?
 
 **Financial cross-check:** Check the two dates before calling an opening gap overnight. Multiplying its growth factor by the session factor recovers the move between the observed closes, even across an omitted bar. Only the session leg belongs to the opening buyer.
 
-**Limit:** The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs.
+**Limit:** The close-to-open leg is an overnight return only if the two bars are consecutive trading sessions. Calendar days reveal the span, not whether an exchange holiday or an omitted bar explains it. These price moves exclude dividends, spreads and execution costs. A daily open is a mark, not evidence of an executable fill.
 
 ## Option-chain research
 
