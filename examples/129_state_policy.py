@@ -1,11 +1,11 @@
-"""Learn an intraday policy for each small-cap state
+r"""Learn an intraday policy for each small-cap state
 
 Is it preferable to stay in cash in particular combinations of volatility, range and volume?
 
 Fit three training clusters on trailing risk and volume features. Estimate the average next-session return in each training cluster, then freeze the centers and state payoffs.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Check whether the most profitable training state earns a positive net P/L on the test days assigned to it.
+Run --state-case. Hold the state assignment fixed and remove one training outcome at a time. Which omission flips the candidate order?
 
 A cluster ID is arbitrary. The payoff attached to a training cluster is not a stable economic regime premium. A simulated fill is not a broker transaction.
 
@@ -17,8 +17,26 @@ the policy attach the mean following session return to each training group. A te
 inherits that number from its nearest center, not from its own later payoff. Reordering the
 state IDs changes nothing if the payoffs move with them; a rare group with one large win,
 however, can have a very fragile entry signal.
+
+For state \(c\) with \(n_c\) training observations and mean payoff \(\bar r_c\),
+omitting an outcome \(r_j\) while holding assignments fixed yields
+\[
+\bar r_{c,-j}=\frac{n_c\bar r_c-r_j}{n_c-1}, \qquad n_c>1.
+\]
+On the fictional tape, one state has observed payoffs of −10, −10, −10 and
++90 bp. The full mean is +15 bp, higher than the strict fee hurdle of about
+10.005 bp. Omitting one of the −10 bp rows raises the mean to about +23.33 bp.
+Omitting the +90 bp row drops it to −10 bp, rejecting the same candidate.
+A fixed state assignment does not imply a stable estimate of its payoff.
+
+This is a training-only influence check, not a confidence interval, a refit
+of the cluster centers, or a recipe for deleting large returns from the model.
+It uses no new signal outcome and makes no claim about realized fills.
 """
 
+import sys
+
+import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
@@ -52,5 +70,21 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def state_case():
+    """Jackknife the training mean for a single fixed, fictional state."""
+    returns = pd.Series([-10, -10, -10, 90], index=pd.RangeIndex(1, 5))
+    rows = []
+    datasets = [("All observations", returns)]
+    datasets.extend((f"Omit session {session}", returns.drop(session)) for session in returns.index)
+    for name, history in datasets:
+        score = history.mean()
+        rows.append((name, len(history), score, score > tr.HURDLE))
+    return pd.DataFrame(rows, columns=["Case", "Training rows", SCORE, "Order"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--state-case"]:
+        print(f"Original synthetic teaching data | fixed state assignment | hurdle {tr.HURDLE:.3f} bp")
+        print(state_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

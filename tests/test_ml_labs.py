@@ -329,6 +329,13 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_fixed_rare_state_order_depends_on_one_training_payoff(self):
+        module = load(next(EXAMPLES.glob("129_*.py")))
+        audit = module.state_case()
+        self.assertEqual(audit["Training rows"].tolist(), [4, 3, 3, 3, 3])
+        np.testing.assert_allclose(audit[module.SCORE], [15, 70 / 3, 70 / 3, 70 / 3, -10])
+        self.assertEqual(audit["Order"].tolist(), [True, True, True, True, False])
+
     def test_frozen_isolation_cutoff_is_not_a_holdout_quota(self):
         module = load(next(EXAMPLES.glob("128_*.py")))
         audit = module.shift_case()
