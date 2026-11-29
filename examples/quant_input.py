@@ -62,7 +62,8 @@ def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
     """Apply a sparse, pre-decided opening allocation to close-to-close returns.
 
     Start in cash. Targets are post-fee weights; missing target dates mean hold,
-    not rebalance. Fees model bps per dollar of absolute risky notional change
+    not rebalance. A missing return or a missing weight inside a supplied target
+    row is invalid. Fees model bps per dollar of absolute risky notional change
     against pre-fee wealth (a proportional turnover approximation). Cash earns 0.
     Optionally expose the positive buy and sell legs on the same wealth base.
     """
@@ -72,7 +73,7 @@ def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
         or returns.index.hasnans
         or not returns.index.is_monotonic_increasing
         or not returns.columns.is_unique
-        or not np.isfinite(returns).all().all()
+        or not np.isfinite(returns).fillna(False).all().all()
         or (returns <= -1).any().any()
     ):
         raise ValueError("need unique ordered dates and finite returns greater than -1")
@@ -85,7 +86,7 @@ def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
         )
     if (
         targets.index.has_duplicates
-        or not np.isfinite(targets).all().all()
+        or not np.isfinite(targets).fillna(False).all().all()
         or (targets < 0).any().any()
         or (targets.sum(axis=1) > 1 + 1e-10).any()
     ):
