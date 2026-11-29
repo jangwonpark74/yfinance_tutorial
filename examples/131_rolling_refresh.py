@@ -2,10 +2,10 @@
 
 What information is a repeatedly refitted classifier actually allowed to use?
 
-At each block boundary take only the most recent 252 eligible labels and refit the classifier. Use the resulting probability throughout that block without updating its coefficients.
-Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
+At each 21-observation block boundary take only the most recent 252 eligible labels and refit the classifier. Use the resulting probability throughout that block without updating its coefficients.
+Translate the score into a cash allocation after the signal close. Replay the next observed bar using the published USD open and close.
 
-Compare Last fit outcome at the start and end of two adjacent blocks. Which data would have been unavailable to the earlier fit?
+Compare Last fit outcome at the start and end of two adjacent blocks. Which data would have been unavailable to the earlier fit? Run --calendar-case to see when a gap in the bar dates blocks the replay.
 
 Refreshing more often increases estimation noise and does not guarantee a faster or more profitable response. A simulated fill is not a broker transaction.
 
@@ -17,7 +17,24 @@ probability without changing those coefficients. Rolling the training window rem
 oldest data rather than merely adding new data. That can help when relationships drift, at
 the cost of fewer observations than an expanding fit. A loss realized today cannot
 retroactively change the probability used to trade today.
+
+By default, 21 means 21 observed evaluation bars. The data alone do not show whether
+an absent date was an exchange closure or a missing observation. Shifting across a
+missing scheduled bar would link the current signal to a later open and misstate the
+one-session design. For research on local inputs, pass expected_sessions to explore
+(or to the shared trade_replay.replay function): provide the complete independent list
+of ISO session dates for the full input period, including the training window. The
+guard refuses missing or unexpected bars before building features, labels or model fits.
+It does not fetch a calendar, infer closures, or prove intraday data completeness.
+
+In the fictional case the file has Tuesday and Thursday bars. If Wednesday was closed,
+the same two dates match the schedule. If Wednesday was a trading session, the guard
+withholds the replay. This checks dates only; two bars do not suffice to fit the model.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import trade_replay as tr
@@ -40,9 +57,31 @@ def decide(train, features):
     return p, p > 0.50
 
 
-def explore(frame):
-    return tr.replay(frame, decide, SCORE, refit=21)
+def explore(frame, *, expected_sessions=None):
+    return tr.replay(frame, decide, SCORE, refit=21, expected_sessions=expected_sessions)
+
+
+def calendar_case():
+    """One fictional gap, two calendars; check dates without attempting to fit."""
+    observed = ["2025-01-07", "2025-01-09"]
+    bars = pd.DataFrame({"Date": observed})
+    rows = []
+    for scenario, schedule in (
+        ("Wednesday closed", observed),
+        ("Wednesday scheduled", ["2025-01-07", "2025-01-08", "2025-01-09"]),
+    ):
+        try:
+            tr.require_session_schedule(bars, schedule)
+        except ValueError as error:
+            rows.append((scenario, "Refused", str(error)))
+        else:
+            rows.append((scenario, "Dates match", "Calendar check only"))
+    return pd.DataFrame(rows, columns=["Fictional calendar", "Date check", "Detail"])
 
 
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--calendar-case"]:
+        print("Original synthetic teaching data | no fitted model or execution")
+        print(calendar_case().to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
