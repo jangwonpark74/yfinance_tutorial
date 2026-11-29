@@ -56,8 +56,18 @@ class QuantLabs(unittest.TestCase):
         no_selloff = frame.copy()
         rising = [0.01] * 60 + [0.005, 0.0, 0.005] + [0.01] * 6
         no_selloff["SPY"] = 100 * np.r_[1, np.cumprod(1 + np.array(rising))]
-        with self.assertRaisesRegex(ValueError, "no eligible completed selloff"):
-            run(no_selloff)
+        audit = run(no_selloff).iloc[0]
+        self.assertEqual(audit[["Completed triggers", "Retained after spacing", "Incomplete triggers"]].tolist(),
+                         [0, 0, 0])
+        self.assertTrue(audit[["Event", "Entry", "Exit", "Trigger %", "Forward %"]].isna().all())
+        pending = run(frame.iloc[:64]).iloc[0]
+        self.assertEqual(pending["Completed triggers"], 0)
+        self.assertEqual(pending["Incomplete triggers"], 1)
+        self.assertTrue(pending[["Event", "Entry", "Exit", "Forward %"]].isna().all())
+        with self.assertRaisesRegex(ValueError, "60 prior returns"):
+            run(frame.iloc[:61])
+        case = lesson(89).completion_case()
+        np.testing.assert_allclose(case["Forward %"], [np.nan, np.nan, 5.0])
 
     def test_canary_net_and_gross_cutoffs_are_equivalent_at_exact_month_ends(self):
         from fractions import Fraction
