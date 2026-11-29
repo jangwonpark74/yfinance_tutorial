@@ -16,7 +16,12 @@ are stock and bond variances and c is their covariance. Setting the slope to zer
 (b − c) / (a + b − 2c). The denominator is the variance of the return difference: if the two
 returns move identically there is no curvature to identify a unique optimum. On a curved
 two-asset problem the long-only solution is the nearest feasible weight to that unconstrained
-minimum.
+minimum. Use the same labeled asset order for the weights and the covariance matrix;
+otherwise the weights can be correct while the reported risk is wrong. A common
+change of return units rescales every covariance but cannot change the optimal
+weights. Test curvature relative to the covariance scale, not against a fixed
+cutoff in the original units. Reject an invalid covariance rather than calling
+a materially negative quadratic form zero risk.
 With two fully invested assets and a 70% cap on each, the feasible stock weight
 is 30% to 70%. A floor at 30% stock therefore means the bond cap is binding.
 Compare the constrained volatility with the long-only minimum under identical
@@ -43,9 +48,26 @@ def fetch():
 def solve(s, cap=0.70):
     if not 0.5 <= cap <= 1:
         raise ValueError("two fully invested assets require a cap from 50% to 100%")
-    a, b, c = s.loc["SPY", "SPY"], s.loc["TLT", "TLT"], s.loc["SPY", "TLT"]
+    assets = ["SPY", "TLT"]
+    if (s.shape != (2, 2) or set(s.index) != set(assets)
+            or set(s.columns) != set(assets)):
+        raise ValueError("need covariance rows and columns labeled SPY and TLT")
+    matrix = s.loc[assets, assets].to_numpy(dtype=float, na_value=np.nan)
+    if not np.isfinite(matrix).all():
+        raise ValueError("need a finite covariance matrix")
+    scale = np.abs(matrix).max()
+    tolerance = 16 * np.finfo(float).eps
+    if scale == 0:
+        raise ValueError("no identifiable variance curvature")
+    matrix = matrix / scale
+    if not np.allclose(matrix, matrix.T, rtol=0, atol=tolerance):
+        raise ValueError("need a symmetric covariance matrix")
+    matrix = (matrix + matrix.T) / 2
+    if np.linalg.eigvalsh(matrix)[0] < -tolerance:
+        raise ValueError("need a positive semidefinite covariance matrix")
+    a, b, c = matrix[0, 0], matrix[1, 1], matrix[0, 1]
     denom = a + b - 2 * c
-    if denom <= 1e-15:
+    if denom <= tolerance:
         raise ValueError("no identifiable variance curvature")
     w = (b - c) / denom
     long_only = np.clip(w, 0, 1)
@@ -53,11 +75,10 @@ def solve(s, cap=0.70):
     long_bound = "SPY floor" if w < 0 else "TLT floor" if w > 1 else "None"
     cap_bound = ("Both caps" if cap == 0.5 else "TLT cap" if w < 1 - cap
                  else "SPY cap" if w > cap else "None")
-    matrix = s.to_numpy()
 
     def volatility(x):
         v = np.array([x, 1 - x])
-        return 100 * np.sqrt(max(0, 252 * (v @ matrix @ v)))
+        return 100 * np.sqrt(252) * np.sqrt(scale) * np.sqrt(max(0, v @ matrix @ v))
 
     reference = volatility(long_only)
     rows = []
