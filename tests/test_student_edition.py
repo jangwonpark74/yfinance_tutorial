@@ -1136,6 +1136,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Trigger close\s+0\s+0\s+1\s+NaN\s+NaN")
         self.assertRegex(case.stdout, r"Exit observed\s+1\s+1\s+0\s+-10\.00\s+5\.00")
 
+    def test_volatility_target_zero_fallbacks_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/97_capped_vol_target.py", "--zero-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Full exposure fallback[^\n]*0\.00\s+100\.00\s+0\.00\s+-12\.00")
+        self.assertRegex(case.stdout, r"Cash fallback[^\n]*0\.00\s+0\.00\s+0\.00\s+0\.00")
+
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--stop-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

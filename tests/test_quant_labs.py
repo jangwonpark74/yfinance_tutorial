@@ -912,6 +912,23 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(out.loc['Capped target', 'Leverage-needed days'], 0)
         self.assertTrue(pd.isna(out.loc['Buy and hold', 'Leverage-needed days']))
 
+    def test_identical_nonzero_returns_use_explicit_zero_volatility_fallback(self):
+        lab = lesson(97)
+        moves = pd.Series([-.02, .01, -.035, .002] + [.001] * 22 + [-.12])
+        audit = lab.sizing(moves)
+        self.assertTrue(audit.loc[26, "Zero estimate"])
+        self.assertFalse(audit.loc[26, "Leverage needed"])
+        self.assertEqual(audit.loc[26, "Asset estimate"], 0)
+        self.assertEqual(audit.loc[26, "Exposure"], 1)
+        changed = moves.copy()
+        changed.iloc[-1] = .12
+        pd.testing.assert_frame_equal(audit, lab.sizing(changed))
+        case = lab.zero_case()
+        self.assertEqual(case["Exposure %"].tolist(), [100, 0])
+        self.assertEqual(case["Earned return %"].tolist(), [-12, 0])
+        self.assertTrue((case["Estimate ends"] < case["Execution close"]).all())
+        self.assertTrue((case["Execution close"] < case["Earned return ends"]).all())
+
     def test_volatility_sizing_discloses_cap_shortfall_and_lag(self):
         calculator = lesson(97)
         returns = pd.Series(np.resize([0.001, -0.001], 30))
