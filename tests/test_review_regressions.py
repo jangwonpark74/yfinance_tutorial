@@ -664,6 +664,13 @@ class ReviewRegressions(unittest.TestCase):
                     row = lesson(44).explore(changed).iloc[0]
                     self.assertTrue(pd.isna(row["Volume / OI"]))
 
+    def test_declining_annualized_iv_can_have_a_larger_horizon_move(self):
+        rows = lesson(46).horizon_case()
+        self.assertEqual(rows["Annualized IV %"].tolist(), [30, 20])
+        np.testing.assert_allclose(
+            rows["Cumulative variance (decimal squared)"], [.3**2 * 7/365, .2**2 * 30/365])
+        np.testing.assert_allclose(rows["Horizon move scale %"], [4.1545485883, 5.7338217908])
+
     def test_paired_iv_refuses_a_nullable_strike_instead_of_pairing_on_it(self):
         frame = pd.DataFrame({
             "Expiry": "2025-01-17", "Side": ["call", "put"],

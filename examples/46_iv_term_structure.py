@@ -6,7 +6,7 @@ Calculate calendar days to each SPY expiry in the New York timezone; choose dist
 For each expiry use the listed call strike closest to that chain’s underlying price. A put-only strike and an attractive IV reading cannot decide the call selection.
 Show actual days, selected strike and quoted call IV. The targets are labels, not promises of exact 7- and 30-day contracts.
 
-Make the chosen call’s IV unavailable. Confirm that the comparison remains blank instead of selecting a farther strike with a usable reading.
+Make the chosen call’s IV unavailable. Confirm that the comparison remains blank instead of selecting a farther strike with a usable reading. Then run --horizon-case: which expiry has a lower annualized quote but a larger move scale?
 
 Snapshots across expiries are not simultaneous. This compares observed listed maturities, not interpolated constant-maturity volatility.
 
@@ -21,7 +21,19 @@ Choose the nearest listed call using strike and spot only, with ties going to
 the lower strike. If its IV is unusable, keep the chosen contract and leave
 the comparison blank. Replacing it after seeing IV would change the
 moneyness of the term comparison.
+
+The optional fictional comparison uses 7 calendar days at 30% annualized IV
+and 30 days at 20%. With an illustrative 365-day year and annualized volatility
+\(\sigma\) in decimal units, cumulative variance is \(w=\sigma^2 d/365\)
+and the move scale is \(\sqrt{w}\). The seven-day move scale is 4.15%;
+the 30-day scale is 5.73% despite the lower annualized quote. These are
+directionless scales, not probability bounds. The live snapshots can use
+different strikes and observation times, so do not subtract their individual
+call variances to infer a forward variance rate. Lab 158 separately applies
+time scaling to a Cboe volatility index, not a single option.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -76,5 +88,21 @@ def explore(frame):
     ].sort_values(["Days", "Expiry"]).reset_index(drop=True)
 
 
+def horizon_case():
+    """Compare total move scales under two fictional annualized volatility quotes."""
+    days = pd.Series([7, 30])
+    iv = pd.Series([0.30, 0.20])
+    variance = iv.pow(2) * days / 365
+    return pd.DataFrame({
+        "Calendar days": days,
+        "Annualized IV %": 100 * iv,
+        "Cumulative variance (decimal squared)": variance,
+        "Horizon move scale %": 100 * variance.pow(0.5),
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--horizon-case"]:
+        print(horizon_case().to_string(index=False, float_format="{:.6f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
