@@ -286,6 +286,28 @@ class StudentEdition(unittest.TestCase):
         self.assertTrue(pd.isna(rows.at["+1q", "Range / avg %"]))
         self.assertEqual(rows.at["0y", "Range / avg %"], 0)
 
+    def test_paired_iv_normalizes_strike_and_rejects_aliased_duplicate_in_extracted_course(self):
+        data = json.loads((self.unpacked / "samples/45_paired_iv.json").read_text())
+        strike = data["columns"].index("strike")
+        first = data["rows"][0]
+        exact = float(first[strike])
+        first[strike] = format(exact, ".12f")
+        with TemporaryDirectory() as folder:
+            edited, export = Path(folder) / "mixed.json", Path(folder) / "paired.csv"
+            edited.write_text(json.dumps(data))
+            cmd = [sys.executable, "examples/45_paired_iv.py", "--input", str(edited)]
+            subprocess.run([*cmd, "--csv", str(export)], cwd=self.unpacked, check=True,
+                           capture_output=True, text=True, timeout=15)
+            paired = pd.read_csv(export)
+            self.assertEqual(int(paired["strike"].eq(exact).sum()), 1)
+            repeat = first.copy()
+            repeat[strike] = exact
+            data["rows"].append(repeat)
+            edited.write_text(json.dumps(data))
+            proc = subprocess.run(cmd, cwd=self.unpacked, capture_output=True, text=True, timeout=15)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("duplicate contract key after strike normalization", proc.stderr)
+
     def test_option_interest_case_has_identical_snapshots_in_extracted_course(self):
         run = subprocess.run([sys.executable, "examples/44_option_activity.py", "--interest-case"],
                              cwd=self.unpacked, check=True, capture_output=True,

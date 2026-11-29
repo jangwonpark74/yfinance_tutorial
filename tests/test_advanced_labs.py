@@ -213,11 +213,17 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(pd.isna(row['QQQ beta vs SPY']))
 
     def test_iv_gap_compares_only_matching_contracts(self):
-        f = pd.DataFrame({'Expiry': ['A','A','B'], 'strike': [100]*3, 'Side': ['call','put','put'],
+        first, second = "2025-01-17", "2025-01-24"
+        f = pd.DataFrame({'Expiry': [first, first, second], 'strike': [100, "100.00", 100], 'Side': ['call','put','put'],
                           'impliedVolatility': [0.20, 0.24, 0.29]})
         gap = explore(45, f).set_index('Expiry')['Put minus call pp']
-        self.assertAlmostEqual(gap['A'], 4)
-        self.assertTrue(pd.isna(gap['B']))
+        self.assertAlmostEqual(gap[first], 4)
+        self.assertTrue(pd.isna(gap[second]))
+        repeat = f.iloc[[0]].assign(strike="100.0", impliedVolatility=0.25)
+        with self.assertRaisesRegex(ValueError, "duplicate contract key"):
+            explore(45, pd.concat([f, repeat], ignore_index=True))
+        with self.assertRaisesRegex(ValueError, "invalid expiry"):
+            explore(45, f.assign(Expiry="2025-02-29"))
 
     def test_capstone_suppresses_only_metrics_that_depend_on_failed_coverage(self):
         f = pd.DataFrame({'Date': pd.date_range('2025-01-01', periods=21).strftime('%Y-%m-%d'),
@@ -254,7 +260,7 @@ class AdvancedLabs(unittest.TestCase):
             explore(50, duplicated)
 
     def test_near_zero_iv_is_visible_but_not_a_comparable_estimate(self):
-        f = pd.DataFrame({'Expiry': 'A', 'Side': ['call','put'] * 3,
+        f = pd.DataFrame({'Expiry': '2025-01-17', 'Side': ['call','put'] * 3,
                           'strike': [100,100,101,101,102,102], 'Spot': 100, 'Days': 7,
                           'Target': 7, 'bid': 1., 'ask': 2.,
                           'impliedVolatility': [1e-5,.20,.25,1e-6,.00002,.02]})
