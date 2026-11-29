@@ -163,7 +163,7 @@ READINGS = {
         'At {Date}, the shorter window gives {10-day vol %}% annualized volatility and the longer one gives {20-day vol %}%. Both end on this date: their difference reflects which earlier returns are included, not two different annualization rules.'),
     '38_drawdown': Reading(
         'The input is a chronological history of adjusted closes, not just the highest and lowest prices in the window. You need the path because a later peak cannot have been the reference price for an earlier day.',
-        '`cummax()` carries forward the highest price seen up to each row. Dividing that row’s close by its running peak gives the fraction of peak value still present. Subtract one to express the shortfall. Only then sort on drawdown: sorting prices first would destroy the chronology needed to form the peaks.',
+        '`cummax()` finds the highest usable close seen so far. Carry that peak over a missing mark but leave that day’s drawdown blank. Divide each usable close by its running peak and subtract one. Only then rank those drawdowns; sorting prices first destroys the chronology.',
         'On {Date}, compare the adjusted close of ${Adj Close} with its running peak of ${Running peak}. The drawdown is {Drawdown %}%; this measures distance from that peak, not the change since the preceding session.'),
     '39_true_range': Reading(
         'High and low describe the current session only. Keeping the Close column across dates makes it possible to include a jump between the preceding close and today’s traded range without needing a separate overnight dataset.',
