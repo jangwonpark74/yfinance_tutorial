@@ -915,6 +915,13 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_gap_requires_consecutive_scheduled_sessions_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--schedule-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Closed Wednesday[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+0\s+5\.00")
+        self.assertRegex(case.stdout, r"Missing Wednesday bar[^\n]*2\s+5\.00\s+5\.00\s+10\.25\s+10\.25\s+1\s+NaN")
+
     def test_expectancy_case_counts_fills_and_idle_opportunities_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/53_payoff_expectancy.py", "--fee-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
