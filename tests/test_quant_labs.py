@@ -651,6 +651,24 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(changed["Later path 1 daily vol %"],
                                    3 * result["Later path 1 daily vol %"])
 
+    def test_shrinkage_cannot_restore_a_constant_assets_variance(self):
+        lab = lesson(76)
+        case = lab.rank_case()
+        self.assertEqual(case["Numerical rank"].tolist(), [1, 2, 2, 1, 1, 1])
+        np.testing.assert_allclose(case["Condition number"], [np.nan, 3, 1, np.nan, np.nan, np.nan])
+        np.testing.assert_allclose(case["Smallest eigenvalue"], [0, 0.5, 1, 0, 0, 0])
+        for unit in (1e-22, 1, 1e22):
+            near_singular = unit * np.diag([1.0, 1e-17])
+            condition, _, rank = lab.condition_audit(near_singular)
+            self.assertTrue(np.isnan(condition))
+            self.assertEqual(rank, 1)
+            condition, _, rank = lab.condition_audit(unit * np.diag([1.0, 0.5]))
+            self.assertAlmostEqual(condition, 2)
+            self.assertEqual(rank, 2)
+        frame = pd.DataFrame({"Date": ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"],
+                              "Varying": [8, 10, 9, 13], "Constant returns": [27, 18, 12, 8]})
+        self.assertTrue(lab.explore(frame)["Condition number"].isna().all())
+
     def test_pca_uses_the_same_observations_to_show_scale_effects(self):
         # Exact binary fractions give orthogonal returns and a 4:1 variance ratio.
         low = [0.0625, 0.0625, -0.0625, -0.0625]
