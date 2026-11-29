@@ -938,6 +938,14 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_missing_close_withholds_realized_volatility_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/37_realized_volatility.py", "--gap-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-01-21\s+NaN\s+NaN\s+50\.20")
+        self.assertRegex(case.stdout, r"2025-02-04\s+0\.00\s+NaN")
+        self.assertRegex(case.stdout, r"2025-02-18\s+0\.00\s+0\.00")
+
     def test_carried_peak_changes_early_drawdown_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/38_drawdown.py", "--peak-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
