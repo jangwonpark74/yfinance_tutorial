@@ -329,6 +329,15 @@ class MachineLearningLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated probabilities"):
             lab.reliability(pd.Series([.5], index=[None]), pd.Series([1], index=[None]))
 
+    def test_higher_residual_quantile_jumps_on_a_small_calibration_tape(self):
+        module = load(next(EXAMPLES.glob("126_*.py")))
+        audit = module.buffer_case()
+        self.assertEqual(audit["Buffer bp"].tolist(), [50, 90])
+        self.assertEqual(audit["Buffered return bp"].tolist(), [-35, -75])
+        np.testing.assert_allclose(audit["Allocation %"], [100, 7500 / (75 + module.tr.HURDLE)])
+        self.assertEqual(module.residual_buffer([-20, -10], .95), 0)
+        self.assertEqual(module.residual_buffer([10, 20], .90), module.residual_buffer([10, 20], .95))
+
     def test_break_even_probability_depends_on_payoff_and_fees(self):
         module = load(next(EXAMPLES.glob("124_*.py")))
         case = module.payoff_case()
