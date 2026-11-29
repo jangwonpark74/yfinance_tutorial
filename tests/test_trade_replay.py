@@ -53,6 +53,30 @@ class TradeReplay(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'complete positive'):
             tr.panel(frame)
 
+    def test_nullable_missing_bar_is_rejected_before_calculating_features_or_labels(self):
+        dates = ["2025-01-02", "2025-01-03"]
+        frame = pd.DataFrame(dict(Date=dates, Ticker="SPY", Open=100., High=102.,
+                                  Low=98., Close=101., Volume=500.) | {"Adj Close": 100.})
+        typed = frame.astype(dict.fromkeys(tr.FIELDS, "Float64"))
+        self.assertEqual(tr.checked_bars(typed).index.tolist(), dates)
+        for field in tr.FIELDS:
+            invalid = typed.copy()
+            invalid.at[0, field] = pd.NA
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "complete positive"):
+                tr.panel(invalid)
+
+    def test_nullable_execution_prices_are_rejected_even_when_no_order_is_requested(self):
+        days = pd.DataFrame({"Signal close USD": [100.], "Open USD": [101.],
+                             "Close USD": [102.]}, dtype="Float64")
+        self.assertEqual(tr.account(days, [0]).at[0, "Equity USD"], tr.START_USD)
+        for field in days:
+            invalid = days.copy()
+            invalid.at[0, field] = pd.NA
+            with self.subTest(field=field), self.assertRaisesRegex(
+                ValueError, "finite positive signal and execution prices"
+            ):
+                tr.account(invalid, [0])
+
     def test_exported_ledgers_reconcile_to_source_bars_and_summary(self):
         for group, ids in [('ml', range(112, 136)), ('strategy', range(136, 151))]:
             self.check_ledgers(group, ids)

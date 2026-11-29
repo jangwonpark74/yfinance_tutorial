@@ -42,14 +42,17 @@ def bars(symbol):
     return lab.dated(data).assign(Ticker=symbol)
 
 
+def complete_positive(values):
+    """Do not let nullable pandas boolean reductions skip a missing price."""
+    finite_positive = (np.isfinite(values) & values.gt(0)).fillna(False)
+    return finite_positive.all().all()
+
+
 def checked_bars(frame):
     if frame.Ticker.nunique(dropna=False) != 1 or frame.Ticker.isna().any():
         raise ValueError("expected one identified ticker")
     p = lab.daily_panel(frame)
-    if (
-        not np.isfinite(p[FIELDS]).all().all()
-        or (p[FIELDS] <= 0).any().any()
-    ):
+    if not complete_positive(p[FIELDS]):
         raise ValueError("need unique dates and complete positive market bars")
     if (
         (p.Low > p[["Open", "Close"]].min(axis=1))
@@ -120,7 +123,7 @@ def signals(rows, decide, refit=None):
 def account(days, fractions, fee_bp=FEE_BP):
     """Pre-size a 2%-above-close opening limit; unfilled orders expire. Flat each night."""
     prices = days[["Signal close USD", "Open USD", "Close USD"]]
-    if not np.isfinite(prices).all().all() or (prices <= 0).any().any():
+    if not complete_positive(prices):
         raise ValueError("need finite positive signal and execution prices")
     if isinstance(fractions, pd.Series) and not fractions.index.equals(days.index):
         raise ValueError("allocation dates must match the execution rows in order")
