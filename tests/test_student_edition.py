@@ -915,6 +915,13 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Funded shift estimate pp"].sum(), 0)
         self.assertTrue((rows["Funded shift exact pp"] + 1e-10 >= rows["Funded shift estimate pp"]).all())
 
+    def test_carried_peak_changes_early_drawdown_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/38_drawdown.py", "--peak-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"2025-01-07\s+90\s+100\s+120\s+-10\.00\s+-25\.00")
+        self.assertRegex(case.stdout, r"2025-01-09\s+125\s+125\s+125\s+0\.00\s+0\.00")
+
     def test_gap_requires_consecutive_scheduled_sessions_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/42_overnight_session.py", "--schedule-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

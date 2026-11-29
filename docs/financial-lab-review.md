@@ -402,7 +402,7 @@ How far below its earlier high did QQQ trade inside this sample?
 
 **Financial cross-check:** Locate the prior peak as well as the trough. Two rows near the bottom may belong to one episode; the six deepest dates are not six independent crashes.
 
-**Limit:** The window starts with no knowledge of preceding peaks. This is sample drawdown, not lifetime maximum drawdown.
+**Limit:** The default window has no knowledge of preceding peaks. This is sample drawdown, not lifetime maximum drawdown.
 
 ### 39. Measure range including overnight gaps
 
