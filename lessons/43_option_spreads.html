@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Compare spreads on a common scale"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An option buyer can lose money immediately without any change in the underlying stock: buying at the ask and selling back at the bid crosses the spread. The same few cents matter much more on a low-priced contract than on an expensive one.</p><p><strong>How to read this example.</strong> Compare each spread with the middle of its own two quotes. A wide percentage spread warns that entering and leaving could consume a meaningful part of a gain. A midpoint on the screen is not a promise that either order would fill there.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> On the synthetic tape, find a narrow-looking quote whose two sides were not usable at the decision time. On the historical tape, convert the full relative spread back to dollars without assuming the displayed prices were executable.</p></section>
-<section id="theory"><h2>Theory behind the example</h2><p>A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a $2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full distance from bid to ask relative to a common reference. Someone marking a single purchase at mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides if the quote stays unchanged.</p><p>The fictional tape supplies the times when each side was visible to the desk; the last trade time is not a bid or ask timestamp. The classroom policy keeps a quote only if both sides were available by the decision, neither is older than 60 seconds, and the timestamps are no more than 10 seconds apart. These thresholds are not a venue rule. Keep the raw prices and failure reason even when the spread is withheld. With no side timestamps the historical and live examples show arithmetic on displayed prices only, not a freshness test.</p></section>
+<section id="theory"><h2>Theory behind the example</h2><p>A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a $2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full distance from bid to ask relative to a common reference. Someone marking a single purchase at mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides if the quote stays unchanged.</p><p>The fictional tape supplies the times when each side was visible to the desk; the last trade time is not a bid or ask timestamp. The classroom policy keeps a quote only if both sides were available by the decision, neither is older than 60 seconds, and the timestamps are no more than 10 seconds apart. These thresholds are not a venue rule. Keep the raw prices and failure reason even when the spread is withheld. With no side timestamps the historical and live examples show arithmetic on displayed prices only, not a freshness test.</p><p>The optional depth case gives three fictional books the same $4.90 bid and $5.10 ask. A ten-contract buy could average $5.10 or $5.24 if it can fill from the shown offers. When only five contracts are shown within the $5.30 limit, the exercise reports five unfilled; it does not assume the rest trade at the last known offer. Premium dollars use a 100-share multiplier in this fixture. This is a displayed-depth replay with no queue or changing quotes, not permission to infer available size from a yfinance chain or a guarantee of an actual fill.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Bid-ask spread / midpoint</dt><dd>The quoted ask minus bid is the spread; their average is the midpoint. A bid of 2 and ask of 2.20 give a 0.20 spread around a 2.10 midpoint.</dd><dt>Relative spread</dt><dd>Spread divided by midpoint, shown as a percentage. It compares quoted friction across options with different premium levels; the midpoint is not a guaranteed fill.</dd><dt>Crossed / invalid quote</dt><dd>An ask below bid is crossed, and a missing or nonpositive bid fails this lab’s usability rule. Such rows stay visible with undefined spread percentages.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 43</p>
@@ -344,7 +344,41 @@
 46
 47
 48
-49</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">near_strikes</span>
@@ -391,9 +425,39 @@
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">depth_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Replay ten contracts against fictional offers at or below 530 cents."""</span>
+    <span class="n">order_size</span><span class="p">,</span> <span class="n">limit_cents</span><span class="p">,</span> <span class="n">multiplier</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">530</span><span class="p">,</span> <span class="mi">100</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">levels</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"At top"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+        <span class="p">(</span><span class="s2">"Sweep within limit"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">530</span><span class="p">,</span> <span class="mi">7</span><span class="p">)]),</span>
+        <span class="p">(</span><span class="s2">"Insufficient within limit"</span><span class="p">,</span> <span class="p">[(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">530</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]),</span>
+    <span class="p">):</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="n">order_size</span>
+        <span class="n">premium_cents</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">price</span><span class="p">,</span> <span class="n">available</span> <span class="ow">in</span> <span class="n">levels</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">price</span> <span class="o">&gt;</span> <span class="n">limit_cents</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">quantity</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">remaining</span><span class="p">,</span> <span class="n">available</span><span class="p">)</span>
+            <span class="n">premium_cents</span> <span class="o">+=</span> <span class="n">price</span> <span class="o">*</span> <span class="n">quantity</span>
+            <span class="n">remaining</span> <span class="o">-=</span> <span class="n">quantity</span>
+        <span class="n">filled</span> <span class="o">=</span> <span class="n">order_size</span> <span class="o">-</span> <span class="n">remaining</span>
+        <span class="n">average</span> <span class="o">=</span> <span class="n">premium_cents</span> <span class="o">/</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">filled</span><span class="p">)</span> <span class="k">if</span> <span class="n">filled</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="mf">4.90</span><span class="p">,</span> <span class="mf">5.10</span><span class="p">,</span> <span class="n">order_size</span><span class="p">,</span> <span class="n">filled</span><span class="p">,</span> <span class="n">remaining</span><span class="p">,</span> <span class="n">average</span><span class="p">,</span>
+                     <span class="n">premium_cents</span> <span class="o">*</span> <span class="n">multiplier</span> <span class="o">//</span> <span class="mi">100</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Book"</span><span class="p">,</span> <span class="s2">"Bid"</span><span class="p">,</span> <span class="s2">"Ask"</span><span class="p">,</span> <span class="s2">"Requested"</span><span class="p">,</span> <span class="s2">"Filled"</span><span class="p">,</span> <span class="s2">"Unfilled"</span><span class="p">,</span>
+        <span class="s2">"Average filled price"</span><span class="p">,</span> <span class="s2">"Premium paid USD"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare a $0.10 spread on a $1 option and on a $10 option. Then replay the synthetic tape: what happens when the bid is older than the ask?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--depth-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">depth_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>First replay the timestamp checks. Then run --depth-case: if three books have the same best quotes, what changes when you ask to buy ten contracts?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Historical and live inputs do not establish when either side was available. Even a timestamp-qualified spread does not establish displayed size, quote persistence or a fill.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/42_overnight_session.html">← Reconcile opening gaps and session moves</a><a class="" href="../lessons/44_option_activity.html">Next: Separate trading volume from open interest →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
