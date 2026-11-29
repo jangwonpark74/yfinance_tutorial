@@ -105,6 +105,7 @@ class StudentEdition(unittest.TestCase):
             historical = (ROOT / lesson).read_text().split('<section id="theory"', 1)[1].split('</section>', 1)[0]
             shipped = (self.unpacked / lesson).read_text()
             self.assertIn('<section id="theory"' + historical + '</section>', shipped)
+            self.assertTrue(historical.startswith('><h2>How the example works</h2>'), path.name)
             # Read the lesson author's limit, not the renderer that we are testing.
             doc = ast.get_docstring(ast.parse(path.read_text())) or ''
             caution = doc.partition('\n\nTheory\n------')[0].split('\n\n')[-1]
