@@ -55,7 +55,7 @@ CHECKS = {
     ),
     '14_profit_margins': (
         'Gap pp',
-        'Translate the gross-to-operating gap into cents per sales dollar. Then reconcile the annual dollar change with the sales and margin effects. Missing comparable years do not become a two-year annual bridge.',
+        'Translate the gross-to-operating gap into cents per sales dollar. Reconcile the annual dollar change with both effects when both margins are available. Remove one revenue figure: the effects should disappear, but the reported income difference should remain. Missing fiscal years do not become a two-year annual bridge.',
     ),
     '15_liquidity': (
         'Current ratio',

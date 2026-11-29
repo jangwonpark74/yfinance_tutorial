@@ -22,18 +22,34 @@ class EquityResearch(unittest.TestCase):
         self.assertAlmostEqual(rows.at["2024-06-30", "Operating margin %"], 22)
         self.assertAlmostEqual(rows.at["2025-06-30", "Op income change USD bn"], 7)
 
-    def test_operating_bridge_does_not_roll_a_changed_fiscal_end_or_reuse_invalid_sales(self):
+    def test_operating_bridge_does_not_roll_a_changed_fiscal_end(self):
         from examples.practice_data import practice_frame
 
         frame = practice_frame(14).iloc[:2].copy()
         frame["Fiscal end"] = ["2023-02-28", "2024-02-29"]
         result = explore(14, frame)
         self.assertTrue(result["Op income change USD bn"].isna().all())
-        frame["Fiscal end"] = ["2023-02-28", "2024-02-28"]
-        frame.loc[frame.index[0], "TotalRevenue"] = 0
-        self.assertTrue(explore(14, frame)["Op income change USD bn"].isna().all())
         with self.assertRaisesRegex(ValueError, "unique observed"):
             explore(14, pd.concat([frame, frame.iloc[[0]]], ignore_index=True))
+
+    def test_reported_operating_change_does_not_require_sales(self):
+        frame = pd.DataFrame({
+            "Fiscal end": ["2023-06-30", "2024-06-30"],
+            "TotalRevenue": pd.Series([120e9, 100e9], dtype="Float64"),
+            "GrossProfit": [50e9, 40e9],
+            "OperatingIncome": pd.Series([24e9, -1e9], dtype="Float64"),
+        })
+        for invalid_sales in (0, pd.NA, -10, float("inf")):
+            for year in (0, 1):
+                with self.subTest(sales=invalid_sales, year=year):
+                    case = frame.copy()
+                    case.loc[year, "TotalRevenue"] = invalid_sales
+                    result = explore(14, case).iloc[-1]
+                    self.assertAlmostEqual(result["Op income change USD bn"], -25)
+                    self.assertTrue(pd.isna(result["Sales effect USD bn"]))
+                    self.assertTrue(pd.isna(result["Margin effect USD bn"]))
+        frame.loc[0, "OperatingIncome"] = pd.NA
+        self.assertTrue(pd.isna(explore(14, frame).iloc[-1]["Op income change USD bn"]))
 
     def test_target_distance_bridge_separates_quote_and_target_changes(self):
         from examples.practice_data import practice_frame
