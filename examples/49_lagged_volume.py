@@ -6,7 +6,7 @@ Retrieve one month of SPY daily volume and sort observations chronologically.
 Shift by one bar before taking the five-observation median. The day under evaluation must not affect its own baseline.
 Divide current observed volume by the positive prior median. A value above one means more volume than the recent baseline.
 
-Multiply the last regular day’s volume by ten. Its ratio should change but its prior median should not.
+Multiply the last regular day’s volume by ten. Its ratio should change but its prior median should not. Run the optional --case to see how a split can make equal activity look like a volume surge.
 
 A partial session and an early close mechanically reduce volume. The final volume is not available at the start of the session.
 
@@ -25,8 +25,19 @@ multiple. A missing volume in a regular row invalidates the affected five-row ba
 The default price-provider replay has no session labels and remains an observed-bar benchmark.
 Fully absent dates require an external calendar to detect and an intraday ratio needs
 historical cumulative volume measured at the same elapsed session time.
+
+The optional case evaluates the first completed session after a fictional 2-for-1 split.
+A prior median of 100 old shares is 200 in the new share unit. Comparing today’s 200 new
+shares directly with 100 old shares reports 2×; comparing in the same units reports 1×.
+The same displayed 100-to-200 comparison could mean a real doubling if the prior 100
+is already in the new unit. Doubling that already-restated baseline would hide the real
+increase. Confirm the volume basis from the data source before adjusting it. The default
+Yahoo replay uses reported volume and does not assume or infer its split basis.
 """
 
+import sys
+
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -59,5 +70,30 @@ def explore(frame):
     return f.tail(6)
 
 
+def split_volume_case():
+    """Compare two fictional volume tapes at a known 2-for-1 event."""
+    dates = pd.bdate_range("2025-03-03", periods=6).strftime("%Y-%m-%d")
+    split_ratio, displayed_prior, current = 2, 100, 200
+
+    def event_multiple(prior):
+        tape = pd.DataFrame({"Date": dates, "Volume": [prior] * 5 + [current],
+                             "Session type": "regular"})
+        return explore(tape)["Volume multiple"].iloc[-1]
+
+    converted_prior = displayed_prior * split_ratio
+    unconverted = event_multiple(displayed_prior)
+    converted = event_multiple(converted_prior)
+    return pd.DataFrame([
+        ("Prior volume in old shares", displayed_prior, current, converted_prior,
+         converted, unconverted),
+        ("Prior volume already in new shares", displayed_prior, current, displayed_prior,
+         unconverted, converted),
+    ], columns=["Declared prior basis", "Displayed prior median", "Current new shares",
+                "Prior median in new shares", "Comparable multiple", "Wrong-basis multiple"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--case"]:
+        print(split_volume_case().to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
