@@ -51,6 +51,13 @@ class EquityResearch(unittest.TestCase):
         frame.loc[0, "OperatingIncome"] = pd.NA
         self.assertTrue(pd.isna(explore(14, frame).iloc[-1]["Op income change USD bn"]))
 
+    def test_convertible_inclusion_compares_both_numerator_and_denominator(self):
+        rows = load(EXAMPLES / "17_share_dilution.py").convertible_case().set_index("Case")
+        self.assertEqual(rows["Potential shares mn"].tolist(), [25] * 4)
+        self.assertEqual(rows["Include?"].tolist(), [True, False, False, False])
+        self.assertEqual(rows["If-converted EPS USD"].tolist(), [.88, 1, 1.04, -.72])
+        self.assertEqual(rows["Illustrative diluted EPS USD"].tolist(), [.88, 1, 1, -1])
+
     def test_target_distance_bridge_separates_quote_and_target_changes(self):
         from examples.practice_data import practice_frame
 
