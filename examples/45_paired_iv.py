@@ -46,7 +46,7 @@ def explore(frame):
     strike = pd.to_numeric(frame["strike"], errors="coerce")
     keys_ok = (lab.valid_session_dates(frame["Expiry"]) & strike.gt(0) & strike.lt(float("inf"))
                & frame["Side"].isin(["call", "put"]))
-    if not keys_ok.all():
+    if not keys_ok.fillna(False).all():
         raise ValueError("invalid expiry, side or strike; cannot pair contract")
     keyed = frame.assign(strike=strike)
     if keyed.duplicated(["Expiry", "strike", "Side"]).any():
