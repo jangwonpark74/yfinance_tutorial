@@ -1,9 +1,9 @@
-"""Compare spreads on a common scale
+r"""Compare spreads on a common scale
 
 How wide is each near-the-money call spread relative to its own midpoint?
 
 Take a small set of strikes near the reported underlying price at the first available expiry.
-Require both quotes, a strictly positive bid, and an ask at least as large as the bid.
+Check both sides for missing or nonfinite prices, a nonpositive bid, and a crossed market.
 Divide ask minus bid by the midpoint. The student tape also screens both quote timestamps against a stated decision time.
 
 First replay the timestamp checks. Then run --depth-case: if three books have the same best quotes, what changes when you ask to buy ten contracts?
@@ -14,7 +14,8 @@ Theory
 ------
 A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a
 $2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full
-distance from bid to ask relative to a common reference. Someone marking a single purchase at
+distance from bid to ask relative to a common reference: for bid \(b\) and
+ask \(a\), the spread fraction is \((a-b)/(b+(a-b)/2)\). Someone marking a single purchase at
 mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides
 if the quote stays unchanged.
 
@@ -22,8 +23,10 @@ The fictional tape supplies the times when each side was visible to the desk;
 the last trade time is not a bid or ask timestamp. The classroom policy keeps
 a quote only if both sides were available by the decision, neither is older
 than 60 seconds, and the timestamps are no more than 10 seconds apart.
-These thresholds are not a venue rule. Keep the raw prices and failure reason
-even when the spread is withheld. With no side timestamps the historical and
+These thresholds are not a venue rule. Report price and time failures
+separately: quotes can be recent but crossed. Keep raw prices and failure
+reasons even when the spread is withheld. Equal positive quotes are locked,
+not crossed, and the price arithmetic yields zero. With no side timestamps the historical and
 live examples show arithmetic on displayed prices only, not a freshness test.
 
 The optional depth case gives three fictional books the same $4.90 bid and $5.10
@@ -37,6 +40,7 @@ to infer available size from a yfinance chain or a guarantee of an actual fill.
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -63,7 +67,13 @@ def explore(frame):
     cols = ["Expiry", "strike", "bid", "ask", *(CLOCKS if supplied else ())]
     rows = frame.loc[frame["Side"].eq("call"), cols].copy()
     bid, ask = rows["bid"], rows["ask"]
-    valid = bid.gt(0) & ask.ge(bid) & ask.lt(float("inf"))
+    price_status = pd.Series("Valid displayed prices", index=rows.index)
+    price_status.loc[ask.lt(bid).fillna(False)] = "Crossed quote"
+    price_status.loc[bid.le(0).fillna(False)] = "Nonpositive bid"
+    price_status.loc[~(np.isfinite(bid) & np.isfinite(ask)).fillna(False)] = "Nonfinite side"
+    price_status.loc[bid.isna() | ask.isna()] = "Missing side"
+    rows["Quote price status"] = price_status
+    valid = price_status.eq("Valid displayed prices")
     if supplied:
         bid_at, ask_at, decision = (lab.exchange_times(rows[name], "UTC") for name in CLOCKS)
         bid_age = (decision - bid_at).dt.total_seconds()
@@ -78,9 +88,11 @@ def explore(frame):
         rows["Side timestamp skew s"] = skew
         rows["Quote time status"] = status
         valid &= status.eq("Within time limits")
-    mid = (bid / 2 + ask / 2).where(valid)
+    usable_bid, usable_ask = bid.where(valid), ask.where(valid)
+    width = usable_ask - usable_bid
+    mid = usable_bid + width / 2
     rows["Usable quote"] = valid
-    rows["Spread / mid %"] = 100 * ((ask - bid) / mid)
+    rows["Spread / mid %"] = 100 * (width / mid)
     return rows.sort_values("strike")
 
 
