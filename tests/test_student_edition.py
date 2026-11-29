@@ -456,6 +456,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_narrow_range_confirmation_case_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/148_*.py")
+        case = subprocess.run([sys.executable, str(file), "--confirmation-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Touches at close\s+2025-01-14\s+2025-01-15\s+2025-01-16\s+Cash")
+        self.assertRegex(case.stdout, r"Confirms at close.*Enter\s+3\.000\s+1\.942\s+-0\.952\s+95")
+
     def test_matched_trend_filter_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/144_*.py")
         case = subprocess.run([sys.executable, str(file), "--trend-filter-case"], cwd=self.unpacked,

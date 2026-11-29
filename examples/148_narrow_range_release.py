@@ -1,11 +1,11 @@
-"""Trade a breakout after a narrow-range day
+r"""Trade a breakout after a narrow-range day
 
 Does a quiet session followed by a confirmed upside break give a useful entry signal?
 
 Yesterday must have the smallest high-minus-low range of the seven sessions ending yesterday (ties count). Today must close strictly above yesterday’s high. Only then may the next-session opening order be submitted.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Mark the compression day, confirmation day and trade day on the ledger. What return would be counted too early if you entered on the confirmation close?
+Run --confirmation-case. Identify the three dates and compare the move into confirmation, the overnight gap and the return the simulated account can earn.
 
 This tests an end-of-day confirmation rule. A daily high crossing the level without a closing confirmation is not a signal.
 
@@ -17,7 +17,26 @@ exceed yesterday’s high. Compression alone says nothing about the direction of
 Using today’s narrowness after observing today’s breakout would test a different rule; using
 today’s intraday high rather than its close would count breakouts that did not hold into the
 decision time.
+
+Write the daily width as \(W_t=H_t-L_t\). The setup condition is
+\(W_{t-1}=\min(W_{t-7},\ldots,W_{t-1})\); the confirmation condition
+is \(C_t>H_{t-1}\). A tied minimum width qualifies, but a close exactly
+at the setup high does not.
+
+In the fictional case, two bars tie for the narrowest width. The setup
+high is $101 and the confirmation bar's high is $104 in both branches.
+A $101 close touches the level without a signal; a $103 close confirms.
+The previous close was $100, but the simulated order cannot earn that
+3% advance or the move from $103 to the next $105 open. It enters at
+$105, below the $105.06 limit, and exits at $104. The gross return on
+entry notional is \(104/105-1\), about −0.95% before fees. A rising
+confirmation and positive opening gap can precede a losing fill. These
+independent fictional branches do not validate a trading edge.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -50,5 +69,32 @@ def explore(frame):
     return sr.replay(frame, decide)
 
 
+def confirmation_case():
+    """Use identical setup widths and compare two possible confirmation closes."""
+    dates = pd.bdate_range("2025-01-06", periods=9).strftime("%Y-%m-%d")
+    rows = []
+    for name, close in (("Touches at close", 101), ("Confirms at close", 103)):
+        bars = pd.DataFrame({
+            "Date": dates, "Ticker": "DEMO", "Open": [100] * 8 + [105],
+            "High": [102, 102, 101, 102, 102, 102, 101, 104, 106],
+            "Low": [98, 98, 99, 98, 98, 98, 99, 99, 103],
+            "Close": [100] * 7 + [close, 104], "Adj Close": [100] * 7 + [close, 104],
+            "Volume": 1000,
+        })
+        trade = explore(bars).iloc[-1]
+        rows.append((name, dates[-3], trade["Signal date"], trade["Trade date"],
+                     trade["Rule state"], 100 * (close / 100 - 1),
+                     100 * (trade["Open USD"] / close - 1),
+                     100 * (trade["Close USD"] / trade["Open USD"] - 1) if trade.Shares else float("nan"),
+                     trade.Shares, trade["Net USD"]))
+    return pd.DataFrame(rows, columns=["Case", "Setup date", "Confirmation date", "Trade date",
+                                      "Rule state", "Into confirmation %", "Before entry %",
+                                      "Filled gross return %", "Shares", "Net USD"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--confirmation-case"]:
+        print("Original synthetic teaching data | setup, confirmation and execution are separate")
+        print(confirmation_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

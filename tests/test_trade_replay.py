@@ -16,6 +16,18 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_narrow_range_confirmation_does_not_credit_pre_entry_move(self):
+        module = load(next(EXAMPLES.glob("148_*.py")))
+        case = module.confirmation_case()
+        self.assertEqual(case["Rule state"].tolist(), ["Cash", "Enter"])
+        self.assertEqual(case["Setup date"].tolist(), ["2025-01-14"] * 2)
+        self.assertEqual(case["Confirmation date"].tolist(), ["2025-01-15"] * 2)
+        self.assertEqual(case["Trade date"].tolist(), ["2025-01-16"] * 2)
+        self.assertEqual(case["Shares"].tolist(), [0, 95])
+        self.assertTrue(np.isnan(case["Filled gross return %"].iloc[0]))
+        self.assertAlmostEqual(case["Filled gross return %"].iloc[1], -100 / 105)
+        self.assertAlmostEqual(case["Net USD"].iloc[1], -104.9275)
+
     def test_trend_filter_comparator_shares_eligibility_and_only_removes_trend_gate(self):
         module = load(next(EXAMPLES.glob("144_*.py")))
         warmup = pd.DataFrame({"Adj Close": [100, 100, 100, 97]})
