@@ -143,6 +143,20 @@ class TailRiskLabs(unittest.TestCase):
             with self.subTest(var=var, es=es), self.assertRaises(ValueError):
                 score(loss, var, es)
 
+    def test_paired_score_attribution_reconciles_to_overall_mean(self):
+        result = lesson(157).score_case().set_index('Outcome group')
+        self.assertEqual(result.Dates.tolist(), [19, 0, 1, 20])
+        quiet = (1/2 + np.log(2) - 1) - (2/3 + np.log(3) - 1)
+        breach = quiet + 5/(.05*2) - 4/(.05*3)
+        np.testing.assert_allclose(result['Contribution to full mean'],
+                                   [.95*quiet, 0., .05*breach, .95*quiet + .05*breach])
+        self.assertTrue(np.isnan(result.at['One breaches', 'Group mean B minus A']))
+        self.assertAlmostEqual(result.at['Neither breaches', 'Group mean B minus A'], quiet)
+        self.assertAlmostEqual(result.iloc[:3]['Contribution to full mean'].sum(),
+                               result.at['All dates', 'Group mean B minus A'])
+        self.assertLess(quiet, 0.)
+        self.assertGreater(result.at['All dates', 'Group mean B minus A'], 0.)
+
     def test_a_threshold_tie_is_not_a_hit_and_identical_forecasts_have_zero_spread(self):
         coverage, compare = lesson(156), lesson(157)
         tape = lesson(155).explore(practice_frame(155)).iloc[:60].copy()

@@ -5,7 +5,7 @@ Two models can call exactly the same breaches yet disagree about the losses beyo
 Score each day’s VaR and ES together against the realized 60/40 loss. Use the loss-positive form of FZ0 on every day, not just when the limit was exceeded. Lower average score is better.
 Subtract the raw score from the filtered score by outcome date. Resample those paired differences in circular blocks of 1, 5 and 20 sessions; compare the uncertainty about the same mean.
 
-Hold VaR fixed and make ES twice as large. A bigger ES softens the penalty on a severe breach; which term makes that promise costly even on quiet days? Check whether any apparent lead survives the five-day interval.
+Hold VaR fixed and make ES twice as large. A bigger ES softens the penalty on a severe breach; which term makes that promise costly even on quiet days? Check whether any apparent lead survives the five-day interval. Run --attribution-case to see how one shared breach can reverse the ranking on quiet days.
 
 The score is not a return and the interval is not a probability of future victory. Resampling the observed score differences assumes enough stability across blocks; it neither refits the models nor creates an unseen crisis.
 
@@ -22,7 +22,21 @@ VaR fixed, ES forecasts of 3% and 6% both have one breach. Using percentage-poin
 mean scores are about 2.099 and 1.792: the lower score rewards the better severity estimate.
 On the replay, subtract scores on the same outcome date before resampling blocks so a
 difficult session always enters both sides of the comparison.
+
+For model B minus model A, let \(d_t\) be the paired score difference and \(G\) a group
+of dates defined by whether neither, one or both models breached. Its contribution to
+the overall mean is \(\frac{1}{n}\sum_{t\in G}d_t\), not its own group mean.
+Use every date as the denominator so the contributions add back to the full score difference.
+
+In the fictional attribution case, there are 19 zero losses and one 6% loss. Model A
+reports 2% VaR and 3% ES; model B reports 1% VaR and 2% ES. Both breach once. The 19
+quiet dates contribute −0.544 to B minus A, but the shared breach contributes +1.138.
+The overall difference is +0.595, so B scores worse despite winning on 19 dates.
+The groups are known only after the outcomes. They explain the result but do not
+replace the score on all dates or its paired uncertainty interval.
 """
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -45,6 +59,23 @@ def fz0(loss, var, es):
     return np.maximum(loss - var, 0.) / (risk.ALPHA * es) + var / es + np.log(es) - 1
 
 
+def score_case():
+    """Reconcile a paired FZ0 spread on an original 20-date loss tape."""
+    loss = np.array([0.] * 19 + [6.])
+    var_a, es_a = 2., 3.
+    var_b, es_b = 1., 2.
+    difference = fz0(loss, var_b, es_b) - fz0(loss, var_a, es_a)
+    breaches = (loss > var_a).astype(int) + (loss > var_b).astype(int)
+    rows = []
+    for category, count in [('Neither breaches', 0), ('One breaches', 1), ('Both breach', 2),
+                            ('All dates', None)]:
+        group = difference if count is None else difference[breaches == count]
+        rows.append({'Outcome group': category, 'Dates': len(group),
+                     'Group mean B minus A': group.mean() if group.size else np.nan,
+                     'Contribution to full mean': group.sum() / len(difference)})
+    return pd.DataFrame(rows)
+
+
 def explore(frame):
     tape = risk.forecasts(frame)
     raw = fz0(tape['Loss %'], tape['Raw VaR %'], tape['Raw ES %'])
@@ -61,4 +92,8 @@ def explore(frame):
 
 
 if __name__ == '__main__':
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ['--attribution-case']:
+        print('Original synthetic teaching data | lower FZ0 is better')
+        print(score_case().to_string(index=False, na_rep='n/a', float_format='{:.5f}'.format))
+    else:
+        lab.run(__file__, fetch, explore)
