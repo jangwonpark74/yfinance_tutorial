@@ -513,6 +513,15 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Linear fee USD"], [5, 11.25, 20])
         np.testing.assert_allclose(rows["Net USD"], [5, 0, -20], atol=1e-10)
 
+    def test_ewma_warmup_does_not_eliminate_seed_dependence(self):
+        rows = load(next(EXAMPLES.glob("61_*.py"))).seed_case()
+        self.assertEqual(rows["Observed returns"].tolist(), [20, 40, 20, 40])
+        self.assertEqual(rows["Forecast for return #"].tolist(), [21, 41, 21, 41])
+        np.testing.assert_allclose(rows["First-square seed vol %"],
+                                   [5.61727179, 3.14067371, 8.27296983, 6.78416072])
+        np.testing.assert_allclose(rows["20-return mean-square seed vol %"],
+                                   [2.43926218, 1.56077734, 2.43926218, 2.07476733])
+
     def test_ewma_decay_comparison_uses_only_returns_before_the_forecast_date(self):
         moves = np.array([0.0] * 20 + [0.25, 0.0, 0.0])
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
