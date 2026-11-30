@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Measure concentration in principal components"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Four fund names do not necessarily give an investor four independent bets. If several funds rise and fall together, a single shared pattern can explain much of their movement. This lab counts patterns rather than counting ticker symbols.</p><p><strong>How to read this example.</strong> Compare the first share with and without scaling on the same dates. A larger share without scaling can reflect one unusually volatile fund, not tighter co-movement. Neither method identifies the economic cause of a pattern.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconcile each set of component shares to its own total variance. A dominant direction describes shared movement; changes between the two fits can reflect asset volatility rather than stronger co-movement.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Using correlations gives each asset unit variance before looking for common directions. The eigenvalues divide that total standardized variance among the components. With four identical varying series the first direction would explain 100%; with four mutually uncorrelated series each direction would explain 25% and there would be no unique dominant direction. This measures concentration in the data, not the weight any investor has allocated to the first component. Covariance PCA skips standardization, so more volatile assets can exert more influence. Each method divides by its own total variance; the two scales are different. Report the largest absolute PC1 coefficient because the direction can flip sign without changing variance. It is not a portfolio weight or an asset share of variance. An eigenvalue tie at the top means there is no unique PC1 direction to interpret.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Using correlations gives each asset unit variance before looking for common directions. The eigenvalues divide that total standardized variance among the components. With four identical varying series the first direction would explain 100%; with four mutually uncorrelated series each direction would explain 25% and there would be no unique dominant direction. This measures concentration in the data, not the weight any investor has allocated to the first component. Covariance PCA skips standardization, so more volatile assets can exert more influence. Each method divides by its own total variance; the two scales are different. Report the largest absolute PC1 coefficient because the direction can flip sign without changing variance. It is not a portfolio weight or an asset share of variance. An eigenvalue tie at the top means there is no unique PC1 direction to interpret.</p><p>In the synthetic near-tie case, four unit-variance sleeves form two independent pairs. Each pair has a sum and a difference direction with eigenvalues <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003C1;</mi></mrow><annotation encoding="application/x-tex">1+\rho</annotation></semantics></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi></mrow><annotation encoding="application/x-tex">1-\rho</annotation></semantics></math>, where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>&#x003C1;</mi></mrow><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is that pair&#x27;s correlation. Giving pair A/B a correlation of 0.601 and C/D 0.600 puts A and B at the top. Swap the two correlations and C and D lead instead. At either endpoint, PC1 explains 40.025% and the first two together explain 80.025%. At the exact tie both pairs have correlation 0.600. PC1 has no unique direction, but the first two collectively still explain 80%.</p><p>The gap <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>&#x003BB;</mi><mn>1</mn></msub><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_1-\lambda_2</annotation></semantics></math> is just 0.001 at the endpoints, while <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>&#x003BB;</mi><mn>2</mn></msub><mo>&#x02212;</mo><msub><mi>&#x003BB;</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">\lambda_2-\lambda_3</annotation></semantics></math> stays at 1.2 in all three cases. If <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>U</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">U_2</annotation></semantics></math> contains the first two orthonormal axes, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>P</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>U</mi><mn>2</mn></msub><msubsup><mi>U</mi><mn>2</mn><mrow><mi mathvariant="sans-serif">T</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">P_2=U_2U_2^{\mathsf T}</annotation></semantics></math> projects onto their combined span. The projector stays identical even when the reported PC1 switches pairs. For a risk report, compare the gap and stability across plausible inputs before naming a dominant sleeve. This example has no universal gap threshold and does not guarantee a stable subspace in live data.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>PCA</dt><dd>Principal Component Analysis finds orthogonal directions that summarize variation. This lab decomposes the return correlation matrix, so each input series is treated on a standardized scale.</dd><dt>Explained-variance share</dt><dd>A component’s eigenvalue divided by the sum of eigenvalues. A dominant first component means much of the standardized sample variation lies along one direction.</dd><dt>Component versus asset</dt><dd>A principal component is a mathematical combination of assets, not a ticker or necessarily a tradable allocation. Explained variance is also distinct from explained future return.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 77</p>
@@ -272,7 +272,44 @@
 50
 51
 52
-53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -300,6 +337,35 @@
     <span class="k">return</span> <span class="n">shares</span><span class="p">,</span> <span class="n">lead</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">near_tie_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare individual names with the span of two leading axes."""</span>
+    <span class="n">assets</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">)</span>
+    <span class="n">baseline</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="n">cd</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"A/B slightly ahead"</span><span class="p">,</span> <span class="mf">0.601</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Exact tie"</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"C/D slightly ahead"</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">,</span> <span class="mf">0.601</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+            <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">ab</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+            <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">cd</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+        <span class="p">])</span>
+        <span class="n">shares</span><span class="p">,</span> <span class="n">leader</span> <span class="o">=</span> <span class="n">spectrum</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="n">eig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+        <span class="n">top_two</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+        <span class="n">projector</span> <span class="o">=</span> <span class="n">top_two</span> <span class="o">@</span> <span class="n">top_two</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">if</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">baseline</span> <span class="o">=</span> <span class="n">projector</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="n">leader</span><span class="p">,</span> <span class="n">shares</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">shares</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                     <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span>
+                     <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">projector</span> <span class="o">-</span> <span class="n">baseline</span><span class="p">,</span> <span class="nb">ord</span><span class="o">=</span><span class="s2">"fro"</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"A/B correlation"</span><span class="p">,</span> <span class="s2">"C/D correlation"</span><span class="p">,</span> <span class="s2">"PC1 leads"</span><span class="p">,</span> <span class="s2">"PC1 explained %"</span><span class="p">,</span>
+        <span class="s2">"Top two explained %"</span><span class="p">,</span> <span class="s2">"PC1–PC2 gap"</span><span class="p">,</span> <span class="s2">"PC2–PC3 gap"</span><span class="p">,</span> <span class="s2">"Projector distance"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
@@ -324,8 +390,12 @@
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Which asset has the largest absolute coefficient in the first component under each method?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--near-tie-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | unit variance and independent pairs"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">near_tie_case</span><span class="p">()</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"No unique PC1"</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Which asset has the largest absolute coefficient in the first component under each method? Run --near-tie-case to test whether the names are stable when two components explain almost the same amount.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Principal components are statistical directions, not identified economic factors or executable portfolios.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/76_covariance_shrinkage.html">← Stabilize a covariance matrix by shrinkage</a><a class="" href="../lessons/78_min_variance.html">Next: Solve a two-asset minimum-variance allocation →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
