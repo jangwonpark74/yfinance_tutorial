@@ -25,7 +25,23 @@ is positive. A constant sleeve has no defined correlation; its covariance stays 
 We report the volatility increase in percentage points using \(\sqrt{252}\)
 for both fits. This is a conditional stress on the same inputs, not a forecast
 that stock and bond returns will start moving together.
+
+Run python examples/75_diversification_ratio.py --objective-case. Two
+fictional, uncorrelated sleeves have 10% and 30% annual volatility. If
+\(a=w_A\sigma_A\) and \(b=w_B\sigma_B\), their diversification ratio is
+\((a+b)/\sqrt{a^2+b^2}\). Since \((a-b)^2\ge0\), this ratio reaches
+\(\sqrt{2}\) when the two weighted standalone risks are equal, at 75% A
+and 25% B. That mix has 10.61% volatility.
+
+Minimum variance instead weights the sleeves in inverse proportion to their
+variances under this zero-covariance assumption. It assigns 90% to A and 10%
+to B, with 9.49% volatility and a smaller diversification ratio of 1.265.
+Both are long-only and fully invested, use the same covariance, and optimize
+different quantities. The two weight formulas are specific to this
+uncorrelated example.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -43,13 +59,11 @@ def fetch():
     return q.adjusted("SPY", "TLT")
 
 
-def explore(frame):
-    r = q.returns(frame)[["SPY", "TLT"]]
-    cov = r.cov().to_numpy()
+def allocation_audit(cov, first_weights, annual_percent):
+    """Compare mixes at the same covariance, given the percent annualization scale."""
     sd = np.sqrt(np.diag(cov))
-    annual_percent = 100 * np.sqrt(252)
     rows = []
-    for stock in (0, 0.25, 0.5, 0.75, 1):
+    for stock in first_weights:
         w = np.array([stock, 1 - stock])
         port = np.sqrt(max(0, w @ cov @ w))
         stress_port = w @ sd  # For correlation +1, variance is (weighted vol)².
@@ -66,5 +80,27 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def explore(frame):
+    r = q.returns(frame)[["SPY", "TLT"]]
+    return allocation_audit(r.cov().to_numpy(), (0, 0.25, 0.5, 0.75, 1), 100 * np.sqrt(252))
+
+
+def objective_case():
+    """Use one annual covariance and compare two separate allocation objectives."""
+    sd = np.array([0.10, 0.30])
+    covariance = np.diag(sd**2)
+    mix_weights = [(1 / s)[0] / (1 / s).sum() for s in (sd, sd**2)]
+    rows = allocation_audit(covariance, mix_weights, 100).loc[
+        :, ["SPY weight %", "Diversification ratio", "Vol %"]
+    ].rename(columns={"SPY weight %": "A capital %"})
+    rows.insert(0, "Objective", ["Maximum diversification ratio", "Minimum variance"])
+    rows.insert(2, "B capital %", 100 - rows["A capital %"])
+    return rows
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--objective-case"]:
+        print("Original synthetic data: annual sleeve volatilities 10% and 30%, zero correlation.")
+        print(objective_case().to_string(index=False, float_format="{:.6f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

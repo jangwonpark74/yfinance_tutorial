@@ -1161,6 +1161,19 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Other", "Joint vs independent"], 0)
         self.assertTrue(pd.isna(rows.at["SPY", "Joint vs independent"]))
 
+    def test_maximum_diversification_ratio_is_not_minimum_variance(self):
+        lab = lesson(75)
+        high, low = (row for _, row in lab.objective_case().iterrows())
+        self.assertAlmostEqual(high["A capital %"], 75)
+        self.assertAlmostEqual(low["A capital %"], 90)
+        self.assertAlmostEqual(high["Diversification ratio"], np.sqrt(2))
+        self.assertAlmostEqual(low["Diversification ratio"], np.sqrt(1.6))
+        self.assertAlmostEqual(high["Vol %"], np.sqrt(112.5))
+        self.assertAlmostEqual(low["Vol %"], np.sqrt(90))
+        grid = lab.allocation_audit(np.diag([0.01, 0.09]), np.linspace(0, 1, 101), 100)
+        self.assertAlmostEqual(grid.loc[grid["Diversification ratio"].idxmax(), "SPY weight %"], 75)
+        self.assertAlmostEqual(grid.loc[grid["Vol %"].idxmin(), "SPY weight %"], 90)
+
     def test_finite_funded_trade_can_reverse_local_risk_estimate(self):
         exposure, path = lesson(74).funded_case()
         funded = exposure.set_index("Asset").loc["A"]
