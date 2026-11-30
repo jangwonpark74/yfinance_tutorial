@@ -1008,6 +1008,16 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_pca_leader_can_flip_with_unchanged_top_two_projector(self):
+        rows = lesson(77).near_tie_case()
+        self.assertEqual(rows["PC1 leads"].dropna().tolist(), ["A, B", "C, D"])
+        self.assertTrue(pd.isna(rows.loc[1, "PC1 leads"]))
+        np.testing.assert_allclose(rows["PC1 explained %"], [40.025, 40, 40.025])
+        np.testing.assert_allclose(rows["Top two explained %"], [80.025, 80, 80.025])
+        np.testing.assert_allclose(rows["PC1–PC2 gap"], [.001, 0, .001], atol=1e-12)
+        np.testing.assert_allclose(rows["PC2–PC3 gap"], [1.2] * 3)
+        np.testing.assert_allclose(rows["Projector distance"], [0] * 3, atol=1e-12)
+
     def test_fixed_equal_risk_shares_do_not_fix_total_volatility(self):
         rows = lesson(79).correlation_case()
         np.testing.assert_allclose(rows[["A capital %", "B capital %"]], [[75, 25], [75, 25], [50, 50]])
