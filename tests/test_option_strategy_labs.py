@@ -140,6 +140,21 @@ class OptionStrategyLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'distinct'):
             run(chain().loc[lambda d: d.strike.ne(104)])
 
+    def test_condor_net_credit_can_eliminate_a_unique_upper_crossing(self):
+        module = lesson(164)
+        audit = module.wing_case().set_index('Net credit/share')
+        np.testing.assert_allclose(audit['Put tail P/L USD'], [-190, -100, -60])
+        np.testing.assert_allclose(audit['Call tail P/L USD'], [-90, 0, 40])
+        np.testing.assert_allclose(audit['Lower break-even USD'], [96.90, 96., 95.60])
+        self.assertEqual(audit['Upper zero P/L'].tolist(), ['103.10', 'At or above 104.00', 'None'])
+        end = np.array([95.60, 102., 103.99, 104., 110.])
+        high = module.expiry_pnl(end, 95., 98., 102., 104., 2.40)
+        self.assertAlmostEqual(high[0], 0.)
+        self.assertTrue((high[1:] >= 40 - 1e-10).all())
+        exact = module.expiry_pnl(end, 95., 98., 102., 104., 2.)
+        self.assertGreater(exact[2], 0.)
+        np.testing.assert_allclose(exact[3:], 0.)
+
     def test_collar_preserves_signed_hedge_cost_and_never_uses_iv_as_a_premium(self):
         run = lesson(165).explore
         tape = chain()
