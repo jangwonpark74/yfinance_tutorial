@@ -142,6 +142,27 @@ class VolatilityLabs(unittest.TestCase):
         sample.loc[3, '^VIX'] = 99.
         self.assertEqual(run(sample).set_index('Seoul date').loc['2024-06-11', 'Gap pts'], 12)
 
+    def test_seoul_calendar_distinguishes_missing_prior_vix_from_a_us_closure(self):
+        run = lesson(161).explore
+        rows = pd.DataFrame({'Date': ['2024-06-03', '2024-06-04', '2024-06-05', '2024-06-06'],
+                             '^VIX': [18., np.nan, 99., np.nan],
+                             'VKOSPI': [20., 24., 26., 27.]})
+        days = rows.Date.tolist()[:3]
+        checked = run(rows, expected_us_sessions=days).set_index('Seoul date')
+        self.assertEqual(checked.at['2024-06-03', 'Status'], 'no prior scheduled VIX')
+        row = checked.loc['2024-06-05']
+        self.assertEqual((row['Expected US session'], row['US close date'], row['Last VIX pts']),
+                         ('2024-06-04', '2024-06-03', 18.))
+        self.assertEqual(row['Status'], 'missing scheduled VIX')
+        self.assertTrue(pd.isna(row['Gap pts']))
+        self.assertEqual(checked.at['2024-06-06', 'Gap pts'], 27.-99.)
+        closure = run(rows, expected_us_sessions=[days[0], days[2]]).set_index('Seoul date')
+        self.assertEqual(closure.at['2024-06-05', 'Expected US session'], '2024-06-03')
+        self.assertEqual(closure.at['2024-06-05', 'Gap pts'], 8.)
+        self.assertEqual(run(rows).set_index('Seoul date').at['2024-06-05', 'Gap pts'], 8.)
+        with self.assertRaisesRegex(ValueError, 'outside supplied US session calendar'):
+            run(rows, expected_us_sessions=days[:2])
+
     def test_kred_observations_are_bound_to_the_identified_chart_not_all_dates_on_the_page(self):
         from volatility_input import read_kred
         def chart(ticker, rows):

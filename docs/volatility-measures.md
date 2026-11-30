@@ -45,6 +45,8 @@ Use the **August 5, 2024** row from the historical [Lab 161 tape](../samples/161
 
 **Submit:** the two source dates, the two levels, the signed difference and one sentence about what this comparison cannot tell you. If the US mark is over four calendar days old, keep its date and level in the audit record but withhold the difference. A blank is a defensible result. For a live desk, use actual timestamped dissemination and an exchange calendar rather than assuming later-retrieved daily history was available in real time.
 
+**Audit the expected prior session.** Python callers can pass an independent US calendar as `explore(tape, expected_us_sessions=calendar_dates)`, using ISO session dates. If the calendar says a newer US session had already closed but its VIX mark is absent, the replay retains the older source date and value for diagnosis but withholds the gap. On a US holiday no newer close was scheduled, so the earlier mark can still pair if it passes the staleness rule. This covers missing sessions, not the time a mark became available.
+
 ## Data scope
 
 The checkout’s personal research samples span June 3–August 30, 2024; `--live` requests that same historical window, not this morning’s market. Yahoo/yfinance supplies `^VIX`, `^GSPC` and `^KS11`. The Korean pair uses two explicitly named non-Yahoo sources: KRED for the volatility mark and Naver for the cash index. The [input helper](../examples/volatility_input.py) will fail on an unavailable required series or a changed chart schema rather than silently substituting another instrument. The saved date is a retrieval timestamp, not a point-in-time release record. The student ZIP contains only original synthetic data, not these market captures. The upstream data terms remain applicable.
