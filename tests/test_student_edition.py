@@ -456,6 +456,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_forecast_decision_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/153_forecast_target_audit.py", "--decision-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertIn("strict hurdle: 10.005 bp", case.stdout)
+        self.assertRegex(case.stdout, r"Forecast A\s+8\.888\s+1\s+1\s+4\.000\s+9\.802\s+9994\.118")
+        self.assertRegex(case.stdout, r"Forecast B\s+44\.982\s+1\s+1\s+25\.000\s+9\.712\s+10014\.538")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

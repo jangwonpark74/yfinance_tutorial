@@ -84,6 +84,24 @@ class HoldingPeriodLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'training'):
             ml.explore(bars.loc[bars.Date >= '2024-12-01'])
 
+    def test_lower_session_rmse_can_lose_after_fees_at_the_same_fill_count(self):
+        ml = load(EXAMPLES / '153_forecast_target_audit.py')
+        result = ml.decision_case().set_index('Policy')
+        a, b = result.loc['Forecast A'], result.loc['Forecast B']
+        self.assertEqual(a.Orders, 1)
+        self.assertEqual(b.Orders, 1)
+        self.assertEqual(a.Fills, 1)
+        self.assertEqual(b.Fills, 1)
+        self.assertAlmostEqual(a['Session RMSE bp'], np.sqrt((1 + 4 + 100 + 289 + 1) / 5))
+        self.assertAlmostEqual(b['Session RMSE bp'], np.sqrt((4900 + 3600 + 16 + 1 + 1600) / 5))
+        self.assertAlmostEqual(a['Filled gross bp'], 4)
+        self.assertAlmostEqual(b['Filled gross bp'], 25)
+        self.assertAlmostEqual(a['Ending USD'], 10000 + 98 * (0.04 - 200.04 * 0.0005))
+        self.assertAlmostEqual(b['Ending USD'], 10000 + 97 * (0.25 - 200.25 * 0.0005))
+        self.assertLess(a['Session RMSE bp'], b['Session RMSE bp'])
+        self.assertLess(a['Ending USD'], tr.START_USD)
+        self.assertGreater(b['Ending USD'], tr.START_USD)
+
     def test_an_overnight_only_market_separates_the_two_ridge_labels(self):
         ml = load(EXAMPLES / '153_forecast_target_audit.py')
         dates = practice_frame(136).Date
