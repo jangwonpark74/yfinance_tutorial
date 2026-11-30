@@ -902,6 +902,16 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
             module.explore(frame)
 
+    def test_term_structure_assigns_distinct_ordered_expiries_jointly(self):
+        choose = lesson(46).choose_expiries
+        self.assertEqual(choose({"0d": 0, "8d": 8, "1d": 1, "expired": -1}), ("1d", "8d"))
+        # Joint matching leaves the nearest 7-day match for the month target if it is the longest.
+        self.assertEqual(choose({"9d": 9, "1d": 1, "2d": 2}), ("2d", "9d"))
+        self.assertEqual(choose({"31d": 31, "8d": 8, "29d": 29, "6d": 6}), ("6d", "29d"))
+        self.assertEqual(choose({"20d": 20, "6d": 6, "7d": 7}), ("7d", "20d"))
+        with self.assertRaisesRegex(ValueError, "two distinct future maturities"):
+            choose({"0d": 0, "8d": 8})
+
     def test_term_structure_selects_calls_by_strike_before_screening_iv(self):
         module = lesson(46)
         frame = pd.DataFrame({
