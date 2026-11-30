@@ -37,3 +37,45 @@ class MakeRun(unittest.TestCase):
         executed = [line for line in result.stdout.splitlines() if line.startswith('examples/')]
         expected = sorted(ROOT.glob('examples/[0-9][0-9]_*.py'))[:25]
         self.assertEqual(executed, [str(path.relative_to(ROOT)) for path in expected])
+
+
+class PublishedGuideCheck(unittest.TestCase):
+    def test_detects_stale_or_untracked_pages_but_ignores_numeric_exports(self):
+        with TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            (checkout / 'Makefile').write_bytes((ROOT / 'Makefile').read_bytes())
+            review = checkout / 'docs/financial-lab-review.md'
+            review.parent.mkdir()
+            review.write_text('Committed review\n')
+            page = checkout / 'lessons/01_first_bars.html'
+            page.parent.mkdir()
+            page.write_text('<p>Committed lesson</p>\n')
+            ledger = checkout / 'assets/test-ledger.csv'
+            ledger.parent.mkdir()
+            ledger.write_text('return\n0.1234\n')
+
+            def git(*args):
+                subprocess.run(['git', *args], cwd=checkout, check=True, capture_output=True)
+
+            def check():
+                return subprocess.run(
+                    ['make', 'check-published-guide'], cwd=checkout, text=True,
+                    capture_output=True, timeout=30,
+                )
+
+            git('init', '--quiet')
+            git('add', 'docs', 'lessons', 'assets')
+            ledger.write_text('return\n0.1234000000001\n')
+            self.assertEqual(check().returncode, 0)
+
+            review.write_text('Rebuilt review\n')
+            extra = page.with_name('02_untracked.html')
+            extra.write_text('<p>Untracked lesson</p>\n')
+            failed = check()
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn('docs/financial-lab-review.md', failed.stderr)
+            self.assertIn('lessons/02_untracked.html', failed.stderr)
+            self.assertNotIn('test-ledger.csv', failed.stderr)
+
+            git('add', 'docs', 'lessons')
+            self.assertEqual(check().returncode, 0)
