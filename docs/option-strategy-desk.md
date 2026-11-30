@@ -16,6 +16,9 @@ uv run --offline --no-sync python examples/162_chain_iv_vs_rv.py --practice --cs
 
 The invented call and put IVs are 20% and 24% at the same strike, so the paired IV is 22%. The short lookback gives 8.367% RV and the longer lookback 29.362%. The comparison changes sign. **The options did not get cheaper.** Only the comparison period changed. On the same quotes, the straddle debit is $411.30 in both rows. At the illustrative RV-sized up move it would lose $179.548 under the short-window case and gain $401.928 under the long-window case. Neither was an actual outcome. Both the dollar cases and the squared-point variance gap answer different questions from the IV-minus-RV spread.
 
+
+**Check for omitted dates.** Python callers can pass `explore(tape, expected_sessions=calendar_dates)`, where `calendar_dates` contains unique ISO dates from an independent schedule through the last session before the spot quote. Include at least 21 prior sessions to check the longer window. Remove an older close row without removing its scheduled date: the two adjacent returns become unavailable and the affected RV and payoff stresses are withheld, while ATM IV and the quoted debit stay visible. A market holiday belongs in neither list. With no supplied schedule, observed dates alone cannot reveal that both endpoints of a longer-than-intended return span a missing session.
+
 ## 2. Reconcile one package by hand
 
 All numbers below are **invented classroom inputs**, not market observations. Prices in the bid and ask columns are USD per share. Use one standard 100-share contract per leg, $0.65 per contract opened, and no other costs. A purchase uses the ask; a sale uses the bid. Neither a spread crossing nor the availability of all legs at once is guaranteed. Short-option assignment, financing, dividends and taxes are not simulated.

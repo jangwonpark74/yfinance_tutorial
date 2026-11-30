@@ -25,6 +25,37 @@ def chain():
 
 
 class OptionStrategyLabs(unittest.TestCase):
+    def test_independent_calendar_keeps_an_omitted_close_visible_in_rv(self):
+        run = lesson(162).explore
+        dates = pd.bdate_range(end='2025-02-20', periods=22, freq='C',
+                               holidays=['2025-02-17']).strftime('%Y-%m-%d').tolist()
+        moves = np.array([.01, -.01] * 10 + [.03])
+        closes = pd.DataFrame({'Date': dates, 'Close': 100*np.exp(np.r_[0., moves.cumsum()]),
+                               'Ticker': 'SPY', 'Side': 'close'})
+        tape = pd.concat([chain(), closes], ignore_index=True)
+        intact = run(tape, expected_sessions=dates[1:]).set_index('RV window')
+        self.assertEqual(intact['Unavailable scheduled closes'].tolist(), [0, 0])
+        self.assertEqual(intact['Usable returns'].tolist(), [10, 20])
+        omitted = tape.loc[tape.Date.ne(dates[5])]
+        observed_only = run(omitted).set_index('RV window')
+        self.assertEqual(observed_only.at[20, 'Usable returns'], 20)  # bridges the missing row
+        checked = run(omitted, expected_sessions=dates[1:]).set_index('RV window')
+        self.assertEqual(checked['Unavailable scheduled closes'].tolist(), [0, 1])
+        self.assertEqual(checked['Usable returns'].tolist(), [10, 18])
+        self.assertAlmostEqual(checked.at[10, 'Trailing RV %'], intact.at[10, 'Trailing RV %'])
+        for field in ('Trailing RV %', 'IV minus RV pp', 'Down case P/L USD', 'Up case P/L USD'):
+            self.assertTrue(pd.isna(checked.at[20, field]))
+        pd.testing.assert_series_equal(checked['ATM IV %'], intact['ATM IV %'])
+        pd.testing.assert_series_equal(checked['Straddle debit USD'], intact['Straddle debit USD'])
+        with self.assertRaisesRegex(ValueError, 'unexpected observed close'):
+            run(tape, expected_sessions=dates[1:5] + dates[6:])
+        with self.assertRaisesRegex(ValueError, 'precede'):
+            run(tape, expected_sessions=dates + ['2025-02-21'])
+        no_closes = run(chain(), expected_sessions=dates[1:]).set_index('RV window')
+        self.assertEqual(no_closes['Unavailable scheduled closes'].tolist(), [11, 21])
+        self.assertEqual(no_closes['Usable returns'].tolist(), [0, 0])
+        self.assertTrue(no_closes['ATM IV %'].eq(22.).all())
+
     def test_iv_is_forward_looking_and_rv_uses_only_prior_closes_without_bridging(self):
         run = lesson(162).explore
         dates = pd.bdate_range(end='2025-02-20', periods=21, freq='C', holidays=['2025-02-17'])
