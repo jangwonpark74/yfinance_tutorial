@@ -86,6 +86,19 @@ class TailRiskLabs(unittest.TestCase):
         self.assertAlmostEqual(row['Raw ES %'], 5.)
         self.assertAlmostEqual(row['Filtered ES %'], 4 * np.sqrt(variance))
 
+    def test_filtered_ranking_changes_separately_from_forecast_scale(self):
+        result = lesson(155).scale_case().set_index('Model')
+        raw, low, high = (result.loc[name] for name in ('Raw', 'Filtered at 1%', 'Filtered at 2%'))
+        np.testing.assert_allclose(raw[['VaR %', 'ES %']], [4, (5 + .5*4)/1.5])
+        np.testing.assert_allclose(low[['VaR %', 'ES %']], [2, (8 + .5*2)/1.5])
+        np.testing.assert_allclose(high[['VaR %', 'ES %']], 2 * low[['VaR %', 'ES %']])
+        shares = ['5% historical loss tail share %', '4% historical loss tail share %']
+        np.testing.assert_allclose(raw[shares], 100 * np.array([1, .5])/1.5)
+        np.testing.assert_allclose(low[shares], 100 * np.array([.5, 1])/1.5)
+        pd.testing.assert_series_equal(high[shares], low[shares], check_names=False)
+        self.assertLess(low['VaR %'], raw['VaR %'])
+        self.assertGreater(low['ES %'], raw['ES %'])
+
     def test_exact_conditional_adjacency_counts_match_enumeration(self):
         from collections import Counter
         from itertools import combinations

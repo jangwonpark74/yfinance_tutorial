@@ -472,6 +472,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Baseline\s+60\.00\s+50\.00\s+50\.00\s+3\.00\s+3\.00\s+6\.00")
         self.assertRegex(case.stdout, r"More SPY\s+61\.00\s+100\.00\s+0\.00\s+6\.10\s+0\.00\s+6\.10")
 
+    def test_filtered_tail_scale_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/155_filtered_tail.py", "--scale-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertIn("illustrative 30% tail", case.stdout)
+        self.assertRegex(case.stdout, r"Raw\s+4\.000\s+4\.667\s+66\.667\s+33\.333")
+        self.assertRegex(case.stdout, r"Filtered at 1%\s+2\.000\s+6\.000\s+33\.333\s+66\.667")
+        self.assertRegex(case.stdout, r"Filtered at 2%\s+4\.000\s+12\.000\s+33\.333\s+66\.667")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
