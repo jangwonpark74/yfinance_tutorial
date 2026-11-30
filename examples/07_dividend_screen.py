@@ -1,4 +1,4 @@
-"""Build a dividend screen
+r"""Build a dividend screen
 
 How do you ask Yahoo for five matching stocks instead of downloading hundreds?
 
@@ -17,7 +17,27 @@ $10 share that paid $0.50 and a $100 share that paid $1 both pass. Their trailin
 would be 5% and 1% respectively; the filter never performs that division. Taking the first
 five matches therefore gives neither the five largest yields nor evidence that any of the
 payments will recur.
+
+**Worked case: rank before limiting.** Run `--ranking-case` with seven synthetic quotes
+from a declared universe, all in USD at the same observation cutoff. Six pass the
+positive trailing-cash test. A mock provider page returns only the first five
+matches in input order. It omits F, whose trailing cash yield of 6% ranks first
+among the five eligible quotes with usable prices.
+
+\[
+y_i=\frac{D_i^{\mathrm{TTM}}}{P_i},\qquad P_i>0.
+\]
+
+\(D_i^{\mathrm{TTM}}\) is trailing cash paid per share, on the same share basis
+as the price \(P_i\). B passes the cash filter but has no price, so its yield
+and rank are unknown. G has no dividend observation; it is not a zero payer.
+Sort the eligible, priceable names before limiting, and report coverage. This
+fixture does not specify Yahoo's sort order or prove a complete vendor universe.
+Even within a complete snapshot, trailing yield is neither a forward payout
+estimate nor a historical point-in-time screen.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -40,5 +60,29 @@ def explore(frame):
     )
 
 
+def ranking_case():
+    rows = pd.DataFrame({
+        "Symbol": list("ABCDEFG"),
+        "Price USD": [100, None, 20, 50, 50, 10, 10],
+        "Trailing cash USD": [1, 1, 0.2, 1.5, 1, 0.6, None],
+    })
+    cash, price = rows["Trailing cash USD"], rows["Price USD"]
+    eligible = cash.gt(0)
+    rows["Cash filter"] = eligible.map({True: "Pass", False: "Does not pass"})
+    rows.loc[cash.isna(), "Cash filter"] = "Unknown"
+    rows["In mock page"] = rows.index.isin(rows[eligible].head(5).index)
+    rows["Trailing yield %"] = (100 * cash / price.where(price.gt(0))).where(eligible)
+    ranked = rows.dropna(subset=["Trailing yield %"]).sort_values(
+        ["Trailing yield %", "Symbol"], ascending=[False, True]
+    )
+    rows["Yield order"] = pd.Series(range(1, len(ranked) + 1), index=ranked.index, dtype="Int64")
+    return rows
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--ranking-case"]:
+        print("Original synthetic data: compare a mock five-match page with the full fixture.")
+        print(ranking_case().to_string(index=False, float_format=lambda value: f"{value:.2f}",
+                                       na_rep="Unknown"))
+    else:
+        lab.run(__file__, fetch, explore)

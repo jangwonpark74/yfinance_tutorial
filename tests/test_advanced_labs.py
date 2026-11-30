@@ -91,6 +91,17 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(rows.loc[:1, fields].isna().to_numpy().all())
         self.assertEqual(rows.loc[2, fields].tolist(), [100, 105, 99, 104, 450])
 
+    def test_dividend_cash_page_can_omit_highest_observable_yield(self):
+        rows = load(next(EXAMPLES.glob("07_*.py"))).ranking_case().set_index("Symbol")
+        self.assertEqual(rows.loc[rows["In mock page"]].index.tolist(), list("ABCDE"))
+        self.assertEqual(rows["Cash filter"].eq("Pass").sum(), 6)
+        ordered = rows["Yield order"].dropna().sort_values()
+        self.assertEqual(ordered.index.tolist(), ["F", "D", "E", "A", "C"])
+        self.assertAlmostEqual(rows.at["F", "Trailing yield %"], 6)
+        self.assertEqual(rows.at["B", "Cash filter"], "Pass")
+        self.assertEqual(rows.at["G", "Cash filter"], "Unknown")
+        self.assertTrue(rows.loc[["B", "G"], ["Trailing yield %", "Yield order"]].isna().to_numpy().all())
+
     def test_session_schedule_requires_ordered_aware_endpoints_on_the_named_local_date(self):
         f = practice_frame(8)
         f.loc[0, 'start'] = '2025-02-03T14:30:00Z'
