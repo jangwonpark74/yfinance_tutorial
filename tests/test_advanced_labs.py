@@ -91,6 +91,15 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(rows.loc[:1, fields].isna().to_numpy().all())
         self.assertEqual(rows.loc[2, fields].tolist(), [100, 105, 99, 104, 450])
 
+    def test_dividend_payment_transfers_receivable_without_double_counting_nav(self):
+        rows = load(next(EXAMPLES.glob("02_*.py"))).settlement_case().set_index("Stage")
+        self.assertEqual(rows["Cash $"].tolist(), [0, 0, 0, 4, 4])
+        self.assertEqual(rows["Receivable $"].tolist(), [0, 4, 4, 0, 0])
+        self.assertEqual(rows["NAV $"].tolist(), [200, 200, 206, 206, 204])
+        self.assertEqual(rows.at["Ex-date", "Session return %"], 0)
+        self.assertEqual(rows.at["Payment", "Session return %"], 0)
+        self.assertAlmostEqual(rows.at["Last session", "Holding return %"], 2)
+
     def test_dividend_cash_page_can_omit_highest_observable_yield(self):
         rows = load(next(EXAMPLES.glob("07_*.py"))).ranking_case().set_index("Symbol")
         self.assertEqual(rows.loc[rows["In mock page"]].index.tolist(), list("ABCDE"))

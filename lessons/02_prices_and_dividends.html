@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="See what a dividend changes"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Owning a share gives you two ways to receive value: the share can become more valuable, and it can pay you cash. Imagine a $100 fund share trading at $99 after it goes ex-dividend: new buyers are no longer entitled to the $1 payment. An eligible holder has a $99 share plus $1 coming, still $100 before taxes.</p><p><strong>How to read this example.</strong> The ordinary close is Yahoo’s reported share price and may already be split-restated; it is not proof of an original historical quote. Use the change in adjusted close to study returns with distributions accounted for. Adding the dividend again would give the same cash payment credit twice.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> On an ex-dividend row, add the ordinary price return and cash contribution before comparing with the adjusted return. Explain why an unknown action leaves only the price comparison, not a confirmed zero distribution.</p></section>
-<section id="theory"><h2>How the example works</h2><p>On an ex-dividend date, compare two balance sheets, not just two price tags. If a share closes at $100 before a $2 distribution and at $98 afterward, the price return is −2%, but the eligible holder has $98 of stock plus $2 receivable: no loss before tax. Over this single interval the holder’s gross return factor is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mi>D</mi></mrow><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{P_1+D}{P_0}</annotation></semantics></math>. Adjusted-close ratios aim to carry distributions through a longer series; an adjusted level is not the price paid for a share.</p><p>The reconstruction treats dividend cash as earned on the ex-date by an eligible holder; it is not a same-day cash payment or a reinvestment model. A reported zero dividend contributes zero. A missing cash or split field leaves the reconstruction unknown, while the price-only calculation can remain available. The comparison with Adj Close is diagnostic, not an identity: price adjustment and reinvestment conventions can differ. Do not add the distribution to the adjusted return a second time.</p></section>
+<section id="theory"><h2>How the example works</h2><p>On an ex-dividend date, compare two balance sheets, not just two price tags. If a share closes at $100 before a $2 distribution and at $98 afterward, the price return is −2%, but the eligible holder has $98 of stock plus $2 receivable: no loss before tax. Over this single interval the holder’s gross return factor is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mi>D</mi></mrow><mrow><msub><mi>P</mi><mn>0</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{P_1+D}{P_0}</annotation></semantics></math>. Adjusted-close ratios aim to carry distributions through a longer series; an adjusted level is not the price paid for a share.</p><p>The reconstruction treats dividend cash as earned on the ex-date by an eligible holder; it is not a same-day cash payment or a reinvestment model. A reported zero dividend contributes zero. A missing cash or split field leaves the reconstruction unknown, while the price-only calculation can remain available. The comparison with Adj Close is diagnostic, not an identity: price adjustment and reinvestment conventions can differ. Do not add the distribution to the adjusted return a second time.</p><p>**Worked case: a dividend receivable is not spendable cash.** Run `--settlement-case` to follow two synthetic shares through separate ex-dividend and payment sessions. The holder starts with no cash. The close drops from $100 to $98 on the ex-date, and a $2 dividend per share adds a $4 receivable, keeping NAV at $200. Neither the $4 receivable nor the ex-date return is evidence that cash has arrived.</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>V</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mi>n</mi><msub><mi>P</mi><mi>t</mi></msub><mo>&#x0002B;</mo><msub><mi>C</mi><mi>t</mi></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x00394;</mi><msub><mi>C</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>&#x00394;</mi><msub><mi>A</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mi>n</mi><mi>D</mi><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">V_t = nP_t + C_t + A_t,\qquad \Delta C_{\mathrm{pay}} = -\Delta A_{\mathrm{pay}} = nD.</annotation></semantics></math></p><p>Here <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> is the fixed share count, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">P_t</annotation></semantics></math> is the ordinary close, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">C_t</annotation></semantics></math> is cash and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">A_t</annotation></semantics></math> is the outstanding dividend receivable. At payment, the receivable becomes cash without adding to NAV again. The price is $101 both immediately before and on the payment session, so NAV stays at $206 and the payment-session return is zero. On the last session the price is back at $100, but ending wealth is $204, a 2% holding-period return without reinvestment. The case assumes a fully entitled holder, no taxes or fees, and a known payment schedule. The default yfinance replay does not infer that schedule.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Cash dividend</dt><dd>A cash payment per share to eligible holders. The Dividends field records that amount on the provider’s event date; it is dollars per share, not a percentage return.</dd><dt>Adjusted close</dt><dd>A historical close restated by the provider for corporate actions such as splits and dividends. Its percentage change already reflects those adjustments; adding the cash dividend again double counts it.</dd><dt>Simple return</dt><dd>The change relative to the preceding price: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow><mrow><msub><mi>P</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\frac{P_t}{P_{t-1}}-1</annotation></semantics></math>. A move from 100 to 102 is 0.02, displayed as 2% after multiplying by 100.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 02</p>
@@ -294,7 +294,39 @@
 35
 36
 37
-38</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -330,8 +362,36 @@
     <span class="k">return</span> <span class="n">frame</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">settlement_case</span><span class="p">():</span>
+    <span class="n">shares</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">receivable</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">ex_cash_per_share</span><span class="p">,</span> <span class="n">pay</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Before ex-date"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Ex-date"</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Before payment"</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Payment"</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Last session"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">receivable</span> <span class="o">+=</span> <span class="n">shares</span> <span class="o">*</span> <span class="n">ex_cash_per_share</span>
+        <span class="k">if</span> <span class="n">pay</span><span class="p">:</span>
+            <span class="n">cash</span> <span class="o">+=</span> <span class="n">receivable</span>
+            <span class="n">receivable</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">stage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">receivable</span><span class="p">,</span> <span class="n">shares</span> <span class="o">*</span> <span class="n">close</span> <span class="o">+</span> <span class="n">cash</span> <span class="o">+</span> <span class="n">receivable</span><span class="p">))</span>
+    <span class="n">ledger</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Stage"</span><span class="p">,</span> <span class="s2">"Close $"</span><span class="p">,</span> <span class="s2">"Cash $"</span><span class="p">,</span> <span class="s2">"Receivable $"</span><span class="p">,</span> <span class="s2">"NAV $"</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">ledger</span><span class="p">[</span><span class="s2">"Session return %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">ledger</span><span class="p">[</span><span class="s2">"Holding return %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span> <span class="o">/</span> <span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ledger</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--settlement-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: dividend accrual and later cash payment."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">settlement_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                                          <span class="n">na_rep</span><span class="o">=</span><span class="s2">"No prior NAV"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>The synthetic $100 to $98 move has a $2 dividend. Reconcile the price loss and the cash accrual, then explain why the next row with an unknown dividend has no reconstructed return.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded, point-in-time prices. The reconstruction assumes consistent per-share units and excludes split or unknown-action rows. Adj Close history can be revised.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/01_first_bars.html">← Read your first price bars</a><a class="" href="../lessons/03_batch_returns.html">Next: Compare two tickers on the same dates →</a></nav></article></div></div>
