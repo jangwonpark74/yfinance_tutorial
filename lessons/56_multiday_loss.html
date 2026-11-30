@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Measure the worst five-session holding period"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A bad week does not have to contain a dramatic crash. Several modest down days can compound into a loss that matters to someone who needs their money at the end of the week. One unusually bad day may also be partly reversed before then.</p><p><strong>How to read this example.</strong> Compare the worst measured five-session outcome with the worst single day. They answer different holding-period questions. Nearby five-session windows share most of their days, so several bad windows can be different views of the same selloff.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconstruct the compounded return from the reported endpoints. A rolling stress window can straddle two disjoint blocks, and overlapping bad windows need not be separate crises.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The worst five-session loss is a search over actual five-session paths, not five times the worst day or the worst day times <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mn>5</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt5</annotation></semantics></math>. A sharp fall followed by a rebound can produce a smaller five-day loss than five modest declines. Adjacent five-session windows share four daily moves; many bad windows can therefore be evidence of one episode rather than many independent stress events. Dates report the prices at both endpoints for the worst rolling window.</p><p>For the disjoint comparison, fix the first observed close as the anchor before looking at outcomes. Compare closes 0 to 5, 5 to 10, and so on; the shared endpoint does not duplicate a return. Discard any incomplete final block. A stress episode can straddle two blocks and look less severe in this subset. Choosing the anchor after seeing the worst loss defeats the comparison, and disjoint windows are not necessarily statistically independent. Without an external calendar, the code counts observed close-to-close intervals, not independently verified sessions.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The worst five-session loss is a search over actual five-session paths, not five times the worst day or the worst day times <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mn>5</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt5</annotation></semantics></math>. A sharp fall followed by a rebound can produce a smaller five-day loss than five modest declines. Adjacent five-session windows share four daily moves; many bad windows can therefore be evidence of one episode rather than many independent stress events. Dates report the prices at both endpoints for the worst rolling window.</p><p>For the disjoint comparison, fix the first observed close as the anchor before looking at outcomes. Compare closes 0 to 5, 5 to 10, and so on; the shared endpoint does not duplicate a return. Discard any incomplete final block. A stress episode can straddle two blocks and look less severe in this subset. Choosing the anchor after seeing the worst loss defeats the comparison, and disjoint windows are not necessarily statistically independent. Without an external calendar, the code counts observed close-to-close intervals, not independently verified sessions.</p><p>**Worked case: one selloff crosses a block boundary.** Run `--boundary-case` with eleven synthetic closes, numbered 0 through 10. The price stays at 100 through close 3, then drops 10% at each of closes 4, 5, and 6 and stays flat thereafter. The predeclared disjoint blocks 0 to 5 and 5 to 10 split those losses. Their returns are −19% and −10%. Three rolling windows (1 to 6, 2 to 7, and 3 to 8) each capture all three drops, so each loses 27.1%.</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>R</mi><mrow><mi>s</mi><mo>&#x0002C;</mo><mi>s</mi><mo>&#x0002B;</mo><mn>5</mn></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>P</mi><mrow><mi>s</mi><mo>&#x0002B;</mo><mn>5</mn></mrow></msub></mrow><mrow><msub><mi>P</mi><mi>s</mi></msub></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn><mo>&#x0003D;</mo><munderover><mo>&#x0220F;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mn>5</mn></mrow></munderover><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mrow><mi>s</mi><mo>&#x0002B;</mo><mi>j</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">R_{s,s+5}=\frac{P_{s+5}}{P_s}-1 =\prod_{j=1}^{5}(1+r_{s+j})-1 .</annotation></semantics></math></p><p>Both summaries are correct for their window choices. A block boundary can hide the full compounded loss, but three overlapping windows do not establish three distinct stress episodes. Use a predeclared block anchor when comparing disjoint summaries, and inspect the dated path to interpret repeated losses.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Holding-period return</dt><dd>The compounded return between two endpoints. A five-interval return uses <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mi>t</mi></msub></mrow><mrow><msub><mi>P</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>5</mn></mrow></msub></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\frac{P_t}{P_{t-5}}-1</annotation></semantics></math>, rather than adding five simple percentages.</dd><dt>Overlapping windows</dt><dd>Successive five-interval returns share most of their daily observations. Their count therefore overstates the number of independent five-day experiences.</dd><dt>Square-root time rule</dt><dd>A conventional volatility scaling rule under restrictive assumptions. It does not generally convert a one-day loss quantile into the actual five-day loss quantile measured here.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 56</p>
@@ -148,7 +148,7 @@
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need six observed closes for a five-interval comparison"</span><span class="p">)</span>
-    <span class="n">r5</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">5</span><span class="p">:]</span>
+    <span class="n">r5</span> <span class="o">=</span> <span class="n">rolling_five</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">disjoint</span> <span class="o">=</span> <span class="n">r5</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="mi">5</span><span class="p">]</span>
     <span class="n">start_by_end</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">5</span><span class="p">:],</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="o">-</span><span class="mi">5</span><span class="p">]))</span>
     <span class="n">rolling_end</span> <span class="o">=</span> <span class="n">r5</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
@@ -268,7 +268,32 @@
 36
 37
 38
-39</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -282,11 +307,15 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">rolling_five</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">5</span><span class="p">:]</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need six observed closes for a five-interval comparison"</span><span class="p">)</span>
-    <span class="n">r5</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">5</span><span class="p">:]</span>
+    <span class="n">r5</span> <span class="o">=</span> <span class="n">rolling_five</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">disjoint</span> <span class="o">=</span> <span class="n">r5</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="mi">5</span><span class="p">]</span>
     <span class="n">start_by_end</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">5</span><span class="p">:],</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="o">-</span><span class="mi">5</span><span class="p">]))</span>
     <span class="n">rolling_end</span> <span class="o">=</span> <span class="n">r5</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
@@ -305,8 +334,23 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">boundary_case</span><span class="p">():</span>
+    <span class="n">closes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">100</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mi">90</span><span class="p">,</span> <span class="mi">81</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">72.9</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">rolling_five</span><span class="p">(</span><span class="n">closes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Start close"</span><span class="p">:</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span> <span class="o">-</span> <span class="mi">5</span><span class="p">,</span>
+        <span class="s2">"End close"</span><span class="p">:</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+        <span class="s2">"Five-interval return %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="p">,</span>
+        <span class="s2">"Disjoint from close 0"</span><span class="p">:</span> <span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span> <span class="o">%</span> <span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">})</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--boundary-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: one selloff straddles two fixed blocks."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">boundary_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare all rolling windows with disjoint blocks anchored to the first close. Which drawdowns cross a block boundary?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Adjacent five-day windows overlap. Do not count them as independent stress events.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/55_tail_losses.html">← Separate historical VaR from expected shortfall</a><a class="" href="../lessons/57_underwater_duration.html">Next: Count consecutive sessions below a peak →</a></nav></article></div></div>

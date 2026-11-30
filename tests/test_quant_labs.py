@@ -471,6 +471,16 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_multi_interval_selloff_can_cross_disjoint_block_boundary(self):
+        rows = lesson(56).boundary_case()
+        self.assertEqual(list(zip(rows["Start close"], rows["End close"])),
+                         [(i, i + 5) for i in range(6)])
+        col = "Five-interval return %"
+        np.testing.assert_allclose(rows.loc[rows["Disjoint from close 0"], col], [-19, -10])
+        worst = rows.loc[np.isclose(rows[col], rows[col].min())]
+        self.assertEqual(worst["Start close"].tolist(), [1, 2, 3])
+        np.testing.assert_allclose(worst[col], 100 * (0.9**3 - 1))
+
     def test_pre_window_peak_can_keep_a_drawdown_open(self):
         rows = lesson(57).history_case().set_index("View")
         self.assertEqual(rows["As of"].tolist(), ["2026-01-12"] * 2)
