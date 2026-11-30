@@ -471,6 +471,17 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_growth_gap_can_differ_at_same_arithmetic_mean_and_variance(self):
+        rows = lesson(52).skew_case()
+        np.testing.assert_allclose(rows["Mean daily bp"], [0, 0])
+        np.testing.assert_allclose(rows["Variance (decimal returns)"], [0.125, 0.125])
+        np.testing.assert_allclose(rows["Second-order gap bp"], [625, 625])
+        wealth = np.array([25 / 32, 27 / 32])
+        np.testing.assert_allclose(rows["Ending wealth per $1"], wealth)
+        np.testing.assert_allclose(rows["Gap bp"], 1e4 * (1 - np.cbrt(wealth)))
+        self.assertGreater(rows.at[0, "Exact minus approximate bp"], 0)
+        self.assertLess(rows.at[1, "Exact minus approximate bp"], 0)
+
     def test_multi_interval_selloff_can_cross_disjoint_block_boundary(self):
         rows = lesson(56).boundary_case()
         self.assertEqual(list(zip(rows["Start close"], rows["End close"])),
