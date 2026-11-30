@@ -471,6 +471,15 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_same_mad_does_not_imply_same_worst_session(self):
+        rows = lesson(63).tail_case().set_index("Asset")
+        self.assertEqual(rows["Observations"].tolist(), [7, 7])
+        self.assertEqual(rows["Worst session return %"].tolist(), [-2.0, -15.0])
+        scale = np.sqrt(252)
+        np.testing.assert_allclose(rows["MAD vol %"], 1.4826 * scale)
+        self.assertAlmostEqual(rows.at["Base", "Sample vol %"], scale * np.sqrt(2))
+        self.assertAlmostEqual(rows.at["Deeper loss", "Sample vol %"], scale * np.sqrt(1462 / 42))
+
     def test_hac_bandwidth_changes_uncertainty_without_changing_the_mean(self):
         moves = np.array([0.0625, -0.0625] * 6)
         sample = panel({"A": 100 * np.r_[1, np.cumprod(1 + moves)]})

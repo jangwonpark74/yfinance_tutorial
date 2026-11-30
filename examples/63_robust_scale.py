@@ -21,9 +21,28 @@ The stress replaces the final observed return with −15% for each asset. It doe
 add a day or rewrite any input prices. The historical estimates and the counterfactual
 thus use the same number of returns. Both scales use the same \(\sqrt{252}\) convention; a
 stress estimate is not a forecast and does not say the loss actually occurred.
+
+**Worked case: the same MAD after a deeper loss.** Run `--tail-case` to compare seven
+original synthetic returns in percent: −2, −1, −1, 0, +1, +1, +2. In the second path,
+replace only −2% with −15%. The median stays at zero and the middle absolute deviation
+stays at 1%. Both paths therefore report 23.54% annualized MAD volatility.
+
+\[
+m=\operatorname{median}_t(r_t), \qquad
+\widehat{\sigma}_{\mathrm{MAD,ann}}
+=\sqrt{252}\,(1.4826)\operatorname{median}_t\lvert r_t-m\rvert .
+\]
+
+The stressed path records a 15% worst single-session loss versus 2% before stress, and
+its annualized sample volatility rises. Inspect central dispersion and adverse scenarios
+separately: equal MAD does not imply equal loss exposure. The worst loss here is a
+description of the seven inputs, not a frequency estimate, a loss limit, or a forecast.
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 import lab
 import quant_input as q
 
@@ -62,5 +81,23 @@ def explore(frame):
     })
 
 
+def tail_case():
+    returns = pd.DataFrame({
+        "Base": [-0.02, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
+        "Deeper loss": [-0.15, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
+    })
+    sample, mad = scales(returns)
+    return q.by_asset({
+        "Sample vol %": sample,
+        "MAD vol %": mad,
+        "Worst session return %": 100 * returns.min(),
+        "Observations": len(returns),
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--tail-case"]:
+        print("Original synthetic data: seven returns with only the deepest loss changed.")
+        print(tail_case().to_string(index=False, float_format=lambda value: f"{value:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)
