@@ -220,7 +220,7 @@ Did the current GAAP EPS estimate move up or down from its 30-day snapshot?
 
 ### 21. Count upward versus downward EPS revisions
 
-Are more analysts revising estimates up or down?
+Are upward or downward revisions more numerous?
 
 **Saved evidence:** `Net breadth %` = **26.316** (row 1 of 4; captured 2026-11-27T15:21:54+00:00). [Lesson](../lessons/21_revision_breadth.html) · [Calculation](../examples/21_revision_breadth.py)
 
