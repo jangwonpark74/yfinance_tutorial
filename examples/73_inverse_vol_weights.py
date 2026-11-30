@@ -23,7 +23,22 @@ Euler volatility contributions. With three equal-volatility sleeves, two of
 which move identically while the third is uncorrelated, equal capital gives
 40%, 40% and 20% of portfolio risk. If variance is zero, risk shares are
 undefined even though the capital weights still exist.
+
+Run python examples/73_inverse_vol_weights.py --duplicate-case. Start with
+uncorrelated fictional exposures A and B, each at 10% annual volatility.
+Then add a ticker that exactly copies A without changing either exposure.
+Recomputing inverse volatility by ticker raises the A group's capital share
+from 50% to 66.67%, its variance share from 50% to 80%, and portfolio
+volatility from 7.071% to 7.454%.
+
+For an A-group weight \(p=w_A+w_{\mathrm{copy}}\), portfolio return is
+\(p\,r_A+(1-p)r_B\). Keeping \(p=0.5\) by splitting A's original weight
+25/25 across the copies preserves the original return in every period and
+restores the original risk. This is a control for a known exact copy, not
+a rule for grouping funds on sample correlation alone.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -69,5 +84,37 @@ def explore(frame):
     return compare(252 * q.returns(frame).cov())
 
 
+def duplicate_case():
+    """Change ticker representation without adding an economic exposure."""
+    names = ["A", "A copy", "B"]
+    full = pd.DataFrame(
+        0.01 * np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]),
+        index=names, columns=names,
+    )
+    original = full.loc[["A", "B"], ["A", "B"]]
+
+    def inv_vol(cov):
+        return compare(cov).set_index("Asset")["Inverse vol %"] / 100
+
+    rows = []
+    for label, cov, weights in (
+        ("Original inverse vol", original, inv_vol(original)),
+        ("Copy added, inverse vol", full, inv_vol(full)),
+        ("Copy added, fixed A group", full, pd.Series([0.25, 0.25, 0.50], index=names)),
+    ):
+        group = [name for name in ("A", "A copy") if name in weights.index]
+        rows.append((
+            label, len(weights), 100 * weights.loc[group].sum(),
+            risk_share(cov, weights).loc[group].sum(), 100 * np.sqrt(weights @ cov @ weights),
+        ))
+    return pd.DataFrame(rows, columns=[
+        "Case", "Tickers", "A group capital %", "A group variance share %", "Portfolio vol %",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--duplicate-case"]:
+        print("Original synthetic data: B is uncorrelated with A, and A copy exactly duplicates A.")
+        print(duplicate_case().to_string(index=False, float_format="{:.6f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

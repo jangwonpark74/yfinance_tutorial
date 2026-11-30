@@ -1119,6 +1119,13 @@ class QuantLabs(unittest.TestCase):
         equal = run(f.assign(B=f["A"]))
         np.testing.assert_allclose(equal["Mix minus hold"], 0, atol=1e-12)
 
+    def test_inverse_vol_ticker_duplication_changes_exposure_until_group_is_fixed(self):
+        rows = lesson(73).duplicate_case()
+        np.testing.assert_array_equal(rows["Tickers"], [2, 3, 3])
+        np.testing.assert_allclose(rows["A group capital %"], [50, 200/3, 50])
+        np.testing.assert_allclose(rows["A group variance share %"], [50, 80, 50])
+        np.testing.assert_allclose(rows["Portfolio vol %"], [np.sqrt(50), 10*np.sqrt(5)/3, np.sqrt(50)])
+
     def test_inverse_vol_weights_do_not_equalize_risk_in_a_correlated_basket(self):
         assets = ["A", "B", "C"]
         covariance = pd.DataFrame(np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) * .04,
