@@ -55,9 +55,15 @@ def capture(*, targets=(.96, .98, 1., 1.02, 1.04), history=False, now=None):
         # Exclude minis and adjusted symbols with a nonstandard root/deliverable.
         symbol = f'SPY{pd.Timestamp(expiry):%y%m%d}{side[0].upper()}[0-9]{{8}}'
         regular = table.contractSize.eq('REGULAR') & table.currency.eq('USD') & table.contractSymbol.str.fullmatch(symbol, na=False)
-        parts.append(table.loc[regular, ['strike', 'bid', 'ask', 'impliedVolatility']].assign(Side=side))
+        selected = table.loc[regular, ['contractSymbol', 'strike', 'bid', 'ask', 'impliedVolatility']].copy()
+        encoded = selected.contractSymbol.str[-8:].astype(float) / 1000
+        strikes = pd.to_numeric(selected.strike, errors='coerce')
+        # Root, expiry and side match above; the encoded strike must also match the quote.
+        matching = (strikes.gt(0) & strikes.eq(encoded)).fillna(False)
+        if not matching.all():
+            raise ValueError('regular SPY option symbol and reported strike must agree')
+        parts.append(selected.drop(columns='contractSymbol').assign(strike=strikes, Side=side))
     rows = pd.concat(parts, ignore_index=True)
-    rows = rows.loc[rows.strike.gt(0) & rows.strike.lt(np.inf)]
     strikes = {nearest(rows, spot, ratio) for ratio in targets}
     quotes = rows.loc[rows.strike.isin(strikes)].assign(Ticker='SPY', Spot=spot, Expiry=expiry,
         **{'Chain date': today.isoformat(), 'Spot time UTC': stamp.isoformat()}).reset_index(drop=True)
