@@ -1,4 +1,4 @@
-"""Count consecutive sessions below a peak
+r"""Count consecutive sessions below a peak
 
 How long did each asset remain underwater without touching its high again?
 
@@ -21,7 +21,27 @@ date. If more than one recovered spell has the same length, use the earliest
 recovery. For an open spell, record the last peak before it began and its first
 deepest trough, but do not assign a recovery date to it. Zero recovered length
 and a blank recovery date mean no completed underwater spell was observed.
+
+**Worked case: starting the reporting window can hide an open spell.** Run `--history-case`.
+Both views report as of the same final close of 97. The reporting window sees only
+95, 92, 97. It treats 95 as the first peak and finds a one-session spell that
+recovers at 97. Three earlier observed closes, 100, 98, 96, change the picture.
+With that history included, 97 is still below 100, the trough at 92 is 8% down,
+and the same spell has remained open for five observed sessions: two before the
+reporting window and three inside it.
+
+\[
+H_t=\max_{s\le t,\ s\ \mathrm{observed}} P_s,\qquad
+a_t=\begin{cases}0,&P_t=H_t,\\ a_{t-1}+1,&P_t<H_t.\end{cases}
+\]
+
+Initialize from the earliest trusted mark and keep reporting dates separate from
+the history used to establish peak and age. An older peak not present in either
+view remains unknown. Do not use prices after the reporting cutoff to establish
+whether an open spell recovered.
 """
+
+import sys
 
 import pandas as pd
 import lab
@@ -68,5 +88,26 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def history_case():
+    prices = pd.DataFrame({
+        "Date": ["2026-01-05", "2026-01-06", "2026-01-07",
+                 "2026-01-08", "2026-01-09", "2026-01-12"],
+        "Synthetic": [100, 98, 96, 95, 92, 97],
+    })
+    rows = []
+    for label, frame in (("Window only", prices.iloc[3:]), ("Including prior marks", prices)):
+        row = explore(frame).drop(columns="Asset").iloc[0]
+        rows.append({"View": label, "History starts": frame["Date"].iloc[0], **row})
+    return pd.DataFrame(rows)[[
+        "View", "History starts", "As of", "Current status", "Current spell",
+        "Current peak date", "Current trough date", "Current trough %",
+        "Longest recovered spell", "Longest recovered spell end",
+    ]]
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--history-case"]:
+        print("Original synthetic data: same reporting window, different peak history.")
+        print(history_case().to_string(index=False, float_format=lambda value: f"{value:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)
