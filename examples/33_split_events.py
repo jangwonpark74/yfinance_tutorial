@@ -28,6 +28,27 @@ count are both stated in post-split units. But if $100 and $50 are already in po
 units, the original one share was worth $200 and the two new shares are now worth $100.
 The same visible $100-to-$50 price pair and ratio then imply a genuine 50% loss. Consult
 the source's price-basis documentation; do not infer it from the size of the price move.
+
+The optional synthetic cash case combines a 2-for-1 split with a separate
+$2 dividend entitlement per new share. The split is already effective when
+the holder establishes the entitlement. One old share bought at $100 becomes
+two new shares worth $49 each. Keep the cash entitlement separate from
+the marked shares:
+\[
+R_{\mathrm{holder}}=
+\frac{2(49)+2(2)}{100}-1=2\%.
+\]
+The same result follows on a split-restated basis, with the previous close
+quoted at $50 and the previous value measured in two new-share equivalents.
+The share-price leg alone is −2%. Counting only one dividend entitlement
+would instead report 0% and miss $2. The exercise values the gross cash
+receivable at face value without reinvestment, tax or fees. It does not
+presume payment has settled, or suggest adding the cash to a series whose
+returns already include that distribution.
+
+Run `uv run --offline --no-sync python examples/33_split_events.py --cash-basis-case`
+to reconcile the ledger under both price bases.
+
 """
 
 import sys
@@ -85,8 +106,37 @@ def share_basis_case():
     ])
 
 
+def cash_basis_case():
+    """Reconcile a synthetic dividend entitlement stated in post-split shares."""
+    old_shares, split_ratio = 1, 2
+    new_shares = old_shares * split_ratio
+    event_close, cash_per_new_share = 49, 2
+    share_value = new_shares * event_close
+    rows = []
+    for label, prior_units, prior_close, entitlement_units in (
+        ("As-traded close", old_shares, 100, new_shares),
+        ("Split-restated close", new_shares, 50, new_shares),
+        ("Old-share cash count (wrong)", old_shares, 100, old_shares),
+        ("Omit entitled cash (price leg only)", new_shares, 50, 0),
+    ):
+        previous_value = prior_units * prior_close
+        cash = entitlement_units * cash_per_new_share
+        ending_value = share_value + cash
+        rows.append((label, prior_units, prior_close, previous_value,
+                     share_value, entitlement_units, cash, ending_value,
+                     100 * (ending_value / previous_value - 1)))
+    return pd.DataFrame(rows, columns=[
+        "Basis or diagnostic", "Previous shares in quoted units", "Previous close USD",
+        "Previous value USD", "Ending share value USD", "Shares counted for dividend",
+        "Cash entitlement counted USD", "Ending value counted USD", "Return %",
+    ])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
         print(share_basis_case().to_string(index=False))
+    elif sys.argv[1:] == ["--cash-basis-case"]:
+        print("Original synthetic data: 2-for-1 split, then a $2 gross entitlement per new share.")
+        print(cash_basis_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

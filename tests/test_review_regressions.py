@@ -27,6 +27,15 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_split_cash_entitlement_uses_new_shares_on_either_price_basis(self):
+        rows = lesson(33).cash_basis_case().set_index("Basis or diagnostic")
+        np.testing.assert_allclose(rows["Previous value USD"], [100, 100, 100, 100])
+        np.testing.assert_allclose(rows["Ending share value USD"], [98, 98, 98, 98])
+        self.assertEqual(rows["Shares counted for dividend"].tolist(), [2, 2, 1, 0])
+        np.testing.assert_allclose(rows["Cash entitlement counted USD"], [4, 4, 2, 0])
+        np.testing.assert_allclose(rows["Ending value counted USD"], [102, 102, 100, 98])
+        np.testing.assert_allclose(rows["Return %"], [2, 2, 0, -2])
+
     def test_korean_close_report_separates_current_total_from_last_mark_reference(self):
         marks, totals = lesson(31).mark_case()
         self.assertEqual(marks.index.tolist(), ["005930.KS", "069500.KS"])
