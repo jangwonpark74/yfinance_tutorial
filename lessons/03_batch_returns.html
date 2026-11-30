@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Compare two tickers on the same dates"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A bigger dollar move need not mean a better investment. A one-dollar gain matters much more on a low-priced share than on an expensive one. A percentage return asks what happened to the same starting amount invested in each fund.</p><p><strong>How to read this example.</strong> Read across a date to compare SPY with QQQ over the same interval. A blank means there is no valid comparison for that fund on that row. Calling it a flat day would invent a price and could make the fund look safer than it was.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Remove one QQQ close but keep SPY intact. The missing quote should interrupt QQQ returns on both adjoining intervals without changing SPY. Do not use yesterday’s carried price as evidence of zero risk.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A return belongs to a pair of prices. If one fund has closes on Monday and Wednesday but no Tuesday close, its Wednesday-to-Monday ratio measures two intervals, not Wednesday’s daily move. Computing each column’s change before comparing funds keeps both affected one-day returns unknown without throwing away the other fund’s valid prices. That matters when the next calculation averages returns across the same day.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A return belongs to a pair of prices. If one fund has closes on Monday and Wednesday but no Tuesday close, its Wednesday-to-Monday ratio measures two intervals, not Wednesday’s daily move. Computing each column’s change before comparing funds keeps both affected one-day returns unknown without throwing away the other fund’s valid prices. That matters when the next calculation averages returns across the same day.</p><p>The optional synthetic case uses four consecutive sessions on one shared calendar. The Tuesday price is missing for B only. Differencing first preserves A’s +5% Tuesday and 0% Wednesday observations; B’s Wednesday one-session change is unknown. An inner join on price availability before differencing discards Tuesday for both. It then labels the Monday-to-Wednesday moves of +5% and +21% as Wednesday changes. Those two-session returns are valid only with their longer horizon stated, for example: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mrow><mrow><mi mathvariant="normal">B</mi><mo>&#x0002C;</mo><mi mathvariant="normal">W</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub></mrow><mrow><msub><mi>P</mi><mrow><mrow><mi mathvariant="normal">B</mi><mo>&#x0002C;</mo><mi mathvariant="normal">M</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn><mo>&#x0003D;</mo><mfrac><mrow><mn>121</mn></mrow><mrow><mn>100</mn></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn><mo>&#x0003D;</mo><mn>21</mn><mi>&#x00025;</mi><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\frac{P_{\mathrm{B,Wed}}}{P_{\mathrm{B,Mon}}}-1 =\frac{121}{100}-1=21\%.</annotation></semantics></math> Thursday has valid one-session returns for both assets under either method. Drop missing pairs after constructing returns on the intended session grid. If both bars are absent on a date, the provider&#x27;s union cannot supply that row; use an independently specified calendar to detect it.</p><p>Run `uv run --offline --no-sync python examples/03_batch_returns.py --alignment-case` and compare the dates and prior-price labels before using the paired sample.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Panel / alignment</dt><dd>A panel places several series on common row labels. Aligning by date compares SPY and QQQ on the same labelled row; missing prices remain unknown.</dd><dt>MultiIndex columns</dt><dd>Columns with more than one label level. The download identifies both a price field and a ticker; selecting Adj Close removes the field level and leaves one column per ticker.</dd><dt>Vectorized calculation</dt><dd>An operation applied to a whole column or table. <code>pct_change()</code> computes each ticker’s return down its own column rather than dividing different tickers across a row.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 03</p>
@@ -197,7 +197,34 @@
 24
 25
 26
-27</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
@@ -222,8 +249,29 @@
     <span class="k">return</span> <span class="n">prices</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">changes</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">alignment_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Contrast return-first processing with a premature complete-price join."""</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
+        <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mf">115.50</span><span class="p">],</span>
+        <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">121</span><span class="p">,</span> <span class="mf">133.10</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A change %"</span><span class="p">,</span> <span class="s2">"B change %"</span><span class="p">]</span>
+    <span class="n">proper</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)[</span><span class="n">returns</span><span class="p">]</span>
+    <span class="n">proper</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A session %"</span><span class="p">,</span> <span class="s2">"B session %"</span><span class="p">]</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">])</span>
+    <span class="n">misleading</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">complete</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)[</span><span class="n">returns</span><span class="p">]</span>
+    <span class="n">misleading</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A drop-first %"</span><span class="p">,</span> <span class="s2">"B drop-first %"</span><span class="p">]</span>
+    <span class="n">misleading</span><span class="p">[</span><span class="s2">"Drop-first prior date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">misleading</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">proper</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">misleading</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--alignment-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: four scheduled sessions, B is missing on Tuesday."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">alignment_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add IWM to the symbol list and rerun live. Which rows have prices but no measurable one-session change?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Do not drop incomplete rows before calculating changes: doing so can silently turn a multi-session move into a one-session return.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/02_prices_and_dividends.html">← See what a dividend changes</a><a class="" href="../lessons/04_weekly_bars.html">Next: Build weekly OHLCV from daily bars →</a></nav></article></div></div>

@@ -27,6 +27,15 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_batch_returns_do_not_bridge_a_missing_price_before_pairing(self):
+        rows = lesson(3).alignment_case()
+        np.testing.assert_allclose(rows["A session %"], [np.nan, 5, 0, 10])
+        np.testing.assert_allclose(rows["B session %"], [np.nan, np.nan, np.nan, 10])
+        np.testing.assert_allclose(rows["A drop-first %"], [np.nan, np.nan, 5, 10])
+        np.testing.assert_allclose(rows["B drop-first %"], [np.nan, np.nan, 21, 10])
+        self.assertEqual(rows.at["2025-02-05", "Drop-first prior date"], "2025-02-03")
+        self.assertEqual(rows.at["2025-02-06", "Drop-first prior date"], "2025-02-05")
+
     def test_split_cash_entitlement_uses_new_shares_on_either_price_basis(self):
         rows = lesson(33).cash_basis_case().set_index("Basis or diagnostic")
         np.testing.assert_allclose(rows["Previous value USD"], [100, 100, 100, 100])
