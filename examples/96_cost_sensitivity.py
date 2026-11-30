@@ -21,7 +21,25 @@ it by the gross factors from the fee's own period through the end. The
 difference between those two amounts is the foregone investment P&L; it can
 be negative when the remaining investment path loses money. Their sum
 reconciles the gross-minus-net terminal gap in this fixed-rule model.
+
+**Worked case: the same cash fee can leave different terminal gaps.** Run `--terminal-case`.
+Two synthetic accounts start at 100 and each pays 1 to enter a single position.
+There is no price move on entry and no later trading. One position then gains
+20%; the other loses 20%. Both pay exactly 1 in cash fees. The gain leaves gross
+and net balances of 120 and 118.80; the loss leaves 80 and 79.20.
+
+\[
+W^{\mathrm{gross}}-W^{\mathrm{net}}=F(1+r)=F+Fr .
+\]
+
+Here \(F=1\) is the opening fee and \(r\) is the subsequent return. The
+final gaps are 1.20 and 0.80. The fee did not change. In the losing path the
+cash spent on the fee would itself have lost 0.20 if invested. This isolates
+compounding under a fixed trading rule; it is not a claim that trading or
+paying fees can improve wealth.
 """
+
+import sys
 
 import pandas as pd
 import lab
@@ -69,5 +87,23 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def terminal_case():
+    targets = pd.DataFrame({"Synthetic": [1.0]}, index=[0])
+    rows = []
+    for label, move in (("Later gain", 0.2), ("Later loss", -0.2)):
+        book = q.account(pd.DataFrame({"Synthetic": [0.0, move]}), targets, 100)
+        gross, net = (100 * (1 + book[col]).prod() for col in ("Gross", "Net"))
+        paid, foregone = fee_bridge(book, 100)
+        rows.append((label, gross, net, paid, foregone, gross - net))
+    return pd.DataFrame(rows, columns=[
+        "Path", "Gross ending wealth", "Net ending wealth", "Cash fees",
+        "Foregone P&L", "Terminal gap",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--terminal-case"]:
+        print("Original synthetic data: unchanged fee, opposite subsequent returns.")
+        print(terminal_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    else:
+        lab.run(__file__, fetch, explore)
