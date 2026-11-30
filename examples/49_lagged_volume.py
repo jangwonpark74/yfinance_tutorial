@@ -1,4 +1,4 @@
-"""Build a volume baseline without looking ahead
+r"""Build a volume baseline without looking ahead
 
 Was today’s volume unusual compared with the preceding five comparable observations?
 
@@ -33,6 +33,27 @@ The same displayed 100-to-200 comparison could mean a real doubling if the prior
 is already in the new unit. Doubling that already-restated baseline would hide the real
 increase. Confirm the volume basis from the data source before adjusting it. The default
 Yahoo replay uses reported volume and does not assume or infer its split basis.
+
+The optional synthetic pace case compares the first 30 minutes of the
+current regular session with the first 30 minutes of five earlier regular
+sessions. All counts use the same share units and each snapshot is already
+available when evaluated. Today's 750 shares divided by the prior median
+of 600 gives 1.25 times the usual pace. Dividing by the prior median
+full-day total of 1,000 instead gives 0.75:
+\[
+\frac{750}{600}=1.25,\qquad \frac{750}{1000}=0.75.
+\]
+The latter is a fraction of a typical full day, not evidence that trading
+is slower than normal by this time. The earlier full-day counts are known
+at the decision, but the current session's final count is not. Neither
+ratio predicts that final count; volume need not accrue evenly. In a real replay
+compare matching elapsed intervals and delivery timestamps, and withhold
+the comparison if the required snapshots are missing. Daily bars alone
+cannot recover their partial-day histories.
+
+Run `uv run --offline --no-sync python examples/49_lagged_volume.py --pace-case`
+to check the two denominators.
+
 """
 
 import sys
@@ -92,8 +113,33 @@ def split_volume_case():
                 "Prior median in new shares", "Comparable multiple", "Wrong-basis multiple"])
 
 
+def pace_case():
+    """Contrast a matched-period volume baseline with a mismatched daily total."""
+    history = pd.DataFrame({
+        "Prior session": pd.bdate_range("2025-03-03", periods=5).strftime("%Y-%m-%d"),
+        "First 30 minutes shares": [400, 550, 600, 650, 800],
+        "Completed session shares": [850, 950, 1000, 1100, 1300],
+    })
+    now = 750
+    baselines = [
+        ("Matched first 30 minutes", history["First 30 minutes shares"].median()),
+        ("Full day (not a pace baseline)", history["Completed session shares"].median()),
+    ]
+    comparison = pd.DataFrame(
+        [(label, now, median, now / median) for label, median in baselines],
+        columns=["Comparison", "Current first 30 minutes shares", "Prior median shares", "Multiple"],
+    )
+    return history, comparison
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
         print(split_volume_case().to_string(index=False))
+    elif sys.argv[1:] == ["--pace-case"]:
+        history, comparison = pace_case()
+        print("Original synthetic data: five prior regular sessions and a 30-minute snapshot on 2025-03-10.")
+        print(history.to_string(index=False))
+        print()
+        print(comparison.to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

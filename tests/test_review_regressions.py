@@ -127,6 +127,15 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session type"):
             run(sample.assign(**{"Session type": "unknown"}))
 
+    def test_intraday_volume_pace_uses_a_matched_historical_horizon(self):
+        history, rows = lesson(49).pace_case()
+        self.assertEqual(len(history), 5)
+        self.assertTrue(history["Prior session"].lt("2025-03-10").all())
+        self.assertTrue(history["First 30 minutes shares"].lt(history["Completed session shares"]).all())
+        self.assertEqual(rows["Current first 30 minutes shares"].tolist(), [750, 750])
+        np.testing.assert_allclose(rows["Prior median shares"], [600, 1_000])
+        np.testing.assert_allclose(rows["Multiple"], [1.25, 0.75])
+
     def test_volume_split_case_requires_documented_share_basis(self):
         rows = lesson(49).split_volume_case()
         self.assertEqual(rows["Displayed prior median"].tolist(), [100, 100])

@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build a volume baseline without looking ahead"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A high share count means little without a reference: yesterday’s busiest fund might normally trade even more. Comparing today with a typical recent day asks whether participation was unusual for this instrument.</p><p><strong>How to read this example.</strong> Use earlier days for the reference so an exceptionally busy day cannot raise its own hurdle. Heavy trading means many shares changed hands, not that there were more buyers than sellers or that the price must rise.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare today against the prior five observations without including the spike itself. When session types are supplied, verify that early closes and partial snapshots affect neither the benchmark nor the result.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Relative volume compares today with a reference that was knowable before today’s trading began. A volume of 300 against a prior five-session median of 100 gives a multiple of three, whatever the share price. The median depends on the middle observation rather than the size of the largest one; one enormous prior day has less influence than it would on a mean. Several unusually busy days can still move the baseline, so a falling multiple need not mean volume fell.</p><p>If the input supplies an authoritative Session type, only regular completed sessions enter the benchmark. Keep early closes and incomplete snapshots visible, but give neither a daily multiple. A missing volume in a regular row invalidates the affected five-row baseline. The default price-provider replay has no session labels and remains an observed-bar benchmark. Fully absent dates require an external calendar to detect and an intraday ratio needs historical cumulative volume measured at the same elapsed session time.</p><p>The optional case evaluates the first completed session after a fictional 2-for-1 split. A prior median of 100 old shares is 200 in the new share unit. Comparing today’s 200 new shares directly with 100 old shares reports 2×; comparing in the same units reports 1×. The same displayed 100-to-200 comparison could mean a real doubling if the prior 100 is already in the new unit. Doubling that already-restated baseline would hide the real increase. Confirm the volume basis from the data source before adjusting it. The default Yahoo replay uses reported volume and does not assume or infer its split basis.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Relative volume compares today with a reference that was knowable before today’s trading began. A volume of 300 against a prior five-session median of 100 gives a multiple of three, whatever the share price. The median depends on the middle observation rather than the size of the largest one; one enormous prior day has less influence than it would on a mean. Several unusually busy days can still move the baseline, so a falling multiple need not mean volume fell.</p><p>If the input supplies an authoritative Session type, only regular completed sessions enter the benchmark. Keep early closes and incomplete snapshots visible, but give neither a daily multiple. A missing volume in a regular row invalidates the affected five-row baseline. The default price-provider replay has no session labels and remains an observed-bar benchmark. Fully absent dates require an external calendar to detect and an intraday ratio needs historical cumulative volume measured at the same elapsed session time.</p><p>The optional case evaluates the first completed session after a fictional 2-for-1 split. A prior median of 100 old shares is 200 in the new share unit. Comparing today’s 200 new shares directly with 100 old shares reports 2×; comparing in the same units reports 1×. The same displayed 100-to-200 comparison could mean a real doubling if the prior 100 is already in the new unit. Doubling that already-restated baseline would hide the real increase. Confirm the volume basis from the data source before adjusting it. The default Yahoo replay uses reported volume and does not assume or infer its split basis.</p><p>The optional synthetic pace case compares the first 30 minutes of the current regular session with the first 30 minutes of five earlier regular sessions. All counts use the same share units and each snapshot is already available when evaluated. Today&#x27;s 750 shares divided by the prior median of 600 gives 1.25 times the usual pace. Dividing by the prior median full-day total of 1,000 instead gives 0.75: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>750</mn></mrow><mrow><mn>600</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>1.25</mn><mo>&#x0002C;</mo><mspace width="2em" /><mfrac><mrow><mn>750</mn></mrow><mrow><mn>1000</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>0.75</mn><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\frac{750}{600}=1.25,\qquad \frac{750}{1000}=0.75.</annotation></semantics></math> The latter is a fraction of a typical full day, not evidence that trading is slower than normal by this time. The earlier full-day counts are known at the decision, but the current session&#x27;s final count is not. Neither ratio predicts that final count; volume need not accrue evenly. In a real replay compare matching elapsed intervals and delivery timestamps, and withhold the comparison if the required snapshots are missing. Daily bars alone cannot recover their partial-day histories.</p><p>Run `uv run --offline --no-sync python examples/49_lagged_volume.py --pace-case` to check the two denominators.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Lagged baseline</dt><dd>A reference calculated from observations strictly before the day being evaluated. Shifting volume first keeps today’s activity from changing its own comparison level.</dd><dt>Rolling median</dt><dd>The middle ranked value in a moving window. The previous five volumes provide a baseline less sensitive to one large day than their arithmetic mean.</dd><dt>Relative volume</dt><dd>Current volume / positive prior median volume. A value of 1.5 means 50% more shares than the baseline, rather than a 1.5% price increase.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 49</p>
@@ -256,7 +256,32 @@
 59
 60
 61
-62</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
@@ -313,9 +338,34 @@
                 <span class="s2">"Prior median in new shares"</span><span class="p">,</span> <span class="s2">"Comparable multiple"</span><span class="p">,</span> <span class="s2">"Wrong-basis multiple"</span><span class="p">])</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">pace_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Contrast a matched-period volume baseline with a mismatched daily total."""</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Prior session"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-03-03"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">),</span>
+        <span class="s2">"First 30 minutes shares"</span><span class="p">:</span> <span class="p">[</span><span class="mi">400</span><span class="p">,</span> <span class="mi">550</span><span class="p">,</span> <span class="mi">600</span><span class="p">,</span> <span class="mi">650</span><span class="p">,</span> <span class="mi">800</span><span class="p">],</span>
+        <span class="s2">"Completed session shares"</span><span class="p">:</span> <span class="p">[</span><span class="mi">850</span><span class="p">,</span> <span class="mi">950</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1100</span><span class="p">,</span> <span class="mi">1300</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="mi">750</span>
+    <span class="n">baselines</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"Matched first 30 minutes"</span><span class="p">,</span> <span class="n">history</span><span class="p">[</span><span class="s2">"First 30 minutes shares"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()),</span>
+        <span class="p">(</span><span class="s2">"Full day (not a pace baseline)"</span><span class="p">,</span> <span class="n">history</span><span class="p">[</span><span class="s2">"Completed session shares"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()),</span>
+    <span class="p">]</span>
+    <span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[(</span><span class="n">label</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">now</span> <span class="o">/</span> <span class="n">median</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">median</span> <span class="ow">in</span> <span class="n">baselines</span><span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Comparison"</span><span class="p">,</span> <span class="s2">"Current first 30 minutes shares"</span><span class="p">,</span> <span class="s2">"Prior median shares"</span><span class="p">,</span> <span class="s2">"Multiple"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">history</span><span class="p">,</span> <span class="n">comparison</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">split_volume_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--pace-case"</span><span class="p">]:</span>
+        <span class="n">history</span><span class="p">,</span> <span class="n">comparison</span> <span class="o">=</span> <span class="n">pace_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: five prior regular sessions and a 30-minute snapshot on 2025-03-10."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">comparison</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Multiply the last regular day’s volume by ten. Its ratio should change but its prior median should not. Run the optional --case to see how a split can make equal activity look like a volume surge.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
