@@ -245,3 +245,20 @@ class OptionStrategyLabs(unittest.TestCase):
         self.assertEqual(stock.history.call_args.kwargs['end'], '2025-02-21')
         self.assertEqual((result.Side.eq('close').sum(), result.Side.eq('call').sum()), (21,len(calls)))
         self.assertEqual(lesson(162).explore(result)['Usable returns'].tolist(), [10,20])
+
+        # A future spot on the same NY date would pass date-only replay validation.
+        # Seoul's next local day is still the same instant/NY date as this capture.
+        capture_clock = pd.Timestamp('2025-02-22T05:00:00+09:00')
+        stamp = stock.option_chain.return_value.underlying
+        stamp['regularMarketTime'] = capture_clock.timestamp()
+        with patch.object(desk.yf, 'Ticker', return_value=stock):
+            self.assertEqual(desk.capture(now=capture_clock)['Spot time UTC'].unique().tolist(),
+                             ['2025-02-21T20:00:00+00:00'])
+            stamp['regularMarketTime'] += 1
+            with self.assertRaisesRegex(ValueError, 'after the capture clock'):
+                desk.capture(now=capture_clock)
+            stamp['regularMarketTime'] = float('inf')
+            with self.assertRaisesRegex(ValueError, 'valid SPY underlying quote timestamp'):
+                desk.capture(now=capture_clock)
+            with self.assertRaisesRegex(ValueError, 'must have a timezone'):
+                desk.capture(now=pd.Timestamp('2025-02-21T20:00'))

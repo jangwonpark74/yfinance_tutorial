@@ -28,7 +28,9 @@ def nearest(rows, spot, ratio):
 
 
 def capture(*, targets=(.96, .98, 1., 1.02, 1.04), history=False, now=None):
-    """Retrieve an actual listed expiry, not a synthesized 30-day surface."""
+    """Retrieve an actual listed expiry; reject a spot timestamp after capture."""
+    if now is not None and now.utcoffset() is None:
+        raise ValueError('capture clock must have a timezone')
     today = (datetime.now(NY) if now is None else now.astimezone(NY)).date()
     stock = yf.Ticker('SPY')
     days = {e: (date.fromisoformat(e) - today).days for e in stock.options}
@@ -37,11 +39,17 @@ def capture(*, targets=(.96, .98, 1., 1.02, 1.04), history=False, now=None):
         raise ValueError('no listed SPY expiry within 14–45 calendar days')
     expiry = min(eligible, key=lambda e: (abs(days[e] - 30), e))
     response = stock.option_chain(expiry)
+    received = datetime.now(timezone.utc) if now is None else now.astimezone(timezone.utc)
     underlying = response.underlying or {}
     spot, epoch = underlying.get('regularMarketPrice'), underlying.get('regularMarketTime')
     if underlying.get('symbol') != 'SPY' or not spot or not 0 < spot < np.inf or not epoch:
         raise ValueError('need a dated, positive SPY underlying quote from the chain response')
-    stamp = datetime.fromtimestamp(epoch, tz=timezone.utc)
+    try:
+        stamp = datetime.fromtimestamp(epoch, tz=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError) as exc:
+        raise ValueError('need a valid SPY underlying quote timestamp') from exc
+    if stamp > received:
+        raise ValueError('SPY underlying quote timestamp is after the capture clock')
     parts = []
     for side, table in [('call', response.calls), ('put', response.puts)]:
         # Exclude minis and adjusted symbols with a nonstandard root/deliverable.
