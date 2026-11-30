@@ -386,7 +386,12 @@ class StudentEdition(unittest.TestCase):
                  "--input", str(edited), "--csv", str(export)],
                 cwd=self.unpacked, check=True, capture_output=True, text=True, timeout=15,
             )
-            row = pd.read_csv(export).set_index("Origin").loc["2024-06-03"]
+            frame = pd.read_csv(export).set_index("Origin")
+            row = frame.loc["2024-06-03"]
+            closed_expiry = frame.loc["2024-06-07"]
+        self.assertEqual(closed_expiry["Expiry"], "2024-07-07")
+        self.assertEqual(closed_expiry["Status"], "expiry not a scheduled session")
+        self.assertTrue(pd.isna(closed_expiry["Realized var pt²"]))
         self.assertEqual(row["Source mode"], "Local experiment")
         self.assertEqual(row["Implied var pt²"], 400)
         self.assertEqual(row["Status"], "missing expected close")

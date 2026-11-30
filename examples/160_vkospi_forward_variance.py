@@ -5,7 +5,7 @@ Keep the VKOSPI quote at its original date. How does the variance priced by Kore
 Pair KRED’s published VKOSPI observations with Naver’s KOSPI 200 cash-index closes, retaining the union of observed dates. Do not substitute the KOSPI Composite, an ETF or US VIX.
 Use only origins with an exact closing observation 30 calendar days later and an intact price path. The student tape checks that path against separate session records. Report unscored origins as well as completed comparisons.
 
-Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case?
+Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing.
 
 An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns. When no calendar records are supplied, session coverage is unverified even for scored origins.
 
@@ -21,7 +21,11 @@ calendar excludes June 6; the intact 30-day path has 21 returns, including
 a jump from 100 to 110 and a reversal to 100. Deleting the June 4 close
 can hide both moves if you difference only observed rows. Reindexing to
 the supplied calendar preserves the gap and withholds realized variance
-rather than treating it as zero. The tape is not an official KRX calendar.
+rather than treating it as zero. An exact expiry that falls on a scheduled closure
+is a design exclusion, not a missing quote. If the date is a session but no close
+arrived, label that as an expected expiry close missing. Neither gets a realized
+variance estimate, and neither is shifted to a different horizon. The tape is not
+an official KRX calendar.
 """
 import numpy as np
 import pandas as pd
@@ -67,8 +71,10 @@ def explore(frame):
             status = 'no origin quote'
         elif end > p.index[-1]:
             status = 'beyond sample'
-        elif end not in p.index or pd.isna(p.at[end, 'KOSPI 200']):
-            status = 'no expiry close'
+        elif end not in p.index:
+            status = 'expiry not a scheduled session' if scheduled else 'no expiry close'
+        elif pd.isna(p.at[end, 'KOSPI 200']):
+            status = 'missing expected expiry close' if scheduled else 'no expiry close'
         elif pd.isna(p.at[start, 'KOSPI 200']) or path.isna().any():
             status = 'missing expected close' if scheduled else 'incomplete price path'
         else:
