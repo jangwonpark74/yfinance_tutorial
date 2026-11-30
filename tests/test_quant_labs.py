@@ -1161,6 +1161,19 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Other", "Joint vs independent"], 0)
         self.assertTrue(pd.isna(rows.at["SPY", "Joint vs independent"]))
 
+    def test_finite_funded_trade_can_reverse_local_risk_estimate(self):
+        exposure, path = lesson(74).funded_case()
+        funded = exposure.set_index("Asset").loc["A"]
+        self.assertLess(funded["Risk share %"], 0)
+        self.assertAlmostEqual(funded["Funded shift estimate pp"], -0.033651, places=6)
+        self.assertAlmostEqual(funded["Funded shift exact pp"], 0.022260, places=6)
+        path = path.set_index("A purchase pp")
+        vols = path["Portfolio vol %"]
+        self.assertAlmostEqual(path.at[0.3, "A capital %"], 50)
+        self.assertEqual(vols.idxmin(), 0.3)
+        self.assertAlmostEqual(vols[0.6], vols[0.0])
+        self.assertAlmostEqual(vols[1.0] - vols[0.0], funded["Funded shift exact pp"])
+
     def test_euler_risk_reconciles_and_funded_shift_uses_both_sides(self):
         assets = ["Risk", "Hedge"]
         cov = pd.DataFrame([[.04, -.015], [-.015, .01]], index=assets, columns=assets)
