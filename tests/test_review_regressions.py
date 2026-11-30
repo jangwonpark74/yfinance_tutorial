@@ -27,6 +27,27 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_korean_close_report_separates_current_total_from_last_mark_reference(self):
+        marks, totals = lesson(31).mark_case()
+        self.assertEqual(marks.index.tolist(), ["005930.KS", "069500.KS"])
+        self.assertEqual(marks["Last valid session"].tolist(), ["2025-02-12", "2025-02-11"])
+        self.assertEqual(totals["Listings with same-session marks"], 1)
+        self.assertEqual(totals["Known same-session subtotal KRW"], 200_000)
+        self.assertTrue(pd.isna(totals["Same-session portfolio value KRW"]))
+        self.assertEqual(totals["Mixed-date last-mark reference KRW"], 320_000)
+
+    def test_korean_close_report_never_borrows_a_mark_from_the_future(self):
+        frame = pd.DataFrame({"Date": ["2025-02-13", "2025-02-12"],
+                              "000001.KS": [42_000, 0]})
+        holdings = pd.Series({"000001.KS": 3})
+        module = lesson(31)
+        marks, totals = module.closing_snapshot(frame, holdings, "2025-02-12")
+        self.assertTrue(pd.isna(marks.at["000001.KS", "Last valid session"]))
+        self.assertEqual(totals["Listings with same-session marks"], 0)
+        self.assertTrue(pd.isna(totals["Mixed-date last-mark reference KRW"]))
+        _, later = module.closing_snapshot(frame, holdings, "2025-02-13")
+        self.assertEqual(later["Same-session portfolio value KRW"], 126_000)
+
     def test_cross_market_revisions_preserve_the_original_information_set(self):
         module = lesson(48)
         tape, decisions = module.revision_fixture()
