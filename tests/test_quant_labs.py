@@ -1161,6 +1161,18 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Other", "Joint vs independent"], 0)
         self.assertTrue(pd.isna(rows.at["SPY", "Joint vs independent"]))
 
+    def test_shared_regime_can_explain_pooled_tail_excess(self):
+        report = lesson(68).regime_case().set_index("Scope")
+        self.assertEqual(report.at["Pooled", "A tail days"], 20)
+        self.assertEqual(report.at["Pooled", "B tail days"], 20)
+        self.assertEqual(report.at["Pooled", "Joint days"], 4)
+        self.assertAlmostEqual(report.at["Pooled", "Independent joint days"], 2)
+        self.assertAlmostEqual(report.at["Pooled", "Joint vs independent"], 2)
+        self.assertTrue(pd.isna(report.at["Calm", "Joint vs independent"]))
+        self.assertAlmostEqual(report.at["Stressed", "Independent joint days"], 4)
+        self.assertAlmostEqual(report.at["Sum by regime", "Independent joint days"], 4)
+        self.assertAlmostEqual(report.at["Sum by regime", "Joint vs independent"], 1)
+
     def test_maximum_diversification_ratio_is_not_minimum_variance(self):
         lab = lesson(75)
         high, low = (row for _, row in lab.objective_case().iterrows())

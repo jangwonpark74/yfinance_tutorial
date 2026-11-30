@@ -21,7 +21,24 @@ frequency: in this example \(10\times 10\%=1\). Three joint days are
 three times that reference. Ties at the inclusive cutoff can push either
 observed tail frequency above 10%, so do not plug in 10% by assumption.
 The reference is descriptive, not a test, and does not apply to SPY versus itself.
+
+Run python examples/68_tail_dependence.py --regime-case. With the same tail
+cutoffs for the entire fictional sample, both assets have no tail days during
+100 calm sessions and 20 each during 100 stressed sessions. Four stressed
+sessions are joint tail days. Pooling makes four joint days look like twice
+the independence reference \(20\times20/200=2\). Holding the cutoffs fixed
+and adding the independence references computed separately by regime gives
+\(0+20\times20/100=4\), matching what happened.
+
+A shared regime can explain a pooled excess even when joint counts match
+the reference within each regime. This is not a statistical independence
+test, a causal explanation of market data, or a reason to recalculate the
+decile separately within each regime.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import quant_input as q
@@ -64,5 +81,34 @@ def explore(frame):
     return summarize(q.returns(frame))
 
 
+def regime_case():
+    """Keep tail cutoffs fixed and change only the independence reference."""
+    regime = pd.Series(["Calm"] * 100 + ["Stressed"] * 100)
+    returns = pd.DataFrame(0.01, index=regime.index, columns=["A", "B"])
+    returns.loc[100:119, "A"] = -0.02
+    returns.loc[116:135, "B"] = -0.02
+    low = returns.le(returns.quantile(0.10))
+
+    def tally(label, marks):
+        count_a, count_b = marks.sum()
+        observed = (marks.A & marks.B).sum()
+        return (label, len(marks), count_a, count_b, observed, count_a * count_b / len(marks))
+
+    rows = [tally("Pooled", low)]
+    by_regime = [tally(label, marks) for label, marks in low.groupby(regime, sort=True)]
+    rows += by_regime
+    rows.append(("Sum by regime", *map(sum, zip(*(row[1:] for row in by_regime)))))
+    report = pd.DataFrame(rows, columns=[
+        "Scope", "Sessions", "A tail days", "B tail days", "Joint days", "Independent joint days",
+    ])
+    reference = report["Independent joint days"]
+    report["Joint vs independent"] = report["Joint days"] / reference.where(reference > 0)
+    return report
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--regime-case"]:
+        print("Original synthetic data: tail cutoffs held fixed across regimes.")
+        print(regime_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

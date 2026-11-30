@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Measure co-exceedance in the lower tail"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investment can diversify a portfolio in an ordinary month yet fall alongside stocks on the days protection matters most. Instead of asking how assets moved on average, this lab looks specifically at SPY’s unusually weak days.</p><p><strong>How to read this example.</strong> Read the fraction as “on SPY’s bad days, how often was this other fund also unusually weak by its own standards?” It is not the probability of a market crash on any day. A small number of bad days leaves considerable uncertainty.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Distinguish joint frequency among all days, frequency conditional on SPY’s tail, and expected overlap under independence. Count cutoff ties in the observed base rate; do not treat a large lift as a formal test.</p></section>
-<section id="theory"><h2>How the example works</h2><p>First mark each asset’s own low-return days, then restrict the denominator to days when SPY is in its tail. If an asset is in its tail on 10 of 100 days, and three coincide with SPY’s ten tail days, its unconditional frequency is 10% but its conditional frequency is 30%. Dividing by 100 would instead estimate the joint frequency. This is a finite-threshold comparison, not a correlation or a claim about arbitrarily rare crashes. The independence reference is SPY tail count times the asset’s observed tail frequency: in this example <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>10</mn><mo>&#x000D7;</mo><mn>10</mn><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">10\times 10\%=1</annotation></semantics></math>. Three joint days are three times that reference. Ties at the inclusive cutoff can push either observed tail frequency above 10%, so do not plug in 10% by assumption. The reference is descriptive, not a test, and does not apply to SPY versus itself.</p></section>
+<section id="theory"><h2>How the example works</h2><p>First mark each asset’s own low-return days, then restrict the denominator to days when SPY is in its tail. If an asset is in its tail on 10 of 100 days, and three coincide with SPY’s ten tail days, its unconditional frequency is 10% but its conditional frequency is 30%. Dividing by 100 would instead estimate the joint frequency. This is a finite-threshold comparison, not a correlation or a claim about arbitrarily rare crashes. The independence reference is SPY tail count times the asset’s observed tail frequency: in this example <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>10</mn><mo>&#x000D7;</mo><mn>10</mn><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">10\times 10\%=1</annotation></semantics></math>. Three joint days are three times that reference. Ties at the inclusive cutoff can push either observed tail frequency above 10%, so do not plug in 10% by assumption. The reference is descriptive, not a test, and does not apply to SPY versus itself.</p><p>Run python examples/68_tail_dependence.py --regime-case. With the same tail cutoffs for the entire fictional sample, both assets have no tail days during 100 calm sessions and 20 each during 100 stressed sessions. Four stressed sessions are joint tail days. Pooling makes four joint days look like twice the independence reference <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>20</mn><mo>&#x000D7;</mo><mn>20</mn><mo>&#x0002F;</mo><mn>200</mn><mo>&#x0003D;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">20\times20/200=2</annotation></semantics></math>. Holding the cutoffs fixed and adding the independence references computed separately by regime gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>0</mn><mo>&#x0002B;</mo><mn>20</mn><mo>&#x000D7;</mo><mn>20</mn><mo>&#x0002F;</mo><mn>100</mn><mo>&#x0003D;</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0+20\times20/100=4</annotation></semantics></math>, matching what happened.</p><p>A shared regime can explain a pooled excess even when joint counts match the reference within each regime. This is not a statistical independence test, a causal explanation of market data, or a reason to recalculate the decile separately within each regime.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Empirical decile threshold</dt><dd>A cutoff estimated from the sample, such as each asset’s lowest 10% of returns. Each ETF gets its own threshold rather than sharing SPY’s numerical loss cutoff.</dd><dt>Tail co-exceedance</dt><dd>How often another asset crosses its own tail threshold on SPY’s tail dates. This is a finite-threshold conditional frequency, not an estimate of a limiting tail-dependence coefficient.</dd><dt>Conditional denominator</dt><dd>Only SPY tail dates enter the denominator. A 30% conditional frequency therefore differs from saying that both funds fall into their tails on 30% of all dates.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 68</p>
@@ -239,7 +239,44 @@
 40
 41
 42
-43</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -280,8 +317,37 @@
     <span class="k">return</span> <span class="n">summarize</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">regime_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Keep tail cutoffs fixed and change only the independence reference."""</span>
+    <span class="n">regime</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="s2">"Calm"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Stressed"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">regime</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">])</span>
+    <span class="n">returns</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">100</span><span class="p">:</span><span class="mi">119</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.02</span>
+    <span class="n">returns</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">116</span><span class="p">:</span><span class="mi">135</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.02</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">returns</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.10</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">tally</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">marks</span><span class="p">):</span>
+        <span class="n">count_a</span><span class="p">,</span> <span class="n">count_b</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">observed</span> <span class="o">=</span> <span class="p">(</span><span class="n">marks</span><span class="o">.</span><span class="n">A</span> <span class="o">&amp;</span> <span class="n">marks</span><span class="o">.</span><span class="n">B</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">),</span> <span class="n">count_a</span><span class="p">,</span> <span class="n">count_b</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">count_a</span> <span class="o">*</span> <span class="n">count_b</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">))</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">tally</span><span class="p">(</span><span class="s2">"Pooled"</span><span class="p">,</span> <span class="n">low</span><span class="p">)]</span>
+    <span class="n">by_regime</span> <span class="o">=</span> <span class="p">[</span><span class="n">tally</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">marks</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">marks</span> <span class="ow">in</span> <span class="n">low</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">regime</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+    <span class="n">rows</span> <span class="o">+=</span> <span class="n">by_regime</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"Sum by regime"</span><span class="p">,</span> <span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="nb">sum</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">by_regime</span><span class="p">)))))</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Scope"</span><span class="p">,</span> <span class="s2">"Sessions"</span><span class="p">,</span> <span class="s2">"A tail days"</span><span class="p">,</span> <span class="s2">"B tail days"</span><span class="p">,</span> <span class="s2">"Joint days"</span><span class="p">,</span> <span class="s2">"Independent joint days"</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"Independent joint days"</span><span class="p">]</span>
+    <span class="n">report</span><span class="p">[</span><span class="s2">"Joint vs independent"</span><span class="p">]</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"Joint days"</span><span class="p">]</span> <span class="o">/</span> <span class="n">reference</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">report</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--regime-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: tail cutoffs held fixed across regimes."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">regime_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Create several ties at an asset’s decile. Does its observed tail frequency still equal 10%, and how does the independence reference change?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Finite-threshold co-exceedance is not the limiting copula tail-dependence coefficient.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/67_block_bootstrap.html">← Bootstrap an interval for mean daily return</a><a class="" href="../lessons/69_downside_beta.html">Next: Compare benchmark sensitivity on up and down days →</a></nav></article></div></div>
