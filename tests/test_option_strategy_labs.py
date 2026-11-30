@@ -126,6 +126,26 @@ class OptionStrategyLabs(unittest.TestCase):
                 run(chain().assign(bid=lambda d: d.bid.where(d.strike.ne(100), bad_bid),
                                    ask=lambda d: d.ask.where(d.strike.ne(100), bad_ask)))
 
+    def test_straddle_zero_boundary_is_not_a_negative_break_even(self):
+        run = lesson(163).explore
+        tape = chain()
+        at_strike = tape.strike.eq(100)
+        tape.loc[at_strike & tape.Side.eq('call'), 'ask'] = 50.
+        put = at_strike & tape.Side.eq('put')
+        for total in (100., 110.):
+            # These invented asks include a fee residual so the total is exact.
+            tape.loc[put, 'ask'] = total - 50. - .013
+            audit = run(tape).set_index('Scenario spot USD')
+            self.assertAlmostEqual(audit.at[0., 'Straddle P/L USD'], 100 * (100 - total))
+            self.assertAlmostEqual(audit.at[100. + total, 'Straddle P/L USD'], 0.)
+            self.assertAlmostEqual(audit.at[100., 'Straddle P/L USD'], -100. * total)
+            lower = audit.iloc[0]['Lower break-even USD']
+            if total == 100.:
+                self.assertEqual(lower, 0.)
+            else:
+                self.assertTrue(pd.isna(lower))
+            self.assertTrue((audit.index >= 0.).all())
+
     def test_condor_wider_wing_sets_loss_and_noncredit_package_is_rejected(self):
         run = lesson(164).explore
         rows = run(chain()).set_index('Scenario spot USD')
