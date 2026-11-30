@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Quantify diversification at several stock weights"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>If stocks and bonds do not move in lockstep, holding both can soften their combined swings. This ratio compares the risk you might expect by adding their standalone risks with the smaller or equal risk actually estimated for the mix.</p><p><strong>How to read this example.</strong> A ratio closer to one means little reduction by this measure; a larger ratio means the assets offset more of one another’s movement. It does not tell you the expected return or guarantee bonds will cushion the next stock-market fall.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Hold weights and standalone volatilities fixed. Check that setting correlation to +1 removes the diversification benefit without changing either single-asset endpoint.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The numerator weights each asset’s standalone volatility as if all risk pointed in the same direction; the denominator uses the actual covariances. For equal weights in two uncorrelated assets of equal volatility, the ratio is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt2</annotation></semantics></math>. If the two returns instead move perfectly together in the same direction, it is one. A larger ratio describes more cancellation relative to that mix’s own numerator; it need not identify the mix with the lowest absolute volatility.</p><p>The stress replaces only the covariance with the product of the two sample standard deviations. For a long-only mix, that makes portfolio volatility exactly the weighted sum of standalone volatilities; the ratio is one wherever volatility is positive. A constant sleeve has no defined correlation; its covariance stays zero. We report the volatility increase in percentage points using <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mrow><mn>252</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{252}</annotation></semantics></math> for both fits. This is a conditional stress on the same inputs, not a forecast that stock and bond returns will start moving together.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The numerator weights each asset’s standalone volatility as if all risk pointed in the same direction; the denominator uses the actual covariances. For equal weights in two uncorrelated assets of equal volatility, the ratio is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt2</annotation></semantics></math>. If the two returns instead move perfectly together in the same direction, it is one. A larger ratio describes more cancellation relative to that mix’s own numerator; it need not identify the mix with the lowest absolute volatility.</p><p>The stress replaces only the covariance with the product of the two sample standard deviations. For a long-only mix, that makes portfolio volatility exactly the weighted sum of standalone volatilities; the ratio is one wherever volatility is positive. A constant sleeve has no defined correlation; its covariance stays zero. We report the volatility increase in percentage points using <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mrow><mn>252</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{252}</annotation></semantics></math> for both fits. This is a conditional stress on the same inputs, not a forecast that stock and bond returns will start moving together.</p><p>Run python examples/75_diversification_ratio.py --objective-case. Two fictional, uncorrelated sleeves have 10% and 30% annual volatility. If <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>a</mi><mo>&#x0003D;</mo><msub><mi>w</mi><mi>A</mi></msub><msub><mi>&#x003C3;</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">a=w_A\sigma_A</annotation></semantics></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>b</mi><mo>&#x0003D;</mo><msub><mi>w</mi><mi>B</mi></msub><msub><mi>&#x003C3;</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">b=w_B\sigma_B</annotation></semantics></math>, their diversification ratio is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002B;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msqrt><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>b</mi><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">(a+b)/\sqrt{a^2+b^2}</annotation></semantics></math>. Since <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mi>b</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x02265;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(a-b)^2\ge0</annotation></semantics></math>, this ratio reaches <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math> when the two weighted standalone risks are equal, at 75% A and 25% B. That mix has 10.61% volatility.</p><p>Minimum variance instead weights the sleeves in inverse proportion to their variances under this zero-covariance assumption. It assigns 90% to A and 10% to B, with 9.49% volatility and a smaller diversification ratio of 1.265. Both are long-only and fully invested, use the same covariance, and optimize different quantities. The two weight formulas are specific to this uncorrelated example.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Diversification ratio</dt><dd>Weighted average standalone asset volatility divided by portfolio volatility. It compares the sum of individual risk scales with their combined risk under one covariance estimate.</dd><dt>Covariance effect</dt><dd>Co-movement changes portfolio volatility without changing standalone volatilities. Less-than-perfect positive correlation can make the ratio exceed one for long-only weights.</dd><dt>Common risk estimate</dt><dd>All displayed stock/bond allocations use the same sample covariance. This isolates the weight comparison, while leaving uncertainty about future covariance unresolved.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 75</p>
@@ -123,45 +123,9 @@
 <p>The numerator treats every risk as if it moved together. The denominator uses the actual off-diagonal covariance. A single-asset endpoint provides a check: its ratio should be one for a nonconstant return series. Under +1 correlation, both assets retain their sample volatility and the denominator equals the numerator.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>75_diversification_ratio.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+3</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]]</span>
-    <span class="n">cov</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
-    <span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">cov</span><span class="p">))</span>
-    <span class="n">annual_percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">stock</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">stock</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">stock</span><span class="p">])</span>
-        <span class="n">port</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">))</span>
-        <span class="n">stress_port</span> <span class="o">=</span> <span class="n">w</span> <span class="o">@</span> <span class="n">sd</span>  <span class="c1"># For correlation +1, variance is (weighted vol)².</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"SPY weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">stock</span><span class="p">,</span>
-                <span class="s2">"Diversification ratio"</span><span class="p">:</span> <span class="n">stress_port</span> <span class="o">/</span> <span class="n">port</span> <span class="k">if</span> <span class="n">port</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
-                <span class="s2">"Vol %"</span><span class="p">:</span> <span class="n">annual_percent</span> <span class="o">*</span> <span class="n">port</span><span class="p">,</span>
-                <span class="s2">"Vol at +1 correlation %"</span><span class="p">:</span> <span class="n">annual_percent</span> <span class="o">*</span> <span class="n">stress_port</span><span class="p">,</span>
-                <span class="s2">"Vol increase pp"</span><span class="p">:</span> <span class="n">annual_percent</span> <span class="o">*</span> <span class="p">(</span><span class="n">stress_port</span> <span class="o">-</span> <span class="n">port</span><span class="p">),</span>
-                <span class="s2">"Ratio at +1 correlation"</span><span class="p">:</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">stress_port</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">allocation_audit</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -260,7 +224,31 @@
 38
 39
 40
-41</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -276,13 +264,11 @@
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]]</span>
-    <span class="n">cov</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">allocation_audit</span><span class="p">(</span><span class="n">cov</span><span class="p">,</span> <span class="n">first_weights</span><span class="p">,</span> <span class="n">annual_percent</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Compare mixes at the same covariance, given the percent annualization scale."""</span>
     <span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">cov</span><span class="p">))</span>
-    <span class="n">annual_percent</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">stock</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">stock</span> <span class="ow">in</span> <span class="n">first_weights</span><span class="p">:</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">stock</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">stock</span><span class="p">])</span>
         <span class="n">port</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">w</span> <span class="o">@</span> <span class="n">cov</span> <span class="o">@</span> <span class="n">w</span><span class="p">))</span>
         <span class="n">stress_port</span> <span class="o">=</span> <span class="n">w</span> <span class="o">@</span> <span class="n">sd</span>  <span class="c1"># For correlation +1, variance is (weighted vol)².</span>
@@ -299,8 +285,30 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">allocation_audit</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">cov</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use one annual covariance and compare two separate allocation objectives."""</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">])</span>
+    <span class="n">covariance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">mix_weights</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">s</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">s</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sd</span><span class="p">,</span> <span class="n">sd</span><span class="o">**</span><span class="mi">2</span><span class="p">)]</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">allocation_audit</span><span class="p">(</span><span class="n">covariance</span><span class="p">,</span> <span class="n">mix_weights</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+        <span class="p">:,</span> <span class="p">[</span><span class="s2">"SPY weight %"</span><span class="p">,</span> <span class="s2">"Diversification ratio"</span><span class="p">,</span> <span class="s2">"Vol %"</span><span class="p">]</span>
+    <span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SPY weight %"</span><span class="p">:</span> <span class="s2">"A capital %"</span><span class="p">})</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Objective"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Maximum diversification ratio"</span><span class="p">,</span> <span class="s2">"Minimum variance"</span><span class="p">])</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"B capital %"</span><span class="p">,</span> <span class="mi">100</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"A capital %"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">rows</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--objective-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: annual sleeve volatilities 10</span><span class="si">% a</span><span class="s2">nd 30%, zero correlation."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">objective_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Set correlation to +1 without changing either asset’s standalone volatility. What becomes of diversification?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A higher diversification ratio does not imply higher expected return or smaller maximum drawdown.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/74_euler_risk.html">← Decompose portfolio volatility by asset</a><a class="" href="../lessons/76_covariance_shrinkage.html">Next: Stabilize a covariance matrix by shrinkage →</a></nav></article></div></div>
