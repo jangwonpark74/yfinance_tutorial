@@ -1,4 +1,4 @@
-"""Build weekly OHLCV from daily bars
+r"""Build weekly OHLCV from daily bars
 
 How would you summarize several trading sessions without losing the high or low?
 
@@ -27,6 +27,24 @@ it also has four bars. Reindex to separately supplied expected dates before aggr
 so a vanished row cannot look like a holiday. The default example uses only observed
 rows and cannot verify schedule completeness. This synthetic calendar is not an exchange
 holiday source.
+
+**Worked case: when is the holiday-week bar usable?** Run `--asof-case` to see the first
+fictional week at three cutoffs. Friday's bucket is labeled January 9, but Thursday
+is the final scheduled session and closes at 18:00 UTC. Its daily bar reaches the
+desk at 18:04 UTC. Earlier bars have already arrived.
+
+\[
+t_{\mathrm{ready}}=\max\!\left(t_{\mathrm{last\ scheduled\ close}},
+                  \max_{d\in D_w}t_{\mathrm{arrival},d}\right).
+\]
+
+Here \(D_w\) is the set of scheduled sessions in the week. The rule assumes each
+session delivers a completed bar with valid fields. If a required bar has no arrival,
+the weekly OHLCV remains withheld. At 17:59 the week is still open; at 18:00 the
+session has closed but the last bar is still missing from the desk's view. At
+18:04 the completed week reports a close of 104 and volume of 450, still under
+Friday's label. Real backtests need timestamps from the actual feed or an explicit
+availability assumption. Date labels alone cannot recover arrival times.
 """
 
 import sys
@@ -81,9 +99,36 @@ def coverage_fixture():
     return bars, schedule
 
 
+def availability_case():
+    bars, schedule = coverage_fixture()
+    schedule = schedule[:4]
+    bars = bars.loc[bars["Date"].isin(schedule)].copy()
+    bars.loc[bars["Date"].eq(schedule[-1]), ["High", "Close", "Volume"]] = [105, 104, 150]
+    scheduled_close = pd.Timestamp("2026-01-08 18:00", tz="UTC")
+    bars["Arrived"] = pd.to_datetime(bars["Date"] + " 18:04", utc=True)
+    rows = []
+    for as_of in (scheduled_close - pd.Timedelta(minutes=1), scheduled_close, bars["Arrived"].max()):
+        visible = bars.loc[bars["Arrived"].le(as_of)]
+        week = explore(visible, schedule).iloc[0].to_dict()
+        if as_of < scheduled_close:
+            status = "Week still open"
+            for field in ("Open", "High", "Low", "Close", "Volume"):
+                week[field] = float("nan")
+        elif week["Sessions"] < week["Expected sessions"]:
+            status = "Awaiting scheduled bar"
+        else:
+            status = "Ready"
+        del week["Session coverage"]
+        rows.append({"As of (UTC)": as_of.strftime("%Y-%m-%d %H:%M"), **week, "Status": status})
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--coverage-case"]:
         print("Original synthetic teaching data | supplied fictional trading schedule")
         print(explore(*coverage_fixture()).to_string(index=False, na_rep="Withheld"))
+    elif sys.argv[1:] == ["--asof-case"]:
+        print("Original synthetic data: a fictional holiday week with a delayed final daily bar.")
+        print(availability_case().to_string(index=False, na_rep="Withheld"))
     else:
         lab.run(__file__, fetch, explore)

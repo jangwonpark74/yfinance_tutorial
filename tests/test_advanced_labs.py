@@ -79,6 +79,18 @@ class AdvancedLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             module.explore(bars, schedule[1:])
 
+    def test_weekly_bar_waits_for_final_close_and_arrival_not_friday_label(self):
+        rows = load(next(EXAMPLES.glob("04_*.py"))).availability_case()
+        self.assertEqual(rows["Week ending"].tolist(), ["2026-01-09"] * 3)
+        self.assertEqual(rows["As of (UTC)"].str[-5:].tolist(), ["17:59", "18:00", "18:04"])
+        self.assertEqual(rows["Status"].tolist(),
+                         ["Week still open", "Awaiting scheduled bar", "Ready"])
+        self.assertEqual(rows["Sessions"].tolist(), [3, 3, 4])
+        self.assertEqual(rows["Expected sessions"].tolist(), [4, 4, 4])
+        fields = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertTrue(rows.loc[:1, fields].isna().to_numpy().all())
+        self.assertEqual(rows.loc[2, fields].tolist(), [100, 105, 99, 104, 450])
+
     def test_session_schedule_requires_ordered_aware_endpoints_on_the_named_local_date(self):
         f = practice_frame(8)
         f.loc[0, 'start'] = '2025-02-03T14:30:00Z'
