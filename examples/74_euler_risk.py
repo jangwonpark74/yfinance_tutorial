@@ -24,7 +24,23 @@ sleeve minus the weight-averaged marginal volatility of the funding sleeves
 for a first-order estimate. Recompute portfolio volatility at the new weights
 for the exact change at the same covariance. Neither calculation predicts
 future covariance, transaction costs or trading outcomes.
+
+Run python examples/74_euler_risk.py --funded-case for two fictional sleeves.
+Each has 20% annual volatility and their correlation is −0.99. From 49.7% A
+and 50.3% B, A has a negative risk share (−9.57%). Buying one percentage
+point of A, funded by B, has a first-order estimate of −0.03365 volatility
+points but an exact change of +0.02226 points at the same covariance.
+
+The first 0.3 points of buying takes A to 50%, the minimum-risk weight.
+At a 0.6-point purchase, risk is back where it started. The full one-point
+purchase goes beyond both. For a funded weight change \(d\), the exact
+variance change is \(2d^{\mathsf T}\Sigma w+d^{\mathsf T}\Sigma d\).
+Here the positive quadratic term outweighs the negative linear term. Check
+the actual order size by recomputing volatility, even if the current risk
+contribution is negative.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -76,5 +92,24 @@ def explore(frame):
     return decompose(cov, w)
 
 
+def funded_case():
+    """Same fictional annual covariance for every point along the funded trade."""
+    w = pd.Series({"A": 0.497, "B": 0.503})
+    cov = pd.DataFrame([[0.04, -0.0396], [-0.0396, 0.04]], index=w.index, columns=w.index)
+    rows = []
+    for step_pp in (0.0, 0.3, 0.6, 1.0):
+        weights = w + pd.Series({"A": step_pp / 100, "B": -step_pp / 100})
+        rows.append((step_pp, 100 * weights["A"], 100 * np.sqrt(weights @ cov @ weights)))
+    path = pd.DataFrame(rows, columns=["A purchase pp", "A capital %", "Portfolio vol %"])
+    return decompose(cov, w), path
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--funded-case"]:
+        exposure, path = funded_case()
+        print("Original synthetic data: annual covariance kept fixed; no transaction costs.")
+        print(exposure.to_string(index=False, float_format="{:.6f}".format))
+        print()
+        print(path.to_string(index=False, float_format="{:.6f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
