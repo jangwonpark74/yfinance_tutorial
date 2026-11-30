@@ -100,6 +100,15 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(rows.at["Payment", "Session return %"], 0)
         self.assertAlmostEqual(rows.at["Last session", "Holding return %"], 2)
 
+    def test_intrinsic_screen_distinguishes_mid_offer_and_stale_underlying(self):
+        rows = load(next(EXAMPLES.glob("11_*.py"))).intrinsic_case().set_index("Case")
+        self.assertEqual(rows["Marked intrinsic USD"].tolist(), [5, 9, 5])
+        self.assertEqual(rows["Mid less marked intrinsic USD"].tolist(), [-0.5, -4.5, -1.5])
+        self.assertEqual(rows["Ask less marked intrinsic USD"].tolist(), [1, -3, -1])
+        self.assertEqual(rows.at["Mid below intrinsic", "Usable ask gap USD"], 1)
+        self.assertTrue(pd.isna(rows.at["Stale underlying", "Usable ask gap USD"]))
+        self.assertEqual(rows.at["Ask below intrinsic", "Usable ask gap USD"], -1)
+
     def test_fx_bridge_reconciles_usd_loss_despite_local_gain(self):
         marks, bridge = load(next(EXAMPLES.glob("32_*.py"))).return_case()
         self.assertEqual(marks["Value USD"].tolist(), [50, 49])
