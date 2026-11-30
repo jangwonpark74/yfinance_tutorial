@@ -25,6 +25,23 @@ The difference is currency revaluation of the receivable, not a second dividend.
 Without a payment-date FX mark, the KRW entitlement and ex-date valuation are still
 known, but the USD payment valuation and revaluation are withheld. These are reporting
 translations, not actual conversion proceeds, and omit taxes and fees.
+
+**Worked case: a local gain becomes a dollar loss.** Run `--return-case`. The synthetic
+stock rises from 70,000 to 73,500 KRW per share, while the FX quote rises from
+1,400 to 1,500 KRW per USD. Its marked value falls from $50 to $49. Use the
+return on the won in dollars, not the percentage change in the quoted inverse.
+
+\[
+r_{\mathrm{FX}}=\frac{X_0}{X_1}-1,\qquad
+r_{\mathrm{USD}}=(1+r_{\mathrm{KRW}})(1+r_{\mathrm{FX}})-1
+=r_{\mathrm{KRW}}+r_{\mathrm{FX}}+r_{\mathrm{KRW}}r_{\mathrm{FX}} .
+\]
+
+Here \(X_t\) is KRW per USD. The exact bridge is +5.00 points from local
+price, −6.67 from the won, and −0.33 from their interaction, for −2.00%.
+Adding only the first two effects gives −1.67%. The comparison uses two
+fictional synchronized equity and FX marks, with no dividends, hedge, or
+conversion costs; it is a price return, not the result of an executed conversion.
 """
 
 import sys
@@ -75,8 +92,34 @@ def dividend_fx_case():
     return rows
 
 
+def return_case():
+    """Return two synchronized synthetic marks and an exact base-currency bridge."""
+    marks = pd.DataFrame({
+        "Mark": ["Start", "End"],
+        "Close KRW": [70000, 73500],
+        "KRW per USD": [1400, 1500],
+    })
+    marks["Value USD"] = translated_usd(marks["Close KRW"], marks["KRW per USD"])
+    start, end = marks.iloc[0], marks.iloc[1]
+    local = end["Close KRW"] / start["Close KRW"] - 1
+    currency = start["KRW per USD"] / end["KRW per USD"] - 1
+    bridge = pd.Series({
+        "Local price contribution pp": 100 * local,
+        "Currency contribution pp": 100 * currency,
+        "Interaction contribution pp": 100 * local * currency,
+        "Additive approximation %": 100 * (local + currency),
+        "USD price return %": 100 * (end["Value USD"] / start["Value USD"] - 1),
+    })
+    return marks, bridge
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--dividend-fx-case"]:
         print(dividend_fx_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+    elif sys.argv[1:] == ["--return-case"]:
+        print("Original synthetic data: a local price gain, measured in dollars.")
+        marks, bridge = return_case()
+        print(marks.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+        print(bridge.to_string(float_format=lambda x: f"{x:+.2f}"))
     else:
         lab.run(__file__, fetch, explore)
