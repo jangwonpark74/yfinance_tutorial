@@ -967,6 +967,15 @@ class QuantLabs(unittest.TestCase):
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
         self.assertEqual(flat.at["Selection", "Lookback"], 20)
 
+    def test_same_var_coverage_can_hide_a_larger_breach(self):
+        rows = lesson(98).severity_case()
+        self.assertEqual(rows["Evaluated sessions"].tolist(), [20, 20])
+        self.assertEqual(rows["Exceptions"].tolist(), [1, 1])
+        np.testing.assert_allclose(rows["Exception rate %"], [5, 5])
+        np.testing.assert_allclose(rows["Frozen threshold %"], [1, 1])
+        np.testing.assert_allclose(rows["Worst loss %"], [1.1, 5])
+        np.testing.assert_allclose(rows["Largest excess pp"], [0.1, 4])
+
     def test_var_including_current_loss_can_hide_the_breach_at_constant_window_size(self):
         run = lesson(98).cutoff_case
         rows = run().set_index("Window")
