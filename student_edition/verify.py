@@ -45,18 +45,32 @@ def verify(path):
         return len(payload)
 
 
+def expected_digest(text):
+    digest = text.lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise argparse.ArgumentTypeError("expected 64 hexadecimal digits for SHA-256")
+    return digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--expected-sha256", type=expected_digest,
+                        help="compare with a ZIP digest obtained separately from a trusted record")
     args = parser.parse_args()
     try:
-        count = verify(args.archive)
         with args.archive.open("rb") as handle:
             digest = hashlib.file_digest(handle, "sha256").hexdigest()
+            if args.expected_sha256 and digest != args.expected_sha256:
+                raise ValueError("ZIP SHA-256 does not match the expected digest")
+            handle.seek(0)
+            count = verify(handle)
     except (OSError, ValueError, BadZipFile, RuntimeError) as error:
         parser.exit(1, f"Verification failed: {error}\n")
     print(f"Verified internal manifest for {count} files (not a signature).")
     print(f"ZIP SHA-256: {digest}")
+    if args.expected_sha256:
+        print("ZIP matches the separately supplied digest.")
 
 
 if __name__ == "__main__":
