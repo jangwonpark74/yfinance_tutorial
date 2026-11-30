@@ -68,6 +68,21 @@ make check                             # rebuild all HTML; run offline tests
 
 To change a calculation, edit `explore()` and run it on the same input. To change an observation, use `--input` instead: the [Lab 50 exercise](student_edition/workbook.html#input-experiment) shows exactly which cell to blank and which results should survive. Edit `fetch()` and use `--live` only to change the ticker, period or endpoint. A historical JSON sample has a lesson ID, provider, yfinance version when used, capture timestamp, column labels and rows. Samples are normalized inputs to the tutorial, **not full raw API responses**. A collection time is not a market timestamp, an earnings release date or a guarantee of final prices.
 
+### Quick offline case studies
+
+These short, synthetic experiments isolate one assumption at a time. From the source checkout after setup, run `uv run --offline --no-sync python` followed by the script and flag in the table. The flag selects a separate worked case; running without it still replays the saved sample. Each lesson explains what the case does and does not establish.
+
+| Question to check | Script and flag |
+|---|---|
+| **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
+| **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
+| **Order sizing:** Can a one-point funded shift raise volatility even when the local estimate says it lowers it? [Lab 74](lessons/74_euler_risk.html#theory) | `examples/74_euler_risk.py --funded-case` |
+| **Portfolio objective:** Do maximizing diversification ratio and minimizing variance give the same weights? [Lab 75](lessons/75_diversification_ratio.html#theory) | `examples/75_diversification_ratio.py --objective-case` |
+| **PCA stability:** Can a small change flip the leading holdings in PC1 without changing the top-two subspace? [Lab 77](lessons/77_pca_concentration.html#theory) | `examples/77_pca_concentration.py --near-tie-case` |
+| **Risk budgeting:** Can portfolio volatility rise even when weights and both risk shares stay unchanged? [Lab 79](lessons/79_equal_risk_budget.html#theory) | `examples/79_equal_risk_budget.py --correlation-case` |
+| **Factor attribution:** Can factor contributions sum to a positive arithmetic mean while compounded wealth is flat? [Lab 90](lessons/90_factor_attribution.html#theory) | `examples/90_factor_attribution.py --compounding-case` |
+| **Valuation timing:** Was the apparent P/E discount knowable at the close if the EPS revision arrived 30 minutes later? [Lab 101](lessons/101_peer_valuation.html#theory) | `examples/101_peer_valuation.py --vintage-case` |
+
 ## Route through the course
 
 Start any lesson with **Financial meaning**. Before the chart or Python walkthrough, it explains why a reader might care about that particular financial question, how to interpret the answer, and what the answer cannot establish. For commands, see [First five minutes](#first-five-minutes) or the [workbook setup](student_edition/workbook.html#setup). The lesson-specific introductions live in [financial_meaning.py](financial_meaning.py).
