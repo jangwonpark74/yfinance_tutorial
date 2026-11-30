@@ -24,9 +24,31 @@ return in both parts of Sortino: annualize the mean excess by 252 and annualize 
 root-mean-square shortfall by \(\sqrt{252}\). A flat day can be a shortfall against 5%, even
 though the asset did not lose money. Neither ratio is a forecast or a compounded
 annual return.
+
+The optional synthetic case separates the size of a shortfall from how
+often it happens. Both eight-session paths average +1% per session. A
+falls 4% once, while B falls 3% on four sessions. Looking only at losing
+sessions makes A's typical squared shortfall larger. On the full sample,
+A's downside deviation is lower:
+\[
+D_A=\sqrt{\frac{4^2}{8}}\%,\qquad
+D_B=\sqrt{\frac{4(3^2)}{8}}\%.
+\]
+They are about 1.41% and 2.12% per session. With the same mean excess at a
+zero target, A has the higher zero-target Sortino under the lab's annualization
+convention. This does not make A safer by every measure: its single worst
+loss is larger. The exercise is arithmetic on two short fictional paths,
+not evidence that either path has a stable risk-adjusted return.
+
+Run `uv run --offline --no-sync python examples/54_downside_deviation.py --frequency-case`
+to compare both denominators and the reported Sortino.
+
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 import lab
 import quant_input as q
 
@@ -69,5 +91,28 @@ def explore(frame):
     )
 
 
+def frequency_case():
+    """Keep mean return fixed while changing shortfall frequency and severity."""
+    returns = pd.DataFrame({
+        "A": [-0.04] + [0.12 / 7] * 7,
+        "B": [-0.03, 0.05] * 4,
+    })
+    below = returns.lt(0)
+    conditional = np.sqrt(returns.where(below).pow(2).mean())
+    _, annual_downside, sortino = downside_stats(returns, 0)
+    return pd.DataFrame({
+        "Mean session return %": 100 * returns.mean(),
+        "Shortfall sessions": below.sum(),
+        "Shortfall-only RMS %": 100 * conditional,
+        "All-session downside %": 100 * annual_downside / np.sqrt(SESSIONS_PER_YEAR),
+        "Worst session %": 100 * returns.min(),
+        "Annualized Sortino (zero target)": sortino,
+    }).rename_axis("Synthetic path")
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--frequency-case"]:
+        print("Original synthetic data: eight sessions per path, zero hurdle.")
+        print(frequency_case().to_string(float_format="{:.4f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
