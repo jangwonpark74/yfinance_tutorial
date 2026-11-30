@@ -139,6 +139,15 @@ class AdvancedLabs(unittest.TestCase):
                 wrong.loc[1, key] = value
                 lab16.standalone_q3(wrong)
 
+    def test_eps_revision_breadth_does_not_determine_consensus_direction(self):
+        rows = load(next(EXAMPLES.glob("21_*.py"))).magnitude_case()
+        self.assertEqual(rows["Up revisions"].tolist(), [3, 3])
+        self.assertEqual(rows["Down revisions"].tolist(), [1, 1])
+        self.assertEqual(rows["Net breadth %"].tolist(), [50, 50])
+        self.assertEqual(rows["Before EPS USD"].tolist(), [2, 2])
+        self.assertEqual(rows["After EPS USD"].tolist(), [1.965, 2.07])
+        self.assertEqual(rows["Consensus change %"].tolist(), [-1.75, 3.5])
+
     def test_fx_bridge_reconciles_usd_loss_despite_local_gain(self):
         marks, bridge = load(next(EXAMPLES.glob("32_*.py"))).return_case()
         self.assertEqual(marks["Value USD"].tolist(), [50, 49])
