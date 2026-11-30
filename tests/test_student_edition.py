@@ -456,6 +456,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_branch_account_counterfactual_in_extracted_course(self):
+        file, = self.unpacked.glob("examples/150_*.py")
+        case = subprocess.run([sys.executable, str(file), "--branch-case"], cwd=self.unpacked,
+                              check=True, capture_output=True, text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Breakout\s+107\s+-1080\.165\s+97\s+-979\.215")
+        self.assertIn("Combined less booked reversion USD: 8919.835", case.stdout)
+        self.assertIn("Breakout-only ending USD: 9020.785", case.stdout)
+        self.assertIn("Replay less subtraction USD: 100.950", case.stdout)
+
     def test_shifted_channel_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/146_*.py")
         case = subprocess.run([sys.executable, str(file), "--channel-case"], cwd=self.unpacked,

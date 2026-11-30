@@ -16,6 +16,17 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_branch_counterfactual_restarts_cash_instead_of_subtracting_subtotal(self):
+        module = load(next(EXAMPLES.glob("150_*.py")))
+        tickets, summary = module.branch_case()
+        self.assertEqual(tickets["Combined shares"].tolist(), [97, 107])
+        self.assertEqual(tickets["Breakout-only shares"].tolist(), [0, 97])
+        np.testing.assert_allclose(tickets["Combined net USD"], [959.815, -1080.165])
+        self.assertAlmostEqual(summary["Combined ending USD"], 9879.650)
+        self.assertAlmostEqual(summary["Combined less booked reversion USD"], 8919.835)
+        self.assertAlmostEqual(summary["Breakout-only ending USD"], 9020.785)
+        self.assertAlmostEqual(summary["Replay less subtraction USD"], 100.950)
+
     def test_channel_breakout_uses_prior_high_and_requires_strict_closing_confirmation(self):
         module = load(next(EXAMPLES.glob("146_*.py")))
         case = module.channel_case()

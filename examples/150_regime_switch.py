@@ -1,11 +1,11 @@
-"""Switch between breakout and mean reversion
+r"""Switch between breakout and mean reversion
 
 Can one explicit regime rule decide when to buy strength and when to buy weakness?
 
 Compare the 100-session adjusted-close average with its value 20 sessions ago. When its slope is positive, require a close above the prior 20-session high. Otherwise require a close at least 1.5 standard deviations below the mean of the preceding 20 adjusted closes.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Split filled trades by Branch. For each branch compare its gross P/L, costs and net P/L before interpreting the combined ending balance.
+Split booked P/L by Branch, then run --branch-case. Is subtracting the reversion subtotal the same as never placing those orders?
 
 Branch choices and thresholds are teaching assumptions. Comparing them on the same year is not an independent validation.
 
@@ -17,7 +17,29 @@ negative prior-window z-score instead. Only the selected branch can request an o
 breakout reading is a percentage and the reversion reading is in standard deviations, so
 averaging the two displayed readings is meaningless. Attribute filled trades and net dollars
 by branch to see which decisions actually drove the combined account.
+
+Booked attribution reconciles realized dollars inside one chronological book.
+Let \(E_T\) be the combined ending equity and \(P_{\mathrm{rev}}\) its booked
+reversion subtotal. Replaying breakout alone generally gives
+\[
+E_T^{\mathrm{breakout}}\ne E_T-P_{\mathrm{rev}}.
+\]
+An earlier branch changes the available cash for sizing later orders, even
+when the later decisions and price marks do not change.
+
+In the fictional case, a reversion ticket nets $959.815 on 97 shares.
+That increases the funded quantity on the next, losing breakout to 107
+shares. Combined equity ends at $9,879.650. Subtracting the booked
+reversion gain leaves $8,919.835, but rerunning breakout alone from
+$10,000 ends at $9,020.785 because it buys only 97 shares. The $100.950
+difference reflects the size of the remaining loss, not a changed signal.
+The branch labels are assigned for this accounting exercise. No counterfactual
+refits the regime rule, and the example does not rank the live branches.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -54,5 +76,40 @@ def explore(frame):
     return sr.replay(frame, decide)
 
 
+def replay_without_branch(ledger, branch):
+    """Keep chronological prices and decisions, zero one branch, and restart cash."""
+    allocation = ledger.Allocation.where(ledger.Branch.ne(branch).fillna(True), 0.0)
+    return tr.account(ledger, allocation)
+
+
+def branch_case():
+    """Audit bookkeeping versus a separately funded policy on two invented tickets."""
+    ledger = pd.DataFrame({"Signal close USD": [100, 100], "Open USD": [100, 100],
+                           "Close USD": [110, 90], "Allocation": [1.0, 1.0],
+                           "Branch": ["Reversion", "Breakout"]})
+    combined = tr.account(ledger, ledger.Allocation)
+    knockout = replay_without_branch(ledger, "Reversion")
+    tickets = pd.DataFrame({
+        "Branch": ledger.Branch, "Combined shares": combined.Shares,
+        "Combined net USD": combined["Net USD"], "Breakout-only shares": knockout.Shares,
+        "Breakout-only net USD": knockout["Net USD"],
+    })
+    ending = combined["Equity USD"].iloc[-1]
+    subtotal_only = ending - combined.loc[ledger.Branch.eq("Reversion"), "Net USD"].sum()
+    actual = knockout["Equity USD"].iloc[-1]
+    summary = pd.Series({"Combined ending USD": ending,
+                         "Combined less booked reversion USD": subtotal_only,
+                         "Breakout-only ending USD": actual,
+                         "Replay less subtraction USD": actual - subtotal_only})
+    return tickets, summary
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--branch-case"]:
+        print("Original synthetic teaching data | fixed branch labels and prices")
+        tickets, summary = branch_case()
+        print(tickets.to_string(index=False, float_format="{:.3f}".format))
+        for label, amount in summary.items():
+            print(f"{label}: {amount:.3f}")
+    else:
+        lab.run(__file__, fetch, explore)
