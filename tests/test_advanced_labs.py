@@ -117,6 +117,28 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(counterfactual.iloc[:2].tolist(), [7, 3])
         self.assertTrue(pd.isna(counterfactual.loc["Timing not supplied"]))
 
+    def test_standalone_q3_cash_flow_preserves_only_supported_values(self):
+        lab16 = load(next(EXAMPLES.glob("16_*.py")))
+        rows = lab16.quarter_case().set_index(["Input", "Period"])
+        self.assertEqual(rows.loc["Complete", "FCF USD bn"].tolist(), [16, 14, -2])
+        missing = rows.loc["H1 capex missing"]
+        self.assertEqual(missing.at["Nine months YTD", "FCF USD bn"], 14)
+        self.assertEqual(missing.at["Q3 standalone", "Operating cash USD bn"], 6)
+        self.assertTrue(missing.loc["Q3 standalone", ["Signed capex USD bn", "FCF USD bn"]].isna().all())
+        fixture = lab16.quarter_fixture()
+        pd.testing.assert_frame_equal(lab16.standalone_q3(fixture), lab16.standalone_q3(fixture.iloc[::-1]))
+        with self.assertRaisesRegex(ValueError, "cumulative"):
+            lab16.standalone_q3(fixture.assign(Basis=pd.Series(["YTD", pd.NA], dtype="string")))
+        for key, value, error in (("Basis", "Standalone", "cumulative"),
+                                  ("Fiscal start", "2025-01-01", "Fiscal start"),
+                                  ("Currency", "KRW", "Currency"),
+                                  ("Scope", "Separate", "Scope"),
+                                  ("Through", "2026-12-31", "nine-month")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, error):
+                wrong = fixture.copy()
+                wrong.loc[1, key] = value
+                lab16.standalone_q3(wrong)
+
     def test_fx_bridge_reconciles_usd_loss_despite_local_gain(self):
         marks, bridge = load(next(EXAMPLES.glob("32_*.py"))).return_case()
         self.assertEqual(marks["Value USD"].tolist(), [50, 49])

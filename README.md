@@ -80,6 +80,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Dividend screening:** Can a five-match page omit the highest observable trailing yield? [Lab 07](lessons/07_dividend_screen.html#theory) | `examples/07_dividend_screen.py --ranking-case` |
 | **Option-chain marks:** Does a midpoint below intrinsic imply an offer below intrinsic? [Lab 11](lessons/11_option_chain.html#theory) | `examples/11_option_chain.py --intrinsic-case` |
 | **Cash-flow timing:** Can two firms reconcile to the same free cash flow while one collected next period’s receipts early? [Lab 16](lessons/16_free_cash_flow.html#theory) | `examples/16_free_cash_flow.py --collection-case` |
+| **Quarterly cash flows:** Can two positive year-to-date totals imply negative standalone Q3 cash flow after capex? [Lab 16](lessons/16_free_cash_flow.html#theory) | `examples/16_free_cash_flow.py --quarter-case` |
 | **Korean closing marks:** Can the last-known marks value a portfolio for one specific session when a listing is missing? [Lab 31](lessons/31_korean_listings.html#theory) | `examples/31_korean_listings.py --mark-case` |
 | **Currency and returns:** How can a local stock gain become a dollar loss, and where does the interaction enter? [Lab 32](lessons/32_fx_translation.html#theory) | `examples/32_fx_translation.py --return-case` |
 | **Splits and dividends:** How do you reconcile a cash entitlement per new share with a pre-split close? [Lab 33](lessons/33_split_events.html#theory) | `examples/33_split_events.py --cash-basis-case` |
