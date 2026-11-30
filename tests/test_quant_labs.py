@@ -471,6 +471,18 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_pre_window_peak_can_keep_a_drawdown_open(self):
+        rows = lesson(57).history_case().set_index("View")
+        self.assertEqual(rows["As of"].tolist(), ["2026-01-12"] * 2)
+        self.assertEqual(rows["Current spell"].tolist(), [0, 5])
+        self.assertEqual(rows["Longest recovered spell"].tolist(), [1, 0])
+        self.assertEqual(rows.at["Window only", "Longest recovered spell end"], "2026-01-12")
+        full = rows.loc["Including prior marks"]
+        self.assertTrue(pd.isna(full["Longest recovered spell end"]))
+        self.assertEqual(full["Current peak date"], "2026-01-05")
+        self.assertEqual(full["Current trough date"], "2026-01-09")
+        self.assertAlmostEqual(full["Current trough %"], -8)
+
     def test_identical_absolute_return_paths_can_have_opposite_signed_correlation(self):
         rows = lesson(59).sign_case().set_index("Path")
         self.assertEqual(rows["Lag"].tolist(), [1, 1])
