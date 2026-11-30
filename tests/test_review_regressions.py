@@ -27,6 +27,17 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_tracking_error_does_not_measure_compounded_underperformance(self):
+        rows = lesson(50).tracking_case()
+        self.assertEqual(rows["Usable closes"].tolist(), [21, 21, 21])
+        self.assertAlmostEqual(rows.at["Fund A", "Annualized tracking error %"], 0)
+        self.assertAlmostEqual(rows.at["Fund A", "Ending difference vs benchmark pp"],
+                               100 * (1.001**20 - 1.002**20))
+        self.assertAlmostEqual(rows.at["Fund B", "Ending difference vs benchmark pp"], 0)
+        b_sd = (1.012 - 1.002**2 / 1.012) / 2 * np.sqrt(20 / 19)
+        self.assertAlmostEqual(rows.at["Fund B", "Annualized tracking error %"],
+                               100 * np.sqrt(252) * b_sd)
+
     def test_realized_volatility_on_matched_dates_depends_on_closing_mark(self):
         rows = lesson(37).mark_case()
         self.assertEqual(rows["Last trade"].tolist(), [99, 101] * 5 + [99])
