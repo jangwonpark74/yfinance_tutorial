@@ -525,8 +525,8 @@ TERMINOLOGY = {
         ('Cash left after payouts', 'Free cash flow less dividends and gross buybacks under this lab’s sign convention. A negative value identifies a funding gap in these lines, without by itself identifying how the company financed it.'),
     ),
     '104_earnings_reaction': (
-        ('After-close report', 'An earnings observation timestamped at or after 16:00 New York time under this lab’s filter. A provider timestamp is a classification input, not independent verification of the actual release time.'),
-        ('Earnings-night gap', 'The next observed Open divided by the preceding Close, minus one. It measures the overnight price reaction rather than the full next-session return.'),
+        ('After-close report', 'For a supplied calendar, a report timestamped later than that session’s close. An exact tie cannot establish order. Without a supplied calendar, the historical replay screens at or after 16:00 New York time as an approximation.'),
+        ('Earnings-night gap', 'The next scheduled session’s Open divided by the release-session Close, minus one. If that opening bar is missing, the scheduled calculation withholds the gap. Without a calendar, the lab uses the next observed date.'),
         ('Benchmark-relative gap', 'The stock gap minus QQQ’s gap across the same observed sessions, in percentage points. A reported EPS beat can still coincide with a negative relative gap.'),
     ),
     '105_paper_trade_ticket': (

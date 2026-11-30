@@ -1,4 +1,4 @@
-"""Did an earnings beat survive the next opening bell?
+r"""Did an earnings beat survive the next opening bell?
 
 Before holding MSFT through earnings, compare what it reported with how its shares actually opened relative to QQQ.
 
@@ -18,6 +18,32 @@ Subtraction uses a benchmark sensitivity of one, not an estimated market model. 
 matched positive EPS surprise cannot separate guidance, broader news and what was already
 priced in.
 
+The optional offline case separates benchmark subtraction from a fitted market
+model. On four earlier sessions, pair the fictional stock and benchmark
+close-to-next-open returns for the same overnight windows. Let \(x\) be the
+benchmark gap and \(y\) the stock gap, both in percent. Fit only those earlier
+pairs, never the event itself:
+\[
+\hat\beta=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},
+\qquad
+\hat\alpha=\bar y-\hat\beta\bar x.
+\]
+The case gives an intercept of zero and a slope of 1.5. If the event stock
+gap is −4% and the benchmark gap is −3%, one-for-one subtraction gives −1
+percentage point. The model instead expects −4.5%, giving a residual of
++0.5 percentage points:
+\[
+y_0-x_0=-1,\qquad
+y_0-(\hat\alpha+\hat\beta x_0)=+0.5.
+\]
+Run `uv run --offline --no-sync python examples/104_earnings_reaction.py --market-model-case`
+and reconcile both signs. The stock still fell in absolute terms. Neither
+calculation isolates the earnings effect; the residual depends on the model
+and benchmark. Four pairs make the arithmetic checkable, not the estimate
+reliable. The −3% benchmark move is also outside the four-pair training
+range, so the prediction extrapolates. For real research, justify the
+pre-event window, benchmark and uncertainty before interpreting the residual.
+
 The synthetic edition supplies `Session close` (an offset-aware timestamp) and
 `Next scheduled session` (a New York date). The invented November 28 report at
 13:05 follows the 13:00 Thanksgiving-week close. The next scheduled open is on
@@ -33,6 +59,8 @@ or an independent sequence of events would be needed to resolve the order.
 This exact-timestamp rule uses the supplied schedule; the legacy 16:00 screen
 remains an approximation.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -124,5 +152,40 @@ def explore(frame):
     return lab.check(result.loc[keep]).sort_index(ascending=False).reset_index()
 
 
+def market_model_case():
+    """Fit a one-factor model to historical pairs, then score an unseen synthetic event."""
+    pre_event = pd.DataFrame(
+        {"Benchmark overnight %": [-2.0, -1.0, 1.0, 2.0],
+         "Stock overnight %": [-2.9, -1.7, 1.7, 2.9]},
+        index=pd.Index([-4, -3, -2, -1], name="Session relative to event"),
+    )
+    x = pre_event["Benchmark overnight %"]
+    y = pre_event["Stock overnight %"]
+    centered = x - x.mean()
+    beta = (centered * (y - y.mean())).sum() / centered.pow(2).sum()
+    alpha = y.mean() - beta * x.mean()
+
+    benchmark_gap, stock_gap = -3.0, -4.0
+    expected_gap = alpha + beta * benchmark_gap
+    event = pd.Series({
+        "Stock overnight %": stock_gap,
+        "Benchmark overnight %": benchmark_gap,
+        "One-for-one relative gap pp": stock_gap - benchmark_gap,
+        "Fitted intercept %": alpha,
+        "Fitted beta": beta,
+        "Model-implied stock gap %": expected_gap,
+        "Event residual pp": stock_gap - expected_gap,
+    })
+    return pre_event, event
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--market-model-case"]:
+        pre_event, event = market_model_case()
+        print("Original synthetic data: matched close-to-next-open returns.")
+        print("\nPre-event fit only:")
+        print(pre_event.to_string(float_format="{:.2f}".format))
+        print("\nEvent (not used in the fit):")
+        print(event.to_string(float_format="{:+.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

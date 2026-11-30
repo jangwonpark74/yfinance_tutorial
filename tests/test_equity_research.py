@@ -385,6 +385,24 @@ class EquityResearch(unittest.TestCase):
         f.loc[1, "MSFT Open"] = None
         self.assertTrue(pd.isna(explore(104, f).iloc[0]["Relative gap pp"]))
 
+    def test_market_model_can_reverse_the_relative_earnings_gap_sign(self):
+        module = load(next(EXAMPLES.glob("104_*.py")))
+        fit, event = module.market_model_case()
+        self.assertEqual(fit.index.tolist(), [-4, -3, -2, -1])
+        self.assertEqual(fit["Benchmark overnight %"].tolist(), [-2, -1, 1, 2])
+        self.assertEqual(fit["Stock overnight %"].tolist(), [-2.9, -1.7, 1.7, 2.9])
+        for label, expected in {
+            "Stock overnight %": -4,
+            "Benchmark overnight %": -3,
+            "One-for-one relative gap pp": -1,
+            "Fitted intercept %": 0,
+            "Fitted beta": 1.5,
+            "Model-implied stock gap %": -4.5,
+            "Event residual pp": 0.5,
+        }.items():
+            with self.subTest(label=label):
+                self.assertAlmostEqual(event[label], expected)
+
     def test_earnings_timestamp_belongs_to_the_exchange_session_not_just_its_hour(self):
         from examples.practice_data import practice_frame
 
