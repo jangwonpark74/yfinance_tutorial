@@ -1,4 +1,4 @@
-"""Backtest rolling historical VaR exceptions
+r"""Backtest rolling historical VaR exceptions
 
 How often did losses exceed a threshold actually available before the day began?
 
@@ -29,6 +29,24 @@ Linear interpolation places the historical 95% threshold at 37.5%. The next loss
 50% losses and a 50% threshold; the same loss now ties its own limit. Neither window shrank,
 but only the first was available before the loss. The repeated losses are synthetic and chosen
 to make the strict equality boundary visible, not to model a plausible daily return history.
+
+**Worked case: same coverage, different breach size.** Run `--severity-case`. A synthetic
+126-observation training tape sets a 1% threshold. Freeze it across two
+20-session evaluation tapes to isolate severity. Both have one strict breach
+on the same final session, so both report 5% exceptions. One breach is a 1.1%
+loss, while the other is a 5% loss.
+
+\[
+b_t=\mathbf{1}\{L_t>v_t\},\qquad
+e_t=\max(L_t-v_t,0).
+\]
+
+The excess over the threshold is 0.10 versus 4.00 percentage points, despite
+identical exception frequency and timing. Excess measures how far the realized
+loss exceeds the threshold, not how likely the breach was. It is not an
+expected-shortfall forecast or a calibration test. Twenty sessions and one
+breach do not establish calibration, and the frozen threshold here is only
+for the synthetic comparison; the default replay still rolls its history.
 """
 
 import sys
@@ -106,8 +124,30 @@ def cutoff_case(scored_loss=0.5):
     ])
 
 
+def severity_case():
+    """Hold threshold, dates and breach count fixed; vary only the largest loss."""
+    threshold = loss_threshold(pd.Series([0.01] * 126)).iloc[-1]
+    losses = pd.DataFrame({
+        "Small breach": [0.0] * 19 + [0.011],
+        "Large breach": [0.0] * 19 + [0.05],
+    })
+    breach = losses.gt(threshold)
+    worst = losses.max()
+    return q.by_asset({
+        "Evaluated sessions": losses.count(),
+        "Exceptions": breach.sum(),
+        "Exception rate %": 100 * breach.mean(),
+        "Frozen threshold %": 100 * threshold,
+        "Worst loss %": 100 * worst,
+        "Largest excess pp": 100 * (worst - threshold).clip(lower=0),
+    })
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
         print(cutoff_case().to_string(index=False))
+    elif sys.argv[1:] == ["--severity-case"]:
+        print("Original synthetic data: same exception count and timing, different losses.")
+        print(severity_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     else:
         lab.run(__file__, fetch, explore)
