@@ -471,6 +471,17 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_trend_delay_changes_entry_and_exit_intervals(self):
+        rows = lesson(84).delay_case()
+        self.assertEqual(rows["Idealized exposure"].tolist(), [1, 1, 0])
+        self.assertEqual(rows["Delayed exposure"].tolist(), [0, 1, 1])
+        self.assertEqual(list(zip(rows["Date"], rows["Execution reference close"])),
+                         [("2026-01-09", "2026-01-08"), ("2026-01-12", "2026-01-09"),
+                          ("2026-01-13", "2026-01-12")])
+        np.testing.assert_allclose(rows["Idealized less delayed pp"], [10, 0, 100 / 11])
+        self.assertAlmostEqual(rows.at[2, "Idealized"], 90)
+        self.assertAlmostEqual(rows.at[2, "Delayed"], 9000 / 121)
+
     def test_growth_gap_can_differ_at_same_arithmetic_mean_and_variance(self):
         rows = lesson(52).skew_case()
         np.testing.assert_allclose(rows["Mean daily bp"], [0, 0])
