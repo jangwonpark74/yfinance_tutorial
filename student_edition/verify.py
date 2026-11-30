@@ -52,6 +52,15 @@ def expected_digest(text):
     return digest
 
 
+def checked_archive_digest(handle, expected=None):
+    """Measure an open binary archive and rewind it for manifest verification."""
+    digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    if expected is not None and digest != expected:
+        raise ValueError("ZIP SHA-256 does not match the expected digest")
+    handle.seek(0)
+    return digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -60,10 +69,7 @@ def main():
     args = parser.parse_args()
     try:
         with args.archive.open("rb") as handle:
-            digest = hashlib.file_digest(handle, "sha256").hexdigest()
-            if args.expected_sha256 and digest != args.expected_sha256:
-                raise ValueError("ZIP SHA-256 does not match the expected digest")
-            handle.seek(0)
+            digest = checked_archive_digest(handle, args.expected_sha256)
             count = verify(handle)
     except (OSError, ValueError, BadZipFile, RuntimeError) as error:
         parser.exit(1, f"Verification failed: {error}\n")
