@@ -498,6 +498,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Both breach\s+1\s+22\.76120\s+1\.13806")
         self.assertRegex(case.stdout, r"All dates\s+20\s+0\.59453\s+0\.59453")
 
+    def test_kospi_range_path_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/159_kospi_realized_range.py", "--path-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Between-session jumps\s+16\.206\s+0\.000\s+16\.206")
+        self.assertRegex(case.stdout, r"Intraday swings\s+0\.000\s+9\.534\s+-9\.534")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
