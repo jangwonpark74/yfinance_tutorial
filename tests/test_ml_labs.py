@@ -26,6 +26,19 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_duplicate_neighbor_feature_changes_fifth_date_not_available_outcomes(self):
+        module = load(next(EXAMPLES.glob("106_*.py")))
+        rows = module.duplicate_case()
+        separate = rows.loc[rows["Case"].eq("Two features")]
+        duplicated = rows.loc[rows["Case"].eq("Copy x")]
+        self.assertEqual(set(separate["Neighbor date"].iloc[:4]),
+                         set(duplicated["Neighbor date"].iloc[:4]))
+        self.assertEqual(separate["Neighbor date"].iloc[4], "2025-01-10")
+        self.assertEqual(duplicated["Neighbor date"].iloc[4], "2025-01-13")
+        self.assertTrue(rows["Outcome date"].lt("2025-01-17").all())
+        np.testing.assert_allclose(separate["Forecast %"], 0.5)
+        np.testing.assert_allclose(duplicated["Forecast %"], -0.5)
+
     def test_move_mean_and_upper_quantile_win_under_different_losses(self):
         module = load(next(EXAMPLES.glob("109_*.py")))
         distribution, scores = module.quantile_case()
