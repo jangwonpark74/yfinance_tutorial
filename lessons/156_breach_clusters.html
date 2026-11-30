@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Can a risk limit fail on the right number of days but at the wrong times?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Four limit breaches spread through a quarter give a desk time to recover. Four in one week put pressure on liquidity precisely when a risk limit should be useful. Counting four in each case misses the difference.</p><p><strong>How to read this example.</strong> Compare how often a breach follows a quiet day with how often it follows another breach. Read the denominators in the transition table: no observed consecutive breaches is different from having no prior breach on which to condition.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Add the four transition cells: there should be one fewer transition than evaluated sessions. Equal hit counts survive shuffling the dates; the hit-after-hit rate generally does not.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Coverage asks how many forecasts were breached; independence asks how the breaches were ordered. Mark a breach 1 and a non-breach 0. The sequences 01010 and 01100 both have two hits in five sessions. In the first, no hit is followed by another; in the second, one of two hit predecessors is followed by a hit. The coverage likelihood is identical, but the transition counts differ.</p><p>The independence statistic compares one pooled next-hit rate with separate rates after quiet days and after hits, using the same adjacent pairs for both fits. The first session has no predecessor. If a predecessor state was never observed, the corresponding conditional rate is unknown, not zero. Neither diagnostic measures how far a loss went beyond its limit.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Coverage asks how many forecasts were breached; independence asks how the breaches were ordered. Mark a breach 1 and a non-breach 0. The sequences 01010 and 01100 both have two hits in five sessions. In the first, no hit is followed by another; in the second, one of two hit predecessors is followed by a hit. The coverage likelihood is identical, but the transition counts differ.</p><p>The independence statistic compares one pooled next-hit rate with separate rates after quiet days and after hits, using the same adjacent pairs for both fits. The first session has no predecessor. If a predecessor state was never observed, the corresponding conditional rate is unknown, not zero. Neither diagnostic measures how far a loss went beyond its limit.</p><p>For a count-conditional reference, fix <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> sessions and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>&#x0003E;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k&gt;0</annotation></semantics></math> hits and make all <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow><annotation encoding="application/x-tex">\binom{n}{k}</annotation></semantics></math> placements equally likely. With <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> runs of hits there are <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>A</mi><mo>&#x0003D;</mo><mi>k</mi><mo>&#x02212;</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">A=k-r</annotation></semantics></math> adjacent hit pairs. Choose the positive lengths of the <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> runs and then choose <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> distinct gaps among the quiet sessions: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo movablelimits="true">Pr</mo><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0003D;</mo><mi>k</mi><mo>&#x02212;</mo><mi>r</mi><mo>&#x02223;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>k</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>&#x02212;</mo><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow><mrow><mi>r</mi></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow></mfrac><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\Pr(A=k-r\mid n,k)= \frac{\binom{k-1}{r-1}\binom{n-k+1}{r}}{\binom{n}{k}}.</annotation></semantics></math> The one-sided clustering reference counts all arrangements with at least as many adjacent pairs as observed. The probability of exactly zero pairs is a separate number, not that upper tail.</p><p>With four hits in 20 sessions, zero adjacent pairs occurs in 49.12% of random placements, while three pairs occur in just 0.35%. Both fictional paths have the same coverage. The saved raw and filtered replays had 13 and 14 hits in 252 sessions, respectively, with zero adjacent pairs. The conditional reference gives a 52.19% and 46.68% chance of zero pairs, respectively. No observed adjacent pair provides little evidence by itself; this reference assumes exchangeable hit positions, does not test the stated 5% coverage and does not measure loss severity or all forms of dependence.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Unconditional coverage</dt><dd>Compare the overall frequency of strict loss-limit breaches with 5%, ignoring their dates. Expected hits can be fractional; the observed count cannot.</dd><dt>Transition n01</dt><dd>Number of adjacent evaluated days whose first state is quiet (0) and second state is a breach (1). There is no transition into the first evaluated day.</dd><dt>Likelihood ratio (LR)</dt><dd>Twice the improvement in log likelihood under the more flexible model. A larger value indicates a worse relative fit for the restricted model, not a probability.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 156</p>
@@ -238,7 +238,46 @@
 46
 47
 48
-49</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -279,6 +318,35 @@
             <span class="s1">'Coverage LR'</span><span class="p">:</span> <span class="n">coverage</span><span class="p">,</span> <span class="s1">'Independence LR'</span><span class="p">:</span> <span class="n">independence</span><span class="p">}</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">adjacency_counts</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">hits</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Map adjacent-pair count to exact number of placements at fixed hit count."""</span>
+    <span class="k">if</span> <span class="n">sessions</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">hits</span> <span class="o">&lt;=</span> <span class="n">sessions</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need positive sessions and hits between zero and sessions"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hits</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="n">hits</span> <span class="o">-</span> <span class="n">runs</span><span class="p">:</span> <span class="n">comb</span><span class="p">(</span><span class="n">hits</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">runs</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">comb</span><span class="p">(</span><span class="n">sessions</span> <span class="o">-</span> <span class="n">hits</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">runs</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">runs</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">hits</span><span class="p">,</span> <span class="n">sessions</span> <span class="o">-</span> <span class="n">hits</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">adjacency_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare two original hit tapes at the same coverage."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">tape</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Spaced"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">),</span>
+                          <span class="p">(</span><span class="s2">"Bunched"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">6</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span><span class="p">)):</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="n">diagnostics</span><span class="p">(</span><span class="n">tape</span><span class="p">)</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"n11"</span><span class="p">]</span>
+        <span class="n">counts</span> <span class="o">=</span> <span class="n">adjacency_counts</span><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"Sessions"</span><span class="p">],</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"Hits"</span><span class="p">])</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pattern</span><span class="p">,</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"Sessions"</span><span class="p">],</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"Hits"</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">total</span><span class="p">,</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">,</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">pairs</span> <span class="o">&gt;=</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Pattern"</span><span class="p">,</span> <span class="s2">"Sessions"</span><span class="p">,</span> <span class="s2">"Hits"</span><span class="p">,</span> <span class="s2">"Adjacent pairs"</span><span class="p">,</span>
+                                       <span class="s2">"Placements at count"</span><span class="p">,</span> <span class="s2">"Total placements"</span><span class="p">,</span>
+                                       <span class="s2">"Exact count %"</span><span class="p">,</span> <span class="s2">"At least this many %"</span><span class="p">])</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">tape</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s1">'Model'</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="o">**</span><span class="n">diagnostics</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'Loss %'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">tape</span><span class="p">[</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s1"> VaR %'</span><span class="p">])}</span>
@@ -286,8 +354,12 @@
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells tell you the new pattern could be more dangerous to a desk?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--adjacency-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | order randomized conditional on hit count"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">adjacency_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.3f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells change? Run --adjacency-case to compare the two patterns with exact frequencies under random ordering.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A single year contains few breaches. An unavailable transition probability is not zero. These are likelihood diagnostics, not regulatory pass marks; neither uses the size of a loss beyond the limit.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/155_filtered_tail.html">← Replay old shocks at today’s volatility</a><a class="" href="../lessons/157_joint_tail_score.html">Next: Which forecast priced the severity of a breach better? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
