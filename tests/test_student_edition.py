@@ -481,6 +481,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Filtered at 1%\s+2\.000\s+6\.000\s+33\.333\s+66\.667")
         self.assertRegex(case.stdout, r"Filtered at 2%\s+4\.000\s+12\.000\s+33\.333\s+66\.667")
 
+    def test_condor_upper_tail_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/164_credit_iron_condor.py", "--wing-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"1\.10\s+-190\.00\s+110\.00\s+-90\.00\s+96\.90\s+103\.10")
+        self.assertRegex(case.stdout, r"2\.00\s+-100\.00\s+200\.00\s+0\.00\s+96\.00\s+At or above 104\.00")
+        self.assertRegex(case.stdout, r"2\.40\s+-60\.00\s+240\.00\s+40\.00\s+95\.60\s+None")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
