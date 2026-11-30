@@ -97,6 +97,25 @@ class VolatilityLabs(unittest.TestCase):
         self.assertEqual(fallback["Calendar basis"], "Unverified observed rows")
         self.assertEqual(fallback["Variance gap pt²"], 400)
 
+    def test_calendar_distinguishes_a_closed_expiry_from_a_missing_expected_close(self):
+        from examples.practice_data import practice_frame
+
+        tape = practice_frame(160)
+        run = lesson(160).explore
+        deleted = tape['Record'].eq('observation') & tape['Date'].eq('2024-07-03')
+        checked = run(tape.loc[~deleted]).set_index('Origin')
+        for origin, end, status in (
+                ('2024-06-03', '2024-07-03', 'missing expected expiry close'),
+                ('2024-06-07', '2024-07-07', 'expiry not a scheduled session')):
+            row = checked.loc[origin]
+            self.assertEqual((row['Expiry'], row['Status']), (end, status))
+            self.assertEqual(row['Implied var pt²'], 400.)
+            self.assertTrue(row[['Returns', 'Realized var pt²', 'Variance gap pt²']].isna().all())
+        no_calendar = tape.loc[tape['Record'].eq('observation') & ~deleted].drop(columns='Record')
+        observed = run(no_calendar).set_index('Origin')
+        self.assertEqual(observed.loc[['2024-06-03', '2024-06-07'], 'Status'].tolist(),
+                         ['no expiry close', 'no expiry close'])
+
     def test_forward_variance_rejects_conflicting_calendar_records(self):
         from examples.practice_data import practice_frame
 
