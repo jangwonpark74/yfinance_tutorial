@@ -894,6 +894,23 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(frame=invalid.to_dict("list")), self.assertRaisesRegex(ValueError, reason):
                 run(invalid)
 
+    def test_bar_audit_calendar_withholds_moves_across_a_missing_scheduled_date(self):
+        lab = lesson(47)
+        raw, scheduled = lab.calendar_case()
+        self.assertAlmostEqual(raw.at[1, "Observed close move %"], 10)
+        scheduled = scheduled.set_index("Date")
+        self.assertEqual(scheduled.at["2025-03-04", "Price move status"], "Missing scheduled bar")
+        self.assertTrue(pd.isna(scheduled.at["2025-03-04", "Observed close move %"]))
+        self.assertEqual(scheduled.at["2025-03-05", "Price move status"], "Previous price bar withheld")
+        self.assertTrue(pd.isna(scheduled.at["2025-03-05", "Observed close move %"]))
+        self.assertAlmostEqual(scheduled.at["2025-03-06", "Observed close move %"], 100 * (112/110 - 1))
+        tape = pd.DataFrame({"Date": ["2025-03-06"], "Open": [112], "High": [112],
+                             "Low": [112], "Close": [112], "Volume": [100]})
+        with self.assertRaisesRegex(ValueError, "outside the supplied calendar"):
+            lab.explore(tape, sessions=["2025-03-04"])
+        with self.assertRaisesRegex(ValueError, "unique valid"):
+            lab.explore(tape, sessions=["2025-03-06"] * 2)
+
     def test_nonfinite_peer_inputs_cannot_create_valuation_multiples(self):
         frame = pd.DataFrame(
             {"Ticker": ["A", "B", "C"], "Session": ["2025-01-10"] * 3,

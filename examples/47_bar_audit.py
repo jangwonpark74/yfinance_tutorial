@@ -24,7 +24,18 @@ positive and consistent OHLC. A volume-only problem still fails the row audit
 but does not withhold a price move. Mark a quarantined date as missing on the
 observed date grid instead of dropping it and computing a multi-observation
 move. This grid does not detect an exchange session wholly absent from the tape.
+
+Run python examples/47_bar_audit.py --calendar-case. The fictional tape
+has a Monday close of 100, a Wednesday close of 110 and a Thursday close
+of 112. On the observed grid, Wednesday shows 10%, a move across two
+scheduled sessions. Supply the independently declared Monday–Thursday grid
+and the missing Tuesday is visible. The audit withholds Tuesday and
+Wednesday moves; it still reports Thursday’s move of about 1.82%. It
+does not insert a price or assume Tuesday was a holiday. The supplied
+calendar must already cover the relevant exchange and instrument.
 """
+
+import sys
 
 import pandas as pd
 import yfinance as yf
@@ -38,8 +49,19 @@ def fetch():
     return lab.dated(lab.check(bars)[["Open", "High", "Low", "Close", "Volume"]])
 
 
-def explore(frame):
+def explore(frame, *, sessions=None):
     frame = frame.reset_index(drop=True).copy()
+    absent = []
+    if sessions is not None:
+        schedule = pd.Series(sessions, dtype="object")
+        if schedule.empty or not lab.valid_session_dates(schedule).all() or not schedule.is_unique:
+            raise ValueError("need a nonempty calendar of unique valid session dates")
+        valid_dates = frame.loc[lab.valid_session_dates(frame["Date"]), "Date"]
+        if not valid_dates.isin(schedule).all():
+            raise ValueError("a valid input date is outside the supplied calendar")
+        absent = schedule.loc[~schedule.isin(valid_dates)].tolist()
+        if absent:
+            frame = pd.concat([frame, pd.DataFrame({"Date": absent})], ignore_index=True)
     fields = ["Open", "High", "Low", "Close", "Volume"]
     x = frame[fields].apply(pd.to_numeric, errors="coerce")
     prices = x[["Open", "High", "Low", "Close"]]
@@ -69,10 +91,38 @@ def explore(frame):
     status = status.mask(prior.isna(), "Previous price bar withheld")
     status = status.mask(dates.isin(grid[:1]), "No previous observed date")
     status = status.mask(~price_ok, "Current price bar withheld")
+    if absent:
+        missing_scheduled = dates.isin(absent)
+        frame.loc[missing_scheduled, "Audit"] = "Missing scheduled bar"
+        status = status.mask(missing_scheduled, "Missing scheduled bar")
     frame["Price move status"] = status
     frame["Observed close move %"] = 100 * (x["Close"].where(price_ok) / prior - 1)
+    if sessions is not None:
+        valid = ~flags["invalid date"]
+        return pd.concat([frame.loc[valid].sort_values("Date", kind="stable"), frame.loc[~valid]],
+                         ignore_index=True)
     return frame
 
 
+def calendar_case():
+    """The same fictional OHLC rows against observed and scheduled grids."""
+    schedule = ["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06"]
+    close = [100.0, 110.0, 112.0]
+    tape = pd.DataFrame({
+        "Date": [schedule[i] for i in (0, 2, 3)], "Open": close,
+        "High": close, "Low": close, "Close": close, "Volume": 100,
+    })
+    columns = ["Date", "Price move status", "Observed close move %"]
+    return explore(tape)[columns], explore(tape, sessions=schedule)[columns]
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--calendar-case"]:
+        observed, scheduled = calendar_case()
+        print("Original synthetic data: one scheduled session is absent from the bars.")
+        print("Observed grid")
+        print(observed.to_string(index=False, float_format="{:.4f}".format))
+        print("Supplied schedule")
+        print(scheduled.to_string(index=False, float_format="{:.4f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
