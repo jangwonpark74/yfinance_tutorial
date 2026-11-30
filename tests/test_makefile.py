@@ -40,16 +40,18 @@ class MakeRun(unittest.TestCase):
 
 
 class PublishedGuideCheck(unittest.TestCase):
-    def test_detects_stale_or_untracked_pages_but_ignores_numeric_exports(self):
+    def test_detects_stale_or_untracked_pages_but_ignores_svg_bytes_and_numeric_exports(self):
         with TemporaryDirectory() as directory:
             checkout = Path(directory)
-            (checkout / 'Makefile').write_bytes((ROOT / 'Makefile').read_bytes())
+            for name in ('Makefile', 'check_published_guide.py'):
+                (checkout / name).write_bytes((ROOT / name).read_bytes())
             review = checkout / 'docs/financial-lab-review.md'
             review.parent.mkdir()
             review.write_text('Committed review\n')
             page = checkout / 'lessons/01_first_bars.html'
             page.parent.mkdir()
-            page.write_text('<p>Committed lesson</p>\n')
+            html = '<p>Committed lesson</p><img alt="Chart" src="data:image/svg+xml;base64,AAAA">\n'
+            page.write_text(html)
             ledger = checkout / 'assets/test-ledger.csv'
             ledger.parent.mkdir()
             ledger.write_text('return\n0.1234\n')
@@ -59,14 +61,17 @@ class PublishedGuideCheck(unittest.TestCase):
 
             def check():
                 return subprocess.run(
-                    ['make', 'check-published-guide'], cwd=checkout, text=True,
+                    ['make', 'check-published-guide', f'PYTHON={shlex.quote(sys.executable)}'], cwd=checkout, text=True,
                     capture_output=True, timeout=30,
                 )
 
             git('init', '--quiet')
             git('add', 'docs', 'lessons', 'assets')
             ledger.write_text('return\n0.1234000000001\n')
+            page.write_text(html.replace('AAAA', 'BBBB'))
             self.assertEqual(check().returncode, 0)
+            page.write_text(html.replace('alt="Chart"', 'alt="Stale caption"'))
+            self.assertIn('lessons/01_first_bars.html', check().stderr)
 
             review.write_text('Rebuilt review\n')
             extra = page.with_name('02_untracked.html')

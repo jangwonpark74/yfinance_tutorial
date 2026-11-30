@@ -24,13 +24,5 @@ test:
 check: guide
 	$(MAKE) test
 
-# Full-precision CSV/CSV.GZ exports are intentionally not byte-compared.
 check-published-guide:
-	@set -e; set -- index.html capabilities.html lessons/ docs/financial-lab-review.md; \
-		changed="$$(git diff --name-only -- "$$@")"; \
-		new="$$(git ls-files --others --exclude-standard -- "$$@")"; \
-		if [ -n "$$changed$$new" ]; then \
-			printf '%s\n' 'Generated guide text differs from the Git index. Rebuild with make guide and stage the listed files.' >&2; \
-			printf '%s\n' "$$changed" "$$new" | sed '/^$$/d' >&2; \
-			exit 1; \
-		fi
+	$(PYTHON) check_published_guide.py

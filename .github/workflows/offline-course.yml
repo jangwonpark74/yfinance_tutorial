@@ -37,4 +37,4 @@ jobs:
       - name: Rebuild course and run offline regressions
         run: uv run --offline --no-sync make check
       - name: Check that generated guide text is committed
-        run: make check-published-guide
+        run: uv run --offline --no-sync make check-published-guide
