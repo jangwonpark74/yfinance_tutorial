@@ -34,7 +34,7 @@ leaving the ZIP unextracted. It also prints the ZIP’s SHA-256; keep that value
 separately when recording a release candidate. The embedded manifest is a
 consistency check, not a signature: someone who can replace the ZIP can
 replace its manifest too. The independent student-edition inventory tests
-still establish which course files belong in the package.
+still establish which course files belong in the package. The offline checks also rebuild the same source in a fresh Python process with a different hash seed and require the two ZIPs to have identical SHA-256 digests. This checks reproducibility within a single locked runtime, not byte identity across Python versions or compression libraries.
 
 Use **`output/quant-research-student.zip`** as the distribution candidate. Extract it to an empty folder, open `index.html` and follow the mastery workbook. The opening chart comes from the synthetic $106 high and $98 low. A build that displays historical prices in that exercise needs investigation.
 
