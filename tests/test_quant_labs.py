@@ -978,6 +978,14 @@ class QuantLabs(unittest.TestCase):
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
         self.assertEqual(flat.at["Selection", "Lookback"], 20)
 
+    def test_terminal_fee_drag_can_be_smaller_than_cash_fees_on_losing_path(self):
+        rows = lesson(96).terminal_case()
+        np.testing.assert_allclose(rows["Gross ending wealth"], [120, 80])
+        np.testing.assert_allclose(rows["Net ending wealth"], [118.8, 79.2])
+        np.testing.assert_allclose(rows["Cash fees"], [1, 1])
+        np.testing.assert_allclose(rows["Foregone P&L"], [0.2, -0.2])
+        np.testing.assert_allclose(rows["Terminal gap"], rows["Cash fees"] + rows["Foregone P&L"])
+
     def test_same_var_coverage_can_hide_a_larger_breach(self):
         rows = lesson(98).severity_case()
         self.assertEqual(rows["Evaluated sessions"].tolist(), [20, 20])
