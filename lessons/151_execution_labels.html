@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build the return a next-open order could earn"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Suppose a fund jumps overnight, then falls from the open to the close. Yesterday’s shareholder and this morning’s buyer can honestly report opposite returns. Before forecasting a return, specify which of those people the model is supposed to help.</p><p><strong>How to read this example.</strong> Use the adjusted series to compare ownership across dates. Use the ordinary open and close to measure a same-session trade before fees. Multiplying the overnight and session factors should recover the adjusted holding return; it does not turn the overnight gain into money the opening buyer received.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Divide the ordinary exit by the ordinary entry. If the adjusted close-to-close label has a different sign, identify which part came before the opening buyer held the share.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Use the same adjustment factor for both ends of the next daytime leg. Multiplying its ordinary open by that day’s adjusted-close/ordinary-close ratio puts the open on the adjusted scale. The adjusted overnight factor times ordinary close/open then cancels that intermediate price and recovers the adjusted close-to-close factor. If yesterday closed at $100 and tomorrow both opens and closes at $105 with no adjustment change, that is +500 bp for a holder but 0 bp before fees for an opening buyer. The reconstructed adjusted open is not an execution quote.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Use the same adjustment factor for both ends of the next daytime leg. Multiplying its ordinary open by that day’s adjusted-close/ordinary-close ratio puts the open on the adjusted scale. The adjusted overnight factor times ordinary close/open then cancels that intermediate price and recovers the adjusted close-to-close factor. If yesterday closed at $100 and tomorrow both opens and closes at $105 with no adjustment change, that is +500 bp for a holder but 0 bp before fees for an opening buyer. The reconstructed adjusted open is not an execution quote.</p><p>Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">A_t</annotation></semantics></math> be the adjusted close and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>C</mi><mi>t</mi></msub><mo>&#x0002C;</mo><msub><mi>O</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">C_t,O_t</annotation></semantics></math> the ordinary close and open. On the trade date <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math>, use <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msubsup><mi>O</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">j</mi></mrow></mrow></msubsup><mo>&#x0003D;</mo><msub><mi>O</mi><mi>t</mi></msub><msub><mi>A</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mi>C</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">O_t^{\mathrm{adj}}=O_t A_t/C_t</annotation></semantics></math>. The factors reconcile as <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><msubsup><mi>O</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">j</mi></mrow></mrow></msubsup></mrow><mrow><msub><mi>A</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mfrac><mrow><msub><mi>C</mi><mi>t</mi></msub></mrow><mrow><msub><mi>O</mi><mi>t</mi></msub></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>A</mi><mi>t</mi></msub></mrow><mrow><msub><mi>A</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\frac{O_t^{\mathrm{adj}}}{A_{t-1}}\frac{C_t}{O_t}=\frac{A_t}{A_{t-1}}.</annotation></semantics></math> Multiplying every adjusted close by the same positive constant changes the adjusted price scale but cancels out of both adjusted ratios. It cannot change the ordinary prices or the intraday buyer&#x27;s return. The synthetic basis case shows the same 408.163 bp adjusted overnight move and −196.078 bp session move under both scales. The shortcut <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>O</mi><mi>t</mi></msub><mo>&#x0002F;</mo><msub><mi>A</mi><mrow><mi>t</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">O_t/A_{t-1}</annotation></semantics></math> mixes bases and changes from 408.163 to 3010.204 bp after rebasing. It only agrees in the first row because the ordinary and adjusted prices happen to use the same scale on the trade date.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Named column level</dt><dd>With this download shape, Price identifies a field and Ticker identifies the instrument. Selecting SPY by its level does not depend on column order.</dd><dt>Adjusted overnight leg</dt><dd>Compare tomorrow’s open multiplied by tomorrow’s Adj Close / Close factor with today’s adjusted close. This isolates the overnight part on a consistent basis; it is not an auction price.</dd><dt>Basis point (bp)</dt><dd>One hundredth of a percentage point. Divide a return in basis points by 10,000 before using it as a decimal return.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 151</p>
@@ -326,7 +326,34 @@
 23
 24
 25
-26</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">holding_period</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">hp</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -350,9 +377,30 @@
     <span class="k">return</span> <span class="n">legs</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">basis_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Same fictional fills, two equivalent adjusted-close scales."""</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Date'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'2025-01-02'</span><span class="p">,</span> <span class="s1">'2025-01-03'</span><span class="p">],</span>
+                         <span class="s1">'Open'</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.</span><span class="p">,</span> <span class="mf">102.</span><span class="p">],</span> <span class="s1">'Close'</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.</span><span class="p">,</span> <span class="mf">100.</span><span class="p">],</span>
+                         <span class="s1">'Adj Close'</span><span class="p">:</span> <span class="p">[</span><span class="mf">98.</span><span class="p">,</span> <span class="mf">100.</span><span class="p">]})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">scale</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">.8</span><span class="p">):</span>
+        <span class="n">tape</span> <span class="o">=</span> <span class="n">bars</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'Adj Close'</span><span class="p">:</span> <span class="n">bars</span><span class="p">[</span><span class="s1">'Adj Close'</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span><span class="p">})</span>
+        <span class="n">leg</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">tape</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">wrong_gap</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="n">leg</span><span class="p">[</span><span class="s1">'Open USD'</span><span class="p">]</span> <span class="o">/</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'Adj Close'</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'Adjusted scale'</span><span class="p">:</span> <span class="n">scale</span><span class="p">,</span>
+                     <span class="s1">'Adjusted overnight bp'</span><span class="p">:</span> <span class="n">leg</span><span class="p">[</span><span class="s1">'Adjusted overnight bp'</span><span class="p">],</span>
+                     <span class="s1">'Session bp'</span><span class="p">:</span> <span class="n">leg</span><span class="p">[</span><span class="s1">'Session bp'</span><span class="p">],</span> <span class="s1">'Rebuilt bp'</span><span class="p">:</span> <span class="n">leg</span><span class="p">[</span><span class="s1">'Rebuilt bp'</span><span class="p">],</span>
+                     <span class="s1">'Mixed-basis gap bp (wrong)'</span><span class="p">:</span> <span class="n">wrong_gap</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--basis-case'</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Original synthetic teaching data | same ordinary prices and economic returns'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">basis_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.3f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees. Run --basis-case and rebase the adjusted prices without changing the ordinary fills.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>An adjusted open is a comparison value, not a quoted fill. The opening buyer does not earn the preceding overnight move. Revised bars are not a point-in-time tape.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/150_regime_switch.html">← Switch between breakout and mean reversion</a><a class="" href="../lessons/152_trend_tickets.html">Next: Follow a five-day trend signal into a cash account →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

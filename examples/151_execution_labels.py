@@ -1,11 +1,11 @@
-"""Build the return a next-open order could earn
+r"""Build the return a next-open order could earn
 
 SPY can show a positive adjusted close-to-close return while someone who buys at the open loses money. Which return should a daytime trading model learn?
 
 Download ordinary and adjusted prices side by side. Select SPY by the named Ticker level, not by the position of a column.
 Stand at one signal close. For the next observed session, separate the adjusted overnight move from the ordinary open-to-close move. Compound the two gross factors to recover the adjusted close-to-close return.
 
-Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees.
+Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees. Run --basis-case and rebase the adjusted prices without changing the ordinary fills.
 
 An adjusted open is a comparison value, not a quoted fill. The opening buyer does not earn the preceding overnight move. Revised bars are not a point-in-time tape.
 
@@ -18,7 +18,23 @@ price and recovers the adjusted close-to-close factor. If yesterday closed at $1
 tomorrow both opens and closes at $105 with no adjustment change, that is +500 bp for a
 holder but 0 bp before fees for an opening buyer. The reconstructed adjusted open is not an
 execution quote.
+
+Let \(A_t\) be the adjusted close and \(C_t,O_t\) the ordinary close and open.
+On the trade date \(t\), use \(O_t^{\mathrm{adj}}=O_t A_t/C_t\). The factors reconcile as
+\[
+\frac{O_t^{\mathrm{adj}}}{A_{t-1}}\frac{C_t}{O_t}=\frac{A_t}{A_{t-1}}.
+\]
+Multiplying every adjusted close by the same positive constant changes the adjusted
+price scale but cancels out of both adjusted ratios. It cannot change the ordinary
+prices or the intraday buyer's return. The synthetic basis case shows the same
+408.163 bp adjusted overnight move and −196.078 bp session move under both scales.
+The shortcut \(O_t/A_{t-1}\) mixes bases and changes from 408.163 to 3010.204 bp
+after rebasing. It only agrees in the first row because the ordinary and adjusted
+prices happen to use the same scale on the trade date.
 """
+import sys
+
+import pandas as pd
 import yfinance as yf
 
 import holding_period as hp
@@ -43,5 +59,26 @@ def explore(frame):
     return legs.reset_index()
 
 
+def basis_case():
+    """Same fictional fills, two equivalent adjusted-close scales."""
+    bars = pd.DataFrame({'Date': ['2025-01-02', '2025-01-03'],
+                         'Open': [100., 102.], 'Close': [100., 100.],
+                         'Adj Close': [98., 100.]})
+    rows = []
+    for scale in (1., .8):
+        tape = bars.assign(**{'Adj Close': bars['Adj Close'] * scale})
+        leg = explore(tape).iloc[0]
+        wrong_gap = 10000 * (leg['Open USD'] / tape['Adj Close'].iloc[0] - 1)
+        rows.append({'Adjusted scale': scale,
+                     'Adjusted overnight bp': leg['Adjusted overnight bp'],
+                     'Session bp': leg['Session bp'], 'Rebuilt bp': leg['Rebuilt bp'],
+                     'Mixed-basis gap bp (wrong)': wrong_gap})
+    return pd.DataFrame(rows)
+
+
 if __name__ == '__main__':
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ['--basis-case']:
+        print('Original synthetic teaching data | same ordinary prices and economic returns')
+        print(basis_case().to_string(index=False, float_format='{:.3f}'.format))
+    else:
+        lab.run(__file__, fetch, explore)

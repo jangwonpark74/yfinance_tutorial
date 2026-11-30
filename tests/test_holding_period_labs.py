@@ -37,6 +37,16 @@ class HoldingPeriodLabs(unittest.TestCase):
         with self.assertRaises(ValueError):
             lesson.explore(bars)
 
+    def test_adjusted_scale_changes_the_mixed_basis_shortcut_but_not_returns(self):
+        result = load(EXAMPLES / '151_execution_labels.py').basis_case().set_index('Adjusted scale')
+        np.testing.assert_allclose(result['Adjusted overnight bp'], 10000 * (102/98 - 1))
+        np.testing.assert_allclose(result['Session bp'], 10000 * (100/102 - 1))
+        np.testing.assert_allclose(result['Rebuilt bp'], 10000 * (100/98 - 1))
+        wrong = result['Mixed-basis gap bp (wrong)']
+        self.assertAlmostEqual(wrong.at[1.], result.at[1., 'Adjusted overnight bp'])
+        self.assertAlmostEqual(wrong.at[.8], 10000 * (102/(.8*98) - 1))
+        self.assertNotAlmostEqual(wrong.at[.8], result.at[.8, 'Adjusted overnight bp'])
+
     def test_rule_account_reconciles_and_an_opening_gap_cannot_change_the_order(self):
         lesson = load(EXAMPLES / '152_trend_tickets.py')
         bars = practice_frame(136)
