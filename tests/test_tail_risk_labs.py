@@ -26,6 +26,16 @@ class TailRiskLabs(unittest.TestCase):
         # Changing to 7% of 100 days must not admit an eighth day through float rounding.
         self.assertEqual(empirical_tail(np.arange(1, 101), alpha=0.07)[0], 94.)
 
+    def test_tied_tail_attribution_does_not_predict_reallocation(self):
+        result = lesson(154).reweight_case().set_index('Allocation')
+        np.testing.assert_allclose(result['SPY weight %'], [59, 60, 61])
+        np.testing.assert_allclose(result['SPY-only tail weight %'], [0, 50, 100])
+        np.testing.assert_allclose(result['TLT-only tail weight %'], [100, 50, 0])
+        np.testing.assert_allclose(result.loc['Baseline', ['SPY component pp', 'TLT component pp']], [3, 3])
+        expected = [0.41 * 15, 6, 0.61 * 10]
+        np.testing.assert_allclose(result['Portfolio ES %'], expected)
+        np.testing.assert_allclose(result['SPY component pp'] + result['TLT component pp'], expected)
+
     def test_bond_can_offset_es_even_with_positive_standalone_risk(self):
         losses = pd.DataFrame({'TLT': [-2., 3., 3., 3.], 'SPY': [8., 0., 0., 0.]})
         out = lesson(154).attribute(losses).set_index('Asset')

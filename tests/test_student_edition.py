@@ -464,6 +464,14 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Forecast A\s+8\.888\s+1\s+1\s+4\.000\s+9\.802\s+9994\.118")
         self.assertRegex(case.stdout, r"Forecast B\s+44\.982\s+1\s+1\s+25\.000\s+9\.712\s+10014\.538")
 
+    def test_attribution_reweight_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/154_tail_contributions.py", "--reweight-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"More TLT\s+59\.00\s+0\.00\s+100\.00\s+0\.00\s+6\.15\s+6\.15")
+        self.assertRegex(case.stdout, r"Baseline\s+60\.00\s+50\.00\s+50\.00\s+3\.00\s+3\.00\s+6\.00")
+        self.assertRegex(case.stdout, r"More SPY\s+61\.00\s+100\.00\s+0\.00\s+6\.10\s+0\.00\s+6\.10")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,

@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Which holding pays for the portfolio’s worst days?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Putting 40 cents of each dollar into bonds does not mean bonds account for 40 cents of every bad-day loss. To find out what hurt this portfolio, first identify its bad days. Only then look at what each holding did on those dates.</p><p><strong>How to read this example.</strong> The component column is in percentage points of portfolio value. Its two entries add to the average loss in the portfolio tail. The standalone column asks a different question: how bad was each holding when that holding itself was in trouble? Those days need not coincide.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Sum both unrounded components, not the repeated portfolio total. If a bond gains on all portfolio tail dates its contribution must be negative, even when the bond has losing dates of its own.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Order scenarios by total portfolio loss before looking inside either sleeve. At 5% of 125 sessions the tail contains 6.25 days of probability mass. With distinct losses that means six whole observations and one quarter of the seventh; ties share the remaining mass. Apply those same normalized weights to both sleeves, then multiply by their capital weights. The contributions must sum to portfolio expected shortfall because averaging and adding the sleeve losses commute once the tail dates are fixed.</p><p>For example, on a portfolio-tail day when stocks lose 8% and bonds gain 2%, a 60/40 mix loses 4%: +4.8 points of stock loss and −0.8 points of bond loss. A bond can offset portfolio tail risk even though its own worst days show a loss. Selecting its worst days separately breaks that reconciliation.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Order scenarios by total portfolio loss before looking inside either sleeve. At 5% of 125 sessions the tail contains 6.25 days of probability mass. With distinct losses that means six whole observations and one quarter of the seventh; ties share the remaining mass. Apply those same normalized weights to both sleeves, then multiply by their capital weights. The contributions must sum to portfolio expected shortfall because averaging and adding the sleeve losses commute once the tail dates are fixed.</p><p>For example, on a portfolio-tail day when stocks lose 8% and bonds gain 2%, a 60/40 mix loses 4%: +4.8 points of stock loss and −0.8 points of bond loss. A bond can offset portfolio tail risk even though its own worst days show a loss. Selecting its worst days separately breaks that reconciliation.</p><p>A component describes the current portfolio under a chosen tie convention. It is not the change in ES from reallocating capital. For a fictional tape of 20 equally likely sessions, let one session lose 10% in SPY only and another lose 15% in TLT only; the other losses are zero. At 60/40 both scenarios lose 6% and half of each enters the one-session tail. The component contributions are 3 percentage points each. Near these weights, with SPY capital fraction <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math>, one full observation fits in the tail, so <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mo>ES</mo><mrow><mn>5</mn><mi>&#x00025;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x0007B;</mo><mn>10</mn><mi>w</mi><mo>&#x0002C;</mo><mn>15</mn><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo><mspace width="1em" /><mtext>in&#x000A0;percentage&#x000A0;points</mtext><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\operatorname{ES}_{5\%}(w)=\max\{10w,15(1-w)\}\quad\text{in percentage points}.</annotation></semantics></math> Shift one percentage point of capital to SPY and ES rises to 6.10%; shift it to TLT and ES rises to 6.15%. The worst scenario switches, and there is no single derivative at the tie. Re-rank losses at proposed allocations instead of carrying over the baseline tail weights. Equal sharing at the cutoff gives a reproducible attribution, not a unique way to assign risk when scenarios tie.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Expected shortfall (ES)</dt><dd>Average loss in precisely the worst α fraction of scenario probability. It is neither the single worst loss nor a ceiling on loss.</dd><dt>Fractional tail mass</dt><dd>Five percent of 125 equal-weight days is 6.25 day-equivalents. Count six full worst days and a quarter of the next, sharing any cutoff mass equally across tied days.</dd><dt>Component ES</dt><dd>Capital weight times the sleeve’s average signed loss on portfolio-tail scenarios. Its unit is percentage points of portfolio value, not percent of the risk budget.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 154</p>
@@ -215,7 +215,38 @@
 29
 30
 31
-32</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tail_risk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">risk</span>
 
@@ -236,6 +267,25 @@
                        <span class="s1">'Portfolio VaR %'</span><span class="p">:</span> <span class="n">var</span><span class="p">,</span> <span class="s1">'Portfolio ES %'</span><span class="p">:</span> <span class="n">es</span><span class="p">})</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">reweight_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Trace the same fictional scenarios across a tied portfolio loss cutoff."""</span>
+    <span class="n">losses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'SPY'</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">,</span>
+                           <span class="s1">'TLT'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">15.</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">})</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'More TLT'</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Baseline'</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="s1">'More SPY'</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)]:</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s1">'SPY'</span><span class="p">:</span> <span class="n">shift</span><span class="p">,</span> <span class="s1">'TLT'</span><span class="p">:</span> <span class="o">-</span><span class="n">shift</span><span class="p">})</span>
+        <span class="n">portfolio</span> <span class="o">=</span> <span class="n">losses</span> <span class="o">@</span> <span class="n">weights</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">mass</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">portfolio</span><span class="p">)</span>
+        <span class="n">contributions</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'Allocation'</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s1">'SPY weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span>
+                     <span class="s1">'SPY-only tail weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                     <span class="s1">'TLT-only tail weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                     <span class="s1">'SPY component pp'</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span> <span class="s1">'TLT component pp'</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">TLT</span><span class="p">,</span>
+                     <span class="s1">'Portfolio ES %'</span><span class="p">:</span> <span class="n">es</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">losses</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">asset_losses</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">evaluation_dates</span><span class="p">(</span><span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
@@ -246,8 +296,12 @@
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add the two Component ES pp entries. Now add the Weighted standalone pp entries. Which sum recovers portfolio expected shortfall? Why might a positive-weight holding have a negative contribution?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--reweight-case'</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Original synthetic teaching data | equal scenarios, same 5% tail mass'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">reweight_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.2f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add the two Component ES pp entries. Now add the Weighted standalone pp entries. Which sum recovers portfolio expected shortfall? Why might a positive-weight holding have a negative contribution? Run --reweight-case to see why two tied tail scenarios need not stay tied after a small allocation change.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These are fixed one-session exposures before costs, not the drifted weights of a buy-and-hold account. A short window leaves only a few observations in the tail; it cannot represent every possible crisis.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/153_forecast_target_audit.html">← Change the forecast target, not the trading rules</a><a class="" href="../lessons/155_filtered_tail.html">Next: Replay old shocks at today’s volatility →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

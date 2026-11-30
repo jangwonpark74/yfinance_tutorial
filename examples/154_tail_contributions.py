@@ -1,11 +1,11 @@
-"""Which holding pays for the portfolio’s worst days?
+r"""Which holding pays for the portfolio’s worst days?
 
 A bond fund has losses of its own. Does it add to or absorb losses on the days a 60% SPY / 40% TLT portfolio suffers most?
 
 Stand at the close before the first observed 2024 session. Use 125 previous paired returns and rank days by portfolio loss, not by either ETF alone.
 Average each sleeve’s loss across the same worst 5% of scenario mass. Multiply by its capital weight, then compare with selecting each sleeve’s worst days separately.
 
-Add the two Component ES pp entries. Now add the Weighted standalone pp entries. Which sum recovers portfolio expected shortfall? Why might a positive-weight holding have a negative contribution?
+Add the two Component ES pp entries. Now add the Weighted standalone pp entries. Which sum recovers portfolio expected shortfall? Why might a positive-weight holding have a negative contribution? Run --reweight-case to see why two tied tail scenarios need not stay tied after a small allocation change.
 
 These are fixed one-session exposures before costs, not the drifted weights of a buy-and-hold account. A short window leaves only a few observations in the tail; it cannot represent every possible crisis.
 
@@ -22,7 +22,26 @@ For example, on a portfolio-tail day when stocks lose 8% and bonds gain 2%, a 60
 4%: +4.8 points of stock loss and −0.8 points of bond loss. A bond can offset portfolio tail
 risk even though its own worst days show a loss. Selecting its worst days separately breaks
 that reconciliation.
+
+A component describes the current portfolio under a chosen tie convention. It is not the
+change in ES from reallocating capital. For a fictional tape of 20 equally likely sessions,
+let one session lose 10% in SPY only and another lose 15% in TLT only; the other losses are
+zero. At 60/40 both scenarios lose 6% and half of each enters the one-session tail.
+The component contributions are 3 percentage points each. Near these weights, with
+SPY capital fraction \(w\), one full observation fits in the tail, so
+\[
+\operatorname{ES}_{5\%}(w)=\max\{10w,15(1-w)\}\quad\text{in percentage points}.
+\]
+Shift one percentage point of capital to SPY and ES rises to 6.10%; shift it to TLT
+and ES rises to 6.15%. The worst scenario switches, and there is no single derivative
+at the tie. Re-rank losses at proposed allocations instead of carrying over the baseline
+tail weights. Equal sharing at the cutoff gives a reproducible attribution, not a unique
+way to assign risk when scenarios tie.
 """
+import sys
+
+import pandas as pd
+
 import lab
 import quant_input as q
 import tail_risk as risk
@@ -44,6 +63,25 @@ def attribute(losses):
                        'Portfolio VaR %': var, 'Portfolio ES %': es})
 
 
+def reweight_case():
+    """Trace the same fictional scenarios across a tied portfolio loss cutoff."""
+    losses = pd.DataFrame({'SPY': [10., 0.] + [0.] * 18,
+                           'TLT': [0., 15.] + [0.] * 18})
+    base = risk.WEIGHTS
+    rows = []
+    for name, shift in [('More TLT', -0.01), ('Baseline', 0.), ('More SPY', 0.01)]:
+        weights = base + pd.Series({'SPY': shift, 'TLT': -shift})
+        portfolio = losses @ weights
+        _, es, mass = risk.empirical_tail(portfolio)
+        contributions = weights * (losses.T @ mass)
+        rows.append({'Allocation': name, 'SPY weight %': 100 * weights.SPY,
+                     'SPY-only tail weight %': 100 * mass[0],
+                     'TLT-only tail weight %': 100 * mass[1],
+                     'SPY component pp': contributions.SPY, 'TLT component pp': contributions.TLT,
+                     'Portfolio ES %': es})
+    return pd.DataFrame(rows)
+
+
 def explore(frame):
     losses = risk.asset_losses(frame)
     first = risk.evaluation_dates(losses.index)[0]
@@ -54,4 +92,8 @@ def explore(frame):
 
 
 if __name__ == '__main__':
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ['--reweight-case']:
+        print('Original synthetic teaching data | equal scenarios, same 5% tail mass')
+        print(reweight_case().to_string(index=False, float_format='{:.2f}'.format))
+    else:
+        lab.run(__file__, fetch, explore)
