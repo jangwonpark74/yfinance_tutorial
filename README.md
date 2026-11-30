@@ -79,6 +79,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Weekly bar timing:** When can a holiday-week aggregate be used if the final daily bar arrives late? [Lab 04](lessons/04_weekly_bars.html#theory) | `examples/04_weekly_bars.py --asof-case` |
 | **Dividend screening:** Can a five-match page omit the highest observable trailing yield? [Lab 07](lessons/07_dividend_screen.html#theory) | `examples/07_dividend_screen.py --ranking-case` |
 | **Korean closing marks:** Can the last-known marks value a portfolio for one specific session when a listing is missing? [Lab 31](lessons/31_korean_listings.html#theory) | `examples/31_korean_listings.py --mark-case` |
+| **Currency and returns:** How can a local stock gain become a dollar loss, and where does the interaction enter? [Lab 32](lessons/32_fx_translation.html#theory) | `examples/32_fx_translation.py --return-case` |
 | **Splits and dividends:** How do you reconcile a cash entitlement per new share with a pre-split close? [Lab 33](lessons/33_split_events.html#theory) | `examples/33_split_events.py --cash-basis-case` |
 | **Intraday availability:** Could an apparently valid VWAP proxy include a bar that had not reached the desk? [Lab 34](lessons/34_intraday_vwap.html#theory) | `examples/34_intraday_vwap.py --availability-case` |
 | **Closing-mark volatility:** Can bid–ask bounce create measured volatility with an unchanged midpoint? [Lab 37](lessons/37_realized_volatility.html#theory) | `examples/37_realized_volatility.py --mark-case` |

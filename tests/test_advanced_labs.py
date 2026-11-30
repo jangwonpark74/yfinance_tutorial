@@ -100,6 +100,16 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(rows.at["Payment", "Session return %"], 0)
         self.assertAlmostEqual(rows.at["Last session", "Holding return %"], 2)
 
+    def test_fx_bridge_reconciles_usd_loss_despite_local_gain(self):
+        marks, bridge = load(next(EXAMPLES.glob("32_*.py"))).return_case()
+        self.assertEqual(marks["Value USD"].tolist(), [50, 49])
+        self.assertAlmostEqual(bridge["Local price contribution pp"], 5)
+        self.assertAlmostEqual(bridge["Currency contribution pp"], -20 / 3)
+        self.assertAlmostEqual(bridge["Interaction contribution pp"], -1 / 3)
+        self.assertAlmostEqual(bridge["Additive approximation %"], -5 / 3)
+        self.assertAlmostEqual(bridge["USD price return %"], -2)
+        self.assertAlmostEqual(bridge.filter(like="contribution").sum(), bridge["USD price return %"])
+
     def test_dividend_cash_page_can_omit_highest_observable_yield(self):
         rows = load(next(EXAMPLES.glob("07_*.py"))).ranking_case().set_index("Symbol")
         self.assertEqual(rows.loc[rows["In mock page"]].index.tolist(), list("ABCDE"))
