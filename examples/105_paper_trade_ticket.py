@@ -23,9 +23,22 @@ A missing high can hide the highest entry reference; a missing prior close
 can hide an overnight gap. A maximum over whatever terms remain is not the
 true range. Withhold the ticket rather than trading more shares on the basis
 of an understated range. This does not prove every scheduled session is present.
+
+Run python examples/105_paper_trade_ticket.py --gap-budget-case. With the
+same 100 USD entry, 50 USD loss budget and 10 bp fee per side, sizing at the
+96 USD stop permits 11 shares. An exit at 94 USD would lose 68.13 USD.
+Sizing for that 94 USD stress instead permits eight shares and a modeled
+loss of 49.55 USD. Both policies obey the same entry cash limit.
+
+For entry \(P\), modeled exit \(X\) and one-way fee \(f\), per-share loss is
+\(P(1+f)-X(1-f)\). Change the assumed exit before taking the whole-share
+floor, not after the order is sized. Even the eight-share ticket loses
+81.52 USD if the exit is 90 USD. The stress price helps choose size; it
+does not set a maximum loss or predict a fill.
 """
 
 from math import floor
+import sys
 
 import numpy as np
 import pandas as pd
@@ -48,6 +61,13 @@ def fetch():
     return lab.dated(lab.check(bars)[["High", "Low", "Close"]].tail(21))
 
 
+def ticket_size(entry, assumed_exit, cash, budget, fee):
+    """Apply the same cash and loss limits at the stated exit assumption."""
+    cost = entry * (1 + fee)
+    loss = cost - assumed_exit * (1 - fee)
+    return min(floor(cash / cost), floor(budget / loss))
+
+
 def explore(frame):
     prices = lab.daily_panel(frame).tail(21)
     high, low, close = prices.High, prices.Low, prices.Close
@@ -66,8 +86,7 @@ def explore(frame):
         raise ValueError("range does not define a usable long stop")
     cash, budget, fee = 10_000, 50, 0.001  # USD, USD, 10 bp of notional per side
     cost = entry * (1 + fee)
-    risk = cost - stop * (1 - fee)
-    shares = min(floor(cash / cost), floor(budget / risk))
+    shares = ticket_size(entry, stop, cash, budget, fee)
     if target * (1 - fee) <= cost:
         shares = 0  # Even reaching the target would not cover the assumed costs.
     cases = [
@@ -94,5 +113,24 @@ def explore(frame):
     )
 
 
+def gap_budget_case():
+    """Compare two sizes under the same fictional exit paths and costs."""
+    entry, cash, budget, fee = 100.0, 10_000, 50, 0.001
+    cost = entry * (1 + fee)
+    rows = []
+    for policy, assumed in (("Size at planned stop", 96), ("Size at stressed exit", 94)):
+        shares = ticket_size(entry, assumed, cash, budget, fee)
+        losses = [shares * (cost - fill * (1 - fee)) for fill in (96, 94, 90)]
+        rows.append((policy, assumed, shares, shares * cost, budget, *losses))
+    return pd.DataFrame(rows, columns=[
+        "Policy", "Sizing exit USD", "Shares", "Entry cash USD", "Budget USD",
+        "Loss at 96 USD", "Loss at 94 USD", "Loss at 90 USD",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--gap-budget-case"]:
+        print("Original synthetic data: 100 USD entry, 10 bp per side; fills assumed.")
+        print(gap_budget_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

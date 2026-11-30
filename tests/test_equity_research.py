@@ -220,6 +220,17 @@ class EquityResearch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "basis"):
             explore(101, frame)
 
+    def test_gap_budget_sizes_against_one_stress_but_does_not_cap_loss(self):
+        lab = load(EXAMPLES / "105_paper_trade_ticket.py")
+        rows = lab.gap_budget_case()
+        self.assertEqual(rows["Shares"].tolist(), [11, 8])
+        self.assertAlmostEqual(rows.at[0, "Loss at 94 USD"], 68.134)
+        self.assertAlmostEqual(rows.at[1, "Loss at 94 USD"], 49.552)
+        self.assertAlmostEqual(rows.at[1, "Loss at 90 USD"], 81.52)
+        self.assertLess(rows.at[0, "Loss at 96 USD"], rows.at[0, "Budget USD"])
+        self.assertGreater(rows.at[1, "Loss at 90 USD"], rows.at[1, "Budget USD"])
+        self.assertEqual(lab.ticket_size(100, 94, 500, 50, 0.001), 4)
+
     def test_breakout_ticket_requires_complete_bars_with_nullable_prices(self):
         from examples.practice_data import practice_frame
 
