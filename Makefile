@@ -1,9 +1,10 @@
 .DEFAULT_GOAL := help
 PYTHON ?= .venv/bin/python
 
-.PHONY: help install run guide test check ml-research student-edition
+.PHONY: help install run guide test check ml-research student-edition check-published-guide
 help:
 	@echo 'make student-edition  Build the synthetic student ZIP with every numbered lab'
+	@echo 'make check-published-guide  Compare rebuilt guide text with the Git index'
 	@printf '%s\n' 'make install  Install the locked environment (uv)' 'make run      Replay all numbered labs in order; no network' 'make ml-research  Run the paper-based sector ML experiment offline' 'make guide    Rebuild the static HTML guide from saved samples' 'make test     Run the offline course checks' 'make check    Rebuild the guide and run all checks'
 install:
 	uv sync --locked
@@ -22,3 +23,6 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 check: guide
 	$(MAKE) test
+
+check-published-guide:
+	$(PYTHON) check_published_guide.py

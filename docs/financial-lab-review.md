@@ -822,7 +822,7 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 
 **Financial cross-check:** Compare fitted risk shares with each target, then check how all capital weights change when the first relative target doubles. These shares depend on the fitted covariance, not future realized correlations.
 
-**Limit:** This is a full-window risk-budget illustration. Singular covariance, unstable correlations and implementation constraints need separate handling.
+**Limit:** This is a full-window illustration with a positive definite symmetric covariance. The main solver does not impose capital caps.
 
 ### 80. Attribute a portfolio’s worst observed session
 
