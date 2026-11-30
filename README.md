@@ -78,6 +78,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Korean closing marks:** Can the last-known marks value a portfolio for one specific session when a listing is missing? [Lab 31](lessons/31_korean_listings.html#theory) | `examples/31_korean_listings.py --mark-case` |
 | **Splits and dividends:** How do you reconcile a cash entitlement per new share with a pre-split close? [Lab 33](lessons/33_split_events.html#theory) | `examples/33_split_events.py --cash-basis-case` |
 | **Intraday availability:** Could an apparently valid VWAP proxy include a bar that had not reached the desk? [Lab 34](lessons/34_intraday_vwap.html#theory) | `examples/34_intraday_vwap.py --availability-case` |
+| **Closing-mark volatility:** Can bid–ask bounce create measured volatility with an unchanged midpoint? [Lab 37](lessons/37_realized_volatility.html#theory) | `examples/37_realized_volatility.py --mark-case` |
 | **Missing sessions:** What changes when a bar audit uses a declared schedule rather than only observed dates? [Lab 47](lessons/47_bar_audit.html#theory) | `examples/47_bar_audit.py --calendar-case` |
 | **Intraday volume pace:** Can the same volume look faster or slower than usual depending on the denominator? [Lab 49](lessons/49_lagged_volume.html#theory) | `examples/49_lagged_volume.py --pace-case` |
 | **Downside frequency:** Can a path with a worse single loss have lower downside deviation? [Lab 54](lessons/54_downside_deviation.html#theory) | `examples/54_downside_deviation.py --frequency-case` |

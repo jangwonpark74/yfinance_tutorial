@@ -26,6 +26,26 @@ Dropping the missing row first would manufacture a dated one-session shock and a
 annualized estimate of about 50.2%. Keep the missing row and the estimate stays blank
 until ten complete one-session returns follow. The 20-return estimate recovers later.
 A row absent altogether still requires an independent schedule to detect.
+
+A fully observed series can still measure the wrong kind of movement.
+In the optional synthetic closing-mark case, the bid and ask are fixed at
+$99 and $101 across 11 sessions. Last trades alternate sides, so the last
+price rises by about 2.02% on one interval and falls by about 1.98% on the
+next:
+\[
+r_{\mathrm{last,up}}=\frac{101}{99}-1,\qquad
+r_{\mathrm{last,down}}=\frac{99}{101}-1.
+\]
+The ten-return window has about 33.47% annualized last-price volatility
+under the lab's convention, but the $100 midpoint never changes. This
+illustrates bid–ask bounce with synchronized, known quotes; it does not
+mean a midpoint is executable, or that real last-price dispersion can
+always be removed without an independent quote record. The archived daily
+adjusted closes do not identify the side of the last trade.
+
+Run `uv run --offline --no-sync python examples/37_realized_volatility.py --mark-case`
+to compare both price bases on the same dates.
+
 """
 
 import sys
@@ -67,8 +87,24 @@ def gap_case():
     return rows.reset_index()
 
 
+def mark_case():
+    """Use the same volatility pipeline on synthetic last-sale and quote-midpoint series."""
+    dates = pd.bdate_range("2025-02-03", periods=11).strftime("%Y-%m-%d")
+    tape = pd.DataFrame({
+        "Date": dates, "Bid": 99, "Ask": 101, "Last trade": [99, 101] * 5 + [99],
+    })
+    tape["Midpoint"] = (tape["Bid"] + tape["Ask"]) / 2
+    for field in ("Last trade", "Midpoint"):
+        marked = tape[["Date", field]].rename(columns={field: "Adj Close"})
+        tape[f"{field} 10-day vol %"] = volatility_table(marked)["10-day vol %"]
+    return tape
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--gap-case"]:
         print(gap_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    elif sys.argv[1:] == ["--mark-case"]:
+        print("Original synthetic data: fixed quote and closing trades alternating bid and ask.")
+        print(mark_case().to_string(index=False, na_rep="Withheld", float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)
