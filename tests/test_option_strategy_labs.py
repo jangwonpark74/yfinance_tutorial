@@ -262,3 +262,20 @@ class OptionStrategyLabs(unittest.TestCase):
                 desk.capture(now=capture_clock)
             with self.assertRaisesRegex(ValueError, 'must have a timezone'):
                 desk.capture(now=pd.Timestamp('2025-02-21T20:00'))
+
+            stamp['regularMarketTime'] = capture_clock.timestamp()
+            # Decimal strikes and numeric strings are legitimate when the encoded value agrees.
+            fractional = calls.loc[calls.strike.eq(104)].assign(
+                strike='104.125', contractSymbol='SPY250321C00104125')
+            original = stock.option_chain.return_value.calls
+            stock.option_chain.return_value.calls = pd.concat([
+                original.loc[original.strike.ne(104)], fractional,
+                fractional.assign(strike='106', contractSymbol='SPY1250321C00106000'),
+            ])
+            accepted = desk.capture(now=capture_clock)
+            self.assertTrue(accepted.strike.eq(104.125).any())
+            self.assertFalse(accepted.strike.eq(106).any())  # nonstandard root
+            # The label looks like the right root, expiry and side, but encodes a different strike.
+            stock.option_chain.return_value.calls = fractional.assign(strike='104.150')
+            with self.assertRaisesRegex(ValueError, 'symbol and reported strike must agree'):
+                desk.capture(now=capture_clock)

@@ -36,6 +36,8 @@ All numbers below are **invented classroom inputs**, not market observations. Pr
 3. **Skew is not cash.** In Lab 165 raise only the put IV. Its IV gap should change while the hedge debit and all three payoff lines stay fixed. Then raise only the put ask. Which two positions pay more?
 4. **Path versus endpoint.** Imagine two SPY paths ending exactly at the straddle strike. One was flat; the other swung violently. Explain why a long, unhedged straddle held to expiry has the same P/L on both paths even though realized volatility differs.
 
+**Check contract identity before choosing a strike.** Live capture checks the root, expiry, call/put flag and the last eight symbol digits, which encode the strike in thousandths of a dollar. For example, a regular SPY call ending in 00100125 must report a $100.125 strike. If the symbol and numeric strike disagree, the lab stops rather than pairing or pricing the wrong leg. This check does not certify a deliverable or the freshness of a quote. See the [Cboe OSI message example](https://www.cboe.com/document/tech-spec/document/technical-specifications/cboe-titanium-u.s.-options-auction-feed-specification).
+
 **Evidence needed for a backtest:** a dated history of point-in-time chains and eligible expiries, trustworthy quote timestamps and deliverables, a fixed selection and execution rule, subsequent settlements and assignment/cost handling. The checkout’s saved Yahoo snapshots and the ZIP’s synthetic cases are deliberately not that dataset. `--live` requests a new snapshot; it does not backfill old option markets.
 
 ## Sources
