@@ -48,8 +48,25 @@ cases. This assumes no change to operating value or earnings, ignores taxes,
 fees and interest on the cash, and uses a full-period post-buyback share
 count for illustration, not reported weighted-average EPS. Estimated intrinsic
 value is an assumption, not an observable execution price.
+
+Run python examples/103_payout_funding.py --eps-timing-case to replace
+that full-period proxy with a dated basic EPS denominator. In a fictional
+365-day year, start with 100 million ordinary shares and 200 million USD of
+earnings attributable to ordinary holders. Each path issues 10 million
+shares, repurchases 15 million and ends with 95 million. April 1 and October 1
+divide the year into 90, 183 and 92 days. Count the changed shares beginning
+on the supplied effective date. If segment \(j\) has \(N_j\) shares for
+\(d_j\) days, the weighted average is \(\sum_j N_jd_j/\sum_j d_j\).
+
+Issuance first gives 103.753 million average shares and 1.928 USD basic EPS;
+buyback first gives 91.219 million and 2.193 USD. Both would show 2.105 USD
+if you mistakenly used year-end shares as the annual denominator. The
+no-transaction baseline is 2.000 USD. This is a one-class cash transaction
+example, not diluted EPS or guidance for determining effective dates of
+actual corporate actions. The reference is AASB 133 paragraphs 19–21.
 """
 
+from datetime import date
 import sys
 
 import numpy as np
@@ -158,6 +175,48 @@ def repurchase_value_case():
     ]]
 
 
+def share_segments(start, end, opening_shares, changes):
+    """Segment calendar-day outstanding shares on [start, end)."""
+    changes = sorted(changes)
+    dates = [effective for effective, _ in changes]
+    if not start < end or len(set(dates)) != len(dates) or any(
+        not start <= day < end for day in dates
+    ):
+        raise ValueError("need distinct effective dates within a positive reporting period")
+    records, cursor, outstanding = [], start, opening_shares
+    for effective, change in [*changes, (end, 0)]:
+        if not np.isfinite(outstanding) or outstanding <= 0:
+            raise ValueError("need positive finite shares in every segment")
+        if effective > cursor:
+            days = (effective - cursor).days
+            records.append((cursor, effective, days, outstanding, days * outstanding))
+        cursor, outstanding = effective, outstanding + change
+    return pd.DataFrame(records, columns=[
+        "From inclusive", "Through exclusive", "Days", "Shares m", "Share-days m",
+    ])
+
+
+def eps_timing_case():
+    start, end = date(2027, 1, 1), date(2028, 1, 1)
+    april, october = date(2027, 4, 1), date(2027, 10, 1)
+    segments, rows = [], []
+    for case, changes in (
+        ("No transactions", []),
+        ("Issue first", [(april, 10), (october, -15)]),
+        ("Repurchase first", [(april, -15), (october, 10)]),
+    ):
+        path = share_segments(start, end, 100, changes)
+        segments.append(path.assign(Case=case))
+        share_days = path["Share-days m"].sum()
+        average = share_days / path["Days"].sum()
+        ending = path["Shares m"].iloc[-1]
+        rows.append((case, share_days, ending, average, 200 / average, 200 / ending))
+    return pd.concat(segments, ignore_index=True), pd.DataFrame(rows, columns=[
+        "Case", "Share-days m", "Ending shares m", "Weighted shares m",
+        "Basic EPS USD", "Ending-share EPS proxy USD",
+    ])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--share-count-case"]:
         print("Original synthetic teaching data | one share class, before fees")
@@ -168,5 +227,11 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--repurchase-value-case"]:
         print("Original synthetic data: 100 million USD spent; no change to operating earnings.")
         print(repurchase_value_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--eps-timing-case"]:
+        segments, summary = eps_timing_case()
+        print("Original synthetic data: 200 million USD earnings; one ordinary share class.")
+        print(segments.to_string(index=False))
+        print()
+        print(summary.to_string(index=False, float_format="{:.6f}".format))
     else:
         lab.run(__file__, fetch, explore)

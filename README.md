@@ -85,6 +85,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Joint valuation scenarios:** Can the same EPS and P/E ranges imply different prices if the inputs move together rather than apart? [Lab 102](lessons/102_price_scenarios.html#theory) | `examples/102_price_scenarios.py --joint-case` |
 | **Buyback value:** Can a repurchase raise earnings per share while lowering intrinsic value per share? [Lab 103](lessons/103_payout_funding.html#theory) | `examples/103_payout_funding.py --repurchase-value-case` |
 | **Gap-risk budgeting:** How does a lower assumed exit change position size, and can an even worse fill still exceed the budget? [Lab 105](lessons/105_paper_trade_ticket.html#theory) | `examples/105_paper_trade_ticket.py --gap-budget-case` |
+| **Basic EPS timing:** Can the same ending share count give different annual basic EPS? [Lab 103](lessons/103_payout_funding.html#theory) · [AASB 133, paragraphs 19–21](https://standards.aasb.gov.au/node/822) | `examples/103_payout_funding.py --eps-timing-case` |
 
 ## Route through the course
 
