@@ -17,8 +17,25 @@ printed before the exchange suffix. The unit is KRW for one share of the stock o
 the fund. A cheaper fund unit does not mean a cheaper portfolio of companies: an issuer could
 split every unit in two and halve the quoted price without changing the value held. Preserve
 the identifier as text and use changes within each series to compare performance.
+
+The optional synthetic case turns the long table into a close-of-session
+position report. On the requested date, two shares with a valid 100,000 KRW
+close contribute 200,000 KRW. The fund has no usable close that day. Its three
+units have a last observed mark of 40,000 KRW each from the prior session.
+A mixed-date reference adds to 320,000 KRW, but the same-session portfolio
+value is unknown, not 200,000 KRW or 320,000 KRW. Report quote dates and
+coverage alongside the reference, and never take a later close to repair an
+earlier report. The close date is a session label; it does not prove when the
+provider delivered the record or whether it was executable.
+
+Run `uv run --offline --no-sync python examples/31_korean_listings.py --mark-case`
+and reconcile the known subtotal, strict total and mixed-date reference.
+
 """
 
+import sys
+
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -45,5 +62,52 @@ def explore(frame):
     ).sort_values(["Date", "Yahoo symbol"], ascending=[False, True])
 
 
+def closing_snapshot(frame, holdings, session):
+    """Separate same-session valuation from a last-known, potentially stale reference."""
+    if not lab.valid_session_dates(pd.Series([session])).iloc[0]:
+        raise ValueError("session must be an ISO YYYY-MM-DD date")
+    panel = lab.daily_panel(frame).reindex(columns=holdings.index)
+    eligible = panel.loc[:session].apply(pd.to_numeric, errors="coerce")
+    usable = lab.usable_prices(eligible)
+    current = usable.reindex([session]).iloc[0]
+    last_dates = usable.apply(pd.Series.last_valid_index)
+    last_close = usable.apply(lambda column: column.dropna().iloc[-1]
+                              if column.notna().any() else float("nan"))
+    rows = pd.DataFrame({
+        "Units held": holdings,
+        "Close on requested session KRW": current,
+        "Same-session value KRW": holdings * current,
+        "Last valid session": last_dates,
+        "Last valid close KRW": last_close,
+        "Last-mark value KRW": holdings * last_close,
+    }).rename_axis("Yahoo symbol")
+    values = rows["Same-session value KRW"]
+    totals = pd.Series({
+        "Listings with same-session marks": values.count(),
+        "Listings held": len(rows),
+        "Known same-session subtotal KRW": values.sum(min_count=1),
+        "Same-session portfolio value KRW": values.sum(min_count=len(rows)),
+        "Mixed-date last-mark reference KRW": rows["Last-mark value KRW"].sum(min_count=len(rows)),
+    })
+    return rows, totals
+
+
+def mark_case():
+    """Fictional prices and holdings; familiar symbols only for labeling."""
+    frame = pd.DataFrame({
+        "Date": ["2025-02-11", "2025-02-12", "2025-02-13"],
+        "005930.KS": [98_000, 100_000, 110_000],
+        "069500.KS": [40_000, None, 42_000],
+    })
+    return closing_snapshot(frame, pd.Series({"005930.KS": 2, "069500.KS": 3}), "2025-02-12")
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--mark-case"]:
+        print("Original synthetic data: KRW marks for the requested 2025-02-12 session.")
+        marks, totals = mark_case()
+        print(marks.to_string(float_format="{:,.0f}".format, na_rep="Withheld"))
+        print()
+        print(totals.to_string(float_format="{:,.0f}".format, na_rep="Withheld"))
+    else:
+        lab.run(__file__, fetch, explore)
