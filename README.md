@@ -74,6 +74,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 
 | Question to check | Script and flag |
 |---|---|
+| **Missing sessions:** What changes when a bar audit uses a declared schedule rather than only observed dates? [Lab 47](lessons/47_bar_audit.html#theory) | `examples/47_bar_audit.py --calendar-case` |
 | **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
 | **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
 | **Order sizing:** Can a one-point funded shift raise volatility even when the local estimate says it lowers it? [Lab 74](lessons/74_euler_risk.html#theory) | `examples/74_euler_risk.py --funded-case` |

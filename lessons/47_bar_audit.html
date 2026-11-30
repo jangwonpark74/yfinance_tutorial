@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Audit price bars before analysis"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>One bad price can look like a crash, a spectacular gain or an attractive trading opportunity. A data check should come before any financial story: a reported close above the day’s high, for example, is inconsistent with a normal summary of that session.</p><p><strong>How to read this example.</strong> Treat a flag as a request to inspect the source, not permission to replace a number with zero or delete an inconvenient loss. Passing these checks establishes basic consistency; it cannot prove that every recorded price was correct.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.</p></section>
-<section id="theory"><h2>How the example works</h2><p>These checks are necessary conditions for a usable bar, not proof of a correct price. A close above the high contradicts the definition of the high. Two otherwise valid rows bearing the same session date could double-count volume. But multiplying all four prices by the same erroneous factor preserves their ordering and can pass every within-row price check. Keep flagged rows visible and reconcile suspicious prices or dates with another record before using them. A missing value must stay missing whether pandas represents it as NaN or as the nullable value pd.NA. For this price-only diagnostic a session needs one dated bar with complete, positive and consistent OHLC. A volume-only problem still fails the row audit but does not withhold a price move. Mark a quarantined date as missing on the observed date grid instead of dropping it and computing a multi-observation move. This grid does not detect an exchange session wholly absent from the tape.</p></section>
+<section id="theory"><h2>How the example works</h2><p>These checks are necessary conditions for a usable bar, not proof of a correct price. A close above the high contradicts the definition of the high. Two otherwise valid rows bearing the same session date could double-count volume. But multiplying all four prices by the same erroneous factor preserves their ordering and can pass every within-row price check. Keep flagged rows visible and reconcile suspicious prices or dates with another record before using them. A missing value must stay missing whether pandas represents it as NaN or as the nullable value pd.NA. For this price-only diagnostic a session needs one dated bar with complete, positive and consistent OHLC. A volume-only problem still fails the row audit but does not withhold a price move. Mark a quarantined date as missing on the observed date grid instead of dropping it and computing a multi-observation move. This grid does not detect an exchange session wholly absent from the tape.</p><p>Run python examples/47_bar_audit.py --calendar-case. The fictional tape has a Monday close of 100, a Wednesday close of 110 and a Thursday close of 112. On the observed grid, Wednesday shows 10%, a move across two scheduled sessions. Supply the independently declared Monday–Thursday grid and the missing Tuesday is visible. The audit withholds Tuesday and Wednesday moves; it still reports Thursday’s move of about 1.82%. It does not insert a price or assume Tuesday was a holiday. The supplied calendar must already cover the relevant exchange and instrument.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Data-quality flag</dt><dd>A recorded reason an observation may be unusable. The lab retains rows with missing fields, invalid prices, negative volume or duplicate dates so problems remain inspectable.</dd><dt>Finite value</dt><dd>A number that is neither missing nor positive or negative infinity. Merely having a numeric type does not make a price or volume usable.</dd><dt>OHLC geometry</dt><dd>The consistency relationship that Low cannot exceed High and Open and Close must lie within that range. Passing these checks does not independently verify the provider’s prices.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 47</p>
@@ -135,8 +135,38 @@
 31
 32
 33
-34</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">schedule</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"object"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">schedule</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">schedule</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a nonempty calendar of unique valid session dates"</span><span class="p">)</span>
+        <span class="n">valid_dates</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]),</span> <span class="s2">"Date"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a valid input date is outside the supplied calendar"</span><span class="p">)</span>
+        <span class="n">absent</span> <span class="o">=</span> <span class="n">schedule</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">schedule</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">valid_dates</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+            <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">absent</span><span class="p">})],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">x</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span>
@@ -166,8 +196,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Previous price bar withheld"</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">grid</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"No previous observed date"</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Current price bar withheld"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="n">missing_scheduled</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">absent</span><span class="p">)</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">missing_scheduled</span><span class="p">,</span> <span class="s2">"Audit"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Missing scheduled bar"</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">missing_scheduled</span><span class="p">,</span> <span class="s2">"Missing scheduled bar"</span><span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Price move status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Observed close move %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price_ok</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="o">~</span><span class="n">flags</span><span class="p">[</span><span class="s2">"invalid date"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">),</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">valid</span><span class="p">]],</span>
+                         <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:34+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -294,7 +332,50 @@
 47
 48
 49
-50</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -306,8 +387,19 @@
     <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">schedule</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"object"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">schedule</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">schedule</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a nonempty calendar of unique valid session dates"</span><span class="p">)</span>
+        <span class="n">valid_dates</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]),</span> <span class="s2">"Date"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a valid input date is outside the supplied calendar"</span><span class="p">)</span>
+        <span class="n">absent</span> <span class="o">=</span> <span class="n">schedule</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">schedule</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">valid_dates</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+            <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">absent</span><span class="p">})],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="n">fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">x</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span>
@@ -337,13 +429,41 @@
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">prior</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Previous price bar withheld"</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">grid</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="s2">"No previous observed date"</span><span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">price_ok</span><span class="p">,</span> <span class="s2">"Current price bar withheld"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">absent</span><span class="p">:</span>
+        <span class="n">missing_scheduled</span> <span class="o">=</span> <span class="n">dates</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">absent</span><span class="p">)</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">missing_scheduled</span><span class="p">,</span> <span class="s2">"Audit"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Missing scheduled bar"</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">missing_scheduled</span><span class="p">,</span> <span class="s2">"Missing scheduled bar"</span><span class="p">)</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Price move status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">status</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Observed close move %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price_ok</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="o">~</span><span class="n">flags</span><span class="p">[</span><span class="s2">"invalid date"</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">),</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">valid</span><span class="p">]],</span>
+                         <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">calendar_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""The same fictional OHLC rows against observed and scheduled grids."""</span>
+    <span class="n">schedule</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-03-03"</span><span class="p">,</span> <span class="s2">"2025-03-04"</span><span class="p">,</span> <span class="s2">"2025-03-05"</span><span class="p">,</span> <span class="s2">"2025-03-06"</span><span class="p">]</span>
+    <span class="n">close</span> <span class="o">=</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">,</span> <span class="mf">112.0</span><span class="p">]</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="n">schedule</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span> <span class="s2">"Open"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span>
+        <span class="s2">"High"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Price move status"</span><span class="p">,</span> <span class="s2">"Observed close move %"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">explore</span><span class="p">(</span><span class="n">tape</span><span class="p">)[</span><span class="n">columns</span><span class="p">],</span> <span class="n">explore</span><span class="p">(</span><span class="n">tape</span><span class="p">,</span> <span class="n">sessions</span><span class="o">=</span><span class="n">schedule</span><span class="p">)[</span><span class="n">columns</span><span class="p">]</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--calendar-case"</span><span class="p">]:</span>
+        <span class="n">observed</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">calendar_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: one scheduled session is absent from the bars."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Observed grid"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.4f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Supplied schedule"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">scheduled</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.4f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Damage a price bar in the middle of a copy. Check that both adjacent moves disappear and that a volume-only error is handled differently.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/46_iv_term_structure.html">← Compare implied volatility across expirations</a><a class="" href="../lessons/48_calendar_alignment.html">Next: Audit a cross-market date join →</a></nav></article></div></div>
