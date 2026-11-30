@@ -45,6 +45,15 @@ class VolatilityLabs(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(sample.assign(Low=120.))
 
+    def test_close_and_range_measures_detect_different_variation(self):
+        result = lesson(159).path_case().set_index('Path')
+        jump, swing = result.loc['Between-session jumps'], result.loc['Intraday swings']
+        self.assertAlmostEqual(jump['Close vol %'], 100 * np.sqrt(252 * 20/19) * np.log(1.01))
+        self.assertEqual(jump['Range vol %'], 0.)
+        self.assertEqual(swing['Close vol %'], 0.)
+        self.assertAlmostEqual(swing['Range vol %'], 100 * np.sqrt(252/(4*np.log(2))) * np.log(100.5/99.5))
+        np.testing.assert_allclose(result['Close minus range pp'], result['Close vol %'] - result['Range vol %'])
+
     def test_forward_variance_uses_the_exact_thirty_calendar_days_and_keeps_unscored_origins(self):
         dates = pd.bdate_range('2024-06-03', periods=27).strftime('%Y-%m-%d')
         close = np.full(len(dates), 100.)
