@@ -1008,6 +1008,17 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out["Risk share %"], [50, 50], atol=1e-6)
         np.testing.assert_allclose(out["Capital %"], [100 / 3, 200 / 3])
 
+    def test_fixed_equal_risk_shares_do_not_fix_total_volatility(self):
+        rows = lesson(79).correlation_case()
+        np.testing.assert_allclose(rows[["A capital %", "B capital %"]], [[75, 25], [75, 25], [50, 50]])
+        np.testing.assert_allclose(rows["Annual variance"], [.0045, .0140625, .016])
+        np.testing.assert_allclose(rows["Annual vol %"], [6.7082039325, 11.8585412256, 12.6491106407])
+        np.testing.assert_allclose(rows[["A risk share %", "B risk share %"]],
+                                   [[50, 50], [50, 50], [-12.5, 112.5]])
+        np.testing.assert_allclose(rows[["A variance contribution", "B variance contribution"]].sum(axis=1),
+                                   rows["Annual variance"])
+        self.assertAlmostEqual(rows.iloc[2]["A variance contribution"], -.002)
+
     def test_tied_hrp_bisections_can_change_weights_without_changing_variance(self):
         rows = lesson(79).hrp_tie_case().set_index("Split")
         weights = ["A weight %", "B weight %", "C weight %"]

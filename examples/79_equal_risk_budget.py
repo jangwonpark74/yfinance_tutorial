@@ -5,7 +5,7 @@ Can four long-only sleeves each supply the same fraction of total portfolio vari
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Use cyclic positive coordinate updates for a log-barrier risk-budget objective, then verify the risk shares.
 
-Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Run --cap-case to check whether the equal-risk target is feasible under a capital cap, or --hrp-tie-case to see how a clustering tie can change turnover.
+Double the first asset’s relative risk budget and renormalize all budgets. Compare its capital change. Run --cap-case to check whether the equal-risk target is feasible under a capital cap, or --hrp-tie-case to see how a clustering tie can change turnover. Run --correlation-case to see what happens to total risk when the risk shares stay fixed.
 
 This is a full-window illustration with a positive definite symmetric covariance. The main solver does not impose capital caps.
 
@@ -44,6 +44,23 @@ is infeasible. At the nearest feasible A weight of 60%, the achieved risk shares
 are 25% and 75%, not 50% each. Recalculate risk from implemented capital weights
 before claiming a budget was met. This is an illustrative two-asset adjustment,
 not a general algorithm for optimizing constrained risk budgets.
+
+Now hold the same 75/25 allocation and change only the correlation. Run
+python examples/79_equal_risk_budget.py --correlation-case to inspect the signed
+variance contributions. With annual sleeve volatilities of 10% and 30%, both
+\(w_A\sigma_A\) and \(w_B\sigma_B\) equal 0.075, so portfolio variance is
+\[
+\sigma_p^2 = 2(0.075)^2(1+\rho).
+\]
+As \(\rho\) rises from −0.60 to +0.25, annual portfolio volatility rises from
+6.71% to 11.86% even though each sleeve still contributes half the variance.
+Equal risk shares do not control total risk.
+
+For comparison, use 50/50 capital at correlation −0.60. A is held long but
+its variance contribution \(w_A(\Sigma w)_A\) is −0.002, so A and B contribute
+−12.5% and 112.5% of total variance. The shares sum to 100%. A's negative
+contribution reflects its covariance with the current portfolio, not a
+negative standalone variance or a short position.
 """
 
 import sys
@@ -145,6 +162,27 @@ def cap_case():
                                       "B risk %", "Vol %", "Equal budget met"])
 
 
+def correlation_case():
+    """Stress total risk at fixed capital using two synthetic annual covariances."""
+    sigma = np.array([0.10, 0.30])
+    rows = []
+    for label, rho, w in (
+        ("Equal risk, low correlation", -0.60, np.array([0.75, 0.25])),
+        ("Equal risk, high correlation", 0.25, np.array([0.75, 0.25])),
+        ("Equal capital, low correlation", -0.60, np.array([0.50, 0.50])),
+    ):
+        cov = np.outer(sigma, sigma) * np.array([[1.0, rho], [rho, 1.0]])
+        contributions = w * (cov @ w)
+        variance = contributions.sum()
+        rows.append((label, rho, *(100 * w), *contributions, variance,
+                     *(100 * contributions / variance), 100 * np.sqrt(variance)))
+    return pd.DataFrame(rows, columns=[
+        "Case", "Correlation", "A capital %", "B capital %",
+        "A variance contribution", "B variance contribution", "Annual variance",
+        "A risk share %", "B risk share %", "Annual vol %",
+    ])
+
+
 def hrp_tie_case():
     """Compare two fixed tied leaf orders without data or a clustering dependency."""
     assets = ["A", "B", "C"]
@@ -183,6 +221,9 @@ def hrp_tie_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--hrp-tie-case"]:
         print(hrp_tie_case().round(6).to_string(index=False))
+    elif sys.argv[1:] == ["--correlation-case"]:
+        print("Original synthetic teaching data | Annual sleeve volatilities: A 10%, B 30%")
+        print(correlation_case().to_string(index=False, float_format="{:.6f}".format))
     elif sys.argv[1:] == ["--cap-case"]:
         print("Original synthetic teaching data | maximum capital weight is 60%")
         print(cap_case().to_string(index=False, float_format="{:.3f}".format))
