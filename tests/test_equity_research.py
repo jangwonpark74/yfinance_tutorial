@@ -236,6 +236,21 @@ class EquityResearch(unittest.TestCase):
                 ):
                     explore(105, invalid)
 
+    def test_joint_valuation_changes_at_fixed_eps_and_multiple_marginals(self):
+        states, report = load(EXAMPLES / "102_price_scenarios.py").joint_case()
+        self.assertEqual(states["Implied USD"].tolist(), [80, 120, 120, 180])
+        for pairing in report["Pairing"]:
+            for marginal in ("EPS USD", "P/E"):
+                self.assertEqual(states.groupby(marginal)[pairing].sum().tolist(), [0.5, 0.5])
+        self.assertEqual(report["Product of means USD"].tolist(), [125] * 3)
+        self.assertEqual(report["Covariance USD"].tolist(), [5, -5, 0])
+        self.assertEqual(report["Weighted price USD"].tolist(), [130, 120, 125])
+        self.assertEqual(report["Below close %"].tolist(), [50, 100, 75])
+        pd.testing.assert_series_equal(
+            report["Product of means USD"] + report["Covariance USD"],
+            report["Weighted price USD"], check_names=False,
+        )
+
     def test_valuation_cases_keep_assumptions_separate_from_observations(self):
         f = pd.DataFrame(
             [{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",

@@ -1,4 +1,4 @@
-"""What would have to be true for MSFT to be worth more?
+r"""What would have to be true for MSFT to be worth more?
 
 Separate two ways a valuation thesis can fail: earnings disappoint, or investors pay less for each dollar of earnings.
 
@@ -32,9 +32,26 @@ with a USD close makes the price-gap comparison meaningless. Reject a different
 ticker, a missing or incompatible horizon or basis, or an invalid price date.
 Valid labels document the intended inputs; they do not establish when consensus
 was first available or make the snapshot point-in-time evidence.
+
+Run python examples/102_price_scenarios.py --joint-case for a separate
+fictional valuation. EPS is either 4 or 6 USD with equal probability, and
+the multiple is either 20 or 30, also with equal probability. Pair low
+with low and high with high to get a weighted mean price of 130 USD;
+pair them oppositely to get 120 USD; make all four pairs equally likely
+to get 125 USD. The average EPS and multiple never change. If \(E\) is
+EPS and \(M\) the multiple, \(\mathbb{E}[EM]=\mathbb{E}[E]\mathbb{E}[M]+\operatorname{Cov}(E,M)\).
+The product of the means is 125 USD in every row, and the covariance
+adds 5 USD, subtracts 5 USD, or adds nothing, respectively.
+
+Relative to an invented 125 USD close, the weighted chances of a price
+strictly below the close are 50%, 100%, and 75% respectively. These are
+consequences of the joint probabilities stipulated for this exercise, not
+estimates of an actual stock’s downside odds. The default MSFT comparison
+remains an unweighted sensitivity.
 """
 
 from math import isfinite
+import sys
 
 import pandas as pd
 
@@ -100,5 +117,42 @@ def positive_eps(value):
     return value if pd.notna(value) and isfinite(value) and value > 0 else float("nan")
 
 
+def joint_case():
+    """Change the joint state probabilities while holding both marginals fixed."""
+    price = 125
+    states = pd.DataFrame({
+        "EPS USD": [4, 4, 6, 6],
+        "P/E": [20, 30, 20, 30],
+        "Move together": [0.5, 0, 0, 0.5],
+        "Move oppositely": [0, 0.5, 0.5, 0],
+        "Independent": [0.25] * 4,
+    })
+    eps = states["EPS USD"]
+    multiple = states["P/E"]
+    implied = eps * multiple
+    states.insert(2, "Implied USD", implied)
+
+    rows = []
+    for label in ("Move together", "Move oppositely", "Independent"):
+        weight = states[label]
+        mean_eps, mean_multiple = weight @ eps, weight @ multiple
+        product = mean_eps * mean_multiple
+        covariance = weight @ ((eps - mean_eps) * (multiple - mean_multiple))
+        rows.append((label, mean_eps, mean_multiple, product, covariance, weight @ implied,
+                     100 * weight[implied.lt(price)].sum()))
+    summary = pd.DataFrame(rows, columns=[
+        "Pairing", "Mean EPS USD", "Mean P/E", "Product of means USD",
+        "Covariance USD", "Weighted price USD", "Below close %",
+    ])
+    return states, summary
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--joint-case"]:
+        states, summary = joint_case()
+        print("Original synthetic data: given joint probabilities; reference close 125 USD.")
+        print(states.to_string(index=False, float_format="{:.2f}".format))
+        print()
+        print(summary.to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

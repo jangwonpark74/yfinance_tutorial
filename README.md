@@ -82,6 +82,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Risk budgeting:** Can portfolio volatility rise even when weights and both risk shares stay unchanged? [Lab 79](lessons/79_equal_risk_budget.html#theory) | `examples/79_equal_risk_budget.py --correlation-case` |
 | **Factor attribution:** Can factor contributions sum to a positive arithmetic mean while compounded wealth is flat? [Lab 90](lessons/90_factor_attribution.html#theory) | `examples/90_factor_attribution.py --compounding-case` |
 | **Valuation timing:** Was the apparent P/E discount knowable at the close if the EPS revision arrived 30 minutes later? [Lab 101](lessons/101_peer_valuation.html#theory) | `examples/101_peer_valuation.py --vintage-case` |
+| **Joint valuation scenarios:** Can the same EPS and P/E ranges imply different prices if the inputs move together rather than apart? [Lab 102](lessons/102_price_scenarios.html#theory) | `examples/102_price_scenarios.py --joint-case` |
 
 ## Route through the course
 

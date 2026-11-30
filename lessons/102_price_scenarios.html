@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="What would have to be true for MSFT to be worth more?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A shareholder can be right that a company’s profits will grow and still lose money. There are two moving parts: how much the company earns per share, and how much other investors will pay for each dollar it earns.</p><p><strong>How to read this example.</strong> Read each scenario as an “if,” not a prediction. Keeping the earnings estimate fixed while lowering the price paid per earnings dollar isolates a change in valuation. The earnings needed to justify today’s price gives you a concrete assumption to question.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Divide the observed price by the assumed multiple. Ask whether that required earnings figure is plausible before calling a scenario cheap; the price gap is not a probability-weighted expected return.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A scenario price is the product of two distinct inputs: prospective earnings per share and the price investors might pay per dollar of those earnings. Reverse the calculation to interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is $4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS and the multiple. It is a joint scenario, not a probability-weighted expected price.</p><p>Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple effect changes only P/E, and the interaction is the change in EPS times the change in P/E. For a 4 USD base EPS, moving to 5 USD and 30× lifts scenario value from 100 to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the interaction. The terms are measured against the base scenario, not the market close. Without usable base earnings there is no bridge; valid joint scenario prices can still be reported independently.</p><p>The snapshot labels are part of the calculation. A current-year EPS may be numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS with a USD close makes the price-gap comparison meaningless. Reject a different ticker, a missing or incompatible horizon or basis, or an invalid price date. Valid labels document the intended inputs; they do not establish when consensus was first available or make the snapshot point-in-time evidence.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A scenario price is the product of two distinct inputs: prospective earnings per share and the price investors might pay per dollar of those earnings. Reverse the calculation to interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is $4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS and the multiple. It is a joint scenario, not a probability-weighted expected price.</p><p>Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple effect changes only P/E, and the interaction is the change in EPS times the change in P/E. For a 4 USD base EPS, moving to 5 USD and 30× lifts scenario value from 100 to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the interaction. The terms are measured against the base scenario, not the market close. Without usable base earnings there is no bridge; valid joint scenario prices can still be reported independently.</p><p>The snapshot labels are part of the calculation. A current-year EPS may be numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS with a USD close makes the price-gap comparison meaningless. Reject a different ticker, a missing or incompatible horizon or basis, or an invalid price date. Valid labels document the intended inputs; they do not establish when consensus was first available or make the snapshot point-in-time evidence.</p><p>Run python examples/102_price_scenarios.py --joint-case for a separate fictional valuation. EPS is either 4 or 6 USD with equal probability, and the multiple is either 20 or 30, also with equal probability. Pair low with low and high with high to get a weighted mean price of 130 USD; pair them oppositely to get 120 USD; make all four pairs equally likely to get 125 USD. The average EPS and multiple never change. If <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math> is EPS and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> the multiple, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>E</mi><mi>M</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>E</mi><mo stretchy="false">]</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>M</mi><mo stretchy="false">]</mo><mo>&#x0002B;</mo><mo>Cov</mo><mo stretchy="false">&#x00028;</mo><mi>E</mi><mo>&#x0002C;</mo><mi>M</mi><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[EM]=\mathbb{E}[E]\mathbb{E}[M]+\operatorname{Cov}(E,M)</annotation></semantics></math>. The product of the means is 125 USD in every row, and the covariance adds 5 USD, subtracts 5 USD, or adds nothing, respectively.</p><p>Relative to an invented 125 USD close, the weighted chances of a price strictly below the close are 50%, 100%, and 75% respectively. These are consequences of the joint probabilities stipulated for this exercise, not estimates of an actual stock’s downside odds. The default MSFT comparison remains an unweighted sensitivity.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Bear / base / bull case</dt><dd>Three labelled combinations of EPS estimates and assumed valuation multiples. They are scenarios rather than assigned probabilities or forecasts guaranteed by the data provider.</dd><dt>Implied price</dt><dd><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow><mo>&#x000D7;</mo><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">E</mi></mrow><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">\mathrm{EPS}\times\mathrm{PE}_{\mathrm{assumed}}</annotation></semantics></math>. For example, 10 USD of EPS at an assumed 25× multiple gives 250 USD per share; the multiple is an analyst assumption, not a disclosed fact.</dd><dt>Break-even EPS</dt><dd>Reference close divided by assumed P/E. It is the earnings level that supports that reference price under the multiple, rather than the EPS needed for the company to avoid an accounting loss.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 102</p>
@@ -351,7 +351,46 @@
 65
 66
 67
-68</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
@@ -417,8 +456,45 @@
     <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">joint_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Change the joint state probabilities while holding both marginals fixed."""</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="mi">125</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"EPS USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+        <span class="s2">"P/E"</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
+        <span class="s2">"Move together"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
+        <span class="s2">"Move oppositely"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+        <span class="s2">"Independent"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"EPS USD"</span><span class="p">]</span>
+    <span class="n">multiple</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"P/E"</span><span class="p">]</span>
+    <span class="n">implied</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">multiple</span>
+    <span class="n">states</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Implied USD"</span><span class="p">,</span> <span class="n">implied</span><span class="p">)</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Move together"</span><span class="p">,</span> <span class="s2">"Move oppositely"</span><span class="p">,</span> <span class="s2">"Independent"</span><span class="p">):</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>
+        <span class="n">mean_eps</span><span class="p">,</span> <span class="n">mean_multiple</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">eps</span><span class="p">,</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">multiple</span>
+        <span class="n">product</span> <span class="o">=</span> <span class="n">mean_eps</span> <span class="o">*</span> <span class="n">mean_multiple</span>
+        <span class="n">covariance</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="p">((</span><span class="n">eps</span> <span class="o">-</span> <span class="n">mean_eps</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">multiple</span> <span class="o">-</span> <span class="n">mean_multiple</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">mean_eps</span><span class="p">,</span> <span class="n">mean_multiple</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">covariance</span><span class="p">,</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">implied</span><span class="p">,</span>
+                     <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span><span class="p">[</span><span class="n">implied</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="p">)]</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Pairing"</span><span class="p">,</span> <span class="s2">"Mean EPS USD"</span><span class="p">,</span> <span class="s2">"Mean P/E"</span><span class="p">,</span> <span class="s2">"Product of means USD"</span><span class="p">,</span>
+        <span class="s2">"Covariance USD"</span><span class="p">,</span> <span class="s2">"Weighted price USD"</span><span class="p">,</span> <span class="s2">"Below close %"</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">states</span><span class="p">,</span> <span class="n">summary</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--joint-case"</span><span class="p">]:</span>
+        <span class="n">states</span><span class="p">,</span> <span class="n">summary</span> <span class="o">=</span> <span class="n">joint_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: given joint probabilities; reference close 125 USD."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">states</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reconcile each scenario&#x27;s distance from base into an EPS effect, a multiple effect,
 and their interaction. Why do the two isolated changes not always add up?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The multiples are teaching assumptions, not analyst targets. The cases have no assigned probabilities or holding period; price gaps exclude dividends and costs and are not expected returns.</p></section></div>
