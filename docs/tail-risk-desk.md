@@ -83,6 +83,8 @@ The first term charges for the part of a breach above the limit. A large ES make
 
 **Decision on the saved data.** Over the same 252 dates the raw score averaged **0.353** versus **0.422** for filtered history. The filtered-minus-raw difference was **+0.069**. A 95% percentile interval from 2,000 resamples of paired five-session circular blocks was **[−0.021, +0.179]**. Raw history scored better *in this replay*, but the interval includes zero: there is no clear case here for replacing it with the filter. Resampling the paired daily differences keeps the realized market shock common to both forecasts. It does not refit models or protect against regimes absent from the sample.
 
+**Explain an apparent lead.** Run `.venv/bin/python examples/157_joint_tail_score.py --attribution-case`. For each category, divide the sum of paired differences by all 20 dates, not just that category's count. Model B wins on the 19 dates when neither breaches; the single shared breach still reverses the full-sample ranking. An empty category has zero contribution and an undefined group mean. The grouping is retrospective, so keep all dates in the score and don't use a quiet-date-only mean to choose the model.
+
 **Your memo:** cite one date, reconcile one component or transition count, and distinguish which model looked better from whether you have enough evidence to switch. Specify an untouched future window and a decision criterion *before* trying new portfolio weights, decay rates or tail levels. These papers motivate the methods, not this particular 60/40 book, horizon or parameter choice. Later-retrieved adjusted closes are not an as-traded archive, and these exercises do not establish regulatory compliance.
 
 ## Sources

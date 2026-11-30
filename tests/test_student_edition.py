@@ -489,6 +489,15 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"2\.00\s+-100\.00\s+200\.00\s+0\.00\s+96\.00\s+At or above 104\.00")
         self.assertRegex(case.stdout, r"2\.40\s+-60\.00\s+240\.00\s+40\.00\s+95\.60\s+None")
 
+    def test_joint_tail_score_attribution_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/157_joint_tail_score.py", "--attribution-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Neither breaches\s+19\s+-0\.57213\s+-0\.54353")
+        self.assertRegex(case.stdout, r"One breaches\s+0\s+n/a\s+0\.00000")
+        self.assertRegex(case.stdout, r"Both breach\s+1\s+22\.76120\s+1\.13806")
+        self.assertRegex(case.stdout, r"All dates\s+20\s+0\.59453\s+0\.59453")
+
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
                               cwd=self.unpacked, check=True, capture_output=True,
