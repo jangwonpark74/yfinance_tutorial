@@ -52,6 +52,11 @@ def prior_sigma(losses):
     return sigma
 
 
+def scale_scenarios(losses, prior_vol, forecast_vol):
+    """Standardize each historical shock, then apply the common target scale."""
+    return (losses / prior_vol) * forecast_vol
+
+
 def forecasts(frame):
     """Walk forward one observed close at a time; both models face identical losses."""
     portfolio = asset_losses(frame) @ WEIGHTS
@@ -62,7 +67,7 @@ def forecasts(frame):
     for i in positions:
         past = slice(i - WINDOW, i)  # excludes the outcome being scored
         raw_var, raw_es, _ = empirical_tail(losses[past])
-        scenarios = (losses[past] / sigma[past]) * sigma[i]
+        scenarios = scale_scenarios(losses[past], sigma[past], sigma[i])
         filtered_var, filtered_es, _ = empirical_tail(scenarios)
         rows.append({'As of': dates[i - 1], 'Outcome date': dates[i], 'Window start': dates[i - WINDOW],
                      'Scenarios': WINDOW, 'Forecast vol %': sigma[i], 'Raw VaR %': raw_var,

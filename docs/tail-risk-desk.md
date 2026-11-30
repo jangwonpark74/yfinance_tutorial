@@ -46,6 +46,9 @@ At close $t$, $\sigma_s$ was the scale **before** the old loss $L_s$; $\sigma_{t
 
 **Audit one date.** On February 12, 2024 the raw and filtered VaRs were 1.151% and 0.978%. The next close produced a 1.512% portfolio loss: the first raw breach of the year. That same loss was below raw ES (1.585%) but above filtered ES (1.343%). This one day illustrates the distinction; it does not rank the models. Change only the February 13 close: the forecasts **for** February 13 must stay fixed, although later forecasts can change.
 
+
+**Separate ranking from scaling.** Run `.venv/bin/python examples/155_filtered_tail.py --scale-case`. This synthetic exercise uses a 30% tail over five sessions, so the cutoff contributes half a scenario. Dividing each raw loss by its own prior volatility can change which loss determines the cutoff. In this case, 1% forecast volatility gives 2% VaR (down from 4%) and 6% ES (up from 4.667%). Changing only the common forecast volatility to 2% doubles both filtered metrics without changing which losses enter the tail or their weights.
+
 ## 156 · Separate frequency from clustering
 
 [Lab 156: breach transitions](../lessons/156_breach_clusters.html). Write $H_t=1$ if $L_t>v_t$ and zero otherwise, where $v_t$ was issued before $L_t$. Equality is not a breach here. Kupiec’s coverage diagnostic asks whether the overall hit frequency fits the target; Christoffersen’s independence diagnostic also asks whether one hit changes the odds of the next.[3][4]
