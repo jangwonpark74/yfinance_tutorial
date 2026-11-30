@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Does Microsoft trade at a premium to two alternatives?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Saying that one share costs more than another tells you little about which business is more expensive. The companies can divide ownership into different numbers of shares. A more meaningful comparison asks what buyers pay for one dollar of each company’s expected profit.</p><p><strong>How to read this example.</strong> Read Microsoft’s multiple beside those of its peers. A premium means investors pay more for the same estimated earnings dollar. It could reflect expected growth or lower risk, or simply optimistic pricing; it does not by itself prove the shares are overpriced.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Change one of the two comparison companies, keeping Microsoft’s earnings and price unchanged. Its measured premium can change because of the comparator, not because its business became more expensive.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Leave the company being evaluated out of its own reference multiple. If the two other companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a 50% premium to that reference. Adding the expensive company to its own comparison changes the benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable, but a premium can still reflect different growth, capital needs or risk rather than mispricing.</p><p>With only two peers, their median is their midpoint. At peer multiples of 18× and 30×, a 27× stock is 12.5% above the midpoint of 24× while still within the peer range. The reported span exposes that distinction and is withheld if either peer lacks a meaningful multiple. The input check matches the stated normalized USD basis and FY+1 horizon label. That label does not make the firms&#x27; fiscal year-ends identical or turn a recent estimate into a point-in-time observation.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Leave the company being evaluated out of its own reference multiple. If the two other companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a 50% premium to that reference. Adding the expensive company to its own comparison changes the benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable, but a premium can still reflect different growth, capital needs or risk rather than mispricing.</p><p>With only two peers, their median is their midpoint. At peer multiples of 18× and 30×, a 27× stock is 12.5% above the midpoint of 24× while still within the peer range. The reported span exposes that distinction and is withheld if either peer lacks a meaningful multiple. The input check matches the stated normalized USD basis and FY+1 horizon label. That label does not make the firms&#x27; fiscal year-ends identical or turn a recent estimate into a point-in-time observation.</p><p>Run python examples/101_peer_valuation.py --vintage-case. At the fictional 16:00 New York close, A’s last available EPS estimate is $10, so its $300 close gives 30× and a 20% premium to its unchanged peers’ 25× midpoint. The $15 revision arrives at 16:30. Pairing it with the same close yields 20× and an apparent 20% discount, but that discount was not knowable at the close. Match on availability time, not just the calendar date or the fiscal horizon label. The live snapshot does not reconstruct this history.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Forward P/E / EPS basis</dt><dd>Ordinary share close divided by positive next-fiscal-year normalized EPS. Price and EPS are both USD here; using a different horizon or accounting basis would change the comparison.</dd><dt>Other-peer median</dt><dd>The median multiple of the other two companies, excluding the company under review. It supplies a relative reference without letting a company influence its own peer benchmark.</dd><dt>Valuation premium / discount</dt><dd>A multiple above or below the chosen peer reference. Differences in growth, risk and business mix can justify differences; a low relative multiple alone does not establish undervaluation.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 101</p>
@@ -198,9 +198,17 @@
 37
 38
 39
-40</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common price session for all three companies"</span><span class="p">)</span>
+40
+41
+42
+43
+44</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span>
+        <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common valid price session in YYYY-MM-DD format"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Ticker"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need three distinct companies"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
@@ -359,7 +367,48 @@
 53
 54
 55
-56</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">equity_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot</span>
@@ -372,8 +421,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common price session for all three companies"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span>
+        <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a common valid price session in YYYY-MM-DD format"</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Ticker"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need three distinct companies"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
@@ -413,8 +466,41 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">vintage_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare the same fictional price snapshot with two EPS availability cutoffs."""</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Ticker"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span> <span class="s2">"Session"</span><span class="p">:</span> <span class="s2">"2025-01-10"</span><span class="p">,</span>
+        <span class="s2">"Horizon"</span><span class="p">:</span> <span class="s2">"+1y"</span><span class="p">,</span> <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"normalized USD"</span><span class="p">,</span>
+        <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mi">300</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">],</span> <span class="s2">"avg"</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="n">close_time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2025-01-10T16:00:00-05:00"</span><span class="p">)</span>
+    <span class="n">releases</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">([</span><span class="s2">"2025-01-10T15:30:00-05:00"</span><span class="p">,</span> <span class="s2">"2025-01-10T16:30:00-05:00"</span><span class="p">])</span>
+    <span class="p">)</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">cutoff</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Available at close"</span><span class="p">,</span> <span class="n">close_time</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Includes post-close revision"</span><span class="p">,</span> <span class="n">releases</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+    <span class="p">):</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">releases</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="n">cutoff</span><span class="p">]</span>
+        <span class="n">estimate</span> <span class="o">=</span> <span class="n">known</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">avg</span><span class="o">=</span><span class="n">frame</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">Ticker</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">estimate</span><span class="p">))</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span>
+            <span class="n">label</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">close_time</span><span class="p">),</span>
+            <span class="n">estimate</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Forward P/E"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Other two P/E"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Premium %"</span><span class="p">],</span>
+        <span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"A EPS available at"</span><span class="p">,</span> <span class="s2">"Known at close"</span><span class="p">,</span> <span class="s2">"A EPS USD"</span><span class="p">,</span> <span class="s2">"A P/E"</span><span class="p">,</span> <span class="s2">"Peer midpoint"</span><span class="p">,</span> <span class="s2">"Premium %"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--vintage-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: same 2025-01-10 16:00 New York close and peers."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">vintage_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare each stock with the range spanned by both peers. Can a stock trade at a premium
 to the peer midpoint without being more expensive than both peers?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a three-company comparison, not a sector percentile or a Seeking Alpha grade. Fiscal year ends differ, and a premium can reflect growth, margins or risk rather than mispricing.</p></section></div>

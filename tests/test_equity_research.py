@@ -183,6 +183,24 @@ class EquityResearch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session"):
             explore(101, f)
 
+    def test_peer_premium_can_flip_only_after_a_same_date_eps_revision(self):
+        rows = load(EXAMPLES / "101_peer_valuation.py").vintage_case()
+        self.assertEqual(rows["Known at close"].tolist(), [True, False])
+        self.assertEqual(rows["A EPS USD"].tolist(), [10, 15])
+        self.assertEqual(rows["A P/E"].tolist(), [30, 20])
+        self.assertEqual(rows["Peer midpoint"].tolist(), [25, 25])
+        self.assertAlmostEqual(rows.at[0, "Premium %"], 20)
+        self.assertAlmostEqual(rows.at[1, "Premium %"], -20)
+
+    def test_matching_but_invalid_peer_price_dates_are_rejected(self):
+        frame = pd.DataFrame({
+            "Ticker": ["A", "B", "C"], "Session": "2025-02-30",
+            "Horizon": "+1y", "Basis": "normalized USD",
+            "Close": [270, 180, 300], "avg": 10,
+        })
+        with self.assertRaisesRegex(ValueError, "valid price session"):
+            explore(101, frame)
+
     def test_midpoint_premium_does_not_mean_above_both_peers(self):
         frame = pd.DataFrame({
             "Ticker": ["A", "B", "C"], "Session": "2025-01-10",
