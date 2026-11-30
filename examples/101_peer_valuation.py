@@ -25,7 +25,17 @@ range. The reported span exposes that distinction and is withheld if either peer
 lacks a meaningful multiple. The input check matches the stated normalized USD
 basis and FY+1 horizon label. That label does not make the firms' fiscal
 year-ends identical or turn a recent estimate into a point-in-time observation.
+
+Run python examples/101_peer_valuation.py --vintage-case. At the fictional
+16:00 New York close, A’s last available EPS estimate is $10, so its $300
+close gives 30× and a 20% premium to its unchanged peers’ 25× midpoint.
+The $15 revision arrives at 16:30. Pairing it with the same close yields
+20× and an apparent 20% discount, but that discount was not knowable at
+the close. Match on availability time, not just the calendar date or
+the fiscal horizon label. The live snapshot does not reconstruct this history.
 """
+
+import sys
 
 import pandas as pd
 
@@ -40,8 +50,12 @@ def fetch():
 
 
 def explore(frame):
-    if frame["Session"].nunique(dropna=False) != 1 or frame["Session"].isna().any():
-        raise ValueError("need a common price session for all three companies")
+    if (
+        "Session" not in frame
+        or frame["Session"].nunique(dropna=False) != 1
+        or not lab.valid_session_dates(frame["Session"]).all()
+    ):
+        raise ValueError("need a common valid price session in YYYY-MM-DD format")
     if len(frame) != 3 or not frame["Ticker"].is_unique:
         raise ValueError("need three distinct companies")
     for field, expected in (("Horizon", "+1y"), ("Basis", "normalized USD")):
@@ -81,5 +95,38 @@ def explore(frame):
     )
 
 
+def vintage_case():
+    """Compare the same fictional price snapshot with two EPS availability cutoffs."""
+    frame = pd.DataFrame({
+        "Ticker": ["A", "B", "C"], "Session": "2025-01-10",
+        "Horizon": "+1y", "Basis": "normalized USD",
+        "Close": [300, 200, 300], "avg": 10.0,
+    })
+    close_time = pd.Timestamp("2025-01-10T16:00:00-05:00")
+    releases = pd.Series(
+        [10.0, 15.0], index=pd.DatetimeIndex(["2025-01-10T15:30:00-05:00", "2025-01-10T16:30:00-05:00"])
+    )
+    records = []
+    for label, cutoff in (
+        ("Available at close", close_time),
+        ("Includes post-close revision", releases.index[-1]),
+    ):
+        known = releases.loc[:cutoff]
+        estimate = known.iloc[-1]
+        current = frame.assign(avg=frame["avg"].where(frame.Ticker.ne("A"), estimate))
+        result = explore(current).set_index("Ticker").loc["A"]
+        records.append((
+            label, known.index[-1].isoformat(), bool(known.index[-1] <= close_time),
+            estimate, result["Forward P/E"], result["Other two P/E"], result["Premium %"],
+        ))
+    return pd.DataFrame(records, columns=[
+        "Case", "A EPS available at", "Known at close", "A EPS USD", "A P/E", "Peer midpoint", "Premium %",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--vintage-case"]:
+        print("Original synthetic data: same 2025-01-10 16:00 New York close and peers.")
+        print(vintage_case().to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
