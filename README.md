@@ -88,6 +88,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Earnings gaps:** Can benchmark subtraction and a pre-event market model disagree on the sign of an earnings gap adjustment? [Lab 104](lessons/104_earnings_reaction.html#theory) | `examples/104_earnings_reaction.py --market-model-case` |
 | **Gap-risk budgeting:** How does a lower assumed exit change position size, and can an even worse fill still exceed the budget? [Lab 105](lessons/105_paper_trade_ticket.html#theory) | `examples/105_paper_trade_ticket.py --gap-budget-case` |
 | **Basic EPS timing:** Can the same ending share count give different annual basic EPS? [Lab 103](lessons/103_payout_funding.html#theory) · [AASB 133, paragraphs 19–21](https://standards.aasb.gov.au/node/822) | `examples/103_payout_funding.py --eps-timing-case` |
+| **Move-size forecasts:** Why can the conditional mean win under squared error and lose under 95th-percentile pinball loss? [Lab 109](lessons/109_forest_move_size.html#theory) | `examples/109_forest_move_size.py --quantile-case` |
 
 ## Route through the course
 

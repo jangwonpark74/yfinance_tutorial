@@ -1,4 +1,4 @@
-"""Forecast move size instead of direction
+r"""Forecast move size instead of direction
 
 Can a shallow random forest anticipate how far SPY will move, without trying to call up or down?
 
@@ -27,8 +27,34 @@ that realize 0% and 4% gives zero overall bias but −2 percentage points of bia
 4% move if the training cutoff was 2%. The large-move slice uses realized outcomes and
 can be read only afterward. It is a diagnostic for shock misses, not a live signal or
 a forecast of the probability of a large move.
+
+The mean and an upper quantile answer different questions. In the optional
+synthetic case, the same information can precede a 1% absolute move with 90%
+probability or a 5% move with 10% probability. For that distribution, the
+conditional mean is 1.4%, and the smallest move with cumulative probability
+at least 95% is 5%. To score a 95th-percentile forecast \(q\) against an
+observed move \(a\), use pinball loss, with \(u=a-q\):
+\[
+L_{\tau}(u)=\max\{\tau u,(\tau-1)u\},\qquad \tau=0.95.
+\]
+Underprediction costs 19 times as much per percentage point as overprediction.
+On this distribution, the mean wins under squared error (1.44 versus 14.40
+squared percentage points), while the 95th percentile wins under pinball loss
+(0.18 versus 0.36 percentage points). This is a comparison of forecast targets,
+not two fitted models. The distribution puts mass at exactly 5%, so the
+quantile can have zero strict exceedances even though its nominal tail is 5%.
+That is not evidence of calibration on real data. The main forest still
+forecasts an average move; its frozen training cutoff selects a retrospective
+diagnostic slice and is not a conditional quantile forecast.
+
+Run `uv run --offline --no-sync python examples/109_forest_move_size.py --quantile-case`
+to compare both losses and the probability of a strictly larger move.
+
 """
 
+import sys
+
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
@@ -81,5 +107,37 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def quantile_case():
+    """Score two targets on the same known synthetic absolute-move distribution."""
+    distribution = pd.DataFrame({
+        "Absolute move %": [1.0, 5.0],
+        "Probability": [0.90, 0.10],
+    })
+    moves = distribution["Absolute move %"]
+    weights = distribution["Probability"]
+    tau = 0.95
+    mean = np.average(moves, weights=weights)
+    quantile = moves[weights.cumsum().ge(tau)].iloc[0]
+    rows = []
+    for name, estimate in [("Conditional mean", mean), ("Conditional 95th percentile", quantile)]:
+        residual = moves - estimate
+        loss = np.maximum(tau * residual, (tau - 1) * residual)
+        rows.append({
+            "Target": name,
+            "Forecast %": estimate,
+            "Expected squared error pp^2": np.average(residual.pow(2), weights=weights),
+            "Expected 95% pinball loss pp": np.average(loss, weights=weights),
+            "Strict exceedance %": 100 * weights[moves.gt(estimate)].sum(),
+        })
+    return distribution, pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--quantile-case"]:
+        distribution, scores = quantile_case()
+        print("Original synthetic data: two possible outcomes under the same information.")
+        print(distribution.to_string(index=False, float_format="{:.2f}".format))
+        print()
+        print(scores.to_string(index=False, float_format="{:.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

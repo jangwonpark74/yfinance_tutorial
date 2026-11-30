@@ -26,6 +26,18 @@ def prices(n=350):
 
 
 class MachineLearningLabs(unittest.TestCase):
+    def test_move_mean_and_upper_quantile_win_under_different_losses(self):
+        module = load(next(EXAMPLES.glob("109_*.py")))
+        distribution, scores = module.quantile_case()
+        self.assertEqual(distribution["Absolute move %"].tolist(), [1.0, 5.0])
+        self.assertEqual(distribution["Probability"].tolist(), [0.9, 0.1])
+        self.assertEqual(scores["Target"].tolist(),
+                         ["Conditional mean", "Conditional 95th percentile"])
+        np.testing.assert_allclose(scores["Forecast %"], [1.4, 5.0])
+        np.testing.assert_allclose(scores["Expected squared error pp^2"], [1.44, 14.4])
+        np.testing.assert_allclose(scores["Expected 95% pinball loss pp"], [0.36, 0.18])
+        np.testing.assert_allclose(scores["Strict exceedance %"], [10.0, 0.0])
+
     def test_lower_quantile_size_is_fixed_before_realized_risk_budget_breach(self):
         module = load(next(EXAMPLES.glob("125_*.py")))
         audit = module.risk_budget_case()
