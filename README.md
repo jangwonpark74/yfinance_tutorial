@@ -74,6 +74,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 
 | Question to check | Script and flag |
 |---|---|
+| **Dividend settlement:** How can a dividend count toward return before it is spendable, without counting it again on payment day? [Lab 02](lessons/02_prices_and_dividends.html#theory) | `examples/02_prices_and_dividends.py --settlement-case` |
 | **Paired return dates:** Can dropping unmatched prices first turn a two-session change into a mislabeled daily return? [Lab 03](lessons/03_batch_returns.html#theory) | `examples/03_batch_returns.py --alignment-case` |
 | **Weekly bar timing:** When can a holiday-week aggregate be used if the final daily bar arrives late? [Lab 04](lessons/04_weekly_bars.html#theory) | `examples/04_weekly_bars.py --asof-case` |
 | **Dividend screening:** Can a five-match page omit the highest observable trailing yield? [Lab 07](lessons/07_dividend_screen.html#theory) | `examples/07_dividend_screen.py --ranking-case` |

@@ -26,7 +26,29 @@ leaves the reconstruction unknown, while the price-only calculation can
 remain available. The comparison with Adj Close is diagnostic, not an
 identity: price adjustment and reinvestment conventions can differ. Do
 not add the distribution to the adjusted return a second time.
+
+**Worked case: a dividend receivable is not spendable cash.** Run `--settlement-case` to follow
+two synthetic shares through separate ex-dividend and payment sessions. The holder
+starts with no cash. The close drops from $100 to $98 on the ex-date, and a $2
+dividend per share adds a $4 receivable, keeping NAV at $200. Neither the $4
+receivable nor the ex-date return is evidence that cash has arrived.
+
+\[
+V_t = nP_t + C_t + A_t,\qquad
+\Delta C_{\mathrm{pay}} = -\Delta A_{\mathrm{pay}} = nD.
+\]
+
+Here \(n\) is the fixed share count, \(P_t\) is the ordinary close, \(C_t\)
+is cash and \(A_t\) is the outstanding dividend receivable. At payment, the
+receivable becomes cash without adding to NAV again. The price is $101 both
+immediately before and on the payment session, so NAV stays at $206 and the
+payment-session return is zero. On the last session the price is back at $100,
+but ending wealth is $204, a 2% holding-period return without reinvestment.
+The case assumes a fully entitled holder, no taxes or fees, and a known payment
+schedule. The default yfinance replay does not infer that schedule.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -64,5 +86,33 @@ def explore(frame):
     return frame
 
 
+def settlement_case():
+    shares, cash, receivable = 2, 0, 0
+    rows = []
+    for stage, close, ex_cash_per_share, pay in (
+        ("Before ex-date", 100, 0, False),
+        ("Ex-date", 98, 2, False),
+        ("Before payment", 101, 0, False),
+        ("Payment", 101, 0, True),
+        ("Last session", 100, 0, False),
+    ):
+        receivable += shares * ex_cash_per_share
+        if pay:
+            cash += receivable
+            receivable = 0
+        rows.append((stage, close, cash, receivable, shares * close + cash + receivable))
+    ledger = pd.DataFrame(rows, columns=[
+        "Stage", "Close $", "Cash $", "Receivable $", "NAV $",
+    ])
+    ledger["Session return %"] = 100 * ledger["NAV $"].pct_change(fill_method=None)
+    ledger["Holding return %"] = 100 * (ledger["NAV $"] / ledger["NAV $"].iloc[0] - 1)
+    return ledger
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--settlement-case"]:
+        print("Original synthetic data: dividend accrual and later cash payment.")
+        print(settlement_case().to_string(index=False, float_format=lambda value: f"{value:.2f}",
+                                          na_rep="No prior NAV"))
+    else:
+        lab.run(__file__, fetch, explore)
