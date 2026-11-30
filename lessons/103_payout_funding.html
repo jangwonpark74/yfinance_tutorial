@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Can Microsoft fund both its dividend and its buybacks?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Dividends send cash to shareholders; buybacks use company cash to purchase shares. Both compete for the money left after maintaining or expanding the business. A payout can continue temporarily even if operations do not fully pay for it that year.</p><p><strong>How to read this example.</strong> Deduct dividends first, then look at what remains for repurchases. If the remainder is negative, those payouts exceeded that year’s free cash flow. That raises a funding question; it does not establish insolvency or prove that a dividend cut is imminent.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Distinguish cash remaining after dividends from cash after both dividends and repurchases. A negative residual can be financed with borrowing or existing cash; it is not proof a dividend was missed.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Build a cash bridge before calling a payout sustainable. In a hypothetical year with $12 billion of free cash flow, $4 billion of dividends and $9 billion of repurchases, the dividend alone leaves $8 billion, yet both payouts together exceed FCF by $1 billion. That deficit asks where the extra cash came from; it does not prove new debt was issued, because existing cash could fund it. Gross repurchases also do not measure the net change in shares outstanding.</p><p>Run python examples/103_payout_funding.py --share-count-case to compare identical cash amounts with different issue and repurchase prices. Issuing 100 million USD at 20 USD per share adds five million shares. Spending the same amount buying shares at 25 USD removes four million, so the outstanding count rises by one million despite zero net cash buyback. A higher issue price can reverse the share-count effect. These invented transactions ignore fees, employee equity, conversions and other changes. Never infer dilution solely from a cash-flow line; use the actual outstanding share reconciliation for the same share class.</p><p>A confirmed zero cash transaction implies zero shares for that leg of the toy cash-only ledger, even with no price. A positive transaction amount without a usable price is different: net cash can be known while that leg&#x27;s share count and the ending balance are not. A missing amount is not a confirmed zero. Stock issued for noncash compensation or a conversion is outside this cash-only case.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Build a cash bridge before calling a payout sustainable. In a hypothetical year with $12 billion of free cash flow, $4 billion of dividends and $9 billion of repurchases, the dividend alone leaves $8 billion, yet both payouts together exceed FCF by $1 billion. That deficit asks where the extra cash came from; it does not prove new debt was issued, because existing cash could fund it. Gross repurchases also do not measure the net change in shares outstanding.</p><p>Run python examples/103_payout_funding.py --share-count-case to compare identical cash amounts with different issue and repurchase prices. Issuing 100 million USD at 20 USD per share adds five million shares. Spending the same amount buying shares at 25 USD removes four million, so the outstanding count rises by one million despite zero net cash buyback. A higher issue price can reverse the share-count effect. These invented transactions ignore fees, employee equity, conversions and other changes. Never infer dilution solely from a cash-flow line; use the actual outstanding share reconciliation for the same share class.</p><p>A confirmed zero cash transaction implies zero shares for that leg of the toy cash-only ledger, even with no price. A positive transaction amount without a usable price is different: net cash can be known while that leg&#x27;s share count and the ending balance are not. A missing amount is not a confirmed zero. Stock issued for noncash compensation or a conversion is outside this cash-only case.</p><p>Run python examples/103_payout_funding.py --repurchase-value-case. In a fictional buyback-only company, total intrinsic equity value is 2,500 million USD (25 USD per share), with 100 million shares and 200 million USD of unchanged annual earnings. Spend 100 million USD of idle cash. At an execution price of 40 USD, EPS rises from 2.00 to 2.05 USD, yet the remaining intrinsic value per share falls to 24.62 USD. Buying at 20 USD instead raises both; buying at 25 USD leaves intrinsic value per share unchanged.</p><p>For starting equity value <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math>, shares <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math>, cash spent <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math> and purchase price <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math>, the post-buyback value per share in this model is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false">&#x00028;</mo><mi>V</mi><mo>&#x02212;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x02212;</mo><mi>C</mi><mo>&#x0002F;</mo><mi>P</mi><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">(V-C)/(N-C/P)</annotation></semantics></math>. EPS uses a different numerator and can rise in all three cases. This assumes no change to operating value or earnings, ignores taxes, fees and interest on the cash, and uses a full-period post-buyback share count for illustration, not reported weighted-average EPS. Estimated intrinsic value is an assumption, not an observable execution price.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Shareholder payout</dt><dd>Cash returned through dividends and stock repurchases. Compare payouts with cash generation from the same fiscal period rather than mixing annual statements with today’s snapshot.</dd><dt>Gross buybacks</dt><dd>Cash spent repurchasing stock before considering new issuance. Gross repurchases do not necessarily equal the net reduction in shares or the total financing cash flow.</dd><dt>Cash left after payouts</dt><dd>Free cash flow less dividends and gross buybacks under this lab’s sign convention. A negative value identifies a funding gap in these lines, without by itself identifying how the company financed it.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 103</p>
@@ -282,7 +282,31 @@
 93
 94
 95
-96</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -369,6 +393,27 @@
     <span class="p">}))[[</span><span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Net cash buyback USD m"</span><span class="p">,</span> <span class="s2">"Issued shares m"</span><span class="p">,</span> <span class="s2">"Repurchased shares m"</span><span class="p">,</span> <span class="s2">"End shares m"</span><span class="p">]]</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">repurchase_value_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Use the cash-only share bridge, with unchanged earnings and operating value."""</span>
+    <span class="n">cash</span><span class="p">,</span> <span class="n">start_shares</span><span class="p">,</span> <span class="n">start_equity</span><span class="p">,</span> <span class="n">earnings</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">2500.0</span><span class="p">,</span> <span class="mf">200.0</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">share_count_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Below intrinsic value"</span><span class="p">,</span> <span class="s2">"At intrinsic value"</span><span class="p">,</span> <span class="s2">"Above intrinsic value"</span><span class="p">],</span>
+        <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="n">start_shares</span><span class="p">,</span>
+        <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="n">cash</span><span class="p">,</span>
+        <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">],</span>
+    <span class="p">}))</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Starting EPS USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">earnings</span> <span class="o">/</span> <span class="n">start_shares</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Post-buyback EPS USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">earnings</span> <span class="o">/</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"End shares m"</span><span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Starting value USD/share"</span><span class="p">]</span> <span class="o">=</span> <span class="n">start_equity</span> <span class="o">/</span> <span class="n">start_shares</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Post-buyback value USD/share"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">start_equity</span> <span class="o">-</span> <span class="n">cash</span><span class="p">)</span> <span class="o">/</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"End shares m"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">[[</span>
+        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Buyback USD/share"</span><span class="p">,</span> <span class="s2">"End shares m"</span><span class="p">,</span> <span class="s2">"Starting EPS USD"</span><span class="p">,</span>
+        <span class="s2">"Post-buyback EPS USD"</span><span class="p">,</span> <span class="s2">"Starting value USD/share"</span><span class="p">,</span> <span class="s2">"Post-buyback value USD/share"</span><span class="p">,</span>
+    <span class="p">]]</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--share-count-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | one share class, before fees"</span><span class="p">)</span>
@@ -376,6 +421,9 @@
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--zero-cash-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | cash transactions only"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">zero_cash_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--repurchase-value-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: 100 million USD spent; no change to operating earnings."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">repurchase_value_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find the year with the smallest cash cushion. Keeping payouts fixed, how large a decline in free cash flow would exhaust it? Use --zero-cash-case to distinguish no transaction from a missing execution price.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
