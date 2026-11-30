@@ -27,6 +27,15 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_realized_volatility_on_matched_dates_depends_on_closing_mark(self):
+        rows = lesson(37).mark_case()
+        self.assertEqual(rows["Last trade"].tolist(), [99, 101] * 5 + [99])
+        self.assertTrue(rows["Midpoint"].eq(100).all())
+        columns = ["Last trade 10-day vol %", "Midpoint 10-day vol %"]
+        self.assertTrue(rows[columns].iloc[:-1].isna().all().all())
+        expected = (101 / 99 - 99 / 101) / 2 * np.sqrt(252 * 10 / 9) * 100
+        np.testing.assert_allclose(rows[columns].iloc[-1].astype(float), [expected, 0])
+
     def test_batch_returns_do_not_bridge_a_missing_price_before_pairing(self):
         rows = lesson(3).alignment_case()
         np.testing.assert_allclose(rows["A session %"], [np.nan, 5, 0, 10])
