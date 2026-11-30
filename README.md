@@ -84,6 +84,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Benchmark tracking:** Can a fund have zero tracking error while falling behind every session? [Lab 50](lessons/50_research_scorecard.html#theory) | `examples/50_research_scorecard.py --tracking-case` |
 | **Downside frequency:** Can a path with a worse single loss have lower downside deviation? [Lab 54](lessons/54_downside_deviation.html#theory) | `examples/54_downside_deviation.py --frequency-case` |
 | **EWMA initialization:** After 20 returns, how much can the starting variance still affect a risk forecast? [Lab 61](lessons/61_ewma_forecast.html#theory) | `examples/61_ewma_forecast.py --seed-case` |
+| **Robust volatility:** Can an unchanged MAD conceal a much deeper single-session loss? [Lab 63](lessons/63_robust_scale.html#theory) | `examples/63_robust_scale.py --tail-case` |
 | **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
 | **Conditional beta:** Can both conditional market slopes be positive while the pooled slope is negative? [Lab 69](lessons/69_downside_beta.html#theory) | `examples/69_downside_beta.py --pooling-case` |
 | **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
