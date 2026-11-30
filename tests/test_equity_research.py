@@ -247,6 +247,27 @@ class EquityResearch(unittest.TestCase):
                 ):
                     explore(105, invalid)
 
+    def test_dated_share_counts_change_basic_eps_with_same_ending_shares(self):
+        from datetime import date
+
+        lab = load(EXAMPLES / "103_payout_funding.py")
+        segments, summary = lab.eps_timing_case()
+        self.assertEqual(segments.loc[segments.Case.eq("Issue first"), "Days"].tolist(), [90, 183, 92])
+        self.assertEqual(summary["Share-days m"].tolist(), [36500, 37870, 33295])
+        self.assertEqual(summary["Ending shares m"].tolist(), [100, 95, 95])
+        self.assertAlmostEqual(summary.at[1, "Basic EPS USD"], 200 * 365 / 37870)
+        self.assertAlmostEqual(summary.at[2, "Basic EPS USD"], 200 * 365 / 33295)
+        self.assertAlmostEqual(summary.at[1, "Ending-share EPS proxy USD"], 200 / 95)
+        self.assertEqual(summary.at[1, "Ending-share EPS proxy USD"],
+                         summary.at[2, "Ending-share EPS proxy USD"])
+
+        start, end = date(2028, 1, 1), date(2029, 1, 1)
+        path = lab.share_segments(start, end, 100, [(start, -10)])
+        self.assertEqual(path["Days"].tolist(), [366])
+        self.assertEqual(path["Shares m"].tolist(), [90])
+        with self.assertRaisesRegex(ValueError, "effective dates"):
+            lab.share_segments(start, end, 100, [(end, -10)])
+
     def test_buyback_eps_accretion_does_not_imply_value_accretion(self):
         rows = load(EXAMPLES / "103_payout_funding.py").repurchase_value_case()
         self.assertEqual(rows["End shares m"].tolist(), [95, 96, 97.5])
