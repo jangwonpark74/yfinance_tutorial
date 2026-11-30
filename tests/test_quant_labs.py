@@ -183,6 +183,29 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "rank deficient"):
             run(frame.assign(GLD=frame.SPY))
 
+    def test_factor_mean_contributions_are_not_wealth_attribution(self):
+        attribution, mean_bp, cumulative_pct = lesson(90).compounding_case()
+        self.assertAlmostEqual(attribution["Mean contribution bp"].sum(), mean_bp)
+        self.assertAlmostEqual(mean_bp, 250)
+        self.assertAlmostEqual(cumulative_pct, 0)
+
+    def test_factor_fit_refuses_unpaired_duplicate_or_missing_returns(self):
+        fit = lesson(90).fit_factors
+        dates = pd.bdate_range("2025-03-03", periods=3)
+        factors = pd.DataFrame({"A": [-0.01, 0, 0.01]}, index=dates)
+        response = pd.Series([0.01, 0.03, 0.05], index=dates)
+        np.testing.assert_allclose(fit(factors, response)[0], [0.03, 2])
+        duplicate = pd.DatetimeIndex([dates[0], dates[0], dates[2]])
+        for x, y in (
+            (factors, response.iloc[::-1]),
+            (factors.set_axis(duplicate), response.set_axis(duplicate)),
+            (factors.assign(A=[-0.01, np.inf, 0.01]), response),
+            (factors, response.where(response < 0.05)),
+        ):
+            with self.subTest(factors=x, response=y):
+                with self.assertRaisesRegex(ValueError, "same unique dates"):
+                    fit(x, y)
+
     def test_sector_rank_ic_can_reverse_on_the_same_paired_names(self):
         lab = lesson(87)
         data = lab.sector_fixture()
