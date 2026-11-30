@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -50,6 +51,17 @@ class StudentEdition(unittest.TestCase):
                               capture_output=True, check=True, text=True, timeout=15)
         self.assertIn(f"Verified internal manifest for {expected} files", proc.stdout)
         self.assertIn(hashlib.sha256(self.archive.read_bytes()).hexdigest(), proc.stdout)
+
+    def test_student_zip_is_byte_reproducible_with_a_fresh_hash_seed(self):
+        rebuilt = Path(self.tmp.name) / "rebuilt.zip"
+        code = ("from pathlib import Path; from student_edition.build import build; "
+                "import sys; build(Path(sys.argv[1]))")
+        env = {**os.environ, "PYTHONHASHSEED": "739" if os.getenv("PYTHONHASHSEED") != "739" else "130"}
+        subprocess.run([sys.executable, "-c", code, str(rebuilt)], cwd=ROOT, env=env,
+                       check=True, capture_output=True, text=True, timeout=180)
+        original = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        actual = hashlib.sha256(rebuilt.read_bytes()).hexdigest()
+        self.assertEqual(actual, original, "Student ZIP changed across builds in the same locked environment")
 
     def test_archive_verifier_rejects_changed_or_extra_members(self):
         digest = hashlib.sha256(b"expected").hexdigest()
