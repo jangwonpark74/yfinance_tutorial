@@ -26,9 +26,30 @@ The two lists are shown by rank, not paired by observation date. Compare date ov
 and forecasts, not distances across different feature sets. If computed distances tie,
 the earlier neighbor date comes first. The outcome-date columns show that each selected
 neighbor's next close was already observed strictly before the query close.
+
+The optional synthetic case isolates duplication rather than adding a bond
+signal. The first two features have equal training scales. The four closest
+dates are unchanged, but the fifth is chosen between A (one unit away on
+feature \(x\)) and B (1.2 units away on feature \(z\)). For comparison,
+the distances below omit the common training standard deviation; the script
+displays the standardized distances. Copying \(x\) adds no information but changes the square
+of Euclidean distance from \(d^2=\Delta x^2+\Delta z^2\) to
+\[
+d_{\mathrm{copy}}^2=2\Delta x^2+\Delta z^2.
+\]
+A's distance becomes \(\sqrt{2}\), while B remains at 1.2. The five-neighbor
+mean flips from +0.5% to −0.5% solely because the fifth date changes. All
+candidate outcomes precede the query and are used only after ranking.
+Run `uv run --offline --no-sync python examples/106_market_neighbors.py --duplicate-case`
+to inspect both sets of neighbors. In research, test whether feature families
+receive the intended weight before judging an apparent change in forecasts.
+
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
@@ -83,5 +104,30 @@ def explore(frame):
     )
 
 
+def duplicate_case():
+    """Hold dates and labels fixed while counting one synthetic feature twice."""
+    train = pd.DataFrame({
+        "x": [-0.3, -0.1, 0.1, 0.3, 1, 0, 1.2, 3],
+        "z": [-0.3, -0.1, 0.1, 0.3, 0, 1.2, 3, 1],
+        ml.TARGET: [-0.4, 0.4, -0.2, 0.2, 2.5, -2.5, 8.0, -8.0],
+        "Outcome date": pd.bdate_range("2025-01-07", periods=8).strftime("%Y-%m-%d"),
+    }, index=pd.bdate_range("2025-01-06", periods=8).strftime("%Y-%m-%d"))
+    query = pd.DataFrame({"x": [0.0], "z": [0.0]}, index=["2025-01-17"])
+    train["x copy"] = train["x"]
+    query["x copy"] = query["x"]
+    cases = []
+    for label, fields in [("Two features", ["x", "z"]),
+                          ("Copy x", ["x", "z", "x copy"])]:
+        selected, distances = nearest(train, query, fields)
+        cases.append(selected[[ml.TARGET, "Outcome date"]].rename_axis("Neighbor date")
+                     .reset_index().assign(Case=label, Distance=distances,
+                                           **{"Forecast %": selected[ml.TARGET].mean()}))
+    return pd.concat(cases, ignore_index=True)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--duplicate-case"]:
+        print("Original synthetic data: same dates, labels and query; one duplicated feature.")
+        print(duplicate_case().to_string(index=False, float_format="{:.4f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
