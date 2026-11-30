@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build a dividend screen"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investor looking for cash income might first remove companies with no recent dividend. That makes a long research list manageable, but the screen asks only whether a payment occurred, not whether the income is large or dependable.</p><p><strong>How to read this example.</strong> A company that paid one small dividend can pass alongside a regular payer. Look at the payment history, the share price and the company’s ability to fund the next payment before drawing an income conclusion. The first results are matches, not a ranking of the best yields.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> The returned five are a screen, not a ranking by yield. For an income decision, obtain cash dividends, price and payment history; do not infer the missing inputs from order or ticker alone.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The dividend filter is a yes/no historical condition, not an income estimate. For example, a $10 share that paid $0.50 and a $100 share that paid $1 both pass. Their trailing cash yields would be 5% and 1% respectively; the filter never performs that division. Taking the first five matches therefore gives neither the five largest yields nor evidence that any of the payments will recur.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The dividend filter is a yes/no historical condition, not an income estimate. For example, a $10 share that paid $0.50 and a $100 share that paid $1 both pass. Their trailing cash yields would be 5% and 1% respectively; the filter never performs that division. Taking the first five matches therefore gives neither the five largest yields nor evidence that any of the payments will recur.</p><p>**Worked case: rank before limiting.** Run `--ranking-case` with seven synthetic quotes from a declared universe, all in USD at the same observation cutoff. Six pass the positive trailing-cash test. A mock provider page returns only the first five matches in input order. It omits F, whose trailing cash yield of 6% ranks first among the five eligible quotes with usable prices.</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msubsup><mi>D</mi><mi>i</mi><mrow><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">M</mi></mrow></mrow></msubsup></mrow><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>P</mi><mi>i</mi></msub><mo>&#x0003E;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">y_i=\frac{D_i^{\mathrm{TTM}}}{P_i},\qquad P_i&gt;0.</annotation></semantics></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msubsup><mi>D</mi><mi>i</mi><mrow><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">M</mi></mrow></mrow></msubsup></mrow><annotation encoding="application/x-tex">D_i^{\mathrm{TTM}}</annotation></semantics></math> is trailing cash paid per share, on the same share basis as the price <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P_i</annotation></semantics></math>. B passes the cash filter but has no price, so its yield and rank are unknown. G has no dividend observation; it is not a zero payer. Sort the eligible, priceable names before limiting, and report coverage. This fixture does not specify Yahoo&#x27;s sort order or prove a complete vendor universe. Even within a complete snapshot, trailing yield is neither a forward payout estimate nor a historical point-in-time screen.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Screen / query</dt><dd>A screen asks the provider for instruments satisfying conditions. Here both the US-region condition and a positive dividend-per-share condition must hold before results are returned.</dd><dt>Trailing dividend per share</dt><dd>Cash dividends per share reported over the provider’s trailing window. A positive amount establishes a past payment; it does not measure yield or promise the next dividend.</dd><dt>Boolean AND</dt><dd>A logical combination that is true only when every condition is true. The query’s <code>and</code> joins the region test to the dividend test rather than accepting either one alone.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 07</p>
@@ -163,7 +163,35 @@
 20
 21
 22
-23</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -184,8 +212,32 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">ranking_case</span><span class="p">():</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Symbol"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="s2">"ABCDEFG"</span><span class="p">),</span>
+        <span class="s2">"Price USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span>
+        <span class="s2">"Trailing cash USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">cash</span><span class="p">,</span> <span class="n">price</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Trailing cash USD"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Price USD"</span><span class="p">]</span>
+    <span class="n">eligible</span> <span class="o">=</span> <span class="n">cash</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Cash filter"</span><span class="p">]</span> <span class="o">=</span> <span class="n">eligible</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="kc">True</span><span class="p">:</span> <span class="s2">"Pass"</span><span class="p">,</span> <span class="kc">False</span><span class="p">:</span> <span class="s2">"Does not pass"</span><span class="p">})</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">cash</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Cash filter"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Unknown"</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"In mock page"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">eligible</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Trailing yield %"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">cash</span> <span class="o">/</span> <span class="n">price</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">price</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)))</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eligible</span><span class="p">)</span>
+    <span class="n">ranked</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"Trailing yield %"</span><span class="p">])</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">"Trailing yield %"</span><span class="p">,</span> <span class="s2">"Symbol"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Yield order"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ranked</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">ranked</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"Int64"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--ranking-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: compare a mock five-match page with the full fixture."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">ranking_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                                       <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Unknown"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Raise the dividend-per-share threshold and rerun live. Why does filtering on cash per share differ from filtering on yield?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A trailing payment is not a promise of a future dividend. A missing response is not evidence that no companies pay dividends.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.screen.html">[5] screen API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/06_regional_sector.html">← Scope a sector to one market</a><a class="" href="../lessons/08_exchange_sessions.html">Next: Look up exchange trading hours →</a></nav></article></div></div>
