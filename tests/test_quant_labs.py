@@ -513,6 +513,15 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Linear fee USD"], [5, 11.25, 20])
         np.testing.assert_allclose(rows["Net USD"], [5, 0, -20], atol=1e-10)
 
+    def test_downside_beta_pooled_slope_can_reverse_both_conditional_slopes(self):
+        tape, result = load(next(EXAMPLES.glob("69_*.py"))).pooling_case()
+        self.assertEqual(len(tape), 6)
+        rows = result.set_index("Subset")
+        self.assertEqual(rows["Pairs"].tolist(), [3, 3, 0, 6])
+        np.testing.assert_allclose(rows.loc[["Down", "Up", "All"], "Beta"], [1, 1, -2])
+        np.testing.assert_allclose(rows.loc[["Down", "Up"], "QQQ mean %"], [5, -5])
+        np.testing.assert_allclose(rows.loc[["Down", "Up"], "Mean return ratio"], [-2.5, -2.5])
+
     def test_downside_deviation_retains_shortfall_frequency_in_denominator(self):
         rows = load(next(EXAMPLES.glob("54_*.py"))).frequency_case()
         np.testing.assert_allclose(rows["Mean session return %"], [1, 1])
