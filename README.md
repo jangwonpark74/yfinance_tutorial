@@ -80,6 +80,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Intraday availability:** Could an apparently valid VWAP proxy include a bar that had not reached the desk? [Lab 34](lessons/34_intraday_vwap.html#theory) | `examples/34_intraday_vwap.py --availability-case` |
 | **Missing sessions:** What changes when a bar audit uses a declared schedule rather than only observed dates? [Lab 47](lessons/47_bar_audit.html#theory) | `examples/47_bar_audit.py --calendar-case` |
 | **Intraday volume pace:** Can the same volume look faster or slower than usual depending on the denominator? [Lab 49](lessons/49_lagged_volume.html#theory) | `examples/49_lagged_volume.py --pace-case` |
+| **EWMA initialization:** After 20 returns, how much can the starting variance still affect a risk forecast? [Lab 61](lessons/61_ewma_forecast.html#theory) | `examples/61_ewma_forecast.py --seed-case` |
 | **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
 | **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
 | **Order sizing:** Can a one-point funded shift raise volatility even when the local estimate says it lowers it? [Lab 74](lessons/74_euler_risk.html#theory) | `examples/74_euler_risk.py --funded-case` |

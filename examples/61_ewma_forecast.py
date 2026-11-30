@@ -24,7 +24,30 @@ decay more slowly. A shock’s weight halves after \(\frac{\log(0.5)}{\log(\lamb
 return and wait for 20 prior observations before printing a forecast. The dates are
 observed bars, not a check against an exchange calendar. This is a fixed-parameter
 comparison, not selection of the best forecast from the displayed outcomes.
+
+Waiting for 20 inputs does not remove the effect of the seed. The optional
+synthetic case begins with a 10% return followed only by 1% returns before
+each forecast. Let \(k\) be the number of observed returns and express variance
+in squared percentage points. Seeding the recursion with the first square
+gives
+\[
+v_k=1+99\lambda^{k-1}.
+\]
+Alternatively, start with the mean of the first 20 squared returns, 5.95,
+and apply the same updates from input 21 onward. This alternative uses all
+first 20 observations before issuing its first forecast; it does not backfill
+earlier forecasts. With decay 0.94, the two first reported volatilities are
+5.62% and 2.44%; after 40 inputs they are still 3.14% and 1.56%. The slower
+0.98 decay preserves more of the initial difference. Neither initialization is
+declared better by this constructed tape. Choose a seed and warm-up policy
+before testing and check how much it affects early risk decisions.
+
+Run `uv run --offline --no-sync python examples/61_ewma_forecast.py --seed-case`
+to compare both starts on the same information sets.
+
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -62,5 +85,29 @@ def explore(frame):
     )
 
 
+def seed_case():
+    """Compare initialization rules at identical forecast cutoffs on a synthetic path."""
+    returns = pd.Series([0.10] + [0.01] * 39 + [-0.20])
+    squares = returns.pow(2)
+    rows = []
+    for decay in (0.94, 0.98):
+        usual = forecast_variance(returns, decay)
+        initialized = squares.iloc[:20].mean()
+        for k in range(20, 41):
+            if k > 20:
+                initialized = decay * initialized + (1 - decay) * squares.iloc[k - 1]
+            if k in (20, 40):
+                rows.append((decay, k, k + 1, 100 * np.sqrt(usual.iloc[k]),
+                             100 * np.sqrt(initialized)))
+    return pd.DataFrame(rows, columns=[
+        "Decay", "Observed returns", "Forecast for return #", "First-square seed vol %",
+        "20-return mean-square seed vol %",
+    ])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--seed-case"]:
+        print("Original synthetic data: a 10% first return, then 1% before each forecast.")
+        print(seed_case().to_string(index=False, float_format="{:.4f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
