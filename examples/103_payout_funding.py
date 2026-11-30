@@ -1,4 +1,4 @@
-"""Can Microsoft fund both its dividend and its buybacks?
+r"""Can Microsoft fund both its dividend and its buybacks?
 
 An income thesis can survive a cut to buybacks. Which payout actually puts pressure on cash left after investment?
 
@@ -32,6 +32,22 @@ cash-only ledger, even with no price. A positive transaction amount without a
 usable price is different: net cash can be known while that leg's share count
 and the ending balance are not. A missing amount is not a confirmed zero. Stock
 issued for noncash compensation or a conversion is outside this cash-only case.
+
+Run python examples/103_payout_funding.py --repurchase-value-case. In a
+fictional buyback-only company, total intrinsic equity value is 2,500 million
+USD (25 USD per share), with 100 million shares and 200 million USD of
+unchanged annual earnings. Spend 100 million USD of idle cash. At an execution
+price of 40 USD, EPS rises from 2.00 to 2.05 USD, yet the remaining intrinsic
+value per share falls to 24.62 USD. Buying at 20 USD instead raises both;
+buying at 25 USD leaves intrinsic value per share unchanged.
+
+For starting equity value \(V\), shares \(N\), cash spent \(C\) and purchase
+price \(P\), the post-buyback value per share in this model is
+\((V-C)/(N-C/P)\). EPS uses a different numerator and can rise in all three
+cases. This assumes no change to operating value or earnings, ignores taxes,
+fees and interest on the cash, and uses a full-period post-buyback share
+count for illustration, not reported weighted-average EPS. Estimated intrinsic
+value is an assumption, not an observable execution price.
 """
 
 import sys
@@ -121,6 +137,27 @@ def zero_cash_case():
     }))[["Case", "Net cash buyback USD m", "Issued shares m", "Repurchased shares m", "End shares m"]]
 
 
+def repurchase_value_case():
+    """Use the cash-only share bridge, with unchanged earnings and operating value."""
+    cash, start_shares, start_equity, earnings = 100.0, 100.0, 2500.0, 200.0
+    rows = share_count_bridge(pd.DataFrame({
+        "Case": ["Below intrinsic value", "At intrinsic value", "Above intrinsic value"],
+        "Begin shares m": start_shares,
+        "Issue USD m": 0.0,
+        "Issue USD/share": None,
+        "Buyback USD m": cash,
+        "Buyback USD/share": [20.0, 25.0, 40.0],
+    }))
+    rows["Starting EPS USD"] = earnings / start_shares
+    rows["Post-buyback EPS USD"] = earnings / rows["End shares m"]
+    rows["Starting value USD/share"] = start_equity / start_shares
+    rows["Post-buyback value USD/share"] = (start_equity - cash) / rows["End shares m"]
+    return rows[[
+        "Case", "Buyback USD/share", "End shares m", "Starting EPS USD",
+        "Post-buyback EPS USD", "Starting value USD/share", "Post-buyback value USD/share",
+    ]]
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--share-count-case"]:
         print("Original synthetic teaching data | one share class, before fees")
@@ -128,5 +165,8 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--zero-cash-case"]:
         print("Original synthetic teaching data | cash transactions only")
         print(zero_cash_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--repurchase-value-case"]:
+        print("Original synthetic data: 100 million USD spent; no change to operating earnings.")
+        print(repurchase_value_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

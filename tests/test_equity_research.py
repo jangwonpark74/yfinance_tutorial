@@ -236,6 +236,17 @@ class EquityResearch(unittest.TestCase):
                 ):
                     explore(105, invalid)
 
+    def test_buyback_eps_accretion_does_not_imply_value_accretion(self):
+        rows = load(EXAMPLES / "103_payout_funding.py").repurchase_value_case()
+        self.assertEqual(rows["End shares m"].tolist(), [95, 96, 97.5])
+        self.assertTrue(rows["Post-buyback EPS USD"].gt(rows["Starting EPS USD"]).all())
+        worth = rows["Post-buyback value USD/share"]
+        self.assertAlmostEqual(worth.iloc[0], 2400 / 95)
+        self.assertAlmostEqual(worth.iloc[1], 25)
+        self.assertAlmostEqual(worth.iloc[2], 2400 / 97.5)
+        self.assertGreater(worth.iloc[0], 25)
+        self.assertLess(worth.iloc[2], 25)
+
     def test_joint_valuation_changes_at_fixed_eps_and_multiple_marginals(self):
         states, report = load(EXAMPLES / "102_price_scenarios.py").joint_case()
         self.assertEqual(states["Implied USD"].tolist(), [80, 120, 120, 180])
