@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Attribute ETF returns with a multi-factor regression"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A fund’s performance can reflect broad movements in stocks, bonds or gold rather than a story unique to its holdings. Comparing all three influences together asks what portion of the average return can be associated with each, given the others.</p><p><strong>How to read this example.</strong> The unexplained portion is what this particular model leaves over. It is not automatically investing skill. The funds used as stand-ins are imperfect, and historical associations do not show what caused a given day’s return.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconcile both sets of contributions to the same fitted mean. Check the maximum fitted difference before interpreting changes in factor attribution as economic evidence.</p></section>
-<section id="theory"><h2>How the example works</h2><p>With an intercept, ordinary least squares makes the average fitted residual zero on the estimation sample. That is why the intercept plus each factor slope times its mean return adds back to mean QQQ return. A large slope times a near-zero factor mean can contribute little to this return accounting even if that factor explains substantial day-to-day variation. The intercept absorbs what these three ETF proxies do not explain on average; it does not establish tradable alpha.</p><p>The alternate basis replaces SPY with SPY minus TLT and keeps TLT and GLD. This invertible change spans exactly the same return patterns, so fitted returns and their mean are unchanged, up to numerical rounding. The SPY slope now multiplies the spread; the TLT slope absorbs that same SPY slope. Individual contributions can move even when fit quality is identical. This is an accounting identity, not an investable spread or a way to identify economic shocks. An exactly duplicated proxy still makes individual coefficients nonunique and is rejected.</p></section>
+<section id="theory"><h2>How the example works</h2><p>With an intercept, ordinary least squares makes the average fitted residual zero on the estimation sample. That is why the intercept plus each factor slope times its mean return adds back to mean QQQ return, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mover><mi>r</mi><mo stretchy="true">&#x000AF;</mo></mover><mo>&#x0003D;</mo><mi>&#x003B1;</mi><mo>&#x0002B;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>&#x003B2;</mi><mi>j</mi></msub><msub><mover><mi>f</mi><mo stretchy="true">&#x000AF;</mo></mover><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\bar r=\alpha+\sum_j\beta_j\bar f_j</annotation></semantics></math>. A large slope times a near-zero factor mean can contribute little to this return accounting even if that factor explains substantial day-to-day variation. The intercept absorbs what these three ETF proxies do not explain on average; it does not establish tradable alpha.</p><p>The alternate basis replaces SPY with SPY minus TLT and keeps TLT and GLD. This invertible change spans exactly the same return patterns, so fitted returns and their mean are unchanged, up to numerical rounding. The SPY slope now multiplies the spread; the TLT slope absorbs that same SPY slope. Individual contributions can move even when fit quality is identical. This is an accounting identity, not an investable spread or a way to identify economic shocks. An exactly duplicated proxy still makes individual coefficients nonunique and is rejected.</p><p>Run python examples/90_factor_attribution.py --compounding-case for eight fictional sessions alternating between a 25% gain and a 20% loss. The fitted contributions sum to 250 basis points per session, exactly the arithmetic mean. Yet each two-session wealth factor is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>1.25</mn><mo>&#x000D7;</mo><mn>0.80</mn><mo>&#x0003D;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1.25\times0.80=1</annotation></semantics></math>, so the cumulative buy-and-hold return <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mo>&#x0220F;</mo><mi>t</mi></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>r</mi><mi>t</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\prod_t(1+r_t)-1</annotation></semantics></math> is zero. The contributions do not decompose cumulative or geometric performance. Fit on aligned return dates: equal row counts alone cannot establish that a factor move and asset return occurred in the same interval.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Factor exposure</dt><dd>A regression coefficient relating an asset’s return to one explanatory return while controlling for the others. These ETF-return proxies are not automatically pure economic risk factors.</dd><dt>Intercept / alpha</dt><dd>The fitted constant after accounting for the selected factor proxies. It is model- and sample-dependent, rather than proof of manager skill or a risk-free return.</dd><dt>Mean attribution</dt><dd>Decompose the fitted average return into intercept plus each exposure times its factor’s average return. This accounting identity describes the fitted model, not causal contributions.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 90</p>
@@ -264,7 +264,42 @@
 43
 44
 45
-46</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -281,6 +316,14 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fit_factors</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">response</span><span class="p">):</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">factors</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">factors</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="n">factors</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">factors</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">response</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need finite factor and response returns on the same unique dates"</span><span class="p">)</span>
     <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">factors</span><span class="p">)),</span> <span class="n">factors</span><span class="p">])</span>
     <span class="n">coef</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">rank</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">rank</span> <span class="o">&lt;</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
@@ -308,8 +351,31 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">compounding_case</span><span class="p">():</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-03-03"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">factors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"A"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">16</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
+        <span class="s2">"B"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">32</span><span class="p">,</span>
+        <span class="s2">"C"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
+    <span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.20</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+    <span class="n">coefficients</span><span class="p">,</span> <span class="n">parts</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">response</span><span class="p">)</span>
+    <span class="n">attribution</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Term"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Intercept"</span><span class="p">,</span> <span class="o">*</span><span class="n">factors</span><span class="o">.</span><span class="n">columns</span><span class="p">],</span>
+        <span class="s2">"Coefficient"</span><span class="p">:</span> <span class="n">coefficients</span><span class="p">,</span>
+        <span class="s2">"Mean contribution bp"</span><span class="p">:</span> <span class="n">parts</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">attribution</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">response</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--compounding-case"</span><span class="p">]:</span>
+        <span class="n">attribution</span><span class="p">,</span> <span class="n">mean_bp</span><span class="p">,</span> <span class="n">cumulative_pct</span> <span class="o">=</span> <span class="n">compounding_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data: eight sessions, no trading costs."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">attribution</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Arithmetic mean: </span><span class="si">{</span><span class="n">mean_bp</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> bp/session; cumulative return: </span><span class="si">{</span><span class="n">cumulative_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace SPY with SPY minus TLT while retaining TLT. Which attributions change even though the fitted returns do not?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>ETF proxies overlap and are not independent economic risk factors. The intercept is not proof of skill or investable alpha.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/89_event_study.html">← Study non-overlapping selloff events</a><a class="" href="../lessons/91_forecast_holdout.html">Next: Distinguish training fit from holdout skill →</a></nav></article></div></div>
