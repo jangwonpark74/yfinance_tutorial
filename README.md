@@ -83,6 +83,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Downside frequency:** Can a path with a worse single loss have lower downside deviation? [Lab 54](lessons/54_downside_deviation.html#theory) | `examples/54_downside_deviation.py --frequency-case` |
 | **EWMA initialization:** After 20 returns, how much can the starting variance still affect a risk forecast? [Lab 61](lessons/61_ewma_forecast.html#theory) | `examples/61_ewma_forecast.py --seed-case` |
 | **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
+| **Conditional beta:** Can both conditional market slopes be positive while the pooled slope is negative? [Lab 69](lessons/69_downside_beta.html#theory) | `examples/69_downside_beta.py --pooling-case` |
 | **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
 | **Order sizing:** Can a one-point funded shift raise volatility even when the local estimate says it lowers it? [Lab 74](lessons/74_euler_risk.html#theory) | `examples/74_euler_risk.py --funded-case` |
 | **Portfolio objective:** Do maximizing diversification ratio and minimizing variance give the same weights? [Lab 75](lessons/75_diversification_ratio.html#theory) | `examples/75_diversification_ratio.py --objective-case` |
