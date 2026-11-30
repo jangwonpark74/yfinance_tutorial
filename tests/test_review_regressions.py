@@ -394,6 +394,12 @@ class ReviewRegressions(unittest.TestCase):
             40, -17_600, -24_000,
         ))
 
+    def test_intraday_vwap_uses_receipt_not_interval_start(self):
+        rows = lesson(34).availability_case().set_index("Decision time ET")
+        self.assertEqual(rows["Completed bars received"].tolist(), [0, 1, 1, 2])
+        np.testing.assert_allclose(rows["Available VWAP proxy"], [np.nan, 100, 100, 107.50])
+        np.testing.assert_allclose(rows["Bar-start proxy (look-ahead)"], [107.50] * 4)
+
     def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
         rows = lesson(34).trade_case()
         bar = ["Open", "High", "Low", "Close", "Volume"]
