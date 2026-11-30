@@ -52,6 +52,23 @@ class StudentEdition(unittest.TestCase):
         self.assertIn(f"Verified internal manifest for {expected} files", proc.stdout)
         self.assertIn(hashlib.sha256(self.archive.read_bytes()).hexdigest(), proc.stdout)
 
+    def test_archive_verifier_compares_separately_supplied_digest(self):
+        command = [sys.executable, str(ROOT / "student_edition/verify.py"), str(self.archive),
+                   "--expected-sha256"]
+        actual = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        ok = subprocess.run([*command, actual.upper()], capture_output=True,
+                            check=True, text=True, timeout=15)
+        self.assertIn("ZIP matches the separately supplied digest.", ok.stdout)
+        # This archive's internal manifest is already verified independently.
+        different = ("1" if actual[0] == "0" else "0") + actual[1:]
+        bad = subprocess.run([*command, different], capture_output=True, text=True, timeout=15)
+        self.assertEqual(bad.returncode, 1)
+        self.assertIn("ZIP SHA-256 does not match the expected digest", bad.stderr)
+        malformed = subprocess.run([*command, "not-a-digest"], capture_output=True,
+                                   text=True, timeout=15)
+        self.assertEqual(malformed.returncode, 2)
+        self.assertIn("64 hexadecimal digits", malformed.stderr)
+
     def test_student_zip_is_byte_reproducible_with_a_fresh_hash_seed(self):
         rebuilt = Path(self.tmp.name) / "rebuilt.zip"
         code = ("from pathlib import Path; from student_edition.build import build; "
