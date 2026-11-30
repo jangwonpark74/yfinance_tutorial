@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Read a return autocorrelation profile"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>If a strong day tended to be followed by another strong day, recent returns might contain information about later ones. If strength tended to reverse, the relationship might point the other way. This is about the ordering of returns, not whether the market generally rose.</p><p><strong>How to read this example.</strong> Read each relationship at its stated delay. A reading near zero means little straight-line association at that delay, not complete unpredictability. Even a visible relationship may be too small or unstable to earn money after trading costs.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Use identical pairs at each lag to distinguish signed moves from magnitude persistence. Selecting the largest coefficient after scanning lags is not an independently tested signal.</p></section>
-<section id="theory"><h2>How the example works</h2><p>At lag k, compare the return ending today with the return ending k observations earlier. The first k returns have no partner, so larger lags are estimated from fewer pairs. Positive correlation means above-average moves tend to line up with earlier above-average moves and below with below; it is not the fraction of days on which the signs match. A large sample reading among several inspected lags may arise by chance.</p><p>Taking absolute values ignores direction. Positive magnitude correlation means large moves tend to be paired with large moves and small with small at that lag. The signs can alternate even while magnitudes cluster. Blank a correlation with fewer than three pairs or a constant side: with just two nonconstant pairs Pearson correlation is always +1 or −1. Three pairs is a display rule, not enough evidence for a signal.</p></section>
+<section id="theory"><h2>How the example works</h2><p>At lag k, compare the return ending today with the return ending k observations earlier. The first k returns have no partner, so larger lags are estimated from fewer pairs. Positive correlation means above-average moves tend to line up with earlier above-average moves and below with below; it is not the fraction of days on which the signs match. A large sample reading among several inspected lags may arise by chance.</p><p>Taking absolute values ignores direction. Positive magnitude correlation means large moves tend to be paired with large moves and small with small at that lag. The signs can alternate even while magnitudes cluster. Blank a correlation with fewer than three pairs or a constant side: with just two nonconstant pairs Pearson correlation is always +1 or −1. Three pairs is a display rule, not enough evidence for a signal.</p><p>**Worked case: same magnitude clustering, opposite signed correlation.** Run `--sign-case` to compare 16 synthetic sessions. Absolute returns are 1%, 4%, 1%, then 4%, in four-session blocks. One path has eight gains followed by eight losses; the other alternates gains and losses. Both contain four of each signed return: +1%, −1%, +4%, and −4%. Only the ordering changes.</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>&#x003C1;</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>Corr</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>r</mi><mi>n</mi></msub><mspace width="0.167em" /><mi>;</mi><mspace width="0.167em" /><msub><mi>r</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>r</mi><mrow><mi>n</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003C1;</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><mo>&#x0007C;</mo><mi>r</mi><mo>&#x0007C;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>Corr</mo><mo stretchy="false">&#x00028;</mo><mo>&#x0007C;</mo><msub><mi>r</mi><mn>2</mn></msub><mo>&#x0007C;</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><mo>&#x0007C;</mo><msub><mi>r</mi><mi>n</mi></msub><mo>&#x0007C;</mo><mspace width="0.167em" /><mi>;</mi><mspace width="0.167em" /><mo>&#x0007C;</mo><msub><mi>r</mi><mn>1</mn></msub><mo>&#x0007C;</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><mo>&#x0007C;</mo><msub><mi>r</mi><mrow><mi>n</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0007C;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\rho_1(r)=\operatorname{Corr}(r_2,\ldots,r_n\,;\,r_1,\ldots,r_{n-1}), \qquad \rho_1(\lvert r\rvert)=\operatorname{Corr}(\lvert r_2\rvert,\ldots,\lvert r_n\rvert\,;\, \lvert r_1\rvert,\ldots,\lvert r_{n-1}\rvert).</annotation></semantics></math></p><p>Using the same 15 session pairs, magnitude correlation is +0.607 in both paths, while signed correlation flips from +0.839 to −0.898. A risk model can learn from clustering in move size without learning whether to buy or sell. These patterns were constructed, not estimated as evidence of a tradable signal.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Autocorrelation</dt><dd>Correlation between a series and a lagged copy of itself. Lag-one return autocorrelation compares a day’s return with the preceding observed day’s return.</dd><dt>Lag / overlap count</dt><dd>A lag is the number of observation steps separating two values. Longer lags leave fewer matched pairs, so retain the count alongside the estimated correlation.</dd><dt>Serial dependence</dt><dd>A relationship between observations at different times. Near-zero linear autocorrelation does not establish independence or rule out relationships in squared or absolute returns.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 59</p>
@@ -113,34 +113,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p><code>shift(lag)</code> moves an earlier return onto today’s row. Correlation normalizes both scales; it is not the return you would earn by acting on a lag. Higher lags consume more leading rows. Both correlations use the same pairs; absolute returns keep magnitude and discard direction.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>59_serial_dependence.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">lag</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
-        <span class="n">pairs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"Current"</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s2">"Prior"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">lag</span><span class="p">)},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
-        <span class="n">current</span><span class="p">,</span> <span class="n">prior</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"Prior"</span><span class="p">]</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"Lag"</span><span class="p">:</span> <span class="n">lag</span><span class="p">,</span>
-                <span class="s2">"Pairs"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span>
-                <span class="s2">"Correlation"</span><span class="p">:</span> <span class="n">paired_correlation</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">prior</span><span class="p">),</span>
-                <span class="s2">"Absolute return correlation"</span><span class="p">:</span> <span class="n">paired_correlation</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="n">prior</span><span class="o">.</span><span class="n">abs</span><span class="p">()),</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">correlation_profile</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">],</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -220,7 +194,30 @@
 37
 38
 39
-40</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
@@ -241,10 +238,9 @@
     <span class="k">return</span> <span class="n">left</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">right</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">correlation_profile</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">lags</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">lag</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">lag</span> <span class="ow">in</span> <span class="n">lags</span><span class="p">:</span>
         <span class="n">pairs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span><span class="s2">"Current"</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s2">"Prior"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">lag</span><span class="p">)},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
         <span class="n">current</span><span class="p">,</span> <span class="n">prior</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"Current"</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[</span><span class="s2">"Prior"</span><span class="p">]</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -258,8 +254,28 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">correlation_profile</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">],</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sign_case</span><span class="p">():</span>
+    <span class="n">magnitude</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.01</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.04</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.04</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Signs in blocks"</span><span class="p">:</span> <span class="n">magnitude</span> <span class="o">*</span> <span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">),</span>
+        <span class="s2">"Signs alternate"</span><span class="p">:</span> <span class="n">magnitude</span> <span class="o">*</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">correlation_profile</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,))</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Path</span><span class="o">=</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">paths</span><span class="o">.</span><span class="n">items</span><span class="p">()],</span>
+        <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)[[</span><span class="s2">"Path"</span><span class="p">,</span> <span class="s2">"Lag"</span><span class="p">,</span> <span class="s2">"Pairs"</span><span class="p">,</span> <span class="s2">"Correlation"</span><span class="p">,</span> <span class="s2">"Absolute return correlation"</span><span class="p">]]</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--sign-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: same absolute returns and signed distribution, different sign order."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">sign_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the profile for returns and absolute returns. Which pattern survives?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Scanning many lags increases the chance of finding an apparently interesting coefficient.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/58_ulcer_index.html">← Measure persistent drawdown with the Ulcer Index</a><a class="" href="../lessons/60_variance_ratio.html">Next: Test variance scaling across disjoint blocks →</a></nav></article></div></div>

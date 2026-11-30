@@ -1,4 +1,4 @@
-"""Read a return autocorrelation profile
+r"""Read a return autocorrelation profile
 
 Do the direction and size of past SPY moves show the same serial pattern?
 
@@ -22,7 +22,27 @@ moves tend to be paired with large moves and small with small at that lag. The s
 can alternate even while magnitudes cluster. Blank a correlation with fewer than
 three pairs or a constant side: with just two nonconstant pairs Pearson correlation
 is always +1 or −1. Three pairs is a display rule, not enough evidence for a signal.
+
+**Worked case: same magnitude clustering, opposite signed correlation.** Run `--sign-case` to
+compare 16 synthetic sessions. Absolute returns are 1%, 4%, 1%, then 4%, in four-session
+blocks. One path has eight gains followed by eight losses; the other alternates gains
+and losses. Both contain four of each signed return: +1%, −1%, +4%, and −4%. Only
+the ordering changes.
+
+\[
+\rho_1(r)=\operatorname{Corr}(r_2,\ldots,r_n\,;\,r_1,\ldots,r_{n-1}),
+\qquad
+\rho_1(\lvert r\rvert)=\operatorname{Corr}(\lvert r_2\rvert,\ldots,\lvert r_n\rvert\,;\,
+                                           \lvert r_1\rvert,\ldots,\lvert r_{n-1}\rvert).
+\]
+
+Using the same 15 session pairs, magnitude correlation is +0.607 in both paths,
+while signed correlation flips from +0.839 to −0.898. A risk model can learn from
+clustering in move size without learning whether to buy or sell. These patterns
+were constructed, not estimated as evidence of a tradable signal.
 """
+
+import sys
 
 import pandas as pd
 import lab
@@ -45,10 +65,9 @@ def paired_correlation(left, right):
     return left.corr(right)
 
 
-def explore(frame):
-    r = q.returns(frame)["SPY"]
+def correlation_profile(r, lags):
     rows = []
-    for lag in (1, 2, 5, 10):
+    for lag in lags:
         pairs = pd.concat({"Current": r, "Prior": r.shift(lag)}, axis=1).dropna()
         current, prior = pairs["Current"], pairs["Prior"]
         rows.append(
@@ -62,5 +81,25 @@ def explore(frame):
     return pd.DataFrame(rows)
 
 
+def explore(frame):
+    return correlation_profile(q.returns(frame)["SPY"], (1, 2, 5, 10))
+
+
+def sign_case():
+    magnitude = pd.Series([0.01] * 4 + [0.04] * 4 + [0.01] * 4 + [0.04] * 4)
+    paths = {
+        "Signs in blocks": magnitude * ([1] * 8 + [-1] * 8),
+        "Signs alternate": magnitude * ([1, -1] * 8),
+    }
+    return pd.concat(
+        [correlation_profile(r, (1,)).assign(Path=name) for name, r in paths.items()],
+        ignore_index=True,
+    )[["Path", "Lag", "Pairs", "Correlation", "Absolute return correlation"]]
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--sign-case"]:
+        print("Original synthetic data: same absolute returns and signed distribution, different sign order.")
+        print(sign_case().to_string(index=False, float_format=lambda value: f"{value:+.3f}"))
+    else:
+        lab.run(__file__, fetch, explore)

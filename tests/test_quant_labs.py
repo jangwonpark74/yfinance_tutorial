@@ -471,6 +471,15 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["Flat", "Stress MAD vol %"], 0)
         self.assertGreater(rows.at["Flat", "Stress sample vol %"], 0)
 
+    def test_identical_absolute_return_paths_can_have_opposite_signed_correlation(self):
+        rows = lesson(59).sign_case().set_index("Path")
+        self.assertEqual(rows["Lag"].tolist(), [1, 1])
+        self.assertEqual(rows["Pairs"].tolist(), [15, 15])
+        # In 1% units, the centered cross-product is 20.4 and both centered sums of squares are 33.6.
+        np.testing.assert_allclose(rows["Absolute return correlation"], 306 / 504)
+        self.assertGreater(rows.at["Signs in blocks", "Correlation"], 0.83)
+        self.assertLess(rows.at["Signs alternate", "Correlation"], -0.89)
+
     def test_same_mad_does_not_imply_same_worst_session(self):
         rows = lesson(63).tail_case().set_index("Asset")
         self.assertEqual(rows["Observations"].tolist(), [7, 7])
