@@ -2,7 +2,7 @@ r"""Compare implied volatility across expirations
 
 Is the near-spot call IV the same around one week and one month?
 
-Calculate calendar days to each SPY expiry in the New York timezone; choose distinct expirations nearest the two target horizons.
+Calculate calendar days to each SPY expiry in the New York timezone. Choose the ordered pair closest to the two targets in total absolute days.
 For each expiry use the listed call strike closest to that chain’s underlying price. A put-only strike and an attractive IV reading cannot decide the call selection.
 Show actual days, selected strike and quoted call IV. The targets are labels, not promises of exact 7- and 30-day contracts.
 
@@ -22,6 +22,17 @@ the lower strike. If its IV is unusable, keep the chosen contract and leave
 the comparison blank. Replacing it after seeing IV would change the
 moneyness of the term comparison.
 
+Select the expiries jointly before requesting either chain. Let \((d_s,d_l)\) be an
+ordered pair of positive listed day counts. Minimize
+\[
+\lvert d_s-7\rvert+\lvert d_l-30\rvert,\qquad 0<d_s<d_l.
+\]
+Break ties by the smaller error to the seven-day target, then by the earlier
+expiry pair. With only 1- and 8-day expiries, selecting the nearest match to
+seven days first would leave 1 day for the 30-day target. The joint rule assigns
+1 day to the short target and 8 days to the long target. Neither is close to a
+month; use the actual day counts, not the target labels, to interpret the result.
+
 The optional fictional comparison uses 7 calendar days at 30% annualized IV
 and 30 days at 20%. With an illustrative 365-day year and annualized volatility
 \(\sigma\) in decimal units, cumulative variance is \(w=\sigma^2 d/365\)
@@ -34,6 +45,7 @@ time scaling to a Cboe volatility index, not a single option.
 """
 
 import sys
+from itertools import combinations
 
 import pandas as pd
 import yfinance as yf
@@ -43,22 +55,33 @@ from chain_input import iv_percentages, near_strikes
 CAPABILITY = ("option_chain × expirations", "Listed near-spot IV term structure", 2)
 
 
+def choose_expiries(days):
+    """Assign the 7- and 30-day targets to strictly increasing positive maturities."""
+    future = sorted((expiry for expiry, d in days.items() if d > 0),
+                    key=lambda expiry: (days[expiry], expiry))
+    pairs = [(short, long) for short, long in combinations(future, 2)
+             if days[short] < days[long]]
+    if not pairs:
+        raise ValueError("need two distinct future maturities")
+
+    def objective(pair):
+        short, long = pair
+        short_error = abs(days[short] - 7)
+        return short_error + abs(days[long] - 30), short_error, days[short], days[long], pair
+
+    return min(pairs, key=objective)
+
+
 def fetch():
     stock = yf.Ticker("SPY")
     today = pd.Timestamp.now(tz="America/New_York").date()
     days = {e: (pd.Timestamp(e).date() - today).days for e in stock.options}
-    available = [e for e in days if days[e] > 0]
-    if len(available) < 2:
-        raise ValueError("need two future expirations")
-    frames = []
-    for target in (7, 30):
-        expiry = min(available, key=lambda e: (abs(days[e] - target), e))
-        available.remove(expiry)
-        frames.append(
-            near_strikes(stock, expiry, width=1, reference_side="call").assign(
-                Days=days[expiry], Target=target
-            )
+    frames = [
+        near_strikes(stock, expiry, width=1, reference_side="call").assign(
+            Days=days[expiry], Target=target
         )
+        for target, expiry in zip((7, 30), choose_expiries(days), strict=True)
+    ]
     return pd.concat(frames, ignore_index=True)
 
 
