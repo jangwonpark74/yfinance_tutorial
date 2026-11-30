@@ -1,4 +1,4 @@
-"""Reconcile free cash flow
+r"""Reconcile free cash flow
 
 Does operating cash flow plus signed capital expenditure reproduce Yahoo’s FCF line?
 
@@ -22,7 +22,30 @@ convention review even if reported FCF matches the arithmetic. Do not flip the
 sign silently. Capex burden, the outflow divided by positive operating cash,
 uses only the stated nonpositive capex convention. If operating cash is zero
 or negative, the dollar reconstruction still works but the burden is unavailable.
+
+**Worked case: same reconciled FCF, different collection timing.** Run `--collection-case`.
+Each fictional firm reports $12 billion of operating cash flow, −$5 billion
+of capex and $7 billion of free cash flow. Only a separate cash ledger reveals
+that one firm collected $4 billion of next period's scheduled customer
+receipts early. The reported FCF is still $7 billion; in the counterfactual
+with those receipts on their original schedule, this period would have
+$3 billion of FCF, all else equal.
+
+\[
+\mathrm{FCF}_{\mathrm{reported\text{-}basis}}=C_{\mathrm{op}}+K_{\mathrm{signed}},
+\qquad
+\mathrm{FCF}_{\mathrm{original\ schedule}}
+=C_{\mathrm{op}}+K_{\mathrm{signed}}-A.
+\]
+
+Here \(A\) is the explicitly documented accelerated receipts for this
+period. When the timing split is unavailable, withhold the counterfactual;
+an exact FCF reconciliation does not tell you that \(A=0\). This is one
+timing sensitivity, not a standardized normalized FCF, a revenue adjustment,
+or an estimate of cash available for distribution.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -70,5 +93,31 @@ def explore(frame):
     ).reset_index(drop=True)
 
 
+def collection_case():
+    """Use the same headline statement and vary only the disclosed timing evidence."""
+    statement = pd.DataFrame({
+        "Fiscal end": ["2026-12-31"],
+        "OperatingCashFlow": [12_000_000_000],
+        "CapitalExpenditure": [-5_000_000_000],
+        "FreeCashFlow": [7_000_000_000],
+    })
+    amounts = explore(statement).iloc[0]
+    rows = pd.DataFrame({
+        "Case": ["On schedule", "Early collection", "Timing not supplied"],
+        "Rebuilt FCF USD bn": amounts["Rebuilt FCF USD bn"],
+        "Difference USD bn": amounts["Difference USD bn"],
+        "Accelerated receipts USD bn": [0, 4, None],
+    })
+    rows["Original schedule FCF USD bn"] = (
+        rows["Rebuilt FCF USD bn"] - rows["Accelerated receipts USD bn"]
+    )
+    return rows
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--collection-case"]:
+        print("Original synthetic data: identical FCF statements, different collection timing.")
+        print(collection_case().to_string(index=False, float_format=lambda x: f"{x:.2f}",
+                                          na_rep="Withheld"))
+    else:
+        lab.run(__file__, fetch, explore)

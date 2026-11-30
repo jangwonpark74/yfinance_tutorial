@@ -109,6 +109,14 @@ class AdvancedLabs(unittest.TestCase):
         self.assertTrue(pd.isna(rows.at["Stale underlying", "Usable ask gap USD"]))
         self.assertEqual(rows.at["Ask below intrinsic", "Usable ask gap USD"], -1)
 
+    def test_fcf_collection_timing_is_not_identified_by_reconciliation(self):
+        rows = load(next(EXAMPLES.glob("16_*.py"))).collection_case().set_index("Case")
+        self.assertEqual(rows["Rebuilt FCF USD bn"].tolist(), [7, 7, 7])
+        self.assertEqual(rows["Difference USD bn"].tolist(), [0, 0, 0])
+        counterfactual = rows["Original schedule FCF USD bn"]
+        self.assertEqual(counterfactual.iloc[:2].tolist(), [7, 3])
+        self.assertTrue(pd.isna(counterfactual.loc["Timing not supplied"]))
+
     def test_fx_bridge_reconciles_usd_loss_despite_local_gain(self):
         marks, bridge = load(next(EXAMPLES.glob("32_*.py"))).return_case()
         self.assertEqual(marks["Value USD"].tolist(), [50, 49])
