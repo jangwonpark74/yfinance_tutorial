@@ -16,6 +16,16 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_trend_account_can_beat_daily_entry_but_lose_to_cash(self):
+        module = load(next(EXAMPLES.glob("152_*.py")))
+        audit = module.benchmark_case().set_index("Book")
+        self.assertEqual(audit.Signals.tolist(), [2, 3, 0])
+        self.assertEqual(audit.Requests.tolist(), [2, 3, 0])
+        self.assertEqual(audit.Fills.tolist(), [1, 2, 0])
+        np.testing.assert_allclose(audit["Ending equity USD"], [9893.3485, 8924.2285, 10_000])
+        self.assertLess(audit.loc["Rule", "Net return %"], 0)
+        self.assertAlmostEqual(audit.loc["Rule", "Excess over daily entry pp"], 9.6912)
+
     def test_branch_counterfactual_restarts_cash_instead_of_subtracting_subtotal(self):
         module = load(next(EXAMPLES.glob("150_*.py")))
         tickets, summary = module.branch_case()
