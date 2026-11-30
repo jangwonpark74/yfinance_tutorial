@@ -513,6 +513,16 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Linear fee USD"], [5, 11.25, 20])
         np.testing.assert_allclose(rows["Net USD"], [5, 0, -20], atol=1e-10)
 
+    def test_downside_deviation_retains_shortfall_frequency_in_denominator(self):
+        rows = load(next(EXAMPLES.glob("54_*.py"))).frequency_case()
+        np.testing.assert_allclose(rows["Mean session return %"], [1, 1])
+        self.assertEqual(rows["Shortfall sessions"].tolist(), [1, 4])
+        np.testing.assert_allclose(rows["Shortfall-only RMS %"], [4, 3])
+        np.testing.assert_allclose(rows["All-session downside %"], np.sqrt([2, 4.5]))
+        np.testing.assert_allclose(rows["Worst session %"], [-4, -3])
+        np.testing.assert_allclose(rows["Annualized Sortino (zero target)"],
+                                   np.sqrt(252 / np.array([2, 4.5])))
+
     def test_ewma_warmup_does_not_eliminate_seed_dependence(self):
         rows = load(next(EXAMPLES.glob("61_*.py"))).seed_case()
         self.assertEqual(rows["Observed returns"].tolist(), [20, 40, 20, 40])
