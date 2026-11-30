@@ -75,6 +75,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | Question to check | Script and flag |
 |---|---|
 | **Korean closing marks:** Can the last-known marks value a portfolio for one specific session when a listing is missing? [Lab 31](lessons/31_korean_listings.html#theory) | `examples/31_korean_listings.py --mark-case` |
+| **Splits and dividends:** How do you reconcile a cash entitlement per new share with a pre-split close? [Lab 33](lessons/33_split_events.html#theory) | `examples/33_split_events.py --cash-basis-case` |
 | **Missing sessions:** What changes when a bar audit uses a declared schedule rather than only observed dates? [Lab 47](lessons/47_bar_audit.html#theory) | `examples/47_bar_audit.py --calendar-case` |
 | **Tail risk:** Do four joint tail days still look unusual once calm and stressed sessions are evaluated separately? [Lab 68](lessons/68_tail_dependence.html#theory) | `examples/68_tail_dependence.py --regime-case` |
 | **Exposure overlap:** Can adding a ticker increase an exposure’s variance share without adding a new underlying exposure? [Lab 73](lessons/73_inverse_vol_weights.html#theory) | `examples/73_inverse_vol_weights.py --duplicate-case` |
