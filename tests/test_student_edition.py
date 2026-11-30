@@ -456,6 +456,13 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Constant 50%\s+1\s+0\.0000\s+0\.2500\s+0\.0000")
         self.assertRegex(case.stdout, r"Separated 25% / 75%\s+2\s+0\.0000\s+0\.1875\s+0\.0625")
 
+    def test_conditional_breach_adjacency_case_in_extracted_course(self):
+        case = subprocess.run([sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
+                              cwd=self.unpacked, check=True, capture_output=True,
+                              text=True, timeout=10)
+        self.assertRegex(case.stdout, r"Spaced\s+20\s+4\s+0\s+2380\s+4845\s+49\.123\s+100\.000")
+        self.assertRegex(case.stdout, r"Bunched\s+20\s+4\s+3\s+17\s+4845\s+0\.351\s+0\.351")
+
     def test_daily_entry_and_cash_benchmark_case_in_extracted_course(self):
         file, = self.unpacked.glob("examples/152_*.py")
         case = subprocess.run([sys.executable, str(file), "--benchmark-case"], cwd=self.unpacked,

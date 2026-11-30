@@ -60,6 +60,10 @@ A zero-count term contributes zero. For independence, count transitions $n_{ij}$
 
 **Read the replay.** Raw history breached 13 times in 252 sessions; the filter breached 14 times; the nominal expectation was 12.6. Neither series had consecutive breaches. For the raw model, those 251 transitions were 225 quiet→quiet, 13 quiet→hit, 13 hit→quiet, and zero hit→hit. This is weak evidence about what happens after a breach: there were only 13 such predecessors. Try bunching the same hits together. Coverage is unchanged; the transition evidence is not.
 
+**How ordinary is zero?** Conditional on $k>0$ hits in $N$ sessions and uniformly random hit placements, $r$ hit runs imply $k-r$ adjacent pairs. There are $\binom{k-1}{r-1}$ choices of positive run lengths and $\binom{N-k+1}{r}$ choices of quiet-day gaps to host the runs. Divide their product by $\binom{N}{k}$. No adjacency has probability $\binom{N-k+1}{k}/\binom{N}{k}$, about 52.19% for the 13-hit raw result and 46.68% for the 14-hit filtered result. This comparison assumes exchangeable hit positions and does not assess coverage or loss size.
+
+Try `python examples/156_breach_clusters.py --adjacency-case`. In the two four-hit, 20-session examples, exact probabilities of zero and three adjacent pairs are 49.12% and 0.35%. The one-sided probability of at least the observed number of pairs is 100% at zero and 0.35% at three. Keep this clustering reference distinct from the likelihood diagnostics above.
+
 **Why “nominal” matters.** For 125 past losses our raw VaR is the seventh largest. If all 126 losses, including the next one, were exchangeable and had no ties, the next loss would have a uniform rank. It would exceed this estimated limit in seven ranks out of 126 (5.556%), not exactly 5%. The LR here tests the desk’s stated 5% target. Do not confuse that target with an exact finite-sample property of an estimated quantile, or apply the rank argument unchanged to the filtered model.
 
 ## 157 · Score the promise about severity

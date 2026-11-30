@@ -76,6 +76,24 @@ class TailRiskLabs(unittest.TestCase):
         self.assertAlmostEqual(row['Raw ES %'], 5.)
         self.assertAlmostEqual(row['Filtered ES %'], 4 * np.sqrt(variance))
 
+    def test_exact_conditional_adjacency_counts_match_enumeration(self):
+        from collections import Counter
+        from itertools import combinations
+        from math import comb
+
+        module = lesson(156)
+        for sessions in range(1, 9):
+            for hits in range(sessions + 1):
+                enumerated = Counter(sum(b - a == 1 for a, b in zip(tape, tape[1:]))
+                                     for tape in combinations(range(sessions), hits))
+                self.assertEqual(module.adjacency_counts(sessions, hits), enumerated)
+        for hits, chance in ((13, 0.5218924639555304), (14, 0.4667734865036022)):
+            self.assertAlmostEqual(module.adjacency_counts(252, hits)[0] / comb(252, hits), chance)
+        audit = module.adjacency_case()
+        self.assertEqual(audit["Placements at count"].tolist(), [2380, 17])
+        self.assertEqual(audit["Total placements"].tolist(), [4845, 4845])
+        np.testing.assert_allclose(audit["At least this many %"], [100, 1700 / 4845])
+
     def test_identical_coverage_can_hide_clusters_or_undefined_transitions(self):
         diagnostics = lesson(156).diagnostics
         spaced = diagnostics([0, 0, 1, 0, 0] * 4)
