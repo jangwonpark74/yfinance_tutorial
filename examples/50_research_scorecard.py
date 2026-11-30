@@ -1,4 +1,4 @@
-"""Build a coverage-gated ETF research scorecard
+r"""Build a coverage-gated ETF research scorecard
 
 Can you export comparative risk and return without hiding incomplete price histories?
 
@@ -31,6 +31,25 @@ strategy advantage on separate histories becomes a 10.55 percentage point
 shortfall over the same two years. Annualizing the separate series does not
 make their periods comparable. One common mark has no return, and an interior
 gap is not bridged. The levels are invented and contain no external cash flows.
+
+The optional synthetic tracking case shows the reverse distinction too:
+constant underperformance can have zero tracking error. On each of 20
+sessions the benchmark gains 0.20%, and Fund A gains 0.10%. The daily
+shortfall is constant, so its sample standard deviation is zero. Yet the
+difference between the compounded ending returns is about −2.06 percentage
+points:
+\[
+\Delta R=(1.001)^{20}-(1.002)^{20}\approx-0.0206.
+\]
+Fund B alternates between a higher and a lower return. The product of its
+two gross return factors exactly matches the benchmark’s over each pair. Its ending difference is zero,
+but its daily deviations vary. Zero tracking error is not the same as
+matching benchmark performance; report both statistics, their window and
+the benchmark. This is not a model of fees or implementable fund returns.
+
+Run `uv run --offline --no-sync python examples/50_research_scorecard.py --tracking-case`
+to compare the same complete 20-session window for both funds.
+
 """
 
 import sys
@@ -157,8 +176,32 @@ def print_window_case():
     print(f"Matched excess: {excess:+.2f} pp")
 
 
+def tracking_case():
+    """Use the standard scorecard on equally covered synthetic fund paths."""
+    benchmark = 1.002
+    upper = 1.012
+    lower = benchmark**2 / upper  # Match cumulative wealth over each two-session pair.
+    factors = pd.DataFrame({
+        "SPY": [1.0] + [benchmark] * 20,
+        "QQQ": [1.0] + [1.001] * 20,
+        "IWM": [1.0] + [upper, lower] * 10,
+    })
+    frame = factors.cumprod().mul(100).assign(
+        Date=pd.bdate_range("2025-03-03", periods=21).strftime("%Y-%m-%d"),
+    )
+    rows = explore(frame).set_index("Ticker").loc[["SPY", "QQQ", "IWM"]]
+    rows = rows.rename(index={"SPY": "Benchmark", "QQQ": "Fund A", "IWM": "Fund B"})
+    return rows[["Usable closes", "20-interval return %", "Excess vs SPY pp",
+                 "Annualized tracking error %"]].rename(
+        columns={"Excess vs SPY pp": "Ending difference vs benchmark pp"},
+    ).rename_axis("Synthetic path")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--matched-window-case"]:
         print_window_case()
+    elif sys.argv[1:] == ["--tracking-case"]:
+        print("Original synthetic data: equally covered fund and benchmark price paths.")
+        print(tracking_case().round(8).to_string(float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)
