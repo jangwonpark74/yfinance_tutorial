@@ -127,7 +127,7 @@ READINGS = {
         'Hit {Search rank} pairs symbol {symbol} with exchange {exchange} and type {quoteType}. Use all three to verify the listing. Neither the company name nor its position in the search results uniquely identifies the security you want.', 2),
     '29_industry_peers': Reading(
         'The industry key and region scope the comparison before any ranking. The saved columns contain the provider’s name and fractional industry weight, with Symbol taken from its index. There is no market-cap or share-price calculation in this lab.',
-        'After sorting and keeping the largest eight visible peers, `w.max()` supplies the leader’s weight. `100 * w` answers “what percent of this industry?” while `w / w.max()` asks “how large relative to the leader?” A nonpositive maximum gives no sensible comparison base.',
+        'Check the full response before sorting and showing eight rows. `100 * weight` displays known industry percentages. Divide by the largest weight only if every returned weight is known and at least one is positive; an unknown peer could be larger than the visible leader.',
         '{Symbol} has {Industry weight %}% of the reported industry weight. Its leader-relative value of {Leader = 1} is a multiple of the largest visible weight, not an additional allocation.', 2),
     '30_fund_overlap': Reading(
         'The two top-holdings Series are indexed by ticker. Combining them produces one row per exact symbol with separate SPY and QQQ weights. A blank weight is not zero. A blank symbol cannot identify a holding, and a Boolean is not a weight; the check rejects those inputs before computing bounds.',

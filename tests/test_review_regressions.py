@@ -1,6 +1,7 @@
 """Small counterexamples found while reviewing the complete course; no network."""
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -286,6 +287,26 @@ class ReviewRegressions(unittest.TestCase):
         zero_only = run.explore(frame.assign(**{"market weight": 0.0}))
         self.assertTrue(zero_only["Leader = 1"].isna().all())
         self.assertTrue(zero_only["Unknown peer weights"].eq(0).all())
+
+    def test_industry_flags_do_not_count_as_weights_in_live_response(self):
+        run = lesson(29)
+        for flag in (True, False, np.bool_(True), np.bool_(False)):
+            with self.subTest(flag=flag, type=type(flag)):
+                peers = pd.DataFrame(
+                    {"name": ["Alpha", "Malformed", "Zero"],
+                     "market weight": [0.16, flag, 0.0]},
+                    index=["AAA", "BAD", "ZERO"],
+                )
+                with patch.object(run.yf, "Industry") as industry:
+                    industry.return_value.top_companies = peers
+                    rows, _, _ = run.lab.evaluate(run.__file__, run.fetch, run.explore, live=True)
+                    industry.assert_called_once_with("semiconductors", region="US")
+
+                self.assertEqual(rows["Symbol"].tolist(), ["AAA", "ZERO", "BAD"])
+                self.assertEqual(rows["Industry weight %"].iloc[:2].tolist(), [16, 0])
+                self.assertTrue(pd.isna(rows["Industry weight %"].iloc[-1]))
+                self.assertTrue(rows["Leader = 1"].isna().all())
+                self.assertTrue(rows["Unknown peer weights"].eq(1).all())
 
     def test_unknown_holding_weight_prevents_asserting_a_ranked_total(self):
         run = lesson(26)

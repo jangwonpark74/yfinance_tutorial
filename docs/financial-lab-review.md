@@ -302,13 +302,13 @@ Which search hit denotes the listing you actually meant?
 
 ### 29. Read industry peer weights
 
-How much of the US semiconductor peer group is represented by its largest disclosed firms?
+How do the largest disclosed semiconductor peers compare in a US-region query?
 
 **Saved evidence:** `Leader = 1` = **1.000** (row 1 of 8; captured 2026-11-27T15:22:56+00:00). [Lesson](../lessons/29_industry_peers.html) · [Calculation](../examples/29_industry_peers.py)
 
 **Financial cross-check:** Divide by the largest disclosed industry weight to check relative size. A leader score of one is a normalization, not 100% economic market share or a valuation recommendation.
 
-**Limit:** This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
+**Limit:** The region parameter scopes the request; it does not verify each firm’s domicile. This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
 
 ### 30. Estimate overlap from two top-holdings lists
 
