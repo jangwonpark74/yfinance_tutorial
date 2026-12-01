@@ -10,8 +10,8 @@ def iv_percentages(raw):
     return reported, reported.where(raw > 1e-5)
 
 
-def near_strikes(stock, expiry, width=7, *, reference_side=None):
-    """Choose a shared near-spot slice, optionally using one side's listed strikes."""
+def near_strikes(stock, expiry, width=7, *, reference_side=None, allow_empty_side=False):
+    """Choose nearby listed strikes; accept a one-sided response only by explicit opt-in."""
     chain = stock.option_chain(expiry)
     spot = (chain.underlying or {}).get("regularMarketPrice")
     if not spot or not (0 < spot < float("inf")):
@@ -19,11 +19,15 @@ def near_strikes(stock, expiry, width=7, *, reference_side=None):
     fields = ["strike", "bid", "ask", "volume", "openInterest", "impliedVolatility"]
     sides = []
     for name, table in (("call", chain.calls), ("put", chain.puts)):
+        if allow_empty_side and isinstance(table, pd.DataFrame) and table.empty:
+            continue
         if reference_side is None or name == reference_side:
             lab.check(table)
         part = table.reindex(columns=fields).copy()
         part["Side"] = name
         sides.append(part)
+    if not sides:
+        raise ValueError(f"no option contracts returned for {expiry}")
     rows = pd.concat(sides, ignore_index=True)
     reference = rows if reference_side is None else rows.loc[rows["Side"].eq(reference_side)]
     strikes = reference["strike"]

@@ -1198,6 +1198,35 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
                 run.explore(frame.assign(**changes))
 
+    def test_paired_iv_keeps_reported_side_when_yfinance_returns_empty_table(self):
+        run = lesson(45)
+        stock = run.yf.Ticker("SPY")
+        expiry = "2026-12-04"
+        stock._expirations = {expiry: 1}
+        for side, known, missing in (
+            ("calls", "Call IV %", "Put IV %"), ("puts", "Put IV %", "Call IV %"),
+        ):
+            with self.subTest(side=side):
+                options = {"calls": [], "puts": [], "underlying": {"regularMarketPrice": 100}}
+                options[side] = [{"strike": 100, "impliedVolatility": .25}]
+                with patch.object(run.yf, "Ticker", return_value=stock), patch.object(
+                    stock, "_download_options", return_value=options,
+                ):
+                    rows, _, _ = run.lab.evaluate(run.__file__, run.fetch, run.explore, live=True)
+                    self.assertEqual(rows[known].item(), 25)
+                    self.assertTrue(pd.isna(rows[missing].item()))
+                    self.assertTrue(pd.isna(rows["Put minus call pp"].item()))
+                    self.assertEqual(rows["Pair check"].item(), "Incomplete pair; gap withheld")
+                    with self.assertRaisesRegex(ValueError, "no rows available"):
+                        lesson(44).fetch()
+        with patch.object(run.yf, "Ticker", return_value=stock), patch.object(
+            stock, "_download_options", return_value={
+                "calls": [], "puts": [], "underlying": {"regularMarketPrice": 100},
+            },
+        ):
+            with self.assertRaisesRegex(ValueError, "no option contracts"):
+                run.fetch()
+
     def test_paired_and_term_structure_iv_require_finite_positive_values(self):
         for invalid in (0, -1, np.inf, -np.inf):
             paired = pd.DataFrame(
