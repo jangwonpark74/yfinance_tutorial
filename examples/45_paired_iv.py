@@ -24,6 +24,11 @@ those labels and the same expiry are duplicates, not separate contracts. Reject 
 input rather than averaging their IV or picking the first row. This key assumes
 one underlying and a common deliverable; the example does not merge special
 deliverables or other contract roots into the same key.
+
+An expiry can arrive with no rows for one side of the chain. Keep the
+reported IV on the other side, but leave the gap blank. An empty put
+table does not make put IV zero or prove that puts are not listed.
+If neither side has any rows, there is nothing to compare.
 """
 
 import pandas as pd
@@ -39,7 +44,7 @@ def fetch():
     expiries = stock.options
     if not expiries:
         raise ValueError("no expirations available")
-    return near_strikes(stock, expiries[0])
+    return near_strikes(stock, expiries[0], allow_empty_side=True)
 
 
 def explore(frame):
