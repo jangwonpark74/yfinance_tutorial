@@ -1135,6 +1135,25 @@ class ReviewRegressions(unittest.TestCase):
         result = near_strikes(stock, "2025-03-14", width=1, reference_side="call")
         self.assertEqual(result[["Side", "strike"]].values.tolist(), [["call", 99]])
 
+    def test_iv_term_structure_requires_coherent_recorded_maturities(self):
+        run = lesson(46)
+        frame = pd.DataFrame({
+            "Expiry": ["2025-03-14", "2025-04-04"], "Side": "call", "strike": 100,
+            "Spot": 100, "Days": [7, 28], "Target": [7, 30], "impliedVolatility": [.3, .2],
+        }, index=[5, 5])
+        self.assertEqual(run.explore(frame.iloc[::-1])["Days"].tolist(), [7, 28])
+        for changes, message in (
+            ({"Days": [7, -28]}, "positive whole"),
+            ({"Days": [7, 28.5]}, "positive whole"),
+            ({"Days": [7, float("nan")]}, "positive whole"),
+            ({"Expiry": ["2025-03-14", "2025-04-31"]}, "real expiry"),
+            ({"Days": [7, 27]}, "share a calendar reference date"),
+            ({"Target": [30, 7]}, "short target must expire before"),
+            ({"Target": [7, 7]}, "one expiry per target"),
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                run.explore(frame.assign(**changes))
+
     def test_paired_and_term_structure_iv_require_finite_positive_values(self):
         for invalid in (0, -1, np.inf, -np.inf):
             paired = pd.DataFrame(

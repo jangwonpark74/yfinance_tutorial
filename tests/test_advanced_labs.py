@@ -433,7 +433,7 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(rows.loc[101, 'Screened IV %'], 25)
 
         # The term lesson outputs one call per maturity, not a cross-strike slice.
-        calls.loc[calls['strike'].eq(101), ['Expiry', 'Days', 'Target']] = ['B', 30, 30]
+        calls.loc[calls['strike'].eq(101), ['Expiry', 'Days', 'Target']] = ['2025-02-07', 28, 30]
         term = explore(46, calls).set_index('strike')
         self.assertEqual(term.index.tolist(), [100, 101])
         self.assertTrue(pd.isna(term.loc[100, 'Screened IV %']))
