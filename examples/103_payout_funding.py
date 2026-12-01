@@ -18,6 +18,12 @@ deficit asks where the extra cash came from; it does not prove new debt was issu
 existing cash could fund it. Gross repurchases also do not measure the net change in shares
 outstanding.
 
+A blank, unreadable or nonfinite statement amount is unknown, not zero.
+Negative free cash flow is legitimate. The selected Yahoo payout rows record
+cash paid with a negative sign, so a positive payout entry is withheld rather
+than flipped. If buybacks are unknown but free cash flow and dividends are
+known, the dividend-only cushion is still reportable; the final cushion is not.
+
 Run python examples/103_payout_funding.py --share-count-case to compare identical
 cash amounts with different issue and repurchase prices. Issuing 100 million USD
 at 20 USD per share adds five million shares. Spending the same amount buying
@@ -90,12 +96,13 @@ def fetch():
 
 
 def explore(frame):
-    fcf = frame["FreeCashFlow"] / 1e9
-    # Yahoo presents cash paid as negative. Reject an unexpected sign rather than taking abs().
-    dividends = -frame.CashDividendsPaid.where(frame.CashDividendsPaid <= 0) / 1e9
-    buybacks = (
-        -frame.RepurchaseOfCapitalStock.where(frame.RepurchaseOfCapitalStock <= 0) / 1e9
-    )
+    fields = ["FreeCashFlow", "CashDividendsPaid", "RepurchaseOfCapitalStock"]
+    amounts = frame.reindex(columns=fields).apply(pd.to_numeric, errors="coerce")
+    amounts = amounts.where(np.isfinite(amounts)) / 1e9
+    fcf, dividends, buybacks = (amounts[field] for field in fields)
+    # Yahoo presents cash paid as negative. Mask the opposite sign, not abs().
+    dividends = -dividends.where(dividends.le(0))
+    buybacks = -buybacks.where(buybacks.le(0))
     return frame[["Fiscal end"]].assign(
         **{
             "FCF USD bn": fcf,

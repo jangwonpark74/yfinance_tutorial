@@ -412,6 +412,23 @@ class EquityResearch(unittest.TestCase):
         self.assertTrue(pd.isna(out.at["2024", "Cash left USD bn"]))
         self.assertAlmostEqual(out.at["2025", "Cash left USD bn"], -1)
 
+    def test_payout_coverage_keeps_real_zero_and_withholds_unusable_amounts(self):
+        f = pd.DataFrame({
+            "Fiscal end": ["A", "B", "C", "D", "E"],
+            "FreeCashFlow": [6e9, 6e9, float("inf"), -3e9, 6e9],
+            "CashDividendsPaid": [-4e9, -4e9, -4e9, 0, 4e9],
+            "RepurchaseOfCapitalStock": [float("-inf"), "unavailable", 0, 0, -1e9],
+        })
+        out = explore(103, f).set_index("Fiscal end")
+        self.assertEqual(out.loc[["A", "B"], "After dividend USD bn"].tolist(), [2, 2])
+        self.assertTrue(out.loc[["A", "B"], "Buybacks USD bn"].isna().all())
+        self.assertTrue(out.loc[["A", "B", "C", "E"], "Cash left USD bn"].isna().all())
+        self.assertEqual(out.at["C", "Buybacks USD bn"], 0)
+        self.assertEqual(out.at["D", "Cash left USD bn"], -3)
+        self.assertEqual(out.at["E", "Buybacks USD bn"], 1)
+        missing = explore(103, f.drop(columns="RepurchaseOfCapitalStock"))
+        self.assertTrue(missing["Cash left USD bn"].isna().all())
+
     def test_after_close_beat_can_gap_down_and_missing_open_is_not_bridged(self):
         f = pd.DataFrame(
             {
