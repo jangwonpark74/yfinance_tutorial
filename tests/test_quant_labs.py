@@ -306,6 +306,20 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at[26, "Held for interval"], 0)
         self.assertEqual(rows["Continued exposure missed"].sum(), 3)
 
+    def test_block_placebo_counts_equal_magnitude_draws_in_both_directions(self):
+        rng = np.random.default_rng(5)
+        tail = 100 * np.cumprod(1 + rng.uniform(0, 0.02, 20))
+        prices = np.r_[np.linspace(80, 100, 51), tail]
+        rows = lesson(94).explore(panel({"SPY": prices})).set_index("Statistic")
+        self.assertEqual(rows.at["Observed", "Blocks"], 2)
+
+        # Both blocks are positive, so only all-positive and all-negative
+        # sign draws can be as extreme as the observed total.
+        signs = np.random.default_rng(94).choice([-1, 1], size=(2000, 2))
+        tied = np.count_nonzero(signs[:, 0] == signs[:, 1])
+        self.assertEqual(tied, 1053)
+        self.assertAlmostEqual(rows.at["Observed", "Two-sided p"], (1 + tied) / 2001)
+
     def test_breakout_history_can_differ_after_prices_and_channels_converge(self):
         rows = lesson(85).memory_case()
         self.assertEqual(rows["Initial ceiling"].tolist(), [100, 120])
