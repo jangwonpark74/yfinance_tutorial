@@ -28,6 +28,24 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_live_eps_basis_requires_matching_reported_currency(self):
+        run = lesson(9)
+        for currency, expected, status in (
+            ("USD", 1.0, "Same reported currency"),
+            ("EUR", np.nan, "Reported currencies differ"),
+            (None, np.nan, "Currency unavailable"),
+        ):
+            with self.subTest(currency=currency), patch.object(run.yf, "Ticker") as ticker:
+                gaap = pd.DataFrame({"avg": [1.0], "currency": ["USD"]}, index=["0q"])
+                normalized = pd.DataFrame({"avg": [2.0]}, index=["0q"])
+                if currency is not None:
+                    normalized["currency"] = currency
+                ticker.return_value.get_earnings_estimate.side_effect = [gaap, normalized]
+                report, _, _ = run.lab.evaluate(run.__file__, run.fetch, run.explore, live=True)
+                self.assertEqual(report[["gaap", "normalized"]].iloc[0].tolist(), [1, 2])
+                self.assertEqual(report["Currency check"].item(), status)
+                np.testing.assert_allclose(report["Normalized minus GAAP"], [expected])
+
     def test_first_bars_distinguishes_a_zero_range_from_invalid_prices(self):
         prices = pd.DataFrame({"High": [101, 100, 99, float("inf"), None, "bad", 100],
                                "Low": [99, 100, 101, 99, 99, 99, 0]})
