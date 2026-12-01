@@ -18,6 +18,14 @@ inherits that number from its nearest center, not from its own later payoff. Reo
 state IDs changes nothing if the payoffs move with them; a rare group with one large win,
 however, can have a very fragile entry signal.
 
+Two hundred fifty-two labeled sessions can still contain just one distinct
+feature vector. Even if their average payoff is +20 bp, the data cannot
+identify three separate states. Withhold the replay rather than silently
+trading on the unconditional mean. Check for at least three distinct
+feature vectors and verify that all three fitted groups have training
+members. Passing these checks makes the three-state calculation possible;
+it does not make the groups economically meaningful.
+
 For state \(c\) with \(n_c\) training observations and mean payoff \(\bar r_c\),
 omitting an outcome \(r_j\) while holding assignments fixed yields
 \[
@@ -57,11 +65,16 @@ def fetch():
 
 def decide(train, features):
     cols = ["Vol bp", "Range bp", "Relative volume"]
+    training_features = train[cols]
+    if len(training_features.drop_duplicates()) < 3:
+        raise ValueError("three-state policy needs at least three distinct training feature vectors")
     model = make_pipeline(
         StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=7)
     )
-    labels = model.fit_predict(train[cols])
+    labels = model.fit_predict(training_features)
     payoffs = train.groupby(labels)[tr.Y].mean()
+    if len(payoffs) != 3:
+        raise ValueError("three-state policy needs training members in all three fitted states")
     bp = payoffs.loc[model.predict(features[cols])].to_numpy()
     return bp, bp > tr.HURDLE
 
