@@ -45,6 +45,26 @@ class VolatilityLabs(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(sample.assign(Low=120.))
 
+    def test_range_calendar_distinguishes_a_missing_bar_from_a_closure_and_recovers(self):
+        run = lesson(159)
+        case = run.calendar_case().set_index('Calendar')
+        self.assertEqual(case.Date.nunique(), 1)
+        stats = ['Close vol %', 'Range vol %', 'Close minus range pp']
+        self.assertTrue(case.loc['Missing scheduled bar', stats].isna().all())
+        self.assertTrue(case.loc['Scheduled closure', stats].notna().all())
+        self.assertAlmostEqual(case.loc['Scheduled closure', 'Range vol %'],
+                               100 * np.sqrt(252 / (4 * np.log(2))) * np.log(1.01 / .99))
+
+        dates = pd.bdate_range('2024-06-03', periods=30).strftime('%Y-%m-%d')
+        sample = pd.DataFrame({'Date': dates, 'High': 101., 'Low': 99., 'Close': 100.})
+        audit = run.explore(sample.drop(index=5), expected_sessions=dates[::-1]).set_index('Date')
+        self.assertTrue(audit.loc[dates[24], stats].isna().all())
+        self.assertTrue(pd.isna(audit.loc[dates[25], 'Close vol %']))
+        self.assertTrue(pd.notna(audit.loc[dates[25], 'Range vol %']))
+        self.assertTrue(audit.loc[dates[26], stats].notna().all())
+        with self.assertRaisesRegex(ValueError, 'outside the supplied session calendar'):
+            run.explore(sample, expected_sessions=dates.delete(5))
+
     def test_close_and_range_measures_detect_different_variation(self):
         result = lesson(159).path_case().set_index('Path')
         jump, swing = result.loc['Between-session jumps'], result.loc['Intraday swings']
