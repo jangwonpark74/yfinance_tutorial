@@ -17,6 +17,9 @@ printed before the exchange suffix. The unit is KRW for one share of the stock o
 the fund. A cheaper fund unit does not mean a cheaper portfolio of companies: an issuer could
 split every unit in two and halve the quoted price without changing the value held. Preserve
 the identifier as text and use changes within each series to compare performance.
+Require one price row per real session date and one column per exact symbol before
+reshaping. Otherwise the long table could give two closes for one listing on one
+date. Do not resolve a conflict by keeping the first row or choosing the larger price.
 
 The optional synthetic case turns the long table into a close-of-session
 position report. On the requested date, two shares with a valid 100,000 KRW
@@ -25,8 +28,11 @@ units have a last observed mark of 40,000 KRW each from the prior session.
 A mixed-date reference adds to 320,000 KRW, but the same-session portfolio
 value is unknown, not 200,000 KRW or 320,000 KRW. Report quote dates and
 coverage alongside the reference, and never take a later close to repair an
-earlier report. The close date is a session label; it does not prove when the
-provider delivered the record or whether it was executable.
+earlier report. The position input must have one quantity per listing. If a book
+keeps several lots, reconcile their quantities upstream and pass the total for that
+listing; a duplicated row may be a copying error, not another lot. The close date
+is a session label; it does not prove when the provider delivered the record or
+whether it was executable.
 
 Run `uv run --offline --no-sync python examples/31_korean_listings.py --mark-case`
 and reconcile the known subtotal, strict total and mixed-date reference.
@@ -56,8 +62,15 @@ def fetch():
     return lab.dated(lab.check(raw)["Close"].reindex(columns=symbols))
 
 
+def listing_panel(frame):
+    """Require a unique listing/session key before reshaping or valuing."""
+    if not frame.columns.is_unique:
+        raise ValueError("need one column per Yahoo symbol")
+    return lab.daily_panel(frame)
+
+
 def explore(frame):
-    return frame.melt(
+    return listing_panel(frame).reset_index().melt(
         id_vars="Date", var_name="Yahoo symbol", value_name="Close KRW"
     ).sort_values(["Date", "Yahoo symbol"], ascending=[False, True])
 
@@ -66,7 +79,9 @@ def closing_snapshot(frame, holdings, session):
     """Separate same-session valuation from a last-known, potentially stale reference."""
     if not lab.valid_session_dates(pd.Series([session])).iloc[0]:
         raise ValueError("session must be an ISO YYYY-MM-DD date")
-    panel = lab.daily_panel(frame).reindex(columns=holdings.index)
+    if not holdings.index.is_unique:
+        raise ValueError("need one position quantity per Yahoo symbol")
+    panel = listing_panel(frame).reindex(columns=holdings.index)
     eligible = panel.loc[:session].apply(pd.to_numeric, errors="coerce")
     usable = lab.usable_prices(eligible)
     current = usable.reindex([session]).iloc[0]

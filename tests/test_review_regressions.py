@@ -99,6 +99,29 @@ class ReviewRegressions(unittest.TestCase):
         np.testing.assert_allclose(rows["Ending value counted USD"], [102, 102, 100, 98])
         np.testing.assert_allclose(rows["Return %"], [2, 2, 0, -2])
 
+    def test_korean_prices_and_position_quantities_need_unambiguous_listing_keys(self):
+        module = lesson(31)
+        date = "2025-02-12"
+        frame = pd.DataFrame({"Date": [date], "005930.KS": [100_000], "005935.KS": [100_000]})
+        watchlist = module.explore(frame)
+        self.assertEqual(watchlist["Yahoo symbol"].tolist(), ["005930.KS", "005935.KS"])
+        holdings = pd.Series({"005930.KS": 2, "005935.KS": 1})
+        _, totals = module.closing_snapshot(frame, holdings, date)
+        self.assertEqual(totals["Same-session portfolio value KRW"], 300_000)
+        repeated = pd.Series([2, 2], index=["005930.KS", "005930.KS"])
+        with self.assertRaisesRegex(ValueError, "one position quantity"):
+            module.closing_snapshot(frame, repeated, date)
+        for bad, error in (
+            (pd.concat([frame, frame]), "unique observed session dates"),
+            (frame.assign(Date="2025-02-30"), "unique observed session dates"),
+            (pd.concat([frame, frame[["005930.KS"]]], axis=1), "one column per Yahoo symbol"),
+        ):
+            with self.subTest(error=error):
+                with self.assertRaisesRegex(ValueError, error):
+                    module.explore(bad)
+                with self.assertRaisesRegex(ValueError, error):
+                    module.closing_snapshot(bad, holdings, date)
+
     def test_korean_close_report_separates_current_total_from_last_mark_reference(self):
         marks, totals = lesson(31).mark_case()
         self.assertEqual(marks.index.tolist(), ["005930.KS", "069500.KS"])
