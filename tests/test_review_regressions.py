@@ -614,6 +614,31 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows.loc["Infinite"].isna().all())
         self.assertTrue(mod.explore(raw.drop(columns="SPY"))["Tilt pp"].isna().all())
 
+    def test_nearest_call_strikes_never_fill_with_missing_or_invalid_strikes(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        mod = lesson(11)
+        path = mod.__file__
+        calls = pd.DataFrame({
+            "contractSymbol": ["A", "B", "No strike", "C"],
+            "strike": [95, 100, np.nan, 105], "bid": [2, 2, 2, 1],
+            "ask": [4, np.nan, 4, 2], "impliedVolatility": 0.2,
+        })
+        stock = SimpleNamespace(options=["2030-01-18"])
+        stock.option_chain = unittest.mock.Mock(return_value=SimpleNamespace(
+            underlying={"regularMarketPrice": 100}, calls=calls))
+        with patch.object(mod.yf, "Ticker", return_value=stock), patch.object(mod.yf, "set_tz_cache_location"):
+            rows, _, _ = mod.lab.evaluate(path, mod.fetch, mod.explore, live=True)
+            self.assertEqual(rows.strike.tolist(), [95.0, 100.0, 105.0])
+            self.assertEqual(rows.contractSymbol.tolist(), ["A", "B", "C"])
+            self.assertTrue(pd.isna(rows.set_index("contractSymbol").at["B", "Mid USD"]))
+            stock.option_chain.return_value.calls = calls.assign(strike=[95, -5, np.inf, 0])
+            self.assertEqual(mod.fetch().strike.tolist(), [95.0])
+            stock.option_chain.return_value.calls = calls.assign(strike=[True, np.nan, np.inf, 0])
+            with self.assertRaisesRegex(ValueError, "no valid call strikes"):
+                mod.fetch()
+
     def test_weekly_bars_keep_incomplete_fields_unknown(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],
