@@ -1,22 +1,33 @@
 r"""Compare two tickers on the same dates
 
-How do you turn a multi-ticker download into comparable return columns?
+If Monday’s adjusted close is $100 and Tuesday’s is $105, the one-session
+return is 5%. If Tuesday’s price is missing, what can you say about Tuesday’s
+return or Wednesday’s?
 
-Request SPY and QQQ together. With group_by="column", selecting Adj Close removes the field level of the column index.
-Reindex to the requested tickers so an absent symbol remains visible as a missing column. Keep Yahoo’s union of dates.
-Compute changes within each column with filling disabled. A missing price or missing prior observation means an unknown change.
+Download SPY and QQQ together. Keep one adjusted-close column for each fund.
+Calculate each fund’s percentage change from the previous row. Keep the input
+prices next to their returns so you can see which numbers each return used.
 
-Add IWM to the symbol list and rerun live. Which rows have prices but no measurable one-session change?
+Run the offline --alignment-case. Find the missing Tuesday price for fund B.
+Why can fund A still have a Tuesday return when fund B cannot?
 
-Do not drop incomplete rows before calculating changes: doing so can silently turn a multi-session move into a one-session return.
+A blank return is unknown, not 0%. Do not remove incomplete dates before
+calculating returns.
 
 Theory
 ------
-A return belongs to a pair of prices. If one fund has closes on Monday and Wednesday but no
-Tuesday close, its Wednesday-to-Monday ratio measures two intervals, not Wednesday’s daily
-move. Computing each column’s change before comparing funds keeps both affected one-day
-returns unknown without throwing away the other fund’s valid prices. That matters when the
-next calculation averages returns across the same day.
+For each fund, a one-session return compares today’s adjusted close with the
+previous session’s adjusted close. On the shared grid, keep Tuesday even when
+only one fund reported a price. If fund B is missing Tuesday’s close, both
+Tuesday’s and Wednesday’s one-session returns for B are unknown. Fund A’s
+returns are unaffected.
+
+The download groups columns by price field and then ticker. Selecting
+`panel["Adj Close"]` leaves the ticker columns; `reindex(columns=SYMBOLS)`
+keeps a requested ticker visible even if its entire column is missing.
+After sorting the dates, `pct_change(fill_method=None)` compares consecutive
+rows without filling price gaps. It returns a fraction; multiply by 100 to
+display a percentage.
 
 The optional synthetic case uses four consecutive sessions on one shared
 calendar. The Tuesday price is missing for B only. Differencing first
@@ -63,8 +74,10 @@ def fetch():
 
 def explore(frame):
     prices = lab.daily_panel(frame)
-    changes = lab.usable_prices(prices).pct_change(fill_method=None).mul(100).add_suffix(" change %")
-    return prices.join(changes).reset_index()
+    usable = lab.usable_prices(prices)
+    returns = usable.pct_change(fill_method=None)
+    percent = (100 * returns).add_suffix(" change %")
+    return prices.join(percent).reset_index()
 
 
 def alignment_case():
@@ -81,7 +94,7 @@ def alignment_case():
     misleading = explore(complete).set_index("Date")[returns]
     misleading.columns = ["A drop-first %", "B drop-first %"]
     misleading["Drop-first prior date"] = misleading.index.to_series().shift()
-    return proper.join(misleading)
+    return frame.set_index("Date").add_suffix(" close").join(proper).join(misleading)
 
 
 if __name__ == "__main__":

@@ -83,6 +83,8 @@ class ReviewRegressions(unittest.TestCase):
 
     def test_batch_returns_do_not_bridge_a_missing_price_before_pairing(self):
         rows = lesson(3).alignment_case()
+        self.assertTrue(pd.isna(rows.at["2025-02-04", "B close"]))
+        self.assertEqual(rows.at["2025-02-05", "B close"], 121)
         np.testing.assert_allclose(rows["A session %"], [np.nan, 5, 0, 10])
         np.testing.assert_allclose(rows["B session %"], [np.nan, np.nan, np.nan, 10])
         np.testing.assert_allclose(rows["A drop-first %"], [np.nan, np.nan, 5, 10])
