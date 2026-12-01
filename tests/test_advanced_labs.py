@@ -194,6 +194,30 @@ class AdvancedLabs(unittest.TestCase):
                 explore(8, f.iloc[:1].assign(end=wrong))
         self.assertTrue(pd.isna(explore(8, f.iloc[:1].assign(end=None))['Regular hours'].iloc[0]))
 
+    def test_live_session_evaluation_keeps_a_missing_provider_close_blank(self):
+        from unittest.mock import patch
+
+        path = next(EXAMPLES.glob("08_*.py"))
+        example = load(path)
+        zone = "America/New_York"
+        periods = pd.DataFrame({
+            "start": [pd.Timestamp("2026-11-25 09:30", tz=zone),
+                      pd.Timestamp("2026-11-27 09:30", tz=zone)],
+            "end": [pd.Timestamp("2026-11-25 16:00", tz=zone), pd.NaT],
+        }, index=pd.DatetimeIndex(["2026-11-25", "2026-11-27"], tz=zone))
+        with patch.object(example.yf, "Ticker") as ticker, patch.object(example.yf, "set_tz_cache_location"):
+            ticker.return_value.get_history_metadata.return_value = {
+                "exchangeTimezoneName": zone, "tradingPeriods": periods,
+            }
+            rows, _, mode = example.lab.evaluate(path, example.fetch, example.explore, live=True)
+        ticker.assert_called_once_with("SPY")
+        self.assertEqual(mode, "Live Yahoo request")
+        self.assertEqual(rows.Date.tolist(), ["2026-11-25", "2026-11-27"])
+        self.assertEqual(rows.iloc[0]["Regular hours"], 6.5)
+        self.assertEqual(rows.iloc[0]["Seoul close"], "2026-11-26T06:00:00+09:00")
+        self.assertEqual(rows.iloc[1]["Seoul open"], "2026-11-27T23:30:00+09:00")
+        self.assertTrue(rows.iloc[1][["end", "Seoul close", "Regular hours"]].isna().all())
+
     def test_seoul_clock_rolls_forward_without_relabeling_the_new_york_session(self):
         dates = ['2025-02-03', '2025-07-07']
         frame = pd.DataFrame({
