@@ -13,6 +13,7 @@ from sklearn.linear_model import Ridge
 
 import quant_input as q
 from sector_replay import SECTORS, load_panel
+from trade_replay import complete_positive
 
 FEATURES = ['Prior momentum', 'Recent return', 'Realized risk', 'Relative volume']
 ESTIMATORS = ['Ridge', 'Stumps', 'Boosting']
@@ -23,8 +24,7 @@ def dataset(frame):
     """One row per sector and completed week; return labels start one close after the signal."""
     price = frame.pivot(index='Date', columns='Ticker', values='Adj Close').sort_index()
     volume = frame.pivot(index='Date', columns='Ticker', values='Volume').reindex_like(price)
-    if (set(price.columns) != set(SECTORS) or not np.isfinite(price).all().all()
-            or not np.isfinite(volume).all().all() or (price <= 0).any().any() or (volume <= 0).any().any()):
+    if set(price.columns) != set(SECTORS) or not complete_positive(price) or not complete_positive(volume):
         raise ValueError('need a complete positive 11-sector price and volume panel')
     idx = price.index.to_series()
     last = idx.groupby(pd.to_datetime(idx).dt.to_period('W-FRI')).last()

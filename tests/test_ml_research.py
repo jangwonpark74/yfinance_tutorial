@@ -18,6 +18,16 @@ class ResearchCapstone(unittest.TestCase):
         cls.rows = research.dataset(cls.panel)
         cls.results = research.experiment(cls.rows)
 
+    def test_nullable_prices_or_volume_cannot_silently_remove_research_weeks(self):
+        for field in ("Adj Close", "Volume"):
+            panel = self.panel.copy()
+            panel[field] = panel[field].astype("Float64")
+            missing = panel.Date.eq("2025-06-03") & panel.Ticker.eq("XLK")
+            self.assertEqual(missing.sum(), 1)
+            panel.loc[missing, field] = pd.NA
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "complete positive"):
+                self.research.dataset(panel)
+
     def test_label_clock_and_future_price_cannot_change_decisions(self):
         r = self.research
         p = self.results['predictions']
