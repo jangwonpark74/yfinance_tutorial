@@ -1426,6 +1426,18 @@ class QuantLabs(unittest.TestCase):
                                    report["Traded notional per 100"] * .0025)
         np.testing.assert_allclose(report["One-way fee bp"], [25, 25])
 
+    def test_walkforward_liquidation_charges_current_risky_value_only(self):
+        rows = lesson(100).liquidation_case().set_index("Endpoint")
+        marked = rows.loc["Marked, still invested"]
+        sold = rows.loc["Sold at final mark"]
+        self.assertAlmostEqual(marked["Ending wealth"], 124.375)
+        self.assertEqual(marked["Terminal sale fee"], 0)
+        self.assertAlmostEqual(sold["Terminal sale notional"], 74.625)
+        self.assertAlmostEqual(sold["Terminal sale fee"], 0.74625)
+        self.assertAlmostEqual(sold["Ending wealth"], 123.62875)
+        self.assertAlmostEqual(marked["Ending wealth"] - sold["Ending wealth"],
+                               sold["Terminal sale fee"])
+
     def test_trade_signals_and_walkforward_weights_use_only_available_data(self):
         shock = np.tile([0.012, -0.007, 0.004, -0.005], 50)
         f = panel(

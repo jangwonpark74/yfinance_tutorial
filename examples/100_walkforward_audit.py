@@ -25,7 +25,23 @@ account’s opening wealth before that trade’s fee, then add those notionals. 
 At 10 bp the fees on those exits are 0.15 and 0.05, respectively. The sum of paid
 fees is not the terminal return drag: that difference also includes the return
 that would have accrued on the cash used to pay fees.
+
+The scorecard ends at the last close with holdings marked to market. It does not sell
+them or charge a liquidation fee. Run the optional fictional case to audit an alternative
+endpoint: start with 100, allocate half to one risky asset, and let that asset gain 50%.
+A 100 bp fee on the initial risky purchase costs 0.50. After the gain, wealth is 124.375,
+of which 74.625 is risky. A hypothetical liquidation at the final mark charges the same
+rate on the risky value, not on the original allocation or on the cash already held:
+\[
+W_{\mathrm{cash}}=W_{\mathrm{mark}}-c\,V_{\mathrm{risky}}
+=124.375-0.01(74.625)=123.62875.
+\]
+The extra ledger row processes the sale at unchanged prices; it is not an extra market
+return. The final mark is an assumed fill for this comparison, not a claim that a sell
+order could be placed after observing that close or filled there without market impact.
 """
+
+import sys
 
 import pandas as pd
 import lab
@@ -90,5 +106,26 @@ def explore(frame, *, cost_bps=10):
     return pd.DataFrame(rows)
 
 
+def liquidation_case():
+    """Compare the same synthetic path marked open and hypothetically sold at the mark."""
+    returns = pd.DataFrame({"Risky": [0.5, 0.0]}, index=["Mark", "Settle"])
+    target = pd.DataFrame({"Risky": [0.5]}, index=["Mark"])
+    liquidate = pd.DataFrame({"Risky": [0.5, 0.0]}, index=returns.index)
+    cost_bps = 100
+    marked = q.account(returns.iloc[:1], target, cost_bps)
+    closed = q.account(returns, liquidate, cost_bps, trade_legs=True)
+    marked_wealth = 100 * (1 + marked.Net).prod()
+    cash = 100 * (1 + closed.Net).prod()
+    sale = marked_wealth * closed.Sold.at["Settle"]
+    return pd.DataFrame([
+        ("Marked, still invested", marked_wealth, 0.0, 0.0),
+        ("Sold at final mark", cash, sale, sale * cost_bps / 10_000),
+    ], columns=["Endpoint", "Ending wealth", "Terminal sale notional", "Terminal sale fee"])
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--liquidation-case"]:
+        print("Original synthetic data: marked wealth versus cash after selling.")
+        print(liquidation_case().to_string(index=False, float_format=lambda x: f"{x:.5f}"))
+    else:
+        lab.run(__file__, fetch, explore)
