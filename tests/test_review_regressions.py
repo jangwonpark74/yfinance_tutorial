@@ -899,6 +899,24 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(bad["Reconstruction status"], "Missing close pair")
         self.assertTrue(pd.isna(bad["Cash-inclusive return %"]))
 
+    def test_dividend_lesson_compares_price_series_independently(self):
+        frame = pd.DataFrame({
+            "Date": ["2025-03-20", "2025-03-18", "2025-03-19", "2025-03-21"],
+            "Close": [None, 100, 98, 99],
+            "Adj Close": [99, 98, 98, 99],
+            "Dividends": [0, 0, 2, 0],
+            "Stock Splits": 0,
+        })
+        rows = lesson(2).explore(frame).set_index("Date")
+        ex_date = rows.loc["2025-03-19"]
+        self.assertAlmostEqual(ex_date["Close change %"], -2)
+        self.assertEqual(ex_date["Adj Close change %"], 0)
+        self.assertEqual(ex_date["Cash-inclusive return %"], 0)
+        self.assertTrue(rows.loc["2025-03-20":, "Close change %"].isna().all())
+        self.assertTrue(rows.loc["2025-03-20":, "Cash-inclusive return %"].isna().all())
+        self.assertAlmostEqual(rows.at["2025-03-20", "Adj Close change %"], 100 / 98)
+        self.assertEqual(rows.at["2025-03-21", "Adj Close change %"], 0)
+
     def test_equal_quote_spreads_do_not_imply_equal_filled_cost_or_quantity(self):
         rows = lesson(43).depth_case()
         self.assertEqual(rows[["Bid", "Ask", "Requested"]].values.tolist(), [[4.9, 5.1, 10]] * 3)
