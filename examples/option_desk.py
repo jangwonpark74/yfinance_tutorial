@@ -118,9 +118,10 @@ def book(frame):
     spot_date = stamp.astimezone(NY).date()
     if not 0 <= (date.fromisoformat(as_of) - spot_date).days <= 4:
         raise ValueError('underlying reference is future-dated or more than four calendar days old')
-    # An all-null column in an edited JSON tape has no inferred numeric dtype.
+    # An unreadable quote field is unavailable, not zero. An unreadable IV alone
+    # must not discard an otherwise usable premium.
     for field in ('bid', 'ask', 'impliedVolatility'):
-        rows[field] = pd.to_numeric(rows[field])
+        rows[field] = pd.to_numeric(rows[field], errors='coerce')
     valid = rows.bid.gt(0) & rows.ask.ge(rows.bid) & rows.ask.lt(np.inf)
     rows[['bid', 'ask']] = rows[['bid', 'ask']].where(valid, axis=0)
     _, iv = iv_percentages(rows.impliedVolatility)

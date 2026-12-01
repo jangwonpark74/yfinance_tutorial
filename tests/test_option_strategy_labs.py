@@ -110,6 +110,34 @@ class OptionStrategyLabs(unittest.TestCase):
                 else:
                     self.assertTrue(rows['Up case P/L USD'].isna().all())
 
+    def test_unreadable_input_only_withholds_dependent_option_or_rv_values(self):
+        run = lesson(162).explore
+        tape = practice_frame(162)
+        baseline = run(tape)
+        atm_put = tape.Side.eq('put') & tape.strike.eq(baseline['Strike USD'].iat[0])
+        close = tape.loc[tape.Side.eq('close')].sort_values('Date').index[1]
+
+        bad_iv = run(tape.assign(impliedVolatility=tape.impliedVolatility.astype(object)
+                                 .mask(atm_put, 'unavailable')))
+        self.assertTrue(bad_iv['ATM IV %'].isna().all())
+        for field in ('Trailing RV %', 'Straddle debit USD', 'Up case P/L USD'):
+            pd.testing.assert_series_equal(bad_iv[field], baseline[field])
+        bad_bid = run(tape.assign(bid=tape.bid.astype(object).mask(atm_put, 'unavailable')))
+        self.assertTrue(bad_bid['Straddle debit USD'].isna().all())
+        pd.testing.assert_series_equal(bad_bid['Trailing RV %'], baseline['Trailing RV %'])
+
+        closes = tape.Close.astype(object)
+        closes.at[close] = 'unavailable'
+        bad_close = run(tape.assign(Close=closes)).set_index('RV window')
+        self.assertEqual(bad_close.at[20, 'Usable returns'], 18)
+        self.assertTrue(pd.isna(bad_close.at[20, 'Trailing RV %']))
+        self.assertEqual(bad_close.at[10, 'Trailing RV %'], baseline['Trailing RV %'].iat[0])
+        pd.testing.assert_series_equal(bad_close['ATM IV %'].reset_index(drop=True), baseline['ATM IV %'])
+
+        # A bad selected leg still cannot produce a straddle ticket.
+        with self.assertRaisesRegex(ValueError, 'no usable two-sided put quote'):
+            lesson(163).explore(tape.assign(bid=tape.bid.astype(object).mask(atm_put, 'unavailable')))
+
     def test_straddle_uses_two_asks_and_two_fees_and_never_last_or_mid(self):
         run = lesson(163).explore
         tape = chain()
