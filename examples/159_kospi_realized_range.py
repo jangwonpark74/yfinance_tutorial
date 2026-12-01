@@ -3,9 +3,9 @@ r"""What does the daily range miss about KOSPI volatility?
 Could a Korean equity index have a flat intraday range every day and still expose an overnight holder to risk? Compare two backward-looking measures on the broad KOSPI Composite.
 
 Download daily high, low and close levels for the KOSPI Composite (^KS11), not the KOSPI 200 or its volatility index.
-Compare the sample standard deviation of 20 close-to-close log returns with Parkinson’s estimator from the same 20 sessions’ high–low ranges. Annualize both on a 252-session convention.
+Compare 20 close-to-close log returns with Parkinson’s estimator from the corresponding 20 high–low ranges. Annualize both on a 252-session convention.
 
-Make every high and low equal to that day’s close, but alternate closes between 100 and 110. Predict each estimate before replaying your altered input. Then run --path-case to see the opposite: flat closes but visible intraday movement.
+Make every high and low equal to that day’s close, but alternate closes between 100 and 110. Predict each estimate before replaying your altered input. Run --path-case to see the opposite: flat closes but visible intraday movement. Run --calendar-case to see why a missing bar and a market closure are not the same.
 
 Intraday ranges do not observe a jump between yesterday’s close and today’s open. Neither historical estimator is the option-implied VKOSPI, which refers to a different underlying, the KOSPI 200.
 
@@ -27,6 +27,15 @@ A close investor sees the between-session jumps; an intraday risk limit must als
 account for moves that reverse before the close. Neither estimate tells you the
 order in which that day's high and low occurred, and their difference is not a
 separate estimate of overnight variance.
+
+Without an independent trading calendar, the replay uses observed dates. A bar
+omitted entirely can make a two-session price change look like a one-session return.
+In the fictional calendar case the observations are identical. If the omitted date
+was a scheduled session, keep the blank row: two adjacent close returns and one
+high–low range are unavailable. If the market was scheduled to be closed, no bar
+was due; the next available close is the next session's close. For an audit, supply
+all exchange session dates for the analysis span, including the preceding close.
+Do not build that list from the received bars.
 """
 import sys
 
@@ -45,10 +54,15 @@ def fetch():
     return vol.captured_window(lab.dated(lab.check(bars)), 'High', 'Low', 'Close')
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
     p = vol.levels(frame, 'High', 'Low', 'Close')
+    if expected_sessions is not None:
+        sessions = lab.daily_panel(pd.DataFrame({'Date': expected_sessions})).index
+        if not p.index.isin(sessions).all():
+            raise ValueError('observed bar outside the supplied session calendar')
+        p = p.reindex(sessions)
     if len(p) < 21 or ((p.High < p.Low) | (p.High < p.Close) | (p.Close < p.Low)).any():
-        raise ValueError('need 21 or more observed sessions with consistent high, low and close levels')
+        raise ValueError('need at least 21 session rows and consistent reported high, low and close levels')
     close_r = np.log(p.Close).diff()
     range_var = np.log(p.High / p.Low).pow(2) / (4 * np.log(2))
     estimates = pd.DataFrame({'Close vol %': 100 * np.sqrt(252) * close_r.rolling(20).std(ddof=1),
@@ -70,9 +84,26 @@ def path_case():
                      ignore_index=True)[['Path', 'Close vol %', 'Range vol %', 'Close minus range pp']]
 
 
+def calendar_case():
+    """Identical bars interpreted against two different fictional calendars."""
+    dates = pd.bdate_range('2024-06-03', periods=22).strftime('%Y-%m-%d')
+    close = np.resize([100., 101.], len(dates))
+    bars = pd.DataFrame({'Date': dates, 'High': close * 1.01,
+                         'Low': close * 0.99, 'Close': close}).drop(index=5)
+    scenarios = [('Missing scheduled bar', dates), ('Scheduled closure', dates.delete(5))]
+    return pd.concat(
+        [explore(bars, expected_sessions=sessions).tail(1).assign(Calendar=label)
+         for label, sessions in scenarios], ignore_index=True
+    )[['Calendar', 'Date', 'Close vol %', 'Range vol %', 'Close minus range pp']]
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--path-case']:
         print('Original synthetic teaching data | two fictional OHLC tapes')
         print(path_case().to_string(index=False, float_format='{:.3f}'.format))
+    elif sys.argv[1:] == ['--calendar-case']:
+        print('Original synthetic teaching data | identical bars, different fictional calendars')
+        print(calendar_case().to_string(index=False, na_rep='unavailable',
+                                        float_format='{:.3f}'.format))
     else:
         lab.run(__file__, fetch, explore)
