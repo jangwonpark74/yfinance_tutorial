@@ -7,7 +7,7 @@ Rebalance to equal weight every 21 observations and reconcile purchases and sale
 
 Replace both asset return paths with the same series. What turnover remains after inception?
 
-These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. The no-fee cash draw measures net purchases, not trading costs.
+These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. A close-to-close replay cannot size a trade at the next open.
 
 Theory
 ------
@@ -30,6 +30,22 @@ The account is now 45/46/9, not the submitted 45/55/0. Gross traded is 21%, half
 risky turnover is 10.5%, matched notional is 6%, and cash rises by 9%. Half the absolute
 weight change including cash is 15%, a different measure from the order cap. The
 unfilled buy is canceled in this snapshot; do not infer real fills from daily bars.
+
+**Worked case: overnight drift changes order size.** Run `--overnight-case`.
+Start with $60 in A and $40 in B at the close. The target is 50/50. At that
+close the rebalance would sell $10 of A and buy $10 of B. If it waits until
+the open and A rises 10% overnight while B is flat, the unchanged holdings
+are worth $66 and $40. The new target is $53 per holding, so the orders are
+$13 on each side. Gross traded is $26, or about 24.53% of the $106 pre-trade
+portfolio, not 26%. Both scenarios assume full fills, fractional shares
+and no costs; they are not executable quotations.
+
+The default close-to-close replay applies target weights at the start of
+each modeled return interval, before that interval's price move. Its row
+date labels the close that ends the interval, not a fill date or time. A
+next-open sizing calculation must first mark the old shares at the open;
+it cannot be reconstructed from the closing bars alone. In either replay
+a positive cash draw is net buying, not a fee.
 """
 
 import sys
@@ -115,9 +131,28 @@ def execution_case(sell_capacity=15.0, buy_capacity=6.0):
     ])
 
 
+def overnight_case():
+    """Reconcile the same 50/50 target under two fictional rebalance clocks."""
+    close_values = pd.Series({"A": 60.0, "B": 40.0})
+    open_values = close_values * pd.Series({"A": 1.10, "B": 1.0})
+    rows = []
+    for clock, before in (("Previous close", close_values), ("Next open", open_values)):
+        wealth = before.sum()
+        target = wealth / 2
+        sold, bought = before["A"] - target, target - before["B"]
+        rows.append({"Rebalance": clock, "A before USD": before["A"], "B before USD": before["B"],
+                     "Pre-trade NAV USD": wealth, "Target each USD": target, "Sold USD": sold,
+                     "Bought USD": bought, "Gross traded USD": sold + bought,
+                     "Gross traded %": 100 * (sold + bought) / wealth})
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--execution-case"]:
         print("Synthetic execution case: sold first; remaining orders canceled.")
         print(execution_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--overnight-case"]:
+        print("Original synthetic data: the same target before and after overnight drift.")
+        print(overnight_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

@@ -702,6 +702,18 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "six observed closes"):
             run(sample.iloc[:5])
 
+    def test_turnover_base_and_order_size_change_after_overnight_drift(self):
+        case = lesson(95).overnight_case().set_index("Rebalance")
+        close, opened = case.loc["Previous close"], case.loc["Next open"]
+        self.assertEqual((close["Sold USD"], close["Bought USD"], close["Gross traded %"]),
+                         (10, 10, 20))
+        self.assertEqual((opened["Pre-trade NAV USD"], opened["Target each USD"]), (106, 53))
+        self.assertEqual((opened["Sold USD"], opened["Bought USD"], opened["Gross traded USD"]),
+                         (13, 13, 26))
+        self.assertAlmostEqual(opened["Gross traded %"], 100 * 26 / 106)
+        np.testing.assert_allclose(case["A before USD"] - case["Sold USD"], case["Target each USD"])
+        np.testing.assert_allclose(case["B before USD"] + case["Bought USD"], case["Target each USD"])
+
     def test_turnover_cap_applies_to_orders_but_only_fills_change_holdings(self):
         run = lesson(95).execution_case
         choices = run().set_index("Stage")
