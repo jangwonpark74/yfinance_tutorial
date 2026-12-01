@@ -26,6 +26,15 @@ class TailRiskLabs(unittest.TestCase):
         # Changing to 7% of 100 days must not admit an eighth day through float rounding.
         self.assertEqual(empirical_tail(np.arange(1, 101), alpha=0.07)[0], 94.)
 
+    def test_short_history_can_allocate_all_es_weight_to_one_day(self):
+        case = lesson(55).sample_size_case().set_index("Observations")
+        self.assertEqual(case.index.tolist(), [10, 20, 40])
+        np.testing.assert_allclose(case["Tail mass (days)"], [0.5, 1, 2])
+        np.testing.assert_allclose(case["Worst loss %"], 12)
+        np.testing.assert_allclose(case["Second-worst loss %"], 4)
+        np.testing.assert_allclose(case["Worst day share of ES weight %"], [100, 100, 50])
+        np.testing.assert_allclose(case["Exact ES %"], [12, 12, 8])
+
     def test_tied_tail_attribution_does_not_predict_reallocation(self):
         result = lesson(154).reweight_case().set_index('Allocation')
         np.testing.assert_allclose(result['SPY weight %'], [59, 60, 61])
