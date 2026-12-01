@@ -28,6 +28,13 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_first_bars_distinguishes_a_zero_range_from_invalid_prices(self):
+        prices = pd.DataFrame({"High": [101, 100, 99, float("inf"), None, "bad", 100],
+                               "Low": [99, 100, 101, 99, 99, 99, 0]})
+        rows = lesson(1).explore(prices)
+        pd.testing.assert_frame_equal(rows.drop(columns="Range USD"), prices)
+        np.testing.assert_allclose(rows["Range USD"], [2, 0] + [np.nan] * 5)
+
     def test_common_base_can_reverse_rank_on_the_same_end_date(self):
         case = lesson(36).anchor_case()
         self.assertEqual(case["Start date"].tolist(), ["2025-02-03", "2025-02-04"])
