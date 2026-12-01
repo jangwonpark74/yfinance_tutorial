@@ -135,7 +135,7 @@ READINGS = {
         'For {Symbol}, compare the raw fund fractions {SPY} and {QQQ}. The smaller contributes {Shared weight %}% of shared exposure. Including preceding disclosed matches gives {Cumulative overlap %}% so far; holdings outside these lists could add more.', 2),
     '31_korean_listings': Reading(
         'Treat the six-digit codes and `.KS` suffixes as strings, not numbers: leading zeros identify these listings. Selecting Close leaves one price column per requested symbol. Reindexing keeps both identifiers even on dates where only one price is available.',
-        '`melt(id_vars="Date")` changes the shape, not the prices: a date with two ticker columns becomes two rows sharing that date. The old column name becomes Yahoo symbol and the cell becomes Close KRW. Sorting newest first does not skip a row simply because its close is missing.',
+        'Check for one row per valid date and one column per symbol first. Then `melt(id_vars="Date")` changes the shape, not the prices: two ticker columns become two rows sharing the date. The old column name becomes Yahoo symbol and the cell becomes Close KRW. Sorting newest first does not skip a row simply because its close is missing.',
         'On {Date}, {Yahoo symbol} has a reported close of {Close KRW} KRW per unit. Another row with the same date but a different symbol is a different instrument, not a duplicate close.', 3),
     '32_fx_translation': Reading(
         'The two Close columns have different units. One is KRW per Samsung share; `KRW=X` is KRW per US dollar. Their date labels are aligned in one frame without an instruction to fill missing prices from earlier dates.',
