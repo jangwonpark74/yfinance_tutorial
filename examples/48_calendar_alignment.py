@@ -3,7 +3,7 @@
 Which US and Korean prices actually coexist on the same date label?
 
 Request SPY and the KODEX 200 ETF across a fixed window spanning US Thanksgiving.
-Keep the union of provider date labels. Record whether each market supplied a price on that row.
+Keep the union of provider date labels and validate one row per calendar date. Record whether each market supplied a usable price.
 Separate paired, US-only and Korea-only observations; never forward-fill to manufacture a match.
 
 Compare with an inner join. Which dates disappear and what information about coverage disappears with them? Run --asof-case to compare same-date, close-time and data-availability joins. Run --revision-case to replay delayed corrections.
@@ -18,6 +18,11 @@ available to someone at today’s Korean close. On a one-sided date, a blank cou
 either a holiday or unavailable data. Forward-filling would turn that ambiguity into a zero
 return and could make the two markets appear less volatile or shift their apparent lead–lag
 relation.
+
+Require unique, real dates in YYYY-MM-DD format before counting coverage.
+Duplicate rows can otherwise count the same date twice, and invalid dates
+cannot identify a market session. Sort valid rows chronologically, but do
+not infer whether either exchange was open from the date label alone.
 
 Coverage counts only positive, finite price levels. A zero, negative or nonnumeric
 provider value does not make a pair. Keep the original cells visible for audit;
@@ -72,6 +77,7 @@ def fetch():
 
 
 def explore(frame):
+    frame = lab.daily_panel(frame).reset_index()
     prices = frame[["SPY", "069500.KS"]].apply(pd.to_numeric, errors="coerce")
     usable = lab.usable_prices(prices).notna()
     us, kr = usable["SPY"], usable["069500.KS"]

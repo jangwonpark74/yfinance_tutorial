@@ -98,6 +98,21 @@ class ReviewRegressions(unittest.TestCase):
                          ["paired date", "US only", "Korea only", "neither", "neither"])
         pd.testing.assert_frame_equal(rows.drop(columns="Coverage"), frame)
 
+    def test_cross_market_coverage_requires_one_real_label_per_date(self):
+        run = lesson(48)
+        frame = pd.DataFrame({
+            "Date": ["2025-02-04", "2025-02-03"],
+            "SPY": [101, 100], "069500.KS": [None, 40_000],
+        })
+        ordered = run.explore(frame)
+        self.assertEqual(ordered["Date"].tolist(), ["2025-02-03", "2025-02-04"])
+        self.assertEqual(ordered["Coverage"].tolist(), ["paired date", "US only"])
+        for first in ("2025-02-03", "2025-02-30", "2025-2-4", "2025-02-04T00:00Z", None):
+            with self.subTest(first=first):
+                invalid = frame.assign(Date=[first, "2025-02-03"])
+                with self.assertRaisesRegex(ValueError, "unique observed session dates"):
+                    run.explore(invalid)
+
     def test_cross_market_revisions_preserve_the_original_information_set(self):
         module = lesson(48)
         tape, decisions = module.revision_fixture()
