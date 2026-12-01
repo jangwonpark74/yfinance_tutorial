@@ -37,7 +37,7 @@ def fetch():
     zone = meta.get("exchangeTimezoneName")
     sessions = lab.check(meta.get("tradingPeriods"))[["start", "end"]].tail(5).copy()
     for field in ["start", "end"]:
-        sessions[field] = sessions[field].map(lambda ts: ts.isoformat())
+        sessions[field] = sessions[field].map(lambda ts: ts.isoformat(), na_action="ignore")
     return lab.dated(sessions.assign(Zone=zone))
 
 
