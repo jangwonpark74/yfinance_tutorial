@@ -86,6 +86,17 @@ class ReviewRegressions(unittest.TestCase):
         _, later = module.closing_snapshot(frame, holdings, "2025-02-13")
         self.assertEqual(later["Same-session portfolio value KRW"], 126_000)
 
+    def test_cross_market_coverage_requires_usable_prices_not_nonempty_cells(self):
+        frame = pd.DataFrame({
+            "Date": [f"2025-02-{day:02d}" for day in (3, 4, 5, 6, 7)],
+            "SPY": [100, 101, 0, np.inf, None],
+            "069500.KS": [40_000, "bad quote", 41_000, -1, None],
+        })
+        rows = lesson(48).explore(frame)
+        self.assertEqual(rows["Coverage"].tolist(),
+                         ["paired date", "US only", "Korea only", "neither", "neither"])
+        pd.testing.assert_frame_equal(rows.drop(columns="Coverage"), frame)
+
     def test_cross_market_revisions_preserve_the_original_information_set(self):
         module = lesson(48)
         tape, decisions = module.revision_fixture()

@@ -19,6 +19,10 @@ either a holiday or unavailable data. Forward-filling would turn that ambiguity 
 return and could make the two markets appear less volatile or shift their apparent lead–lag
 relation.
 
+Coverage counts only positive, finite price levels. A zero, negative or nonnumeric
+provider value does not make a pair. Keep the original cells visible for audit;
+the coverage label describes usable prices, not simply populated fields.
+
 The optional synthetic replay has two dates that pair cleanly. At the February 4
 Korean decision, a same-date join would expose the later US close of 112 instead
 of the available prior close of 101. At the February 5 decision, yesterday's
@@ -68,7 +72,9 @@ def fetch():
 
 
 def explore(frame):
-    us, kr = frame["SPY"].notna(), frame["069500.KS"].notna()
+    prices = frame[["SPY", "069500.KS"]].apply(pd.to_numeric, errors="coerce")
+    usable = lab.usable_prices(prices).notna()
+    us, kr = usable["SPY"], usable["069500.KS"]
     status = pd.Series("neither", index=frame.index)
     status.loc[us & kr] = "paired date"
     status.loc[us & ~kr] = "US only"
