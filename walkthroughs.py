@@ -119,7 +119,7 @@ READINGS = {
         'At {Ticker}, this holding alone contributes {Fund weight %}% of the fund. The running total through this row is {Cumulative %}%. The cumulative column already includes this holding; do not add its weight again.', 3),
     '27_sector_tilts': Reading(
         'Each fund produces a Series indexed by sector name. Constructing a DataFrame from the two Series aligns by those names rather than by the provider’s list order. A sector disclosed on only one side has an unknown comparison, not a presumed zero on the other side.',
-        'Subtract the SPY fraction from the QQQ fraction and scale by 100. This is a difference in percentage points, not a percent change relative to SPY. Sorting puts the largest positive differences first; a negative tilt simply means less weight than SPY.',
+        'Subtract the SPY fraction from the QQQ fraction and scale by 100. The result is in percentage points. A reported zero is usable, but a malformed or missing fraction leaves that fund’s weight and the tilt blank. Sorting puts the largest positive differences first.',
         'In {Sector}, QQQ has {QQQ %}% versus SPY’s {SPY %}%. The difference is {Tilt pp} percentage points. This describes how the holdings differ, not how much the sector contributed to either fund’s return.'),
     '28_symbol_search': Reading(
         'Searching a company name returns ranked candidates, potentially across exchanges and instrument types. `news_count=0` keeps news out of this lookup. Selecting symbol, exchange and quoteType makes it possible to distinguish listings that have similar names.',
