@@ -5,7 +5,7 @@
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
 <main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
 <div class="lab-context"><span>Lab 29 / 165</span><a class="" href="../index.html#track-25">Funds and discovery</a></div>
-<h1>Read industry peer weights</h1><p class="lede">How much of the US semiconductor peer group is represented by its largest disclosed firms?</p>
+<h1>Read industry peer weights</h1><p class="lede">How do the largest disclosed semiconductor peers compare in a US-region query?</p>
 <div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
 <p class="lab-api"><span>Python API</span> <code>yf.Industry</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
 <h2>Peer size relative to leader</h2><table aria-label="Output preview"><thead><tr><th scope="col">Symbol</th>
@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Read industry peer weights"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An industry benchmark can be dominated by a handful of giants. A semiconductor firm may have important technology yet carry much less weight than the largest producer. Industry performance can therefore differ from the experience of the typical member.</p><p><strong>How to read this example.</strong> Compare a peer’s weight with the largest visible peer’s weight. Being half as large on that measure does not mean the firm sells half as many chips, earns half as much profit, or has half the investment risk.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Divide by the largest disclosed industry weight to check relative size. A leader score of one is a normalization, not 100% economic market share or a valuation recommendation.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The leader-relative measure divides two weights with the same industry denominator, so that denominator cancels. If one name has a 6% industry weight and the leader has 12%, the smaller is half the weight of the leader, not half the industry. Its ratio could fall simply because the leader grew. Keep the original industry percentages when the question is about concentration rather than the ranking of peers.</p><p>Check every returned peer before cutting the display to eight rows. An unreported weight may belong to a larger peer even if its row sorts off the screen. We still show available individual percentages, but withhold the leader-relative values unless all weights in the returned set are known and at least one is positive. An explicit zero is a known weight. This rule says nothing about unreturned peers.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The leader-relative measure divides two weights with the same industry denominator, so that denominator cancels. If one name has a 6% industry weight and the leader has 12%, the smaller is half the weight of the leader, not half the industry. Its ratio could fall simply because the leader grew. Keep the original industry percentages when the question is about concentration rather than the ranking of peers.</p><p>Check every returned peer before cutting the display to eight rows. An unreported weight may belong to a larger peer even if its row sorts off the screen. We still show available individual percentages, but withhold the leader-relative values unless all weights in the returned set are known and at least one is positive. An explicit zero is a known weight; a Boolean flag is not a weight. This rule says nothing about unreturned peers.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Industry / peer universe</dt><dd>An industry is a narrower business grouping within a sector. The semiconductors key and US region define which provider peers enter this comparison.</dd><dt>Industry market weight</dt><dd>A company’s provider-reported share of the industry universe. It is an allocation fraction rather than a valuation multiple or expected return.</dd><dt>Leader-relative scale</dt><dd>Each visible weight divided by the largest visible weight. A value of 0.5 means half the leader’s weight, not 50% of the entire industry.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 29</p>
@@ -107,7 +107,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>After sorting and keeping the largest eight visible peers, <code>w.max()</code> supplies the leader’s weight. <code>100 * w</code> answers “what percent of this industry?” while <code>w / w.max()</code> asks “how large relative to the leader?” A nonpositive maximum gives no sensible comparison base.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>29_industry_peers.py</span></div>
+<p>Check the full response before sorting and showing eight rows. <code>100 * weight</code> displays known industry percentages. Divide by the largest weight only if every returned weight is known and at least one is positive; an unknown peer could be larger than the visible leader.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>29_industry_peers.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -117,9 +117,13 @@
 7
 8
 9
-10</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+10
+11
+12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">weight</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"market weight"</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"market weight"</span><span class="p">)</span>
+    <span class="n">is_flag</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">)))</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">is_flag</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">weight</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">leader</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
@@ -213,7 +217,11 @@
 25
 26
 27
-28</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+28
+29
+30
+31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
@@ -229,7 +237,9 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">weight</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"market weight"</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"market weight"</span><span class="p">)</span>
+    <span class="n">is_flag</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">)))</span>
+    <span class="n">weight</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">is_flag</span><span class="p">),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">weight</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">leader</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
@@ -242,6 +252,6 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Change the industry. Does the second company have nearly the same weight as the first?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.</p></section></div>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The region parameter scopes the request; it does not verify each firm’s domicile. This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.sector_industry.html">[4] Sector and Industry API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/28_symbol_search.html">← Resolve a company name to a tradable symbol</a><a class="" href="../lessons/30_fund_overlap.html">Next: Estimate overlap from two top-holdings lists →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

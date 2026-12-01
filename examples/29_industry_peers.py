@@ -1,6 +1,6 @@
 """Read industry peer weights
 
-How much of the US semiconductor peer group is represented by its largest disclosed firms?
+How do the largest disclosed semiconductor peers compare in a US-region query?
 
 Query Industry with the semiconductors key and an explicit US region.
 Keep symbol and provider market weight. Sort the returned peers by weight, not rating.
@@ -8,7 +8,7 @@ Compare each weight to the largest returned peer on a relative scale of one, onl
 
 Change the industry. Does the second company have nearly the same weight as the first?
 
-This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
+The region parameter scopes the request; it does not verify each firm’s domicile. This is a current industry classification, not index membership. Relative-to-leader ratios are not portfolio weights. An unknown weight anywhere in the returned set can invalidate its ranking.
 
 Theory
 ------
@@ -22,9 +22,11 @@ Check every returned peer before cutting the display to eight rows. An unreporte
 weight may belong to a larger peer even if its row sorts off the screen. We still
 show available individual percentages, but withhold the leader-relative values
 unless all weights in the returned set are known and at least one is positive.
-An explicit zero is a known weight. This rule says nothing about unreturned peers.
+An explicit zero is a known weight; a Boolean flag is not a weight.
+This rule says nothing about unreturned peers.
 """
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -41,7 +43,9 @@ def fetch():
 
 def explore(frame):
     rows = frame.copy()
-    weight = pd.to_numeric(rows.pop("market weight"), errors="coerce")
+    raw = rows.pop("market weight")
+    is_flag = raw.map(lambda value: isinstance(value, (bool, np.bool_)))
+    weight = pd.to_numeric(raw.mask(is_flag), errors="coerce")
     weight = weight.where(weight.between(0, 1))
     missing = int(weight.isna().sum())
     leader = weight.max()
