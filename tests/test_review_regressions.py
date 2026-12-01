@@ -552,6 +552,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(pd.isna(thursday['Compounded %']))
         self.assertEqual(thursday['Close move %'], 0.)
 
+    def test_sector_weights_reject_invalid_values_without_changing_the_listing(self):
+        raw = [0.06, "0.07", 0, 1, "6%", True, np.bool_(False), -0.1, 1.2, np.inf, pd.NA]
+        symbols = [f"S{i}" for i in range(len(raw))]
+        frame = pd.DataFrame({"Symbol": symbols, "name": None, "market weight": raw})
+        rows = lesson(6).explore(frame)
+        self.assertEqual(rows.Symbol.tolist(), symbols)
+        self.assertTrue(rows.name.isna().all())
+        np.testing.assert_allclose(rows["Market weight %"].iloc[:4], [6, 7, 0, 100])
+        self.assertTrue(rows["Market weight %"].iloc[4:].isna().all())
+        self.assertTrue(lesson(6).explore(frame.drop(columns="market weight"))["Market weight %"].isna().all())
+
     def test_weekly_bars_keep_incomplete_fields_unknown(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],

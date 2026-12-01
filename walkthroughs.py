@@ -35,7 +35,7 @@ READINGS = {
         'For {Observation}, trailing P/E is {Trailing P/E} times earnings and forward P/E is {Forward P/E} times estimated earnings. These are price-to-earnings multiples, not percentages or two prices.'),
     '06_regional_sector': Reading(
         '`region="GB"` determines which technology universe the provider looks up; it is not a filter applied later to a US list. `head(8)` keeps the first provider rows without re-ranking them. `rename_axis()` followed by `reset_index()` preserves identifiers such as exchange-suffixed symbols as ordinary data.',
-        '`reindex(columns=...)` requests a consistent layout even if a descriptive field is missing. `pop()` removes the fractional weight column and returns its values. Multiplying by 100 converts the weights to percentages. Each weight uses the entire regional sector as its denominator.',
+        '`reindex(columns=...)` keeps the same output columns without reordering the rows. Read the weight as a number, keep only fractions between zero and one, and multiply by 100. A blank is unknown; a reported zero is 0%. Do not scale up the eight displayed weights to make them sum to 100%.',
         'Look up {Symbol} by its symbol even if the name is blank. Its market weight is {Market weight %}% of the regional sector view. Omitted companies can account for the rest.'),
     '07_dividend_screen': Reading(
         '`Q` is shorthand for `yf.EquityQuery`. Read the inner expressions first: one checks the US region, the other checks for a strictly positive trailing cash dividend per share. The outer `and` requires both. Yahoo applies the conditions before returning up to five quotes; Python does not download all equities and filter locally.',
