@@ -15,7 +15,7 @@ class Reading:
 READINGS = {
     '01_first_bars': Reading(
         '`yf.Ticker("SPY")` identifies the fund; `.history()` asks for observations. Read `period` as how far back and `interval` as how much time one row represents. The double brackets select five columns, not five rows. `lab.dated()` moves the session date out of the index and into a named column so it survives the trip to JSON.',
-        '`frame["High"]` is a whole column. Subtracting `frame["Low"]` pairs values from the same row, so there is no Python loop and no comparison to yesterday. `assign()` returns the original columns plus the new one. The dictionary after `**` lets the new column have a space in its name.',
+        'Subtract Low from High on each row, not from yesterday’s price. Use only positive, finite prices and leave the range blank when High is below Low. If the two prices are equal, the range is zero. `assign()` keeps the original columns beside the result.',
         'On {Date}, the high of ${High} minus the low of ${Low} gives a range of ${Range USD} per share. Swapping the close for the high would answer a different question: how far the fund finished above its low.'),
     '02_prices_and_dividends': Reading(
         '`auto_adjust=False` keeps Close and Adj Close available side by side. `actions=True` requests the event fields, including cash dividends. Keeping them on the same dated rows lets you ask whether a return difference coincides with a distribution, rather than guessing from the price chart.',

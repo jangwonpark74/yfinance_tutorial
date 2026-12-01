@@ -4,7 +4,7 @@ What does one row of ETF history actually tell you?
 
 Create a Ticker for SPY, an ETF, and request five daily bars. A bar is one exchange session, not necessarily a calendar day.
 Keep Date, Open, High, Low, Close and Volume. The first four price fields describe the session; volume counts traded units.
-Calculate High minus Low to see the size of each session’s trading range in dollars.
+Subtract Low from High to see the range in dollars. Leave it blank if either price is unusable or the high is below the low.
 
 Add a column for Close minus Open. How can a large trading range coexist with a small open-to-close move?
 
@@ -17,8 +17,14 @@ both $100 and the extremes are $95 and $105. A low-then-high path and a high-the
 both produce a $10 range and a zero open-to-close return. A stop below $100 and a profit
 target above it could have been reached in either order. Even perfect daily bars cannot
 settle which order would have filled first.
+
+If high and low are both $100, the range really is zero. If a row reports
+a high of $99 and a low of $101, a negative range would be a data error.
+Keep the original values visible and leave the range blank instead of
+swapping the prices or taking an absolute value.
 """
 
+import pandas as pd
 import yfinance as yf
 import lab
 
@@ -29,7 +35,11 @@ def fetch():
 
 
 def explore(frame):
-    return frame.assign(**{"Range USD": frame["High"] - frame["Low"]})
+    limits = frame[["High", "Low"]].apply(pd.to_numeric, errors="coerce")
+    limits = lab.usable_prices(limits)
+    high, low = limits["High"], limits["Low"]
+    day_range = (high - low).where(high.ge(low))
+    return frame.assign(**{"Range USD": day_range})
 
 
 if __name__ == "__main__":
