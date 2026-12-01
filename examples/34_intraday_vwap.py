@@ -37,6 +37,19 @@ delivery times, and this case does not reconstruct the trade tape.
 Run `uv run --offline --no-sync python examples/34_intraday_vwap.py --availability-case`
 and compare the two cutoffs on the same bars.
 
+The optional synthetic closing case holds fourteen completed bars fixed, from
+09:30 through 12:45 ET. If the independently supplied close is 13:00, the
+last scheduled bar has arrived and the closing bar proxy is $100. If the
+declared close is 16:00, the same $100 is only a session-to-date proxy:
+the 15:45 bar is missing, so the closing proxy is withheld. Likewise,
+an expected final bar cannot compensate for a missing interval earlier
+in the session. The two close times are alternative schedules for the
+same fictional tape, not claims about the actual exchange calendar.
+This exercise assumes completed bars and does not infer receipt times.
+
+Run `uv run --offline --no-sync python examples/34_intraday_vwap.py --closing-case`
+to check the difference between the last observed proxy and the closing proxy.
+
 """
 
 import sys
@@ -132,6 +145,43 @@ def availability_case():
     ])
 
 
+def closing_proxy(frame, close_at):
+    """Confirm one completed SPY session against an independently declared NY close."""
+    zone = "America/New_York"
+    close = lab.exchange_times(pd.Series([close_at]), zone).iloc[0]
+    step = pd.Timedelta(minutes=15)
+    if pd.isna(close):
+        raise ValueError("need a declared session close")
+    opening = close.normalize() + pd.Timedelta(hours=9, minutes=30)
+    length = close - opening
+    if not step <= length <= 26 * step or length % step:
+        raise ValueError("declared close must be on the SPY 15-minute session grid")
+    if frame.empty:
+        return float("nan")
+
+    summary = explore(frame)
+    starts = lab.exchange_times(summary["Bar start"], zone)
+    if (starts.lt(opening) | starts.ge(close)).any():
+        raise ValueError("observed bar lies outside the declared session")
+    final_start = close - step
+    # explore() already withholds the proxy for a missing earlier interval.
+    last = summary.iloc[-1]
+    return last["VWAP proxy"] if starts.iloc[-1] == final_start else float("nan")
+
+
+def closing_case():
+    """Keep the completed bars fixed and vary only the fictional close."""
+    starts = pd.date_range("2025-01-06T09:30:00-05:00", periods=14, freq="15min")
+    bars = pd.DataFrame({"Bar start": starts, "High": 101, "Low": 99,
+                         "Close": 100, "Volume": 100})
+    last_proxy = explore(bars)["VWAP proxy"].iloc[-1]
+    return pd.DataFrame([
+        (clock, len(bars), last_proxy, closing_proxy(bars, f"2025-01-06T{clock}:00-05:00"))
+        for clock in ("13:00", "16:00")
+    ], columns=["Declared close ET", "Completed bars", "Last observed proxy",
+                "Closing bar proxy"])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--trade-case"]:
         print(trade_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
@@ -139,5 +189,9 @@ if __name__ == "__main__":
         print("Original synthetic data: completed 15-minute bars with explicit arrival times.")
         print(availability_case().to_string(index=False, na_rep="Withheld",
                                             float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--closing-case"]:
+        print("Original synthetic bars; two alternative session schedules.")
+        print(closing_case().to_string(index=False, na_rep="Withheld",
+                                       float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)
