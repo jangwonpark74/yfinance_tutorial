@@ -18,7 +18,8 @@ EPS is +$0.20. Dividing by the absolute $1.00 estimate gives a positive 20% surp
 estimate of zero still permits a meaningful dollar difference, but there is no percentage
 base; this is why the two output columns need not both be populated. If the feed
 omits actuals or estimates entirely, keep any finite EPS it did supply and leave
-both surprise fields blank on incomplete quarters. No missing EPS is treated as zero.
+both surprise fields blank on incomplete quarters, including when replaying local inputs.
+An invalid EPS cell is also unknown. No missing EPS is treated as zero.
 
 The fictional archive separates when the consensus describes the market
 (Consensus observed) from when the researcher could obtain it (Consensus
@@ -44,8 +45,7 @@ CLOCKS = ("Consensus observed", "Consensus available", "Decision time", "Release
 def fetch():
     data = yf.Ticker("MSFT").get_earnings_history(methodology="gaap")
     # A whole EPS field can be absent from the provider frame, not just one cell.
-    fields = lab.check(data).reindex(columns=["epsActual", "epsEstimate"])
-    eps = fields.apply(lambda series: series.where(series.map(finite_eps))).astype(float)
+    eps = usable_eps(lab.check(data))
     if eps.isna().all().all():
         raise ValueError("no finite actual or estimated EPS in GAAP earnings history")
     return lab.dated(eps).rename(columns={"Date": "Quarter"})
@@ -53,6 +53,12 @@ def fetch():
 
 def finite_eps(value):
     return isinstance(value, Real) and not isinstance(value, bool) and np.isfinite(value)
+
+
+def usable_eps(frame):
+    """Keep finite EPS and represent a missing column or invalid cell as unknown."""
+    fields = frame.reindex(columns=["epsActual", "epsEstimate"])
+    return fields.apply(lambda series: series.where(series.map(finite_eps))).astype(float)
 
 
 def select_vintages(frame):
@@ -101,9 +107,11 @@ def explore(frame):
         if supplied != set(CLOCKS):
             raise ValueError("provide all four archive clocks")
         frame = select_vintages(lab.check(frame).reset_index(drop=True))
-    diff = frame["epsActual"] - frame["epsEstimate"]
-    base = frame["epsEstimate"].abs()
+    eps = usable_eps(frame)
+    diff = eps["epsActual"] - eps["epsEstimate"]
+    base = eps["epsEstimate"].abs()
     return frame.assign(
+        epsActual=eps["epsActual"], epsEstimate=eps["epsEstimate"],
         **{"EPS surprise": diff, "Surprise %": 100 * diff / base.where(base > 0)}
     )
 

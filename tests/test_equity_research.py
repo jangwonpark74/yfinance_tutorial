@@ -181,6 +181,18 @@ class EquityResearch(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "no finite actual or estimated EPS"):
                     module.fetch()
 
+    def test_surprise_replay_keeps_usable_eps_when_the_other_side_is_unavailable(self):
+        frame = pd.DataFrame({"Quarter": ["2025-12-31"], "epsActual": [1.2]})
+        for bad in (None, "unavailable", float("inf"), True):
+            with self.subTest(bad=bad):
+                supplied = frame if bad is None else frame.assign(epsEstimate=bad)
+                row = explore(22, supplied).iloc[0]
+                self.assertEqual(row["epsActual"], 1.2)
+                self.assertTrue(row[["epsEstimate", "EPS surprise", "Surprise %"]].isna().all())
+        estimate_only = explore(22, frame.rename(columns={"epsActual": "epsEstimate"})).iloc[0]
+        self.assertEqual(estimate_only["epsEstimate"], 1.2)
+        self.assertTrue(estimate_only[["epsActual", "EPS surprise", "Surprise %"]].isna().all())
+
     def test_surprise_zero_estimate_keeps_only_dollar_result_without_archive(self):
         frame = pd.DataFrame({"Quarter": ["2025-12-31"], "epsActual": [0.2], "epsEstimate": [0]})
         row = explore(22, frame).iloc[0]
