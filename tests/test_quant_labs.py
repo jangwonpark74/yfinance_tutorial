@@ -1368,6 +1368,15 @@ class QuantLabs(unittest.TestCase):
                 terminal_gap = 100 * ((1 + book.Gross).prod() - (1 + book.Net).prod())
                 self.assertAlmostEqual(cash + foregone, terminal_gap)
 
+    def test_rolling_origin_fold_weighting_can_reverse_the_preferred_forecast(self):
+        case = lesson(92).weighting_case().set_index("Equal weight given to")
+        first_fold = np.mean([abs((126 * 100 + k * 60) / (126 + k) - 60) for k in range(63)])
+        tail = 1000 + (126 * 100 + 63 * 60) / 189
+        np.testing.assert_allclose(case["Expanding MAE bp"],
+                                   [(63 * first_fold + tail) / 64, (first_fold + tail) / 2])
+        np.testing.assert_allclose(case["Zero MAE bp"], [(63 * 60 + 1000) / 64, 530])
+        self.assertEqual((case["Expanding MAE bp"] < case["Zero MAE bp"]).tolist(), [True, False])
+
     def test_rolling_origin_keeps_an_uneven_tail_and_pools_predictions_not_folds(self):
         prices = np.full(191, 100.0)
         prices[-1] = 110.0
