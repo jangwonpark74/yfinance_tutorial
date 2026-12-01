@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Separate historical VaR from expected shortfall"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A loss threshold and the pain beyond that threshold answer different questions. One tells you where unusually bad days began in the historical sample. The other asks what the average loss looked like once you were already in that bad group.</p><p><strong>How to read this example.</strong> Read the 95% loss threshold beside the average loss in its tail. A fund with a similar threshold but a worse tail average had more severe losses beyond the cutoff. Neither figure is a ceiling: a future day can be worse than every day observed.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare whole days admitted by the interpolated threshold with the exact 5% tail mass. They need not match, especially at a tie. Neither result supplies more observations just because a weight is fractional.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the selected losses?” Making an already extreme loss larger can increase the mean without moving the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or above it gets equal weight. With repeated losses at the boundary this can include more than 5% of days. The exact historical ES (expected shortfall) uses a different accounting rule: sort losses worst first and include just enough probability mass to reach 5%. When several losses tie at the boundary, share the remaining weight equally among them, like Lab 154. In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean uses all three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving 10.417%. The half is divided equally between the two tied dates. It is probability weight, not an extra observed day or evidence that the tail estimate is precise.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the selected losses?” Making an already extreme loss larger can increase the mean without moving the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or above it gets equal weight. With repeated losses at the boundary this can include more than 5% of days. The exact historical ES (expected shortfall) uses a different accounting rule: sort losses worst first and include just enough probability mass to reach 5%. When several losses tie at the boundary, share the remaining weight equally among them, like Lab 154. In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean uses all three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving 10.417%. The half is divided equally between the two tied dates. It is probability weight, not an extra observed day or evidence that the tail estimate is precise.</p><p>Run the optional synthetic case with the same two worst losses, 12% and 4%, and zero losses on the other days. At 95% confidence, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> observed losses provide tail mass <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>0.05</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">m=0.05n</annotation></semantics></math>. With 10 days, only half of the worst day is admitted, but it gets all the normalized tail weight. With 20 days, one full day is admitted and ES still equals the worst loss. With 40 days, both losses contribute: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi></mrow><mrow><mn>5</mn><mi>&#x00025;</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>12</mn><mi>&#x00025;</mi><mo>&#x0002B;</mo><mn>4</mn><mi>&#x00025;</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>8</mn><mi>&#x00025;</mi><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\mathrm{ES}_{5\%}=\frac{12\%+4\%}{2}=8\%.</annotation></semantics></math> The lower number reflects changed empirical weights, not milder observed extremes or evidence that 40 days is enough to estimate future tail risk.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Loss / quantile</dt><dd>Here loss is the negative of daily return, so a −2% return becomes a +2% loss. The 95th percentile locates a high-loss cutoff in the observed sample.</dd><dt>Value at Risk (VaR)</dt><dd>A loss quantile at a stated confidence and horizon. Here historical one-day 95% VaR marks a sample threshold; it is neither the maximum possible loss nor a guaranteed limit.</dd><dt>Expected shortfall / tail mean</dt><dd>A summary of loss severity beyond the quantile. This example averages sample losses at or above VaR, including ties; this empirical convention can differ from formal quantile-weighted expected shortfall in discrete samples.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 55</p>
@@ -236,7 +236,32 @@
 31
 32
 33
-34</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tail_risk</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALPHA</span><span class="p">,</span> <span class="n">empirical_tail</span>
 
@@ -268,8 +293,25 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_size_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Hold the two worst losses fixed while extending the tape with flat days."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">):</span>
+        <span class="n">losses</span> <span class="o">=</span> <span class="p">[</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">losses</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="n">losses</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">losses</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">es</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Observations"</span><span class="p">,</span> <span class="s2">"Tail mass (days)"</span><span class="p">,</span> <span class="s2">"Worst loss %"</span><span class="p">,</span> <span class="s2">"Second-worst loss %"</span><span class="p">,</span>
+        <span class="s2">"Worst day share of ES weight %"</span><span class="p">,</span> <span class="s2">"Exact ES %"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--sample-size-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: two fixed extreme losses and more flat days."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">sample_size_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>In the student SPY example, why does the inclusive mean use three whole observations when exactly 5% of 30 is only 1.5 observation-equivalents?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Historical tail estimates are sensitive to the window, quantile convention and scarcity of extremes.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/54_downside_deviation.html">← Estimate zero-target downside deviation</a><a class="" href="../lessons/56_multiday_loss.html">Next: Measure the worst five-session holding period →</a></nav></article></div></div>

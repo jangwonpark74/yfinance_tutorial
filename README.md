@@ -92,6 +92,7 @@ These short, synthetic experiments isolate one assumption at a time. From the so
 | **Benchmark tracking:** Can a fund have zero tracking error while falling behind every session? [Lab 50](lessons/50_research_scorecard.html#theory) | `examples/50_research_scorecard.py --tracking-case` |
 | **Compounded growth:** Can identical arithmetic means and variances hide different ending wealth? [Lab 52](lessons/52_growth_drag.html#theory) | `examples/52_growth_drag.py --skew-case` |
 | **Downside frequency:** Can a path with a worse single loss have lower downside deviation? [Lab 54](lessons/54_downside_deviation.html#theory) | `examples/54_downside_deviation.py --frequency-case` |
+| **Historical expected shortfall:** When does the worst observed loss get all the tail weight? [Lab 55](lessons/55_tail_losses.html#theory) | `examples/55_tail_losses.py --sample-size-case` |
 | **Multiday stress:** Can disjoint blocks hide the full loss of a single selloff? [Lab 56](lessons/56_multiday_loss.html#theory) | `examples/56_multiday_loss.py --boundary-case` |
 | **Time underwater:** Can restarting at the reporting window turn an open drawdown into a false recovery? [Lab 57](lessons/57_underwater_duration.html#theory) | `examples/57_underwater_duration.py --history-case` |
 | **Volatility clustering:** Can identical clustering in move sizes conceal opposite patterns in signed returns? [Lab 59](lessons/59_serial_dependence.html#theory) | `examples/59_serial_dependence.py --sign-case` |
