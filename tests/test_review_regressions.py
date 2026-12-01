@@ -449,6 +449,25 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Split recorded"].iloc[3:6].isna().all())
         self.assertTrue(wrong.drop(index=[1, 2]).isna().all())
 
+    def test_same_date_fx_can_be_unavailable_at_the_seoul_reporting_cutoff(self):
+        run = lesson(32)
+        case = run.cutoff_case()
+        self.assertEqual(case["Indicative USD"].tolist(), [50, 56])
+        self.assertEqual(case["Quote time"].dt.strftime("%H:%M").tolist(), ["15:20", "23:00"])
+        quotes = pd.DataFrame({
+            "Quote time": ["2025-02-12T15:29+09:00", "2025-02-12T15:20+09:00"],
+            "Received at": ["2025-02-12T15:31+09:00", "2025-02-12T15:32+09:00"],
+            "KRW per USD": [1500, 1400],
+        })
+        missing = run.cutoff_mark(70_000, quotes, "2025-02-12T06:30Z")
+        self.assertTrue(pd.isna(missing["Indicative USD"]))
+        later = run.cutoff_mark(70_000, quotes, "2025-02-12T06:32Z")
+        self.assertEqual(later["KRW per USD"], 1500)  # latest quote, not latest receipt
+        self.assertAlmostEqual(later["Indicative USD"], 70_000 / 1500)
+        with self.assertRaisesRegex(ValueError, "receipt no earlier"):
+            run.cutoff_mark(70_000, quotes.assign(**{"Received at": "2025-02-12T06:00Z"}),
+                            "2025-02-12T06:30Z")
+
     def test_dividend_currency_revaluation_does_not_change_the_won_entitlement(self):
         run = lesson(32)
         rows = run.dividend_fx_case()

@@ -42,6 +42,15 @@ price, −6.67 from the won, and −0.33 from their interaction, for −2.00%.
 Adding only the first two effects gives −1.67%. The comparison uses two
 fictional synchronized equity and FX marks, with no dividends, hedge, or
 conversion costs; it is a price return, not the result of an executed conversion.
+
+**Worked case: the same date is not the same information.** Run `--cutoff-case`.
+At a fictional 15:30 Seoul reporting cutoff, the latest FX quote received by the
+reporting desk is 1,400 KRW/USD, so a 70,000 KRW close is marked at $50. The
+15:29 quote of 1,500 only arrives at 15:31 and cannot be used. A later quote
+of 1,250 shares the same date but would mark the same equity close at $56.
+Pick the latest quote time among quotes received by the cutoff, and show both
+times. With no eligible FX quote, withhold the USD mark. The case uses a
+single fictional feed and does not model quote staleness or authorize a trade.
 """
 
 import sys
@@ -113,6 +122,36 @@ def return_case():
     return marks, bridge
 
 
+def cutoff_mark(won, quotes, cutoff):
+    """Select a usable mark from one fictional feed with known receipt times."""
+    quote_time = lab.exchange_times(quotes["Quote time"], "Asia/Seoul")
+    received = lab.exchange_times(quotes["Received at"], "Asia/Seoul")
+    limit = lab.exchange_times(pd.Series([cutoff]), "Asia/Seoul").iloc[0]
+    if (pd.isna(limit) or quote_time.isna().any() or received.isna().any()
+            or not quote_time.is_unique or received.lt(quote_time).any()):
+        raise ValueError("need a dated cutoff and unique FX quotes with receipt no earlier than quote")
+    eligible = quotes.assign(**{"Quote time": quote_time, "Received at": received})
+    eligible = eligible.loc[received.le(limit) & lab.usable_prices(quotes["KRW per USD"]).notna()]
+    if eligible.empty:
+        return pd.Series({"Quote time": pd.NaT, "Received at": pd.NaT,
+                          "KRW per USD": float("nan"), "Indicative USD": float("nan")})
+    mark = eligible.sort_values("Quote time").iloc[-1].copy()
+    mark["Indicative USD"] = won / mark["KRW per USD"]
+    return mark
+
+
+def cutoff_case():
+    quotes = pd.DataFrame({
+        "Quote time": ["2025-02-12T15:20+09:00", "2025-02-12T15:29+09:00", "2025-02-12T23:00+09:00"],
+        "Received at": ["2025-02-12T15:21+09:00", "2025-02-12T15:31+09:00", "2025-02-12T23:01+09:00"],
+        "KRW per USD": [1400, 1500, 1250],
+    })
+    cutoffs = ["2025-02-12T15:30+09:00", "2025-02-12T23:01+09:00"]
+    marks = pd.DataFrame([cutoff_mark(70_000, quotes, cutoff) for cutoff in cutoffs])
+    marks.insert(0, "Reporting cutoff", cutoffs)
+    return marks.reset_index(drop=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--dividend-fx-case"]:
         print(dividend_fx_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
@@ -121,5 +160,8 @@ if __name__ == "__main__":
         marks, bridge = return_case()
         print(marks.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
         print(bridge.to_string(float_format=lambda x: f"{x:+.2f}"))
+    elif sys.argv[1:] == ["--cutoff-case"]:
+        print("Original synthetic data: one KRW close, two FX reporting cutoffs.")
+        print(cutoff_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)
