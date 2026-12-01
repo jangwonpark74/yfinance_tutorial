@@ -70,6 +70,20 @@ class SiteBuilder(unittest.TestCase):
         self.assertIn('<math ', html)
         self.assertEqual(theory_paragraph('Unclosed **label'), 'Unclosed **label')
 
+    def test_liquidity_walkthrough_leads_with_the_snapshot_formulas(self):
+        import inspect
+        from test_course import load
+
+        lab = load(ROOT / "examples" / "15_liquidity.py")
+        lines = inspect.getsource(lab.explore)
+        self.assertLess(lines.index("assets - liabilities"), lines.index("annual_bridge("))
+        self.assertLess(lines.index("liabilities.where(liabilities > 0)"), lines.index("annual_bridge("))
+        self.assertNotIn("prior_dates", lines)
+        page = (ROOT / "lessons" / "15_liquidity.html").read_text()
+        section = page.split('id="walkthrough"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("Start with one balance sheet", section)
+        self.assertIn("<code>annual_bridge()</code>", section)
+
     def test_manual_setup_covers_both_replaying_and_rebuilding_the_release(self):
         import shlex
         import tomllib
