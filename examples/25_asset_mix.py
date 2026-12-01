@@ -3,12 +3,12 @@
 How much of SPY is reported as equities, cash or other assets?
 
 Retrieve the fund’s asset_classes mapping rather than inferring allocation from its name.
-Turn fractional weights into percentages without renormalizing the disclosed values.
+Turn valid reported fractions into percentages without renormalizing the disclosed values.
 Sort largest first and inspect small or zero positions alongside the dominant allocation.
 
 Try a bond ETF. Which categories change and does the reported total equal exactly 100%? Run --lookthrough-case to convert a sector share of the equity sleeve into a share of the whole fund.
 
-A reported zero and a missing category are different. Rounding and update timing can affect the total.
+Keep reported zero distinct from unknown. The provider’s values need not add to 100%; do not assume the remaining weight is cash.
 
 Theory
 ------
@@ -16,7 +16,9 @@ Asset allocation answers “what fraction of the whole fund is in each class?”
 rows show 70% stocks and 20% bonds, the visible rows account for 90% of the fund.
 Renormalizing them would assume away the rest; labeling the residual cash would invent its
 identity. Even a complete list of class weights does not tell you an equity sleeve’s sector
-exposure or a bond sleeve’s sensitivity to interest rates.
+exposure or a bond sleeve’s sensitivity to interest rates. Convert finite numeric fractions
+only: booleans and unusable text do not measure an exposure. Keep a signed provider value as
+reported, but check the provider’s definition before treating it as a long-only allocation.
 
 In the fictional look-through case, technology is 30% of each fund's equity
 sleeve, but stocks are 70% of one fund and 40% of another. The two funds
@@ -31,6 +33,7 @@ derivatives when applying this to actual portfolios.
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -41,18 +44,19 @@ CAPABILITY = ("funds_data.asset_classes", "Reported asset allocation", 2)
 def fetch():
     weights = yf.Ticker("SPY").funds_data.asset_classes
     return (
-        pd.Series(weights, dtype=float)
+        pd.Series(weights, dtype=object)
         .rename_axis("Asset class")
         .reset_index(name="Weight")
     )
 
 
 def explore(frame):
-    return (
-        frame.assign(**{"Weight %": 100 * frame["Weight"]})
-        .drop(columns="Weight")
-        .sort_values("Weight %", ascending=False)
-    )
+    result = frame.copy()
+    raw_weight = result.pop("Weight")
+    fractions = pd.to_numeric(raw_weight.mask(raw_weight.map(pd.api.types.is_bool)), errors="coerce")
+    percent = fractions.astype(float) * 100
+    result["Weight %"] = percent.where(np.isfinite(percent))
+    return result.sort_values("Weight %", ascending=False)
 
 
 def lookthrough_case():
