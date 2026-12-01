@@ -32,13 +32,16 @@ Why can two close-to-close returns for the same ETF disagree?
 
 ### 03. Compare two tickers on the same dates
 
-How do you turn a multi-ticker download into comparable return columns?
+If Monday’s adjusted close is $100 and Tuesday’s is $105, the one-session
+return is 5%. If Tuesday’s price is missing, what can you say about Tuesday’s
+return or Wednesday’s?
 
 **Saved evidence:** `SPY change %` = **—** (row 1 of 5; captured 2026-11-27T15:10:49+00:00). [Lesson](../lessons/03_batch_returns.html) · [Calculation](../examples/03_batch_returns.py)
 
 **Financial cross-check:** Remove one QQQ close but keep SPY intact. The missing quote should interrupt QQQ returns on both adjoining intervals without changing SPY. Do not use yesterday’s carried price as evidence of zero risk.
 
-**Limit:** Do not drop incomplete rows before calculating changes: doing so can silently turn a multi-session move into a one-session return.
+**Limit:** A blank return is unknown, not 0%. Do not remove incomplete dates before
+calculating returns.
 
 ### 04. Build weekly OHLCV from daily bars
 
