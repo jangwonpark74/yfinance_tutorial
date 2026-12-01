@@ -24,6 +24,12 @@ comparison while leaving the last 10 returns, option IV and straddle debit intac
 complete prior-session span through the session before the spot quote; never infer it from the
 observed rows or substitute a weekday rule for an exchange calendar.
 
+An unreadable close (for example, a text placeholder) breaks the same two adjacent returns
+as a blank close. An unreadable IV withholds the paired IV comparison but leaves the
+straddle debit and RV-based payoff scenarios available when quotes and closes are usable.
+An unreadable bid or ask fails the two-sided quote check; keep the historical RV but do not
+report a partial straddle debit.
+
 For a separate what-if, assume the trailing annual rate persists. A linear move scale in dollars is \(S_0\frac{\mathrm{RV}}{100}\sqrt{\frac{d}{365}}\). Set the hypothetical expiry price one such move above or below spot, flooring the downside price at zero. Price the straddle from its terminal distance to the strike, not to spot. This uses an annualized trading-session estimate on a calendar-time scale; it is an approximation, not an exchange-calendar count, a probability band or an expected profit.
 """
 import numpy as np
@@ -52,7 +58,8 @@ def explore(frame, *, expected_sessions=None):
         prior = pd.Series(index=pd.Index([], dtype=str, name='Date'), dtype=float)
     else:
         closes = lab.daily_panel(close_rows)['Close']
-        prior = lab.usable_prices(closes.loc[closes.index < chain.spot_date].astype(float))
+        prior = lab.usable_prices(pd.to_numeric(closes.loc[closes.index < chain.spot_date],
+                                               errors='coerce'))
     if expected_sessions is not None:
         expected = lab.daily_panel(pd.DataFrame({'Date': expected_sessions})).index
         if (expected >= chain.spot_date).any():
