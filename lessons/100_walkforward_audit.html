@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Capstone: audit a walk-forward ETF allocation"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>To judge a portfolio rule, compare it with an alternative that faced the same market days, trading opportunities and costs. Otherwise an apparent advantage may come from starting earlier, taking different fees or using a price the investor could not yet know.</p><p><strong>How to read this example.</strong> Follow the sequence from historical risk estimates to target holdings, trades and later balances. Compare the after-cost result with equal weights. A higher balance in this replay is evidence about these dates and assumptions, not a guarantee the allocation rule will beat equal weights again.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare both allocation policies on identical return dates and costs. Trace one rebalance from trailing observations through the modeled trade. Multiply each traded fraction by its own opening wealth before comparing total notional and fees.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Trace one rebalance backward before reading its return. For a return at row i, the 63-return estimation window ends at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>i</mi><mo>&#x02212;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i-2</annotation></semantics></math>. Row <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math> is left out so that the target can be decided before it takes effect. The account then lets weights drift between scheduled trades. Equal weight faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its orders can have different sizes. Compare net wealth and drawdown against initial cash, not just the two gross returns.</p><p>The sum of traded fractions uses a different wealth base on each trade date; it is not the amount traded per 100 starting wealth. Multiply each fraction by the net account’s opening wealth before that trade’s fee, then add those notionals. Selling 100% of a 150-unit book trades 150 units; selling 100% of a 50-unit book trades 50. At 10 bp the fees on those exits are 0.15 and 0.05, respectively. The sum of paid fees is not the terminal return drag: that difference also includes the return that would have accrued on the cash used to pay fees.</p><p>The scorecard ends at the last close with holdings marked to market. It does not sell them or charge a liquidation fee. Run the optional fictional case to audit an alternative endpoint: start with 100, allocate half to one risky asset, and let that asset gain 50%. A 100 bp fee on the initial risky purchase costs 0.50. After the gain, wealth is 124.375, of which 74.625 is risky. A hypothetical liquidation at the final mark charges the same rate on the risky value, not on the original allocation or on the cash already held: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo>&#x02212;</mo><mi>c</mi><mspace width="0.167em" /><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">y</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mn>124.375</mn><mo>&#x02212;</mo><mn>0.01</mn><mo stretchy="false">&#x00028;</mo><mn>74.625</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>123.62875</mn><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">W_{\mathrm{cash}}=W_{\mathrm{mark}}-c\,V_{\mathrm{risky}} =124.375-0.01(74.625)=123.62875.</annotation></semantics></math> The extra ledger row processes the sale at unchanged prices; it is not an extra market return. The final mark is an assumed fill for this comparison, not a claim that a sell order could be placed after observing that close or filled there without market impact.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Trace one rebalance backward before reading its return. For a return at row i, the 63-return estimation window ends at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>i</mi><mo>&#x02212;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i-2</annotation></semantics></math>. Row <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math> is left out so that the target can be decided before it takes effect. The account then lets weights drift between scheduled trades. Equal weight faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its orders can have different sizes. Compare net wealth and drawdown against initial cash, not just the two gross returns.</p><p>In the saved replay, the first 63-return window ends on April 4, 2023. The return ending April 5 is skipped, and the target applies to the return ending April 6. The inverse-volatility target is 27.52% SPY, 20.70% QQQ, 24.23% TLT and 27.55% GLD, rounded. Both books start in cash, so each trades 100 per 100 starting wealth and pays 0.10 at the default 10 bp. Equal weight uses the same schedule but does not estimate volatility. The return-end date is not a claimed fill date or price. The ledger includes scheduled rebalances only, not every daily mark or a final liquidation.</p><p>Run <code>uv run --offline --no-sync python examples/100_walkforward_audit.py --rebalance-ledger --csv rebalance-ledger.csv</code>. Sum traded notional and fees by policy to recover the scorecard. The CSV records the replay source, and the ordinary <code>--csv</code> still exports the two-row scorecard when the ledger flag is absent.</p><p>The sum of traded fractions uses a different wealth base on each trade date; it is not the amount traded per 100 starting wealth. Multiply each fraction by the net account’s opening wealth before that trade’s fee, then add those notionals. Selling 100% of a 150-unit book trades 150 units; selling 100% of a 50-unit book trades 50. At 10 bp the fees on those exits are 0.15 and 0.05, respectively. The sum of paid fees is not the terminal return drag: that difference also includes the return that would have accrued on the cash used to pay fees.</p><p>The scorecard ends at the last close with holdings marked to market. It does not sell them or charge a liquidation fee. Run the optional fictional case to audit an alternative endpoint: start with 100, allocate half to one risky asset, and let that asset gain 50%. A 100 bp fee on the initial risky purchase costs 0.50. After the gain, wealth is 124.375, of which 74.625 is risky. A hypothetical liquidation at the final mark charges the same rate on the risky value, not on the original allocation or on the cash already held: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow></mrow></msub><mo>&#x02212;</mo><mi>c</mi><mspace width="0.167em" /><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">y</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mn>124.375</mn><mo>&#x02212;</mo><mn>0.01</mn><mo stretchy="false">&#x00028;</mo><mn>74.625</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>123.62875</mn><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">W_{\mathrm{cash}}=W_{\mathrm{mark}}-c\,V_{\mathrm{risky}} =124.375-0.01(74.625)=123.62875.</annotation></semantics></math> The extra ledger row processes the sale at unchanged prices; it is not an extra market return. The final mark is an assumed fill for this comparison, not a claim that a sell order could be placed after observing that close or filled there without market impact.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Walk-forward allocation</dt><dd>Repeatedly estimate weights from available past returns, then apply them to later periods. The lab begins after a warm-up and updates inverse-volatility targets every 21 sessions.</dd><dt>Audit trail</dt><dd>A record connecting decision dates, information cutoffs, targets, turnover and costs to resulting performance. This makes it possible to inspect whether each allocation used eligible information.</dd><dt>Matched benchmark path</dt><dd>An equal-weight comparison evaluated on the same dates with the same accounting conventions. Matching timing and costs makes differences easier to attribute to the allocation rule.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 100</p>
@@ -135,54 +135,18 @@
 19
 20
 21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
-38
-39
-40</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">targets</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">dates</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="mi">21</span><span class="p">):</span>
-        <span class="n">history</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">64</span> <span class="p">:</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
-        <span class="n">vol</span> <span class="o">=</span> <span class="n">history</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
-        <span class="k">if</span> <span class="p">(</span><span class="n">vol</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"undefined inverse-vol target"</span><span class="p">)</span>
-        <span class="n">inv</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">vol</span>
-        <span class="n">targets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inv</span> <span class="o">/</span> <span class="n">inv</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-        <span class="n">dates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">dates</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least 65 return observations"</span><span class="p">)</span>
-    <span class="n">allocation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
-    <span class="n">equal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="n">test</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:]</span>
+22</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Inverse volatility"</span><span class="p">,</span> <span class="n">allocation</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Equal weight"</span><span class="p">,</span> <span class="n">equal</span><span class="p">)]:</span>
-        <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="n">cost_bps</span><span class="p">)</span>
-        <span class="n">wealth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="n">wealth</span> <span class="ow">in</span> <span class="n">replay_books</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">cost_bps</span><span class="p">):</span>
         <span class="n">notional</span> <span class="o">=</span> <span class="n">traded_notional</span><span class="p">(</span><span class="n">wealth</span><span class="p">,</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="p">)</span>
         <span class="n">peak</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">cummax</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">drawdown</span> <span class="o">=</span> <span class="n">wealth</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Policy"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">),</span>
+                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">schedule</span><span class="p">),</span>
                 <span class="s2">"One-way fee bp"</span><span class="p">:</span> <span class="n">cost_bps</span><span class="p">,</span>
                 <span class="s2">"Gross %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
                 <span class="s2">"Net %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">wealth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
@@ -192,112 +156,7 @@
                 <span class="s2">"Fees paid per 100"</span><span class="p">:</span> <span class="n">notional</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10_000</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div><details><summary>Trace the holdings, turnover and fee calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
-<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
-38
-39
-40
-41
-42
-43
-44
-45
-46
-47
-48
-49
-50
-51
-52
-53</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
-
-<span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
-<span class="sd">    not rebalance. A missing return or a missing weight inside a supplied target</span>
-<span class="sd">    row is invalid. Fees model bps per dollar of absolute risky notional change</span>
-<span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
-<span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
-<span class="sd">    """</span>
-    <span class="k">if</span> <span class="p">(</span>
-        <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
-        <span class="ow">or</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_monotonic_increasing</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-        <span class="ow">or</span> <span class="p">(</span><span class="n">returns</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
-    <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique ordered dates and finite returns greater than -1"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="p">(</span>
-        <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-    <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"targets must identify return dates and use the same asset columns"</span>
-        <span class="p">)</span>
-    <span class="k">if</span> <span class="p">(</span>
-        <span class="n">targets</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">has_duplicates</span>
-        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-        <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
-        <span class="ow">or</span> <span class="p">(</span><span class="n">targets</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="o">+</span> <span class="mf">1e-10</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">()</span>
-    <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected finite long-only weights with total at most one"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cost_bps</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cost_bps</span> <span class="o">&lt;</span> <span class="mi">5000</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid one-way cost"</span><span class="p">)</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
-    <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
-        <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
-        <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
-        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
-        <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
-        <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
-            <span class="n">record</span> <span class="o">+=</span> <span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="o">-</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
-        <span class="n">w</span> <span class="o">=</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">moves</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span>
-    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Gross"</span><span class="p">,</span> <span class="s2">"Net"</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
-        <span class="n">columns</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"Bought"</span><span class="p">,</span> <span class="s2">"Sold"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span></code></pre></div></details></section>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -434,7 +293,44 @@
 85
 86
 87
-88</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -457,10 +353,9 @@
     <span class="k">return</span> <span class="p">(</span><span class="n">opening_wealth</span> <span class="o">*</span> <span class="n">traded</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">rebalance_inputs</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">targets</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">dates</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">targets</span><span class="p">,</span> <span class="n">timing</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="mi">21</span><span class="p">):</span>
         <span class="n">history</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">64</span> <span class="p">:</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
         <span class="n">vol</span> <span class="o">=</span> <span class="n">history</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
@@ -468,25 +363,36 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"undefined inverse-vol target"</span><span class="p">)</span>
         <span class="n">inv</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">vol</span>
         <span class="n">targets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inv</span> <span class="o">/</span> <span class="n">inv</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-        <span class="n">dates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">dates</span><span class="p">:</span>
+        <span class="n">timing</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">timing</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least 65 return observations"</span><span class="p">)</span>
-    <span class="n">allocation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
-    <span class="n">equal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="n">test</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:]</span>
+    <span class="n">schedule</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">timing</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Window first return end"</span><span class="p">,</span> <span class="s2">"Window last return end"</span><span class="p">,</span> <span class="s2">"Skipped return end"</span><span class="p">,</span> <span class="s2">"Effective return end"</span><span class="p">,</span>
+    <span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Effective return end"</span><span class="p">)</span>
+    <span class="n">allocation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">targets</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">schedule</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">equal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">schedule</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">schedule</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]:],</span> <span class="n">allocation</span><span class="p">,</span> <span class="n">equal</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">replay_books</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">cost_bps</span><span class="p">):</span>
+    <span class="n">schedule</span><span class="p">,</span> <span class="n">returns</span><span class="p">,</span> <span class="n">inverse</span><span class="p">,</span> <span class="n">equal</span> <span class="o">=</span> <span class="n">rebalance_inputs</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Inverse volatility"</span><span class="p">,</span> <span class="n">inverse</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Equal weight"</span><span class="p">,</span> <span class="n">equal</span><span class="p">)]:</span>
+        <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="n">cost_bps</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">name</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">weights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Inverse volatility"</span><span class="p">,</span> <span class="n">allocation</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Equal weight"</span><span class="p">,</span> <span class="n">equal</span><span class="p">)]:</span>
-        <span class="n">book</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">account</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="n">cost_bps</span><span class="p">)</span>
-        <span class="n">wealth</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Net</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="n">wealth</span> <span class="ow">in</span> <span class="n">replay_books</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">cost_bps</span><span class="p">):</span>
         <span class="n">notional</span> <span class="o">=</span> <span class="n">traded_notional</span><span class="p">(</span><span class="n">wealth</span><span class="p">,</span> <span class="n">book</span><span class="o">.</span><span class="n">Traded</span><span class="p">)</span>
         <span class="n">peak</span> <span class="o">=</span> <span class="n">wealth</span><span class="o">.</span><span class="n">cummax</span><span class="p">()</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">drawdown</span> <span class="o">=</span> <span class="n">wealth</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="s2">"Policy"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">),</span>
+                <span class="s2">"From (return end)"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"Through"</span><span class="p">:</span> <span class="n">book</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Rebalances"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">schedule</span><span class="p">),</span>
                 <span class="s2">"One-way fee bp"</span><span class="p">:</span> <span class="n">cost_bps</span><span class="p">,</span>
                 <span class="s2">"Gross %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">book</span><span class="o">.</span><span class="n">Gross</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
                 <span class="s2">"Net %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">wealth</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
@@ -497,6 +403,28 @@
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rebalance_ledger</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Expose only the scheduled rebalances from the scorecard's net account."""</span>
+    <span class="n">ledgers</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">schedule</span><span class="p">,</span> <span class="n">weights</span><span class="p">,</span> <span class="n">book</span><span class="p">,</span> <span class="n">wealth</span> <span class="ow">in</span> <span class="n">replay_books</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">cost_bps</span><span class="p">):</span>
+        <span class="n">dates</span> <span class="o">=</span> <span class="n">schedule</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">opening</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">wealth</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mf">1.0</span><span class="p">))</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">]</span>
+        <span class="n">traded</span> <span class="o">=</span> <span class="n">book</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dates</span><span class="p">,</span> <span class="s2">"Traded"</span><span class="p">]</span>
+        <span class="n">notional</span> <span class="o">=</span> <span class="n">opening</span> <span class="o">*</span> <span class="n">traded</span>
+        <span class="n">audit</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+            <span class="s2">"Opening wealth per 100"</span><span class="p">:</span> <span class="n">opening</span><span class="p">,</span>
+            <span class="s2">"Traded fraction"</span><span class="p">:</span> <span class="n">traded</span><span class="p">,</span>
+            <span class="s2">"Traded notional per 100"</span><span class="p">:</span> <span class="n">notional</span><span class="p">,</span>
+            <span class="s2">"One-way fee bp"</span><span class="p">:</span> <span class="n">cost_bps</span><span class="p">,</span>
+            <span class="s2">"Fee paid per 100"</span><span class="p">:</span> <span class="n">notional</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10_000</span><span class="p">,</span>
+        <span class="p">})</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">schedule</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">labels</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Policy"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">weights</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">add_prefix</span><span class="p">(</span><span class="s2">"Target "</span><span class="p">)</span><span class="o">.</span><span class="n">add_suffix</span><span class="p">(</span><span class="s2">" %"</span><span class="p">)</span>
+        <span class="n">ledgers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">labels</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">target</span><span class="p">,</span> <span class="n">audit</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">ledgers</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Effective return end"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">liquidation_case</span><span class="p">():</span>
@@ -520,9 +448,14 @@
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--liquidation-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: marked wealth versus cash after selling."</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">liquidation_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--rebalance-ledger"</span><span class="p">]:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">{</span><span class="s2">"--live"</span><span class="p">,</span> <span class="s2">"--record"</span><span class="p">}</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"--rebalance-ledger is offline; use the saved sample, --practice or --input."</span><span class="p">)</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">rebalance_ledger</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Export the scorecard. Raise the one-way fee for both books, then compare paid fees and traded notional per 100 starting wealth.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Export the scorecard, or use --rebalance-ledger to trace both books&#x27; target weights, trades and fees on each rebalance date.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/99_frozen_selection.html">← Select a lookback before opening the holdout</a><a class="" href="../lessons/101_peer_valuation.html">Next: Does Microsoft trade at a premium to two alternatives? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

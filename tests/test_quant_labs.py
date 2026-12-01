@@ -1479,6 +1479,34 @@ class QuantLabs(unittest.TestCase):
                                    report["Traded notional per 100"] * .0025)
         np.testing.assert_allclose(report["One-way fee bp"], [25, 25])
 
+    def test_walkforward_rebalance_ledger_reconciles_both_archived_policies(self):
+        import lab as harness
+
+        module = lesson(100)
+        ledger = harness.evaluate(module.__file__, module.fetch, module.rebalance_ledger)[0]
+        report = harness.evaluate(module.__file__, module.fetch, module.explore)[0].set_index("Policy")
+        self.assertEqual(ledger.groupby("Policy").size().to_dict(), report["Rebalances"].to_dict())
+        for field, total in (
+            ("Traded fraction", "Sum of traded fractions"),
+            ("Traded notional per 100", "Traded notional per 100"),
+            ("Fee paid per 100", "Fees paid per 100"),
+        ):
+            sums = ledger.groupby("Policy")[field].sum()
+            np.testing.assert_allclose(sums.reindex(report.index), report[total])
+        dates = ["Window first return end", "Window last return end", "Skipped return end",
+                 "Effective return end"]
+        first = ledger.iloc[:2]
+        self.assertEqual(first[dates].values.tolist(), [
+            ["2023-01-04", "2023-04-04", "2023-04-05", "2023-04-06"],
+        ] * 2)
+        targets = [f"Target {asset} %" for asset in ("SPY", "QQQ", "TLT", "GLD")]
+        np.testing.assert_allclose(first[targets], [
+            [27.519789, 20.698142, 24.230216, 27.551853],
+            [25, 25, 25, 25],
+        ])
+        np.testing.assert_allclose(first[["Opening wealth per 100", "Traded notional per 100",
+                                          "Fee paid per 100"]], [[100, 100, .10]] * 2)
+
     def test_walkforward_liquidation_charges_current_risky_value_only(self):
         rows = lesson(100).liquidation_case().set_index("Endpoint")
         marked = rows.loc["Marked, still invested"]
