@@ -34,6 +34,14 @@ quiet dates contribute −0.544 to B minus A, but the shared breach contributes 
 The overall difference is +0.595, so B scores worse despite winning on 19 dates.
 The groups are known only after the outcomes. They explain the result but do not
 replace the score on all dates or its paired uncertainty interval.
+
+A shorter replay can still report the same paired mean even when one block
+length is too long for an interval. For each block length, require at least
+two complete blocks of paired dates. With 20 outcomes, the 1- and 5-session
+intervals are computed and the 20-session interval is blank. Keep all 20
+dates in each point estimate; do not shorten the block or silently change
+the dates to get a result. Two blocks is this helper's minimum, not evidence
+that an interval is reliable in a short sample.
 """
 import sys
 
@@ -81,10 +89,12 @@ def explore(frame):
     raw = fz0(tape['Loss %'], tape['Raw VaR %'], tape['Raw ES %'])
     filtered = fz0(tape['Loss %'], tape['Filtered VaR %'], tape['Filtered ES %'])
     difference = filtered - raw  # one paired observation per outcome date
+    sessions = len(tape)
     rows = []
     for block in (1, 5, 20):
-        lo, hi = q.paired_interval(difference, block)
-        rows.append({'Block (days)': block, 'Sessions': len(tape), 'Raw mean FZ0': raw.mean(),
+        lo, hi = (q.paired_interval(difference, block) if sessions >= 2 * block
+                  else (np.nan, np.nan))
+        rows.append({'Block (days)': block, 'Sessions': sessions, 'Raw mean FZ0': raw.mean(),
                      'Filtered mean FZ0': filtered.mean(), 'Mean difference': difference.mean(),
                      'Lower 95%': lo, 'Upper 95%': hi, 'First outcome': tape['Outcome date'].iloc[0],
                      'Last outcome': tape['Outcome date'].iloc[-1]})

@@ -166,6 +166,28 @@ class TailRiskLabs(unittest.TestCase):
         self.assertLess(quiet, 0.)
         self.assertGreater(result.at['All dates', 'Group mean B minus A'], 0.)
 
+    def test_short_score_replay_withholds_only_intervals_for_unsupported_block_lengths(self):
+        module = lesson(157)
+        bars = practice_frame(157)
+        dates = bars.loc[bars.Date.str.startswith("2024"), "Date"]
+        for n, supported in ((1, []), (20, [1, 5]), (39, [1, 5]), (40, [1, 5, 20])):
+            with self.subTest(sessions=n):
+                sample = bars.loc[bars.Date.le(dates.iloc[n - 1])]
+                scorecard = module.explore(sample).set_index("Block (days)")
+                self.assertTrue(scorecard.Sessions.eq(n).all())
+                self.assertTrue(scorecard["Last outcome"].eq(dates.iloc[n - 1]).all())
+                expected = module.risk.forecasts(sample)
+                raw = module.fz0(expected["Loss %"], expected["Raw VaR %"], expected["Raw ES %"])
+                filt = module.fz0(expected["Loss %"], expected["Filtered VaR %"], expected["Filtered ES %"])
+                np.testing.assert_allclose(scorecard["Mean difference"], (filt - raw).mean())
+                for field in ("Lower 95%", "Upper 95%"):
+                    self.assertEqual(scorecard.index[scorecard[field].notna()].tolist(), supported)
+                for block in supported:
+                    np.testing.assert_allclose(
+                        scorecard.loc[block, ["Lower 95%", "Upper 95%"]].to_numpy(dtype=float),
+                        module.q.paired_interval(filt - raw, block),
+                    )
+
     def test_a_threshold_tie_is_not_a_hit_and_identical_forecasts_have_zero_spread(self):
         coverage, compare = lesson(156), lesson(157)
         tape = lesson(155).explore(practice_frame(155)).iloc[:60].copy()
