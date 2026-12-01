@@ -33,6 +33,13 @@ seven days first would leave 1 day for the 30-day target. The joint rule assigns
 1 day to the short target and 8 days to the long target. Neither is close to a
 month; use the actual day counts, not the target labels, to interpret the result.
 
+A saved comparison must use positive whole calendar days and consistent
+expiry labels. Subtract each recorded day count from its expiry: the dates
+must agree, otherwise the two maturities were not measured from the same
+reference date. This checks internal consistency, not when quotes were
+captured. The shorter target must precede the longer one. A one-expiry
+input can illustrate strike selection but cannot establish a term slope.
+
 The optional fictional comparison uses 7 calendar days at 30% annualized IV
 and 30 days at 20%. With an illustrative 365-day year and annualized volatility
 \(\sigma\) in decimal units, cumulative variance is \(w=\sigma^2 d/365\)
@@ -85,11 +92,35 @@ def fetch():
     return pd.concat(frames, ignore_index=True)
 
 
+def validate_maturities(frame):
+    """Check recorded DTEs against each other, not against today's date."""
+    maturities = frame[["Expiry", "Days", "Target"]].drop_duplicates().copy()
+    days = lab.whole_counts(maturities["Days"])
+    targets = lab.whole_counts(maturities["Target"])
+    if (maturities.empty or not lab.valid_session_dates(maturities["Expiry"]).all()
+            or not days.gt(0).all() or not targets.isin([7, 30]).all()):
+        raise ValueError("need real expiry dates, positive whole days and 7/30-day targets")
+    maturities["Target"] = targets
+    maturities = maturities.sort_values("Expiry")
+    if not maturities["Expiry"].is_unique or not maturities["Target"].is_unique:
+        raise ValueError("need one day count per expiry and one expiry per target")
+    if not maturities["Target"].is_monotonic_increasing:
+        raise ValueError("the short target must expire before the long target")
+    expiries = pd.to_datetime(maturities["Expiry"], format="%Y-%m-%d")
+    references = [expiry.toordinal() - int(day)
+                  for expiry, day in zip(expiries, days.loc[maturities.index], strict=True)]
+    if min(references) <= 0 or len(set(references)) != 1:
+        raise ValueError("maturities must share a calendar reference date")
+
+
 def explore(frame):
+    # Use row positions so repeated input index labels cannot mix maturities.
+    frame = frame.reset_index(drop=True)
+    validate_maturities(frame)
     chosen = []
     for expiry, chain in frame.groupby("Expiry", dropna=False, sort=True):
-        if pd.isna(expiry) or any(chain[key].nunique(dropna=False) != 1 for key in ("Spot", "Days", "Target")):
-            raise ValueError("need one spot, day count and target per recorded expiry")
+        if chain["Spot"].nunique(dropna=False) != 1:
+            raise ValueError("need one spot per recorded expiry")
         spot = chain["Spot"].iloc[0]
         if not 0 < spot < float("inf"):
             raise ValueError(f"need a positive finite spot for {expiry}")
