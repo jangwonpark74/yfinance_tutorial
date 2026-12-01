@@ -79,6 +79,20 @@ class AdvancedLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             module.explore(bars, schedule[1:])
 
+    def test_weekly_schedule_keeps_all_missing_weeks_visible_without_fake_zero_volume(self):
+        module = load(next(EXAMPLES.glob("04_*.py")))
+        bars, schedule = module.coverage_fixture()
+        empty = bars.iloc[:0]
+        rows = module.explore(empty, schedule[::-1])
+        self.assertEqual(rows["Week ending"].tolist(), ["2026-01-09", "2026-01-16"])
+        self.assertEqual(rows["Expected sessions"].tolist(), [4, 5])
+        self.assertEqual(rows["Sessions"].tolist(), [0, 0])
+        self.assertEqual(rows["Session coverage"].tolist(), ["Missing scheduled bar"] * 2)
+        fields = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertTrue(rows[fields].isna().to_numpy().all())
+        with self.assertRaisesRegex(ValueError, "observed session dates"):
+            module.explore(empty)
+
     def test_weekly_bar_waits_for_final_close_and_arrival_not_friday_label(self):
         rows = load(next(EXAMPLES.glob("04_*.py"))).availability_case()
         self.assertEqual(rows["Week ending"].tolist(), ["2026-01-09"] * 3)

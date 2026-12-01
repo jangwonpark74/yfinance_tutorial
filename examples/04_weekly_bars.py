@@ -26,7 +26,8 @@ week. A missing Wednesday in the second leaves its aggregate fields blank, even 
 it also has four bars. Reindex to separately supplied expected dates before aggregation
 so a vanished row cannot look like a holiday. The default example uses only observed
 rows and cannot verify schedule completeness. This synthetic calendar is not an exchange
-holiday source.
+holiday source. If no bars arrive at all, the schedule still identifies the missing
+weeks: show zero observed sessions and withhold every OHLCV field, including volume.
 
 **Worked case: when is the holiday-week bar usable?** Run `--asof-case` to see the first
 fictional week at three cutoffs. Friday's bucket is labeled January 9, but Thursday
@@ -62,7 +63,9 @@ def fetch():
 
 
 def explore(frame, expected=None):
-    daily = lab.daily_panel(frame)
+    # A declared schedule can still be audited before the first bar arrives.
+    daily = (frame.set_index("Date") if frame.empty and expected is not None
+             else lab.daily_panel(frame))
     daily.index = pd.to_datetime(daily.index)
     observed = pd.Series(1, index=daily.index)
     if expected is not None:
