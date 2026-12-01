@@ -28,6 +28,14 @@ def prices():
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_common_base_can_reverse_rank_on_the_same_end_date(self):
+        case = lesson(36).anchor_case()
+        self.assertEqual(case["Start date"].tolist(), ["2025-02-03", "2025-02-04"])
+        self.assertEqual(case["End date"].tolist(), ["2025-02-05"] * 2)
+        np.testing.assert_allclose(case["Fund A return %"], [20, -4])
+        np.testing.assert_allclose(case["Fund B return %"], [10, 10])
+        self.assertEqual(case["Leader"].tolist(), ["Fund A", "Fund B"])
+
     def test_tracking_error_does_not_measure_compounded_underperformance(self):
         rows = lesson(50).tracking_case()
         self.assertEqual(rows["Usable closes"].tolist(), [21, 21, 21])
