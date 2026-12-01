@@ -397,6 +397,22 @@ class MachineLearningLabs(unittest.TestCase):
         np.testing.assert_allclose(audit[module.SCORE], [15, 70 / 3, 70 / 3, 70 / 3, -10])
         self.assertEqual(audit["Order"].tolist(), [True, True, True, True, False])
 
+    def test_state_policy_withholds_collapsed_feature_groups(self):
+        module = load(next(EXAMPLES.glob("129_*.py")))
+        tr = module.tr
+        train = pd.DataFrame(1., index=range(252), columns=tr.X)
+        train[tr.Y] = 20.
+        query = train[tr.X].iloc[:1].copy()
+        with self.assertRaisesRegex(ValueError, "three distinct training feature vectors"):
+            module.decide(train, query)
+
+        train["Vol bp"] = np.repeat([1., 2., 3.], 84)
+        train[tr.Y] = np.repeat([20., -5., -10.], 84)
+        queries = train[tr.X].iloc[[0, 84, 168]]
+        scores, orders = module.decide(train, queries)
+        np.testing.assert_allclose(scores, [20., -5., -10.])
+        self.assertEqual(orders.tolist(), [True, False, False])
+
     def test_frozen_isolation_cutoff_is_not_a_holdout_quota(self):
         module = load(next(EXAMPLES.glob("128_*.py")))
         audit = module.shift_case()
