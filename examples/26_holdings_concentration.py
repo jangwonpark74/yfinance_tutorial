@@ -23,7 +23,7 @@ proof that 13% is the weight of the largest two disclosed positions: C may be
 above either. The table shows the running total of known positions, withholds
 the ranked total whenever any disclosed weight is unknown, and never treats
 missing weight as a zero-weight position. An explicit zero is still a known
-weight. For this long-only example, reject impossible fractions and duplicate
+weight. For this long-only example, reject booleans, impossible fractions and duplicate
 ticker labels rather than choosing one row or double-counting a position.
 """
 
@@ -46,7 +46,10 @@ def explore(frame):
     ticker = rows["Ticker"].astype("string").str.strip().str.upper()
     if ticker.isna().any() or ticker.eq("").any() or ticker.duplicated().any():
         raise ValueError("each disclosed holding needs a unique nonblank ticker")
-    weight = pd.to_numeric(rows.pop("Holding Percent"), errors="raise")
+    raw_weight = rows.pop("Holding Percent")
+    if raw_weight.map(pd.api.types.is_bool).any():
+        raise ValueError("disclosed weights must be numeric fractions, not booleans")
+    weight = pd.to_numeric(raw_weight, errors="raise")
     if not weight.dropna().between(0, 1).all():
         raise ValueError("disclosed weights must be fractions from zero to one")
     rows["Fund weight %"] = 100 * weight

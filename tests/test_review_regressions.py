@@ -563,6 +563,33 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows["Market weight %"].iloc[4:].isna().all())
         self.assertTrue(lesson(6).explore(frame.drop(columns="market weight"))["Market weight %"].isna().all())
 
+    def test_asset_mix_preserves_zero_and_signed_values_without_scaling_invalid_inputs(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        mod = lesson(25)
+        weights = {"known": "0.06", "negative": -0.05, "zero": 0, "boolean": True,
+                   "percent_text": "6%", "infinite": np.inf, "unknown": None}
+        with patch.object(mod.yf, "Ticker", return_value=SimpleNamespace(
+                funds_data=SimpleNamespace(asset_classes=weights))):
+            frame = mod.fetch()
+        self.assertTrue(pd.api.types.is_bool(frame.set_index("Asset class").at["boolean", "Weight"]))
+        rows = mod.explore(frame).set_index("Asset class")["Weight %"]
+        self.assertEqual(rows.index[:3].tolist(), ["known", "zero", "negative"])
+        np.testing.assert_allclose(rows.iloc[:3], [6, 0, -5])
+        self.assertTrue(rows.iloc[3:].isna().all())
+
+    def test_holdings_concentration_does_not_rank_boolean_weights(self):
+        mod = lesson(26)
+        for weight in (True, np.bool_(False)):
+            frame = pd.DataFrame({"Ticker": ["A", "B"], "Holding Percent": [0.08, weight]})
+            with self.subTest(weight=weight), self.assertRaisesRegex(ValueError, "not booleans"):
+                mod.explore(frame)
+        rows = mod.explore(pd.DataFrame({"Ticker": ["A", "B", "C"],
+                                         "Holding Percent": [0.08, 0, None]}))
+        self.assertEqual(rows["Fund weight %"].iloc[:2].tolist(), [8, 0])
+        self.assertTrue(rows["Cumulative %"].isna().all())
+
     def test_weekly_bars_keep_incomplete_fields_unknown(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],

@@ -268,7 +268,7 @@ How much of SPY is reported as equities, cash or other assets?
 
 **Financial cross-check:** Sum the reported allocations without rescaling them. If the total is not exactly 100%, check rounding, unreported categories and the reporting date before assigning the residual to cash.
 
-**Limit:** A reported zero and a missing category are different. Rounding and update timing can affect the total.
+**Limit:** Keep reported zero distinct from unknown. The provider’s values need not add to 100%; do not assume the remaining weight is cash.
 
 ### 26. Measure concentration in disclosed holdings
 
