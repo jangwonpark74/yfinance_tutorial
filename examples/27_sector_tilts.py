@@ -3,7 +3,7 @@
 Where does QQQ have more or less sector exposure than SPY?
 
 Read the sector-weight mapping separately for each fund.
-Outer-align sector names, leaving an undisclosed sector missing instead of silently assigning zero.
+Outer-align sector names and leave missing or unusable weights blank. Keep any valid weight reported by the other fund.
 Subtract SPY’s weight from QQQ’s and convert the difference to percentage points.
 
 Find a sector with negative tilt. Does that imply QQQ holds a short position in that sector? Then run --allocation-case. Can the same positive tilt help in one market and hurt in another? Run --reporting-case to compare contribution, attribution and compounded active return.
@@ -16,7 +16,9 @@ A sector tilt subtracts benchmark weight from fund weight. A hypothetical 30% al
 against 20% is +10 percentage points, not “10% more” (it is 50% larger relative to the
 benchmark weight). The subtraction answers how many cents per invested dollar are
 reallocated. It does not attribute performance: that also depends on sector returns and which
-securities each fund held inside the sector.
+securities each fund held inside the sector. A reported 0% is a real input, but a blank or a
+malformed weight is not zero. If either side is unusable, show the other side if known and
+leave the tilt blank.
 
 The fictional attribution case starts with 30% technology in the fund versus
 20% in the benchmark. The rest is invested in a second sector. Both portfolios
@@ -50,6 +52,7 @@ https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-repo
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -59,21 +62,28 @@ CAPABILITY = ("funds_data.sector_weightings", "Sector tilts in percentage points
 
 def fetch():
     weights = {
-        s: pd.Series(yf.Ticker(s).funds_data.sector_weightings, dtype=float)
+        s: pd.Series(yf.Ticker(s).funds_data.sector_weightings, dtype=object)
         for s in ("SPY", "QQQ")
     }
     return lab.check(pd.DataFrame(weights)).rename_axis("Sector").reset_index()
 
 
 def explore(frame):
-    rows = frame.assign(
-        **{
-            "SPY %": frame["SPY"] * 100,
-            "QQQ %": frame["QQQ"] * 100,
-            "Tilt pp": 100 * (frame["QQQ"] - frame["SPY"]),
-        }
-    )
-    return rows.drop(columns=["QQQ", "SPY"]).sort_values("Tilt pp", ascending=False)
+    weights = frame.reindex(columns=["SPY", "QQQ"])
+    spy = numeric_weights(weights["SPY"])
+    qqq = numeric_weights(weights["QQQ"])
+    rows = frame.drop(columns=["SPY", "QQQ"], errors="ignore").assign(**{
+        "SPY %": spy * 100,
+        "QQQ %": qqq * 100,
+        "Tilt pp": (qqq - spy) * 100,
+    })
+    return rows.sort_values("Tilt pp", ascending=False)
+
+
+def numeric_weights(raw):
+    """Parse reported fractions without turning booleans into exposures."""
+    fractions = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce").astype(float)
+    return fractions.where(np.isfinite(fractions))
 
 
 def allocation_case():

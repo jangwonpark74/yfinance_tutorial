@@ -590,6 +590,30 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(rows["Fund weight %"].iloc[:2].tolist(), [8, 0])
         self.assertTrue(rows["Cumulative %"].isna().all())
 
+    def test_sector_tilt_preserves_the_known_weight_when_the_other_side_is_invalid(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        mod = lesson(27)
+        weights = {
+            "SPY": {"Technology": 0.20, "False flag": True, "Text percent": "6%", "Bonds": 0},
+            "QQQ": {"Technology": "0.30", "False flag": 0.10, "Text percent": 0.11,
+                    "Bonds": 0.02, "QQQ only": 0.01, "Infinite": np.inf},
+        }
+        with patch.object(mod.yf, "Ticker", side_effect=lambda symbol: SimpleNamespace(
+                funds_data=SimpleNamespace(sector_weightings=weights[symbol]))):
+            raw = mod.fetch()
+        rows = mod.explore(raw).set_index("Sector")
+        self.assertEqual(rows.index[:2].tolist(), ["Technology", "Bonds"])
+        self.assertAlmostEqual(rows.at["Technology", "Tilt pp"], 10)
+        self.assertEqual(rows.at["Bonds", "SPY %"], 0)
+        self.assertEqual(rows.at["Bonds", "Tilt pp"], 2)
+        for label, known in (("False flag", 10), ("Text percent", 11), ("QQQ only", 1)):
+            self.assertEqual(rows.at[label, "QQQ %"], known)
+            self.assertTrue(rows.loc[label, ["SPY %", "Tilt pp"]].isna().all())
+        self.assertTrue(rows.loc["Infinite"].isna().all())
+        self.assertTrue(mod.explore(raw.drop(columns="SPY"))["Tilt pp"].isna().all())
+
     def test_weekly_bars_keep_incomplete_fields_unknown(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"],
