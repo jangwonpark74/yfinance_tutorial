@@ -533,6 +533,14 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(rows.at["Base", "Sample vol %"], scale * np.sqrt(2))
         self.assertAlmostEqual(rows.at["Deeper loss", "Sample vol %"], scale * np.sqrt(1462 / 42))
 
+    def test_hac_same_return_distribution_can_widen_or_narrow_uncertainty(self):
+        rows = lesson(66).ordering_case()
+        np.testing.assert_allclose(rows["Mean bp"], [0, 0], atol=1e-12)
+        np.testing.assert_allclose(rows["IID SE bp"], [100 / np.sqrt(12)] * 2)
+        # The 11 adjacent products sum to 9 or -11 in units of a squared 1% move.
+        np.testing.assert_allclose(rows["HAC 1-lag SE bp"],
+                                   100 * np.sqrt([21, 1]) / 12)
+
     def test_hac_bandwidth_changes_uncertainty_without_changing_the_mean(self):
         moves = np.array([0.0625, -0.0625] * 6)
         sample = panel({"A": 100 * np.r_[1, np.cumprod(1 + moves)]})
