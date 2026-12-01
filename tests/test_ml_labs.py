@@ -126,6 +126,12 @@ class MachineLearningLabs(unittest.TestCase):
                 np.testing.assert_allclose(vote, [expected, expected])
                 self.assertEqual(order.tolist(), [bool(expected)] * 2)
 
+    def test_neighbor_vote_breaks_cutoff_ties_by_signal_date(self):
+        module = load(next(EXAMPLES.glob("116_*.py")))
+        audit = module.tie_case()
+        np.testing.assert_allclose(audit["Vote %"], [100 * 20 / 35] * 2)
+        self.assertEqual(audit["Order"].tolist(), [True, True])
+
     def test_leaf_support_and_order_do_not_imply_fill(self):
         module = load(next(EXAMPLES.glob("115_*.py")))
         audit = module.leaf_case()
