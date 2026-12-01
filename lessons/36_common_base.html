@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Rebase two assets to the same starting value"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Two funds can start at very different share prices even if the same dollar investment in each grows equally fast. Starting both lines at the same reference level removes that distraction and lets you follow relative growth.</p><p><strong>How to read this example.</strong> A line above the other means more cumulative growth since the common starting date, not a more expensive share today. Changing the starting date can change the comparison. A gap in one series is missing evidence, not a day of zero growth.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Re-anchor both funds on the same later observation. Moving the anchor can reverse a relative-performance headline without changing a single subsequent daily return.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Treat the base value of 100 as an equal starting investment, not a common share count. If one adjusted price goes from $50 to $60, its index goes to 120; a $100 share that goes to $110 reaches only 110. Choosing the first date with positive prices for both prevents one line from quietly accumulating returns before the other starts. Rebasing changes the level on the chart, never the underlying percentage change between two valid dates.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Treat the base value of 100 as an equal starting investment, not a common share count. If one adjusted price goes from $50 to $60, its index goes to 120; a $100 share that goes to $110 reaches only 110. Choosing the first date with positive prices for both prevents one line from quietly accumulating returns before the other starts. Rebasing changes the level on the chart, never the underlying percentage change between two valid dates.</p><p><strong>Worked case: same end date, different winner.</strong> Fund A moves from $100 to $125 to $120. Fund B moves from $50 to $50 to $55. Start on the first date and A leads, up 20% versus B’s 10%. Start one date later and B leads, up 10% while A is down 4%. The price paths did not change. The later report simply excludes A’s early gain. Choose and disclose the common start date before comparing results; picking a start after looking at the winner can make either fund look better.</p><p>Run <code>uv run --offline --no-sync python examples/36_common_base.py --anchor-case</code> to compare the same two synthetic funds and end date.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rebasing / base 100</dt><dd>Divide each series by its value on a shared starting date, then multiply by 100. An index level of 105 means 5% above its own base, regardless of the original share price.</dd><dt>Common anchor</dt><dd>The first date with positive prices for both funds. Using different starting dates would mix performance measured over different windows.</dd><dt>Normalized index versus portfolio</dt><dd>Rebased series are comparable performance scales. Displaying two base-100 lines does not combine them into one investment or specify portfolio weights.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 36</p>
@@ -300,7 +300,36 @@
 30
 31
 32
-33</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + rebasing"</span><span class="p">,</span> <span class="s2">"Common-base index paths"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -331,9 +360,32 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">anchor_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Keep both prices and the end date fixed; move only the report start."""</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">],</span>
+        <span class="s2">"Fund A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">125</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
+        <span class="s2">"Fund B"</span><span class="p">:</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">55</span><span class="p">],</span>
+    <span class="p">})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">end</span><span class="p">[</span><span class="s2">"Fund A index"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">100</span><span class="p">,</span> <span class="n">end</span><span class="p">[</span><span class="s2">"Fund B index"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">100</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">path</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">end</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span>
+                     <span class="s2">"Fund A"</span> <span class="k">if</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="n">b</span> <span class="k">else</span> <span class="s2">"Fund B"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"Start date"</span><span class="p">,</span> <span class="s2">"End date"</span><span class="p">,</span> <span class="s2">"Fund A return %"</span><span class="p">,</span> <span class="s2">"Fund B return %"</span><span class="p">,</span> <span class="s2">"Leader"</span><span class="p">,</span>
+    <span class="p">])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Remove the first IWM price and check whether both series now start on the same later date.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--anchor-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic prices: change only the common start date."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">anchor_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run --anchor-case: can the same two funds finish in the opposite order when you start one day later? Then remove the first IWM price and check where both series start.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>A rebased price path is not a portfolio simulation. The chosen base date materially affects the comparison.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/35_cash_distributions.html">← Build a quarterly distribution ledger</a><a class="" href="../lessons/37_realized_volatility.html">Next: Estimate rolling realized volatility →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
