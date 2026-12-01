@@ -990,7 +990,7 @@ Why is turnover nonzero even when an allocation target never changes?
 
 **Financial cross-check:** Reconcile purchases plus sales to gross traded notional. In the synthetic cap example verify that only filled trades alter the account, and that cash changes when the legs fill unevenly.
 
-**Limit:** These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. The no-fee cash draw measures net purchases, not trading costs.
+**Limit:** These are rebalance-event fractions of pre-trade wealth, not annual fund turnover disclosures. A close-to-close replay cannot size a trade at the next open.
 
 ### 96. Stress a rebalancing rule with one-way costs
 
