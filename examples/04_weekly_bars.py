@@ -2,12 +2,12 @@ r"""Build weekly OHLCV from daily bars
 
 How would you summarize several trading sessions without losing the high or low?
 
-Fetch daily MSFT bars over a fixed month. Convert the exchange-local date labels into a pandas DatetimeIndex.
-Group days into weeks ending Friday. Take first open, maximum high, minimum low, last close and summed volume.
-Count observed sessions in each group. Leave an aggregate field unknown if any of its daily values is missing.
+Start with daily MSFT bars. Sort them by date and group them into Friday-ending weeks.
+For each week, take the first open, highest high, lowest low, last close and total volume.
+Count the daily rows separately so a missing price does not disappear from the session count.
 
-Run the offline coverage case. Both weeks have four observed sessions. Which one has
-a missing scheduled bar, and why can't the record count alone tell you?
+Start with the first week in the saved input. Find its highest daily High and check it against the weekly High.
+Then try the optional coverage case: can four observed bars be enough for one week but not another?
 
 Week ending is a bucket label, not necessarily a trading date. Boundary weeks and holiday weeks may have fewer than five observations.
 
@@ -20,7 +20,7 @@ four-session holiday week, 100 shares each day means 400 shares, not weaker dail
 than a five-session week at the same pace. The Friday label names a bucket; it need not be a
 trading date.
 
-Run python examples/04_weekly_bars.py --coverage-case. The fictional schedule has
+**Optional: check which sessions should be present.** Run `python examples/04_weekly_bars.py --coverage-case`. The fictional schedule has
 four planned sessions in one week and five in the next. Four bars complete the first
 week. A missing Wednesday in the second leaves its aggregate fields blank, even though
 it also has four bars. Reindex to separately supplied expected dates before aggregation
@@ -63,32 +63,55 @@ def fetch():
 
 
 def explore(frame, expected=None):
-    # A declared schedule can still be audited before the first bar arrives.
-    daily = (frame.set_index("Date") if frame.empty and expected is not None
-             else lab.daily_panel(frame))
+    """Summarize observed daily bars into one row per Friday-ending week."""
+    if expected is not None:
+        return audit_schedule(frame, expected)
+
+    daily = lab.daily_panel(frame)
     daily.index = pd.to_datetime(daily.index)
-    observed = pd.Series(1, index=daily.index)
-    if expected is not None:
-        planned = pd.to_datetime(lab.daily_panel(pd.DataFrame({"Date": expected})).index)
-        if not daily.index.isin(planned).all():
-            raise ValueError("bar lies outside the supplied session schedule")
-        daily = daily.reindex(planned)
-        observed = observed.reindex(planned, fill_value=0)
     weeks = daily.resample("W-FRI")
-    result = weeks.agg(
-        {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}
-    )
-    for field in result.columns:
-        result[field] = result[field].where(weeks[field].count().eq(weeks.size()))
-    result["Sessions"] = observed.resample("W-FRI").sum()
-    if expected is not None:
-        result["Expected sessions"] = weeks.size()
-        result["Session coverage"] = result["Sessions"].eq(result["Expected sessions"]).map(
-            {True: "Complete dates", False: "Missing scheduled bar"}
-        )
-    result = result.loc[weeks.size() > 0]
-    result.index = result.index.strftime("%Y-%m-%d")
-    return result.rename_axis("Week ending").reset_index()
+    weekly = weeks.agg({
+        "Open": "first",
+        "High": "max",
+        "Low": "min",
+        "Close": "last",
+        "Volume": "sum",
+    })
+
+    session_count = weeks.size()
+    # These aggregations skip missing values. Keep a field only if every daily row supplies it.
+    for field in weekly:
+        values_in_week = weeks[field].count()
+        weekly[field] = weekly[field].where(values_in_week == session_count)
+    weekly["Sessions"] = session_count
+    weekly = weekly.loc[session_count > 0]  # Drop weeks with no rows.
+    weekly.index = weekly.index.strftime("%Y-%m-%d")
+    return weekly.rename_axis("Week ending").reset_index()
+
+
+def audit_schedule(frame, expected):
+    """Optional coverage check: distinguish missing bars from unscheduled dates."""
+    schedule = lab.daily_panel(pd.DataFrame({"Date": expected})).index
+    # A schedule can be audited even before the first observed bar arrives.
+    daily = frame.set_index("Date") if frame.empty else lab.daily_panel(frame)
+    if not daily.index.isin(schedule).all():
+        raise ValueError("bar lies outside the supplied session schedule")
+
+    # Insert a blank row for each missing session, so its OHLCV is withheld.
+    aligned = daily.reindex(schedule).rename_axis("Date").reset_index()
+    weekly = explore(aligned)
+    weekly["Expected sessions"] = weekly["Sessions"]
+
+    seen = pd.Series(schedule.isin(daily.index), index=pd.to_datetime(schedule))
+    observed = seen.resample("W-FRI").sum()
+    observed.index = observed.index.strftime("%Y-%m-%d")
+    weekly["Sessions"] = weekly["Week ending"].map(observed)
+    complete = weekly["Sessions"].eq(weekly["Expected sessions"])
+    weekly["Session coverage"] = complete.map({
+        True: "Complete dates",
+        False: "Missing scheduled bar",
+    })
+    return weekly
 
 
 def coverage_fixture():
@@ -112,7 +135,7 @@ def availability_case():
     rows = []
     for as_of in (scheduled_close - pd.Timedelta(minutes=1), scheduled_close, bars["Arrived"].max()):
         visible = bars.loc[bars["Arrived"].le(as_of)]
-        week = explore(visible, schedule).iloc[0].to_dict()
+        week = audit_schedule(visible, schedule).iloc[0].to_dict()
         if as_of < scheduled_close:
             status = "Week still open"
             for field in ("Open", "High", "Low", "Close", "Volume"):
@@ -129,7 +152,7 @@ def availability_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--coverage-case"]:
         print("Original synthetic teaching data | supplied fictional trading schedule")
-        print(explore(*coverage_fixture()).to_string(index=False, na_rep="Withheld"))
+        print(audit_schedule(*coverage_fixture()).to_string(index=False, na_rep="Withheld"))
     elif sys.argv[1:] == ["--asof-case"]:
         print("Original synthetic data: a fictional holiday week with a delayed final daily bar.")
         print(availability_case().to_string(index=False, na_rep="Withheld"))

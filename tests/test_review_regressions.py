@@ -566,6 +566,34 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(column=column):
                 self.assertTrue(pd.isna(week[column]))
 
+    def test_weekly_intro_uses_first_last_extrema_and_total(self):
+        frame = pd.DataFrame({
+            "Date": ["2025-01-08", "2025-01-06", "2025-01-07"],
+            "Open": [103, 100, 105], "High": [106, 103, 110], "Low": [101, 99, 98],
+            "Close": [104, 102, 103], "Volume": [150, 100, 200],
+        })
+        self.assertEqual(lesson(4).explore(frame).iloc[0].to_dict(), {
+            "Week ending": "2025-01-10", "Open": 100, "High": 110, "Low": 98,
+            "Close": 104, "Volume": 450, "Sessions": 3,
+        })
+
+    def test_weekly_optional_schedule_keeps_unobserved_bars_unknown(self):
+        mod = lesson(4)
+        bars, schedule = mod.coverage_fixture()
+        audited = mod.audit_schedule(bars, schedule)
+        pd.testing.assert_frame_equal(audited, mod.explore(bars, expected=schedule))
+        self.assertEqual(audited["Sessions"].tolist(), [4, 4])
+        self.assertEqual(audited["Expected sessions"].tolist(), [4, 5])
+        self.assertEqual(audited["Session coverage"].tolist(),
+                         ["Complete dates", "Missing scheduled bar"])
+        fields = ["Open", "High", "Low", "Close", "Volume"]
+        self.assertTrue(audited.loc[1, fields].isna().all())
+        empty = mod.audit_schedule(bars.iloc[:0], schedule)
+        self.assertEqual(empty["Sessions"].tolist(), [0, 0])
+        self.assertTrue(empty[fields].isna().all().all())
+        with self.assertRaisesRegex(ValueError, "outside the supplied session schedule"):
+            mod.audit_schedule(bars, schedule[1:])
+
     def test_nullable_bad_quote_prices_are_explicitly_unusable(self):
         frame = pd.DataFrame({
             "Expiry": "2025-02-21", "Side": "call", "strike": [95, 96, 97, 98, 99],

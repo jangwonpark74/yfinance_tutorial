@@ -27,7 +27,7 @@ READINGS = {
         'Read across {Date}: SPY changed {SPY change %}% and QQQ changed {QQQ change %}% from their respective preceding panel rows. Compare these percentages, not the difference between the two funds’ share prices.', 2),
     '04_weekly_bars': Reading(
         'Start with daily MSFT observations rather than weekly ones so you can inspect exactly what goes into a bar. The date window ends before February 1; `lab.dated()` keeps the local session labels alongside the five numeric fields.',
-        '`daily_panel()` checks that each observed date occurs once. Within each Friday bucket, open and close are endpoints, high and low are extremes, and volume adds across days. A field stays missing if any supplied day lacks it. `size()` counts the bars even when a close is unknown; it does not fill holidays or detect a missing trading day.',
+        'Read the `agg()` rules first: take the first open, maximum high, minimum low, last close and sum of volume. Then compare two counts: `size()` counts daily rows, while `count()` counts nonblank values in each field. If those counts differ, leave that weekly field blank. This default path does not know which dates should have had a bar; the optional `audit_schedule()` handles that separately.',
         'The bucket ending {Week ending} contains {Sessions} observed session bars. Its open (${Open}) and close (${Close}) come from the edges of that bucket. Its high (${High}) could come from any included day.'),
     '05_valuations': Reading(
         '`periods=2` refers to earlier quarterly observations, not the number of valuation measures. The API puts measures down the index and observations across columns. Naming the index Measure before `reset_index()` preserves those labels in the saved input.',
