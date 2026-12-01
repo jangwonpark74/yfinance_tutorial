@@ -307,6 +307,19 @@ class AdvancedLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fractions"):
             explore(30, frame.assign(QQQ=["unknown", "0.15", None, "0.3"]))
 
+    def test_fund_overlap_rejects_false_evidence_of_shared_holdings(self):
+        import numpy as np
+
+        for symbol in ("", " ", " X ", 123, None):
+            with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError, "unique symbol"):
+                explore(30, pd.DataFrame({"Symbol": [symbol], "SPY": [0.8], "QQQ": [0.6]}))
+        for weight in (True, np.bool_(False)):
+            with self.subTest(weight=weight), self.assertRaisesRegex(ValueError, "fractions"):
+                explore(30, pd.DataFrame({"Symbol": ["X"], "SPY": [weight], "QQQ": [weight]}))
+        rows = explore(30, pd.DataFrame({"Symbol": ["X"], "SPY": ["0.0"], "QQQ": [0.6]}))
+        self.assertEqual(rows.iloc[0]["Row type"], "Shared holding")
+        self.assertEqual(rows.iloc[0]["Documented overlap %"], 0)
+
     def test_intraday_average_restarts_at_session_boundary(self):
         price = [10, 14, 9]
         f = pd.DataFrame({'Bar start': ['2025-04-07T09:30:00-04:00', '2025-04-07T09:45:00-04:00',
