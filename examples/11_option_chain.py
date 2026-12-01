@@ -3,7 +3,7 @@ r"""Inspect an option-chain snapshot
 Which call strikes sit closest to the underlying quote, and do they have a usable spread?
 
 List SPY expirations, select the first available expiry and request its option chain. Read the underlying quote from the same response.
-Take the five call strikes nearest that quote. Keep the contract identifier, expiry, bid, ask and reported implied volatility.
+Keep only positive, finite strikes, then take up to five calls nearest that quote. A usable strike can still have a missing bid or ask.
 Calculate a midpoint only for positive, non-crossed quotes. Show provider implied volatility as a percentage, not as a historical volatility estimate.
 
 Compare bid, ask and midpoint. Which columns would stop you from mistaking this snapshot for an executable trading price?
@@ -54,10 +54,15 @@ def fetch():
     spot = (chain.underlying or {}).get("regularMarketPrice")
     if not spot or not 0 < spot < float("inf"):
         raise ValueError("missing underlying quote")
-    calls = lab.check(chain.calls)
-    nearest = (calls["strike"] - spot).abs().nsmallest(5).index
     fields = ["contractSymbol", "strike", "bid", "ask", "impliedVolatility"]
-    return calls.loc[nearest, fields].assign(Expiry=expiries[0], Spot=spot)
+    calls = lab.check(chain.calls).reindex(columns=fields).reset_index(drop=True)
+    raw = calls["strike"]
+    numeric = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
+    strikes = lab.usable_prices(numeric).dropna()
+    if strikes.empty:
+        raise ValueError(f"no valid call strikes for {expiries[0]}")
+    nearest = (strikes - spot).abs().nsmallest(5).index
+    return calls.assign(strike=strikes).loc[nearest].assign(Expiry=expiries[0], Spot=spot)
 
 
 def explore(frame):
