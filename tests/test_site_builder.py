@@ -18,7 +18,7 @@ class SiteBuilder(unittest.TestCase):
 
     def test_published_theory_matches_each_numbered_example(self):
         import ast
-        from equation_markup import prose
+        from build_site import theory_paragraph
 
         seen = set()
         for path in sorted((ROOT / 'examples').glob('[0-9]*_*.py')):
@@ -32,7 +32,43 @@ class SiteBuilder(unittest.TestCase):
             self.assertIn('href="#theory"', page, path.name)
             section = page.split('id="theory"', 1)[1].split('</section>', 1)[0]
             for paragraph in theory.split('\n\n'):
-                self.assertIn(prose(' '.join(paragraph.splitlines())), section, path.name)
+                self.assertIn(f'<p>{theory_paragraph(paragraph)}</p>', section, path.name)
+
+    def test_dividend_worked_case_renders_as_html(self):
+        page = (ROOT / 'lessons' / '02_prices_and_dividends.html').read_text()
+        theory = page.split('id="theory"', 1)[1].split('</section>', 1)[0]
+        self.assertIn(
+            '<strong>Worked case: a dividend receivable is not spendable cash.</strong>'
+            ' Run <code>--settlement-case</code>',
+            theory,
+        )
+        self.assertIn('display="block"', theory)
+        self.assertNotIn('**Worked case:', theory)
+        self.assertNotIn('`--settlement-case`', theory)
+
+    def test_dividend_input_preview_shows_the_first_three_saved_price_rows(self):
+        from examples import lab
+
+        stem = '02_prices_and_dividends'
+        sample, _, _ = lab.unpack_sample((ROOT / 'samples' / f'{stem}.json').read_bytes(), stem, lab.YAHOO)
+        page = (ROOT / 'lessons' / f'{stem}.html').read_text()
+        preview = page.split('<details><summary>Preview the input to <code>explore()</code>', 1)[1]
+        preview = preview.split('</details>', 1)[0]
+        self.assertGreater(len(sample), 3)
+        self.assertIn(f'3 of {len(sample)} rows × {len(sample.columns)} columns', preview)
+        body = preview.split('<tbody>', 1)[1].split('</tbody>', 1)[0]
+        self.assertEqual(body.count('<tr>'), 3)
+        for date in sample['Date'].head(3):
+            self.assertIn(f'<td>{date}</td>', body)
+        self.assertNotIn(f"<td>{sample['Date'].iloc[3]}</td>", body)
+
+    def test_theory_paragraph_escapes_html_and_preserves_math(self):
+        from build_site import theory_paragraph
+
+        html = theory_paragraph(r'**Label <b>:** Use `x < y` to check \(x\).')
+        self.assertTrue(html.startswith('<strong>Label &lt;b&gt;:</strong> Use <code>x &lt; y</code>'))
+        self.assertIn('<math ', html)
+        self.assertEqual(theory_paragraph('Unclosed **label'), 'Unclosed **label')
 
     def test_manual_setup_covers_both_replaying_and_rebuilding_the_release(self):
         import shlex

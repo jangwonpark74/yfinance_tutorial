@@ -206,8 +206,17 @@ def annotated(text):
     return math_prose(text, code=True)
 
 
+def theory_paragraph(paragraph):
+    """Render a leading bold label, inline code, and equations in lesson prose."""
+    text = ' '.join(paragraph.splitlines())
+    label = re.match(r'\*\*([^*]+)\*\*(?=\s|$)', text)
+    if label:
+        return f'<strong>{annotated(label[1])}</strong>{annotated(text[label.end():])}'
+    return annotated(text)
+
+
 def theory_section(lab):
-    paragraphs = ''.join(f'<p>{math_prose(" ".join(p.splitlines()))}</p>' for p in lab.theory.split('\n\n'))
+    paragraphs = ''.join(f'<p>{theory_paragraph(p)}</p>' for p in lab.theory.split('\n\n'))
     return f'<section id="theory"><h2>How the example works</h2>{paragraphs}</section>'
 
 
@@ -612,6 +621,10 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
     sections.append(('limits', 'Limits of the result'))
     if lab.number == 150:
         sections.append(('strategy-comparison', 'Compare the rules'))
+    preview_rows = lab.sample.head(3)
+    preview_size = f'{len(lab.sample)} rows × {len(lab.sample.columns)} columns'
+    if lab.number == 2:
+        preview_size = f'{len(preview_rows)} of {len(lab.sample)} rows × {len(lab.sample.columns)} columns'
     body = f'''<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>{math_prose(why)}</p><p><strong>How to read this example.</strong> {math_prose(interpretation)}</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> {math_prose(CHECKS[lab.path.stem][1])}</p></section>
@@ -622,9 +635,9 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <section id="walkthrough"><h2>Code walkthrough</h2>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p>{annotated(notes.fetch)}</p>{python_block(lab.fetch_code, name)}{download_detail}
-<details><summary>Preview the input to <code>explore()</code> · {len(lab.sample)} rows × {len(lab.sample.columns)} columns</summary>
-<p>These are the first {min(3, len(lab.sample))} rows of the {link('../samples/'+lab.path.stem+'.json', 'saved input (JSON)')}, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
-{table(lab.sample.head(3), 'Saved input preview, horizontally scrollable')}</details>
+<details><summary>Preview the input to <code>explore()</code> · {preview_size}</summary>
+<p>These are the first {len(preview_rows)} rows of the {link('../samples/'+lab.path.stem+'.json', 'saved input (JSON)')}, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+{table(preview_rows, 'Saved input preview, horizontally scrollable')}</details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}{tail_risk_detail(lab)}{volatility_detail(lab)}{option_desk_detail(lab)}</section>
 <section id="result"><p class="kicker">OUTPUT / {escape(lab.source_mode.upper())}</p><h2>Read the result</h2>
