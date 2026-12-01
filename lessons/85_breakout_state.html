@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build a stateful breakout with separate exits"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Buying after a new high is an entry decision. It does not answer whether someone who bought yesterday should sell today. A strategy with a separate exit level needs a memory: already invested and waiting to enter are financially different states.</p><p><strong>How to read this example.</strong> Follow a day between the entry and exit boundaries. The investor may still have exposure even though there is no new buy signal. Treating every quiet day as a sale invents extra trades; this lab tracks states, not actual broker fills.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Inspect the prior channels and the held decision date. Count the continued exposures the one-shot flag misses, without changing the execution delay in either path.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Different entry and exit thresholds create memory. A close above the previous 20-close maximum sets the state to invested; a close below the previous 10-close minimum clears it. Between the boundaries yesterday’s state persists: the same close can mean “stay in” or “stay out” depending on the path. The held column uses a still earlier decision because a known signal and the return interval to which it is applied are separate events.</p><p>The one-shot control holds only when the delayed date had an entry-channel break, not on later carry days. It uses the same delay, so any difference is due to memory, not timing. Look for both the action on today’s close and the state that earned the interval ending today. Equality with either channel is not a break. The ledger shows the last 30 observed rows rather than lifetime signal counts.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Different entry and exit thresholds create memory. A close above the previous 20-close maximum sets the state to invested; a close below the previous 10-close minimum clears it. Between the boundaries yesterday’s state persists: the same close can mean “stay in” or “stay out” depending on the path. The held column uses a still earlier decision because a known signal and the return interval to which it is applied are separate events.</p><p>The one-shot control holds only when the delayed date had an entry-channel break, not on later carry days. It uses the same delay, so any difference is due to memory, not timing. Look for both the action on today’s close and the state that earned the interval ending today. Equality with either channel is not a break. The ledger shows the last 30 observed rows rather than lifetime signal counts.</p><p>In the synthetic --memory-case, a $110 close breaks above a $100 ceiling in one path, but not above a $120 ceiling in the other. Both paths then follow the same prices and end at $109.50, with the same $109 and $110 channel bounds. Neither path breaks a channel at the final close. The first path stays invested and the second stays in cash: today&#x27;s price and channels alone do not tell you the state.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Breakout / price channel</dt><dd>A breakout crosses an earlier high or low boundary. Here the channel is built from prior observations so today’s price cannot redefine the level it is testing.</dd><dt>Position state</dt><dd>The exposure carried between explicit entry and exit decisions. A day with no fresh signal retains the previous state rather than automatically returning to zero.</dd><dt>State machine</dt><dd>A rule system whose next state depends on both the current state and an event. Tracking state distinguishes holding a position from merely marking isolated breakout dates.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 85</p>
@@ -444,7 +444,37 @@
 47
 48
 49
-50</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
@@ -492,9 +522,35 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">memory_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare two different histories with identical final prices and channels."""</span>
+    <span class="n">shared_prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">110</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">109</span><span class="p">,</span> <span class="mi">110</span><span class="p">]</span> <span class="o">*</span> <span class="mi">11</span> <span class="o">+</span> <span class="p">[</span><span class="mf">109.50</span><span class="p">]</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-02"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">20</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">shared_prices</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">first_close</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">120</span><span class="p">):</span>
+        <span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="n">first_close</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">100</span><span class="p">]</span> <span class="o">*</span> <span class="mi">19</span> <span class="o">+</span> <span class="n">shared_prices</span>
+        <span class="n">ledger</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">:</span> <span class="n">prices</span><span class="p">}))</span>
+        <span class="n">at_break</span> <span class="o">=</span> <span class="n">ledger</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ledger</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">dates</span><span class="p">[</span><span class="mi">20</span><span class="p">])]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">last</span> <span class="o">=</span> <span class="n">ledger</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"Initial ceiling"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
+            <span class="s2">"Broke out at 110"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Entry-channel break"</span><span class="p">,</span>
+            <span class="s2">"Final close"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">],</span>
+            <span class="s2">"Final entry ceiling"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
+            <span class="s2">"Final exit floor"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior exit low"</span><span class="p">],</span>
+            <span class="s2">"Final close event"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">],</span>
+            <span class="s2">"Final decision"</span><span class="p">:</span> <span class="s2">"Invested"</span> <span class="k">if</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Decision"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"Cash"</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the held position with a one-shot entry flag given the same two-close delay. Where does the simpler rule miss continued exposure?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--memory-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | identical recent prices"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">memory_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the held position with a one-shot entry flag given the same two-close delay. Where does the simpler rule miss continued exposure? Run --memory-case to see two paths finish at the same price and channels, but with different positions.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These are binary research states, not order fills. False breakouts and execution costs are unmodeled.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/84_trend_delay.html">← Measure the effect of a close-to-close execution delay</a><a class="" href="../lessons/86_path_efficiency.html">Next: Separate net movement from distance travelled →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

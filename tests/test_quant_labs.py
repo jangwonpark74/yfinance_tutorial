@@ -306,6 +306,16 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at[26, "Held for interval"], 0)
         self.assertEqual(rows["Continued exposure missed"].sum(), 3)
 
+    def test_breakout_history_can_differ_after_prices_and_channels_converge(self):
+        rows = lesson(85).memory_case()
+        self.assertEqual(rows["Initial ceiling"].tolist(), [100, 120])
+        self.assertEqual(rows["Broke out at 110"].tolist(), [True, False])
+        self.assertEqual(rows["Final close"].tolist(), [109.5, 109.5])
+        self.assertEqual(rows["Final entry ceiling"].tolist(), [110, 110])
+        self.assertEqual(rows["Final exit floor"].tolist(), [109, 109])
+        self.assertEqual(rows["Final close event"].tolist(), ["Carry", "Carry"])
+        self.assertEqual(rows["Final decision"].tolist(), ["Invested", "Cash"])
+
     def test_trend_delay_ledger_keeps_each_disagreement_and_prior_signal_dates(self):
         sample = panel({"SPY": [100] * 50 + [110, 121, 99, 90, 89]})
         run = lesson(84).explore
