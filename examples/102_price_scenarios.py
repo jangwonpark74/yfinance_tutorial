@@ -26,6 +26,14 @@ interaction. The terms are measured against the base scenario, not the market cl
 Without usable base earnings there is no bridge; valid joint scenario prices can
 still be reported independently.
 
+Check the ordering before naming the cases. Among usable positive estimates,
+the reported low, average and high must be in ascending order; equal values
+are allowed. For instance, a field labeled low containing $10 and a field
+labeled high containing $2 would give a $200 “bear” value and a $60 “bull”
+value under the assumed multiples. Reject that inconsistent input rather
+than sorting or relabeling the source fields. An unavailable estimate stays
+blank; it does not invalidate the other cases or excuse reversed endpoints.
+
 The snapshot labels are part of the calculation. A current-year EPS may be
 numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS
 with a USD close makes the price-gap comparison meaningless. Reject a different
@@ -82,7 +90,11 @@ def explore(frame):
     if pd.isna(close) or not isfinite(close) or close <= 0:
         raise ValueError("need a positive MSFT close")
     base_multiple = 25
-    base_eps = positive_eps(row["avg"])
+    eps_by_field = {field: positive_eps(row[field]) for field in ("low", "avg", "high")}
+    known_eps = [eps for eps in eps_by_field.values() if isfinite(eps)]
+    if known_eps != sorted(known_eps):
+        raise ValueError("usable EPS must satisfy low <= average <= high")
+    base_eps = eps_by_field["avg"]
     cases = []
     for name, field, multiple in [
         ("Bear", "low", 20),
@@ -90,7 +102,7 @@ def explore(frame):
         ("Bull", "high", 30),
     ]:
         eps = row[field]
-        clean_eps = positive_eps(eps)
+        clean_eps = eps_by_field[field]
         implied = clean_eps * multiple
         eps_change = clean_eps - base_eps
         multiple_change = multiple - base_multiple
