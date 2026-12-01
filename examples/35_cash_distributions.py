@@ -28,6 +28,15 @@ ends with a $0.60 receivable and has no cash receipt. In the second quarter the 
 earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity
 is \(R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}\).
 This case uses complete toy payment dates, not dates inferred from Yahoo.
+
+**Worked case: a missing session can hide a distribution.** Run `--coverage-case`.
+In a fictional three-session reporting quarter, two supplied bars have usable
+dividend fields: $0 and $0.50. The default calculation totals the supplied rows
+to $0.50. The independently declared schedule expects a third bar, so it keeps
+the one known event but withholds the quarter total. A missing row is different
+from a supplied row with a blank field. If the third bar arrives and reports
+zero, the complete total is $0.50. Supply a schedule for the entire reporting
+window from an independent source; the exercise does not infer one from prices.
 """
 
 import sys
@@ -66,6 +75,43 @@ def explore(frame):
     ).reset_index()
 
 
+def audit_sessions(frame, sessions):
+    """Audit dividend totals against a supplied schedule, not the observed rows."""
+    schedule = lab.daily_panel(pd.DataFrame({"Date": sessions})).index
+    if not frame["Date"].isin(schedule).all():
+        raise ValueError("observed bar lies outside the supplied schedule")
+
+    quarter = pd.DatetimeIndex(schedule).to_period("Q").astype(str)
+    expected = pd.Series(1, index=quarter).groupby(level=0).sum()
+    absent = pd.Series(~schedule.isin(frame["Date"]), index=quarter).groupby(level=0).sum()
+    if frame.empty:
+        totals = pd.DataFrame(index=expected.index, columns=[
+            "Bars with data", "Missing dividend fields", "Invalid dividend fields",
+            "Positive events", "Cash / share USD",
+        ], dtype=float)
+    else:
+        totals = explore(frame).set_index("Quarter").reindex(expected.index)
+    counts = ["Bars with data", "Missing dividend fields", "Invalid dividend fields", "Positive events"]
+    totals[counts] = totals[counts].fillna(0).astype(int)
+    totals["Expected sessions"] = expected
+    totals["Missing session bars"] = absent
+    totals["Cash / share USD"] = totals["Cash / share USD"].where(absent.eq(0))
+    return totals.rename_axis("Quarter").reset_index()
+
+
+def coverage_case():
+    """Remove one bar without changing the independent fictional schedule."""
+    dates = ["2025-03-26", "2025-03-27", "2025-03-28"]
+    bars = pd.DataFrame({"Date": dates, "Dividends": [0, 0.50, 0]})
+    missing = bars.iloc[:2]
+    return pd.concat([
+        explore(missing).assign(View="Supplied bars only"),
+        audit_sessions(missing, dates).assign(View="Schedule: missing bar"),
+        audit_sessions(bars, dates).assign(View="Schedule: zero reported"),
+    ], ignore_index=True)[["View", "Positive events", "Missing dividend fields",
+                           "Missing session bars", "Cash / share USD"]]
+
+
 def timing_case():
     """Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""
     events = pd.DataFrame([
@@ -91,5 +137,9 @@ def timing_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
         print(timing_case().to_string(index=False))
+    elif sys.argv[1:] == ["--coverage-case"]:
+        print("Original synthetic bars and an independently declared toy schedule.")
+        print(coverage_case().to_string(index=False, na_rep="—",
+                                        float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

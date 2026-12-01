@@ -776,6 +776,22 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite, aligned"):
             slope(varying, constant.astype("Float64").mask(constant.index == 3))
 
+    def test_dividend_calendar_distinguishes_absent_rows_from_blank_fields(self):
+        run = lesson(35)
+        case = run.coverage_case()
+        np.testing.assert_allclose(case["Cash / share USD"], [.50, np.nan, .50])
+        self.assertEqual(case["Positive events"].tolist(), [1, 1, 1])
+
+        dates = ["2025-03-28", "2025-03-31", "2025-04-01"]
+        frame = pd.DataFrame({"Date": dates[:1], "Dividends": [float("nan")]})
+        rows = run.audit_sessions(frame, dates)
+        self.assertEqual(rows["Missing session bars"].tolist(), [1, 1])
+        self.assertEqual(rows["Missing dividend fields"].tolist(), [1, 0])
+        self.assertTrue(rows["Cash / share USD"].isna().all())
+        self.assertEqual(run.audit_sessions(frame.iloc[:0], dates)["Missing session bars"].tolist(), [2, 1])
+        with self.assertRaisesRegex(ValueError, "outside the supplied schedule"):
+            run.audit_sessions(frame, dates[1:])
+
     def test_quarterly_distributions_do_not_sum_across_missing_events(self):
         frame = pd.DataFrame(
             {"Date": ["2025-01-06", "2025-01-07", "2025-01-08"], "Dividends": [0, np.nan, 1]}
