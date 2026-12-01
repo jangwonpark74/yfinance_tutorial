@@ -341,6 +341,20 @@ class EquityResearch(unittest.TestCase):
         self.assertEqual(out.at["Bear", "Price gap %"], -40)
         self.assertTrue(pd.isna(out.at["Bull", "Price gap %"]))
 
+    def test_valuation_case_labels_require_usable_estimates_in_order(self):
+        f = pd.DataFrame([{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",
+                           "Session": "2025-01-10", "Close": 100, "low": 3, "avg": 4, "high": 5}])
+        for edited in (f.assign(low=10, high=2), f.assign(avg=6), f.assign(low=10, avg=None)):
+            with self.subTest(snapshot=edited.to_dict("records")):
+                with self.assertRaisesRegex(ValueError, "low <= average <= high"):
+                    explore(102, edited)
+        self.assertEqual(explore(102, f.assign(low=4, high=4))["Implied USD"].tolist(),
+                         [80, 100, 120])
+        partial = explore(102, f.assign(avg=None)).set_index("Case")
+        self.assertEqual(partial.at["Bear", "Implied USD"], 60)
+        self.assertEqual(partial.at["Bull", "Implied USD"], 150)
+        self.assertTrue(partial["Change from base USD"].isna().all())
+
     def test_valuation_scenario_delta_reconciles_eps_multiple_and_interaction(self):
         f = pd.DataFrame(
             [{"Ticker": "MSFT", "Horizon": "+1y", "Basis": "normalized USD",
