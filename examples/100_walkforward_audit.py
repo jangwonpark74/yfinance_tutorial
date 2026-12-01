@@ -5,7 +5,7 @@ Can you compare a forecast-driven allocation with a fair baseline after costs, w
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 After a 63-return warm-up, form inverse-volatility targets every 21 sessions and compare them with equal weights on exactly the same dates.
 
-Export the scorecard. Raise the one-way fee for both books, then compare paid fees and traded notional per 100 starting wealth.
+Export the scorecard, or use --rebalance-ledger to trace both books' target weights, trades and fees on each rebalance date.
 
 Two years of four US-listed ETFs is a teaching sample, not evidence of robust alpha. Bps fees are assumed, adjusted prices can be revised, and no taxes, impact or funding yield are modeled.
 
@@ -17,6 +17,20 @@ it takes effect. The account then lets weights drift between scheduled trades. E
 faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its
 orders can have different sizes. Compare net wealth and drawdown against initial cash, not
 just the two gross returns.
+
+In the saved replay, the first 63-return window ends on April 4, 2023. The return
+ending April 5 is skipped, and the target applies to the return ending April 6.
+The inverse-volatility target is 27.52% SPY, 20.70% QQQ, 24.23% TLT and 27.55%
+GLD, rounded. Both books start in cash, so each trades 100 per 100 starting
+wealth and pays 0.10 at the default 10 bp. Equal weight uses the same schedule
+but does not estimate volatility. The return-end date is not a claimed fill
+date or price. The ledger includes scheduled rebalances only, not every daily
+mark or a final liquidation.
+
+Run `uv run --offline --no-sync python examples/100_walkforward_audit.py --rebalance-ledger --csv rebalance-ledger.csv`.
+Sum traded notional and fees by policy to recover the scorecard. The CSV
+records the replay source, and the ordinary `--csv` still exports the
+two-row scorecard when the ledger flag is absent.
 
 The sum of traded fractions uses a different wealth base on each trade date; it is
 not the amount traded per 100 starting wealth. Multiply each fraction by the net
@@ -64,10 +78,9 @@ def traded_notional(wealth, traded):
     return (opening_wealth * traded).sum()
 
 
-def explore(frame, *, cost_bps=10):
+def rebalance_inputs(frame):
     r = q.returns(frame)
-    targets = []
-    dates = []
+    targets, timing = [], []
     for i in range(64, len(r), 21):
         history = r.iloc[i - 64 : i - 1]
         vol = history.std()
@@ -75,25 +88,36 @@ def explore(frame, *, cost_bps=10):
             raise ValueError("undefined inverse-vol target")
         inv = 1 / vol
         targets.append(inv / inv.sum())
-        dates.append(r.index[i])
-    if not dates:
+        timing.append((history.index[0], history.index[-1], r.index[i - 1], r.index[i]))
+    if not timing:
         raise ValueError("need at least 65 return observations")
-    allocation = pd.DataFrame(targets, index=dates)
-    equal = pd.DataFrame(1 / len(r.columns), index=dates, columns=r.columns)
-    test = r.loc[dates[0] :]
+    schedule = pd.DataFrame(timing, columns=[
+        "Window first return end", "Window last return end", "Skipped return end", "Effective return end",
+    ]).set_index("Effective return end")
+    allocation = pd.DataFrame(targets, index=schedule.index)
+    equal = pd.DataFrame(1 / len(r.columns), index=schedule.index, columns=r.columns)
+    return schedule, r.loc[schedule.index[0]:], allocation, equal
+
+
+def replay_books(frame, cost_bps):
+    schedule, returns, inverse, equal = rebalance_inputs(frame)
+    for name, weights in [("Inverse volatility", inverse), ("Equal weight", equal)]:
+        book = q.account(returns, weights, cost_bps=cost_bps)
+        yield name, schedule, weights, book, (1 + book.Net).cumprod()
+
+
+def explore(frame, *, cost_bps=10):
     rows = []
-    for name, weights in [("Inverse volatility", allocation), ("Equal weight", equal)]:
-        book = q.account(test, weights, cost_bps=cost_bps)
-        wealth = (1 + book.Net).cumprod()
+    for name, schedule, _, book, wealth in replay_books(frame, cost_bps):
         notional = traded_notional(wealth, book.Traded)
         peak = wealth.cummax().clip(lower=1)
         drawdown = wealth / peak - 1
         rows.append(
             {
                 "Policy": name,
-                "From (return end)": test.index[0],
-                "Through": test.index[-1],
-                "Rebalances": len(dates),
+                "From (return end)": book.index[0],
+                "Through": book.index[-1],
+                "Rebalances": len(schedule),
                 "One-way fee bp": cost_bps,
                 "Gross %": 100 * ((1 + book.Gross).prod() - 1),
                 "Net %": 100 * (wealth.iloc[-1] - 1),
@@ -104,6 +128,28 @@ def explore(frame, *, cost_bps=10):
             }
         )
     return pd.DataFrame(rows)
+
+
+def rebalance_ledger(frame, *, cost_bps=10):
+    """Expose only the scheduled rebalances from the scorecard's net account."""
+    ledgers = []
+    for name, schedule, weights, book, wealth in replay_books(frame, cost_bps):
+        dates = schedule.index
+        opening = (100 * wealth.shift(fill_value=1.0)).loc[dates]
+        traded = book.loc[dates, "Traded"]
+        notional = opening * traded
+        audit = pd.DataFrame({
+            "Opening wealth per 100": opening,
+            "Traded fraction": traded,
+            "Traded notional per 100": notional,
+            "One-way fee bp": cost_bps,
+            "Fee paid per 100": notional * cost_bps / 10_000,
+        })
+        labels = schedule.copy()
+        labels.insert(0, "Policy", name)
+        target = weights.mul(100).add_prefix("Target ").add_suffix(" %")
+        ledgers.append(labels.join([target, audit]).reset_index())
+    return pd.concat(ledgers).sort_values("Effective return end", kind="stable", ignore_index=True)
 
 
 def liquidation_case():
@@ -127,5 +173,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--liquidation-case"]:
         print("Original synthetic data: marked wealth versus cash after selling.")
         print(liquidation_case().to_string(index=False, float_format=lambda x: f"{x:.5f}"))
+    elif sys.argv[1:2] == ["--rebalance-ledger"]:
+        sys.argv.pop(1)
+        if {"--live", "--record"}.intersection(sys.argv[1:]):
+            sys.exit("--rebalance-ledger is offline; use the saved sample, --practice or --input.")
+        lab.run(__file__, fetch, rebalance_ledger)
     else:
         lab.run(__file__, fetch, explore)
