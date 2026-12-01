@@ -470,6 +470,26 @@ class ReviewRegressions(unittest.TestCase):
         np.testing.assert_allclose(rows["Available VWAP proxy"], [np.nan, 100, 100, 107.50])
         np.testing.assert_allclose(rows["Bar-start proxy (look-ahead)"], [107.50] * 4)
 
+    def test_intraday_vwap_needs_declared_close_and_the_full_prefix(self):
+        run = lesson(34)
+        evidence = run.closing_case().set_index("Declared close ET")
+        self.assertEqual(evidence["Last observed proxy"].tolist(), [100, 100])
+        self.assertEqual(evidence.at["13:00", "Closing bar proxy"], 100)
+        self.assertTrue(pd.isna(evidence.at["16:00", "Closing bar proxy"]))
+
+        starts = pd.date_range("2025-01-06T09:30:00-05:00", periods=15, freq="15min")
+        frame = pd.DataFrame({"Bar start": starts, "High": 101, "Low": 99,
+                              "Close": 100, "Volume": 100})
+        early_close = "2025-01-06T13:00:00-05:00"
+        self.assertTrue(pd.isna(run.closing_proxy(frame.iloc[:14].drop(5), early_close)))
+        self.assertEqual(run.closing_proxy(frame.iloc[:14].iloc[::-1], early_close), 100)
+        with self.assertRaisesRegex(ValueError, "outside the declared session"):
+            run.closing_proxy(frame, early_close)
+        with self.assertRaisesRegex(ValueError, "outside the declared session"):
+            run.closing_proxy(frame.iloc[:14], "2025-01-07T13:00:00-05:00")
+        with self.assertRaisesRegex(ValueError, "15-minute session grid"):
+            run.closing_proxy(frame.iloc[:14], "2025-01-06T12:58:00-05:00")
+
     def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
         rows = lesson(34).trade_case()
         bar = ["Open", "High", "Low", "Close", "Volume"]
