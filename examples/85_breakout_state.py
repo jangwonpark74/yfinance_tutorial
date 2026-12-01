@@ -5,7 +5,7 @@ How does a breakout system remember its position between entry and exit events?
 Read the saved adjusted closes for SPY in date order.
 Compare today’s price with prior channels, then carry forward only explicit entry or exit decisions.
 
-Compare the held position with a one-shot entry flag given the same two-close delay. Where does the simpler rule miss continued exposure?
+Compare the held position with a one-shot entry flag given the same two-close delay. Where does the simpler rule miss continued exposure? Run --memory-case to see two paths finish at the same price and channels, but with different positions.
 
 These are binary research states, not order fills. False breakouts and execution costs are unmodeled.
 
@@ -22,7 +22,15 @@ not on later carry days. It uses the same delay, so any difference is due to mem
 not timing. Look for both the action on today’s close and the state that earned the
 interval ending today. Equality with either channel is not a break. The ledger
 shows the last 30 observed rows rather than lifetime signal counts.
+
+In the synthetic --memory-case, a $110 close breaks above a $100 ceiling in one
+path, but not above a $120 ceiling in the other. Both paths then follow the same
+prices and end at $109.50, with the same $109 and $110 channel bounds. Neither
+path breaks a channel at the final close. The first path stays invested and the
+second stays in cash: today's price and channels alone do not tell you the state.
 """
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -72,5 +80,31 @@ def explore(frame):
     )
 
 
+def memory_case():
+    """Compare two different histories with identical final prices and channels."""
+    shared_prices = [110] + [109, 110] * 11 + [109.50]
+    dates = pd.bdate_range("2025-01-02", periods=20 + len(shared_prices)).strftime("%Y-%m-%d")
+    rows = []
+    for first_close in (100, 120):
+        prices = [first_close] + [100] * 19 + shared_prices
+        ledger = explore(pd.DataFrame({"Date": dates, "SPY": prices}))
+        at_break = ledger.loc[ledger["Date"].eq(dates[20])].iloc[0]
+        last = ledger.iloc[-1]
+        rows.append({
+            "Initial ceiling": at_break["Prior entry high"],
+            "Broke out at 110": at_break["Close event"] == "Entry-channel break",
+            "Final close": last["Close"],
+            "Final entry ceiling": last["Prior entry high"],
+            "Final exit floor": last["Prior exit low"],
+            "Final close event": last["Close event"],
+            "Final decision": "Invested" if last["Decision"] else "Cash",
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--memory-case"]:
+        print("Original synthetic teaching data | identical recent prices")
+        print(memory_case().to_string(index=False))
+    else:
+        lab.run(__file__, fetch, explore)
