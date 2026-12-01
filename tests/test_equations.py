@@ -1,4 +1,5 @@
 """Native MathML stays self-contained and preserves the course's TeX."""
+import ast
 import re
 import unittest
 from html import unescape
@@ -31,6 +32,27 @@ class Equations(unittest.TestCase):
         self.assertEqual(display.find(".//" + Q("annotation")).get("encoding"), "application/x-tex")
         self.assertIn(chr(36) + r"\frac{x}{2}<3" + chr(36), markdown(source))
         self.assertIn(chr(36) * 2 + "\n" + r"\sum_{i=1}^n r_i", markdown(source))
+
+    def test_numbered_lesson_docstrings_have_no_hidden_control_characters(self):
+        for script in sorted((ROOT / "examples").glob("[0-9]*.py")):
+            with self.subTest(lesson=script.name):
+                # Inspect the actual Python value, not just the source spelling:
+                # an ordinary string's \f can silently turn \frac into a form feed.
+                module = ast.parse(script.read_text(encoding="utf-8"), filename=script.name)
+                doc = ast.get_docstring(module, clean=False)
+                if doc is not None:
+                    self.assertNotRegex(doc, r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+    def test_convertible_eps_formula_renders_two_fractions(self):
+        page = ROOT / "lessons/17_share_dilution.html"
+        section = page.read_text().split('id="theory"', 1)[1].split("</section>", 1)[0]
+        block, = (node for node in equations(section) if node.get("display") == "block")
+        self.assertEqual(block.find(".//" + Q("annotation")).text,
+                         r"\mathrm{EPS}_{\mathrm{basic}}=\frac{E}{N},\qquad "
+                         r"\mathrm{EPS}_{\mathrm{if\ converted}}=\frac{E+I}{N+Q}.")
+        fractions = block.findall(".//" + Q("mfrac"))
+        self.assertEqual([["".join(part.itertext()) for part in frac] for frac in fractions],
+                         [["E", "N"], ["E+I", "N+Q"]])
 
     def test_calibration_resolution_example_typesets_both_halves(self):
         page = ROOT / "lessons/108_direction_calibration.html"

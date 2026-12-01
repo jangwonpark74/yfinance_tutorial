@@ -28,8 +28,8 @@ earnings are from continuing operations attributable to ordinary shareholders.
 Let \(E\) be those earnings after interest, \(I\) the after-tax interest saved
 on assumed conversion, \(N\) the basic shares and \(Q\) the added shares:
 \[
-\mathrm{EPS}_{\mathrm{basic}}=rac{E}{N},\qquad
-\mathrm{EPS}_{\mathrm{if\ converted}}=rac{E+I}{N+Q}.
+\mathrm{EPS}_{\mathrm{basic}}=\frac{E}{N},\qquad
+\mathrm{EPS}_{\mathrm{if\ converted}}=\frac{E+I}{N+Q}.
 \]
 The candidate is lower than basic EPS exactly when \(IN<EQ\). Compare
 unrounded values before choosing the denominator. At $100 million of earnings, a $10 million add-back reduces EPS to $0.88, but
