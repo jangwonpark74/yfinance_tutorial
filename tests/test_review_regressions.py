@@ -1084,6 +1084,26 @@ class ReviewRegressions(unittest.TestCase):
         self.assertAlmostEqual(rows.at["2025-03-20", "Adj Close change %"], 100 / 98)
         self.assertEqual(rows.at["2025-03-21", "Adj Close change %"], 0)
 
+    def test_call_spread_fetch_does_not_rank_put_only_strikes(self):
+        from types import SimpleNamespace
+
+        run = lesson(43)
+        chain = SimpleNamespace(
+            underlying={"regularMarketPrice": 100},
+            calls=pd.DataFrame({"strike": [90, 110], "bid": [1., 0.], "ask": [2., 3.]}),
+            puts=pd.DataFrame({"strike": range(97, 104), "bid": 1., "ask": 2.}),
+        )
+        with patch.object(run.yf, "Ticker") as ticker:
+            stock = ticker.return_value
+            stock.options = ("2026-12-04",)
+            stock.option_chain.return_value = chain
+            rows, _, _ = run.lab.evaluate(run.__file__, run.fetch, run.explore, live=True)
+            stock.option_chain.assert_called_once_with("2026-12-04")
+        self.assertEqual(rows["strike"].tolist(), [90, 110])
+        self.assertEqual(rows["Quote price status"].tolist(), ["Valid displayed prices", "Nonpositive bid"])
+        self.assertAlmostEqual(rows["Spread / mid %"].iloc[0], 100 / 1.5)
+        self.assertTrue(pd.isna(rows["Spread / mid %"].iloc[1]))
+
     def test_equal_quote_spreads_do_not_imply_equal_filled_cost_or_quantity(self):
         rows = lesson(43).depth_case()
         self.assertEqual(rows[["Bid", "Ask", "Requested"]].values.tolist(), [[4.9, 5.1, 10]] * 3)

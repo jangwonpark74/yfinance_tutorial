@@ -2,7 +2,7 @@ r"""Compare spreads on a common scale
 
 How wide is each near-the-money call spread relative to its own midpoint?
 
-Take a small set of strikes near the reported underlying price at the first available expiry.
+At the first listed expiry, choose up to seven listed call strikes closest to the underlying price.
 Check both sides for missing or nonfinite prices, a nonpositive bid, and a crossed market.
 Divide ask minus bid by the midpoint. The student tape also screens both quote timestamps against a stated decision time.
 
@@ -18,6 +18,11 @@ distance from bid to ask relative to a common reference: for bid \(b\) and
 ask \(a\), the spread fraction is \((a-b)/(b+(a-b)/2)\). Someone marking a single purchase at
 mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides
 if the quote stays unchanged.
+
+Choose the call strikes before checking quote quality. A strike listed
+only for puts cannot take the place of a call in this sample. An unusable
+bid or ask stays visible at the chosen strike rather than being replaced
+by a quote farther from the underlying.
 
 The fictional tape supplies the times when each side was visible to the desk;
 the last trade time is not a bid or ask timestamp. The classroom policy keeps
@@ -57,7 +62,7 @@ def fetch():
     expiries = stock.options
     if not expiries:
         raise ValueError("no expirations available")
-    return near_strikes(stock, expiries[0])
+    return near_strikes(stock, expiries[0], reference_side="call")
 
 
 def explore(frame):
