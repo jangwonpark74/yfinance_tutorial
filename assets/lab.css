@@ -69,7 +69,9 @@
 .plot-area { overflow-x: auto; }
 .zoom-control { display: inline-flex; gap: .38rem; align-items: center; min-height: 44px; font-size: .82rem; color: var(--muted); cursor: pointer; }
 .plot-zoom { accent-color: var(--accent); }
-.plot-shell:has(.plot-zoom:checked) .chart-img { width: max(100%, 49rem); max-width: none; }
+@media screen {
+  .plot-shell:has(.plot-zoom:checked) .chart-img { width: max(100%, 49rem); max-width: none; }
+}
 .chart-legend, .visual-tiles { list-style: none; padding: 0; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .75rem 0 0; font-size: .85rem; }
 .chart-legend li { display: inline-flex; align-items: center; gap: .35rem; }
@@ -277,6 +279,7 @@ body:has(.lab-reader) main { padding-top: 0; }
 @media print {
   .lab-index, .lab-actions, .sample-foot a, .zoom-control, .line-numbers { display: none; }
   .lab-intro, .lab-layout, .lab-content .spread { display: block; }
+  body:has(.lab-reader) main { width: 100%; }
   .lab-intro { padding-block: 0 1rem; }
   .sample-panel { border: 1px solid #aaa; margin: 1rem 0; break-inside: avoid; }
   .sample-panel, .sample-panel :is(th, p, span, h2), .lab-content .terminal-block :is(small, pre) { color: black; }
@@ -284,7 +287,14 @@ body:has(.lab-reader) main { padding-top: 0; }
   .lab-reader, .sample-panel, .terminal-block, .source-panel, .source-label { background: white; box-shadow: none; }
   .source-panel pre { display: block; }
   .source-panel pre code { white-space: pre-wrap; }
-  .chart-img { max-width: 100%; }
+  .plot-area { overflow: visible; }
+  .chart-img { width: 100%; max-width: min(100%, 39rem); }
+  .lab-content .scroll table { font-size: .74rem; }
+  .lab-content .scroll :is(td,th) {
+    padding: .3rem .17rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 }
 
 /* Equations use native MathML and require no browser scripts or fonts. */
