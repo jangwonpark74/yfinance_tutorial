@@ -1,14 +1,14 @@
-r"""Build an intraday volume-weighted price proxy
+r"""Estimate the average price paid so far today
 
-Why must a session-to-date volume-weighted average restart every morning?
+If 100 shares trade around $10 and 300 around $20, what price best represents all 400 shares? The volume-weighted answer is $17.50, not $15.
 
-Request regular-session 15-minute SPY bars with timezone-aware interval-start labels.
-Approximate each bar’s typical price by averaging high, low and close, then multiply by volume.
-Count the expected 15-minute starts from 09:30 through each observed bar. Accumulate \(P\times V\) and volume only on an unbroken session prefix.
+Use SPY’s 15-minute bars during normal trading hours.
+Estimate one price for each bar. Give bars with more shares traded more weight.
+Start fresh each morning so yesterday’s trades do not affect today’s average.
 
-Delete the 09:30 row and compare it with a reported zero-volume bar. Then run the optional --trade-case: can identical bars put a $100 fill on opposite sides of true VWAP?
+Try removing the 09:30 bar, then try setting its volume to zero. A missing bar leaves the average unknown; a bar that reports zero shares adds nothing.
 
-This is a bar approximation, not trade-level VWAP. A last observed bar can be intraday, not the closing bar. The check uses the SPY regular-session grid, not a holiday or halt calendar; a missing bar is not proof of zero trading.
+This estimates VWAP (volume-weighted average price) from bars, not individual trades. The latest bar is not necessarily the last bar of the session.
 
 Theory
 ------
@@ -18,7 +18,16 @@ and 300, the weighted price is $17.50 rather than $15. This lab gives every shar
 the same representative price, \(\frac{H+L+C}{3}\). The actual trades inside that bar
 are unknown, so the session reset and volume weights cannot make it a tick-level VWAP.
 
-In the optional case two fictional trade tapes open and close at $100, touch $98 and
+For each bar, the estimated traded value is \(P_i V_i\): its estimated price
+times the number of shares traded. Divide the sum of those values by the
+total shares traded so far that day. The timestamp marks the start of each
+bar. Before reporting a value, check for missing 15-minute bars from 09:30 ET
+through the current bar. A reported zero-volume bar adds no shares or value;
+a missing bar is not proof of zero trading. This check does not use an
+exchange holiday or halt calendar.
+
+**Worked case: identical bars, different trade VWAPs.** Run `--trade-case` to compare two
+fictional trade tapes. Both open and close at $100, touch $98 and
 $102, and trade 100 shares. If 97 shares trade at the high, trade VWAP is $101.92.
 If those shares trade at the low instead, it is $98.08. The bar proxy is exactly $100
 for both tapes. A hypothetical $100 buy is below the first trade benchmark and above

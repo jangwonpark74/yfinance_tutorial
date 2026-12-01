@@ -352,15 +352,15 @@ How does Yahoo represent NVIDIA’s split in June 2024?
 
 **Limit:** Yahoo ordinary closes can already reflect splits. The absence of an event inside a narrow window does not establish as-traded share units.
 
-### 34. Build an intraday volume-weighted price proxy
+### 34. Estimate the average price paid so far today
 
-Why must a session-to-date volume-weighted average restart every morning?
+If 100 shares trade around $10 and 300 around $20, what price best represents all 400 shares? The volume-weighted answer is $17.50, not $15.
 
 **Saved evidence:** `VWAP proxy` = **712.837** (row 1 of 10; captured 2026-11-27T15:23:01+00:00). [Lesson](../lessons/34_intraday_vwap.html) · [Calculation](../examples/34_intraday_vwap.py)
 
 **Financial cross-check:** On one session, replace the highest-volume bar’s typical price with its high or low and inspect the effect. A proxy based on bar summaries cannot establish the price an actual order would have received.
 
-**Limit:** This is a bar approximation, not trade-level VWAP. A last observed bar can be intraday, not the closing bar. The check uses the SPY regular-session grid, not a holiday or halt calendar; a missing bar is not proof of zero trading.
+**Limit:** This estimates VWAP (volume-weighted average price) from bars, not individual trades. The latest bar is not necessarily the last bar of the session.
 
 ### 35. Build a quarterly distribution ledger
 
