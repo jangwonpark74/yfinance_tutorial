@@ -96,7 +96,7 @@ When does the regular session begin and end in the exchange’s own timezone?
 
 ### 09. Compare EPS on the same basis
 
-How different are GAAP and normalized analyst estimates for the very same period?
+How different are GAAP and normalized analyst estimates at the same reported horizon?
 
 **Saved evidence:** `Normalized minus GAAP` = **0.096** (row 1 of 4; captured 2026-11-27T15:11:41+00:00). [Lesson](../lessons/09_eps_basis.html) · [Calculation](../examples/09_eps_basis.py)
 
