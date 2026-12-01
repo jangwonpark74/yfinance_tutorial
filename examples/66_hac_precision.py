@@ -5,7 +5,7 @@ How does allowing short-lag dependence change the standard error of the daily me
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
 Combine sample autocovariances with Bartlett weights before taking the standard error.
 
-Compare zero, five and ten lags on the same returns. Can adding lags narrow the error bar?
+Run --ordering-case: can two sets of the same daily gains and losses give different error bars? Then compare zero, five and ten lags in the saved sample.
 
 Both nonzero bandwidths are illustrative. HAC addresses certain dependence, not regime change or selection bias.
 
@@ -21,9 +21,28 @@ error bar. \(L=0\) is the zero-autocovariance benchmark. At lag k there are \(n-
 pairs, but each autocovariance is divided by n under this Bartlett convention.
 A bandwidth is omitted if its highest lag has no pairs. Having a single pair at
 that lag makes the calculation possible, not the inference reliable.
+
+**Worked case: same returns, different order.** Each path has six +1% days
+and six −1% days, so both have a zero mean and the same zero-lag standard
+error of 28.87 basis points. Put all gains before all losses and the
+one-lag HAC estimate rises to 38.19 basis points. Alternate gains and losses
+and it drops to 8.33. What changed is the order of the returns, not the
+average or the spread of the individual days. These short synthetic paths
+demonstrate the calculation, not reliable confidence intervals.
+
+For \(x_t=r_t-\bar r\), the code uses the same denominator \(n\) at every lag:
+\[
+\widehat\gamma_k=\frac{1}{n}\sum_{t=k+1}^{n}x_t x_{t-k},\qquad
+\widehat{\operatorname{SE}}_L(\bar r)=
+\sqrt{\frac{\widehat\gamma_0+
+  2\sum_{k=1}^{L}(1-k/(L+1))\widehat\gamma_k}{n}}.
+\]
 """
 
+import sys
+
 import numpy as np
+import pandas as pd
 import lab
 import quant_input as q
 
@@ -65,5 +84,24 @@ def explore(frame):
     )
 
 
+def ordering_case():
+    """Hold the distribution and sample length fixed; change the order."""
+    moves = pd.DataFrame({
+        "Gains then losses": [.01] * 6 + [-.01] * 6,
+        "Alternating signs": [.01, -.01] * 6,
+    })
+    mean = moves.mean()
+    centered = moves - mean
+    return pd.DataFrame({
+        "Mean bp": 1e4 * mean,
+        "IID SE bp": mean_se(centered, 0),
+        "HAC 1-lag SE bp": mean_se(centered, 1),
+    }).rename_axis("Synthetic path").reset_index()
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--ordering-case"]:
+        print("Original synthetic returns: change the order, not the gains and losses.")
+        print(ordering_case().to_string(index=False, float_format="{:z.2f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
