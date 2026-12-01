@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Build a quarterly distribution ledger"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investor studying fund income needs to distinguish recorded distributions from price gains. This ledger groups distributions by their ex-dividend dates, when a new buyer loses entitlement to the payment, rather than when cash arrives in the account.</p><p><strong>How to read this example.</strong> Read known positive events beside total cash per share and counts of missing or invalid dividend fields. An unusable field leaves the quarterly total unknown; an absent trading date cannot be detected here. Without a purchase price the total is not a yield, and without price changes it is not the investor’s total return.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Compare quarter-end ex-dates with the separate cash-payment dates a spending budget needs. Try replacing a zero with a blank, then with a negative amount. Each withholds the quarterly total without erasing known positive events; the field counts distinguish the two cases.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate this cash-distribution field convention. The event count can still show known positive entries while the total remains unknown. These field checks cannot count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p><p>Do not use the provider&#x27;s ex-date as a substitute for the payment date in a cash budget. The optional case uses a separate fictional ledger with both dates and a continuously eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x02212;</mo><msub><mi>C</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}</annotation></semantics></math>. This case uses complete toy payment dates, not dates inferred from Yahoo.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Cash per share is additive across distributions, unlike returns. Hypothetical quarterly entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share; ten such shares would generate $7.50 before tax. A missing field cannot be treated like the reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate this cash-distribution field convention. The event count can still show known positive entries while the total remains unknown. These field checks cannot count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a reinvestment convention.</p><p>Do not use the provider&#x27;s ex-date as a substitute for the payment date in a cash budget. The optional case uses a separate fictional ledger with both dates and a continuously eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x02212;</mo><msub><mi>C</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}</annotation></semantics></math>. This case uses complete toy payment dates, not dates inferred from Yahoo.</p><p><strong>Worked case: a missing session can hide a distribution.</strong> Run <code>--coverage-case</code>. In a fictional three-session reporting quarter, two supplied bars have usable dividend fields: $0 and $0.50. The default calculation totals the supplied rows to $0.50. The independently declared schedule expects a third bar, so it keeps the one known event but withholds the quarter total. A missing row is different from a supplied row with a blank field. If the third bar arrives and reports zero, the complete total is $0.50. Supply a schedule for the entire reporting window from an independent source; the exercise does not infer one from prices.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Distribution ledger</dt><dd>A dated record of cash distributions per share. The historical events here are dated by entitlement (ex-date), not by when the cash was paid.</dd><dt>Calendar quarter</dt><dd>One of the January–March, April–June, July–September or October–December groups. These buckets need not coincide with a company’s fiscal quarters.</dd><dt>Cash amount versus yield</dt><dd>Cash per share is a currency amount; yield divides a cash amount by a price. This lab has no price denominator, so its quarterly totals are not yields.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 35</p>
@@ -264,7 +264,48 @@
 60
 61
 62
-63</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
@@ -300,6 +341,43 @@
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">audit_sessions</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">sessions</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Audit dividend totals against a supplied schedule, not the observed rows."""</span>
+    <span class="n">schedule</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observed bar lies outside the supplied schedule"</span><span class="p">)</span>
+
+    <span class="n">quarter</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">to_period</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="o">~</span><span class="n">schedule</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]),</span> <span class="n">index</span><span class="o">=</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="n">totals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">expected</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Bars with data"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span> <span class="s2">"Invalid dividend fields"</span><span class="p">,</span>
+            <span class="s2">"Positive events"</span><span class="p">,</span> <span class="s2">"Cash / share USD"</span><span class="p">,</span>
+        <span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">totals</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">expected</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Bars with data"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span> <span class="s2">"Invalid dividend fields"</span><span class="p">,</span> <span class="s2">"Positive events"</span><span class="p">]</span>
+    <span class="n">totals</span><span class="p">[</span><span class="n">counts</span><span class="p">]</span> <span class="o">=</span> <span class="n">totals</span><span class="p">[</span><span class="n">counts</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="n">totals</span><span class="p">[</span><span class="s2">"Expected sessions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span>
+    <span class="n">totals</span><span class="p">[</span><span class="s2">"Missing session bars"</span><span class="p">]</span> <span class="o">=</span> <span class="n">absent</span>
+    <span class="n">totals</span><span class="p">[</span><span class="s2">"Cash / share USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">totals</span><span class="p">[</span><span class="s2">"Cash / share USD"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">absent</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">totals</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">coverage_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Remove one bar without changing the independent fictional schedule."""</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-03-26"</span><span class="p">,</span> <span class="s2">"2025-03-27"</span><span class="p">,</span> <span class="s2">"2025-03-28"</span><span class="p">]</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"Dividends"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">,</span> <span class="mi">0</span><span class="p">]})</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="n">bars</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span>
+        <span class="n">explore</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Supplied bars only"</span><span class="p">),</span>
+        <span class="n">audit_sessions</span><span class="p">(</span><span class="n">missing</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: missing bar"</span><span class="p">),</span>
+        <span class="n">audit_sessions</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: zero reported"</span><span class="p">),</span>
+    <span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[[</span><span class="s2">"View"</span><span class="p">,</span> <span class="s2">"Positive events"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span>
+                           <span class="s2">"Missing session bars"</span><span class="p">,</span> <span class="s2">"Cash / share USD"</span><span class="p">]]</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">timing_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""</span>
     <span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
@@ -325,6 +403,10 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">timing_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--coverage-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic bars and an independently declared toy schedule."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">coverage_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"—"</span><span class="p">,</span>
+                                        <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case. Which quarter earns each distribution, and which receives it as cash? Reconcile the change in dividend receivables.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
