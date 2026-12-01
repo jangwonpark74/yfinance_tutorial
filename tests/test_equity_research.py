@@ -1,6 +1,7 @@
 """Counterexamples for the equity-research desk: offline, with small known inputs."""
 
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -155,6 +156,30 @@ class EquityResearch(unittest.TestCase):
         self.assertAlmostEqual(row["EPS surprise"], 0.1)
         with self.assertRaisesRegex(ValueError, "duplicate consensus vintage"):
             explore(22, pd.concat([updated, correction], ignore_index=True))
+
+    def test_surprise_fetch_preserves_actual_or_estimate_when_the_other_field_is_absent(self):
+        module = load(EXAMPLES / "22_earnings_surprises.py")
+        index = pd.to_datetime(["2026-09-30"])
+        for known, missing in (("epsActual", "epsEstimate"), ("epsEstimate", "epsActual")):
+            provider = pd.DataFrame({known: [4.50], "methodology": ["gaap"]}, index=index)
+            with self.subTest(known=known), patch.object(module.yf, "Ticker") as ticker:
+                history = ticker.return_value.get_earnings_history
+                history.return_value = provider
+                report = module.explore(module.fetch()).iloc[0]
+                history.assert_called_once_with(methodology="gaap")
+            self.assertEqual(report["Quarter"], "2026-09-30")
+            self.assertEqual(report[known], 4.50)
+            self.assertTrue(report[[missing, "EPS surprise", "Surprise %"]].isna().all())
+
+    def test_surprise_fetch_rejects_history_with_no_finite_eps(self):
+        module = load(EXAMPLES / "22_earnings_surprises.py")
+        for fields in ({"methodology": ["gaap"]},
+                       {"epsActual": [float("inf")], "epsEstimate": [None]}):
+            provider = pd.DataFrame(fields, index=pd.to_datetime(["2026-09-30"]))
+            with self.subTest(fields=fields), patch.object(module.yf, "Ticker") as ticker:
+                ticker.return_value.get_earnings_history.return_value = provider
+                with self.assertRaisesRegex(ValueError, "no finite actual or estimated EPS"):
+                    module.fetch()
 
     def test_surprise_zero_estimate_keeps_only_dollar_result_without_archive(self):
         frame = pd.DataFrame({"Quarter": ["2025-12-31"], "epsActual": [0.2], "epsEstimate": [0]})

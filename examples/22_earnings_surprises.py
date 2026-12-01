@@ -16,7 +16,9 @@ A surprise measures news relative to expectations, not whether the firm made mon
 analysts expected a $1.00 loss per share and the actual loss is $0.80, actual minus estimated
 EPS is +$0.20. Dividing by the absolute $1.00 estimate gives a positive 20% surprise. An
 estimate of zero still permits a meaningful dollar difference, but there is no percentage
-base; this is why the two output columns need not both be populated.
+base; this is why the two output columns need not both be populated. If the feed
+omits actuals or estimates entirely, keep any finite EPS it did supply and leave
+both surprise fields blank on incomplete quarters. No missing EPS is treated as zero.
 
 The fictional archive separates when the consensus describes the market
 (Consensus observed) from when the researcher could obtain it (Consensus
@@ -41,9 +43,12 @@ CLOCKS = ("Consensus observed", "Consensus available", "Decision time", "Release
 
 def fetch():
     data = yf.Ticker("MSFT").get_earnings_history(methodology="gaap")
-    return lab.dated(lab.check(data)[["epsActual", "epsEstimate"]]).rename(
-        columns={"Date": "Quarter"}
-    )
+    # A whole EPS field can be absent from the provider frame, not just one cell.
+    fields = lab.check(data).reindex(columns=["epsActual", "epsEstimate"])
+    eps = fields.apply(lambda series: series.where(series.map(finite_eps))).astype(float)
+    if eps.isna().all().all():
+        raise ValueError("no finite actual or estimated EPS in GAAP earnings history")
+    return lab.dated(eps).rename(columns={"Date": "Quarter"})
 
 
 def finite_eps(value):
