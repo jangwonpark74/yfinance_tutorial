@@ -3084,7 +3084,9 @@
 25
 26
 27
-28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">signal</span><span class="p">(</span><span class="n">enter</span><span class="p">,</span> <span class="o">**</span><span class="n">evidence</span><span class="p">):</span>
+28
+29
+30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">signal</span><span class="p">(</span><span class="n">enter</span><span class="p">,</span> <span class="o">**</span><span class="n">evidence</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Keep the indicator readings, including unavailable rolling windows."""</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
     <span class="n">ready</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">enter</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
@@ -3094,7 +3096,9 @@
     <span class="p">)</span>
     <span class="n">values</span><span class="p">[</span><span class="s2">"Allocation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">take</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">values</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">tr</span><span class="o">.</span><span class="n">require_session_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">bars</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">checked_bars</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">signal_rows</span> <span class="o">=</span> <span class="n">decide</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span>  <span class="c1"># only backward-looking operations in each rule</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">signal_rows</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">bars</span><span class="o">.</span><span class="n">index</span><span class="p">):</span>

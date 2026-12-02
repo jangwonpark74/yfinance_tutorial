@@ -8,6 +8,7 @@ import pandas as pd
 
 from test_course import EXAMPLES, ROOT, load
 import trade_replay as tr
+import strategy_replay as sr
 
 
 def saved(path):
@@ -136,6 +137,26 @@ class TradeReplay(unittest.TestCase):
         self.assertEqual(audit["First shares"].iloc[1], 0)
         self.assertGreater(audit["Every shares"].iloc[1], 0)
         self.assertGreater(audit["Every net USD"].iloc[1], 0)
+
+    def test_fixed_rule_schedule_refuses_to_roll_a_missing_auction(self):
+        module = load(next(EXAMPLES.glob("146_*.py")))
+        frame, expected = module.auction_fixture()
+        self.assertNotIn("2025-06-19", expected)  # Juneteenth closure
+        self.assertIn("2025-06-20", expected)  # the scheduled next auction
+        pd.testing.assert_frame_equal(module.explore(frame), module.explore(frame, expected_sessions=expected))
+        missing = frame.loc[frame.Date.ne("2025-06-20")]
+        with self.assertRaisesRegex(ValueError, "1 missing: 2025-06-20"):
+            sr.replay(missing, self.fail, expected_sessions=expected)
+        with self.assertRaisesRegex(ValueError, "1 unexpected: 2025-06-20"):
+            sr.replay(frame, self.fail, expected_sessions=[d for d in expected if d != "2025-06-20"])
+        rows = module.auction_case()
+        self.assertEqual(rows["Intended date"].tolist(), ["2025-06-20"] * 3)
+        self.assertEqual(rows["Replayed date"].iloc[:2].tolist(), ["2025-06-20", "2025-06-23"])
+        self.assertEqual(rows["Shares"].iloc[:2].tolist(), [0, 95])
+        np.testing.assert_allclose(rows["Limit USD"].iloc[:2], [105.06, 105.06])
+        self.assertAlmostEqual(rows.at[1, "Net USD"], 559.835)
+        self.assertTrue(pd.isna(rows.at[2, "Shares"]))
+        self.assertIn("1 missing: 2025-06-20", rows.at[2, "Date check"])
 
     def test_independent_session_schedule_refuses_missing_and_unscheduled_bars(self):
         labels = ["2025-01-07", "2025-01-08", "2025-01-09"]
