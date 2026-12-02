@@ -619,6 +619,22 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "15-minute session grid"):
             run.closing_proxy(frame.iloc[:14], "2025-01-06T12:58:00-05:00")
 
+    def test_intraday_vwap_distinguishes_invalid_share_volume_from_reported_zero(self):
+        starts = ["2025-01-06T09:30-05:00", "2025-01-06T09:45-05:00",
+                  "2025-01-06T10:00-05:00", "2025-01-07T09:30-05:00"]
+        tape = pd.DataFrame({
+            "Bar start": starts, "High": [10, 40, 20, 30], "Low": [10, 40, 20, 30],
+            "Close": [10, 40, 20, 30], "Volume": [100, 100.5, 300, 50],
+        })
+        run = lesson(34).explore
+        rows = run(tape)
+        self.assertEqual(rows["Missing intervals"].tolist(), [0, 0, 0])
+        np.testing.assert_allclose(rows["VWAP proxy"], [10, np.nan, 30])
+        zero = tape.copy()
+        zero.loc[1, ["High", "Low", "Close"]] = np.nan
+        zero.loc[1, "Volume"] = 0
+        np.testing.assert_allclose(run(zero)["VWAP proxy"], [10, 17.5, 30])
+
     def test_matching_intraday_bars_do_not_identify_trade_vwap_or_fill_quality(self):
         rows = lesson(34).trade_case()
         bar = ["Open", "High", "Low", "Close", "Volume"]

@@ -23,7 +23,10 @@ times the number of shares traded. Divide the sum of those values by the
 total shares traded so far that day. The timestamp marks the start of each
 bar. Before reporting a value, check for missing 15-minute bars from 09:30 ET
 through the current bar. A reported zero-volume bar adds no shares or value;
-a missing bar is not proof of zero trading. This check does not use an
+a missing bar is not proof of zero trading. This feed reports volume in whole
+shares. A fractional or missing count makes the proxy unknown for the rest of
+that session, even when all bar timestamps are present. The next session starts
+fresh. This check does not use an
 exchange holiday or halt calendar.
 
 **Worked case: identical bars, different trade VWAPs.** Run `--trade-case` to compare two
@@ -94,7 +97,7 @@ def explore(frame):
     frame['Missing intervals'] = slots - frame.groupby(session).cumcount()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
     price = prices.mean(axis=1, skipna=False).where(prices.Close.between(prices.Low, prices.High))
-    volume = frame.Volume.where(frame.Volume.ge(0) & frame.Volume.lt(float('inf')))
+    volume = lab.whole_counts(frame['Volume'])
     notional = (price * volume).where(volume.ne(0), 0.)  # no shares means no traded value
     value = notional.groupby(session).cumsum(skipna=False)
     cumulative = volume.groupby(session).cumsum(skipna=False)
