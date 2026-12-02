@@ -40,6 +40,24 @@ class QuantLabs(unittest.TestCase):
         self.assertIsNone(lab.window_audit(marks, eligible, 2024)[2])
         self.assertIsNone(lab.window_audit(marks.drop(index=2023), eligible, 2020)[2])
 
+    def test_matched_year_end_windows_do_not_truncate_fractional_dates(self):
+        run = lesson(50)
+        marks, eligible = run.window_case()
+        malformed = marks.set_axis([2019, 2020, 2021, 2022, 2023, 2023.5])
+        with self.assertRaisesRegex(ValueError, "whole calendar years"):
+            run.window_audit(malformed, eligible, 2020)
+        with self.assertRaisesRegex(ValueError, "whole calendar years"):
+            run.year_end_summary(malformed.iloc[-2:])
+        with self.assertRaisesRegex(ValueError, "whole calendar years"):
+            run.window_audit(marks, eligible, 2020.5)
+        with self.assertRaisesRegex(ValueError, "whole calendar years"):
+            run.window_audit(marks, {**eligible, "Strategy": 2020.5}, 2020)
+        with self.assertRaisesRegex(ValueError, "one valuation per year"):
+            run.window_audit(marks.set_axis([2019, 2020, 2021, 2022, 2023, 2023.0]), eligible, 2020)
+        normalized = run.window_audit(marks.set_axis(marks.index.astype(float)), eligible, 2020)[2]
+        regular = run.window_audit(marks, eligible, 2020)[2]
+        pd.testing.assert_frame_equal(normalized["rebased"], regular["rebased"], check_exact=True)
+
     def test_selloff_requires_an_actual_loss_even_with_a_positive_threshold(self):
         moves = [0.01] * 60 + [0.005, 0.0, -0.02] + [0.01] * 6
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + np.array(moves))]})
