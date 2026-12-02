@@ -189,6 +189,20 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 module.replay_versions(malformed, decisions)
 
+    def test_cross_market_revision_audit_does_not_read_future_prices(self):
+        module = lesson(48)
+        tape, decisions = module.revision_fixture()
+        bad = tape.copy()
+        bad.loc[3, "US price"] = -1
+        early = [decisions[1], "2025-02-03T20:59Z", decisions[0]]
+        original = module.replay_versions(tape, early)
+        pd.testing.assert_frame_equal(module.replay_versions(bad, early), original, check_exact=True)
+        self.assertEqual(original["As-of price"].iloc[0], 112)
+        with self.assertRaisesRegex(ValueError, "positive finite"):
+            module.replay_versions(bad, ["2025-02-05T07:00Z", *early])
+        before_all = module.replay_versions(bad, ["2025-02-03T20:59Z"])
+        self.assertTrue(before_all["As-of price"].isna().all())
+
     def test_volatility_clustering_does_not_display_degenerate_lag_correlations(self):
         module = lesson(62)
         dates = pd.date_range("2025-01-01", periods=5).strftime("%Y-%m-%d")

@@ -49,6 +49,11 @@ its own correction to 110 is available only after the cutoff. Replaying February
 from the fully corrected archive would also replace the 101 actually known then
 with 99. The toy feed has no later closes or retractions. In a production tape,
 keep original versions and availability timestamps rather than overwriting them.
+A malformed correction that first becomes usable after every requested
+decision must not block the earlier replay. Check arrival times first, then
+validate only the versions that could have been seen by the final cutoff.
+A replay reaching a malformed visible version fails the input audit; it does
+not silently fall back to the superseded quote.
 """
 
 import sys
@@ -138,9 +143,14 @@ def replay_versions(tape, decisions):
             raise ValueError("close, availability and decision require explicit time offsets")
         return stamp.tz_convert("UTC")
 
-    versions = tape.assign(
-        **{name: tape[name].map(utc) for name in ("US close at", "US usable at")}
-    )
+    fields = ["Korea decision", "Selected close at", "Version usable at",
+              "As-of price", "Last arrival price"]
+    cutoffs = list(map(utc, decisions))
+    if not cutoffs:
+        return pd.DataFrame(columns=fields)
+    arrivals = tape["US usable at"].map(utc)
+    versions = tape.assign(**{"US usable at": arrivals}).loc[arrivals.le(max(cutoffs))].copy()
+    versions["US close at"] = versions["US close at"].map(utc)
     if versions["US usable at"].lt(versions["US close at"]).any():
         raise ValueError("a close cannot be usable before it occurs")
     if versions.duplicated(["US close at", "US usable at"]).any():
@@ -150,7 +160,7 @@ def replay_versions(tape, decisions):
         raise ValueError("need positive finite close prices")
     versions = versions.assign(**{"US price": price}).sort_values(["US close at", "US usable at"])
     rows = []
-    for decision in map(utc, decisions):
+    for decision in cutoffs:
         visible = versions.loc[versions["US usable at"].le(decision)]
         if visible.empty:
             rows.append((decision, pd.NaT, pd.NaT, np.nan, np.nan))
@@ -160,8 +170,7 @@ def replay_versions(tape, decisions):
         last = visible.loc[visible["US usable at"].eq(visible["US usable at"].max())]
         rows.append((decision, chosen["US close at"], chosen["US usable at"], chosen["US price"],
                      last["US price"].item() if len(last) == 1 else np.nan))
-    return pd.DataFrame(rows, columns=["Korea decision", "Selected close at", "Version usable at",
-                                      "As-of price", "Last arrival price"])
+    return pd.DataFrame(rows, columns=fields)
 
 
 def revision_fixture():
