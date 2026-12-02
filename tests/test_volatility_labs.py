@@ -219,6 +219,26 @@ class VolatilityLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside supplied US session calendar'):
             run(rows, expected_us_sessions=days[:2])
 
+    def test_seoul_retains_korean_marks_when_the_entire_us_tape_is_missing(self):
+        run = lesson(161).explore
+        sample = pd.DataFrame({'Date': ['2024-06-03', '2024-06-04'],
+                               '^VIX': [None, None], 'VKOSPI': [20., 24.]})
+        rows = run(sample)
+        self.assertEqual(rows['Status'].tolist(), ['no prior VIX', 'no prior VIX'])
+        checked = run(sample, expected_us_sessions=['2024-06-03'])
+        self.assertEqual(checked['Status'].tolist(),
+                         ['no prior scheduled VIX', 'missing scheduled VIX'])
+        self.assertEqual(checked.at[1, 'Expected US session'], '2024-06-03')
+        for tape in (rows, checked):
+            self.assertEqual(tape['Seoul date'].tolist(), sample['Date'].tolist())
+            self.assertEqual(tape['VKOSPI pts'].tolist(), [20., 24.])
+            self.assertTrue(tape[['Last VIX pts', 'US close date', 'Age days', 'Gap pts']]
+                            .isna().all().all())
+        with self.assertRaisesRegex(ValueError, 'finite and positive'):
+            run(sample.assign(**{'^VIX': [None, 0.]}))
+        with self.assertRaisesRegex(ValueError, 'need distinct series with observations'):
+            run(sample.assign(VKOSPI=None))
+
     def test_kred_observations_are_bound_to_the_identified_chart_not_all_dates_on_the_page(self):
         from volatility_input import read_kred
         def chart(ticker, rows):
