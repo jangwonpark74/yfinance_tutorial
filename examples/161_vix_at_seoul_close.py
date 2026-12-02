@@ -20,6 +20,10 @@ the Seoul date. If its close is absent, keep the older observed mark and date fo
 but withhold the spread. A missed US observation and a US market holiday are not interchangeable:
 a closure means there was no newer scheduled mark. This audit requires an independent series
 of US session dates covering the comparisons and checks coverage, not release times.
+When a local replay contains no US closes at all, keep the observed Seoul
+rows and leave the spread blank. Without a calendar those rows say “no prior
+VIX”; with a calendar an absent expected close says “missing scheduled VIX.”
+The live capture still requires its documented US boundary quotes.
 """
 import numpy as np
 import pandas as pd
@@ -39,7 +43,7 @@ def fetch():
 
 
 def explore(frame, *, expected_us_sessions=None):
-    p = vol.levels(frame, 'VKOSPI', '^VIX')
+    p = vol.levels(frame, 'VKOSPI', '^VIX', allow_empty=('^VIX',))
     p.index = pd.DatetimeIndex(p.index)
     kr = p['VKOSPI'].dropna().rename('VKOSPI pts').rename_axis('Seoul date').reset_index()
     us = p['^VIX'].dropna().rename('Last VIX pts').rename_axis('US close date').reset_index()

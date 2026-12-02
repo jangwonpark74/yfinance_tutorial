@@ -16,10 +16,11 @@ NAVER_URL = ('https://api.finance.naver.com/siseJson.naver?symbol=KPI200&request
              '&startTime=20240603&endTime=20240830&timeframe=day')  # inclusive
 
 
-def levels(frame, *fields):
+def levels(frame, *fields, allow_empty=()):
     """Order unique local dates; reject bad quotes, but never fill genuine gaps."""
     panel = lab.daily_panel(frame).loc[:, list(fields)].astype(float)
-    if not panel.columns.is_unique or panel.isna().all().any():
+    required = [field for field in fields if field not in allow_empty]
+    if not panel.columns.is_unique or panel[required].isna().all().any():
         raise ValueError(f'need distinct series with observations for {fields}')
     if not (panel.isna() | (np.isfinite(panel) & panel.gt(0))).all().all():
         raise ValueError('reported index levels must be finite and positive')
