@@ -599,6 +599,21 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(clustered["Adjacent pairs"], 6)
         self.assertTrue(pd.isna(rows.loc["Flat", "Signed gap share %"]))
 
+    def test_bipower_calendar_rejects_false_adjacency_across_missing_flat_close(self):
+        run = lesson(65).explore
+        sample = panel({"A": [100, 110, 110, 121]})
+        dates = sample["Date"].tolist()
+        complete = run(sample.iloc[::-1], expected_sessions=dates).iloc[0]
+        missing = sample.drop(index=2)
+        observed = run(missing).iloc[0]
+        self.assertAlmostEqual(complete["Quadratic"], observed["Quadratic"])
+        self.assertEqual(complete["Bipower"], 0)
+        self.assertEqual(complete["Signed gap share %"], 100)
+        self.assertAlmostEqual(observed["Signed gap share %"], 100 * (1 - np.pi / 2))
+        self.assertEqual((complete["Adjacent pairs"], observed["Adjacent pairs"]), (2, 1))
+        with self.assertRaisesRegex(ValueError, "1 missing: 2024-01-03"):
+            run(missing, expected_sessions=dates)
+
     def test_square_root_impact_changes_net_edge_without_changing_fill_assumptions(self):
         rows = lesson(135).size_impact_case().set_index("Case")
         np.testing.assert_allclose(rows["Order USD"], [10000, 22500, 40000])
