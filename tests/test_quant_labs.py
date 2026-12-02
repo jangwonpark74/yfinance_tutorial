@@ -1479,6 +1479,29 @@ class QuantLabs(unittest.TestCase):
                                    report["Traded notional per 100"] * .0025)
         np.testing.assert_allclose(report["One-way fee bp"], [25, 25])
 
+    def test_walkforward_calendar_rejects_a_missing_spike_before_resizing(self):
+        module = lesson(100)
+        dates = pd.bdate_range("2024-01-02", periods=88).strftime("%Y-%m-%d").tolist()
+        frame = pd.DataFrame({
+            "Date": dates, "SPY": [100., 101.] * 44, "TLT": [100., 103.] * 44,
+        })
+        frame.loc[35, "SPY"] = 125.
+        missing = frame.drop(index=35)
+        complete = module.rebalance_ledger(frame, expected_sessions=dates)
+        unchecked = module.rebalance_ledger(missing)
+        self.assertEqual(complete.iloc[0]["Effective return end"], dates[65])
+        self.assertEqual(unchecked.iloc[0]["Effective return end"], dates[66])
+        self.assertAlmostEqual(complete.iloc[0]["Target SPY %"], 41.600806, places=5)
+        self.assertAlmostEqual(unchecked.iloc[0]["Target SPY %"], 74.817574, places=5)
+        self.assertEqual(complete.iloc[1]["Target SPY %"], 50.)
+        self.assertEqual(unchecked.iloc[1]["Target SPY %"], 50.)
+        for run in (module.explore, module.rebalance_ledger):
+            pd.testing.assert_frame_equal(run(frame), run(frame, expected_sessions=dates))
+            with self.assertRaisesRegex(ValueError, "missing: " + dates[35]):
+                run(missing, expected_sessions=dates)
+            with self.assertRaisesRegex(ValueError, "unexpected: " + dates[0]):
+                run(frame, expected_sessions=dates[1:])
+
     def test_walkforward_rebalance_ledger_reconciles_both_archived_policies(self):
         import lab as harness
 
