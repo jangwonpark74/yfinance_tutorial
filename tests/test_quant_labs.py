@@ -172,6 +172,25 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(holdout["Hindsight-centered R2"]))
         self.assertAlmostEqual(rows.at["Train", "Relative R2"], rows.at["Train", "Hindsight-centered R2"])
 
+    def test_forecast_holdout_does_not_turn_mean_roundoff_into_explained_variance(self):
+        run = lesson(91).explore
+        # Three identical 2/3 price ratios: averaging their returns rounds off the mark.
+        constant_test = [100, 90, 110, 27, 18, 12, 8]
+        holdout = run(panel({"SPY": constant_test})).set_index("Split").loc["Test"]
+        self.assertTrue(pd.isna(holdout["Hindsight-centered R2"]))
+        self.assertTrue(np.isfinite(holdout["Relative R2"]))
+        tiny_variation = constant_test[:-1] + [8 + 1e-12]
+        varied = run(panel({"SPY": tiny_variation})).set_index("Split").loc["Test"]
+        self.assertTrue(np.isfinite(varied["Hindsight-centered R2"]))
+
+        # The first lag varies, so the fit still has full rank with constant outcomes.
+        constant_train = [100, 81, 54, 36, 24, 25, 27, 23]
+        rows = run(panel({"SPY": constant_train})).set_index("Split")
+        self.assertEqual(rows.at["Train", "Baseline RMSE bp"], 0)
+        self.assertTrue(pd.isna(rows.at["Train", "Relative R2"]))
+        self.assertTrue(pd.isna(rows.at["Train", "Hindsight-centered R2"]))
+        self.assertTrue(np.isfinite(rows.at["Test", "Relative R2"]))
+
     def test_leverage_can_hide_a_miss_only_when_outcome_is_in_fit(self):
         past_only, hindsight = [row for _, row in lesson(91).leverage_case().iterrows()]
         self.assertFalse(past_only["Saw last outcome?"])

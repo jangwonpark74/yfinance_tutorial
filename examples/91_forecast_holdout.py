@@ -22,7 +22,8 @@ For comparison, the hindsight column computes the usual centered \(R^2\) denomin
 from each split’s realized mean. It is a valid descriptive normalization, not a
 forecast benchmark when that mean is unknown at prediction time. If every test
 return is the same, this denominator is zero and its score is blank, while the
-frozen-mean comparison can still be defined. Inspect the fit cutoff and outcome
+frozen-mean comparison can still be defined if the frozen mean differs from that
+constant outcome. Inspect the fit cutoff and outcome
 dates before interpreting held-out errors. The time split is for this replay,
 not a standing cut date across independently updated input histories.
 
@@ -68,14 +69,15 @@ def explore(frame):
     coef, _, rank, _ = np.linalg.lstsq(X, train.y, rcond=None)
     if rank < X.shape[1]:
         raise ValueError("lagged-return regression needs varied training predictors")
-    baseline = train.y.mean()
+    # Averaging identical nonzero floats can round away from their common value.
+    baseline = train.y.iloc[0] if train.y.nunique() == 1 else train.y.mean()
     rows = []
     for name, d in [("Train", train), ("Test", pairs.iloc[cut:])]:
         err = d.y - (coef[0] + coef[1] * d.x)
         ref = d.y - baseline
         sse = err.pow(2).sum()
         denom = ref.pow(2).sum()
-        hindsight = (d.y - d.y.mean()).pow(2).sum()
+        hindsight = (d.y - d.y.mean()).pow(2).sum() if d.y.nunique() > 1 else 0.0
         rows.append(
             {
                 "Split": name,
