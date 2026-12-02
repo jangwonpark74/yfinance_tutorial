@@ -6,7 +6,7 @@ Mark the shares at the chain’s reference spot. Choose the out-of-the-money put
 Price all three alternatives at identical hypothetical settlements. Report the signed hedge cost, downside floor and forgone upside; compare wing IV separately from cash premium.
 
 Find the settlement where the collar and put-only hedge earn the same P/L.
-Raise the call bid, then change only its IV. Which change moves that crossing?
+Raise the call bid, then change only its IV. Which change moves that crossing? Run --assignment-case to see why identical expiry prices need not produce the same P/L.
 
 The starting share mark is not a purchase fill or the investor’s tax basis. P/L excludes dividends, financing, taxes, early assignment and exit or exercise fees. None of the settlements is a forecast; an American-style covered call can be assigned before expiry.
 
@@ -23,7 +23,23 @@ the net credit per share. Below that settlement the collar leads; above it the
 put-only hedge leads. This crossing is not either strategy's zero-P/L break-even.
 If the call bid exactly covers its fee, the strategies tie at or below the call
 strike; if the fee exceeds the bid, the collar never leads or ties.
+
+In a separate fictional case, start with 100 shares marked at $100, buy
+a $95 put and write a $105 call. The two $2 premiums offset, but opening
+fees still cost $1.30. The shares finish at $106 in both paths. If assigned
+before the ex-dividend date, you deliver the shares at $105 and do not
+earn the $1.20-per-share dividend. If assigned at expiry after holding
+through the ex-date, you deliver at the same $105 and keep the $120
+dividend entitlement. The remaining put expires worthless in both paths.
+
+With no interest or other costs, the two paths earn $498.70 and $618.70
+from the initial mark. This is an entitlement comparison, not a prediction
+of when a call holder will exercise. The dividend is included in economic
+P/L once earned, not assumed available as cash before payment. The main
+chart still excludes assignment before expiry and all dividends.
 """
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -64,5 +80,27 @@ def explore(frame):
                          'Chain date': chain.date, 'Expiry': chain.expiry})
 
 
+def assignment_case():
+    """Trace two assumed call assignment dates on original fictional inputs."""
+    start, floor, cap, terminal = 100., 95., 105., 106.
+    fees, dividend_per_share = 2 * desk.FEE, 1.20
+    delivery_gain = desk.SHARES * (cap - start)
+    put_payoff = desk.SHARES * max(floor - terminal, 0.)
+    rows = []
+    for path, entitled in (("Assigned before ex-date", False), ("Assigned at expiry", True)):
+        dividend = desk.SHARES * dividend_per_share if entitled else 0.
+        rows.append({
+            "Path": path, "Expiry spot USD": terminal, "Delivery strike USD": cap,
+            "Share gain USD": delivery_gain, "Put payoff USD": put_payoff,
+            "Dividend earned USD": dividend, "Entry fees USD": fees,
+            "Economic P/L USD": delivery_gain + put_payoff + dividend - fees,
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == '__main__':
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ['--assignment-case']:
+        print('Original synthetic case | offsetting premiums | conditional assignment paths')
+        print(assignment_case().to_string(index=False, float_format='{:.2f}'.format))
+    else:
+        lab.run(__file__, fetch, explore)

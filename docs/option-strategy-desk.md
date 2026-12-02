@@ -29,6 +29,8 @@ All numbers below are **invented classroom inputs**, not market observations. Pr
 | **164 · Sell a protected range** | Sell the 98 put at 1.60 and the 102 call at 1.40. Buy the 95 put at 1.05 and the 104 call at 0.80. The four fees leave a credit of $112.40. | A finish at 100 keeps $112.40. The three-dollar put wing can lose $187.60 net, versus $87.60 on the two-dollar call wing. The wider side sets the maximum intact-package loss, not the sum of both sides.[3] |
 | **165 · Hedge the shares** | Mark 100 existing shares at 100. Buy the 98 put at 1.85; sell the 102 call at 1.40. Pay $46.30 including both fees. | At 90 the shares alone lose $1,000, the put-only position loses $385.65 and the collar loses $246.30. At 110 the collar gains only $153.70. The written call helps fund the put by surrendering upside.[4] |
 
+**Separate assignment case.** Run `python examples/165_protective_collar.py --assignment-case` to compare delivery before the ex-date with delivery at expiry. The assumed earlier assignment gives up dividend entitlement even though both paths deliver shares at the same strike. This does not simulate an exercise decision or change the worksheet above.[4]
+
 ## 3. Try to break the argument
 
 1. **Break-even is not a probability.** Use the input-copy instructions in Lab 163. Raise just the ATM call ask by $1. Before replaying, predict which two price hurdles shift and the change in dollar P/L at an unchanged settlement. Check your result with `--input`, not `--record`.
