@@ -28,10 +28,14 @@ With an entry at 100, a target at 102 and a stop at 98, two tapes go through
 An OHLC-only audit must mark the first crossing ambiguous, even after the bar
 closes. A later bar cannot resolve the earlier order. A single touch is identifiable;
 a complete no-touch horizon expires, while a truncated horizon is pending.
+A blank high is not evidence that the target was missed: if the same bar
+reached the stop, the target might still have been hit first. Reject an
+incomplete bar before using it to assign a label.
 The case tracks observed crossings, not fills, and makes no claim about unobserved prices.
 """
 
 import sys
+from math import isfinite
 
 import pandas as pd
 import lab
@@ -88,28 +92,45 @@ def ohlc(ordered_prices):
     return ordered_prices[0], max(ordered_prices), min(ordered_prices), ordered_prices[-1]
 
 
+def valid_price(price):
+    try:
+        return isfinite(price) and price > 0
+    except TypeError:
+        return False
+
+
 def first_touch(bars, stop, target, deadline, *, ordered=False):
     """Classify a contiguous prefix of complete bars, starting at entry.
 
     A deadline is a count of scheduled whole bars. The example supplies a
     known contiguous prefix; missing bars inside a real tape need separate
-    validation. Returns the label and one-based resolving bar, if any.
+    validation. Reject invalid prices needed to determine the label.
+    Returns the label and one-based resolving bar, if any.
     """
-    if not stop < target or deadline < 1:
+    if not (valid_price(stop) and valid_price(target) and stop < target) or deadline < 1:
         raise ValueError("need ordered barriers and a positive bar deadline")
     for number, bar in enumerate(bars[:deadline], 1):
         if ordered:
-            result = next((label for price in bar
-                           if (label := crossing(price, stop, target)) is not None), None)
-        else:
-            opened, high, low, _ = bar
-            result = crossing(opened, stop, target)
-            if result is None:
-                up, down = high >= target, low <= stop
-                if up and down:
-                    result = "ambiguous"
-                elif up or down:
-                    result = "target first" if up else "stop first"
+            if len(bar) == 0:
+                raise ValueError(f"bar {number}: no ordered observations")
+            for price in bar:
+                if not valid_price(price):
+                    raise ValueError(f"bar {number}: invalid ordered price")
+                result = crossing(price, stop, target)
+                if result:
+                    return result, number
+            continue
+        opened, high, low, closed = bar
+        if (not all(map(valid_price, bar))
+                or not low <= min(opened, closed) <= max(opened, closed) <= high):
+            raise ValueError(f"bar {number}: need complete, consistent OHLC")
+        result = crossing(opened, stop, target)
+        if result is None:
+            up, down = high >= target, low <= stop
+            if up and down:
+                result = "ambiguous"
+            elif up or down:
+                result = "target first" if up else "stop first"
         if result:
             return result, number
     return ("expired", deadline) if len(bars) >= deadline else ("pending", None)
