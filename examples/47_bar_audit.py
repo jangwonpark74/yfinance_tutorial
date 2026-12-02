@@ -3,12 +3,12 @@
 Which daily rows should be investigated before computing returns?
 
 Keep the ordinary OHLC and volume fields as received, including missing rows if Yahoo supplies them.
-Test each row for missing or nonfinite fields, nonpositive OHLC, negative volume, inverted high/low geometry, impossible date labels and repeated dates.
+Test each row for missing or nonfinite fields, nonpositive OHLC, negative or fractional share counts, inconsistent high/low prices, invalid dates and repeated dates.
 Keep every flagged row. Gate the price move on both adjacent observed date labels having one valid price bar each.
 
 Damage a price bar in the middle of a copy. Check that both adjacent moves disappear and that a volume-only error is handled differently.
 
-These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.
+By default the audit checks only dates in the response. Use an independent session calendar to find wholly missing rows. Plausible but incorrect prices can still pass.
 
 Theory
 ------
@@ -21,7 +21,9 @@ using them. A missing value must stay missing whether pandas represents it as
 NaN or as the nullable value pd.NA.
 For this price-only diagnostic a session needs one dated bar with complete,
 positive and consistent OHLC. A volume-only problem still fails the row audit
-but does not withhold a price move. Mark a quarantined date as missing on the
+but does not withhold a price move. This SPY feed measures volume in whole
+shares: 100.5 is flagged, not rounded, while a reported zero passes the
+volume check. Other feeds may report different units. Mark a quarantined date as missing on the
 observed date grid instead of dropping it and computing a multi-observation
 move. This grid does not detect an exchange session wholly absent from the tape.
 
@@ -66,11 +68,13 @@ def explore(frame, *, sessions=None):
     x = frame[fields].apply(pd.to_numeric, errors="coerce")
     prices = x[["Open", "High", "Low", "Close"]]
     finite = (x.gt(-float("inf")) & x.lt(float("inf"))).fillna(False)
+    volume = x["Volume"].where(finite["Volume"])
     flags = pd.DataFrame(
         {
             "missing/nonfinite": ~finite.all(axis=1),
             "nonpositive price": prices.le(0).any(axis=1),
             "negative volume": x["Volume"].lt(0).fillna(False),
+            "fractional share volume": (volume.ge(0) & volume.mod(1).ne(0)).fillna(False),
             "invalid OHLC": ((x["High"] < prices.max(axis=1))
                              | (x["Low"] > prices.min(axis=1))).fillna(False),
             "invalid date": ~lab.valid_session_dates(frame["Date"]),

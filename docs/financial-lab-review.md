@@ -499,7 +499,7 @@ Which daily rows should be investigated before computing returns?
 
 **Financial cross-check:** Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.
 
-**Limit:** These checks detect internal inconsistencies, not missing sessions absent from the response or prices that are plausible but incorrect.
+**Limit:** By default the audit checks only dates in the response. Use an independent session calendar to find wholly missing rows. Plausible but incorrect prices can still pass.
 
 ### 48. Audit a cross-market date join
 

@@ -281,6 +281,21 @@ class ReviewRegressions(unittest.TestCase):
         self.assertAlmostEqual(rows.at[7, "Observed close move %"], 100 * (160 / 146 - 1))
         self.assertNotIn("Audit", frame)
 
+    def test_stock_bar_audit_flags_fractional_share_volume_without_erasing_returns(self):
+        prices = [100., 101., 102., 103.]
+        frame = pd.DataFrame({
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
+            "Open": prices, "High": prices, "Low": prices, "Close": prices,
+            "Volume": [100, 100.5, 0, float("inf")],
+        })
+        rows = lesson(47).explore(frame)
+        self.assertEqual(rows["Audit"].tolist(),
+                         ["OK", "fractional share volume", "OK", "missing/nonfinite"])
+        pd.testing.assert_series_equal(rows["Volume"], frame["Volume"])
+        self.assertEqual(rows.at[1, "Price move status"], "Eligible")
+        np.testing.assert_allclose(rows["Observed close move %"].iloc[1:],
+                                   100 * (np.array(prices[1:]) / prices[:-1] - 1))
+
     def test_revenue_growth_rejects_leap_day_clamping_and_handles_zero_base(self):
         frame = pd.DataFrame({
             "Fiscal end": ["2024-02-29", "2023-02-28", "2025-06-30", "2024-06-30", "2026-06-30"],
