@@ -720,6 +720,13 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(short.at["Series", "Shifted complete blocks"], 1)
         self.assertTrue(pd.isna(short.at["Series", "Shifted variance ratio"]))
 
+    def test_variance_ratio_is_undefined_for_identical_nonzero_returns(self):
+        prices = 2.0 ** np.arange(32)
+        sample = panel({"Constant growth": prices})
+        rows = lesson(60).explore(sample)
+        self.assertEqual(rows.loc[0, ["Complete blocks", "Shifted complete blocks"]].tolist(), [6, 6])
+        self.assertTrue(rows[["Variance ratio", "Shifted variance ratio"]].isna().all().all())
+
     def test_serial_dependence_separates_direction_and_magnitude_on_matching_pairs(self):
         moves = np.array([0.0625, -0.0625] * 3 + [0.25, -0.25] * 3)
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
