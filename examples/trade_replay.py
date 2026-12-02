@@ -95,7 +95,10 @@ def classifier(train, features):
     outcomes = train[Y].to_numpy(dtype=float, na_value=np.nan)
     if not np.isfinite(outcomes).all():
         raise ValueError("logistic fit needs finite training returns")
-    clears_fees = outcomes > HURDLE
+    # Both the price-derived outcome and the fee hurdle subtract 1 from
+    # a gross return ratio. Compare at that scale, not at the scale of bp.
+    roundoff_bp = 4 * np.spacing(1 + HURDLE / 10_000) * 10_000
+    clears_fees = outcomes > HURDLE + roundoff_bp
     count = int(clears_fees.sum())
     if count == 0 or count == len(outcomes):
         raise ValueError(

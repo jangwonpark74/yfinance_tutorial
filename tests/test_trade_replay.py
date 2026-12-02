@@ -45,6 +45,26 @@ class TradeReplay(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "0 clear fees, 252 do not"):
             module.decide(fit, inputs.tail(1))
 
+    def test_price_derived_exact_fee_break_even_does_not_create_a_training_class(self):
+        module = load(next(EXAMPLES.glob("131_*.py")))
+        bars = pd.DataFrame({
+            "Date": pd.bdate_range("2023-01-03", periods=273).strftime("%Y-%m-%d"),
+            "Ticker": "TEST", "Open": 19.99, "High": 20.03, "Low": 19.98,
+            "Close": 20.00, "Adj Close": 20.00, "Volume": 1000,
+        })
+        # On the exact tie, (2001 * 9995) == (1999 * 10005) in integer cents.
+        for last_close in (20.00, 20.01, 20.02):
+            with self.subTest(last_close=last_close):
+                bars.loc[bars.index[-1], "Close"] = last_close
+                train = tr.panel(bars)
+                self.assertEqual(len(train), 252)
+                if last_close <= 20.01:
+                    with self.assertRaisesRegex(ValueError, "0 clear fees, 252 do not"):
+                        module.decide(train, train[tr.X].tail(1))
+                else:
+                    probability, _ = module.decide(train, train[tr.X].tail(1))
+                    self.assertTrue(((0 < probability) & (probability < 1)).all())
+
     def test_logistic_fit_does_not_turn_missing_or_infinite_returns_into_labels(self):
         inputs = pd.DataFrame(1, index=range(3), columns=tr.X)
         for invalid in (np.inf, -np.inf, pd.NA):
