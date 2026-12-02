@@ -717,6 +717,22 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows.loc[["Down", "Up"], "QQQ mean %"], [5, -5])
         np.testing.assert_allclose(rows.loc[["Down", "Up"], "Mean return ratio"], [-2.5, -2.5])
 
+    def test_downside_deviation_uses_one_complete_session_sample(self):
+        run = lesson(54).downside_stats
+        frame = pd.DataFrame({"A": [-.02, .03, 0.], "B": [-.02, .03, 0.]})
+        for bad in (np.nan, pd.NA, np.inf):
+            invalid = frame.astype("Float64")
+            invalid.at[2, "A"] = bad
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "complete finite return panel"):
+                run(invalid, 0)
+        _, down, ratio = run(frame, 0)
+        np.testing.assert_allclose(down, [.02 * np.sqrt(252 / 3)] * 2)
+        self.assertEqual(ratio.iloc[0], ratio.iloc[1])
+        for hurdle in (-1, -1.01, np.nan, np.inf):
+            with self.subTest(hurdle=hurdle), self.assertRaisesRegex(ValueError, "annual hurdle"):
+                run(frame, hurdle)
+        self.assertLess(run(frame, -.05)[0], 0)
+
     def test_downside_deviation_retains_shortfall_frequency_in_denominator(self):
         rows = load(next(EXAMPLES.glob("54_*.py"))).frequency_case()
         np.testing.assert_allclose(rows["Mean session return %"], [1, 1])

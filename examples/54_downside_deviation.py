@@ -25,6 +25,12 @@ root-mean-square shortfall by \(\sqrt{252}\). A flat day can be a shortfall agai
 though the asset did not lose money. Neither ratio is a forecast or a compounded
 annual return.
 
+Use the same complete session sample for every asset. A missing return is
+not a zero shortfall, and dropping it from only one series changes that
+series' denominator. Reject an incomplete panel rather than comparing
+different samples. The effective annual hurdle must be finite and above
+−100% to define a positive gross wealth factor.
+
 The optional synthetic case separates the size of a shortfall from how
 often it happens. Both eight-session paths average +1% per session. A
 falls 4% once, while B falls 3% on four sessions. Looking only at losing
@@ -68,6 +74,10 @@ POSITIVE_ANNUAL_HURDLE = 0.05
 
 
 def downside_stats(returns, annual_hurdle):
+    if not np.isfinite(annual_hurdle) or annual_hurdle <= -1:
+        raise ValueError("annual hurdle must be finite and above -100%")
+    if returns.empty or not np.isfinite(returns.to_numpy(dtype=float, na_value=np.nan)).all():
+        raise ValueError("downside comparison needs a complete finite return panel")
     daily_hurdle = np.expm1(np.log1p(annual_hurdle) / SESSIONS_PER_YEAR)
     excess = returns - daily_hurdle
     down = np.sqrt(excess.clip(upper=0).pow(2).mean() * SESSIONS_PER_YEAR)
