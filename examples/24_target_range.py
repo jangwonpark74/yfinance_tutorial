@@ -16,7 +16,10 @@ Target distance uses the current share price as its base. A $120 target is 20% a
 share, but if the share rises to $120 with no analyst revision, the distance falls to zero.
 Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean
 and high summarize targets; they are not outcomes with known probabilities or a forecast of
-dividend-inclusive return.
+dividend-inclusive return. The mean and median can be in either order, but
+both must lie inside the reported low and high for the same snapshot. Reject
+contradictions rather than swapping labels. If one bound is missing, still
+check the other; do not infer a missing number.
 
 For two snapshots, use a price-first bridge. Hold the old target fixed and move
 the price to its new level: the difference in distance is the quote effect.
@@ -47,11 +50,24 @@ def fetch():
     )
 
 
+def check_target_bounds(snapshot, target):
+    observed = dict(zip(snapshot["Statistic"], target))
+    low, high = observed.get("low"), observed.get("high")
+    if pd.notna(low) and pd.notna(high) and low > high:
+        raise ValueError("inconsistent target bounds: low exceeds high")
+    for label in ("mean", "median"):
+        value = observed.get(label)
+        if pd.notna(value) and ((pd.notna(low) and value < low)
+                                or (pd.notna(high) and value > high)):
+            raise ValueError(f"inconsistent target bounds: {label} outside the reported range")
+
+
 def explore(frame):
     current = lab.usable_prices(pd.to_numeric(frame["Current"], errors="coerce"))
     target = lab.usable_prices(pd.to_numeric(frame["Target"], errors="coerce"))
     result = frame.assign(**{"Distance %": 100 * (target / current - 1)})
     if "Snapshot date" not in frame:
+        check_target_bounds(frame, target)
         return result
 
     dates = frame["Snapshot date"]
@@ -64,6 +80,9 @@ def explore(frame):
     if current.groupby(dates).nunique().gt(1).any():
         raise ValueError("each snapshot must use one common share price")
     earlier, later = sorted(dates.unique())
+    for day in (earlier, later):
+        is_day = dates.eq(day)
+        check_target_bounds(frame.loc[is_day], target.loc[is_day])
     old = pd.DataFrame({"Statistic": frame["Statistic"], "Prior target": target,
                         "Prior current": current}).loc[dates.eq(earlier)].set_index("Statistic")
     prior_target = frame["Statistic"].map(old["Prior target"]).where(dates.eq(later))

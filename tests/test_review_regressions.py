@@ -776,6 +776,26 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(rows["Fund weight %"].iloc[:2].tolist(), [8, 0])
         self.assertTrue(rows["Cumulative %"].isna().all())
 
+    def test_analyst_target_summary_requires_consistent_reported_bounds(self):
+        run = lesson(24).explore
+        frame = pd.DataFrame({
+            "Statistic": ["low", "median", "mean", "high"],
+            "Target": [90, 110, 100, 120], "Current": 100,
+        })
+        np.testing.assert_allclose(run(frame)["Distance %"], [-10, 10, 0, 20])
+        incomplete = frame.copy()
+        incomplete.loc[3, "Target"] = np.nan
+        self.assertAlmostEqual(run(incomplete).at[1, "Distance %"], 10)
+        self.assertTrue(pd.isna(run(incomplete).at[3, "Distance %"]))
+        for data in ([90, 130, 100, 120], [90, 100, 80, 120], [130, None, None, 120],
+                     [90, 80, 100, None]):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, "target bounds"):
+                run(frame.assign(Target=data))
+        earlier = frame.assign(**{"Snapshot date": "2025-02-03"})
+        later = frame.assign(Target=[90, 130, 100, 120], **{"Snapshot date": "2025-02-10"})
+        with self.assertRaisesRegex(ValueError, "target bounds"):
+            run(pd.concat([earlier, later], ignore_index=True))
+
     def test_long_only_holdings_cannot_disclose_more_than_the_whole_fund(self):
         run = lesson(26).explore
         for third in (0, None):
