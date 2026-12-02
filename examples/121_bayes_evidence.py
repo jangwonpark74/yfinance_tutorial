@@ -48,8 +48,8 @@ def fetch():
 
 
 def decide(train, features, *, columns=tr.X):
-    success = train[tr.Y] > tr.HURDLE
-    if success.nunique() != 2:
+    success = tr.fee_clear_labels(train[tr.Y])
+    if not success.any() or success.all():
         raise ValueError("Gaussian Bayes needs both fee-clearing and non-clearing training outcomes")
     if not train[columns].nunique().gt(1).any():
         raise ValueError("Gaussian Bayes needs variation in at least one training feature")

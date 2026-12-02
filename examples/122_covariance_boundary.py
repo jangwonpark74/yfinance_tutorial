@@ -37,7 +37,7 @@ def fetch():
 
 def decide(train, features):
     model = LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto")
-    model.fit(train[tr.X], train[tr.Y] > tr.HURDLE)
+    model.fit(train[tr.X], tr.fee_clear_labels(train[tr.Y]))
     p = model.predict_proba(features)[:, 1]
     return p, p > 0.52
 
