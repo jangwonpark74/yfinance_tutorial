@@ -25,6 +25,15 @@ def chain():
 
 
 class OptionStrategyLabs(unittest.TestCase):
+    def test_collar_assignment_date_changes_dividend_at_the_same_expiry_price(self):
+        module = load(next(EXAMPLES.glob("165_*.py")))
+        rows = module.assignment_case()
+        self.assertEqual(rows["Expiry spot USD"].tolist(), [106, 106])
+        self.assertEqual(rows["Delivery strike USD"].tolist(), [105, 105])
+        self.assertEqual(rows["Put payoff USD"].tolist(), [0, 0])
+        self.assertEqual(rows["Dividend earned USD"].tolist(), [0, 120])
+        np.testing.assert_allclose(rows["Economic P/L USD"], [498.70, 618.70])
+
     def test_independent_calendar_keeps_an_omitted_close_visible_in_rv(self):
         run = lesson(162).explore
         dates = pd.bdate_range(end='2025-02-20', periods=22, freq='C',

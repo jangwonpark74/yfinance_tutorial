@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="What upside pays for a protective collar on 100 SPY shares?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Someone who owns shares can pay cash for a put or sell away some possible gains to help cover its price. The choice is easiest to see in the same rally and selloff, starting with the same 100 shares in each case.</p><p><strong>How to read this example.</strong> Read the difference between the three dollar outcomes at one expiry price. The put alone preserves the rally after its cost. The collar reduces that cost but stops gaining above the call strike. A difference in the two legs’ IVs is not the dollar cost of the hedge.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The put gives the holder the right to sell at the floor strike. The call buyer can take the shares at the cap strike. At expiry the share-plus-options position is therefore worth the terminal share price clipped between those strikes. Subtract starting spot and the signed overlay cost: put ask minus call bid plus opening fees per share. A negative cost is a credit, not zero. Compare all alternatives from the same starting mark.</p><p>A put can show a higher implied volatility than the call yet have a smaller dollar premium. Wing IV depends on strike, maturity and pricing assumptions; it is not cash that can be spent on protection. A lower entry cost for the collar comes with a continuing obligation: above the call strike the shares alone keep gaining but the collar stops. Between the strikes, its difference from unhedged shares is just the overlay cost.</p><p>Against the put-only hedge, the collar differs by the short call&#x27;s bid less its opening fee, minus call intrinsic value at expiry. If that net credit is positive, both alternatives have the same P/L when settlement equals the call strike plus the net credit per share. Below that settlement the collar leads; above it the put-only hedge leads. This crossing is not either strategy&#x27;s zero-P/L break-even. If the call bid exactly covers its fee, the strategies tie at or below the call strike; if the fee exceeds the bid, the collar never leads or ties.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The put gives the holder the right to sell at the floor strike. The call buyer can take the shares at the cap strike. At expiry the share-plus-options position is therefore worth the terminal share price clipped between those strikes. Subtract starting spot and the signed overlay cost: put ask minus call bid plus opening fees per share. A negative cost is a credit, not zero. Compare all alternatives from the same starting mark.</p><p>A put can show a higher implied volatility than the call yet have a smaller dollar premium. Wing IV depends on strike, maturity and pricing assumptions; it is not cash that can be spent on protection. A lower entry cost for the collar comes with a continuing obligation: above the call strike the shares alone keep gaining but the collar stops. Between the strikes, its difference from unhedged shares is just the overlay cost.</p><p>Against the put-only hedge, the collar differs by the short call&#x27;s bid less its opening fee, minus call intrinsic value at expiry. If that net credit is positive, both alternatives have the same P/L when settlement equals the call strike plus the net credit per share. Below that settlement the collar leads; above it the put-only hedge leads. This crossing is not either strategy&#x27;s zero-P/L break-even. If the call bid exactly covers its fee, the strategies tie at or below the call strike; if the fee exceeds the bid, the collar never leads or ties.</p><p>In a separate fictional case, start with 100 shares marked at $100, buy a $95 put and write a $105 call. The two $2 premiums offset, but opening fees still cost $1.30. The shares finish at $106 in both paths. If assigned before the ex-dividend date, you deliver the shares at $105 and do not earn the $1.20-per-share dividend. If assigned at expiry after holding through the ex-date, you deliver at the same $105 and keep the $120 dividend entitlement. The remaining put expires worthless in both paths.</p><p>With no interest or other costs, the two paths earn $498.70 and $618.70 from the initial mark. This is an entitlement comparison, not a prediction of when a call holder will exercise. The dividend is included in economic P/L once earned, not assumed available as cash before payment. The main chart still excludes assignment before expiry and all dividends.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Protective put</dt><dd>One long put offsets downside risk on 100 shares below its strike. The buyer pays the ask and one opening fee.</dd><dt>Covered call</dt><dd>The investor owns the shares deliverable if the written call is assigned. In a collar this income partly funds the protective put, but upside is capped.</dd><dt>Wing IV difference</dt><dd>Put IV minus call IV in volatility points at the selected out-of-the-money strikes. The strikes are chosen by price distance, not option delta; the difference is not the net hedge debit.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 165</p>
@@ -580,7 +580,33 @@
 39
 40
 41
-42</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -620,10 +646,32 @@
                          <span class="s1">'Chain date'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">date</span><span class="p">,</span> <span class="s1">'Expiry'</span><span class="p">:</span> <span class="n">chain</span><span class="o">.</span><span class="n">expiry</span><span class="p">})</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">assignment_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Trace two assumed call assignment dates on original fictional inputs."""</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">cap</span><span class="p">,</span> <span class="n">terminal</span> <span class="o">=</span> <span class="mf">100.</span><span class="p">,</span> <span class="mf">95.</span><span class="p">,</span> <span class="mf">105.</span><span class="p">,</span> <span class="mf">106.</span>
+    <span class="n">fees</span><span class="p">,</span> <span class="n">dividend_per_share</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">desk</span><span class="o">.</span><span class="n">FEE</span><span class="p">,</span> <span class="mf">1.20</span>
+    <span class="n">delivery_gain</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="p">(</span><span class="n">cap</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+    <span class="n">put_payoff</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="n">terminal</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">entitled</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Assigned before ex-date"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Assigned at expiry"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)):</span>
+        <span class="n">dividend</span> <span class="o">=</span> <span class="n">desk</span><span class="o">.</span><span class="n">SHARES</span> <span class="o">*</span> <span class="n">dividend_per_share</span> <span class="k">if</span> <span class="n">entitled</span> <span class="k">else</span> <span class="mf">0.</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"Path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"Expiry spot USD"</span><span class="p">:</span> <span class="n">terminal</span><span class="p">,</span> <span class="s2">"Delivery strike USD"</span><span class="p">:</span> <span class="n">cap</span><span class="p">,</span>
+            <span class="s2">"Share gain USD"</span><span class="p">:</span> <span class="n">delivery_gain</span><span class="p">,</span> <span class="s2">"Put payoff USD"</span><span class="p">:</span> <span class="n">put_payoff</span><span class="p">,</span>
+            <span class="s2">"Dividend earned USD"</span><span class="p">:</span> <span class="n">dividend</span><span class="p">,</span> <span class="s2">"Entry fees USD"</span><span class="p">:</span> <span class="n">fees</span><span class="p">,</span>
+            <span class="s2">"Economic P/L USD"</span><span class="p">:</span> <span class="n">delivery_gain</span> <span class="o">+</span> <span class="n">put_payoff</span> <span class="o">+</span> <span class="n">dividend</span> <span class="o">-</span> <span class="n">fees</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--assignment-case'</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'Original synthetic case | offsetting premiums | conditional assignment paths'</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">assignment_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.2f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find the settlement where the collar and put-only hedge earn the same P/L.
-Raise the call bid, then change only its IV. Which change moves that crossing?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+Raise the call bid, then change only its IV. Which change moves that crossing? Run --assignment-case to see why identical expiry prices need not produce the same P/L.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The starting share mark is not a purchase fill or the investor’s tax basis. P/L excludes dividends, financing, taxes, early assignment and exit or exercise fees. None of the settlements is a forecast; an American-style covered call can be assigned before expiry.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/164_credit_iron_condor.html">← How much can a short iron condor lose on each wing?</a><a class="" href="../capabilities.html">Explore the capability map →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
