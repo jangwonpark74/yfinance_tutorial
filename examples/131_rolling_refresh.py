@@ -18,6 +18,13 @@ oldest data rather than merely adding new data. That can help when relationships
 the cost of fewer observations than an expanding fit. A loss realized today cannot
 retroactively change the probability used to trade today.
 
+Suppose the only fee-clearing outcome rolls out of the 252-row window.
+The window is still full, but it now has only one label: did not clear fees.
+A return exactly at the hurdle belongs to that group, too. This replay
+stops rather than presenting an unfitted classifier as a zero probability
+or silently carrying forward last block's model. Check both the date range
+and the two outcome counts before interpreting a fitted probability.
+
 By default, 21 means 21 observed evaluation bars. The data alone do not show whether
 an absent date was an exchange closure or a missing observation. Shifting across a
 missing scheduled bar would link the current signal to a later open and misstate the

@@ -91,8 +91,18 @@ def inner_split(train):
 
 
 def classifier(train, features):
+    outcomes = train[Y].to_numpy(dtype=float, na_value=np.nan)
+    if not np.isfinite(outcomes).all():
+        raise ValueError("logistic fit needs finite training returns")
+    clears_fees = outcomes > HURDLE
+    count = int(clears_fees.sum())
+    if count == 0 or count == len(outcomes):
+        raise ValueError(
+            f"logistic fit needs both fee-clearing and non-clearing training outcomes "
+            f"({count} clear fees, {len(outcomes) - count} do not)"
+        )
     model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))
-    model.fit(train[X], train[Y] > HURDLE)
+    model.fit(train[X], clears_fees)
     return model.predict_proba(features)[:, 1]
 
 
