@@ -156,6 +156,27 @@ class ReviewRegressions(unittest.TestCase):
                          ["paired date", "US only", "Korea only", "neither", "neither"])
         pd.testing.assert_frame_equal(rows.drop(columns="Coverage"), frame)
 
+    def test_korean_mark_coverage_ignores_zero_units_but_rejects_unknown_size(self):
+        run = lesson(31).closing_snapshot
+        day = "2025-02-12"
+        frame = pd.DataFrame({"Date": [day], "005930.KS": [100_000], "069500.KS": [np.nan]})
+        positions = pd.Series({"005930.KS": 2, "069500.KS": 0})
+        marks, totals = run(frame, positions, day)
+        self.assertTrue(pd.isna(marks.at["069500.KS", "Close on requested session KRW"]))
+        self.assertEqual(marks.at["069500.KS", "Same-session value KRW"], 0)
+        self.assertEqual(totals["Listings held"], 1)
+        self.assertEqual(totals["Listings with same-session marks"], 1)
+        self.assertEqual(totals["Same-session portfolio value KRW"], 200_000)
+        self.assertEqual(totals["Mixed-date last-mark reference KRW"], 200_000)
+        _, flat = run(frame, positions * 0, day)
+        self.assertTrue(flat.eq(0).all())
+        _, unpriced = run(frame, pd.Series({"005930.KS": 0, "069500.KS": -1}), day)
+        self.assertTrue(pd.isna(unpriced["Same-session portfolio value KRW"]))
+        self.assertTrue(pd.isna(unpriced["Known same-session subtotal KRW"]))
+        for bad in (pd.NA, np.inf, True):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "finite position quantity"):
+                run(frame, pd.Series({"005930.KS": 2, "069500.KS": bad}), day)
+
     def test_cross_market_coverage_requires_one_real_label_per_date(self):
         run = lesson(48)
         frame = pd.DataFrame({
