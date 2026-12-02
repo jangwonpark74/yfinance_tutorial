@@ -1,11 +1,11 @@
 r"""Can a risk limit fail on the right number of days but at the wrong times?
 
-A desk expects its 95% loss limit to be exceeded about once in twenty sessions. Does a breach make another breach more likely the very next session?
+When losses have a continuous distribution, a calibrated 95% loss limit is exceeded about once in twenty sessions. Does a breach make another more likely the next session?
 
 Turn each walk-forward forecast into a hit only when the actual portfolio loss strictly exceeds its VaR. Compare the observed hit rate with the nominal 5% using a likelihood ratio.
 Count quiet→quiet, quiet→hit, hit→quiet and hit→hit transitions. Compare the fit of one common next-hit probability with two probabilities that depend on the previous state.
 
-Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells change? Run --adjacency-case to compare the two patterns with exact frequencies under random ordering.
+Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells change? Run --adjacency-case to compare the two patterns with exact frequencies under random ordering. Use --cutoff-case to check what happens when losses tie at VaR.
 
 A single year contains few breaches. An unavailable transition probability is not zero. These are likelihood diagnostics, not regulatory pass marks; neither uses the size of a loss beyond the limit.
 
@@ -43,6 +43,21 @@ respectively. No observed adjacent pair provides little evidence by
 itself; this reference assumes exchangeable hit positions, does not
 test the stated 5% coverage and does not measure loss severity or
 all forms of dependence.
+
+In the fictional cutoff case, 40 outcomes are equally likely. One loss is 8%,
+two are 6%, and the rest are zero. The 5% tail contains two outcomes' worth of
+probability: the 8% loss and half the weight of each 6% loss. VaR is 6% and ES
+is 7%. Counting only strict breaches gives 2.5%; counting all ties gives 7.5%.
+Both rates can differ from the 5% tail mass even when the distribution is known.
+
+For a loss cutoff \(q\) at tail probability \(\alpha\), the strict and inclusive
+probabilities bracket the nominal tail when there is mass at the boundary:
+\[
+\Pr(L>q)\le \alpha\le \Pr(L\ge q).
+\]
+Fractional cutoff weights define the ES average. They are not fractional or
+random hits in this backtest; the published diagnostic still uses strict hits
+and the stated 5% reference.
 """
 import sys
 from math import comb
@@ -117,6 +132,20 @@ def adjacency_case():
                                        "Exact count %", "At least this many %"])
 
 
+def cutoff_case():
+    """Compare strict hits and tail probability on a known discrete distribution."""
+    losses = np.array([8., 6., 6.] + [0.] * 37)
+    var, es, weights = risk.empirical_tail(losses)
+    tied = losses == var
+    return pd.DataFrame([{
+        "VaR %": var, "ES %": es,
+        "Strict hit %": 100 * (losses > var).mean(),
+        "Inclusive hit %": 100 * (losses >= var).mean(),
+        "Tail probability from ties %": 100 * risk.ALPHA * weights[tied].sum(),
+        "Total tail probability %": 100 * risk.ALPHA * weights.sum(),
+    }])
+
+
 def explore(frame):
     tape = risk.forecasts(frame)
     return pd.DataFrame([{'Model': model, **diagnostics(tape['Loss %'] > tape[f'{model} VaR %'])}
@@ -127,5 +156,8 @@ if __name__ == '__main__':
     if sys.argv[1:] == ["--adjacency-case"]:
         print("Original synthetic teaching data | order randomized conditional on hit count")
         print(adjacency_case().to_string(index=False, float_format="{:.3f}".format))
+    elif sys.argv[1:] == ["--cutoff-case"]:
+        print("Original synthetic losses | 40 equally likely outcomes")
+        print(cutoff_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

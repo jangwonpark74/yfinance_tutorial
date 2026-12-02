@@ -126,6 +126,15 @@ class TailRiskLabs(unittest.TestCase):
         self.assertEqual(audit["Total placements"].tolist(), [4845, 4845])
         np.testing.assert_allclose(audit["At least this many %"], [100, 1700 / 4845])
 
+    def test_discrete_var_ties_bracket_nominal_tail_probability(self):
+        result = load(next(EXAMPLES.glob("156_*.py"))).cutoff_case().iloc[0]
+        self.assertEqual(result["VaR %"], 6)
+        self.assertEqual(result["ES %"], 7)
+        self.assertEqual(result["Strict hit %"], 2.5)
+        self.assertEqual(result["Inclusive hit %"], 7.5)
+        self.assertEqual(result["Tail probability from ties %"], 2.5)
+        self.assertEqual(result["Total tail probability %"], 5)
+
     def test_identical_coverage_can_hide_clusters_or_undefined_transitions(self):
         diagnostics = lesson(156).diagnostics
         spaced = diagnostics([0, 0, 1, 0, 0] * 4)

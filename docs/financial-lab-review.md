@@ -1612,7 +1612,7 @@ At the close, how would the portfolio’s next-session loss limit change if old 
 
 ### 156. Can a risk limit fail on the right number of days but at the wrong times?
 
-A desk expects its 95% loss limit to be exceeded about once in twenty sessions. Does a breach make another breach more likely the very next session?
+When losses have a continuous distribution, a calibrated 95% loss limit is exceeded about once in twenty sessions. Does a breach make another more likely the next session?
 
 **Saved evidence:** `Hits` = **13** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/156_breach_clusters.html) · [Calculation](../examples/156_breach_clusters.py)
 
