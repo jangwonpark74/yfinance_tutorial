@@ -1146,6 +1146,24 @@ class QuantLabs(unittest.TestCase):
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
         self.assertEqual(flat.at["Selection", "Lookback"], 20)
 
+    def test_frozen_selection_breaks_exact_round_trip_ties_by_shortest_lookback(self):
+        calculator = lesson(99)
+        holidays = pd.to_datetime(["2024-02-19", "2024-03-29", "2024-05-27", "2024-06-19"])
+        dates = pd.bdate_range("2024-01-30", "2024-07-01").difference(holidays)
+        closes = [130.] * 50 + [60.] * 32 + [110.] * 18 + [85., 85., 85., 88., 85., 75.]
+        frame = pd.DataFrame({"Date": dates.strftime("%Y-%m-%d"), "SPY": closes})
+        tied = calculator.explore(frame).set_index("Period")
+        self.assertEqual(tied.at["Selection", "Lookback"], 20)
+        self.assertEqual(tied.at["Selection", "Rule return %"], 0.)
+        self.assertEqual(tied.at["Untouched test", "Start"], "2024-07-01")
+        self.assertEqual(tied.at["Untouched test", "Rule return %"], 0.)
+
+        frame.loc[frame.Date.eq("2024-06-28"), "SPY"] = 85.01
+        genuine_win = calculator.explore(frame).set_index("Period")
+        self.assertEqual(genuine_win.at["Selection", "Lookback"], 50)
+        self.assertAlmostEqual(genuine_win.at["Selection", "Rule return %"], 100 * (85.01 / 85 - 1))
+        self.assertAlmostEqual(genuine_win.at["Untouched test", "Rule return %"], 100 * (75 / 85.01 - 1))
+
     def test_terminal_fee_drag_can_be_smaller_than_cash_fees_on_losing_path(self):
         rows = lesson(96).terminal_case()
         np.testing.assert_allclose(rows["Gross ending wealth"], [120, 80])

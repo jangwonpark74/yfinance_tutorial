@@ -17,11 +17,15 @@ and only the selection period chooses the winner. The later return asks what hap
 single frozen choice relative to passive ownership. Switching to the best-looking test
 lookback after reading the table would turn the holdout into another selection period.
 The cutoff is a fixed classroom calendar choice, not a function of the file length.
+Compare the compounded wealth of each rule using the original price ratios. A round trip
+that returns to its starting price is exactly flat. If rules tie, choose the shortest lookback.
 A fraction-based split would move when observations are appended and could silently
 feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or
 holiday does not need a price row. Appending observations does not protect against
 revisions to the original selection prices; retain the original input for that audit.
 """
+
+from fractions import Fraction
 
 import pandas as pd
 import lab
@@ -41,20 +45,36 @@ def fetch():
 SELECTION_END = "2024-06-30"
 
 
+def selection_wealth(previous, current, held):
+    """Compound exact price ratios on invested dates; cash earns zero."""
+    wealth = Fraction(1)
+    for before, after in zip(previous[held], current[held], strict=True):
+        wealth *= Fraction(float(after)) / Fraction(float(before))
+    return wealth
+
+
 def explore(frame):
     p = q.prices(frame)["SPY"]
     r = p.pct_change(fill_method=None)
     candidates = {}
+    positions = {}
     for n in (20, 50, 100):
         ma = p.rolling(n).mean()
         held = p.gt(ma).where(ma.notna()).astype(float).shift(2)
+        positions[n] = held
         candidates[n] = held * r
     panel = pd.DataFrame(candidates).dropna()
     in_selection = panel.index <= SELECTION_END
     train, test = panel.loc[in_selection], panel.loc[~in_selection]
     if len(train) < 2 or test.empty:
         raise ValueError("need two common post-warmup selection rows and a row after the fixed cutoff")
-    selected = (1 + train).prod().idxmax()  # Exact ties go to the shortest lookback.
+    previous = p.shift().loc[train.index]
+    current = p.loc[train.index]
+    wealth = {
+        n: selection_wealth(previous, current, held.loc[train.index].eq(1))
+        for n, held in positions.items()
+    }
+    selected = max(wealth, key=lambda n: (wealth[n], -n))
     rows = []
     for label, d in [("Selection", train), ("Untouched test", test)]:
         gross = 100 * ((1 + d[selected]).prod() - 1)
