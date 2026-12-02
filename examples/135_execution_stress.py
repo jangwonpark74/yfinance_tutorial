@@ -5,7 +5,7 @@ Does a seemingly usable SPY signal survive when the same decisions face more exp
 Refit a ridge forecast and a shallow boosting forecast every 63 sessions. Average their predictions equally, apply the base-cost entry gate once, then replay the resulting allocations at both 5 and 15 bp per side.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Export the ledger and reconcile the final base and stressed equity. Run the optional --fee-bridge-case to separate the higher per-share cost from the effect of changed share counts.
+Export the ledger and reconcile the final base and stressed equity. Run --fee-bridge-case to see why fewer shares can result from today’s fee or from the cash left by yesterday’s trade.
 
 The stress test holds the signal fixed, not the number of shares. Neither cost level represents an observed broker fill or a fitted market-impact model.
 
@@ -18,17 +18,26 @@ the higher fee. A new fee affects both current buying power and accumulated cash
 Consequently the whole-share counts can diverge, and tripling the per-side fee need not
 triple the final dollar drag.
 
-Run python examples/135_execution_stress.py --fee-bridge-case to reconcile two
-fictional sessions. First charge the fee increase on the base share count.
-Then value the change in share count at stressed net P/L per share. With
-opening and closing prices \(O\) and \(C\), base and stress counts \(q_b,q_s\),
-and decimal fees per side \(f_b,f_s\), the daily stress-minus-base P/L is
-\[-q_b(f_s-f_b)(O+C)+(q_s-q_b)\bigl[C-O-f_s(O+C)\bigr].\]
-The first term holds quantity fixed. The second includes any quantity change
-from current buying power or past cash differences; it does not claim to split
-those two causes. Fewer shares can cushion a loss or reduce a gain. Both books
-start with the same cash, so summing the daily differences gives the ending
-equity difference.
+In the fictional two-session bridge, both books start with $10,000. On the
+first session, the higher fee makes the stress book request 99 shares instead
+of 100. On the second session, either fee still buys 99 shares using the base
+book's starting cash. But the stress book starts with less cash from the first
+session and can buy only 98. That missing share actually cushions the second
+session's loss by $1.2985.
+
+To reconcile the dollars, use base shares \(q_b\), intermediate shares
+\(q_*\) (stressed fee but base starting cash), and actual stressed shares
+\(q_s\). With open \(O\), close \(C\) and decimal fees per side \(f_b,f_s\),
+let \(v_s=C-O-f_s(O+C)\) be stressed net P/L per share. The daily
+stress-minus-base P/L is
+\[
+-q_b(f_s-f_b)(O+C) + (q_*-q_b)v_s + (q_s-q_*)v_s.
+\]
+The terms change the fee rate at fixed quantity, resize at fixed base cash,
+and finally substitute the stress book's starting cash. This ordering is an
+accounting convention, not a unique causal allocation; the intermediate
+count is not a third self-financing portfolio. The daily differences sum to
+the ending equity difference.
 
 Separate synthetic size case: run python examples/135_execution_stress.py --impact-case
 from the course root. Model one full fill with $1 million average daily dollar volume,
@@ -43,7 +52,7 @@ model, spread, opportunity cost or proof of a tradable capacity limit.
 """
 
 import sys
-from math import sqrt
+from math import floor, sqrt
 
 import pandas as pd
 from sklearn.pipeline import make_pipeline
@@ -111,22 +120,34 @@ def size_impact_case():
 
 def fee_bridge_case():
     """Reconcile higher fees and changed quantities for an identical order policy."""
-    days = pd.DataFrame({"Signal close USD": [97.92, 100.0],
+    days = pd.DataFrame({"Signal close USD": [97.92, 99.61],
                          "Open USD": [99.0, 100.0], "Close USD": [100.0, 99.0]})
     base_fee, stress_fee = tr.FEE_BP, 15.0
     base = tr.account(days, [1, 1], fee_bp=base_fee)
     stress = tr.account(days, [1, 1], fee_bp=stress_fee)
+    base_cash = base["Equity USD"].shift(fill_value=tr.START_USD)
+    stress_cash = stress["Equity USD"].shift(fill_value=tr.START_USD)
+    # Same full-size, whole-share limit rule, with stress fees but base cash.
+    limit = base["Limit USD"]
+    cost_at_limit = limit * (1 + stress_fee / 10_000)
+    same_cash_shares = (base_cash / cost_at_limit).map(floor)
+    same_cash_shares = same_cash_shares.where(days["Open USD"] <= limit, 0)
     round_trip = days["Open USD"] + days["Close USD"]
     stress_per_share = (days["Close USD"] - days["Open USD"]
                         - round_trip * stress_fee / 10_000)
     rate_effect = -base.Shares * (stress_fee - base_fee) / 10_000 * round_trip
-    size_effect = (stress.Shares - base.Shares) * stress_per_share
+    fee_sizing = (same_cash_shares - base.Shares) * stress_per_share
+    cash_path = (stress.Shares - same_cash_shares) * stress_per_share
     return pd.DataFrame({
         "Session": [1, 2],
+        "Base starting cash USD": base_cash,
+        "Stress starting cash USD": stress_cash,
         "Base shares": base.Shares,
+        "Stress-fee shares at base cash": same_cash_shares,
         "Stress shares": stress.Shares,
         "Fee-rate effect USD": rate_effect,
-        "Share-count effect USD": size_effect,
+        "Fee sizing effect USD": fee_sizing,
+        "Cash-path effect USD": cash_path,
         "Net P/L difference USD": stress["Net USD"] - base["Net USD"],
         "Equity difference USD": stress["Equity USD"] - base["Equity USD"],
     })
@@ -138,6 +159,9 @@ if __name__ == "__main__":
         print(size_impact_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--fee-bridge-case"]:
         print("Synthetic fee bridge: differences are stress minus base.")
-        print(fee_bridge_case().round(4).to_string(index=False))
+        audit = fee_bridge_case().round(4)
+        print(audit.iloc[:, :6].to_string(index=False))
+        print()
+        print(audit[["Session", *audit.columns[6:]]].to_string(index=False))
     else:
         lab.run(__file__, fetch, explore)
