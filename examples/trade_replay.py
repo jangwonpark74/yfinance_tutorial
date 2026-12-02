@@ -91,19 +91,24 @@ def inner_split(train):
     return train.loc[train["Trade date"] < calibration.index[0]], calibration
 
 
-def classifier(train, features):
-    outcomes = train[Y].to_numpy(dtype=float, na_value=np.nan)
+def fee_clear_labels(returns_bp):
+    """Label realized gross returns, treating machine-roundoff ties as non-clearing."""
+    outcomes = returns_bp.to_numpy(dtype=float, na_value=np.nan)
     if not np.isfinite(outcomes).all():
-        raise ValueError("logistic fit needs finite training returns")
+        raise ValueError("fee labels need finite training returns")
     # Both the price-derived outcome and the fee hurdle subtract 1 from
     # a gross return ratio. Compare at that scale, not at the scale of bp.
     roundoff_bp = 4 * np.spacing(1 + HURDLE / 10_000) * 10_000
-    clears_fees = outcomes > HURDLE + roundoff_bp
+    return outcomes > HURDLE + roundoff_bp
+
+
+def classifier(train, features):
+    clears_fees = fee_clear_labels(train[Y])
     count = int(clears_fees.sum())
-    if count == 0 or count == len(outcomes):
+    if count == 0 or count == len(clears_fees):
         raise ValueError(
             f"logistic fit needs both fee-clearing and non-clearing training outcomes "
-            f"({count} clear fees, {len(outcomes) - count} do not)"
+            f"({count} clear fees, {len(clears_fees) - count} do not)"
         )
     model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))
     model.fit(train[X], clears_fees)

@@ -61,9 +61,9 @@ def fetch():
 def decide(train, features):
     fit, calibration = tr.inner_split(train)
     svm = make_pipeline(StandardScaler(), SVC(C=1, kernel="rbf"))
-    svm.fit(fit[tr.X], fit[tr.Y] > tr.HURDLE)
+    svm.fit(fit[tr.X], tr.fee_clear_labels(fit[tr.Y]))
     margin = svm.decision_function(calibration[tr.X]).reshape(-1, 1)
-    sigmoid = LogisticRegression().fit(margin, calibration[tr.Y] > tr.HURDLE)
+    sigmoid = LogisticRegression().fit(margin, tr.fee_clear_labels(calibration[tr.Y]))
     p = sigmoid.predict_proba(svm.decision_function(features).reshape(-1, 1))[:, 1]
     return p, p > PROBABILITY_GATE
 

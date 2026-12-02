@@ -65,6 +65,20 @@ class TradeReplay(unittest.TestCase):
                     probability, _ = module.decide(train, train[tr.X].tail(1))
                     self.assertTrue(((0 < probability) & (probability < 1)).all())
 
+    def test_neighbor_vote_uses_the_same_strict_fee_labels_as_logistic(self):
+        module = load(next(EXAMPLES.glob("116_*.py")))
+        bars = pd.DataFrame({
+            "Date": pd.bdate_range("2023-01-03", periods=56).strftime("%Y-%m-%d"),
+            "Ticker": "TEST", "Open": 19.99, "High": 20.03, "Low": 19.98,
+            "Close": 20.00, "Adj Close": 20.00, "Volume": 1000,
+        })
+        for close, expected in [(20.00, 0.), (20.01, 0.), (20.02, 1 / 35)]:
+            bars.loc[bars.index[-1], "Close"] = close
+            train = tr.panel(bars)
+            self.assertEqual(len(train), 35)
+            vote, _ = module.decide(train, train[tr.X].tail(1), weights="uniform")
+            self.assertAlmostEqual(vote.item(), expected)
+
     def test_logistic_fit_does_not_turn_missing_or_infinite_returns_into_labels(self):
         inputs = pd.DataFrame(1, index=range(3), columns=tr.X)
         for invalid in (np.inf, -np.inf, pd.NA):

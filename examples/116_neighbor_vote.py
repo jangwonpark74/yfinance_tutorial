@@ -77,7 +77,7 @@ def decide(train, features, *, weights="distance"):
         # Scale inverse distances by the nearest distance; votes are unchanged.
         influence = np.divide(distance[:, :1], distance, out=np.zeros_like(distance), where=~zero)
         influence = np.where(zero.any(axis=1, keepdims=True), zero, influence)
-    success = (train[tr.Y] > tr.HURDLE).to_numpy()[nearest]
+    success = tr.fee_clear_labels(train[tr.Y])[nearest]
     vote = (influence * success).sum(axis=1) / influence.sum(axis=1)
     return vote, vote > 0.55
 
