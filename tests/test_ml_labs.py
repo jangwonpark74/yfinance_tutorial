@@ -243,17 +243,19 @@ class MachineLearningLabs(unittest.TestCase):
         train.at[dates[0], tr.Y] = -1200.
         np.testing.assert_allclose(run(train, query)[0], [-2200 / 6] * 2)
 
-    def test_fee_stress_bridge_separates_rate_and_share_count_effects(self):
+    def test_fee_stress_bridge_separates_current_fee_and_path_sizing_effects(self):
         rows = load(next(EXAMPLES.glob("135_*.py"))).fee_bridge_case()
-        self.assertEqual(rows["Base shares"].tolist(), [100, 98])
+        self.assertEqual(rows["Base shares"].tolist(), [100, 99])
+        self.assertEqual(rows["Stress-fee shares at base cash"].tolist(), [99, 99])
         self.assertEqual(rows["Stress shares"].tolist(), [99, 98])
-        np.testing.assert_allclose(rows["Fee-rate effect USD"], [-19.9, -19.502])
-        np.testing.assert_allclose(rows["Share-count effect USD"], [-0.7015, 0])
-        np.testing.assert_allclose(rows["Fee-rate effect USD"] + rows["Share-count effect USD"],
-                                   rows["Net P/L difference USD"])
+        np.testing.assert_allclose(rows["Base starting cash USD"], [10000, 10090.05])
+        np.testing.assert_allclose(rows["Stress starting cash USD"], [10000, 10069.4485])
+        terms = ["Fee-rate effect USD", "Fee sizing effect USD", "Cash-path effect USD"]
+        np.testing.assert_allclose(rows[terms], [[-19.9, -0.7015, 0], [-19.701, 0, 1.2985]])
+        np.testing.assert_allclose(rows[terms].sum(axis=1), rows["Net P/L difference USD"])
         np.testing.assert_allclose(rows["Net P/L difference USD"].cumsum(),
                                    rows["Equity difference USD"])
-        self.assertAlmostEqual(rows["Equity difference USD"].iloc[-1], -40.1035)
+        self.assertAlmostEqual(rows["Equity difference USD"].iloc[-1], -39.004)
 
     def test_move_size_bias_audits_outcomes_above_a_frozen_training_cutoff(self):
         train = pd.DataFrame({c: [0.0] * 20 for c in ml.FEATURES})
