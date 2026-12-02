@@ -114,6 +114,14 @@ class TradeReplay(unittest.TestCase):
         self.assertEqual(table["Requested"].tolist(), [0, 0, 97, 97])
         self.assertEqual(table["Shares"].tolist(), [0, 0, 97, 0])
 
+    def test_prior_zscore_can_qualify_when_inclusive_window_does_not(self):
+        module = load(next(EXAMPLES.glob("136_*.py")))
+        audit = module.window_case()
+        np.testing.assert_allclose(audit["Mean USD"], [100, 99.945])
+        np.testing.assert_allclose(audit["Sample SD USD"], [2.051956704, 2.121934321])
+        np.testing.assert_allclose(audit[module.SCORE], [-1.510753123, -1.435011428])
+        self.assertEqual(audit["Signal"].tolist(), ["Enter", "Cash"])
+
     def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
         module = load(next(EXAMPLES.glob("138_*.py")))
         tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})
