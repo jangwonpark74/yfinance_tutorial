@@ -158,6 +158,25 @@ class OptionStrategyLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no usable two-sided put quote'):
             lesson(163).explore(tape.assign(bid=tape.bid.astype(object).mask(atm_put, 'unavailable')))
 
+    def test_boolean_option_fields_are_not_prices_or_implied_volatility(self):
+        tape = chain()
+        short_put = tape.Side.eq("put") & tape.strike.eq(98)
+        invalid = tape.assign(bid=tape.bid.astype(object).mask(short_put, True))
+        with self.assertRaisesRegex(ValueError, "no usable two-sided put quote"):
+            lesson(164).explore(invalid)
+        numeric = tape.assign(bid=tape.bid.astype(object).mask(short_put, "1.60"))
+        pd.testing.assert_frame_equal(lesson(164).explore(numeric), lesson(164).explore(tape))
+
+        run = lesson(162).explore
+        sample = practice_frame(162)
+        baseline = run(sample)
+        atm_put = sample.Side.eq("put") & sample.strike.eq(baseline["Strike USD"].iat[0])
+        invalid_iv = sample.impliedVolatility.astype(object).mask(atm_put, np.bool_(True))
+        audited = run(sample.assign(impliedVolatility=invalid_iv))
+        self.assertTrue(audited["ATM IV %"].isna().all())
+        for field in ("Trailing RV %", "Straddle debit USD", "Up case P/L USD"):
+            pd.testing.assert_series_equal(audited[field], baseline[field])
+
     def test_straddle_uses_two_asks_and_two_fees_and_never_last_or_mid(self):
         run = lesson(163).explore
         tape = chain()

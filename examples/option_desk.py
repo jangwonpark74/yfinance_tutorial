@@ -121,7 +121,8 @@ def book(frame):
     # An unreadable quote field is unavailable, not zero. An unreadable IV alone
     # must not discard an otherwise usable premium.
     for field in ('bid', 'ask', 'impliedVolatility'):
-        rows[field] = pd.to_numeric(rows[field], errors='coerce')
+        raw = rows[field]
+        rows[field] = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors='coerce')
     valid = rows.bid.gt(0) & rows.ask.ge(rows.bid) & rows.ask.lt(np.inf)
     rows[['bid', 'ask']] = rows[['bid', 'ask']].where(valid, axis=0)
     _, iv = iv_percentages(rows.impliedVolatility)
