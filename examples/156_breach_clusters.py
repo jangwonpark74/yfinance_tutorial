@@ -5,7 +5,7 @@ When losses have a continuous distribution, a calibrated 95% loss limit is excee
 Turn each walk-forward forecast into a hit only when the actual portfolio loss strictly exceeds its VaR. Compare the observed hit rate with the nominal 5% using a likelihood ratio.
 Count quiet→quiet, quiet→hit, hit→quiet and hit→hit transitions. Compare the fit of one common next-hit probability with two probabilities that depend on the previous state.
 
-Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells change? Run --adjacency-case to compare the two patterns with exact frequencies under random ordering. Use --cutoff-case to check what happens when losses tie at VaR.
+Reorder the same hits into one run. Which statistic stays exactly the same? Which transition cells change? Run --adjacency-case to compare the two patterns with exact frequencies under random ordering. Use --cutoff-case to check what happens when losses tie at VaR. Run --missing-session-case to see how one absent bar can manufacture a cluster.
 
 A single year contains few breaches. An unavailable transition probability is not zero. These are likelihood diagnostics, not regulatory pass marks; neither uses the size of a loss beyond the limit.
 
@@ -16,6 +16,15 @@ ordered. Mark a breach 1 and a non-breach 0. The sequences 01010 and 01100 both 
 in five sessions. In the first, no hit is followed by another; in the second, one of two hit
 predecessors is followed by a hit. The coverage likelihood is identical, but the transition
 counts differ.
+
+Two breaches on Tuesday and Thursday are not consecutive if Wednesday was a trading
+session. In the synthetic missing-session case, removing a flat Wednesday close
+turns zero adjacent pairs into one, for both models. The Thursday loss still looks
+like 5%, but now spans two sessions, and the forecast is stamped Tuesday rather
+than Wednesday. Pass an independent expected_sessions calendar to explore to stop
+before computing returns if any scheduled close is absent. Include the warm-up
+dates, not just the scored dates. The default run uses observed closes and cannot
+detect an entirely missing row on its own.
 
 The independence statistic compares one pooled next-hit rate with separate rates after quiet
 days and after hits, using the same adjacent pairs for both fits. The first session has no
@@ -146,8 +155,35 @@ def cutoff_case():
     }])
 
 
-def explore(frame):
-    tape = risk.forecasts(frame)
+def missing_session_prices():
+    """Invent a warm-up calendar and a four-session outcome tape."""
+    warmup = pd.bdate_range(end="2023-12-29", periods=151).strftime("%Y-%m-%d").tolist()
+    dates = warmup + ["2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05"]
+    closes = [100, 101] * 75 + [100, 96, 96, 91.20, 91.20]
+    return pd.DataFrame({"Date": dates, "SPY": closes, "TLT": closes}), dates
+
+
+def missing_session_case():
+    """Compare model hits before and after deleting a scheduled quiet close."""
+    complete, schedule = missing_session_prices()
+    gapped = complete.loc[complete.Date.ne("2024-01-03")]
+    checked = risk.forecasts(complete, expected_sessions=schedule)
+    unchecked = risk.forecasts(gapped)
+    rows = []
+    for label, tape in (("Complete calendar", checked), ("Wednesday omitted", unchecked)):
+        for model in ("Raw", "Filtered"):
+            hits = tape["Loss %"].gt(tape[f"{model} VaR %"])
+            thursday = tape.loc[tape["Outcome date"].eq("2024-01-04")].iloc[0]
+            rows.append({
+                "Input": label, "Model": model, "Hit tape": "".join(hits.astype(int).astype(str)),
+                "Adjacent pairs": diagnostics(hits)["n11"],
+                "Thursday forecast as of": thursday["As of"], "Thursday loss %": thursday["Loss %"],
+            })
+    return pd.DataFrame(rows)
+
+
+def explore(frame, *, expected_sessions=None):
+    tape = risk.forecasts(frame, expected_sessions=expected_sessions)
     return pd.DataFrame([{'Model': model, **diagnostics(tape['Loss %'] > tape[f'{model} VaR %'])}
                          for model in ('Raw', 'Filtered')])
 
@@ -159,5 +195,13 @@ if __name__ == '__main__':
     elif sys.argv[1:] == ["--cutoff-case"]:
         print("Original synthetic losses | 40 equally likely outcomes")
         print(cutoff_case().to_string(index=False, float_format="{:.2f}".format))
+    elif sys.argv[1:] == ["--missing-session-case"]:
+        print("Original synthetic closes | a missing Wednesday is not a market holiday")
+        print(missing_session_case().to_string(index=False, float_format="{:.2f}".format))
+        complete, schedule = missing_session_prices()
+        try:
+            explore(complete.loc[complete.Date.ne("2024-01-03")], expected_sessions=schedule)
+        except ValueError as error:
+            print(f"Calendar check: {error}")
     else:
         lab.run(__file__, fetch, explore)

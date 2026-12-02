@@ -67,6 +67,8 @@ A zero-count term contributes zero. For independence, count transitions $n_{ij}$
 
 Try `python examples/156_breach_clusters.py --adjacency-case`. In the two four-hit, 20-session examples, exact probabilities of zero and three adjacent pairs are 49.12% and 0.35%. The one-sided probability of at least the observed number of pairs is 100% at zero and 0.35% at three. Keep this clustering reference distinct from the likelihood diagnostics above.
 
+**Check the calendar before counting pairs.** Run `.venv/bin/python examples/156_breach_clusters.py --missing-session-case`. Both models breach on Tuesday and Thursday, with a quiet Wednesday between them. Drop Wednesday and both models appear to have an adjacent pair. Thursday's 5% loss now spans two sessions and its forecast is dated Tuesday. On a new replay, pass an independent, exchange-appropriate list of expected dates as `expected_sessions` to any of the four labs' `explore` functions. Include the full input span, including warm-up closes, and exclude exchange holidays. A missing or unexpected session raises an error before calculating losses. Do not make the schedule from the bars you are trying to check. The default CLI uses observed rows without this calendar check.
+
 **Why “nominal” matters.** For 125 past losses our raw VaR is the seventh largest. If all 126 losses, including the next one, were exchangeable and had no ties, the next loss would have a uniform rank. It would exceed this estimated limit in seven ranks out of 126 (5.556%), not exactly 5%. The LR here tests the desk’s stated 5% target. Do not confuse that target with an exact finite-sample property of an estimated quantile, or apply the rank argument unchanged to the filtered model.
 
 ## 157 · Score the promise about severity

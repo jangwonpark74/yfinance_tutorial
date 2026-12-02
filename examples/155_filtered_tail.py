@@ -63,8 +63,8 @@ def scale_case():
     return pd.DataFrame(rows)
 
 
-def explore(frame):
-    return risk.forecasts(frame)
+def explore(frame, *, expected_sessions=None):
+    return risk.forecasts(frame, expected_sessions=expected_sessions)
 
 
 if __name__ == '__main__':

@@ -84,8 +84,8 @@ def score_case():
     return pd.DataFrame(rows)
 
 
-def explore(frame):
-    tape = risk.forecasts(frame)
+def explore(frame, *, expected_sessions=None):
+    tape = risk.forecasts(frame, expected_sessions=expected_sessions)
     raw = fz0(tape['Loss %'], tape['Raw VaR %'], tape['Raw ES %'])
     filtered = fz0(tape['Loss %'], tape['Filtered VaR %'], tape['Filtered ES %'])
     difference = filtered - raw  # one paired observation per outcome date

@@ -10,6 +10,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 import lab
+from lab import require_session_schedule
 
 FIELDS = ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
 X = ["Day bp", "Week bp", "Gap bp", "Range bp", "Vol bp", "Relative volume"]
@@ -178,20 +179,6 @@ def account(days, fractions, fee_bp=FEE_BP):
         ],
         index=days.index,
     )
-
-
-def require_session_schedule(frame, expected_sessions):
-    """Require an exact match to a caller-supplied calendar for the entire input."""
-    observed = lab.daily_panel(frame).index
-    expected = lab.daily_panel(pd.DataFrame({"Date": expected_sessions})).index
-    missing = expected.difference(observed)
-    unexpected = observed.difference(expected)
-    if len(missing) or len(unexpected):
-        details = []
-        for label, dates in (("missing", missing), ("unexpected", unexpected)):
-            if len(dates):
-                details.append(f"{len(dates)} {label}: {', '.join(dates[:3])}")
-        raise ValueError("bar dates do not match supplied session schedule (" + "; ".join(details) + ")")
 
 
 def replay(frame, decide, score_name, *, refit=None, stress=False, expected_sessions=None):

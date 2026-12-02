@@ -82,8 +82,8 @@ def reweight_case():
     return pd.DataFrame(rows)
 
 
-def explore(frame):
-    losses = risk.asset_losses(frame)
+def explore(frame, *, expected_sessions=None):
+    losses = risk.asset_losses(frame, expected_sessions=expected_sessions)
     first = risk.evaluation_dates(losses.index)[0]
     history = losses.iloc[first - risk.WINDOW:first]
     return attribute(history).assign(**{'Window start': history.index[0], 'As of': history.index[-1],

@@ -2859,8 +2859,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>Start with the mean squared loss over 20 previous observations. Save each daily volatility before updating with that day’s loss. The raw and filtered windows both end at <code>As of</code>; only the column <code>Loss %</code> uses the outcome close.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>155_filtered_tail.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">risk</span><span class="o">.</span><span class="n">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span></code></pre></div><details><summary>Trace the risk calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>tail_risk.py</span></div>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">risk</span><span class="o">.</span><span class="n">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span></code></pre></div><details><summary>Trace the risk calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>tail_risk.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -2902,9 +2902,9 @@
 14
 15
 16
-17</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Walk forward one observed close at a time; both models face identical losses."""</span>
-    <span class="n">portfolio</span> <span class="o">=</span> <span class="n">asset_losses</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">@</span> <span class="n">WEIGHTS</span>
+17</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Walk forward over common observed closes, with an optional calendar check."""</span>
+    <span class="n">portfolio</span> <span class="o">=</span> <span class="n">asset_losses</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span> <span class="o">@</span> <span class="n">WEIGHTS</span>
     <span class="n">dates</span><span class="p">,</span> <span class="n">losses</span> <span class="o">=</span> <span class="n">portfolio</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">portfolio</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="n">positions</span> <span class="o">=</span> <span class="n">evaluation_dates</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span>
     <span class="n">sigma</span> <span class="o">=</span> <span class="n">prior_sigma</span><span class="p">(</span><span class="n">losses</span><span class="p">)</span>
@@ -3082,8 +3082,8 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">risk</span><span class="o">.</span><span class="n">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">risk</span><span class="o">.</span><span class="n">forecasts</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>

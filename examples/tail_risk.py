@@ -4,6 +4,7 @@ from decimal import Decimal
 import numpy as np
 import pandas as pd
 
+from lab import require_session_schedule
 import quant_input as q
 
 WEIGHTS = pd.Series({'SPY': 0.60, 'TLT': 0.40})
@@ -11,8 +12,10 @@ ALPHA = 0.05  # tail probability, not confidence level
 WINDOW, SEED, DECAY = 125, 20, 0.94
 
 
-def asset_losses(frame):
-    """Percent of each sleeve: a loss is positive, a gain negative. No forward-fill."""
+def asset_losses(frame, *, expected_sessions=None):
+    """Percent of each sleeve; verify the full input calendar if supplied."""
+    if expected_sessions is not None:
+        require_session_schedule(frame, expected_sessions)
     return -100 * q.returns(frame)[WEIGHTS.index]
 
 
@@ -57,9 +60,9 @@ def scale_scenarios(losses, prior_vol, forecast_vol):
     return (losses / prior_vol) * forecast_vol
 
 
-def forecasts(frame):
-    """Walk forward one observed close at a time; both models face identical losses."""
-    portfolio = asset_losses(frame) @ WEIGHTS
+def forecasts(frame, *, expected_sessions=None):
+    """Walk forward over common observed closes, with an optional calendar check."""
+    portfolio = asset_losses(frame, expected_sessions=expected_sessions) @ WEIGHTS
     dates, losses = portfolio.index, portfolio.to_numpy()
     positions = evaluation_dates(dates)
     sigma = prior_sigma(losses)
