@@ -23,7 +23,10 @@ one percentage point in total. Use the marginal volatility of the growing
 sleeve minus the weight-averaged marginal volatility of the funding sleeves
 for a first-order estimate. Recompute portfolio volatility at the new weights
 for the exact change at the same covariance. Neither calculation predicts
-future covariance, transaction costs or trading outcomes.
+future covariance, transaction costs or trading outcomes. Check that the
+covariance matrix is symmetric and cannot imply negative variance for any
+portfolio. Two different values for the same asset pair can leave the risk
+shares summing neatly while giving the wrong sign for a funded shift.
 
 Run python examples/74_euler_risk.py --funded-case for two fictional sleeves.
 Each has 20% annual volatility and their correlation is −0.99. From 49.7% A
@@ -55,6 +58,23 @@ def fetch():
 
 
 def decompose(cov, w):
+    if (w.empty or not w.index.is_unique or not cov.index.is_unique or not cov.columns.is_unique
+            or set(cov.index) != set(w.index) or set(cov.columns) != set(w.index)):
+        raise ValueError("need matching unique covariance and weight labels")
+    cov = cov.loc[w.index, w.index]
+    matrix = cov.to_numpy(dtype=float, na_value=np.nan)
+    if not np.isfinite(matrix).all():
+        raise ValueError("need a finite covariance matrix")
+    scale = np.abs(matrix).max()
+    if scale > 0:
+        scaled = matrix / scale
+        tolerance = 16 * np.finfo(float).eps
+        if not np.allclose(scaled, scaled.T, atol=tolerance, rtol=0):
+            raise ValueError("need a symmetric covariance matrix")
+        if np.linalg.eigvalsh((scaled + scaled.T) / 2)[0] < -tolerance:
+            raise ValueError("need a positive semidefinite covariance matrix")
+        if not np.array_equal(matrix, matrix.T):
+            cov = (cov / 2) + (cov.T / 2)  # Reconcile roundoff before computing marginals.
     variance = w @ cov @ w
     if not np.isfinite(variance) or variance <= 0:
         raise ValueError("portfolio volatility must be positive and finite")
