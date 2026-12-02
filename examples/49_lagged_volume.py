@@ -21,7 +21,11 @@ volume fell.
 
 If the input supplies an authoritative Session type, only regular completed sessions enter
 the benchmark. Keep early closes and incomplete snapshots visible, but give neither a daily
-multiple. A missing volume in a regular row invalidates the affected five-row baseline.
+multiple. Keep only whole, nonnegative share counts for this feed. A reported zero is
+valid, but a blank or a fractional count is not. For example, a preceding
+100.5-share row invalidates the five-session baseline even when today's 200
+shares are valid. Leave the bad row in place: skipping it would silently
+reach back to a sixth session. The baseline recovers after five valid sessions.
 The default price-provider replay has no session labels and remains an observed-bar benchmark.
 Fully absent dates require an external calendar to detect and an intraday ratio needs
 historical cumulative volume measured at the same elapsed session time.
@@ -72,7 +76,7 @@ def fetch():
 
 def explore(frame):
     f = lab.daily_panel(frame).reset_index()
-    v = f["Volume"].where(f["Volume"].ge(0) & f["Volume"].lt(float("inf")))
+    v = lab.whole_counts(f["Volume"])
     if "Session type" in f:
         if not f["Session type"].isin(["regular", "early close", "partial"]).all():
             raise ValueError("need an explicit recognized session type for every labeled row")

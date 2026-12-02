@@ -232,6 +232,28 @@ class ReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session type"):
             run(sample.assign(**{"Session type": "unknown"}))
 
+    def test_daily_volume_baseline_withholds_invalid_share_counts_until_window_recovers(self):
+        dates = pd.bdate_range("2025-03-03", periods=12).strftime("%Y-%m-%d")
+        volumes = [80, 90, 95, 120, 130, 100.5, 200, 110, 120, 130, 140, 0]
+        frame = pd.DataFrame({"Date": dates, "Volume": volumes})
+        run = lesson(49).explore
+        for tape in (frame, frame.assign(**{"Session type": "regular"})):
+            with self.subTest(labeled="Session type" in tape):
+                bad_day = run(tape.iloc[:6]).iloc[-1]
+                self.assertEqual(bad_day["Volume"], 100.5)
+                self.assertEqual(bad_day["Prior median"], 95)
+                self.assertTrue(pd.isna(bad_day["Volume multiple"]))
+                rows = run(tape).set_index("Date")
+                self.assertTrue(rows["Prior median"].iloc[:5].isna().all())
+                self.assertTrue(rows["Volume multiple"].iloc[:5].isna().all())
+                self.assertEqual(rows.iloc[-1]["Prior median"], 130)
+                self.assertEqual(rows.iloc[-1]["Volume multiple"], 0)
+                corrected = tape.copy()
+                corrected.loc[5, "Volume"] = 100
+                valid_day = run(corrected.iloc[:7]).iloc[-1]
+                self.assertEqual(valid_day["Prior median"], 100)
+                self.assertEqual(valid_day["Volume multiple"], 2)
+
     def test_intraday_volume_pace_uses_a_matched_historical_horizon(self):
         history, rows = lesson(49).pace_case()
         self.assertEqual(len(history), 5)
