@@ -108,6 +108,28 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(lab.first_touch((quiet, gap), 98, 102, 2), ("target first", 2))
         self.assertEqual(lab.first_touch((quiet, gap), 98, 102, 1), ("expired", 1))
 
+    def test_first_touch_cannot_infer_no_crossing_from_missing_prices(self):
+        run = lesson(93).first_touch
+        quiet = (100, 101, 99, 100)
+        for incomplete in ((100, np.nan, 99, 100), (100, pd.NA, 97, 100),
+                           (100, 101, 99, 102)):
+            with self.subTest(incomplete=incomplete):
+                with self.assertRaisesRegex(ValueError, "bar 1: need complete, consistent OHLC"):
+                    run((incomplete,), 98, 102, 1)
+                self.assertEqual(run((quiet, incomplete), 98, 102, 1), ("expired", 1))
+                with self.assertRaisesRegex(ValueError, "bar 2:"):
+                    run((quiet, incomplete), 98, 102, 2)
+
+        hit = (100, 102, 99, 100)
+        self.assertEqual(run((hit, (100, np.nan, 99, 100)), 98, 102, 2),
+                         ("target first", 1))
+        with self.assertRaisesRegex(ValueError, "bar 1: invalid ordered price"):
+            run(((100, np.nan, 103),), 98, 102, 1, ordered=True)
+        with self.assertRaisesRegex(ValueError, "bar 1: no ordered observations"):
+            run(((),), 98, 102, 1, ordered=True)
+        self.assertEqual(run(((100, 103, np.nan),), 98, 102, 1, ordered=True),
+                         ("target first", 1))
+
     def test_shock_cannot_change_prior_zscore_baseline_but_changes_self_included_scale(self):
         prior = np.tile([1/16, -1/16], 10)
         cases = []

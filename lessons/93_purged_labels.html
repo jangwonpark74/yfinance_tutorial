@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Purge labels that cross a validation boundary"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Imagine making a training card on Monday that says what happened over the following week. The date on the front says Monday, but the answer on the back is not known until later. Using it for a Wednesday practice test would give the model information from the future.</p><p><strong>How to read this example.</strong> Check the ending date of the outcome as well as the date of the signal. Removing training cards whose answers overlap the test keeps that information out. Fewer usable examples can be more honest than a larger, contaminated training set.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Reconcile candidate signals to safe, purged and unavailable counts. Label endpoints equal to the test boundary are not safe under the strict timing policy.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent. A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate count but report their unavailable labels apart from observed labels that reach or cross the boundary. Only the latter enter the purged count.</p><p>Timing is a separate check from whether the data can identify the label at all. Run python examples/93_purged_labels.py --first-touch-case for an invented example. With an entry at 100, a target at 102 and a stop at 98, two tapes go through 103 and 97 in opposite order. Both bars have the same open, high, low and close. An OHLC-only audit must mark the first crossing ambiguous, even after the bar closes. A later bar cannot resolve the earlier order. A single touch is identifiable; a complete no-touch horizon expires, while a truncated horizon is pending. The case tracks observed crossings, not fills, and makes no claim about unobserved prices.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A supervised row has two clocks: the date of its inputs and the date when its target becomes knowable. For a five-session label starting three sessions before the test boundary, the ending price lies two sessions inside the test period. An early feature date does not make that target safe to train on. This lab also excludes labels ending exactly at the boundary. Purging prevents this particular leakage; it does not make overlapping rows within the training set independent. A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate count but report their unavailable labels apart from observed labels that reach or cross the boundary. Only the latter enter the purged count.</p><p>Timing is a separate check from whether the data can identify the label at all. Run python examples/93_purged_labels.py --first-touch-case for an invented example. With an entry at 100, a target at 102 and a stop at 98, two tapes go through 103 and 97 in opposite order. Both bars have the same open, high, low and close. An OHLC-only audit must mark the first crossing ambiguous, even after the bar closes. A later bar cannot resolve the earlier order. A single touch is identifiable; a complete no-touch horizon expires, while a truncated horizon is pending. A blank high is not evidence that the target was missed: if the same bar reached the stop, the target might still have been hit first. Reject an incomplete bar before using it to assign a label. The case tracks observed crossings, not fills, and makes no claim about unobserved prices.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Forward label</dt><dd>A supervised-learning outcome measured after a signal date. A five-session label has an end date later than its start, so an old signal can still have an unresolved future outcome.</dd><dt>Purging</dt><dd>Removing training observations whose label windows overlap the evaluation boundary. This lab requires training outcomes to end strictly before the first test signal date.</dd><dt>Temporal leakage</dt><dd>Information from the evaluation future entering training. Splitting only on signal dates is insufficient when a training label extends into the test period.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 93</p>
@@ -325,7 +325,26 @@
 105
 106
 107
-108</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -382,28 +401,45 @@
     <span class="k">return</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">valid_price</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">price</span><span class="p">)</span> <span class="ow">and</span> <span class="n">price</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">first_touch</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">deadline</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Classify a contiguous prefix of complete bars, starting at entry.</span>
 
 <span class="sd">    A deadline is a count of scheduled whole bars. The example supplies a</span>
 <span class="sd">    known contiguous prefix; missing bars inside a real tape need separate</span>
-<span class="sd">    validation. Returns the label and one-based resolving bar, if any.</span>
+<span class="sd">    validation. Reject invalid prices needed to determine the label.</span>
+<span class="sd">    Returns the label and one-based resolving bar, if any.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">target</span> <span class="ow">or</span> <span class="n">deadline</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">valid_price</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span> <span class="ow">and</span> <span class="n">valid_price</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">)</span> <span class="ow">or</span> <span class="n">deadline</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered barriers and a positive bar deadline"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">bar</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">bars</span><span class="p">[:</span><span class="n">deadline</span><span class="p">],</span> <span class="mi">1</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">ordered</span><span class="p">:</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">label</span> <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">bar</span>
-                           <span class="k">if</span> <span class="p">(</span><span class="n">label</span> <span class="o">:=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">opened</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">bar</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">high</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">,</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">stop</span>
-                <span class="k">if</span> <span class="n">up</span> <span class="ow">and</span> <span class="n">down</span><span class="p">:</span>
-                    <span class="n">result</span> <span class="o">=</span> <span class="s2">"ambiguous"</span>
-                <span class="k">elif</span> <span class="n">up</span> <span class="ow">or</span> <span class="n">down</span><span class="p">:</span>
-                    <span class="n">result</span> <span class="o">=</span> <span class="s2">"target first"</span> <span class="k">if</span> <span class="n">up</span> <span class="k">else</span> <span class="s2">"stop first"</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bar</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bar </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: no ordered observations"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">bar</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_price</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bar </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: invalid ordered price"</span><span class="p">)</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">number</span>
+            <span class="k">continue</span>
+        <span class="n">opened</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">closed</span> <span class="o">=</span> <span class="n">bar</span>
+        <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">valid_price</span><span class="p">,</span> <span class="n">bar</span><span class="p">))</span>
+                <span class="ow">or</span> <span class="ow">not</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="nb">min</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">max</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bar </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: need complete, consistent OHLC"</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">high</span> <span class="o">&gt;=</span> <span class="n">target</span><span class="p">,</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="n">stop</span>
+            <span class="k">if</span> <span class="n">up</span> <span class="ow">and</span> <span class="n">down</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="s2">"ambiguous"</span>
+            <span class="k">elif</span> <span class="n">up</span> <span class="ow">or</span> <span class="n">down</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="s2">"target first"</span> <span class="k">if</span> <span class="n">up</span> <span class="k">else</span> <span class="s2">"stop first"</span>
         <span class="k">if</span> <span class="n">result</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">number</span>
     <span class="k">return</span> <span class="p">(</span><span class="s2">"expired"</span><span class="p">,</span> <span class="n">deadline</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">deadline</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"pending"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
