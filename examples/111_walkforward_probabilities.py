@@ -2,7 +2,7 @@
 
 Does a logistic forecast beat the historical up frequency consistently, or does a single favorable stretch hide weak performance elsewhere?
 
-Skip the first 252 eligible feature dates, then forecast in successive blocks of up to 63 sessions. At each boundary fit anew, using only labels ending strictly before the first test close.
+Skip the first 252 eligible feature dates, then forecast in successive blocks of up to 63 eligible dates. At each boundary fit anew, using only labels ending strictly before the first test close.
 Freeze both model and baseline inside each block. Score the squared distance from each probability to the actual zero-or-one outcome; lower Brier loss is better.
 
 Compare the Pooled row with a simple average of the fold skill percentages. Which
@@ -23,6 +23,14 @@ For example, 63 dates with model/base losses 0.16/0.20 and one date with losses 
 give +16.92% pooled skill, not the −30% unweighted average of the +20% and −80% fold skills.
 The Pooled row spans the test sample but has no single training cutoff, size or base rate.
 Skill is blank if the pooled baseline never makes a squared error.
+
+Complete price rows are not proof that all scheduled dates are present. If
+a price moves from 100 to 99 on the next session and then to 102, omitting
+the 99 row changes a down label into an up label. For local research, pass
+an independent exchange-session list as expected_sessions to explore; it
+checks the dates before computing features or outcomes. Include the lookback,
+test and final outcome dates, but not exchange closures. Without that list,
+“next” means the next observed close, not a verified next exchange session.
 """
 
 import pandas as pd
@@ -42,7 +50,9 @@ def fetch():
     return q.adjusted("SPY", "TLT")
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     data = ml.dataset(frame)
     rows = []
     for start in range(252, len(data), 63):
