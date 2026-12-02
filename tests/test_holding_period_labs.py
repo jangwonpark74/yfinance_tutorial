@@ -94,6 +94,25 @@ class HoldingPeriodLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'training'):
             ml.explore(bars.loc[bars.Date >= '2024-12-01'])
 
+    def test_session_rmse_cannot_improve_by_omitting_a_test_date(self):
+        score = load(EXAMPLES / "153_forecast_target_audit.py").session_rmse
+        dates = ["2025-01-06", "2025-01-07"]
+        actual = pd.Series([0., 100.], index=dates)
+        full = pd.Series([0., 0.], index=dates)
+        self.assertAlmostEqual(score(full, actual), 100 / np.sqrt(2))
+        with self.assertRaisesRegex(ValueError, "same unique dates"):
+            score(full.iloc[:1], actual)
+        duplicate = pd.Index([dates[0], dates[0]])
+        with self.assertRaisesRegex(ValueError, "same unique dates"):
+            score(full.set_axis(duplicate), actual.set_axis(duplicate))
+        for bad in (pd.NA, np.inf):
+            partial = pd.Series([0., bad], index=dates, dtype="Float64")
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, "finite forecast and outcome"):
+                    score(partial, actual)
+                with self.assertRaisesRegex(ValueError, "finite forecast and outcome"):
+                    score(full, partial)
+
     def test_lower_session_rmse_can_lose_after_fees_at_the_same_fill_count(self):
         ml = load(EXAMPLES / '153_forecast_target_audit.py')
         result = ml.decision_case().set_index('Policy')

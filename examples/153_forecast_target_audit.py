@@ -23,6 +23,11 @@ the error score is
 \[
 \operatorname{RMSE}=\sqrt{\frac{1}{n}\sum_{t=1}^n(\hat y_t-y_t)^2}.
 \]
+Use one forecast and one realized return for every test date. A missing
+forecast must not improve RMSE by removing the session with the largest
+error. Reject incomplete or mismatched dates rather than scoring only the
+overlap.
+
 A forecast can reduce large errors on dates when neither policy trades but make worse
 decisions near the fee hurdle. With five basis points on each side, the hurdle is just
 over 10 basis points because the exit fee is assessed on the exit notional.
@@ -64,6 +69,13 @@ def forecasts(train, features):
 
 
 def session_rmse(predicted, actual):
+    dates = actual.index
+    if (actual.empty or not dates.is_unique or dates.hasnans
+            or not predicted.index.equals(dates)):
+        raise ValueError("RMSE needs the same unique dates for forecasts and outcomes")
+    if not all(np.isfinite(series.to_numpy(dtype=float, na_value=np.nan)).all()
+               for series in (predicted, actual)):
+        raise ValueError("RMSE needs a finite forecast and outcome on every test date")
     return np.sqrt(((predicted - actual) ** 2).mean())
 
 
