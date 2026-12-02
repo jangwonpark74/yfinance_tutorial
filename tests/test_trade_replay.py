@@ -145,6 +145,35 @@ class TradeReplay(unittest.TestCase):
                 states = module.decide(bars)["Rule state"].tolist()
                 self.assertEqual(states, ["Unavailable", expected])
 
+    def test_pullback_accepts_an_exact_two_percent_loss_above_sma(self):
+        module = load(next(EXAMPLES.glob("144_*.py")))
+        for close, state in ((4.90, "Enter"), (4.91, "Cash")):
+            with self.subTest(close=close):
+                bars = pd.DataFrame({"Adj Close": [4.0] * 196 + [5.0, 5.0, 5.0, close]})
+                out = module.decide(bars)["Rule state"]
+                self.assertEqual(out.iloc[-2:].tolist(), ["Unavailable", state])
+
+    def test_volume_flush_accepts_exact_loss_and_volume_cutoffs(self):
+        module = load(next(EXAMPLES.glob("145_*.py")))
+        for close, volume, state in ((21.67, 150, "Enter"), (21.68, 150, "Cash"),
+                                     (21.67, 149, "Cash")):
+            with self.subTest(close=close, volume=volume):
+                bars = pd.DataFrame({"Adj Close": [22.0] * 20 + [close],
+                                     "Volume": [100] * 20 + [volume]})
+                out = module.decide(bars)["Rule state"]
+                self.assertEqual(out.iloc[-2:].tolist(), ["Unavailable", state])
+
+    def test_narrow_range_counts_equal_cent_widths_without_relaxing_confirmation(self):
+        module = load(next(EXAMPLES.glob("148_*.py")))
+        for prior_high, close, state in ((100.51, 101, "Enter"), (100.52, 101, "Cash"),
+                                         (100.51, 100.51, "Cash")):
+            with self.subTest(prior_high=prior_high, close=close):
+                bars = pd.DataFrame({"High": [102] * 5 + [100.52, prior_high, 102],
+                                     "Low": [100] * 5 + [100.01, 100, 100],
+                                     "Close": [100.2] * 7 + [close]})
+                out = module.decide(bars)["Rule state"]
+                self.assertEqual(out.iloc[-2:].tolist(), ["Unavailable", state])
+
     def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
         module = load(next(EXAMPLES.glob("138_*.py")))
         tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})

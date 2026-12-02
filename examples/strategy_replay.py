@@ -6,6 +6,12 @@ import pandas as pd
 import trade_replay as tr
 
 
+def at_most_with_roundoff(value, cutoff, *, scale):
+    """Inclusive comparison: allow arithmetic roundoff, not a price tick."""
+    slack = 4 * np.finfo(float).eps * scale
+    return value <= cutoff + slack
+
+
 def signal(enter, **evidence):
     """Keep the indicator readings, including unavailable rolling windows."""
     values = pd.DataFrame(evidence).replace([np.inf, -np.inf], np.nan)

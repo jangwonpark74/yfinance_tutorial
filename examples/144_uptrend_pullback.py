@@ -25,7 +25,10 @@ r_t\le -0.02,\qquad C_t>M_t.
 \]
 The unfiltered comparator removes only the inequality involving \(M_t\).
 It still waits for both indicators to be available so neither policy gets
-earlier opportunities simply because it needs less history. Both books
+earlier opportunities simply because it needs less history. A move from
+$5.00 to $4.90 is exactly a 2% pullback in decimal prices. The signal
+compares the two price levels with only enough slack for floating-point
+roundoff, not a one-cent tolerance. Both books
 use the same opening rule and fees but compound independently.
 
 In the offline exercise, each fictional path has the same $100 to $97
@@ -57,7 +60,8 @@ def decide(b, *, trend_filter=True):
     c = b["Adj Close"]
     r = 100 * c.pct_change(3, fill_method=None)
     trend = 100 * (c / c.rolling(200).mean() - 1)
-    pullback = r <= -2
+    prior = c.shift(3)
+    pullback = sr.at_most_with_roundoff(c, 0.98 * prior, scale=prior)
     entry = pullback & (trend > 0) if trend_filter else pullback
     return sr.signal(entry, **{SCORE: r, "Above SMA200 %": trend})
 
