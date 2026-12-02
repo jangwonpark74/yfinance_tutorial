@@ -174,6 +174,23 @@ class OptionStrategyLabs(unittest.TestCase):
                 run(chain().assign(bid=lambda d: d.bid.where(d.strike.ne(100), bad_bid),
                                    ask=lambda d: d.ask.where(d.strike.ne(100), bad_ask)))
 
+    def test_straddle_path_only_changes_pnl_if_stock_is_traded(self):
+        module = lesson(163)
+        ledger = module.hedge_path_case()
+        flat = ledger.loc[ledger.Path.eq("Flat")]
+        round_trip = ledger.loc[ledger.Path.eq("Rise then return")]
+        np.testing.assert_allclose(flat["Option cash flow USD"], [-411.30, 0., 0.])
+        np.testing.assert_allclose(round_trip["Option cash flow USD"], flat["Option cash flow USD"])
+        self.assertEqual(round_trip["Spot USD"].tolist(), [100., 110., 100.])
+        self.assertEqual(round_trip["Shares traded"].tolist(), [0, -50, 50])
+        self.assertEqual(round_trip["Shares held"].tolist(), [0, -50, 0])
+        np.testing.assert_allclose(round_trip["Stock fee USD"], [0., .50, .50])
+        np.testing.assert_allclose(round_trip["Net stock cash flow USD"], [0., 5499.50, -5000.50])
+        self.assertAlmostEqual(flat["Cumulative flow USD"].iloc[-1], -411.30)
+        self.assertAlmostEqual(round_trip["Cumulative flow USD"].iloc[-1], 87.70)
+        expiry = module.explore(chain()).set_index("Scenario spot USD")
+        self.assertAlmostEqual(expiry.at[100., "Straddle P/L USD"], -411.30)
+
     def test_straddle_zero_boundary_is_not_a_negative_break_even(self):
         run = lesson(163).explore
         tape = chain()
