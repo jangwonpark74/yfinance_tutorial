@@ -145,6 +145,20 @@ class TradeReplay(unittest.TestCase):
                 states = module.decide(bars)["Rule state"].tolist()
                 self.assertEqual(states, ["Unavailable", expected])
 
+    def test_gap_recovery_does_not_credit_the_prior_holders_dividend(self):
+        module = load(next(EXAMPLES.glob("141_*.py")))
+        rows = module.dividend_gap_case()
+        np.testing.assert_allclose(rows[module.SCORE], [-2., -2.])
+        np.testing.assert_allclose(rows["Prior holder open change %"], [-2., 0.])
+        self.assertEqual(rows["Rule state"].tolist(), ["Enter", "Enter"])
+        self.assertEqual(rows["Trade date"].tolist(), ["2025-01-08", "2025-01-08"])
+        np.testing.assert_allclose(rows["Trade open USD"], [99.50, 99.50])
+        np.testing.assert_allclose(rows["Trade close USD"], [99.50, 99.50])
+        np.testing.assert_allclose(rows["Strategy dividend USD"], [0., 0.])
+        np.testing.assert_allclose(rows["Strategy gross USD"], [0., 0.])
+        self.assertLess(rows["Strategy net USD"].iloc[0], 0.)
+        self.assertEqual(rows["Strategy net USD"].nunique(), 1)
+
     def test_pullback_accepts_an_exact_two_percent_loss_above_sma(self):
         module = load(next(EXAMPLES.glob("144_*.py")))
         for close, state in ((4.90, "Enter"), (4.91, "Cash")):
