@@ -35,9 +35,15 @@ For entry \(P\), modeled exit \(X\) and one-way fee \(f\), per-share loss is
 floor, not after the order is sized. Even the eight-share ticket loses
 81.52 USD if the exit is 90 USD. The stress price helps choose size; it
 does not set a maximum loss or predict a fill.
+
+A ticket that uses its budget exactly still fits. For example, at a
+292.22 USD entry and 267.78 USD exit with 10 bp per side, the loss is
+exactly 25 USD per share, so a 50 USD budget permits two shares. Use
+the stated decimal values before taking the whole-share floor; rounding
+the loss or adding a tolerance can admit a ticket that exceeds its limit.
 """
 
-from math import floor
+from fractions import Fraction
 import sys
 
 import numpy as np
@@ -63,9 +69,17 @@ def fetch():
 
 def ticket_size(entry, assumed_exit, cash, budget, fee):
     """Apply the same cash and loss limits at the stated exit assumption."""
+    # Interpret the quoted prices, fees and limits as stated decimal numbers.
+    entry, assumed_exit, cash, budget, fee = map(
+        lambda value: Fraction(str(value)), (entry, assumed_exit, cash, budget, fee)
+    )
+    if not (entry > 0 and assumed_exit >= 0 and cash >= 0 and budget >= 0 and 0 <= fee < 1):
+        raise ValueError("need valid prices, nonnegative limits and a fee below 100%")
     cost = entry * (1 + fee)
     loss = cost - assumed_exit * (1 - fee)
-    return min(floor(cash / cost), floor(budget / loss))
+    if loss <= 0:
+        raise ValueError("sizing exit must imply a positive loss per share")
+    return min(cash // cost, budget // loss)
 
 
 def explore(frame):
