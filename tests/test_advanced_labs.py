@@ -34,6 +34,17 @@ class AdvancedLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one common"):
             module.contributor_bridge(old, new.assign(Currency="KRW"), first, second)
 
+    def test_eps_bridge_does_not_drop_an_eligible_contributor_with_a_late_estimate(self):
+        module = load(next(EXAMPLES.glob("20_*.py")))
+        old, new, first, second = module.contributor_fixture()
+        for label, panel, late_id in (("old", old, "C"), ("new", new, "D")):
+            broken = panel.copy()
+            broken.loc[broken["ID"].eq(late_id), "Available"] = "2026-05-15T12:00:01Z"
+            prior, recent = (broken, new) if label == "old" else (old, broken)
+            with self.subTest(panel=label), self.assertRaisesRegex(
+                    ValueError, f"no estimate by the cutoff.*{late_id}"):
+                module.contributor_bridge(prior, recent, first, second)
+
     def test_rolling_multiple_can_change_without_a_change_on_the_same_fiscal_year(self):
         module = load(next(EXAMPLES.glob("05_*.py")))
         prices, cutoffs, reports, tape = module.fiscal_fixture()
