@@ -157,6 +157,33 @@ class EquityResearch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate consensus vintage"):
             explore(22, pd.concat([updated, correction], ignore_index=True))
 
+    def test_timed_surprise_selects_consensus_and_retrospective_actual_separately(self):
+        frame = pd.DataFrame({
+            "Quarter": ["2026-06-30"] * 2,
+            "Consensus observed": ["2026-07-24T19:00Z", "2026-07-27T19:50Z"],
+            "Consensus available": ["2026-07-24T19:01Z", "2026-07-27T20:05Z"],
+            "Decision time": ["2026-07-27T19:59Z"] * 2,
+            "Release time": ["2026-07-27T20:00Z"] * 2,
+            "epsEstimate": [1.00, 1.30],
+            "epsActual": [None, 1.20],
+        })
+        row = explore(22, frame.iloc[::-1]).iloc[0]
+        self.assertEqual(row["epsEstimate"], 1.00)
+        self.assertEqual(row["epsActual"], 1.20)
+        self.assertEqual(row["Consensus available"], "2026-07-24T19:01Z")
+        self.assertAlmostEqual(row["EPS surprise"], 0.20)
+        self.assertAlmostEqual(row["Surprise %"], 20.0)
+        for tape in (frame.drop(columns="epsActual"), frame.assign(epsActual=None)):
+            row = explore(22, tape).iloc[0]
+            self.assertEqual(row["epsEstimate"], 1.00)
+            self.assertTrue(row[["epsActual", "EPS surprise", "Surprise %"]].isna().all())
+        without_estimates = explore(22, frame.drop(columns="epsEstimate")).iloc[0]
+        self.assertEqual(without_estimates["epsActual"], 1.20)
+        self.assertEqual(without_estimates["Vintage status"], "Selected vintage has no estimate")
+        self.assertTrue(without_estimates[["epsEstimate", "EPS surprise", "Surprise %"]].isna().all())
+        with self.assertRaisesRegex(ValueError, "conflicting actual EPS"):
+            explore(22, frame.assign(epsActual=[1.10, 1.20]))
+
     def test_surprise_fetch_preserves_actual_or_estimate_when_the_other_field_is_absent(self):
         module = load(EXAMPLES / "22_earnings_surprises.py")
         index = pd.to_datetime(["2026-09-30"])

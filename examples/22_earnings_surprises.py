@@ -29,6 +29,14 @@ before the cutoff, use its latest eligible version. Do not substitute a
 later estimate for a quarter without an eligible record. If the latest
 eligible estimate is missing, leave the surprise blank. These rules assume
 a common GAAP USD-per-share basis; the exercise cannot audit an actual feed.
+
+The actual EPS is a separate outcome. It only needs to appear once for a
+quarter, even if it is attached to a consensus row too late for the decision.
+For example, if $1.00 is the last eligible estimate and the later row pairs
+a $1.30 estimate with the $1.20 actual, use $1.00 and $1.20: a $0.20 beat,
+or 20%. Do not use the late $1.30 estimate. If no finite actual is supplied,
+keep the eligible estimate and leave both surprises blank. Conflicting finite
+actuals require reconciliation before scoring.
 """
 
 from numbers import Real
@@ -76,27 +84,29 @@ def select_vintages(frame):
         ["Quarter", "Consensus observed", "Consensus available"]
     ).any():
         raise ValueError("duplicate consensus vintage")
+    frame = frame.assign(**usable_eps(frame))
     rows = []
     for quarter, group in frame.groupby("Quarter"):
         timing = clocks.loc[group.index]
         if any(timing[name].nunique() != 1 for name in ("Decision time", "Release time")):
             raise ValueError(f"{quarter}: conflicting decision or release times")
-        actual = group["epsActual"]
-        if actual.nunique() != 1 or not actual.map(finite_eps).all():
-            raise ValueError(f"{quarter}: expected one consistent, finite actual EPS")
+        outcomes = group["epsActual"].dropna().unique()
+        if len(outcomes) > 1:
+            raise ValueError(f"{quarter}: conflicting actual EPS")
+        actual = outcomes[0] if len(outcomes) else np.nan
         eligible = timing.loc[timing["Consensus available"] <= timing["Decision time"]]
-        selected = group.iloc[0].copy()
+        selected = group.iloc[0].to_dict()
         if eligible.empty:
-            selected[["epsEstimate", "Consensus observed", "Consensus available"]] = [np.nan, None, None]
+            selected.update({"epsEstimate": np.nan, "Consensus observed": None, "Consensus available": None})
             selected["Vintage status"] = "No consensus available by decision"
         else:
             order = eligible.sort_values(["Consensus observed", "Consensus available"])
-            selected = group.loc[order.index[-1]].copy()
-            if not finite_eps(selected["epsEstimate"]):
-                selected["epsEstimate"] = np.nan
+            selected = group.loc[order.index[-1]].to_dict()
+            if pd.isna(selected["epsEstimate"]):
                 selected["Vintage status"] = "Selected vintage has no estimate"
             else:
                 selected["Vintage status"] = "Consensus available by decision"
+        selected["epsActual"] = actual
         rows.append(selected)
     return pd.DataFrame(rows).reset_index(drop=True)
 
