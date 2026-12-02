@@ -16,6 +16,29 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_rolling_fit_checks_classes_after_slicing_history(self):
+        module = load(next(EXAMPLES.glob("131_*.py")))
+        inputs = pd.DataFrame(np.arange(253 * len(tr.X), dtype=float).reshape(253, -1),
+                              columns=tr.X)
+        fit = inputs.assign(**{tr.Y: tr.HURDLE})
+        fit.loc[0, tr.Y] += 1
+        # The only winner is present in the earlier window, then rolls out.
+        earlier, _ = module.decide(fit.iloc[:-1], inputs.tail(1))
+        self.assertTrue(((0 < earlier) & (earlier < 1)).all())
+        with self.assertRaisesRegex(ValueError, "0 clear fees, 252 do not"):
+            module.decide(fit, inputs.tail(1))
+
+    def test_logistic_fit_does_not_turn_missing_or_infinite_returns_into_labels(self):
+        inputs = pd.DataFrame(1, index=range(3), columns=tr.X)
+        for invalid in (np.inf, -np.inf, pd.NA):
+            with self.subTest(invalid=invalid):
+                fit = inputs.copy()
+                fit[tr.Y] = pd.array([0, tr.HURDLE + 1, invalid], dtype="Float64")
+                with self.assertRaisesRegex(ValueError, "finite training returns"):
+                    tr.classifier(fit, inputs)
+        with self.assertRaisesRegex(ValueError, "3 clear fees, 0 do not"):
+            tr.classifier(inputs.assign(**{tr.Y: tr.HURDLE + 1}), inputs)
+
     def test_trend_account_can_beat_daily_entry_but_lose_to_cash(self):
         module = load(next(EXAMPLES.glob("152_*.py")))
         audit = module.benchmark_case().set_index("Book")
