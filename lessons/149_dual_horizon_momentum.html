@@ -1523,8 +1523,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>Measure 21- and 63-session adjusted returns. Submit the next opening order only when both are positive; stay in cash when either horizon is flat or negative. Consecutive signals incur fresh costs.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>149_dual_horizon_momentum.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>149_dual_horizon_momentum.py</span></div>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>149_dual_horizon_momentum.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1932,8 +1932,8 @@
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">horizon_case</span><span class="p">():</span>

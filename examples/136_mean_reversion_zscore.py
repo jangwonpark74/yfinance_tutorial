@@ -65,8 +65,8 @@ def decide(b):
     return sr.signal(z <= ENTRY_Z, **{SCORE: z, 'Adjusted close': c, 'Prior mean': mean, 'Prior SD': sd})
 
 
-def explore(frame):
-    return sr.replay(frame, decide)
+def explore(frame, *, expected_sessions=None):
+    return sr.replay(frame, decide, expected_sessions=expected_sessions)
 
 
 def window_case():

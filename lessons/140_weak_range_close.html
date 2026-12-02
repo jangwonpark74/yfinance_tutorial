@@ -1523,8 +1523,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>Locate the close within its own high–low range: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mfrac><mrow><mi>C</mi><mo>&#x02212;</mo><mi>L</mi></mrow><mrow><mi>H</mi><mo>&#x02212;</mo><mi>L</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{C-L}{H-L}</annotation></semantics></math>. Zero means a close at the low, one means a close at the high. Enter in the bottom quarter, including 0.25.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>140_weak_range_close.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>140_weak_range_close.py</span></div>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>140_weak_range_close.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1877,8 +1877,8 @@
     <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">position</span> <span class="o">&lt;=</span> <span class="mf">0.25</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">position</span><span class="p">})</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

@@ -64,8 +64,8 @@ def decide(b, *, first_only=False):
     return sr.signal(enter.astype("boolean").where(known), **{SCORE: count})
 
 
-def explore(frame, *, first_only=False):
-    return sr.replay(frame, lambda bars: decide(bars, first_only=first_only))
+def explore(frame, *, first_only=False, expected_sessions=None):
+    return sr.replay(frame, lambda bars: decide(bars, first_only=first_only), expected_sessions=expected_sessions)
 
 
 def streak_case():
