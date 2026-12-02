@@ -295,6 +295,15 @@ class EquityResearch(unittest.TestCase):
         self.assertGreater(rows.at[1, "Loss at 90 USD"], rows.at[1, "Budget USD"])
         self.assertEqual(lab.ticket_size(100, 94, 500, 50, 0.001), 4)
 
+    def test_ticket_sizing_accepts_exact_limits_without_rounding_up(self):
+        size = load(EXAMPLES / "105_paper_trade_ticket.py").ticket_size
+        self.assertEqual(size(292.22, 267.78, 10_000, 50, 0.001), 2)
+        self.assertEqual(size(292.22, 267.78, 10_000, 49.99, 0.001), 1)
+        self.assertEqual(size(53.09, 50, 531.4309, 1_000, 0.001), 10)
+        self.assertEqual(size(53.09, 50, 531.43, 1_000, 0.001), 9)
+        with self.assertRaisesRegex(ValueError, "positive loss"):
+            size(100, 100, 10_000, 50, 0)
+
     def test_breakout_ticket_requires_complete_bars_with_nullable_prices(self):
         from examples.practice_data import practice_frame
 
