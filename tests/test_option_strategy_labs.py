@@ -25,6 +25,17 @@ def chain():
 
 
 class OptionStrategyLabs(unittest.TestCase):
+    def test_condor_expiry_assignment_can_leave_stock_without_a_long_put(self):
+        ledger, intact = lesson(164).pin_case()
+        assigned = ledger.loc[ledger.Path.eq("Short put assigned")]
+        self.assertEqual(assigned["Shares after event"].tolist(), [0, 100, 0])
+        np.testing.assert_allclose(assigned["Economic cash flow USD"], [112.40, -9800, 9000])
+        self.assertAlmostEqual(assigned["Cumulative flow USD"].iloc[-1], -687.60)
+        no_assignment = ledger.loc[ledger.Path.eq("No assignment")]
+        self.assertEqual(no_assignment["Shares after event"].tolist(), [0, 0])
+        self.assertAlmostEqual(no_assignment["Cumulative flow USD"].iloc[-1], 112.40)
+        np.testing.assert_allclose(intact["Intact package P/L USD"], [112.40, -187.60])
+
     def test_collar_assignment_date_changes_dividend_at_the_same_expiry_price(self):
         module = load(next(EXAMPLES.glob("165_*.py")))
         rows = module.assignment_case()

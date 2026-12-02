@@ -7,7 +7,7 @@ Use bids for sales and asks for purchases, then subtract four opening fees. Comp
 
 Widen only the lower wing in a copy of the chain while holding premiums fixed. Which tail loss changes? Which break-even, if any, moves? Run --wing-case to compare cases where the smaller wing loses money, breaks even, or remains profitable at expiry.
 
-The credit and maximum loss are for one intact package held to expiry, not guaranteed fills or margin requirements. Early assignment, pin risk and legging can leave a stock position; dividends, financing, exercise and exit fees are excluded.
+Run --pin-case to trace the separate stock position that can remain after assignment. The plotted credit and maximum loss apply to one intact package at expiry, not guaranteed fills or margin requirements. Early assignment, pin risk and legging can leave a stock position; dividends, financing, exercise and exit fees are excluded.
 
 Theory
 ------
@@ -26,6 +26,21 @@ the long call break even; there is no unique upper crossing. At a $2.40 credit t
 always profitable and the far upper tail still gains $40, while the far lower tail loses $60.
 Only the lower zero at $95.60 remains. These are hypothetical package credits, not quotes or
 executable opportunities. The default chain exercise still requires two distinct break-evens.
+
+In the separate pin-risk case, keep the worksheet strikes at $95/$98
+for the puts and $102/$104 for the calls, with a $112.40 net entry credit.
+At a $98 regular-session reference close the intact payoff is +$112.40.
+An after-hours print of $96.50 does not determine assignment. If the
+short $98 put is assigned and the $95 long put and both calls expire,
+the account must buy 100 shares at $98 with no remaining put protection.
+In the other assumed branch there is no assignment, so no shares remain.
+
+A later sale at an assumed $90 leaves the assigned branch with −$687.60
+before further costs. The intact chart at a hypothetical $90 expiry
+settlement shows −$187.60 instead; there the $95 long put still offsets
+$500 of loss. The sale after expiry and the expiry payoff are different
+events. Do not use the later sale price to decide which option was
+exercised. The case assigns no probability to either branch.
 """
 import sys
 
@@ -68,6 +83,29 @@ def wing_case():
     return pd.DataFrame(rows)
 
 
+def pin_case():
+    """Compare assumed expiry branches, then account for a later stock sale."""
+    lp, sp, sc, lc = 95., 98., 102., 104.
+    credit_usd, reference, later_sale = 112.40, 98., 90.
+    assigned_shares = desk.SHARES
+    ledger = pd.DataFrame([
+        ("No assignment", "Net entry credit", 0, credit_usd),
+        ("No assignment", "All legs expire", 0, 0.),
+        ("Short put assigned", "Net entry credit", 0, credit_usd),
+        ("Short put assigned", "Buy shares at short strike", assigned_shares, -sp * assigned_shares),
+        ("Short put assigned", "Later sale; no put remains", -assigned_shares, later_sale * assigned_shares),
+    ], columns=["Path", "Event", "Share change", "Economic cash flow USD"])
+    groups = ledger.groupby("Path", sort=False)
+    ledger["Shares after event"] = groups["Share change"].cumsum()
+    ledger["Cumulative flow USD"] = groups["Economic cash flow USD"].cumsum()
+    intact = pd.DataFrame({
+        "Hypothetical expiry spot USD": [reference, later_sale],
+        "Intact package P/L USD": expiry_pnl(np.array([reference, later_sale]), lp, sp, sc, lc,
+                                               credit_usd / desk.SHARES),
+    })
+    return ledger, intact
+
+
 def explore(frame):
     chain = desk.book(frame)
     lp, sp, sc, lc = [chain.strike(r) for r in (.96, .98, 1.02, 1.04)]
@@ -92,5 +130,11 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--wing-case']:
         print('Original synthetic teaching data | same strikes, hypothetical net credits')
         print(wing_case().to_string(index=False, float_format='{:.2f}'.format))
+    elif sys.argv[1:] == ["--pin-case"]:
+        ledger, intact = pin_case()
+        print("Original synthetic prices | reference close $98 | after-hours mark $96.50")
+        print(ledger.to_string(index=False, float_format="{:.2f}".format))
+        print()
+        print(intact.to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)
