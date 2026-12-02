@@ -16,7 +16,9 @@ move the frozen relationship failed to explain. With an intercept of 0.1% per da
 1.5 and a 1% SPY gain, a 2% QQQ gain leaves a +0.4 percentage-point residual. The column
 accumulates these differences by addition; it is not compounded hedge wealth. A persistent
 residual could reflect a changed market sensitivity rather than an independent source of
-alpha.
+alpha. The last calibration return must precede the first scored return. An
+overlapping window gives the fitted model access to returns it is supposed to
+score later, even if both windows have the right number of observations.
 
 The same-window column is a counterexample, not an alternative signal. An ordinary
 least-squares fit with an intercept forces its own residuals to sum to zero, so
@@ -70,6 +72,14 @@ def fit_market(window):
 def score_window(train, score):
     if len(train) != 126 or not market_var(train) > 0:
         raise ValueError("need 126 varied calibration returns")
+    if len(score) != 21:
+        raise ValueError("need exactly 21 scoring returns")
+    for window in (train, score):
+        dates = window.index
+        if dates.hasnans or not dates.is_unique or not dates.is_monotonic_increasing:
+            raise ValueError("need unique dates in chronological order within each window")
+    if train.index[-1] >= score.index[0]:
+        raise ValueError("calibration must end before the first scoring return")
     alpha, beta = fit_market(train)
     fitted = alpha + beta * score.SPY
     same_window = float("nan")

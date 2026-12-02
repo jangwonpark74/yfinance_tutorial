@@ -418,6 +418,21 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(case["Frozen residual sum pp"], 12.6)
         self.assertAlmostEqual(case["Invalid same-window sum pp"], 0)
 
+    def test_residual_momentum_refuses_to_fit_on_scoring_dates(self):
+        run = lesson(82).score_window
+        dates = pd.bdate_range("2025-01-02", periods=147).strftime("%Y-%m-%d")
+        market = np.tile([-0.01, 0.01, 0.02], 49)
+        tape = pd.DataFrame({"SPY": market, "QQQ": 1.3 * market}, index=dates)
+        train, score = tape.iloc[:126], tape.iloc[126:]
+        self.assertEqual(len(run(train, score)), 21)
+        for offset in (124, 125):
+            with self.assertRaisesRegex(ValueError, "before the first scoring return"):
+                run(train, tape.iloc[offset:offset+21])
+        with self.assertRaisesRegex(ValueError, "chronological order"):
+            run(train, score.iloc[::-1])
+        with self.assertRaisesRegex(ValueError, "exactly 21"):
+            run(train, score.iloc[:-1])
+
     def test_residual_momentum_exposes_same_window_fit_as_a_zero_sum_artifact(self):
         market = np.array([0.0625, -0.0625] * 74)[:147]
         asset = 1 / 128 + 1.5 * market
