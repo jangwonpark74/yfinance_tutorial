@@ -132,6 +132,19 @@ class TradeReplay(unittest.TestCase):
         self.assertEqual(rows["Band rule"].tolist(), ["Cash", "Cash", "Cash", "Enter"])
         self.assertFalse(rows["Band and higher close"].any())
 
+    def test_gap_recovery_includes_price_ties_but_not_one_cent_misses(self):
+        module = load(next(EXAMPLES.glob("141_*.py")))
+        for prior, opening, close, expected in (
+            (11, 10.89, 10.95, "Enter"),  # exactly 1% down
+            (11, 10.90, 10.95, "Cash"),   # a cent above the gap threshold
+            (10, 8.06, 9.03, "Enter"),   # exactly at the midpoint
+            (10, 8.06, 9.02, "Cash"),    # a cent below the midpoint
+        ):
+            with self.subTest(prior=prior, opening=opening, close=close):
+                bars = pd.DataFrame({"Open": [prior, opening], "Close": [prior, close]})
+                states = module.decide(bars)["Rule state"].tolist()
+                self.assertEqual(states, ["Unavailable", expected])
+
     def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
         module = load(next(EXAMPLES.glob("138_*.py")))
         tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})
