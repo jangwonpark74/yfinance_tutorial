@@ -223,6 +223,18 @@ class QuantLabs(unittest.TestCase):
         self.assertIn("fewer", edited.at["Sector B", "IC status"])
         self.assertEqual(edited.at["Pooled", "Paired names"], 5)
 
+    def test_sector_rank_ic_requires_every_nullable_score_and_outcome(self):
+        module = lesson(87)
+        full = module.sector_fixture()
+        for column in ("Score", "Forward %"):
+            with self.subTest(column=column):
+                data = full.astype({column: "Float64"})
+                complete = module.sector_audit(data).set_index("Scope")
+                self.assertAlmostEqual(complete.at["Sector A", "Rank IC"], -1)
+                data.loc[1, column] = pd.NA
+                with self.assertRaisesRegex(ValueError, "every frozen asset"):
+                    module.sector_audit(data)
+
     def test_event_audit_distinguishes_spacing_exclusions_from_unfinished_outcomes(self):
         moves = np.zeros(79)
         moves[np.array([61, 62, 63, 67, 75]) - 1] = -0.125
