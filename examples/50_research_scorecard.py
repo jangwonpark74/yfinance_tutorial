@@ -30,7 +30,10 @@ from that base to the next year-end, not from an earlier mark. An apparent
 strategy advantage on separate histories becomes a 10.55 percentage point
 shortfall over the same two years. Annualizing the separate series does not
 make their periods comparable. One common mark has no return, and an interior
-gap is not bridged. The levels are invented and contain no external cash flows.
+gap is not bridged. Use whole calendar years for the year-end marks and
+report cutoffs. A label such as 2023.5 is not a year-end observation; do not
+round it down or count its mark as a full-year return. The levels are invented
+and contain no external cash flows.
 
 The optional synthetic tracking case shows the reverse distinction too:
 constant underperformance can have zero tracking error. On each of 20
@@ -53,6 +56,7 @@ to compare the same complete 20-session window for both funds.
 """
 
 import sys
+from numbers import Real
 
 import numpy as np
 import pandas as pd
@@ -112,10 +116,25 @@ def explore(frame):
     return result.reset_index()
 
 
+def year_label(value):
+    if (not isinstance(value, Real) or pd.api.types.is_bool(value)
+            or not 1 <= value <= 9999 or int(value) != value):
+        raise ValueError("year-end inputs require whole calendar years")
+    return int(value)
+
+
+def year_end_marks(marks):
+    years = pd.Index([year_label(value) for value in marks.index], name=marks.index.name)
+    if not years.is_unique:
+        raise ValueError("need one valuation per year")
+    return marks.set_axis(years)
+
+
 def year_end_summary(marks):
+    marks = year_end_marks(marks)
     if len(marks) < 2:
         return None
-    start, end = int(marks.index.min()), int(marks.index.max())
+    start, end = marks.index.min(), marks.index.max()
     section = marks.reindex(range(start, end + 1))
     if section.isna().any().any():
         return None
@@ -132,9 +151,9 @@ def year_end_summary(marks):
 
 def window_audit(marks, eligible, requested_start):
     """Report on year-end levels; eligibility is fixed before filtering the report."""
-    if not marks.index.is_unique:
-        raise ValueError("need one valuation per year")
-    marks = marks.sort_index().astype(float)
+    marks = year_end_marks(marks).sort_index().astype(float)
+    requested_start = year_label(requested_start)
+    eligible = {name: year_label(eligible[name]) for name in marks}
     observed = marks.where(np.isfinite(marks) & marks.gt(0))
     ready = observed.copy()
     coverage, standalone = {}, {}
