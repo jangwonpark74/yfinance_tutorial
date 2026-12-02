@@ -32,6 +32,16 @@ Sum traded notional and fees by policy to recover the scorecard. The CSV
 records the replay source, and the ordinary `--csv` still exports the
 two-row scorecard when the ledger flag is absent.
 
+A missing close can hide both a price jump and its reversal. It can also move the
+21-session rebalance clock. In a synthetic check, removing a scheduled spike from
+one ETF makes it look calmer. Its first target rises from 41.60% to 74.82%,
+and the first effective return end moves from April 2 to April 3. Equal
+weight is still 50% per ETF, but it trades on the shifted schedule too.
+For local research, pass an independent exchange-session list as expected_sessions
+to explore or rebalance_ledger. Include the full input span and the warm-up closes.
+The check rejects missing or unexpected dates before forming returns. The default
+CLI uses observed closes and cannot identify a row absent from its input.
+
 The sum of traded fractions uses a different wealth base on each trade date; it is
 not the amount traded per 100 starting wealth. Multiply each fraction by the net
 account’s opening wealth before that trade’s fee, then add those notionals. Selling
@@ -78,7 +88,9 @@ def traded_notional(wealth, traded):
     return (opening_wealth * traded).sum()
 
 
-def rebalance_inputs(frame):
+def rebalance_inputs(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     r = q.returns(frame)
     targets, timing = [], []
     for i in range(64, len(r), 21):
@@ -99,16 +111,16 @@ def rebalance_inputs(frame):
     return schedule, r.loc[schedule.index[0]:], allocation, equal
 
 
-def replay_books(frame, cost_bps):
-    schedule, returns, inverse, equal = rebalance_inputs(frame)
+def replay_books(frame, cost_bps, *, expected_sessions=None):
+    schedule, returns, inverse, equal = rebalance_inputs(frame, expected_sessions=expected_sessions)
     for name, weights in [("Inverse volatility", inverse), ("Equal weight", equal)]:
         book = q.account(returns, weights, cost_bps=cost_bps)
         yield name, schedule, weights, book, (1 + book.Net).cumprod()
 
 
-def explore(frame, *, cost_bps=10):
+def explore(frame, *, cost_bps=10, expected_sessions=None):
     rows = []
-    for name, schedule, _, book, wealth in replay_books(frame, cost_bps):
+    for name, schedule, _, book, wealth in replay_books(frame, cost_bps, expected_sessions=expected_sessions):
         notional = traded_notional(wealth, book.Traded)
         peak = wealth.cummax().clip(lower=1)
         drawdown = wealth / peak - 1
@@ -130,10 +142,10 @@ def explore(frame, *, cost_bps=10):
     return pd.DataFrame(rows)
 
 
-def rebalance_ledger(frame, *, cost_bps=10):
+def rebalance_ledger(frame, *, cost_bps=10, expected_sessions=None):
     """Expose only the scheduled rebalances from the scorecard's net account."""
     ledgers = []
-    for name, schedule, weights, book, wealth in replay_books(frame, cost_bps):
+    for name, schedule, weights, book, wealth in replay_books(frame, cost_bps, expected_sessions=expected_sessions):
         dates = schedule.index
         opening = (100 * wealth.shift(fill_value=1.0)).loc[dates]
         traded = book.loc[dates, "Traded"]
