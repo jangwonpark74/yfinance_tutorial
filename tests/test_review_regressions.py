@@ -776,6 +776,17 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(rows["Fund weight %"].iloc[:2].tolist(), [8, 0])
         self.assertTrue(rows["Cumulative %"].isna().all())
 
+    def test_long_only_holdings_cannot_disclose_more_than_the_whole_fund(self):
+        run = lesson(26).explore
+        for third in (0, None):
+            frame = pd.DataFrame({"Ticker": ["A", "B", "C"],
+                                  "Holding Percent": [0.60, 0.50, third]})
+            with self.subTest(third=third), self.assertRaisesRegex(ValueError, "exceed the whole fund"):
+                run(frame)
+        full = pd.DataFrame({"Ticker": ["A", "B", "C"],
+                             "Holding Percent": [0.60, 0.30, 0.10]})
+        np.testing.assert_allclose(run(full)["Cumulative %"], [60, 90, 100])
+
     def test_sector_tilt_preserves_the_known_weight_when_the_other_side_is_invalid(self):
         from types import SimpleNamespace
         from unittest.mock import patch
