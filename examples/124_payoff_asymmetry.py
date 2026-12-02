@@ -16,7 +16,10 @@ plus probability of a non-gain times average non-gain. This lab lets the probabi
 on the features but takes both payoff sizes from training history. A 60% chance of +20 bp and
 a 40% chance of −60 bp imply −12 bp before fees. The classifier can favor an up day while the
 payoff calculation correctly declines the trade; the sign label here means above zero, not
-above the fee hurdle. Flat outcomes belong to the non-up group.
+above the fee hurdle. Flat outcomes belong to the non-up group. A missing
+return is not a flat day: reject an incomplete training tape before fitting
+rather than counting it as non-up in the classifier and skipping it in the
+payoff average. Both sign groups must have observed outcomes.
 
 Let \(p\) be the probability of a strictly positive open-to-close return, \(g\) its
 conditional mean in basis points, and \(m\) the conditional mean of non-up returns.
@@ -40,6 +43,7 @@ realized fills or evidence that the payoff averages are stable.
 
 import sys
 
+import numpy as np
 import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -64,10 +68,15 @@ def expected_gross_bp(up_probability, up_mean_bp, nonup_mean_bp):
 
 
 def decide(train, features):
-    up = train[tr.Y] > 0
+    outcomes = train[tr.Y]
+    if not np.isfinite(outcomes.to_numpy(dtype=float, na_value=np.nan)).all():
+        raise ValueError("payoff fit needs finite training returns before sign labeling")
+    up = outcomes.gt(0)
+    if up.nunique() != 2:
+        raise ValueError("payoff fit needs both up and non-up training outcomes")
     model = make_pipeline(StandardScaler(), LogisticRegression()).fit(train[tr.X], up)
     p = model.predict_proba(features)[:, 1]
-    bp = expected_gross_bp(p, train.loc[up, tr.Y].mean(), train.loc[~up, tr.Y].mean())
+    bp = expected_gross_bp(p, outcomes.loc[up].mean(), outcomes.loc[~up].mean())
     return bp, bp > tr.HURDLE
 
 
