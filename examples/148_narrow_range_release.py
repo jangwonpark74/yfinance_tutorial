@@ -21,7 +21,10 @@ decision time.
 Write the daily width as \(W_t=H_t-L_t\). The setup condition is
 \(W_{t-1}=\min(W_{t-7},\ldots,W_{t-1})\); the confirmation condition
 is \(C_t>H_{t-1}\). A tied minimum width qualifies, but a close exactly
-at the setup high does not.
+at the setup high does not. Ranges of $100.00 to $100.51 and $100.01
+to $100.52 are both $0.51 wide in decimal prices. The width comparison
+allows only subtraction roundoff, scaled to the largest high in the
+lookback, so this tie counts but a one-cent-wider setup does not.
 
 In the fictional case, two bars tie for the narrowest width. The setup
 high is $101 and the confirmation bar's high is $104 in both branches.
@@ -58,9 +61,12 @@ def decide(b):
     width = b.High - b.Low
     prior_width = width.shift()
     minimum = prior_width.rolling(7).min()
-    margin = 100 * (b.Close / b.High.shift() - 1)
+    prior_high = b.High.shift()
+    widest_price_scale = prior_high.rolling(7).max()
+    narrow = sr.at_most_with_roundoff(prior_width, minimum, scale=widest_price_scale)
+    margin = 100 * (b.Close / prior_high - 1)
     return sr.signal(
-        (prior_width == minimum) & (margin > 0),
+        narrow & b.Close.gt(prior_high),
         **{SCORE: margin, "Prior range USD": prior_width, "7d min range USD": minimum},
     )
 

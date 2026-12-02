@@ -17,6 +17,11 @@ cannot identify forced selling because every executed share has both a buyer and
 equally large decline can fail the rule on normal volume. A next-session rebound would be
 consistent with temporary selling pressure, but would not establish it as the cause without
 evidence about who traded and why.
+
+If a $22.00 close becomes $21.67, the loss is exactly 1.5% in decimal
+prices. It qualifies when volume also reaches 1.5 times the median.
+The price comparison allows only floating-point roundoff; $21.68 still
+misses. The reported percent return is not rounded for the decision.
 """
 
 import lab
@@ -33,8 +38,11 @@ def fetch():
 
 def decide(b):
     ratio = b.Volume / b.Volume.shift().rolling(20).median()
-    r = 100 * b["Adj Close"].pct_change(fill_method=None)
-    return sr.signal((ratio >= 1.5) & (r <= -1.5), **{SCORE: ratio, "Day return %": r})
+    close = b["Adj Close"]
+    r = 100 * close.pct_change(fill_method=None)
+    prior = close.shift()
+    drop = sr.at_most_with_roundoff(close, 0.985 * prior, scale=prior)
+    return sr.signal((ratio >= 1.5) & drop, **{SCORE: ratio, "Day return %": r})
 
 
 def explore(frame):
