@@ -16,7 +16,9 @@ Cash per share is additive across distributions, unlike returns. Hypothetical qu
 entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share;
 ten such shares would generate $7.50 before tax. A missing field cannot be treated like the
 reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate
-this cash-distribution field convention. The event count can still show known
+this cash-distribution field convention. A true/false flag is not a cash
+amount: true is not a one-dollar dividend and false is not a confirmed zero.
+The event count can still show known
 positive entries while the total remains unknown. These field checks cannot
 count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a
 reinvestment convention.
@@ -59,7 +61,7 @@ def explore(frame):
     daily = lab.daily_panel(frame)
     quarter = pd.DatetimeIndex(daily.index).to_period("Q").astype(str).rename("Quarter")
     raw = daily["Dividends"]
-    numeric = pd.to_numeric(raw, errors="coerce")
+    numeric = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
     usable = numeric.ge(0) & numeric.lt(float("inf"))
     values = numeric.where(usable).groupby(quarter)
     missing = raw.isna().groupby(quarter).sum()

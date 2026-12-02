@@ -1009,6 +1009,22 @@ class ReviewRegressions(unittest.TestCase):
             self.assertEqual(quarter["Missing dividend fields"], 1)
             self.assertEqual(quarter["Invalid dividend fields"], 0)
 
+    def test_dividend_ledger_does_not_treat_boolean_flags_as_cash(self):
+        run = lesson(35)
+        dates = ["2025-03-26", "2025-03-27", "2025-03-28"]
+        for flag in (True, False, np.bool_(True)):
+            frame = pd.DataFrame({"Date": dates, "Dividends": [0, 0.50, flag]})
+            for report in (run.explore(frame), run.audit_sessions(frame, dates)):
+                row = report.iloc[0]
+                self.assertEqual(row["Bars with data"], 2)
+                self.assertEqual(row["Missing dividend fields"], 0)
+                self.assertEqual(row["Invalid dividend fields"], 1)
+                self.assertEqual(row["Positive events"], 1)
+                self.assertTrue(pd.isna(row["Cash / share USD"]))
+
+        zero = frame.assign(Dividends=[0, 0.50, 0])
+        self.assertEqual(run.audit_sessions(zero, dates)["Cash / share USD"].item(), 0.50)
+
     def test_dividend_ledger_separates_invalid_and_missing_fields(self):
         dates = [f"2025-01-{day:02d}" for day in range(6, 12)] + ["2025-04-01"]
         frame = pd.DataFrame({"Date": dates, "Dividends": [0, pd.NA, 1.5, -1, float("inf"), "?", 0]})
