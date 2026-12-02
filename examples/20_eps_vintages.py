@@ -27,6 +27,9 @@ and adding the later entrant raises it by 2.20. The components depend on that or
 they reconcile exactly before rounding. Summary EPS trends and counts cannot recover
 this bridge. The case supplies an eligible roster for each cutoff, ignores releases
 that are not yet available, and withholds the bridge when no IDs match.
+Each panel contains only IDs declared eligible at its cutoff. If any eligible
+contributor has no estimate available yet, stop rather than calculating a
+consensus for fewer contributors or mistaking a late estimate for a roster change.
 """
 
 import sys
@@ -66,12 +69,19 @@ def aware(value):
 
 def eligible_eps(panel, cutoff):
     """Select the latest visible quote per ID in the supplied eligible roster."""
+    roster = pd.Index(panel["ID"].unique())
+    if roster.empty or roster.isna().any():
+        raise ValueError("need a nonempty roster of identified contributors")
     ready = panel.assign(Available=panel["Available"].map(aware))
     ready = ready.loc[ready["Available"].le(cutoff)]
-    if ready["ID"].isna().any() or ready.duplicated(["ID", "Available"]).any():
-        raise ValueError("need identified contributors and unique releases")
+    if ready.duplicated(["ID", "Available"]).any():
+        raise ValueError("need unique releases for each contributor")
     quote = ready.sort_values("Available").drop_duplicates("ID", keep="last").set_index("ID")["EPS"]
-    if quote.empty or not np.isfinite(quote).all():
+    missing = roster.difference(quote.index, sort=False)
+    if len(missing):
+        raise ValueError(f"no estimate by the cutoff for: {', '.join(map(str, missing))}")
+    finite = np.isfinite(quote).fillna(False)
+    if not finite.all():
         raise ValueError("each roster needs visible finite EPS")
     return quote
 
