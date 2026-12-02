@@ -20,8 +20,11 @@ retroactively change the probability used to trade today.
 
 Suppose the only fee-clearing outcome rolls out of the 252-row window.
 The window is still full, but it now has only one label: did not clear fees.
-A return exactly at the hurdle belongs to that group, too. This replay
-stops rather than presenting an unfitted classifier as a zero probability
+A return exactly at the hurdle belongs to that group, too. At 5 basis
+points per side, a $19.99 open and $20.01 close earn two cents per share
+before fees and pay exactly two cents in fees. The classifier treats
+machine rounding at that boundary as a tie, not a win. A $20.02 close
+still clears fees. This replay stops rather than presenting an unfitted classifier as a zero probability
 or silently carrying forward last block's model. Check both the date range
 and the two outcome counts before interpreting a fitted probability.
 
