@@ -24,6 +24,13 @@ this classroom policy holds 100% SPY as its explicit fallback, not a risk guaran
 If all returns in the estimation window are identical, treat the scale as zero
 even when that common return is nonzero. Do not call it a leverage-needed day.
 
+A missing session is not a zero return. If an adjusted close jumps from $100 to $120
+and back to $100, removing the $120 row hides both moves. In the synthetic regression
+the complete tape calls for about 10.83% exposure before a later 10% loss; the gapped
+tape instead triggers the 100% fallback. Pass an independent trading calendar as
+`expected_sessions` to `explore` to reject missing or unexpected dates before building
+returns and lagging positions. Without it, the calculation uses observed rows.
+
 In the optional synthetic case, 21 identical positive returns lead to a zero
 estimate. After the execution lag, the next scored return is a 12% loss. A
 full-exposure fallback takes the loss; an alternative cash fallback has zero
@@ -69,7 +76,9 @@ def sizing(returns):
     })
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     r = q.returns(frame)["SPY"]
     audit = sizing(r)
     w = audit["Exposure"]

@@ -1228,6 +1228,22 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(out.loc['Capped target', 'Leverage-needed days'], 0)
         self.assertTrue(pd.isna(out.loc['Buy and hold', 'Leverage-needed days']))
 
+    def test_volatility_target_rejects_a_missing_spike_on_the_declared_calendar(self):
+        calculator = lesson(97)
+        dates = pd.bdate_range("2025-03-03", periods=26).strftime("%Y-%m-%d")
+        closes = [100.] * len(dates)
+        closes[15], closes[-1] = 120., 90.
+        frame = pd.DataFrame({"Date": dates, "SPY": closes})
+        incomplete = frame.drop(index=15)
+        complete = calculator.explore(frame, expected_sessions=dates).set_index("Policy")
+        unchecked = calculator.explore(incomplete).set_index("Policy")
+        self.assertAlmostEqual(complete.at["Capped target", "Mean exposure %"], 10.8253175473)
+        self.assertEqual(complete.at["Capped target", "Zero-estimate days"], 0)
+        self.assertEqual(unchecked.at["Capped target", "Mean exposure %"], 100.)
+        self.assertEqual(unchecked.at["Capped target", "Zero-estimate days"], 2)
+        with self.assertRaisesRegex(ValueError, "missing: 2025-03-24"):
+            calculator.explore(incomplete, expected_sessions=dates)
+
     def test_identical_nonzero_returns_use_explicit_zero_volatility_fallback(self):
         lab = lesson(97)
         moves = pd.Series([-.02, .01, -.035, .002] + [.001] * 22 + [-.12])
