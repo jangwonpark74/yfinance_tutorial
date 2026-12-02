@@ -1384,6 +1384,25 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(vols[0.6], vols[0.0])
         self.assertAlmostEqual(vols[1.0] - vols[0.0], funded["Funded shift exact pp"])
 
+    def test_euler_risk_requires_a_consistent_covariance_matrix(self):
+        run = lesson(74).decompose
+        w = pd.Series({"A": 0.5, "B": 0.5})
+        cov = pd.DataFrame([[0.04, 0.01], [0.01, 0.09]], index=w.index, columns=w.index)
+        good = run(cov, w).set_index("Asset")
+        self.assertLess(good.at["A", "Funded shift estimate pp"], 0)
+        self.assertLess(good.at["A", "Funded shift exact pp"], 0)
+        roundoff = cov.copy()
+        roundoff.loc["A", "B"] = np.nextafter(0.01, np.inf)
+        np.testing.assert_allclose(run(roundoff, w).set_index("Asset"), good, rtol=1e-12)
+        asymmetric = cov.copy()
+        asymmetric.loc["A", "B"], asymmetric.loc["B", "A"] = 0.05, -0.03
+        with self.assertRaisesRegex(ValueError, "symmetric covariance"):
+            run(asymmetric, w)
+        indefinite = cov.copy()
+        indefinite.loc["A", "B"] = indefinite.loc["B", "A"] = 0.10
+        with self.assertRaisesRegex(ValueError, "positive semidefinite"):
+            run(indefinite, w)
+
     def test_euler_risk_reconciles_and_funded_shift_uses_both_sides(self):
         assets = ["Risk", "Hedge"]
         cov = pd.DataFrame([[.04, -.015], [-.015, .01]], index=assets, columns=assets)
