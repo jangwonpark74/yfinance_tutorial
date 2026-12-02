@@ -92,8 +92,8 @@ def decision_case():
     return pd.DataFrame(records)
 
 
-def explore(frame):
-    rows = hp.panel(frame)
+def explore(frame, *, expected_sessions=None):
+    rows = hp.panel(frame, expected_sessions=expected_sessions)
     test = hp.test_year(rows)
     train = rows.loc[rows['Trade date'] < test.index[0]].dropna(subset=hp.FEATURES)
     if len(train) < 252:
