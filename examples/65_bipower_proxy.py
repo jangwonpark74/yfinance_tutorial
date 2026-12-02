@@ -24,6 +24,17 @@ returns and four flat returns. Separating the large moves makes all adjacent pro
 zero. Placing them together increases bipower variation above quadratic variation,
 although the quadratic totals match. The floored gap then reads zero while the signed
 gap is negative. This demonstrates sensitivity to order, not a jump detector.
+
+**A missing close can put two large moves next to each other.** On four
+scheduled sessions with closes of $100, $110, $110 and $121, the two
+10% gains are separated by a flat session. The adjacent products are zero.
+Remove the third close and the same two gains appear consecutive: quadratic
+variation is unchanged, but the signed gap share falls from 100% to about
+−57.1%. The second gain now spans two sessions, so that is not a valid
+one-session bipower comparison. Pass an independent list of ISO session dates
+as `expected_sessions` to `explore` to reject the incomplete panel before
+computing any returns. The saved replay without a calendar checks observed
+rows only; it cannot verify that a whole session is present.
 """
 
 import numpy as np
@@ -41,7 +52,9 @@ def fetch():
     return q.adjusted("SPY", "QQQ", "TLT", "GLD")
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     r = np.log1p(q.returns(frame))
     n = len(r)
     rv = r.pow(2).sum()
