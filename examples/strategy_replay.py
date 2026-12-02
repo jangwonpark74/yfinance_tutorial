@@ -28,7 +28,9 @@ def crossover_evidence(rows):
     return counts, tickets
 
 
-def replay(frame, decide):
+def replay(frame, decide, *, expected_sessions=None):
+    if expected_sessions is not None:
+        tr.require_session_schedule(frame, expected_sessions)
     bars = tr.checked_bars(frame)
     signal_rows = decide(bars)  # only backward-looking operations in each rule
     if not signal_rows.index.equals(bars.index):
