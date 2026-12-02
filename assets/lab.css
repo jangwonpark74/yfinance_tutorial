@@ -287,6 +287,14 @@ body:has(.lab-reader) main { padding-top: 0; }
   .lab-reader, .sample-panel, .terminal-block, .source-panel, .source-label { background: white; box-shadow: none; }
   .source-panel pre { display: block; }
   .source-panel pre code { white-space: pre-wrap; }
+  /* Print the chart evidence even when its screen disclosures remain closed. */
+  @supports selector(details::details-content) {
+    #visual :is(details.second-view, .case-chart details)::details-content {
+      content-visibility: visible;
+    }
+    #visual details.second-view > summary { display: none; }
+    #visual .case-chart details > summary { display: block; }
+  }
   .plot-area { overflow: visible; }
   .chart-img { width: 100%; max-width: min(100%, 39rem); }
   .lab-content .scroll table { font-size: .74rem; }
