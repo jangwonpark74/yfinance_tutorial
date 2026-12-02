@@ -16,7 +16,16 @@ the lost dollar distance the session recovered. From a $100 prior close and a $9
 is the halfway point. A close there qualifies despite being below yesterday’s close. That $2
 recovery is information for the signal, not profit for the order it generates: the simulated
 buyer does not enter until the following session.
+
+The cutoffs include exact ties. A $10.89 open after $11 is exactly
+1% lower in quoted cents, and $9.03 is exactly halfway between $10
+and $8.06. Binary arithmetic can put either tie just on the wrong
+side of the comparison. Treat only machine-rounding-sized differences
+as equal; a one-cent miss stays a miss. The ledger keeps the calculated
+gap and recovery rather than rounding them to pass the rule.
 """
+
+import numpy as np
 
 import lab
 import strategy_replay as sr
@@ -32,11 +41,15 @@ def fetch():
 
 def decide(b):
     prev = b.Close.shift()
-    gap = 100 * (b.Open / prev - 1)
-    reclaim = b.Close - (prev + b.Open) / 2
-    return sr.signal(
-        (gap <= -1) & (reclaim >= 0), **{SCORE: gap, "Above midpoint USD": reclaim}
-    )
+    ratio = b.Open / prev
+    midpoint = (prev + b.Open) / 2
+    gap = 100 * (ratio - 1)
+    reclaim = b.Close - midpoint
+    # Honor exact decimal-price ties lost to a few binary rounding steps.
+    tolerance = 4 * np.finfo(float).eps
+    gap_ok = (ratio <= 0.99) | np.isclose(ratio, 0.99, rtol=tolerance, atol=0)
+    reclaim_ok = (b.Close >= midpoint) | np.isclose(b.Close, midpoint, rtol=tolerance, atol=0)
+    return sr.signal(gap_ok & reclaim_ok, **{SCORE: gap, "Above midpoint USD": reclaim})
 
 
 def explore(frame):
