@@ -543,6 +543,24 @@ class MachineLearningLabs(unittest.TestCase):
         )
         self.assertEqual(a["Test N"].sum(), len(test))
 
+    def test_walkforward_rejects_a_missing_scheduled_outcome_before_labeling(self):
+        run = load(next(EXAMPLES.glob("111_*.py"))).explore
+        # A declared closure is absent from both the fixture and the schedule.
+        f = prices(420).drop(index=40).reset_index(drop=True)
+        before, missing, after = f.Date.iloc[299:302]
+        f.loc[299:301, "SPY"] = [100, 99, 102]
+        incomplete = f.drop(index=300)
+        scheduled = ml.dataset(f).loc[before]
+        observed = ml.dataset(incomplete).loc[before]
+        self.assertEqual((scheduled["Outcome date"], observed["Outcome date"]), (missing, after))
+        self.assertAlmostEqual(scheduled[ml.TARGET], -1)
+        self.assertAlmostEqual(observed[ml.TARGET], 2)
+        with patch.object(ml, "dataset") as make_labels:
+            with self.assertRaisesRegex(ValueError, f"1 missing: {missing}"):
+                run(incomplete, expected_sessions=f.Date)
+            make_labels.assert_not_called()
+        pd.testing.assert_frame_equal(run(f, expected_sessions=f.Date), run(f), check_exact=True)
+
     def test_walkforward_covers_each_test_date_once_and_uses_fold_base_rate(self):
         f = prices(420)
         rows = ml.dataset(f)
