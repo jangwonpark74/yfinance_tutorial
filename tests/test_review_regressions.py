@@ -673,6 +673,26 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(rows.loc[4, "True range"], 2)
         self.assertTrue(pd.isna(rows.loc[6, "True range"]))
 
+    def test_true_range_does_not_bridge_a_missing_scheduled_close(self):
+        run = lesson(39).range_table
+        dates = pd.bdate_range("2025-02-03", periods=20).strftime("%Y-%m-%d").delete(5)
+        full = pd.DataFrame({"Date": dates, "High": 102, "Low": 100, "Close": 101})
+        full.loc[0, ["High", "Low", "Close"]] = [101, 99, 100]
+        gap = full.drop(index=1)
+        observed = run(gap).set_index("Date")
+        self.assertEqual(observed.at[dates[2], "True range"], 2)
+        audited = run(gap, expected_sessions=dates).set_index("Date")
+        self.assertEqual(audited.index.tolist(), dates.tolist())
+        self.assertTrue(pd.isna(audited.at[dates[1], "Close"]))
+        self.assertEqual(audited.at[dates[2], "Day range"], 2)
+        self.assertTrue(pd.isna(audited.at[dates[2], "True range"]))
+        self.assertEqual(audited.at[dates[3], "True range"], 2)
+        self.assertTrue(pd.isna(audited.at[dates[15], "14-bar mean"]))
+        self.assertEqual(audited.at[dates[16], "14-bar mean"], 2)
+        pd.testing.assert_frame_equal(run(full), run(full, expected_sessions=dates), check_exact=True)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            run(full, expected_sessions=dates[:-1])
+
     def test_wilder_retains_shock_after_simple_window_expires_and_reseeds(self):
         run = lesson(39)
         result = run.atr_case().set_index("Stage")
