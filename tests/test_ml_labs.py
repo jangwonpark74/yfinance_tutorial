@@ -498,6 +498,20 @@ class MachineLearningLabs(unittest.TestCase):
             self.assertTrue(np.isfinite(x.at[baseline, "Gain 95% low pp²"]))
         self.assertTrue(pd.isna(x.at["Ridge", "Ridge MSE gain pp²"]))
 
+    def test_pca_can_discard_the_only_predictive_direction(self):
+        module = load(next(EXAMPLES.glob("130_*.py")))
+        report = module.variance_case()
+        reduced = report.loc[report["Components"].eq(3)]
+        full = report.loc[report["Components"].eq(6)]
+        self.assertEqual(reduced["Fictional return bp"].tolist(), [-60, 60])
+        self.assertEqual(full["Fictional return bp"].tolist(), [-60, 60])
+        self.assertTrue(reduced["Training variance kept %"].gt(95).all())
+        np.testing.assert_allclose(full["Training variance kept %"], 100)
+        np.testing.assert_allclose(reduced[module.SCORE], 0, atol=1e-10)
+        self.assertEqual(reduced["Order"].tolist(), [False, False])
+        self.assertEqual(full["Order"].tolist(), [False, True])
+        self.assertTrue((full["Absolute error bp"].to_numpy() < reduced["Absolute error bp"].to_numpy()).all())
+
     def test_calibration_counts_flats_as_non_up_and_empty_bins_as_unknown(self):
         f = prices(120)
         f["SPY"] = np.resize([100.0, 100.0, 110.0], len(f))

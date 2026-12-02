@@ -5,7 +5,7 @@ Do three broad combinations of inputs carry enough information to drive a trade?
 Standardize and rotate the six features into principal components learned in training. Regress returns on just the first three components, then compare the forecast with the fee hurdle.
 Translate the score into a cash allocation after the signal close. Replay the next session using the published USD open and close.
 
-Try two instead of three components. Inspect which high-volume sessions switch from cash to invested.
+Run --variance-case. Two fictional sessions look identical to the first three components, but their next-session returns are opposite. Does keeping all six change the order?
 
 PCA preserves feature variation, not predictability. A low-variance component can contain useful information. A simulated fill is not a broker transaction.
 
@@ -17,8 +17,27 @@ cannot recover discarded directions. Two market days with the same retained coor
 the same forecast even if a discarded feature combination distinguishes them. PCA never
 looked at the return target when choosing its directions, so explaining most feature
 variation need not mean preserving the best signal for trading.
+
+In the worked case, each of three feature pairs usually moves together.
+Most of the training variation comes from those shared moves. Only the
+small difference inside the first pair predicts the fictional next-session
+return. On two new rows, hold the shared moves fixed and reverse that
+difference. The three-component model scores both near zero. The full
+rotation sees the difference and puts only the positive case above the
+fee hurdle.
+
+Both fits use the same 64 training rows, standardization and ridge
+penalty. Compare the displayed training variance with the forecast errors
+on the same two held-out rows. This intentionally constructed example
+illustrates a failure mode, not evidence that six components improve the
+QQQ replay or that the synthetic orders are fills.
 """
 
+import sys
+from itertools import product
+
+import numpy as np
+import pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
@@ -42,10 +61,13 @@ def fetch():
     return tr.bars("QQQ")
 
 
+def fit_components(train, components):
+    model = make_pipeline(StandardScaler(), PCA(n_components=components), Ridge(alpha=25))
+    return model.fit(train[tr.X], train[tr.Y])
+
+
 def decide(train, features):
-    model = make_pipeline(StandardScaler(), PCA(n_components=3), Ridge(alpha=25))
-    model.fit(train[tr.X], train[tr.Y])
-    bp = model.predict(features)
+    bp = fit_components(train, 3).predict(features)
     return bp, bp > tr.HURDLE
 
 
@@ -53,5 +75,39 @@ def explore(frame):
     return tr.replay(frame, decide, SCORE)
 
 
+def variance_case():
+    """Isolate low-variance signal with two held-out synthetic rows."""
+    def paired_inputs(shared, differences):
+        # Each pair moves together except for a small opposite shift.
+        paired = np.stack((shared + differences, shared - differences), axis=-1)
+        return pd.DataFrame(paired.reshape(-1, 6), columns=tr.X)
+
+    grid = np.array(list(product((-1.0, 1.0), repeat=6)))
+    scales = np.array([0.25, 0.20, 0.15])
+    train = paired_inputs(grid[:, :3], grid[:, 3:] * scales)
+    train[tr.Y] = 60 * grid[:, 3]
+
+    # Shared moves are identical, and these rows did not occur in training.
+    candidates = paired_inputs(np.full((2, 3), 0.5), np.array([[-0.25, 0, 0], [0.25, 0, 0]]))
+    outcomes = np.array([-60.0, 60.0])
+    reports = []
+    for count in (3, 6):
+        model = fit_components(train, count)
+        forecasts = model.predict(candidates)
+        reports.append(pd.DataFrame({
+            "Components": count,
+            "Training variance kept %": 100 * model.named_steps["pca"].explained_variance_ratio_.sum(),
+            "Fictional return bp": outcomes,
+            SCORE: forecasts,
+            "Absolute error bp": np.abs(outcomes - forecasts),
+            "Order": forecasts > tr.HURDLE,
+        }))
+    return pd.concat(reports, ignore_index=True)
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--variance-case"]:
+        print(f"Original synthetic teaching data | 64 training rows | hurdle {tr.HURDLE:.3f} bp")
+        print(variance_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)
