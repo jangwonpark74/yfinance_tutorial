@@ -30,6 +30,8 @@ scores and returns across the board, producing pooled IC +0.542857. But within
 each sector IC is −1 and high-minus-low return is −2 percentage points. These
 are two descriptions of the same names, not separate trading simulations. An
 undersized group or one with entirely tied scores or outcomes has no reported IC.
+If a score or forward return is missing, stop rather than silently rank fewer
+names than the frozen roster reports.
 """
 
 import sys
@@ -92,7 +94,8 @@ def sector_fixture():
 def sector_audit(frame):
     if not frame["Asset"].is_unique or frame[["Asset", "Sector"]].isna().any().any():
         raise ValueError("need one sector per paired asset")
-    if not np.isfinite(frame[["Score", "Forward %"]]).all().all():
+    paired = np.isfinite(frame[["Score", "Forward %"]]).fillna(False)
+    if not paired.all().all():
         raise ValueError("need every frozen asset’s score and outcome")
 
     def measure(scope, rows):
