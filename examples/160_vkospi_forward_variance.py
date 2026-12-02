@@ -5,7 +5,7 @@ Keep the VKOSPI quote at its original date. How does the variance priced by Kore
 Pair KRED’s published VKOSPI observations with Naver’s KOSPI 200 cash-index closes, retaining the union of observed dates. Do not substitute the KOSPI Composite, an ETF or US VIX.
 Use only origins with an exact closing observation 30 calendar days later and an intact price path. The student tape checks that path against separate session records. Report unscored origins as well as completed comparisons.
 
-Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing.
+Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing. Then run --overlap-audit to see how often one market move appears in the saved scores.
 
 An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns. When no calendar records are supplied, session coverage is unverified even for scored origins.
 
@@ -26,7 +26,20 @@ is a design exclusion, not a missing quote. If the date is a session but no clos
 arrived, label that as an expected expiry close missing. Neither gets a realized
 variance estimate, and neither is shifted to a different horizon. The tape is not
 an official KRX calendar.
+
+**Worked case: one return appears in eleven scored windows.** The November 27, 2026 capture has 26 scored 30-day windows. Neighboring scored windows share 18 to 21 daily returns.
+The August 5, 2024 return appears in 11 windows. For the July 10 origin alone,
+it contributes 1,113.114 of 1,722.802 annualized squared volatility points, or
+64.61% of realized variance. Count a return by its ending date: a return on
+expiry is included, but a return into the origin is not.
+
+An earliest-expiring selection leaves only two windows with no returns in
+common. That is not an estimate of independent sample size: even disjoint
+windows can share a market regime. This audit neither changes the variance
+scores nor tests whether a falling VKOSPI is a reason to hold stocks.
 """
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -59,13 +72,21 @@ def path_panel(frame):
     return panel.reindex(expected), True
 
 
+def squared_returns(panel):
+    return (100 * np.log(panel['KOSPI 200']).diff()).pow(2)
+
+
+def window_returns(squared, origin, expiry):
+    return squared.loc[(squared.index > origin) & (squared.index <= expiry)]
+
+
 def explore(frame):
     p, scheduled = path_panel(frame)
-    squared = (100 * np.log(p['KOSPI 200']).diff()).pow(2)
+    squared = squared_returns(p)
     rows = []
     for start, quote in p['VKOSPI'].items():
         end = start + pd.Timedelta(days=30)
-        path = squared.loc[(squared.index > start) & (squared.index <= end)]
+        path = window_returns(squared, start, end)
         realized = np.nan
         if pd.isna(quote):
             status = 'no origin quote'
@@ -88,5 +109,53 @@ def explore(frame):
     return pd.DataFrame(rows).astype({'Returns': 'Int64'})
 
 
+def overlap_audit(frame, *, origin, return_date):
+    """Count reuse of return dates across scored windows only."""
+    scored = explore(frame).query("Status == 'scored'").sort_values("Expiry")
+    panel, scheduled = path_panel(frame)
+    squared = squared_returns(panel)
+    windows = {
+        start: window_returns(squared, pd.Timestamp(start), pd.Timestamp(end))
+        for start, end in zip(scored["Origin"], scored["Expiry"])
+    }
+    dates = [set(path.index) for path in windows.values()]
+    adjacent = [len(a & b) for a, b in zip(dates, dates[1:])]
+
+    used, disjoint = set(), 0
+    for window in dates:  # same 30-day length; take the earliest expiry still available
+        if used.isdisjoint(window):
+            disjoint += 1
+            used.update(window)
+
+    focus = pd.Timestamp(return_date)
+    contribution, share = np.nan, np.nan
+    if origin in windows and focus in windows[origin].index:
+        path = windows[origin]
+        contribution = (365 / 30) * path.loc[focus]
+        if path.sum() > 0:
+            share = 100 * path.loc[focus] / path.sum()
+    return pd.DataFrame([{
+        "Calendar basis": "Supplied sessions" if scheduled else "Unverified observed rows",
+        "Scored windows": len(windows),
+        "Min adjacent shared returns": min(adjacent, default=np.nan),
+        "Max adjacent shared returns": max(adjacent, default=np.nan),
+        "Return-disjoint windows": disjoint,
+        "Return date": return_date,
+        "Windows using return": sum(focus in window for window in dates),
+        "Focus origin": origin,
+        "Return contribution pt²": contribution,
+        "Share of focus variance %": share,
+    }])
+
+
 if __name__ == '__main__':
-    lab.run(__file__, fetch, explore, provider=DATA_PROVIDER)
+    if sys.argv[1:] == ['--overlap-audit']:
+        audit, stamp, mode = lab.evaluate(
+            __file__, fetch,
+            lambda frame: overlap_audit(frame, origin='2024-07-10', return_date='2024-08-05'),
+            provider=DATA_PROVIDER,
+        )
+        print(f"{mode} | {stamp} | return reuse is not independent evidence")
+        print(audit.T.to_string(header=False, na_rep='n/a', float_format='{:.3f}'.format))
+    else:
+        lab.run(__file__, fetch, explore, provider=DATA_PROVIDER)
