@@ -19,6 +19,13 @@ six stays fixed. If feature distances tie at the neighbor cutoff, take the earli
 dates before inspecting their outcomes. Choosing a tied neighbor because it later lost more
 would change both the estimated tail and the exposure using the outcome. Six historical
 losses offer little information about shocks unlike any of the neighbors.
+
+Require a usable return for each of the 60 selected dates before ranking
+their returns. A missing return can sort to the end even if the missing
+outcome was the worst loss. Neither dropping that date nor replacing it
+with the next closest one preserves the original neighborhood. Withhold
+the sizing calculation rather than producing a loss estimate from an
+incomplete set.
 """
 
 import numpy as np
@@ -40,15 +47,18 @@ def fetch():
 
 
 def decide(train, features):
-    scaler = StandardScaler().fit(train[tr.X])
-    if len(train) < 60 or not train.index.is_unique:
+    if len(train) < 60 or not train.index.is_unique or train.index.hasnans:
         raise ValueError("need at least 60 distinct training dates")
+    scaler = StandardScaler().fit(train[tr.X])
     search = NearestNeighbors(n_neighbors=len(train)).fit(scaler.transform(train[tr.X]))
     distances, candidates = search.kneighbors(scaler.transform(features))
     # Include the entire cutoff tie before sorting by date and truncating.
     rank = np.lexsort((train.index.to_numpy()[candidates], distances), axis=1)[:, :60]
     indices = np.take_along_axis(candidates, rank, axis=1)
-    tail = np.sort(train[tr.Y].to_numpy()[indices], axis=1)[:, :6].mean(axis=1)
+    outcomes = train[tr.Y].to_numpy(dtype=float, na_value=np.nan)[indices]
+    if not np.isfinite(outcomes).all():
+        raise ValueError("need finite outcomes for all 60 selected neighbors")
+    tail = np.sort(outcomes, axis=1)[:, :6].mean(axis=1)
     return tail, np.minimum(1, 100 / (np.maximum(-tail, 1) + tr.HURDLE))
 
 

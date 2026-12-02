@@ -243,6 +243,24 @@ class MachineLearningLabs(unittest.TestCase):
         train.at[dates[0], tr.Y] = -1200.
         np.testing.assert_allclose(run(train, query)[0], [-2200 / 6] * 2)
 
+    def test_local_tail_refuses_a_missing_return_inside_the_fixed_neighborhood(self):
+        import trade_replay as tr
+
+        dates = pd.date_range("2025-01-02", periods=61).strftime("%Y-%m-%d")
+        train = pd.DataFrame(0., index=dates, columns=tr.X)
+        train[tr.Y] = pd.array([-200.] * 61, dtype="Float64")
+        query = train[tr.X].iloc[:1]
+        run = load(next(EXAMPLES.glob("127_*.py"))).decide
+        for bad in (np.nan, pd.NA, np.inf):
+            corrupt = train.copy()
+            corrupt.at[dates[0], tr.Y] = bad
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "all 60 selected neighbors"):
+                run(corrupt, query)
+        train.at[dates[-1], tr.Y] = pd.NA  # Tied but outside the chosen 60 dates.
+        tail, target = run(train.iloc[::-1], query)
+        np.testing.assert_allclose(tail, [-200])
+        np.testing.assert_allclose(target, [100 / (200 + tr.HURDLE)])
+
     def test_fee_stress_bridge_separates_current_fee_and_path_sizing_effects(self):
         rows = load(next(EXAMPLES.glob("135_*.py"))).fee_bridge_case()
         self.assertEqual(rows["Base shares"].tolist(), [100, 99])
