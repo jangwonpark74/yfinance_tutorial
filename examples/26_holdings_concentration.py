@@ -25,6 +25,10 @@ the ranked total whenever any disclosed weight is unknown, and never treats
 missing weight as a zero-weight position. An explicit zero is still a known
 weight. For this long-only example, reject booleans, impossible fractions and duplicate
 ticker labels rather than choosing one row or double-counting a position.
+Also check the total: two individually plausible weights of 60% and 50%
+cannot describe distinct holdings in this unlevered long-only fund. A missing
+third weight cannot repair the 110% total. Reject the input rather than
+rescaling the numbers or reporting a concentration above 100%.
 """
 
 import sys
@@ -52,6 +56,8 @@ def explore(frame):
     weight = pd.to_numeric(raw_weight, errors="raise")
     if not weight.dropna().between(0, 1).all():
         raise ValueError("disclosed weights must be fractions from zero to one")
+    if weight.sum() > 1 + 1e-9:  # Allow only a small numerical tolerance.
+        raise ValueError("disclosed weights cannot exceed the whole fund")
     rows["Fund weight %"] = 100 * weight
     rows = rows.sort_values("Fund weight %", ascending=False, kind="stable")
     known = rows["Fund weight %"]
