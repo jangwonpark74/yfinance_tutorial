@@ -41,8 +41,8 @@ def decide(b):
     )
 
 
-def explore(frame):
-    return sr.replay(frame, decide)
+def explore(frame, *, expected_sessions=None):
+    return sr.replay(frame, decide, expected_sessions=expected_sessions)
 
 
 if __name__ == "__main__":

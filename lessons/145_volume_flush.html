@@ -1523,8 +1523,8 @@
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
 <p>Divide today’s volume by the median of the preceding 20 volumes, excluding today. Require at least 1.5 times that median and an adjusted-close loss of at least 1.5%.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>145_volume_flush.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>145_volume_flush.py</span></div>
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span></code></pre></div><h3>3. Apply the fixed entry rule; no model is fitted</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>145_volume_flush.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1896,8 +1896,8 @@
     <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">((</span><span class="n">ratio</span> <span class="o">&gt;=</span> <span class="mf">1.5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">drop</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">ratio</span><span class="p">,</span> <span class="s2">"Day return %"</span><span class="p">:</span> <span class="n">r</span><span class="p">})</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">replay</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">decide</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

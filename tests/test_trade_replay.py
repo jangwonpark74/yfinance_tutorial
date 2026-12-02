@@ -17,6 +17,22 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_all_fixed_strategy_labs_enforce_an_independent_calendar_when_supplied(self):
+        from practice_data import practice_frame
+
+        for number in range(136, 151):
+            with self.subTest(lab=number):
+                explore = load(next(EXAMPLES.glob(f"{number}_*.py"))).explore
+                complete = practice_frame(number).sort_values("Date").reset_index(drop=True)
+                schedule = complete.Date.tolist()
+                removed = schedule[len(schedule) // 2]
+                gap = complete.loc[complete.Date.ne(removed)]
+                pd.testing.assert_frame_equal(explore(complete), explore(complete, expected_sessions=schedule))
+                with self.assertRaisesRegex(ValueError, "missing: " + removed):
+                    explore(gap, expected_sessions=schedule)
+                with self.assertRaisesRegex(ValueError, "unexpected: " + schedule[0]):
+                    explore(complete, expected_sessions=schedule[1:])
+
     def test_rolling_fit_checks_classes_after_slicing_history(self):
         module = load(next(EXAMPLES.glob("131_*.py")))
         inputs = pd.DataFrame(np.arange(253 * len(tr.X), dtype=float).reshape(253, -1),

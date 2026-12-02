@@ -66,8 +66,8 @@ def decide(b, *, trend_filter=True):
     return sr.signal(entry, **{SCORE: r, "Above SMA200 %": trend})
 
 
-def explore(frame, *, trend_filter=True):
-    return sr.replay(frame, lambda bars: decide(bars, trend_filter=trend_filter))
+def explore(frame, *, trend_filter=True, expected_sessions=None):
+    return sr.replay(frame, lambda bars: decide(bars, trend_filter=trend_filter), expected_sessions=expected_sessions)
 
 
 def trend_filter_case():

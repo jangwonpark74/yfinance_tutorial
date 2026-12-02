@@ -72,8 +72,8 @@ def decide(b):
     return out
 
 
-def explore(frame):
-    return sr.replay(frame, decide)
+def explore(frame, *, expected_sessions=None):
+    return sr.replay(frame, decide, expected_sessions=expected_sessions)
 
 
 def replay_without_branch(ledger, branch):

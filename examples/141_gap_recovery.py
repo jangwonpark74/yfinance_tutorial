@@ -69,8 +69,8 @@ def decide(b):
     return sr.signal(gap_ok & reclaim_ok, **{SCORE: gap, "Above midpoint USD": reclaim})
 
 
-def explore(frame):
-    return sr.replay(frame, decide)
+def explore(frame, *, expected_sessions=None):
+    return sr.replay(frame, decide, expected_sessions=expected_sessions)
 
 
 def dividend_gap_case():

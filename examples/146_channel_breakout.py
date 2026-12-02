@@ -39,8 +39,9 @@ scheduled session and opens at $106, so the order expires. If Friday's bar
 vanishes, the default next-observed replay can instead match Monday's $104
 open and show a $559.835 profit from an order that should have expired.
 
-For local research, pass expected_sessions to explore with the full,
-independently supplied date list, including the lookback period. The replay
+For local research, all fixed-rule labs (136–150) accept an optional
+expected_sessions list in explore. Supply it independently of the bar file
+and include every session in the input span, including the lookback period. The replay
 rejects missing or unscheduled bars before computing signals or shifting
 orders. A scheduled holiday is not a missing bar. The check does not fetch a
 calendar or certify any fill. The dates use the NYSE Group holiday calendar;
