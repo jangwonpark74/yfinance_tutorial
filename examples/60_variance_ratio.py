@@ -23,6 +23,8 @@ blocks. Recalculate the daily variance using exactly the returns in those blocks
 not the full history or the baseline anchor’s dates. Report both predetermined
 anchors: they share data and are sensitivity checks, not independent tests. A
 ratio is undefined with fewer than two complete blocks or zero daily variance.
+An identical nonzero return each day still has zero variance. Withhold the
+ratio rather than dividing by a tiny rounding error.
 
 The optional reporting case uses a separate population model of monthly excess returns.
 Two strategies each take values of −1% and +3%, with equal stationary
@@ -63,7 +65,9 @@ def variance_ratio(log_returns, offset, horizon=5):
     blocks = days.groupby(np.arange(len(days)) // horizon).sum()
     daily_variance = days.var(ddof=1)
     # With fewer than two blocks pandas leaves sample variance undefined.
-    ratio = blocks.var(ddof=1) / (horizon * daily_variance.where(daily_variance > 0))
+    varying = days.nunique().gt(1)
+    denominator = horizon * daily_variance.where(varying & daily_variance.gt(0))
+    ratio = blocks.var(ddof=1) / denominator
     return ratio, len(blocks)
 
 
