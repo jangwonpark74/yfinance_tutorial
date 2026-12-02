@@ -126,6 +126,30 @@ class TailRiskLabs(unittest.TestCase):
         self.assertEqual(audit["Total placements"].tolist(), [4845, 4845])
         np.testing.assert_allclose(audit["At least this many %"], [100, 1700 / 4845])
 
+    def test_missing_session_can_create_a_false_breach_cluster(self):
+        cluster = lesson(156)
+        complete, calendar = cluster.missing_session_prices()
+        table = cluster.missing_session_case()
+        self.assertEqual(table["Hit tape"].tolist(), ["1010", "1010", "110", "110"])
+        self.assertEqual(table["Adjacent pairs"].tolist(), [0, 0, 1, 1])
+        self.assertEqual(table["Thursday forecast as of"].tolist(),
+                         ["2024-01-03", "2024-01-03", "2024-01-02", "2024-01-02"])
+        np.testing.assert_allclose(table["Thursday loss %"], 5.)
+        gapped = complete.loc[complete.Date.ne("2024-01-03")]
+        unexpected = complete.copy()
+        unexpected.loc[unexpected.Date.eq("2024-01-03"), "Date"] = "2024-01-01"
+        no_warmup_close = complete.iloc[1:]
+        for number in (154, 155, 156, 157):
+            query = lesson(number).explore
+            with self.subTest(lab=number):
+                pd.testing.assert_frame_equal(query(complete), query(complete, expected_sessions=calendar))
+                with self.assertRaisesRegex(ValueError, "missing: 2024-01-03"):
+                    query(gapped, expected_sessions=calendar)
+                with self.assertRaisesRegex(ValueError, "unexpected: 2024-01-01"):
+                    query(unexpected, expected_sessions=calendar)
+                with self.assertRaisesRegex(ValueError, "missing: " + calendar[0]):
+                    query(no_warmup_close, expected_sessions=calendar)
+
     def test_discrete_var_ties_bracket_nominal_tail_probability(self):
         result = load(next(EXAMPLES.glob("156_*.py"))).cutoff_case().iloc[0]
         self.assertEqual(result["VaR %"], 6)

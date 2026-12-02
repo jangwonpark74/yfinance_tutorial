@@ -45,6 +45,20 @@ def daily_panel(frame):
     return frame.set_index('Date').sort_index()
 
 
+def require_session_schedule(frame, expected_sessions):
+    """Require an exact match to a caller-supplied calendar for the entire input."""
+    observed = daily_panel(frame).index
+    expected = daily_panel(pd.DataFrame({"Date": expected_sessions})).index
+    missing = expected.difference(observed)
+    unexpected = observed.difference(expected)
+    if len(missing) or len(unexpected):
+        details = []
+        for label, dates in (("missing", missing), ("unexpected", unexpected)):
+            if len(dates):
+                details.append(f"{len(dates)} {label}: {', '.join(dates[:3])}")
+        raise ValueError("bar dates do not match supplied session schedule (" + "; ".join(details) + ")")
+
+
 def usable_prices(prices):
     """For these stock, ETF and FX series, retain the grid but exclude unusable levels."""
     return prices.where(prices.gt(0) & prices.lt(float('inf')))
