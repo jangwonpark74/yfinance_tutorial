@@ -26,6 +26,13 @@ class VolatilityLabs(unittest.TestCase):
         with self.assertRaises(ValueError):
             lesson(158).explore(sample.assign(**{'^VIX': [20., np.inf, 10.]}))
 
+    def test_vix_move_scale_does_not_determine_probability_inside_it(self):
+        report = lesson(158).range_case()
+        np.testing.assert_allclose(report["30d SD %"], [20 * np.sqrt(30 / 365)] * 2)
+        np.testing.assert_allclose(report["Nonzero move %"],
+                                   20 * np.sqrt(30 / 365) / np.sqrt([.5, .1]))
+        self.assertEqual(report["Inside one SD %"].tolist(), [50., 90.])
+
     def test_flat_intraday_ranges_can_hide_overnight_risk_and_a_missing_close_breaks_the_window(self):
         # All the variation occurs between sessions, without any intraday range.
         close = np.ones(22) * 100
