@@ -243,6 +243,26 @@ class MachineLearningLabs(unittest.TestCase):
         train.at[dates[0], tr.Y] = -1200.
         np.testing.assert_allclose(run(train, query)[0], [-2200 / 6] * 2)
 
+    def test_payoff_fit_cannot_count_an_unknown_return_as_a_non_up_day(self):
+        import trade_replay as tr
+
+        run = load(next(EXAMPLES.glob("124_*.py"))).decide
+        train = pd.DataFrame(0., index=range(4), columns=tr.X)
+        query = train[tr.X].iloc[:1]
+        train[tr.Y] = [45., 45., -30., np.nan]
+        with self.assertRaisesRegex(ValueError, "finite training returns"):
+            run(train, query)
+        for bad in (pd.NA, np.inf, -np.inf):
+            train[tr.Y] = pd.array([45., 45., -30., bad], dtype="Float64")
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "finite training returns"):
+                run(train, query)
+        train[tr.Y] = [45., 45., -30., 0.]
+        score, order = run(train, query)
+        np.testing.assert_allclose(score, [15.])
+        self.assertTrue(order.item())
+        with self.assertRaisesRegex(ValueError, "both up and non-up"):
+            run(train.iloc[:2], query)
+
     def test_local_tail_refuses_a_missing_return_inside_the_fixed_neighborhood(self):
         import trade_replay as tr
 
