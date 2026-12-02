@@ -26,6 +26,12 @@ range. Today's range can still be calculated from its valid high and low and
 yesterday's usable close; today's close is not one of those inputs. A missing
 high or low does not by itself invalidate an otherwise usable close.
 
+The previous observed close may not be the previous scheduled close.
+Pass an independent exchange calendar as expected_sessions to retain
+missing sessions as blank rows. The next day's high-minus-low is still
+known, but true range is unavailable until a usable scheduled prior
+close is present again. Omit exchange closures from that calendar.
+
 The optional comparison seeds Wilder's 14-bar average with the same first 14 complete
 true ranges as the simple mean. Each later value is \(\frac{13\,\mathrm{ATR}_{t-1}+\mathrm{TR}_t}{14}\). After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
 Thirteen quiet bars later the simple average is still $3. The next quiet bar removes the
@@ -48,8 +54,14 @@ def fetch():
     return lab.dated(lab.check(bars)[["High", "Low", "Close"]])
 
 
-def range_table(frame):
-    frame = lab.daily_panel(frame).reset_index()
+def range_table(frame, *, expected_sessions=None):
+    daily = lab.daily_panel(frame)
+    if expected_sessions is not None:
+        schedule = lab.daily_panel(pd.DataFrame({"Date": expected_sessions})).index
+        if not daily.index.isin(schedule).all():
+            raise ValueError("observed bar lies outside the supplied schedule")
+        daily = daily.reindex(schedule)
+    frame = daily.reset_index()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
     high, low, close = (prices[col] for col in ("High", "Low", "Close"))
     contradicts_bar = (close.gt(high).fillna(False) | close.lt(low).fillna(False))
@@ -69,8 +81,8 @@ def range_table(frame):
     return frame
 
 
-def explore(frame):
-    return range_table(frame).tail(6)
+def explore(frame, *, expected_sessions=None):
+    return range_table(frame, expected_sessions=expected_sessions).tail(6)
 
 
 def wilder_14(ranges):
