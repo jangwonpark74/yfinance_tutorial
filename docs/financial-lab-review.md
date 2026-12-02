@@ -1702,7 +1702,7 @@ If you expect SPY to finish in a range, selling two options brings in premium. H
 
 **Financial cross-check:** Read the loss beyond each long strike. Use the larger of the two actual wing widths, not their sum, and subtract the fee-adjusted credit to reconcile the worst modeled loss.
 
-**Limit:** The credit and maximum loss are for one intact package held to expiry, not guaranteed fills or margin requirements. Early assignment, pin risk and legging can leave a stock position; dividends, financing, exercise and exit fees are excluded.
+**Limit:** Run --pin-case to trace the separate stock position that can remain after assignment. The plotted credit and maximum loss apply to one intact package at expiry, not guaranteed fills or margin requirements. Early assignment, pin risk and legging can leave a stock position; dividends, financing, exercise and exit fees are excluded.
 
 ### 165. What upside pays for a protective collar on 100 SPY shares?
 
