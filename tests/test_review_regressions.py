@@ -786,6 +786,29 @@ class ReviewRegressions(unittest.TestCase):
             with self.subTest(column=column):
                 self.assertTrue(pd.isna(week[column]))
 
+    def test_weekly_counts_invalid_rows_but_withholds_bad_prices_or_volume(self):
+        run = lesson(4).explore
+        dates = ["2025-01-06", "2025-01-07", "2025-01-08"]
+        bars = pd.DataFrame({
+            "Date": dates, "Open": [100., 100., 101.], "High": [102., 103., 102.],
+            "Low": [99., 98., 100.], "Close": [101., 102., 101.], "Volume": [100, 0, 200],
+        })
+        prices = ["Open", "High", "Low", "Close"]
+        bad_range = bars.assign(High=[102., 99., 102.], Low=[99., 101., 100.])
+        week = run(bad_range, expected=dates).iloc[0]
+        self.assertEqual(week["Session coverage"], "Complete dates")
+        self.assertEqual(week["Sessions"], 3)
+        self.assertTrue(week[prices].isna().all())
+        self.assertEqual(week["Volume"], 300)
+        out_of_range = bars.assign(Open=[100., 104., 101.])
+        self.assertTrue(run(out_of_range).iloc[0][prices].isna().all())
+        for invalid in (-1, .5, float("inf"), None):
+            with self.subTest(volume=invalid):
+                week = run(bars.assign(Volume=[100, invalid, 200])).iloc[0]
+                self.assertEqual(week[prices].tolist(), [100, 103, 98, 101])
+                self.assertTrue(pd.isna(week["Volume"]))
+        self.assertEqual(run(bars).iloc[0]["Volume"], 300)
+
     def test_weekly_intro_uses_first_last_extrema_and_total(self):
         frame = pd.DataFrame({
             "Date": ["2025-01-08", "2025-01-06", "2025-01-07"],

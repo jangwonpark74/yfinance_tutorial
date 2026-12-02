@@ -4,7 +4,7 @@ How would you summarize several trading sessions without losing the high or low?
 
 Start with daily MSFT bars. Sort them by date and group them into Friday-ending weeks.
 For each week, take the first open, highest high, lowest low, last close and total volume.
-Count the daily rows separately so a missing price does not disappear from the session count.
+Count the daily rows separately from the usable prices and volumes.
 
 Start with the first week in the saved input. Find its highest daily High and check it against the weekly High.
 Then try the optional coverage case: can four observed bars be enough for one week but not another?
@@ -19,6 +19,13 @@ close are endpoints, so averaging the daily closes would answer a different ques
 four-session holiday week, 100 shares each day means 400 shares, not weaker daily activity
 than a five-session week at the same pace. The Friday label names a bucket; it need not be a
 trading date.
+
+A row can be present without being usable. Suppose a daily High is $99 and its
+Low is $101. That range is impossible, so the weekly price fields stay blank
+rather than combining inconsistent daily prices. Keep the session in the count
+and total volume independently if each daily volume is a nonnegative whole
+number. Zero is a reported count; a negative, fractional or missing count is
+not zero. A missing price by itself withholds only its own weekly field.
 
 **Optional: check which sessions should be present.** Run `python examples/04_weekly_bars.py --coverage-case`. The fictional schedule has
 four planned sessions in one week and five in the next. Four bars complete the first
@@ -62,12 +69,25 @@ def fetch():
     return lab.dated(bars[["Open", "High", "Low", "Close", "Volume"]])
 
 
+def clean_daily_fields(daily):
+    """Treat unusable fields as blank without removing their session rows."""
+    price_fields = ["Open", "High", "Low", "Close"]
+    prices = lab.usable_prices(daily[price_fields].apply(pd.to_numeric, errors="coerce"))
+    high, low = prices["High"], prices["Low"]
+    endpoints = prices[["Open", "Close"]]
+    below_low = endpoints.lt(low, axis=0).any(axis=1)
+    above_high = endpoints.gt(high, axis=0).any(axis=1)
+    inconsistent = high.lt(low) | below_low | above_high
+    prices.loc[inconsistent] = float("nan")
+    return prices.assign(Volume=lab.whole_counts(daily["Volume"]))
+
+
 def explore(frame, expected=None):
     """Summarize observed daily bars into one row per Friday-ending week."""
     if expected is not None:
         return audit_schedule(frame, expected)
 
-    daily = lab.daily_panel(frame)
+    daily = clean_daily_fields(lab.daily_panel(frame))
     daily.index = pd.to_datetime(daily.index)
     weeks = daily.resample("W-FRI")
     weekly = weeks.agg({
@@ -79,7 +99,7 @@ def explore(frame, expected=None):
     })
 
     session_count = weeks.size()
-    # These aggregations skip missing values. Keep a field only if every daily row supplies it.
+    # These aggregations skip blank values. Keep a field only if every daily row supplies it.
     for field in weekly:
         values_in_week = weeks[field].count()
         weekly[field] = weekly[field].where(values_in_week == session_count)
