@@ -831,6 +831,20 @@ class ReviewRegressions(unittest.TestCase):
         self.assertTrue(rows.loc["Infinite"].isna().all())
         self.assertTrue(mod.explore(raw.drop(columns="SPY"))["Tilt pp"].isna().all())
 
+    def test_sector_tilt_rejects_out_of_range_allocations_but_not_valid_underweights(self):
+        raw = pd.DataFrame({
+            "Sector": ["Over 100%", "Negative weight", "Underweight", "Full vs zero"],
+            "SPY": [0.20, -0.05, 0.20, 1],
+            "QQQ": [1.20, 0.15, 0.10, 0],
+        }).astype({"SPY": "Float64", "QQQ": "Float64"})
+        rows = lesson(27).explore(raw).set_index("Sector")
+        self.assertEqual(rows.at["Over 100%", "SPY %"], 20)
+        self.assertTrue(rows.loc["Over 100%", ["QQQ %", "Tilt pp"]].isna().all())
+        self.assertEqual(rows.at["Negative weight", "QQQ %"], 15)
+        self.assertTrue(rows.loc["Negative weight", ["SPY %", "Tilt pp"]].isna().all())
+        self.assertEqual(rows.at["Underweight", "Tilt pp"], -10)
+        self.assertEqual(rows.at["Full vs zero", "Tilt pp"], -100)
+
     def test_nearest_call_strikes_never_fill_with_missing_or_invalid_strikes(self):
         from types import SimpleNamespace
         from unittest.mock import patch

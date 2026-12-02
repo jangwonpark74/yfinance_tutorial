@@ -18,7 +18,10 @@ benchmark weight). The subtraction answers how many cents per invested dollar ar
 reallocated. It does not attribute performance: that also depends on sector returns and which
 securities each fund held inside the sector. A reported 0% is a real input, but a blank or a
 malformed weight is not zero. If either side is unusable, show the other side if known and
-leave the tilt blank.
+leave the tilt blank. These long-only allocation weights are fractions from
+zero through one. A negative tilt can be valid; a negative allocation
+weight or a reported fraction above one is outside this comparison. Do not
+guess whether an out-of-range value was supplied in percentage units.
 
 The fictional attribution case starts with 30% technology in the fund versus
 20% in the benchmark. The rest is invested in a second sector. Both portfolios
@@ -52,7 +55,6 @@ https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-repo
 
 import sys
 
-import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -81,9 +83,9 @@ def explore(frame):
 
 
 def numeric_weights(raw):
-    """Parse reported fractions without turning booleans into exposures."""
+    """Keep only usable long-only fund weights in fractional units."""
     fractions = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce").astype(float)
-    return fractions.where(np.isfinite(fractions))
+    return fractions.where(fractions.between(0, 1))
 
 
 def allocation_case():
