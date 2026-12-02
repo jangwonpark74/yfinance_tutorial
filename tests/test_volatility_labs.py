@@ -102,6 +102,35 @@ class VolatilityLabs(unittest.TestCase):
         sample.loc[1, 'KOSPI 200'] = np.nan
         self.assertEqual(run(sample).iloc[0]['Status'], 'incomplete price path')
 
+    def test_vkospi_overlap_counts_shared_returns_not_shared_boundary_prices(self):
+        audit = lesson(160).overlap_audit
+        dates = pd.bdate_range('2024-06-03', end='2024-08-02').strftime('%Y-%m-%d')
+        origins = ['2024-06-03', '2024-06-04', '2024-07-03']
+        tape = pd.DataFrame({
+            'Date': dates, 'KOSPI 200': np.where(dates >= '2024-07-03', 100 * np.exp(.02), 100.),
+            'VKOSPI': np.where(dates.isin(origins), 20., np.nan),
+        })
+        focus = dict(origin='2024-06-03', return_date='2024-07-03')
+        row = audit(tape.iloc[::-1], **focus).iloc[0]
+        self.assertEqual(row["Scored windows"], 3)
+        self.assertEqual(row["Windows using return"], 2)
+        self.assertEqual(row["Return-disjoint windows"], 2)
+        self.assertEqual(row["Min adjacent shared returns"], 1)
+        self.assertEqual(row["Max adjacent shared returns"], 21)
+        self.assertAlmostEqual(row["Return contribution pt²"], 365 / 30 * 4)
+        self.assertAlmostEqual(row["Share of focus variance %"], 100.)
+        no_share = audit(tape, origin='2024-07-03', return_date='2024-07-03').iloc[0]
+        self.assertTrue(pd.isna(no_share["Share of focus variance %"]))
+        zero = audit(tape, origin='2024-07-03', return_date='2024-07-04').iloc[0]
+        self.assertEqual(zero["Return contribution pt²"], 0.)
+        self.assertTrue(pd.isna(zero["Share of focus variance %"]))
+        tape.loc[tape.Date.eq('2024-06-12'), "KOSPI 200"] = np.nan
+        incomplete = audit(tape, **focus).iloc[0]
+        self.assertEqual(incomplete["Scored windows"], 1)
+        self.assertEqual(incomplete["Windows using return"], 0)
+        self.assertTrue(pd.isna(incomplete["Min adjacent shared returns"]))
+        self.assertTrue(pd.isna(incomplete["Share of focus variance %"]))
+
     def test_forward_variance_keeps_a_session_that_both_price_sources_omit(self):
         from examples.practice_data import practice_frame
 

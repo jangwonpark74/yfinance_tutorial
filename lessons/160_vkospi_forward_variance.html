@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Did the KOSPI 200 realize the variance priced by VKOSPI?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>An investor buying protection pays a price set before the coming month has happened. To judge how much movement was priced, keep the Korean option-market quote from that date and watch what the matching KOSPI 200 cash index actually does afterward.</p><p><strong>How to read this example.</strong> A positive variance gap means the option-implied variance exceeded this later close-based proxy; a negative gap means the path was rougher than the quote implied. A market can return to its starting level after large swings. The gap is not the profit on an option trade.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Subtract realized variance, not realized volatility, from the squared origin quote. Deleting an expected interior close withholds the realized leg in the student tape; a scheduled closure does not. A blank gap is not a perfect forecast.</p></section>
-<section id="theory"><h2>How the example works</h2><p>VKOSPI summarizes roughly one month of variance priced through KOSPI 200 options. Compare like with like: square the quote in volatility points, rather than subtracting a standard deviation from a variance. The realized proxy is <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>365</mn></mrow><mrow><mn>30</mn></mrow></mfrac><munder><mo>&#x02211;</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>100</mn><mi>log</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><mrow><msub><mi>P</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{365}{30}\sum_i\left[100\log\!\left(\frac{P_i}{P_{i-1}}\right)\right]^2</annotation></semantics></math> over returns after the origin through expiry. Do not demean those returns or include the move into the origin. This annualization is tied to the actual 30-calendar-day interval, not to an assumed number of trading sessions.</p><p>For a hypothetical quote of 20 and just one nonzero 2% log return, implied variance is 400 squared points, realized variance is 48.667 and the gap is +351.333. The entire future path is needed to know that gap; at the origin, only 400 is observable. A positive gap on a single path is not the difference between two conditional expectations. Requiring a close on the exact expiry also changes the set of origins studied.</p><p>The student tape contains separate <code>session</code> and <code>observation</code> rows. A scheduled session still exists if both price sources omit it. The fictional calendar excludes June 6; the intact 30-day path has 21 returns, including a jump from 100 to 110 and a reversal to 100. Deleting the June 4 close can hide both moves if you difference only observed rows. Reindexing to the supplied calendar preserves the gap and withholds realized variance rather than treating it as zero. An exact expiry that falls on a scheduled closure is a design exclusion, not a missing quote. If the date is a session but no close arrived, label that as an expected expiry close missing. Neither gets a realized variance estimate, and neither is shifted to a different horizon. The tape is not an official KRX calendar.</p></section>
+<section id="theory"><h2>How the example works</h2><p>VKOSPI summarizes roughly one month of variance priced through KOSPI 200 options. Compare like with like: square the quote in volatility points, rather than subtracting a standard deviation from a variance. The realized proxy is <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>365</mn></mrow><mrow><mn>30</mn></mrow></mfrac><munder><mo>&#x02211;</mo><mi>i</mi></munder><msup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>100</mn><mi>log</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow><mrow><msub><mi>P</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{365}{30}\sum_i\left[100\log\!\left(\frac{P_i}{P_{i-1}}\right)\right]^2</annotation></semantics></math> over returns after the origin through expiry. Do not demean those returns or include the move into the origin. This annualization is tied to the actual 30-calendar-day interval, not to an assumed number of trading sessions.</p><p>For a hypothetical quote of 20 and just one nonzero 2% log return, implied variance is 400 squared points, realized variance is 48.667 and the gap is +351.333. The entire future path is needed to know that gap; at the origin, only 400 is observable. A positive gap on a single path is not the difference between two conditional expectations. Requiring a close on the exact expiry also changes the set of origins studied.</p><p>The student tape contains separate <code>session</code> and <code>observation</code> rows. A scheduled session still exists if both price sources omit it. The fictional calendar excludes June 6; the intact 30-day path has 21 returns, including a jump from 100 to 110 and a reversal to 100. Deleting the June 4 close can hide both moves if you difference only observed rows. Reindexing to the supplied calendar preserves the gap and withholds realized variance rather than treating it as zero. An exact expiry that falls on a scheduled closure is a design exclusion, not a missing quote. If the date is a session but no close arrived, label that as an expected expiry close missing. Neither gets a realized variance estimate, and neither is shifted to a different horizon. The tape is not an official KRX calendar.</p><p><strong>Worked case: one return appears in eleven scored windows.</strong> The November 27, 2026 capture has 26 scored 30-day windows. Neighboring scored windows share 18 to 21 daily returns. The August 5, 2024 return appears in 11 windows. For the July 10 origin alone, it contributes 1,113.114 of 1,722.802 annualized squared volatility points, or 64.61% of realized variance. Count a return by its ending date: a return on expiry is included, but a return into the origin is not.</p><p>An earliest-expiring selection leaves only two windows with no returns in common. That is not an estimate of independent sample size: even disjoint windows can share a market regime. This audit neither changes the variance scores nor tests whether a falling VKOSPI is a reason to hold stocks.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>VKOSPI (V-KOSPI 200)</dt><dd>The volatility index derived from KOSPI 200 options. KRVKOSPI identifies the published series at KRED; KPI200 identifies the cash price index at Naver.</dd><dt>Realized variance proxy</dt><dd>Sum squared close-to-close log returns in percentage units over the subsequent window. A reversal does not undo the squared move that came before it.</dd><dt>Squared volatility points (pt²)</dt><dd>The unit after squaring a volatility quote stated in percent. A level of 20 implies 400 pt², or 0.04 in squared decimal-return units.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 160</p>
@@ -414,11 +414,11 @@
 26
 27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">squared</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s1">'KOSPI 200'</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">squared</span> <span class="o">=</span> <span class="n">squared_returns</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">squared</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">end</span><span class="p">)]</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
         <span class="n">realized</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">quote</span><span class="p">):</span>
             <span class="n">status</span> <span class="o">=</span> <span class="s1">'no origin quote'</span>
@@ -595,7 +595,67 @@
 60
 61
 62
-63</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
@@ -627,13 +687,21 @@
     <span class="k">return</span> <span class="n">panel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="kc">True</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">squared_returns</span><span class="p">(</span><span class="n">panel</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">panel</span><span class="p">[</span><span class="s1">'KOSPI 200'</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">expiry</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">squared</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">origin</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">expiry</span><span class="p">)]</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">squared</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s1">'KOSPI 200'</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">squared</span> <span class="o">=</span> <span class="n">squared_returns</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">squared</span><span class="o">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">squared</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">end</span><span class="p">)]</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
         <span class="n">realized</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">quote</span><span class="p">):</span>
             <span class="n">status</span> <span class="o">=</span> <span class="s1">'no origin quote'</span>
@@ -656,9 +724,57 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s1">'Returns'</span><span class="p">:</span> <span class="s1">'Int64'</span><span class="p">})</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">overlap_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">return_date</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Count reuse of return dates across scored windows only."""</span>
+    <span class="n">scored</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"Status == 'scored'"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Expiry"</span><span class="p">)</span>
+    <span class="n">panel</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">squared</span> <span class="o">=</span> <span class="n">squared_returns</span><span class="p">(</span><span class="n">panel</span><span class="p">)</span>
+    <span class="n">windows</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">start</span><span class="p">:</span> <span class="n">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">end</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">scored</span><span class="p">[</span><span class="s2">"Origin"</span><span class="p">],</span> <span class="n">scored</span><span class="p">[</span><span class="s2">"Expiry"</span><span class="p">])</span>
+    <span class="p">}</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">windows</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+    <span class="n">adjacent</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="mi">1</span><span class="p">:])]</span>
+
+    <span class="n">used</span><span class="p">,</span> <span class="n">disjoint</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">:</span>  <span class="c1"># same 30-day length; take the earliest expiry still available</span>
+        <span class="k">if</span> <span class="n">used</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">window</span><span class="p">):</span>
+            <span class="n">disjoint</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">used</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">window</span><span class="p">)</span>
+
+    <span class="n">focus</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">return_date</span><span class="p">)</span>
+    <span class="n">contribution</span><span class="p">,</span> <span class="n">share</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">if</span> <span class="n">origin</span> <span class="ow">in</span> <span class="n">windows</span> <span class="ow">and</span> <span class="n">focus</span> <span class="ow">in</span> <span class="n">windows</span><span class="p">[</span><span class="n">origin</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">windows</span><span class="p">[</span><span class="n">origin</span><span class="p">]</span>
+        <span class="n">contribution</span> <span class="o">=</span> <span class="p">(</span><span class="mi">365</span> <span class="o">/</span> <span class="mi">30</span><span class="p">)</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">focus</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">share</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">focus</span><span class="p">]</span> <span class="o">/</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
+        <span class="s2">"Calendar basis"</span><span class="p">:</span> <span class="s2">"Supplied sessions"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"Unverified observed rows"</span><span class="p">,</span>
+        <span class="s2">"Scored windows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">),</span>
+        <span class="s2">"Min adjacent shared returns"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+        <span class="s2">"Max adjacent shared returns"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+        <span class="s2">"Return-disjoint windows"</span><span class="p">:</span> <span class="n">disjoint</span><span class="p">,</span>
+        <span class="s2">"Return date"</span><span class="p">:</span> <span class="n">return_date</span><span class="p">,</span>
+        <span class="s2">"Windows using return"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">focus</span> <span class="ow">in</span> <span class="n">window</span> <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">),</span>
+        <span class="s2">"Focus origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span>
+        <span class="s2">"Return contribution pt²"</span><span class="p">:</span> <span class="n">contribution</span><span class="p">,</span>
+        <span class="s2">"Share of focus variance %"</span><span class="p">:</span> <span class="n">share</span><span class="p">,</span>
+    <span class="p">}])</span>
+
+
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--overlap-audit'</span><span class="p">]:</span>
+        <span class="n">audit</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span>
+            <span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span>
+            <span class="k">lambda</span> <span class="n">frame</span><span class="p">:</span> <span class="n">overlap_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s1">'2024-07-10'</span><span class="p">,</span> <span class="n">return_date</span><span class="o">=</span><span class="s1">'2024-08-05'</span><span class="p">),</span>
+            <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">stamp</span><span class="si">}</span><span class="s2"> | return reuse is not independent evidence"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s1">'n/a'</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.3f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing. Then run --overlap-audit to see how often one market move appears in the saved scores.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>An ex-post implied-minus-realized variance gap is neither a directly tradable profit nor proof of a variance risk premium. Daily closes miss intraday variation; adjacent origins usually share most of their future returns. When no calendar records are supplied, session coverage is unverified even for scored origins.</p></section></div>
 <p>Reference: <a class="" href="https://kred.dev/en/series/KRVKOSPI">[25] KRED, published V-KOSPI 200 series (KRVKOSPI)</a> · <a class="" href="https://m.stock.naver.com/domestic/index/KPI200/total">[27] Naver Finance, KOSPI 200 price index (KPI200)</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/159_kospi_realized_range.html">← What does the daily range miss about KOSPI volatility?</a><a class="" href="../lessons/161_vix_at_seoul_close.html">Next: Which US VIX close was known when Seoul closed? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
