@@ -5,7 +5,7 @@ What changes if a dip buyer waits for evidence of recovery instead of buying the
 Build a 20-session lower band at the rolling mean minus two sample standard deviations, including each day’s close. Trigger only when yesterday closed below its own band and today closes back at or above today’s band.
 If the rule qualifies at the close, request whole shares for the next opening auction; otherwise stay in cash. Exit any fill at that session’s close.
 
-Compare the first re-entry with the earlier below-band session. Which part of the rebound has already happened before an order can be submitted?
+Run --flat-case. Can four identical $97 closes trigger a re-entry even though the price never rebounds?
 
 A moving band can fall toward price. A re-entry does not necessarily mean the price rose.
 
@@ -16,7 +16,20 @@ including that day’s close. Re-entry means yesterday’s close was below yeste
 today’s close is at or above today’s band. Even an unchanged price can re-enter if the band
 drops far enough. The two-standard-deviation construction is a moving reference for this
 rule, not a claim that exactly 95% of future stock prices lie between the bands.
+
+Start with 20 fictional closes at $100, then four closes at $97. By the
+third $97 close the band is about $97.352, so price is still below it.
+On the fourth day the close is unchanged, but the band falls to $96.938.
+The rule now signals entry. A rule that also required a higher close would
+stay in cash. Run --flat-case to compare both on the same closes.
+
+This separates crossing a moving reference from a price rebound. It says
+nothing about whether the next opening order fills or makes money.
 """
+
+import sys
+
+import pandas as pd
 
 import lab
 import strategy_replay as sr
@@ -34,10 +47,14 @@ def fetch():
     return tr.bars("SPY")
 
 
+def lower_band(close):
+    window = close.rolling(20)
+    return window.mean() - 2 * window.std()
+
+
 def decide(b):
     c = b["Adj Close"]
-    w = c.rolling(20)
-    lower = w.mean() - 2 * w.std()
+    lower = lower_band(c)
     dist = 100 * (c / lower.where(lower > 0) - 1)
     prev = dist.shift()
     return sr.signal(
@@ -49,5 +66,24 @@ def explore(frame):
     return sr.replay(frame, decide)
 
 
+def flat_case():
+    """Show the band crossing an unchanged close on original teaching data."""
+    close = pd.Series([100.0] * 20 + [97.0] * 4)
+    state = decide(pd.DataFrame({"Adj Close": close}))["Rule state"]
+    change = close.diff()
+    return pd.DataFrame({
+        "Day at USD 97": range(1, 5),
+        "Close USD": close.tail(4).to_numpy(),
+        "Close change USD": change.tail(4).to_numpy(),
+        "Lower band USD": lower_band(close).tail(4).to_numpy(),
+        "Band rule": state.tail(4).to_numpy(),
+        "Band and higher close": state.eq("Enter").where(change.gt(0), False).tail(4).to_numpy(),
+    })
+
+
 if __name__ == "__main__":
-    lab.run(__file__, fetch, explore)
+    if sys.argv[1:] == ["--flat-case"]:
+        print("Original synthetic teaching data | signal checks only, no execution")
+        print(flat_case().to_string(index=False, float_format="{:.3f}".format))
+    else:
+        lab.run(__file__, fetch, explore)

@@ -123,6 +123,15 @@ class TradeReplay(unittest.TestCase):
         np.testing.assert_allclose(audit[module.SCORE], [-1.510753123, -1.435011428])
         self.assertEqual(audit["Signal"].tolist(), ["Enter", "Cash"])
 
+    def test_lower_band_can_reenter_at_an_unchanged_close(self):
+        module = load(next(EXAMPLES.glob("139_*.py")))
+        rows = module.flat_case()
+        self.assertEqual(rows["Close USD"].tolist(), [97] * 4)
+        self.assertEqual(rows["Close change USD"].tolist(), [-3, 0, 0, 0])
+        np.testing.assert_allclose(rows["Lower band USD"].iloc[-2:], [97.351914709, 96.937651955])
+        self.assertEqual(rows["Band rule"].tolist(), ["Cash", "Cash", "Cash", "Enter"])
+        self.assertFalse(rows["Band and higher close"].any())
+
     def test_first_confirmed_streak_distinguishes_warmup_and_overlapping_entries(self):
         module = load(next(EXAMPLES.glob("138_*.py")))
         tape = pd.DataFrame({"Adj Close": [100, 99, 98, 97, 96]})
