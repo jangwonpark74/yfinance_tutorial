@@ -3,13 +3,16 @@ import numpy as np
 import pandas as pd
 
 import lab
+from trade_replay import require_session_schedule
 
 PRICES = ['Open', 'Close', 'Adj Close']
 FEATURES = ['Trailing 1d bp', 'Trailing 5d bp', 'Trailing 20d vol bp']
 
 
-def panel(frame):
+def panel(frame, *, expected_sessions=None):
     """Index by signal close t. Only the three trailing columns may enter a model."""
+    if expected_sessions is not None:
+        require_session_schedule(frame, expected_sessions)
     p = lab.daily_panel(frame)[PRICES].astype(float)
     if len(p) < 2 or not (np.isfinite(p) & p.gt(0)).all().all():
         raise ValueError('need at least two complete, positive, finite price bars')

@@ -209,6 +209,25 @@ class TradeReplay(unittest.TestCase):
         self.assertTrue(pd.isna(rows.at[2, "Shares"]))
         self.assertIn("1 missing: 2025-06-20", rows.at[2, "Date check"])
 
+    def test_holding_period_schedule_prevents_wrong_training_label_dates(self):
+        lesson = load(next(EXAMPLES.glob("151_*.py")))
+        prices, expected = lesson.label_date_fixture()
+        pd.testing.assert_frame_equal(lesson.explore(prices), lesson.explore(prices, expected_sessions=expected))
+        rows, refusal = lesson.label_date_case()
+        self.assertEqual(rows["Trade date"].tolist(), ["2025-01-07", "2025-01-08"])
+        np.testing.assert_allclose(rows["Adjusted overnight bp"], [100, 300])
+        np.testing.assert_allclose(rows["Next adjusted bp"], [-100, 400])
+        np.testing.assert_allclose(rows["Session bp"], [-198.01980198, 97.08737864])
+        self.assertIn("1 missing: 2025-01-07", refusal)
+        incomplete = prices.iloc[::2]
+        for number in (151, 152, 153):
+            with self.subTest(number=number):
+                module = load(next(EXAMPLES.glob(f"{number}_*.py")))
+                with self.assertRaisesRegex(ValueError, "1 missing: 2025-01-07"):
+                    module.explore(incomplete, expected_sessions=expected)
+                with self.assertRaisesRegex(ValueError, "1 unexpected: 2025-01-07"):
+                    module.explore(prices, expected_sessions=expected[::2])
+
     def test_independent_session_schedule_refuses_missing_and_unscheduled_bars(self):
         labels = ["2025-01-07", "2025-01-08", "2025-01-09"]
         bars = pd.DataFrame({"Date": labels[::2]})

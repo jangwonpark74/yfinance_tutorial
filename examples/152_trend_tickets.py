@@ -52,8 +52,8 @@ def fetch():
     return tr.bars('SPY')[['Date', *hp.PRICES]]
 
 
-def explore(frame):
-    days = hp.test_year(hp.panel(frame))
+def explore(frame, *, expected_sessions=None):
+    days = hp.test_year(hp.panel(frame, expected_sessions=expected_sessions))
     enter = hp.trend(days)
     tickets = tr.account(days, enter)
     daily = tr.account(days, np.ones(len(days)))

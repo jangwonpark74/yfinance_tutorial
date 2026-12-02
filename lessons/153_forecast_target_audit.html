@@ -145,8 +145,8 @@
 24
 25
 26
-27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">test</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">test_year</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
     <span class="n">train</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="p">[</span><span class="s1">'Trade date'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">hp</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">252</span><span class="p">:</span>
@@ -202,11 +202,15 @@
 28
 29
 30
-31</span><code class="language-python"><span class="n">PRICES</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Open'</span><span class="p">,</span> <span class="s1">'Close'</span><span class="p">,</span> <span class="s1">'Adj Close'</span><span class="p">]</span>
+31
+32
+33</span><code class="language-python"><span class="n">PRICES</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Open'</span><span class="p">,</span> <span class="s1">'Close'</span><span class="p">,</span> <span class="s1">'Adj Close'</span><span class="p">]</span>
 <span class="n">FEATURES</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Trailing 1d bp'</span><span class="p">,</span> <span class="s1">'Trailing 5d bp'</span><span class="p">,</span> <span class="s1">'Trailing 20d vol bp'</span><span class="p">]</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Index by signal close t. Only the three trailing columns may enter a model."""</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">require_session_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="n">PRICES</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">p</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need at least two complete, positive, finite price bars'</span><span class="p">)</span>
@@ -579,8 +583,8 @@
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">test</span> <span class="o">=</span> <span class="n">hp</span><span class="o">.</span><span class="n">test_year</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
     <span class="n">train</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rows</span><span class="p">[</span><span class="s1">'Trade date'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">test</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">hp</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">252</span><span class="p">:</span>

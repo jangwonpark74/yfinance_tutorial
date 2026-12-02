@@ -5,7 +5,7 @@ SPY can show a positive adjusted close-to-close return while someone who buys at
 Download ordinary and adjusted prices side by side. Select SPY by the named Ticker level, not by the position of a column.
 Stand at one signal close. For the next observed session, separate the adjusted overnight move from the ordinary open-to-close move. Compound the two gross factors to recover the adjusted close-to-close return.
 
-Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees. Run --basis-case and rebase the adjusted prices without changing the ordinary fills.
+Find a pair of legs with different signs. Use the two ordinary execution prices to check what a one-share opening buyer would earn before fees. Run --basis-case to rebase the adjusted prices, or --label-date-case to see how a missing bar changes both targets.
 
 An adjusted open is a comparison value, not a quoted fill. The opening buyer does not earn the preceding overnight move. Revised bars are not a point-in-time tape.
 
@@ -31,6 +31,19 @@ prices or the intraday buyer's return. The synthetic basis case shows the same
 The shortcut \(O_t/A_{t-1}\) mixes bases and changes from 408.163 to 3010.204 bp
 after rebasing. It only agrees in the first row because the ordinary and adjusted
 prices happen to use the same scale on the trade date.
+
+In the fictional date case, Monday closes at $100. Tuesday is scheduled:
+it opens at $101 and closes at $99, giving a −100 bp close-to-close target
+and about −198 bp open-to-close. If Tuesday disappears, next-observed mode
+uses Wednesday's $103 open and $104 close instead. The apparent targets
+become +400 bp and about +97 bp. The first now spans two scheduled sessions;
+the second is still one session, but it is the wrong one.
+
+Pass expected_sessions to explore in Labs 151–153 when you have an
+independent date list covering the full input, including any warm-up
+history. The check refuses missing or extra bars before forming labels,
+fitting, or simulating orders. It checks dates, not the prices or their
+point-in-time provenance; no calendar is fetched.
 """
 import sys
 
@@ -50,8 +63,8 @@ def fetch():
     return lab.dated(lab.check(raw).xs('SPY', axis=1, level='Ticker')[hp.PRICES])
 
 
-def explore(frame):
-    legs = hp.panel(frame)[['Trade date', 'Signal close USD', 'Open USD', 'Close USD',
+def explore(frame, *, expected_sessions=None):
+    legs = hp.panel(frame, expected_sessions=expected_sessions)[['Trade date', 'Signal close USD', 'Open USD', 'Close USD',
                             'Adjusted overnight bp', 'Session bp', 'Next adjusted bp']].copy()
     overnight = 1 + legs['Adjusted overnight bp'] / 10000
     session = 1 + legs['Session bp'] / 10000
@@ -76,9 +89,41 @@ def basis_case():
     return pd.DataFrame(rows)
 
 
+def label_date_fixture():
+    """Original prices on three declared consecutive sessions."""
+    sessions = ["2025-01-06", "2025-01-07", "2025-01-08"]
+    frame = pd.DataFrame({"Date": sessions, "Open": [100., 101., 103.],
+                          "Close": [100., 99., 104.], "Adj Close": [100., 99., 104.]})
+    return frame, sessions
+
+
+def label_date_case():
+    """Compare Monday's labels on complete and incomplete versions of one tape."""
+    frame, sessions = label_date_fixture()
+    missing_tuesday = frame.loc[frame.Date.ne(sessions[1])]
+    fields = ["Trade date", "Adjusted overnight bp", "Session bp", "Next adjusted bp"]
+    complete = explore(frame, expected_sessions=sessions).iloc[0]
+    observed = explore(missing_tuesday).iloc[0]
+    try:
+        explore(missing_tuesday, expected_sessions=sessions)
+    except ValueError as error:
+        strict = str(error)
+    else:
+        raise AssertionError("strict check accepted the missing Tuesday")
+    return (
+        pd.DataFrame([complete[fields], observed[fields]], index=["Complete", "Missing Tuesday"]),
+        strict,
+    )
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--basis-case']:
         print('Original synthetic teaching data | same ordinary prices and economic returns')
         print(basis_case().to_string(index=False, float_format='{:.3f}'.format))
+    elif sys.argv[1:] == ['--label-date-case']:
+        report, refusal = label_date_case()
+        print('Original synthetic prices | two possible labels for the same Monday close')
+        print(report.to_string(float_format='{:.3f}'.format))
+        print(f'Strict check: {refusal}')
     else:
         lab.run(__file__, fetch, explore)
