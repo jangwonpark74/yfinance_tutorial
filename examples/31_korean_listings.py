@@ -30,7 +30,9 @@ value is unknown, not 200,000 KRW or 320,000 KRW. Report quote dates and
 coverage alongside the reference, and never take a later close to repair an
 earlier report. The position input must have one quantity per listing. If a book
 keeps several lots, reconcile their quantities upstream and pass the total for that
-listing; a duplicated row may be a copying error, not another lot. The close date
+listing; a duplicated row may be a copying error, not another lot. Count only
+nonzero positions in the valuation coverage. Zero units contribute zero even
+without a price; an unknown quantity is not a zero position. The close date
 is a session label; it does not prove when the provider delivered the record or
 whether it was executable.
 
@@ -41,6 +43,7 @@ and reconcile the known subtotal, strict total and mixed-date reference.
 
 import sys
 
+import numpy as np
 import pandas as pd
 import yfinance as yf
 import lab
@@ -81,6 +84,10 @@ def closing_snapshot(frame, holdings, session):
         raise ValueError("session must be an ISO YYYY-MM-DD date")
     if not holdings.index.is_unique:
         raise ValueError("need one position quantity per Yahoo symbol")
+    holdings = pd.to_numeric(holdings.mask(holdings.map(pd.api.types.is_bool)), errors="coerce")
+    if not np.isfinite(holdings.to_numpy(dtype=float, na_value=np.nan)).all():
+        raise ValueError("need a finite position quantity per Yahoo symbol")
+    held = holdings.ne(0)
     panel = listing_panel(frame).reindex(columns=holdings.index)
     eligible = panel.loc[:session].apply(pd.to_numeric, errors="coerce")
     usable = lab.usable_prices(eligible)
@@ -91,18 +98,19 @@ def closing_snapshot(frame, holdings, session):
     rows = pd.DataFrame({
         "Units held": holdings,
         "Close on requested session KRW": current,
-        "Same-session value KRW": holdings * current,
+        "Same-session value KRW": (holdings * current).where(held, 0),
         "Last valid session": last_dates,
         "Last valid close KRW": last_close,
-        "Last-mark value KRW": holdings * last_close,
+        "Last-mark value KRW": (holdings * last_close).where(held, 0),
     }).rename_axis("Yahoo symbol")
-    values = rows["Same-session value KRW"]
+    values = rows.loc[held, "Same-session value KRW"]
+    count = len(values)
     totals = pd.Series({
         "Listings with same-session marks": values.count(),
-        "Listings held": len(rows),
-        "Known same-session subtotal KRW": values.sum(min_count=1),
-        "Same-session portfolio value KRW": values.sum(min_count=len(rows)),
-        "Mixed-date last-mark reference KRW": rows["Last-mark value KRW"].sum(min_count=len(rows)),
+        "Listings held": count,
+        "Known same-session subtotal KRW": values.sum(min_count=min(1, count)),
+        "Same-session portfolio value KRW": values.sum(min_count=count),
+        "Mixed-date last-mark reference KRW": rows.loc[held, "Last-mark value KRW"].sum(min_count=count),
     })
     return rows, totals
 
