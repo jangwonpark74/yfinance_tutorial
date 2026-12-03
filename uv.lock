@@ -1694,6 +1694,7 @@ wheels = [
 name = "yfinance-tutorial"
 version = "0.1.0"
 source = { virtual = "." }
+default-groups = ["dev", "style"]
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -1704,10 +1705,12 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "black" },
     { name = "latex2mathml" },
     { name = "matplotlib" },
     { name = "pygments" },
+]
+style = [
+    { name = "black" },
     { name = "ruff" },
 ]
 
@@ -1721,9 +1724,11 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "black", specifier = "==26.10.1" },
     { name = "latex2mathml", specifier = "==3.81.1" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pygments", specifier = ">=2.21.0" },
+]
+style = [
+    { name = "black", specifier = "==26.10.1" },
     { name = "ruff", specifier = "==0.17.6" },
 ]

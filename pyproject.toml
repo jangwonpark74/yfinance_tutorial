@@ -12,13 +12,16 @@ dependencies = [
 
 [tool.uv]
 package = false
+default-groups = ["dev", "style"]
 
 [dependency-groups]
 dev = [
-    "black==26.10.1",
     "latex2mathml==3.81.1",
     "matplotlib>=3.11.2",
     "pygments>=2.21.0",
+]
+style = [
+    "black==26.10.1",
     "ruff==0.17.6",
 ]
 
