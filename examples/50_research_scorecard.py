@@ -21,6 +21,8 @@ Tracking error measures a different property: the standard deviation of the
 daily fund-minus-benchmark returns, annualized under the same 252-session
 convention. Matching endpoint returns need not imply low tracking error.
 Both legs need complete data for the same 20 intervals.
+A status flag such as True is not a $1 close. Treat it as a missing
+observation before counting coverage or calculating either return series.
 
 Run python examples/50_research_scorecard.py --matched-window-case for a separate
 year-end reporting exercise. Earliest source data, earliest eligible valuation
@@ -86,8 +88,8 @@ def explore(frame):
     rows = []
     close_returns = pd.DataFrame(index=prices.index)
     for ticker, price in prices.items():
-        good = price.gt(0) & price.lt(float("inf"))
-        n = int(good.sum())
+        price = lab.usable_prices(price.mask(price.map(pd.api.types.is_bool)))
+        n = int(price.count())
         ready = n == 21
         ret = (price.iloc[-1] / price.iloc[0] - 1) * 100 if ready else None
         vol = None
