@@ -20,7 +20,7 @@ from pygments.lexers import PythonLexer
 from equation_markup import markdown as math_markdown, mathml, prose as math_prose
 from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
-from lesson_visuals import visual_section
+from lesson_visuals import straddle_sample_explanation, visual_section
 from quant_notes import QUANT_READINGS
 from terminology import TERMINOLOGY
 from walkthroughs import READINGS, Reading
@@ -218,6 +218,14 @@ def theory_paragraph(paragraph):
 def theory_section(lab):
     paragraphs = ''.join(f'<p>{theory_paragraph(p)}</p>' for p in lab.theory.split('\n\n'))
     return f'<section id="theory"><h2>How the example works</h2>{paragraphs}</section>'
+
+
+def sample_theory_note(lab):
+    if lab.number != 163:
+        return ''
+    sample = escape(straddle_sample_explanation(lab.result))
+    return (f'<aside class="callout" aria-label="Saved chart calculation"><p>'
+            f'<strong>Match the theory to the saved chart.</strong> {sample}</p></aside>')
 
 
 def caution_section(lab):
@@ -628,7 +636,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
     body = f'''<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>{math_prose(why)}</p><p><strong>How to read this example.</strong> {math_prose(interpretation)}</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> {math_prose(CHECKS[lab.path.stem][1])}</p></section>
-{theory_section(lab)}{sector_html}
+{sample_theory_note(lab)}{theory_section(lab)}{sector_html}
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology">{terms}</dl></section>
 {visual_section(lab, table)}
