@@ -23,6 +23,17 @@ Run `make ml-research` from the project root after installing the locked environ
    The future sector average is part of the **outcome only**. Zero means “this sector will match the basket,” not “the market will be flat.” The signal-to-entry move is never earned. A missing future exit is an unlabeled observation, not a zero return.
 4. **Fit:** Pool all sectors from previously labeled weeks. Refit on an expanding window every 13 evaluation signals, with at least 52 training weeks. Require each training exit to be **strictly earlier** than the fit date. Freeze parameters between refits. Earlier evaluation periods may become training data only after they finish. There is no random row split and no search over test-year scores.
 
+**Using your own prices?** Pass an independent session list for the full input
+range to `dataset(panel, expected_sessions=calendar_dates)`. A complete-looking
+11-sector panel can still be missing an entire trading date. As a diagnostic,
+remove the May 12, 2025 rows for every ETF from a copy of the saved panel.
+Without the calendar check, the May 9 signal now enters on May 13 instead of
+May 12. Holding the May 19 exit fixed, XLV flips from **−278.80 bp** relative
+to the basket to **+32.71 bp**. The guarded call rejects the missing date
+instead of moving the entry. The saved run already checks each ETF against
+the saved SPY session reference; this additional guard is for custom inputs.
+Do not derive the expected calendar from the same input you are checking.
+
 ## What the comparison identifies
 
 **Ridge** fits an additive linear forecast on the ranked inputs, with a fixed penalty of 10. **Stumps** sum one-split trees: the effect of a signal can be nonlinear, but the trees cannot condition a split on another feature. **Boosting** uses depth-two trees, so it *can* condition on a second signal. Both tree models use 60 stages, learning rate 0.03, minimum 25 observations per leaf, and the same seed. Subtract each date's mean predicted return from each model's forecasts to match the relative target. This leaves its ranking unchanged. Depth also changes model capacity: a depth-two win would not prove that any particular economic interaction exists.
