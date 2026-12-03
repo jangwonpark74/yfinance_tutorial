@@ -13,7 +13,7 @@ Theory
 ------
 At expiry a call pays \(\max(S-K,0)\) per share and a put pays \(\max(K-S,0)\). At a common strike K, one or both expire worthless and their sum is the absolute terminal distance \(\lvert S-K\rvert\). Subtract both asks and the per-share equivalent of the two entry fees. The worst settlement is exactly K. Upside profit has no fixed ceiling; on the downside SPY cannot fall below zero.
 
-**Separate fictional example: a $100 strike.** These are not the saved chart’s quotes. Suppose the call costs $2.10 and the put $2.00. Premiums cost $410 for the pair; two entry fees bring the total to $411.30. A $4 move from the strike still loses money. Expiration break-even is a premium hurdle, not a one-standard-deviation IV forecast. A volatile path can end back at the strike and lose the entire debit if the position is held unhedged to expiry.
+**Fictional example: a $100 strike.** Check the chart’s input source before comparing exact numbers. Suppose the call costs $2.10 and the put $2.00. Premiums cost $410 for the pair; two entry fees bring the total to $411.30. A $4 move from the strike still loses money. Expiration break-even is a premium hurdle, not a one-standard-deviation IV forecast. A volatile path can end back at the strike and lose the entire debit if the position is held unhedged to expiry.
 
 **Worked case: same expiry price, different stock trades.** Both synthetic paths
 start and end at $100, so both unhedged straddles lose $411.30. In a separate

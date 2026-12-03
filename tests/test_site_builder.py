@@ -40,7 +40,7 @@ class SiteBuilder(unittest.TestCase):
         from unittest.mock import Mock
 
         import pandas as pd
-        from build_site import theory_section
+        from build_site import sample_theory_note, theory_section
         from lesson_visuals import VIEWS, lesson_visual, straddle_landmarks
 
         result = pd.DataFrame(
@@ -52,9 +52,10 @@ class SiteBuilder(unittest.TestCase):
                 "Straddle P/L USD": [0., -3175.30, 0.],
             }
         )
-        lab = SimpleNamespace(number=163, result=result, theory="Separate fictional illustration.")
+        lab = SimpleNamespace(number=163, result=result, theory="Separate fictional illustration.",
+                              source_mode="Saved Yahoo sample")
         figure = lesson_visual(lab, VIEWS[163], Mock(return_value=""))
-        theory = theory_section(lab)
+        theory = sample_theory_note(lab)
         for value in ("$728.00", "$728.32", "$3,175.30", "$696.247", "$759.753"):
             self.assertIn(value, theory)
             self.assertIn(value, figure)
@@ -65,7 +66,10 @@ class SiteBuilder(unittest.TestCase):
             self.assertEqual(result.loc[result["Scenario spot USD"].eq(x), "Straddle P/L USD"].item(), y)
         result["Lower break-even USD"] = float("nan")
         self.assertNotIn("Lower break-even", [point[0] for point in straddle_landmarks(result)])
-        self.assertIn("no attainable lower break-even", theory_section(lab))
+        self.assertIn("no attainable lower break-even", sample_theory_note(lab))
+        self.assertNotIn("$728.00", theory_section(lab))
+        lab.source_mode = "Original synthetic teaching data"
+        self.assertNotIn("$728.00", lesson_visual(lab, VIEWS[163], Mock(return_value="")))
 
     def test_dividend_worked_case_renders_as_html(self):
         page = (ROOT / 'lessons' / '02_prices_and_dividends.html').read_text()
