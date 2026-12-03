@@ -19,6 +19,10 @@ existing cash could fund it. Gross repurchases also do not measure the net chang
 outstanding.
 
 A blank, unreadable or nonfinite statement amount is unknown, not zero.
+A true/false flag is not an amount, share count or execution price. For example,
+a 40 million USD buyback at 20 USD retires two million shares. Replacing
+the price with a true/false flag leaves the cash spent known but the share
+change unknown; interpreting True as 1 USD would falsely retire 40 million shares.
 Negative free cash flow is legitimate. The selected Yahoo payout rows record
 cash paid with a negative sign, so a positive payout entry is withheld rather
 than flipped. If buybacks are unknown but free cash flow and dividends are
@@ -95,9 +99,14 @@ def fetch():
     return lab.dated(observed).rename(columns={"Date": "Fiscal end"})
 
 
+def numeric_amount(column):
+    """Parse reported numbers without converting status flags to 0 or 1."""
+    return pd.to_numeric(column.mask(column.map(pd.api.types.is_bool)), errors="coerce")
+
+
 def explore(frame):
     fields = ["FreeCashFlow", "CashDividendsPaid", "RepurchaseOfCapitalStock"]
-    amounts = frame.reindex(columns=fields).apply(pd.to_numeric, errors="coerce")
+    amounts = frame.reindex(columns=fields).apply(numeric_amount)
     amounts = amounts.where(np.isfinite(amounts)) / 1e9
     fcf, dividends, buybacks = (amounts[field] for field in fields)
     # Yahoo presents cash paid as negative. Mask the opposite sign, not abs().
@@ -118,7 +127,7 @@ def share_count_bridge(frame):
     """Keep the cash and share ledgers separate. Amounts and shares are in millions."""
     result = frame.copy()
     def usable(name, *, minimum_included=True):
-        value = pd.to_numeric(result[name], errors="coerce").astype(float)
+        value = numeric_amount(result[name]).astype(float)
         valid = value.ge(0) if minimum_included else value.gt(0)
         return value.where(np.isfinite(value) & valid)
 
