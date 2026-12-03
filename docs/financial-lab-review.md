@@ -1108,13 +1108,13 @@ If today resembles an earlier stock-and-bond session, what happened after those 
 
 ### 107. Can ridge regression beat a flat return forecast?
 
-Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?
+Can three market signals forecast SPY’s next daily return better than guessing zero?
 
 **Saved evidence:** `RMSE pp` = **0.909** (row 1 of 3; captured 2026-11-27T16:13:08+00:00). [Lesson](../lessons/107_ridge_returns.html) · [Calculation](../examples/107_ridge_returns.py)
 
 **Financial cross-check:** Read the paired squared-error gain beside each baseline. Positive favors ridge, but an interval including zero leaves the apparent improvement inconclusive. A short holdout still shows the point estimate; a blank interval is not a zero-width interval.
 
-**Limit:** Root mean squared error penalizes large misses more heavily than mean absolute error. An interval spanning zero is inconclusive, not proof that the forecasts are equivalent. Neither metric includes fills, costs or the size of a position.
+**Limit:** These scores measure forecast errors. They do not tell you how much a trade would earn.
 
 ### 108. Does a 55% probability behave like 55%?
 
