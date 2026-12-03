@@ -19,6 +19,7 @@ from trade_replay import complete_positive
 FEATURES = ['Prior momentum', 'Recent return', 'Realized risk', 'Relative volume']
 ESTIMATORS = ['Ridge', 'Stumps', 'Boosting']
 METHODS = ['Equal weight', 'Momentum', *ESTIMATORS]
+FEE_AUDIT_BP = (5, 10, 15, 20)
 
 
 def dataset(frame):
@@ -134,6 +135,33 @@ def family_audit(weekly):
     })
 
 
+def fee_audit(predictions):
+    """Charge different fees against the same sector returns and target weights."""
+    moves = predictions.pivot(index="Exit", columns="Ticker", values="Return").sort_index()
+    if set(moves.columns) != set(SECTORS):
+        raise ValueError("need the fixed sector universe for fee comparisons")
+    targets = {
+        method: predictions.pivot(index="Exit", columns="Ticker", values=f"{method} weight")
+        .reindex_like(moves)
+        for method in METHODS
+    }
+    rows = []
+    for fee in FEE_AUDIT_BP:
+        for method, target in targets.items():
+            book = q.account(moves, target, cost_bps=fee, exact_funding=True)
+            wealth = (1 + book.Net).cumprod()
+            paid = fee / 10_000 * (100 * wealth.shift(fill_value=1.) * book.Traded).sum()
+            rows.append((fee, method, len(book), 100 * (wealth.iloc[-1] - 1),
+                         100 * book.Traded.mean(), paid))
+    result = pd.DataFrame(rows, columns=[
+        "Fee bp per traded dollar", "Method", "Weeks", "Net return %",
+        "Mean gross traded %", "Fees per 100 starting NAV",
+    ])
+    basis = result[result.Method.eq(METHODS[0])].set_index("Fee bp per traded dollar")["Net return %"]
+    result["Excess vs equal weight pp"] = result["Net return %"] - result["Fee bp per traded dollar"].map(basis)
+    return result
+
+
 def experiment(rows):
     p = predict(rows)
     p['Sector'] = p.Ticker.map(SECTORS)
@@ -207,6 +235,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=Path('output/ml_research'))
     parser.add_argument('--family-audit', action='store_true',
                         help='also compare the fixed strategy family on common net-return weeks')
+    parser.add_argument('--fee-audit', action='store_true',
+                        help='also replay fixed targets at several assumed fees with cash-balanced orders')
     args = parser.parse_args()
     panel, captured = load_panel()
     results = experiment(dataset(panel))
@@ -216,5 +246,9 @@ if __name__ == '__main__':
     if args.family_audit:
         audit = family_audit(results['weekly'])
         export({'family_audit': audit}, captured, args.output)
+        print(audit.to_string(index=False, na_rep='—', float_format=lambda x: f'{x:.3f}'))
+    if args.fee_audit:
+        audit = fee_audit(results['predictions'])
+        export({'fee_audit': audit}, captured, args.output)
         print(audit.to_string(index=False, na_rep='—', float_format=lambda x: f'{x:.3f}'))
     print(f'Saved sector prices captured {captured}; exports: {args.output.resolve()}')
