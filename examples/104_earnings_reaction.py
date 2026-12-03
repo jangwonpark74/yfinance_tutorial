@@ -51,7 +51,9 @@ December 1, not the next row with a usable price. See Nasdaq's November 2025
 holiday notice: https://m.nasdaqtrader.com/TraderNews.aspx?id=ETA2025-92
 In an input copy, change the report to 12:55 and confirm it drops out. Then
 restore 13:05, remove the entire December 1 price row, and confirm the report
-remains visible with no gap rather than using the December 2 bar. Try 13:00
+remains visible with no gap rather than using the December 2 bar. With
+December 1 present, entering December 2 as the next scheduled date is
+rejected because it skips an observed session. Try 13:00
 exactly with the December 1 prices restored. The EPS surprise stays visible,
 but equal reported timestamps do not tell you whether the closing mark saw
 the release. The gap is withheld even with both price legs. A finer timestamp
@@ -114,6 +116,7 @@ def explore(frame):
     if supplied and supplied != fields:
         raise ValueError("provide both Session close and Next scheduled session")
     close_tie = pd.Series(False, index=days.index)
+    next_observed = days.index.to_series().shift(-1)
     if supplied:
         close_at = lab.exchange_times(days["Session close"], "America/New_York", match_session=True)
         next_session = days["Next scheduled session"]
@@ -122,11 +125,17 @@ def explore(frame):
         valid_next = valid_date & next_session.where(valid_date).gt(days.index.to_series())
         if ((specified | reports) & (close_at.isna() | ~valid_next)).any():
             raise ValueError("a scheduled report needs a session close and a valid later next session")
+        skipped = valid_next & next_session.gt(next_observed)
+        if skipped.any():
+            date = days.index[skipped][0]
+            raise ValueError(
+                f"next scheduled session for {date} skips observed session {next_observed.at[date]}"
+            )
         close_tie = reports & release.eq(close_at)
         keep = reports & release.ge(close_at)
     else:
         # Legacy approximation: shift the observed panel, never the selected reports.
-        next_session = days.index.to_series().shift(-1)
+        next_session = next_observed
         keep = reports & (release.dt.hour >= 16) & next_session.notna()
     estimate = days["EPS Estimate"]
     result = pd.DataFrame(
