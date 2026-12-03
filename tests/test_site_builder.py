@@ -442,3 +442,22 @@ class SiteBuilder(unittest.TestCase):
         self.assertIn("--zero:25.000%;--left:25.000%;--size:75.000%", preview)
         self.assertIn("<span>—</span>", preview)
         self.assertEqual(preview.count('class="sample-bar"'), 2)
+
+    def test_preview_bars_do_not_encode_more_precision_than_the_labels(self):
+        from types import SimpleNamespace
+
+        import pandas as pd
+
+        from build_site import result_preview
+
+        scores = "Calibrated probability"
+        lab = SimpleNamespace(
+            path=Path("123_calibrated_margin.py"),
+            output=scores,
+            result=pd.DataFrame({scores: [0.531198, 0.529932, 0.519856]}),
+        )
+        preview = result_preview(lab, "Saved sample")
+        lab.result.loc[2, scores] = 0.519867
+        self.assertEqual(result_preview(lab, "Saved sample"), preview)
+        lab.result.loc[2, scores] = 0.521
+        self.assertNotEqual(result_preview(lab, "Saved sample"), preview)

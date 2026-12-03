@@ -4,7 +4,7 @@
 
 **Quant Research Field Guide** is an offline Python course for independent learners who know basic arithmetic and want to evaluate a strategy from the underlying observations. Students can start with a two-row price table, or use the workbook checkpoints to enter at portfolio analysis or machine learning. They finish by reviewing a trading hypothesis, reconciling a simulated order to the cent and explaining their decision in a one-page memo.
 
-The student ZIP contains 220 illustrated lessons with runnable Python and editable original inputs. The five-assignment workbook ends with a strategy audit and a ten-point rubric. The [quant trading practicum](../student_edition/trading_path.html) continues with seven assignments, two offline desk exercises and an editable research record. A learner can earn full marks for rejecting the strategy or halting a paper account. Reading the HTML requires only a browser. Running the examples requires Python 3.11–3.14 with the supplied environment. Internet access is needed for the initial dependency installation.
+The student ZIP contains 220 illustrated lessons with runnable Python and editable original inputs. The five-assignment workbook ends with a strategy audit and a ten-point rubric. The [quant trading practicum](../student_edition/trading_path.html) continues with seven assignments, two offline desk exercises and an editable research record. A learner can earn full marks for rejecting the strategy or halting a paper account. Reading the HTML requires only a browser. Running the examples requires Python 3.14 with the supplied environment. Internet access is needed for the initial dependency installation.
 
 ## Findings and changes
 

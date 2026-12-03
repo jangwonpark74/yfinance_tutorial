@@ -420,6 +420,9 @@ def result_preview(lab, source):
     numeric = pd.api.types.is_numeric_dtype(values) and not pd.api.types.is_bool_dtype(
         values
     )
+    if pd.api.types.is_float_dtype(values):
+        # Scale bars to the printed values, not platform-dependent solver digits.
+        values = values.map(lambda v: float(f"{v:.3f}"), na_action="ignore")
     bars = numeric and values.dropna().nunique() > 1
     if bars:
         low, high = min(0, values.min()), max(0, values.max())
@@ -429,7 +432,7 @@ def result_preview(lab, source):
         value = row[field]
         bar = ""
         if bars and pd.notna(value):
-            end = (value - low) / (high - low) * 100
+            end = (values.iloc[position - 1] - low) / (high - low) * 100
             bar = (
                 f'<span class="sample-bar" aria-hidden="true" style="--zero:{zero:.3f}%;'
                 f'--left:{min(end, zero):.3f}%;--size:{abs(end-zero):.3f}%">'
@@ -1346,11 +1349,11 @@ def home(course):
 <section id="course" class="directory"><div class="directory-head"><div><p class="guide-label">Curriculum</p><h2>Lesson index</h2></div>
 <div class="lab-search" hidden><label for="lab-query">Find a lab</label><input id="lab-query" type="search" placeholder="Search by number, topic or API" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section>
-<section id="setup" class="guide-setup"><div><p class="guide-label">Local setup</p><h2>Run your first lab</h2><p>Open any lesson directly from disk. To run the code, use Python 3.11–3.14 and uv. Installation needs an internet connection.</p></div>
+<section id="setup" class="guide-setup"><div><p class="guide-label">Local setup</p><h2>Run your first lab</h2><p>Open any lesson directly from disk. To run the code, use Python 3.14 and uv. Installation needs an internet connection.</p></div>
 <div><h3>1. Install the environment</h3><p>In the project directory, run</p>{block('uv sync --locked')}
 <h3>2. Replay the saved session data</h3>{block('uv run --offline --no-sync python examples/01_first_bars.py')}
 <p>In {link(first.url, 'lesson 01')}, compare the chart with the output, trace the range calculation, then try the exercise. Continue with {link(course[1].url, 'price changes and dividends')}.</p>
-<details id="pip-setup"><summary>Alternative: install with pip instead of uv</summary><p>This route does not use the lockfile. Create a virtual environment with Python 3.11–3.14 (<code>python -m venv .venv</code>; use <code>python3</code> or <code>py</code> if that is your launcher). Activate it with <code>source .venv/bin/activate</code> on macOS/Linux or <code>.\\.venv\\Scripts\\Activate.ps1</code> in Windows PowerShell.</p>
+<details id="pip-setup"><summary>Alternative: install with pip instead of uv</summary><p>This route does not use the lockfile. Create a virtual environment with Python 3.14 (<code>python -m venv .venv</code>; use <code>python3</code> or <code>py</code> if that is your launcher). Activate it with <code>source .venv/bin/activate</code> on macOS/Linux or <code>.\\.venv\\Scripts\\Activate.ps1</code> in Windows PowerShell.</p>
 <p>For replaying the examples, install the runtime dependencies:</p>{pip_install(manifest['project']['dependencies'])}
 <p>In the activated environment replace <code>uv run --offline --no-sync python</code> in any replay command with <code>python</code>. For example:</p>{block('python examples/01_first_bars.py')}
 <p>Only if you are building the HTML or student ZIP from the source checkout, also install the build dependencies:</p>{pip_install(manifest['dependency-groups']['dev'])}
