@@ -205,6 +205,18 @@ Every HTML lesson links to its runnable `.py` file, the captured JSON input, ups
 
 ## Validation
 
+**Python style.** After `uv sync --locked`, run `make check-style`. Ruff checks lint
+and imports; Black checks formatting. The same non-mutating check runs in GitHub
+Actions and scans every tracked Python file plus new, nonignored Python files.
+The [legacy baseline](python-style-baseline.json) allows an existing finding
+only while the file's contents and failing tools match the snapshot. All new
+or edited Python files must pass both tools. Use `make check-style-strict` to
+include every baseline finding in the report. To prepare a change, run
+`uv run --offline --no-sync ruff check --fix PATH.py`, then
+`uv run --offline --no-sync black PATH.py`. Review the diff and rebuild the
+guide if lesson code or an embedded helper changed. Do not add new baseline
+entries to make a check pass.
+
 `make check` rebuilds all 167 historical-guide HTML pages and runs the offline tests, including a real CLI replay of all 165 examples in numeric order. CI also runs `make check-published-guide` after rebuilding. It fails if the rebuilt HTML or financial review differs from the committed version, so a green replay cannot mask a stale page. After an intentional lesson change, run `make guide`, stage the affected guide text, then run `make check-published-guide` locally. The check includes chart captions and data tables but excludes embedded SVG bytes and standalone numerical exports, which can differ across machines without changing the displayed lesson. The review regressions in [tests/test_review_regressions.py](tests/test_review_regressions.py) use small counterexamples to check ticker alignment, date and return validation, trade costs and allocations, the 2025 evaluation boundary, option quotes and counts, valuation inputs, and insufficient training histories. The [holding-period cases](tests/test_holding_period_labs.py) include an overnight-only gain that an opening buyer cannot collect. The [risk-desk cases](tests/test_tail_risk_labs.py) distinguish identical breach counts from identical risk forecasts. The [volatility cases](tests/test_volatility_labs.py) check units, window endpoints, source identity, stale marks and look-ahead across time zones. The [option-ticket cases](tests/test_option_strategy_labs.py) check both quote sides, fee-adjusted break-evens, asymmetric wings, signed hedge costs and strictly prior RV.
 
 Weekly OHLCV fields stay unknown when any supplied daily value for that field is missing. Quarterly distribution totals stay unknown when any supplied dividend field is missing; the ledger also shows how many fields were missing. Neither check detects sessions absent entirely from the input. Option activity remains separate by expiry and side, and nonfinite quotes, IV and activity counts are unavailable rather than usable observations.
