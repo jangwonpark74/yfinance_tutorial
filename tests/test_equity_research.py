@@ -599,6 +599,20 @@ class EquityResearch(unittest.TestCase):
                 amended.loc[amended["Date"].eq("2025-11-28"), key] = value
                 explore(104, amended)
 
+    def test_earnings_schedule_cannot_skip_an_observed_session(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(104).iloc[::-1].copy()
+        friday = frame["Date"].eq("2025-11-28")
+        monday = frame["Date"].eq("2025-12-01")
+        frame.loc[friday, "Next scheduled session"] = "2025-12-02"
+        with self.assertRaisesRegex(ValueError, "skips observed session 2025-12-01"):
+            explore(104, frame)
+        # An unusable Monday open does not turn Tuesday into the next session.
+        frame.loc[monday, ["MSFT Open", "QQQ Open"]] = None
+        with self.assertRaisesRegex(ValueError, "skips observed session 2025-12-01"):
+            explore(104, frame)
+
     def test_ticket_is_cash_capped_and_gap_loss_can_exceed_planned_loss(self):
         f = pd.DataFrame(
             {
