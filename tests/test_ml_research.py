@@ -139,6 +139,30 @@ class ResearchCapstone(unittest.TestCase):
         self.assertTrue(flat["Mean active bp/week"].eq(0).all())
         self.assertTrue(flat["Joint lower 95% bp/week"].isna().all())
 
+    def test_sector_fee_audit_can_reverse_the_rank_without_refitting(self):
+        audit = self.research.fee_audit(self.results["predictions"])
+        key = "Fee bp per traded dollar"
+        net = audit.pivot(index=key, columns="Method", values="Net return %")
+        self.assertEqual(net.idxmax(axis=1).tolist(), ["Stumps", "Ridge", "Ridge", "Equal weight"])
+        self.assertTrue(net.diff().iloc[1:].le(0).all().all())
+        self.assertGreater(net.at[5, "Stumps"], net.at[5, "Equal weight"])
+        self.assertLess(net.at[15, "Stumps"], net.at[15, "Equal weight"])
+        self.assertAlmostEqual(net.at[20, "Ridge"], 13.022464, places=5)
+        self.assertTrue(audit["Weeks"].eq(51).all())
+        self.assertTrue(audit.loc[audit.Method.eq("Equal weight"), "Excess vs equal weight pp"].eq(0).all())
+
+    def test_sector_fee_audit_balances_inception_cash_and_reports_actual_fees(self):
+        r = self.research
+        first = self.results["predictions"].iloc[:11].copy()
+        first["Return"] = 0.
+        audit = r.fee_audit(first)
+        rate = audit["Fee bp per traded dollar"] / 10_000
+        np.testing.assert_allclose(audit["Mean gross traded %"], 100 / (1 + rate))
+        np.testing.assert_allclose(audit["Fees per 100 starting NAV"], 100 * rate / (1 + rate))
+        np.testing.assert_allclose(audit["Net return %"], -audit["Fees per 100 starting NAV"])
+        with self.assertRaisesRegex(ValueError, "fixed sector universe"):
+            r.fee_audit(first.iloc[:-1])
+
     def test_single_asset_bridge_scores_against_zero_not_the_test_mean(self):
         from test_ml_labs import prices
 

@@ -71,6 +71,24 @@ alternatives, not unrecorded research trials or model variants. See
 and [White on data snooping](https://doi.org/10.1111%2F1468-0262.00152) for the motivation;
 this is a single-step classroom audit, not the full Reality Check procedure.
 
+### Does the ranking survive higher fees?
+
+Run `python examples/ml_research.py --fee-audit --output output/ml_research` to add
+`fee_audit.csv`. Reuse the same dates, forecasts and targets without refitting at
+each cost. Apply 5, 10, 15 and 20 bp to each dollar bought or sold, using
+cash-balanced orders as in the Lab 100 funding audit. The original scorecard
+and its 5 bp turnover approximation remain unchanged.
+
+On this saved path, Stumps leads at **5 bp** (19.31% vs Ridge’s 18.38%). Ridge
+leads at **10 bp** (16.56% vs Stumps’ 16.18%). At **15 bp**, Stumps trails equal
+weight (13.13% vs 13.31%). At **20 bp**, equal weight leads all four alternatives
+(13.21% vs Ridge’s 13.02%). Mean weekly gross traded notional at 5 bp is about
+104.36% of opening NAV for Stumps, 60.51% for Ridge and 3.26% for equal weight,
+including the first purchase from cash. Gross traded notional counts both
+sides, so it can exceed 100% of NAV without leverage. These are scenario
+results from one already-inspected period, not estimates of spread, market
+impact or capacity, and not a rule for selecting the best model.
+
 ## Audit it yourself
 
 The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
