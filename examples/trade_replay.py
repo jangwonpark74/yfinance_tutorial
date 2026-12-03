@@ -1,5 +1,6 @@
 """Dated US equity/ETF bars and a cash-only, next-session historical execution model."""
 
+from fractions import Fraction
 from math import floor
 
 import numpy as np
@@ -139,8 +140,8 @@ def signals(rows, decide, refit=None):
     return pd.concat(blocks)
 
 
-def account(days, fractions, fee_bp=FEE_BP):
-    """Pre-size a 2%-above-close opening limit; unfilled orders expire. Flat each night."""
+def account(days, fractions, fee_bp=FEE_BP, *, comparison_fee_bp=None):
+    """Replay opening limits; an optional fee comparison uses the same starting cash."""
     prices = days[["Signal close USD", "Open USD", "Close USD"]]
     if not complete_positive(prices):
         raise ValueError("need finite positive signal and execution prices")
@@ -155,8 +156,17 @@ def account(days, fractions, fee_bp=FEE_BP):
         raise ValueError("need one finite allocation between zero and one per session")
     if not np.isfinite(fee_bp) or not 0 <= fee_bp < 10_000:
         raise ValueError("fee must be finite and between zero and 10000 bp, exclusive")
-    fee = fee_bp / 10000
-    cash = START_USD
+    fee = Fraction(str(fee_bp)) / 10_000
+    comparison_fee = None
+    if comparison_fee_bp is not None:
+        if not np.isfinite(comparison_fee_bp) or not 0 <= comparison_fee_bp < 10_000:
+            raise ValueError("comparison fee must be finite and between zero and 10000 bp, exclusive")
+        comparison_fee = Fraction(str(comparison_fee_bp)) / 10_000
+    def whole_shares(cash, weight, limit, fee):
+        # Compare exact fee-inclusive costs before flooring, not within a tolerance.
+        return (cash * weight) // (limit * (1 + fee))
+
+    cash = Fraction(START_USD)
     records = []
     for prev, opening, close, weight in zip(
         days["Signal close USD"],
@@ -168,25 +178,27 @@ def account(days, fractions, fee_bp=FEE_BP):
         limit = floor(prev * 1.02 * 100 + 1e-8) / 100
         if limit <= 0:
             raise ValueError("signal price is too small for a positive cent-rounded limit")
-        requested = floor(cash * weight / (limit * (1 + fee)))
-        shares = requested if opening <= limit else 0
-        gross = shares * (close - opening)
-        costs = shares * (opening + close) * fee
-        cash += gross - costs
-        records.append((limit, requested, shares, gross, costs, gross - costs, cash))
-    return pd.DataFrame(
-        records,
-        columns=[
-            "Limit USD",
-            "Requested",
-            "Shares",
-            "Gross USD",
-            "Costs USD",
-            "Net USD",
-            "Equity USD",
-        ],
-        index=days.index,
-    )
+        limit_amount, opening_amount, close_amount, allocation = (
+            Fraction(str(value)) for value in (limit, opening, close, weight)
+        )
+        fills_at_open = opening_amount <= limit_amount
+        requested = whole_shares(cash, allocation, limit_amount, fee)
+        shares = requested if fills_at_open else 0
+        comparison = ()
+        if comparison_fee is not None:
+            comparison = (whole_shares(cash, allocation, limit_amount, comparison_fee)
+                          if fills_at_open else 0,)
+        gross = shares * (close_amount - opening_amount)
+        costs = shares * (opening_amount + close_amount) * fee
+        net = gross - costs
+        cash += net
+        records.append((limit, requested, shares, float(gross), float(costs),
+                        float(net), float(cash), *comparison))
+    columns = ["Limit USD", "Requested", "Shares", "Gross USD", "Costs USD",
+               "Net USD", "Equity USD"]
+    if comparison_fee is not None:
+        columns.append("Comparison fee shares")
+    return pd.DataFrame(records, columns=columns, index=days.index)
 
 
 def replay(frame, decide, score_name, *, refit=None, stress=False, expected_sessions=None):

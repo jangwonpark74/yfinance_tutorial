@@ -39,6 +39,12 @@ accounting convention, not a unique causal allocation; the intermediate
 count is not a third self-financing portfolio. The daily differences sum to
 the ending equity difference.
 
+A whole share that exactly fits the cash budget is affordable. At a hypothetical
+10.23 USD limit and 5 basis points of entry fees, one share costs 10.235115 USD.
+That amount buys one share; a budget one cent lower buys none. Use the same
+exact-decimal sizing rule for the actual and comparison orders. It uses the
+starting cash before the current trade, not the account balance after it closes.
+
 Separate synthetic size case: run python examples/135_execution_stress.py --impact-case
 from the course root. Model one full fill with $1 million average daily dollar volume,
 2% daily volatility, a coefficient of 0.5, 20 bp gross edge and a 5 bp linear charge.
@@ -52,7 +58,7 @@ model, spread, opportunity cost or proof of a tradable capacity limit.
 """
 
 import sys
-from math import floor, sqrt
+from math import sqrt
 
 import pandas as pd
 from sklearn.pipeline import make_pipeline
@@ -123,15 +129,11 @@ def fee_bridge_case():
     days = pd.DataFrame({"Signal close USD": [97.92, 99.61],
                          "Open USD": [99.0, 100.0], "Close USD": [100.0, 99.0]})
     base_fee, stress_fee = tr.FEE_BP, 15.0
-    base = tr.account(days, [1, 1], fee_bp=base_fee)
+    base = tr.account(days, [1, 1], fee_bp=base_fee, comparison_fee_bp=stress_fee)
     stress = tr.account(days, [1, 1], fee_bp=stress_fee)
     base_cash = base["Equity USD"].shift(fill_value=tr.START_USD)
     stress_cash = stress["Equity USD"].shift(fill_value=tr.START_USD)
-    # Same full-size, whole-share limit rule, with stress fees but base cash.
-    limit = base["Limit USD"]
-    cost_at_limit = limit * (1 + stress_fee / 10_000)
-    same_cash_shares = (base_cash / cost_at_limit).map(floor)
-    same_cash_shares = same_cash_shares.where(days["Open USD"] <= limit, 0)
+    same_cash_shares = base["Comparison fee shares"]
     round_trip = days["Open USD"] + days["Close USD"]
     stress_per_share = (days["Close USD"] - days["Open USD"]
                         - round_trip * stress_fee / 10_000)

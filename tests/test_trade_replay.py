@@ -344,6 +344,38 @@ class TradeReplay(unittest.TestCase):
         self.assertAlmostEqual(a['Equity USD'].iloc[2], after + last_shares * (-11 - 191 * 0.0005))
         self.assertAlmostEqual((1 + tr.HURDLE / 10000) * (1 - 0.0005), 1 + 0.0005)
 
+    def test_today_sizing_uses_exact_cash_from_prior_fill(self):
+        days = pd.DataFrame({
+            "Signal close USD": [17.15, 9.81],
+            "Open USD": [17.49, 10.00],
+            "Close USD": [22.51, 10.00],
+        })
+        # The first round trip earns exactly USD 5 after both fees.
+        # That makes USD 10,005 exactly enough for 1000 shares tomorrow.
+        path = tr.account(days, [0.002, 1], fee_bp=5, comparison_fee_bp=15)
+        self.assertEqual(path.at[0, "Equity USD"], 10005)
+        self.assertEqual(path["Shares"].tolist(), [1, 1000])
+        self.assertEqual(path["Comparison fee shares"].tolist(), [1, 999])
+
+    def test_whole_share_fee_inclusive_cash_boundary(self):
+        days = pd.DataFrame({
+            "Signal close USD": [10.03], "Open USD": [10.23], "Close USD": [11.0],
+        })
+        at_cost = tr.account(days, [0.0010235115], fee_bp=5, comparison_fee_bp=5)
+        self.assertEqual(at_cost.loc[0, ["Requested", "Shares", "Comparison fee shares"]].tolist(),
+                         [1, 1, 1])
+        self.assertAlmostEqual(at_cost.at[0, "Net USD"], .759385)
+        below = tr.account(days, [0.0010225115], fee_bp=5, comparison_fee_bp=5)
+        self.assertEqual(below.loc[0, ["Requested", "Shares", "Comparison fee shares"]].tolist(),
+                         [0, 0, 0])
+        higher_fee = tr.account(days, [0.0010235115], fee_bp=5, comparison_fee_bp=15)
+        self.assertEqual(higher_fee.at[0, "Shares"], 1)
+        self.assertEqual(higher_fee.at[0, "Comparison fee shares"], 0)
+        above_limit = tr.account(days.assign(**{"Open USD": 10.24}), [0.0010235115],
+                                 fee_bp=5, comparison_fee_bp=5)
+        self.assertEqual(above_limit.loc[0, ["Requested", "Shares", "Comparison fee shares"]].tolist(),
+                         [1, 0, 0])
+
     def test_incomplete_bar_is_not_silently_skipped(self):
         frame, _ = saved(next(EXAMPLES.glob('112_*.py')))
         frame.loc[100, 'Open'] = np.nan
