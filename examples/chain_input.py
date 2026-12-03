@@ -4,8 +4,14 @@ import pandas as pd
 import lab
 
 
+def numeric_field(raw):
+    """Read numeric values without interpreting flags as prices or volatility."""
+    return pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
+
+
 def iv_percentages(raw):
     """Reported positive IV and a comparison series; 1e-5 is a teaching flag, not a market floor."""
+    raw = raw.apply(numeric_field) if isinstance(raw, pd.DataFrame) else numeric_field(raw)
     reported = 100 * raw.where(raw.gt(0) & raw.lt(float('inf')))
     return reported, reported.where(raw > 1e-5)
 
@@ -14,7 +20,7 @@ def near_strikes(stock, expiry, width=7, *, reference_side=None, allow_empty_sid
     """Choose nearby listed strikes; accept a one-sided response only by explicit opt-in."""
     chain = stock.option_chain(expiry)
     spot = (chain.underlying or {}).get("regularMarketPrice")
-    if not spot or not (0 < spot < float("inf")):
+    if pd.api.types.is_bool(spot) or not spot or not (0 < spot < float("inf")):
         raise ValueError("missing positive underlying quote")
     fields = ["strike", "bid", "ask", "volume", "openInterest", "impliedVolatility"]
     sides = []
@@ -29,6 +35,7 @@ def near_strikes(stock, expiry, width=7, *, reference_side=None, allow_empty_sid
     if not sides:
         raise ValueError(f"no option contracts returned for {expiry}")
     rows = pd.concat(sides, ignore_index=True)
+    rows["strike"] = lab.usable_prices(numeric_field(rows["strike"]))
     reference = rows if reference_side is None else rows.loc[rows["Side"].eq(reference_side)]
     strikes = reference["strike"]
     strikes = strikes.loc[strikes.gt(0) & strikes.lt(float("inf"))].drop_duplicates().sort_values()

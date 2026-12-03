@@ -1502,7 +1502,7 @@ class ReviewRegressions(unittest.TestCase):
                 run.fetch()
 
     def test_paired_and_term_structure_iv_require_finite_positive_values(self):
-        for invalid in (0, -1, np.inf, -np.inf):
+        for invalid in (0, -1, np.inf, -np.inf, True, np.bool_(False)):
             paired = pd.DataFrame(
                 {"Expiry": ["2025-01-17"] * 2, "Side": ["call", "put"],
                  "strike": [100, 100], "impliedVolatility": [invalid, 0.2]}
@@ -1515,6 +1515,35 @@ class ReviewRegressions(unittest.TestCase):
             term = paired.iloc[[0]].assign(Target=7, Days=7, Spot=100)
             with self.subTest(lesson=46, iv=invalid):
                 self.assertTrue(pd.isna(lesson(46).explore(term)["Call IV %"].iloc[0]))
+
+    def test_option_comparisons_never_use_flagged_spot_or_strike(self):
+        from types import SimpleNamespace
+
+        from chain_input import near_strikes
+
+        tape = pd.DataFrame({
+            "Expiry": "2025-01-17", "Days": 7, "Target": 7, "Side": "call",
+            "strike": pd.Series([True, 4], dtype=object), "Spot": 2,
+            "impliedVolatility": [.45, .2],
+        })
+        with self.assertRaisesRegex(ValueError, "invalid expiry, side or strike"):
+            lesson(45).explore(tape)
+        term = lesson(46).explore
+        with self.assertRaisesRegex(ValueError, "positive finite spot"):
+            term(tape.assign(Spot=True))
+        self.assertEqual(term(tape)["strike"].item(), 4)
+        self.assertEqual(term(tape.assign(strike=[1, 4]))["strike"].item(), 1)
+
+        expiry = tape["Expiry"].iloc[0]
+        stock = SimpleNamespace(option_chain=lambda _: SimpleNamespace(
+            underlying={"regularMarketPrice": True}, calls=tape, puts=tape.iloc[:0],
+        ))
+        with self.assertRaisesRegex(ValueError, "positive underlying quote"):
+            near_strikes(stock, expiry, width=1, reference_side="call")
+        stock.option_chain = lambda _: SimpleNamespace(
+            underlying={"regularMarketPrice": 2}, calls=tape, puts=tape.iloc[:0],
+        )
+        self.assertEqual(near_strikes(stock, expiry, width=1, reference_side="call")["strike"].item(), 4)
 
     def test_training_and_warmup_labs_reject_insufficient_history(self):
         frame = pd.DataFrame(

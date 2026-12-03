@@ -46,12 +46,7 @@ import sys
 import pandas as pd
 import yfinance as yf
 import lab
-from chain_input import iv_percentages
-
-
-def numeric_field(raw):
-    """Read numeric values without interpreting flags as prices or volatility."""
-    return pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
+from chain_input import iv_percentages, numeric_field
 
 
 def fetch():
@@ -78,7 +73,7 @@ def explore(frame):
     bid, ask = rows["bid"], rows["ask"]
     valid = bid.gt(0) & ask.ge(bid) & ask.lt(float("inf"))
     rows["Mid USD"] = (0.5 * bid + 0.5 * ask).where(valid)
-    iv = numeric_field(rows.pop("impliedVolatility"))
+    iv = rows.pop("impliedVolatility")
     rows["Quoted IV %"], rows["Screened IV %"] = iv_percentages(iv)
     return rows.sort_values("strike")
 
