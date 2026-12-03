@@ -60,13 +60,32 @@ def paired_interval(values, block=5):
     return np.quantile(means, [0.025, 0.975])
 
 
-def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
+def _funded_trade(held, target, fee_rate):
+    """Return modeled trades and equity remaining after proportional fees."""
+    if fee_rate == 0 or np.array_equal(held, target):
+        return target - held, 1.0
+    # Post-fee equity plus fees must equal opening equity, normalized to one.
+    low, high = 0.0, 1.0
+    for _ in range(54):
+        remaining = (low + high) / 2
+        change = remaining * target - held
+        if remaining + fee_rate * np.abs(change).sum() > 1.0:
+            high = remaining
+        else:
+            low = remaining
+    remaining = (low + high) / 2
+    return remaining * target - held, remaining
+
+
+def account(returns, targets, cost_bps=0.0, *, trade_legs=False, exact_funding=False):
     """Apply a sparse, pre-decided opening allocation to close-to-close returns.
 
     Start in cash. Targets are post-fee weights; missing target dates mean hold,
     not rebalance. A missing return or a missing weight inside a supplied target
     row is invalid. Fees model bps per dollar of absolute risky notional change
-    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.
+    against pre-fee wealth (a proportional turnover approximation). With
+    exact_funding, solve for trades that fund fees and reach post-fee weights
+    simultaneously. Cash earns 0.
     Optionally expose the positive buy and sell legs on the same wealth base.
     """
     if (
@@ -99,11 +118,15 @@ def account(returns, targets, cost_bps=0.0, *, trade_legs=False):
     records = []
     for date, moves in zip(returns.index, returns.to_numpy()):
         target = targets.loc[date].to_numpy() if date in targets.index else w
-        change = target - w
-        traded = np.abs(change).sum()
-        fee = traded * cost_bps / 10000
+        if exact_funding:
+            change, remaining = _funded_trade(w, target, cost_bps / 10000)
+            traded = np.abs(change).sum()
+        else:
+            change = target - w
+            traded = np.abs(change).sum()
+            remaining = 1 - traded * cost_bps / 10000
         gross = target @ moves
-        net = (1 - fee) * (1 + gross) - 1
+        net = remaining * (1 + gross) - 1
         record = (date, gross, net, traded)
         if trade_legs:
             record += (change.clip(min=0).sum(), (-change).clip(min=0).sum())

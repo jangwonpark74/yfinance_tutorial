@@ -32,6 +32,23 @@ Sum traded notional and fees by policy to recover the scorecard. The CSV
 records the replay source, and the ordinary `--csv` still exports the
 two-row scorecard when the ledger flag is absent.
 
+**Funding check.** Run `python examples/100_walkforward_audit.py --funding-audit`
+to compare the usual fee approximation with a cash-balanced replay of the
+same policies. At a 100 bp fee, starting with $100 in cash and buying a
+fully invested book cannot mean both a $100 order and a separately funded
+$1 fee. The funded purchase is about $99.0099 and the fee is about $0.9901.
+Let \(w\) be the risky weights before the trade, \(t\) the target weights
+after paying fees, \(c\) the fee rate, and \(k\) the fraction of opening
+wealth left after fees. The cash-balanced replay solves
+\[
+k+c\sum_j\left|k t_j-w_j\right|=1.
+\]
+The equation works for mixed buys and sells, not just first purchases.
+The left side increases with \(k\) under the long-only, unlevered model,
+so bisection finds the unique solution. Orders are still fractional,
+fully filled at the model mark and subject only to the stated fee, not
+spread, slippage, capacity or settlement limits.
+
 A missing close can hide both a price jump and its reversal. It can also move the
 21-session rebalance clock. In a synthetic check, removing a scheduled spike from
 one ETF makes it look calmer. Its first target rises from 41.60% to 74.82%,
@@ -111,16 +128,18 @@ def rebalance_inputs(frame, *, expected_sessions=None):
     return schedule, r.loc[schedule.index[0]:], allocation, equal
 
 
-def replay_books(frame, cost_bps, *, expected_sessions=None):
+def replay_books(frame, cost_bps, *, expected_sessions=None, exact_funding=False):
     schedule, returns, inverse, equal = rebalance_inputs(frame, expected_sessions=expected_sessions)
     for name, weights in [("Inverse volatility", inverse), ("Equal weight", equal)]:
-        book = q.account(returns, weights, cost_bps=cost_bps)
+        book = q.account(returns, weights, cost_bps=cost_bps, exact_funding=exact_funding)
         yield name, schedule, weights, book, (1 + book.Net).cumprod()
 
 
-def explore(frame, *, cost_bps=10, expected_sessions=None):
+def explore(frame, *, cost_bps=10, expected_sessions=None, exact_funding=False):
     rows = []
-    for name, schedule, _, book, wealth in replay_books(frame, cost_bps, expected_sessions=expected_sessions):
+    for name, schedule, _, book, wealth in replay_books(
+        frame, cost_bps, expected_sessions=expected_sessions, exact_funding=exact_funding
+    ):
         notional = traded_notional(wealth, book.Traded)
         peak = wealth.cummax().clip(lower=1)
         drawdown = wealth / peak - 1
@@ -142,10 +161,12 @@ def explore(frame, *, cost_bps=10, expected_sessions=None):
     return pd.DataFrame(rows)
 
 
-def rebalance_ledger(frame, *, cost_bps=10, expected_sessions=None):
+def rebalance_ledger(frame, *, cost_bps=10, expected_sessions=None, exact_funding=False):
     """Expose only the scheduled rebalances from the scorecard's net account."""
     ledgers = []
-    for name, schedule, weights, book, wealth in replay_books(frame, cost_bps, expected_sessions=expected_sessions):
+    for name, schedule, weights, book, wealth in replay_books(
+        frame, cost_bps, expected_sessions=expected_sessions, exact_funding=exact_funding
+    ):
         dates = schedule.index
         opening = (100 * wealth.shift(fill_value=1.0)).loc[dates]
         traded = book.loc[dates, "Traded"]
@@ -162,6 +183,16 @@ def rebalance_ledger(frame, *, cost_bps=10, expected_sessions=None):
         target = weights.mul(100).add_prefix("Target ").add_suffix(" %")
         ledgers.append(labels.join([target, audit]).reset_index())
     return pd.concat(ledgers).sort_values("Effective return end", kind="stable", ignore_index=True)
+
+
+def funding_audit(frame, *, cost_bps=10, expected_sessions=None):
+    """Compare matched policies using identical targets, dates and fee rates."""
+    reports = []
+    for label, exact in (("Turnover approximation", False), ("Cash-balanced orders", True)):
+        summary = explore(frame, cost_bps=cost_bps, expected_sessions=expected_sessions, exact_funding=exact)
+        summary.insert(1, "Funding model", label)
+        reports.append(summary)
+    return pd.concat(reports, ignore_index=True).sort_values("Policy", kind="stable", ignore_index=True)
 
 
 def liquidation_case():
@@ -185,10 +216,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--liquidation-case"]:
         print("Original synthetic data: marked wealth versus cash after selling.")
         print(liquidation_case().to_string(index=False, float_format=lambda x: f"{x:.5f}"))
-    elif sys.argv[1:2] == ["--rebalance-ledger"]:
-        sys.argv.pop(1)
+    elif sys.argv[1:2] in (["--rebalance-ledger"], ["--funding-audit"]):
+        flag = sys.argv.pop(1)
         if {"--live", "--record"}.intersection(sys.argv[1:]):
-            sys.exit("--rebalance-ledger is offline; use the saved sample, --practice or --input.")
-        lab.run(__file__, fetch, rebalance_ledger)
+            sys.exit(f"{flag} is offline; use the saved sample, --practice or --input.")
+        lab.run(__file__, fetch, rebalance_ledger if flag == "--rebalance-ledger" else funding_audit)
     else:
         lab.run(__file__, fetch, explore)
