@@ -55,9 +55,26 @@ impact rate but multiplies dollar impact by eight. Break-even is $22,500, where 
 uses the 15 bp left after the linear charge. This prespecified shape and coefficient
 are not calibrated to SPY or Korean equities. There is no separate exit leg, fill
 model, spread, opportunity cost or proof of a tradable capacity limit.
+
+**Execution-price audit.** Run `--slippage-audit` to separate worse execution
+prices from higher fees. Keep forecasts, requested cash fractions, and the
+5 bp fee per side fixed. For each assumed adverse rate \(s\), stress the
+buy mark to \(O(1+s)\) and the sell mark to \(C(1-s)\). For positive
+stress, round the buy up and the sale down to a cent. Leave the submitted
+limit unchanged; if the stressed buy exceeds it, there is no fill. Each
+account funds its own next order. Apply the same scenario to daily entry.
+
+Compare absolute net return with excess versus daily entry. The latter can
+improve while the strategy loses money because daily entry trades more often.
+In the saved replay, 15 bp of adverse prices per side changes the strategy
+from +8.55% to −1.97%, still with 35 fills, while the excess versus daily
+entry widens from +17.65 to +52.43 percentage points.
+That excess is neither a cash hurdle nor a risk-matched measure of alpha. The price
+haircuts are counterfactual, not observed quotes, spreads, or fill probabilities.
 """
 
 import sys
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from math import sqrt
 
 import pandas as pd
@@ -93,6 +110,44 @@ def decide(train, features):
 
 def explore(frame):
     return tr.replay(frame, decide, SCORE, refit=63, stress=True)
+
+
+def adverse_marks(days, slippage_bp):
+    """Price counterfactual, keeping the original signal close and order limit."""
+    rate = Decimal(str(slippage_bp)) / 10_000
+    if not rate.is_finite() or not 0 <= rate < 1:
+        raise ValueError("slippage must be between zero and 10000 bp, exclusive")
+    if rate == 0:
+        return days
+    cent = Decimal("0.01")
+    change = {
+        "Open USD": (1 + rate, ROUND_CEILING),
+        "Close USD": (1 - rate, ROUND_FLOOR),
+    }
+    return days.assign(**{
+        name: days[name].map(lambda price: float(
+            (Decimal(str(price)) * multiplier).quantize(cent, rounding=rounding)
+        ))
+        for name, (multiplier, rounding) in change.items()
+    })
+
+
+def slippage_audit(frame):
+    """Keep decisions and fees fixed; stress both funded books' execution marks."""
+    days = explore(frame)
+    rows = []
+    for bp in (0, 5, 10, 15):
+        marks = adverse_marks(days, bp)
+        model = tr.account(marks, days["Allocation"])
+        daily = tr.account(marks, [1.] * len(marks))
+        model_return = 100 * (model["Equity USD"].iloc[-1] / tr.START_USD - 1)
+        daily_return = 100 * (daily["Equity USD"].iloc[-1] / tr.START_USD - 1)
+        rows.append((bp, tr.FEE_BP, model.Shares.gt(0).sum(), daily.Shares.gt(0).sum(),
+                     model_return, daily_return, model_return - daily_return))
+    return pd.DataFrame(rows, columns=[
+        "Slippage bp/side", "Fee bp/side", "Strategy fills", "Daily-entry fills",
+        "Strategy net %", "Daily-entry net %", "Excess vs daily entry pp",
+    ])
 
 
 def size_impact_case():
@@ -156,7 +211,12 @@ def fee_bridge_case():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--impact-case"]:
+    if sys.argv[1:2] == ["--slippage-audit"]:
+        sys.argv.pop(1)
+        if {"--live", "--record"}.intersection(sys.argv[1:]):
+            sys.exit("--slippage-audit is offline; use saved, practice, or custom input.")
+        lab.run(__file__, fetch, slippage_audit)
+    elif sys.argv[1:] == ["--impact-case"]:
         print("Synthetic size impact: one full fill; not calibrated to market data.")
         print(size_impact_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--fee-bridge-case"]:

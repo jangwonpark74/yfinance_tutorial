@@ -17,6 +17,36 @@ def saved(path):
 
 
 class TradeReplay(unittest.TestCase):
+    def test_adverse_execution_can_miss_a_limit_and_fees_use_stressed_marks(self):
+        lab = load(next(EXAMPLES.glob("135_*.py")))
+        day = pd.DataFrame({"Signal close USD": [100., 100.],
+                            "Open USD": [101.95, 101.94], "Close USD": [105., 105.]})
+        stressed = lab.adverse_marks(day, 5)
+        self.assertEqual(stressed["Signal close USD"].tolist(), [100., 100.])
+        self.assertEqual(stressed["Open USD"].tolist(), [102.01, 102.00])
+        self.assertEqual(stressed["Close USD"].tolist(), [104.94, 104.94])
+        out = tr.account(stressed, [1., 1.])
+        self.assertEqual(out["Limit USD"].tolist(), [102., 102.])
+        self.assertEqual(out["Requested"].tolist(), [97, 97])
+        self.assertEqual(out["Shares"].tolist(), [0, 97])
+        self.assertEqual(out.at[0, "Equity USD"], tr.START_USD)
+        self.assertAlmostEqual(out.at[1, "Costs USD"], 97 * (102 + 104.94) * .0005)
+        self.assertAlmostEqual(out.at[1, "Gross USD"], 97 * (104.94 - 102))
+
+    def test_slippage_audit_can_reward_relative_performance_as_absolute_pnl_turns_negative(self):
+        path = next(EXAMPLES.glob("135_*.py"))
+        lab = load(path)
+        frame, _ = saved(path)
+        audit = lab.slippage_audit(frame).set_index("Slippage bp/side")
+        default = lab.explore(frame)
+        for key, col in (("Strategy net %", "Equity USD"), ("Daily-entry net %", "Benchmark USD")):
+            self.assertEqual(audit.at[0, key], 100 * (default[col].iloc[-1] / tr.START_USD - 1))
+        self.assertTrue(audit["Fee bp/side"].eq(tr.FEE_BP).all())
+        self.assertEqual(audit["Strategy fills"].tolist(), [35] * 4)
+        self.assertEqual(audit["Daily-entry fills"].tolist(), [247, 247, 247, 246])
+        self.assertAlmostEqual(audit.at[15, "Strategy net %"], -1.9689701, places=6)
+        self.assertGreater(audit.at[15, "Excess vs daily entry pp"], audit.at[0, "Excess vs daily entry pp"])
+
     def test_all_fixed_strategy_labs_enforce_an_independent_calendar_when_supplied(self):
         from practice_data import practice_frame
 
