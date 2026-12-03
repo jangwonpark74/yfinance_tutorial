@@ -423,6 +423,31 @@ class AdvancedLabs(unittest.TestCase):
         self.assertEqual(rows.at["IWM", "Annualized tracking error %"], 0)
         self.assertTrue(pd.isna(rows.at["TLT", "Annualized tracking error %"]))
 
+    def test_scorecard_does_not_count_status_flags_as_closes(self):
+        dates = pd.bdate_range("2025-01-02", periods=21).strftime("%Y-%m-%d")
+        tape = pd.DataFrame({"Date": dates, "SPY": 100., "QQQ": 100., "IWM": 100.})
+        metric = "Annualized tracking error %"
+        for symbol in ("QQQ", "SPY"):
+            frame = tape.astype({symbol: object})
+            frame.loc[10, symbol] = True
+            rows = explore(50, frame).set_index("Ticker")
+            with self.subTest(symbol=symbol):
+                self.assertEqual(rows.at[symbol, "Usable closes"], 20)
+                self.assertEqual(rows.at[symbol, "Status"], "insufficient coverage")
+                self.assertTrue(rows.loc[symbol, ["20-interval return %", "Annualized vol %",
+                                                  "Excess vs SPY pp", metric]].isna().all())
+                self.assertEqual(rows.at["IWM", "20-interval return %"], 0)
+                if symbol == "SPY":
+                    self.assertTrue(rows[["Excess vs SPY pp", metric]].isna().all().all())
+                else:
+                    self.assertEqual(rows.at["IWM", metric], 0)
+        numeric = tape.copy()
+        numeric.loc[10, "QQQ"] = 1.
+        row = explore(50, numeric).set_index("Ticker").loc["QQQ"]
+        self.assertEqual(row["Usable closes"], 21)
+        self.assertEqual(row["20-interval return %"], 0)
+        self.assertAlmostEqual(row[metric], 35161.76068835666)
+
     def test_scorecard_detects_duplicate_on_window_boundary(self):
         dates = pd.bdate_range('2025-01-02', periods=21).strftime('%Y-%m-%d').tolist()
         duplicated = pd.DataFrame({'Date': [dates[0], *dates], 'SPY': 100.0})
