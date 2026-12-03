@@ -483,9 +483,9 @@ VIEWS = {
     162: View("bars", "Does the same option look expensive over both lookbacks?", "RV window",
               ("ATM IV %", "Trailing RV %"), "Annualized volatility · %",
               "Each pair uses one backwards-looking window (10 or 20 returns) and the same forward-looking ATM quote. Compare bar lengths, not their sum. Missing is not zero."),
-    163: View("payoff", "How far from the strike does the straddle recover its cost?", "Scenario spot USD",
+    163: View("payoff", "Saved SPY straddle: expiration profit and loss", "Scenario spot USD",
               ("Straddle P/L USD",), "One long straddle at expiry · USD",
-              "The vertex is the strike, not necessarily today’s spot. The dotted zero line marks recovery of both asks and both opening fees. Each dot is a hypothetical price, not a later market observation."),
+              "This is the saved option chain, not the fictional $100 example. The bottom of the V is the strike, not the spot reference. The dotted zero line marks recovery of both asks and both opening fees. Each dot is a hypothetical expiry price, not a later market observation."),
     164: View("payoff", "Which wing sets the worst expiration loss?", "Scenario spot USD",
               ("Condor P/L USD",), "One short iron condor at expiry · USD",
               "Between short strikes the package keeps its credit. Beyond each long strike the loss flattens at that wing’s width less credit. These are terminal payoffs, not a path of trades."),
@@ -572,6 +572,37 @@ SECOND_VIEWS = {
 
 COLORS = ("#126653", "#b04d21", "#495c9c")
 MARKERS = ("o", "s", "^")
+
+
+def straddle_landmarks(result):
+    row = result.iloc[0]
+    points = [
+        ("Strike", row["Strike USD"], -row["Max loss USD"]),
+        ("Upper break-even", row["Upper break-even USD"], 0.0),
+    ]
+    lower = row["Lower break-even USD"]
+    if pd.notna(lower):
+        points.insert(0, ("Lower break-even", lower, 0.0))
+    return points
+
+
+def straddle_sample_explanation(result):
+    """Read chart values from the same row used for the plotted payoff."""
+    row = result.iloc[0]
+    lower, upper = row["Lower break-even USD"], row["Upper break-even USD"]
+    roots = (
+        f"Break-even expiry prices: ${lower:,.3f} and ${upper:,.3f} per share."
+        if pd.notna(lower)
+        else f"There is no attainable lower break-even. The upper break-even is ${upper:,.3f} per share."
+    )
+    return (
+        f"The saved SPY chain uses a ${row['Strike USD']:,.2f} strike and "
+        f"a ${row['Spot USD']:,.2f} spot reference. The call and put asks are "
+        f"${row['Call ask/share']:,.2f} and ${row['Put ask/share']:,.2f} per share. "
+        f"Including ${row['Entry fees USD']:,.2f} in opening fees, the all-in debit is "
+        f"${row['Max loss USD']:,.2f} for the pair. That is the loss if SPY expires "
+        f"exactly at the strike. {roots}"
+    )
 
 
 def visual_data(lab, spec):
@@ -822,6 +853,15 @@ def _image(lab, frame, spec):
                 ax.plot(x, _number_column(frame, field), color=COLORS[i], marker=MARKERS[i],
                         linestyle=("-", "--", ":")[i], ms=4)
             ax.axhline(0, color="#657e77", lw=1, ls=":")
+            if lab.number == 163:
+                for label, price, pnl in straddle_landmarks(lab.result):
+                    precision = 2 if label == "Strike" else 3
+                    ax.annotate(
+                        f"{label}\n${price:,.{precision}f}",
+                        (price, pnl), xytext=(0, 10), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=8, color="#263b35",
+                        bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5},
+                    )
             ax.set(xlabel="Assumed SPY price at expiry · USD/share", ylabel=spec.unit)
             ax.grid(axis="y")
         else:
@@ -867,7 +907,8 @@ def lesson_visual(lab, spec, table):
     frame = visual_data(lab, spec)
     drawing = _cards(frame, spec) if spec.kind == "cards" else _image(lab, frame, spec)
     tickets = '<p><a href="#crossover-tickets">Match each signal to its next-session order →</a></p>' if spec.kind == 'ema_cross' else ''
-    return f"""<figure class="case-chart"><figcaption><h3>{escape(spec.title)}</h3><p>{escape(spec.guide)}</p></figcaption>
+    reference = f"<p>{escape(straddle_sample_explanation(lab.result))}</p>" if lab.number == 163 else ""
+    return f"""<figure class="case-chart"><figcaption><h3>{escape(spec.title)}</h3><p>{escape(spec.guide)}</p>{reference}</figcaption>
 {_legend(spec)}{drawing}{tickets}
 <details><summary>Inspect visual data · {len(frame)} rows</summary>{table(frame, spec.title)}</details></figure>"""
 

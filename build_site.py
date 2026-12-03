@@ -20,7 +20,7 @@ from pygments.lexers import PythonLexer
 from equation_markup import markdown as math_markdown, mathml, prose as math_prose
 from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
-from lesson_visuals import visual_section
+from lesson_visuals import straddle_sample_explanation, visual_section
 from quant_notes import QUANT_READINGS
 from terminology import TERMINOLOGY
 from walkthroughs import READINGS, Reading
@@ -217,6 +217,9 @@ def theory_paragraph(paragraph):
 
 def theory_section(lab):
     paragraphs = ''.join(f'<p>{theory_paragraph(p)}</p>' for p in lab.theory.split('\n\n'))
+    if lab.number == 163:
+        sample = escape(straddle_sample_explanation(lab.result))
+        paragraphs = f'<p><strong>Read the saved chart first.</strong> {sample}</p>' + paragraphs
     return f'<section id="theory"><h2>How the example works</h2>{paragraphs}</section>'
 
 

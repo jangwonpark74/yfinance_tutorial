@@ -34,6 +34,39 @@ class SiteBuilder(unittest.TestCase):
             for paragraph in theory.split('\n\n'):
                 self.assertIn(f'<p>{theory_paragraph(paragraph)}</p>', section, path.name)
 
+    def test_straddle_theory_caption_and_plot_share_the_saved_payoff_points(self):
+        from base64 import b64decode
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        import pandas as pd
+        from build_site import theory_section
+        from lesson_visuals import VIEWS, lesson_visual, straddle_landmarks
+
+        result = pd.DataFrame(
+            {
+                "Strike USD": 728., "Spot USD": 728.32, "Call ask/share": 16.02,
+                "Put ask/share": 15.72, "Entry fees USD": 1.30, "Max loss USD": 3175.30,
+                "Lower break-even USD": 696.247, "Upper break-even USD": 759.753,
+                "Scenario spot USD": [696.247, 728., 759.753],
+                "Straddle P/L USD": [0., -3175.30, 0.],
+            }
+        )
+        lab = SimpleNamespace(number=163, result=result, theory="Separate fictional illustration.")
+        figure = lesson_visual(lab, VIEWS[163], Mock(return_value=""))
+        theory = theory_section(lab)
+        for value in ("$728.00", "$728.32", "$3,175.30", "$696.247", "$759.753"):
+            self.assertIn(value, theory)
+            self.assertIn(value, figure)
+        svg = b64decode(figure.split("data:image/svg+xml;base64,", 1)[1].split('"', 1)[0])
+        for label in (b"Lower break-even", b"Strike", b"Upper break-even"):
+            self.assertIn(label, svg)
+        for label, x, y in straddle_landmarks(result):
+            self.assertEqual(result.loc[result["Scenario spot USD"].eq(x), "Straddle P/L USD"].item(), y)
+        result["Lower break-even USD"] = float("nan")
+        self.assertNotIn("Lower break-even", [point[0] for point in straddle_landmarks(result)])
+        self.assertIn("no attainable lower break-even", theory_section(lab))
+
     def test_dividend_worked_case_renders_as_html(self):
         page = (ROOT / 'lessons' / '02_prices_and_dividends.html').read_text()
         theory = page.split('id="theory"', 1)[1].split('</section>', 1)[0]
