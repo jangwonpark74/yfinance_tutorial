@@ -317,13 +317,21 @@
 50
 51
 52
-53</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+53
+54
+55
+56
+57
+58
+59</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">trade_legs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">exact_funding</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Apply a sparse, pre-decided opening allocation to close-to-close returns.</span>
 
 <span class="sd">    Start in cash. Targets are post-fee weights; missing target dates mean hold,</span>
 <span class="sd">    not rebalance. A missing return or a missing weight inside a supplied target</span>
 <span class="sd">    row is invalid. Fees model bps per dollar of absolute risky notional change</span>
-<span class="sd">    against pre-fee wealth (a proportional turnover approximation). Cash earns 0.</span>
+<span class="sd">    against pre-fee wealth (a proportional turnover approximation). With</span>
+<span class="sd">    exact_funding, solve for trades that fund fees and reach post-fee weights</span>
+<span class="sd">    simultaneously. Cash earns 0.</span>
 <span class="sd">    Optionally expose the positive buy and sell legs on the same wealth base.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="p">(</span>
@@ -356,11 +364,15 @@
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">date</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()):</span>
         <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">date</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">targets</span><span class="o">.</span><span class="n">index</span> <span class="k">else</span> <span class="n">w</span>
-        <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
-        <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">fee</span> <span class="o">=</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
+        <span class="k">if</span> <span class="n">exact_funding</span><span class="p">:</span>
+            <span class="n">change</span><span class="p">,</span> <span class="n">remaining</span> <span class="o">=</span> <span class="n">_funded_trade</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span><span class="p">)</span>
+            <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">change</span> <span class="o">=</span> <span class="n">target</span> <span class="o">-</span> <span class="n">w</span>
+            <span class="n">traded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+            <span class="n">remaining</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">traded</span> <span class="o">*</span> <span class="n">cost_bps</span> <span class="o">/</span> <span class="mi">10000</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">target</span> <span class="o">@</span> <span class="n">moves</span>
-        <span class="n">net</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="n">net</span> <span class="o">=</span> <span class="n">remaining</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">gross</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">traded</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">trade_legs</span><span class="p">:</span>
             <span class="n">record</span> <span class="o">+=</span> <span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="o">-</span><span class="n">change</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>

@@ -1666,6 +1666,47 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(out.Bought + out.Sold, out.Traded)
         np.testing.assert_allclose(out.Net, [(1 - 0.001) * 1.5 - 1, 0, -0.001 / 3])
 
+    def test_exact_funding_reconciles_cash_on_inception_rotation_and_exit(self):
+        dates = pd.date_range("2025-01-06", periods=4).strftime("%Y-%m-%d")
+        returns = pd.DataFrame({"A": [0., 0., 0., 0.], "B": [0., 0., 0., 0.]},
+                               index=dates)
+        targets = pd.DataFrame({"A": [1., 0., 0.], "B": [0., 1., 0.]},
+                               index=dates[[0, 1, 3]])
+        book = q.account(returns, targets, cost_bps=100, trade_legs=True, exact_funding=True)
+        share = 1 / 1.01
+        rotation = .99 / 1.01
+        np.testing.assert_allclose(book.Bought, [share, rotation, 0., 0.], atol=2e-15)
+        np.testing.assert_allclose(book.Sold, [0., 1., 0., 1.], atol=2e-15)
+        np.testing.assert_allclose(1 + book.Net, [share, rotation, 1., .99], atol=2e-15)
+        np.testing.assert_allclose(-book.Net, .01 * book.Traded, atol=2e-15)
+        np.testing.assert_allclose(
+            [1, 0, 0, 0] + book.Sold - book.Bought - .01 * book.Traded,
+            [0., 0., 0., .99], atol=2e-15,
+        )
+        pd.testing.assert_frame_equal(
+            q.account(returns, targets, trade_legs=True),
+            q.account(returns, targets, trade_legs=True, exact_funding=True),
+        )
+
+    def test_walkforward_funding_audit_preserves_signals_and_reconciles_actual_notional(self):
+        lab = lesson(100)
+        from practice_data import practice_frame
+
+        frame = practice_frame(100)
+        audit = lab.funding_audit(frame, cost_bps=100).set_index(["Funding model", "Policy"])
+        ordinary = audit.loc["Turnover approximation"]
+        funded = audit.loc["Cash-balanced orders"]
+        timing = ["From (return end)", "Through", "Rebalances", "Gross %"]
+        pd.testing.assert_frame_equal(ordinary[timing], funded[timing])
+        ledger = lab.rebalance_ledger(frame, cost_bps=100, exact_funding=True)
+        first = ledger.groupby("Policy").head(1)
+        np.testing.assert_allclose(first["Traded notional per 100"], 100 / 1.01)
+        np.testing.assert_allclose(first["Fee paid per 100"], 1 / 1.01)
+        fees = ledger.groupby("Policy")["Fee paid per 100"].sum()
+        pd.testing.assert_series_equal(
+            fees, funded["Fees paid per 100"], check_names=False,
+        )
+
     def test_walkforward_notional_uses_opening_wealth_not_only_target_turnover(self):
         lab = lesson(100)
         targets = pd.DataFrame({"SPY": [1.0, 0.0]}, index=["Entry", "Exit"])
