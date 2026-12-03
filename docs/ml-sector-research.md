@@ -111,6 +111,26 @@ This is a size screen, not an execution model. Daily trading volume is not
 closing-auction depth, and a ratio below 5% does not establish a fill. Scaling
 the portfolio here does not reprice spreads, impact, borrow or partial fills.
 
+### What changes when only part of a rebalance fills?
+
+Run `python examples/sector_partial_fills.py --output output/sector_partial_fills`.
+Starting at $100M, compare the uncapped replay with a hypothetical dollar cap
+of 5% of each ETF's signal-time volume proxy. On each rebalance, start from
+the previous week's marked holdings, not its target. Execute capped sales
+first, use only available cash and net sale proceeds for capped buys, reduce
+all capped buys proportionally if needed, and cancel remaining orders. Charge
+fees only on filled notional, then carry the resulting positions and cash.
+
+At 5 bp per traded dollar, Stumps changes from **19.31%** uncapped to
+**17.40%** capped, and Ridge from **18.38%** to **17.24%**. Stumps' lead over
+Ridge shrinks from about 0.94 to 0.16 percentage points. One Stumps rebalance
+leaves almost 30% in cash after fills. At 15 bp under the same cap, Ridge
+leads Stumps instead. The weekly CSV shows opening equity, bought/sold
+notionals, fees, canceled orders and cash separately. A cap changes later
+orders as well as this week's fills, which is why the flagged counts need
+not match the static order-size screen. This fill policy is a hypothetical
+funding scenario, not an estimate of auction depth or real capacity.
+
 ## Audit it yourself
 
 The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
