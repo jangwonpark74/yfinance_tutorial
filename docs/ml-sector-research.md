@@ -47,6 +47,30 @@ For the first signal, January 3, ridge ranked consumer discretionary (XLY) highe
 
 For inference, compute one difference per week on exactly matched outcomes. The stationary bootstrap draws 2,000 circular resamples, restarting at a random week with probability 0.25 and otherwise advancing one week. Take the 2.5th and 97.5th percentiles of the resampled means. Ridge MSE minus depth-two MSE is **+36.408 bp²** with interval **[−96.758, +173.147]**. Boosting minus ridge net return is **−9.833 bp/week** with interval **[−35.539, +12.977]**. Both signs remain plausible on these short data. These intervals describe paired historical differences, conditional on the fitted forecasts and block assumption. They do not refit the models, correct for trying many strategies, or predict next year's return.
 
+### Would you approve the best-looking backtest?
+
+Run `python examples/ml_research.py --family-audit --output output/ml_research` to add
+`family_audit.csv`. Compare Momentum, Ridge, Stumps, and Boosting with equal weight on the
+same 51 consecutive evaluation weeks. Subtract the benchmark's net return each week and
+use the same block draw for all four strategies, preserving their dependence. For each
+draw, divide each centered bootstrap mean by its bootstrap standard error. Use the
+95th percentile of the **maximum** standardized error across the testable strategies
+to construct simultaneous one-sided lower bounds. Show individual bounds alongside to
+make the effect of looking across the family visible. Withhold bounds below 16 common
+weeks or when a strategy's active series provides no variation.
+
+Stumps led the saved replay at **19.31%** compounded net return versus **13.49%** for
+equal weight. Its arithmetic mean active return was **+11.36 bp/week**, but the
+simultaneous lower bound was **−12.10 bp/week**. No challenger cleared zero. That is not
+evidence that all four have zero edge; it means this sample does not establish a
+positive mean advantage after accounting for these comparisons. The bounds are
+approximate, assume the resampled dependence is representative, and are conditional on
+the fixed fitted forecasts and cost model. The audit covers only the four named
+alternatives, not unrecorded research trials or model variants. See
+[Politis and Romano on stationary bootstrap](https://doi.org/10.1080/01621459.1994.10476870)
+and [White on data snooping](https://doi.org/10.1111%2F1468-0262.00152) for the motivation;
+this is a single-step classroom audit, not the full Reality Check procedure.
+
 ## Audit it yourself
 
 The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
