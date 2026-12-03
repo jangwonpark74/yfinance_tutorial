@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Select a lookback before opening the holdout"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>Choosing the most successful rule after looking at the whole price chart is like grading an exam with the answer key open. The selection itself uses information. A fairer question is what happened after the choice was fixed and the answer was still unknown.</p><p><strong>How to read this example.</strong> Separate the dates used to choose the lookback from the dates used to judge it. If the winning training rule disappoints later, that is a useful result. Choosing a different winner after inspecting the test would turn the test into another training round.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Record the cutoff and selected lookback before opening the holdout. Appending observations must not expand the selection window or move old holdout rows into training.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Selecting the best of several noisy rules tends to select some luck along with any signal. All three lookbacks therefore compete on dates for which even the slowest rule has warmed up, and only the selection period chooses the winner. The later return asks what happened to that single frozen choice relative to passive ownership. Switching to the best-looking test lookback after reading the table would turn the holdout into another selection period. The cutoff is a fixed classroom calendar choice, not a function of the file length. Compare the compounded wealth of each rule using the original price ratios. A round trip that returns to its starting price is exactly flat. If rules tie, choose the shortest lookback. A fraction-based split would move when observations are appended and could silently feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or holiday does not need a price row. Appending observations does not protect against revisions to the original selection prices; retain the original input for that audit.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Selecting the best of several noisy rules tends to select some luck along with any signal. All three lookbacks therefore compete on dates for which even the slowest rule has warmed up, and only the selection period chooses the winner. The later return asks what happened to that single frozen choice relative to passive ownership. Switching to the best-looking test lookback after reading the table would turn the holdout into another selection period. The cutoff is a fixed classroom calendar choice, not a function of the file length. Compare the compounded wealth of each rule using the original price ratios. A round trip that returns to its starting price is exactly flat. If rules tie, choose the shortest lookback. A fraction-based split would move when observations are appended and could silently feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or holiday does not need a price row. Appending observations does not protect against revisions to the original selection prices; retain the original input for that audit. A missing trading session can change a moving average, the execution lag, and even the winning lookback without moving the cutoff. Pass an independent <code>expected_sessions</code> calendar to <code>explore</code> to check the full tape before comparing rules. Without it, windows and lags count observed rows, not scheduled sessions.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Candidate selection</dt><dd>Choose among a prespecified set of lookbacks using training observations. All candidates share the same comparison dates so warm-up differences do not decide the winner.</dd><dt>Frozen rule</dt><dd>After selecting on training data, retain the chosen setting through the holdout. Switching to the best holdout setting would make that period part of model development.</dd><dt>Selection bias</dt><dd>Searching many alternatives can produce a strong-looking winner by chance. A training winner therefore needs separate later evaluation, even when every candidate is a simple rule.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 99</p>
@@ -140,7 +140,13 @@
 36
 37
 38
-39</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+39
+40
+41
+42
+43</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">require_session_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="n">candidates</span> <span class="o">=</span> <span class="p">{}</span>
@@ -154,7 +160,9 @@
     <span class="n">in_selection</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">SELECTION_END</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">in_selection</span><span class="p">],</span> <span class="n">panel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">in_selection</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">test</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two common post-warmup selection rows and a row after the fixed cutoff"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need two common post-warmup selection rows and a row after the fixed cutoff"</span>
+        <span class="p">)</span>
     <span class="n">previous</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">wealth</span> <span class="o">=</span> <span class="p">{</span>
@@ -289,10 +297,14 @@
 68
 69
 70
-71</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+71
+72
+73
+74
+75</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -317,7 +329,9 @@
     <span class="k">return</span> <span class="n">wealth</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">require_session_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="n">candidates</span> <span class="o">=</span> <span class="p">{}</span>
@@ -331,7 +345,9 @@
     <span class="n">in_selection</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">SELECTION_END</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">in_selection</span><span class="p">],</span> <span class="n">panel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">in_selection</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">test</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two common post-warmup selection rows and a row after the fixed cutoff"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need two common post-warmup selection rows and a row after the fixed cutoff"</span>
+        <span class="p">)</span>
     <span class="n">previous</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">wealth</span> <span class="o">=</span> <span class="p">{</span>

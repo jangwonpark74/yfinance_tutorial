@@ -23,12 +23,16 @@ A fraction-based split would move when observations are appended and could silen
 feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or
 holiday does not need a price row. Appending observations does not protect against
 revisions to the original selection prices; retain the original input for that audit.
+A missing trading session can change a moving average, the execution lag, and
+even the winning lookback without moving the cutoff. Pass an independent
+`expected_sessions` calendar to `explore` to check the full tape before comparing
+rules. Without it, windows and lags count observed rows, not scheduled sessions.
 """
 
 from fractions import Fraction
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -53,7 +57,9 @@ def selection_wealth(previous, current, held):
     return wealth
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     p = q.prices(frame)["SPY"]
     r = p.pct_change(fill_method=None)
     candidates = {}
@@ -67,7 +73,9 @@ def explore(frame):
     in_selection = panel.index <= SELECTION_END
     train, test = panel.loc[in_selection], panel.loc[~in_selection]
     if len(train) < 2 or test.empty:
-        raise ValueError("need two common post-warmup selection rows and a row after the fixed cutoff")
+        raise ValueError(
+            "need two common post-warmup selection rows and a row after the fixed cutoff"
+        )
     previous = p.shift().loc[train.index]
     current = p.loc[train.index]
     wealth = {
