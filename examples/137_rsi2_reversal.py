@@ -11,11 +11,11 @@ A flat two-day window has no defined ratio. The replay marks it unavailable rath
 
 Theory
 ------
-This two-session RSI is the share of total absolute price movement that was upward. A $9 fall
-followed by a $1 rise gives \(100\times\frac{1}{9+1}=10\), so the rule can qualify even on an up
-close. Two flat changes leave the denominator zero: that is no reading, not the strongest buy
-signal. Unlike a smoothed long-window RSI, one old move drops out completely as soon as the
-two-change window rolls forward.
+Look at the last two changes in adjusted closing price. Of all the dollars moved, how much was
+upward? A $9 fall followed by a $1 rise gives \(100\times\frac{1}{9+1}=10\). That meets the rule's
+cutoff of 10 or less, even though the latest close rose. With two flat changes there's no movement
+to divide by, so there is no reading. This version of the relative strength index (RSI) uses just
+those two changes: an old move drops out entirely, unlike a smoothed RSI.
 """
 
 import lab

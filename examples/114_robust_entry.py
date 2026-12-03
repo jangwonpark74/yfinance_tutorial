@@ -12,12 +12,14 @@ Robust fitting is not downside protection; it can also downweight informative ju
 
 Theory
 ------
-Huber regression changes how past forecast mistakes influence the fitted line. Small
-residuals incur a squared cost; beyond a threshold relative to the estimated scale, the cost
-grows linearly, so doubling a very large miss does not quadruple its penalty. That can
-protect the forecast from one extreme outcome, but it can also underweight a genuine change
-in market behavior. It changes model fitting, not the trade ledger: a large loss on a filled
-test trade still counts in full.
+Should one extreme day determine the line used to forecast all the others? Huber regression still
+counts a big mistake, but limits its influence while fitting the model. Small errors are squared;
+beyond a threshold tied to the estimated error scale, the penalty grows in a straight line. Doubling
+a very large miss no longer costs four times as much in the fit.
+
+That helps if the day was unrepresentative, but can hide a genuine change in the market. The
+protection is for the fitted line, not the investor: if an actual simulated trade loses heavily, the
+ledger records the full loss.
 
 Run python examples/114_robust_entry.py --outlier-case for a controlled comparison.
 Both methods see the same feature dates, training-only scaling and fee hurdle.

@@ -11,12 +11,11 @@ Averaging reduces variation between trees but cannot remove bias common to all o
 
 Theory
 ------
-Extremely randomized trees deliberately try different split thresholds and subsets of
-features. Averaging their leaf predictions can reduce sensitivity to the quirks of any single
-partition, especially when the trees make different mistakes. A fixed seed reproduces the
-partitions, not the forecasting relationship. All trees learn from the same historical
-market, so 64 predictions averaged into one basis-point score are not 64 independent tests of
-an edge.
+One decision tree can change its answer sharply at a single dividing line. Here 64 trees try
+different input combinations and randomly proposed dividing lines, then average their predicted
+next-session returns. If their mistakes differ, one tree's odd choice matters less. The rule
+compares that one average return with the cost hurdle. A fixed random seed lets another reader
+reproduce the calculation; it doesn't turn the same market history into 64 independent tests.
 """
 
 from sklearn.ensemble import ExtraTreesRegressor

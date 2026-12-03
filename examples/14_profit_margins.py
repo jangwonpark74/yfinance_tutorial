@@ -12,10 +12,11 @@ A margin bridge is descriptive. Different business mixes and accounting policies
 
 Theory
 ------
-Both margins use the same sales dollar. If $100 of sales yields $40 gross profit but $25
-operating income, 15 cents of each sales dollar separates the two levels of profit. That is a
-15 percentage-point gap, not a 15% fall in earnings. The gap isolates the net charges between
-the two reported profit lines; interest and income taxes are not what this bridge measures.
+Follow one sales dollar down the income statement. If $100 of sales leaves $40 after the cost of
+goods sold and $25 in operating income, the gross margin is 40% and the operating margin is 25%. The
+business used another 15 cents per sales dollar between those two lines. That difference is 15
+percentage points; it is not a 15% fall in profit. Interest and income tax come later, so they do
+not explain this gap.
 
 To explain the dollar change between two fiscal years, first change sales
 while holding the previous operating margin constant. Then apply the margin

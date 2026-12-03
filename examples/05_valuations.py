@@ -13,11 +13,14 @@ Quarter-end labels are not publication timestamps. A table retrieved today is no
 
 Theory
 ------
-Keep the numerator fixed to see what changes the multiple. At $120 per share, $6 in trailing
-EPS implies a P/E of 20, while $8 in expected EPS implies 15. The second number did not get
-smaller because the stock fell. If expected EPS instead approaches zero, the multiple can
-soar even on a flat stock price; a negative P/E cannot be ranked as a bargain on this scale.
-Check both the earnings basis and the observation date before comparing rows.
+What would you pay for one dollar of annual earnings? At a share price of $120 and earnings per
+share (EPS) of $6 over the past year, the answer is $20: a trailing price-to-earnings ratio of 20.
+Use analysts' expected $8 instead and the forward ratio is 15. The share hasn't become cheaper to
+buy; the earnings in the comparison have changed.
+
+Small positive earnings can make the ratio enormous. A loss makes the usual cheaper-versus-dearer
+ranking meaningless. Compare positive earnings measured on the same basis and check when the
+estimate was made.
 
 Run python examples/05_valuations.py --multiple-case. Keep the earnings horizon and
 basis fixed in this invented comparison. A price change from 120 to 132 USD alone

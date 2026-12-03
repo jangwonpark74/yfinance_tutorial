@@ -12,14 +12,16 @@ Yahoo ordinary closes can already reflect splits. The absence of an event inside
 
 Theory
 ------
-A split changes the unit of ownership, not the claim on the company. Suppose one $100 share
-becomes two $50 shares. The position still totals $100. If the provider has already restated
-earlier closes to the new share unit, both closes in that example read $50. The split field
-can therefore be positive on a day with no mechanical price move. Dividing the restated
-previous close by the split ratio again would manufacture a return. If both supplied
-closes are $50 and the factor is 2-for-1, that mistake reports \(\frac{50}{25}-1=+100\%\),
-not the observed 0%. The counterfactual is not a way to infer the provider’s share
-basis from price movements. A missing or invalid action entry is not evidence of no split.
+A split changes how many pieces you own, not how much of the business you own. One $100 share
+becoming two $50 shares leaves you with $100. Some price histories have already rewritten
+yesterday's $100 price as $50 per new share so you can compare like with like. In that history the
+split can be real even if the two displayed closes are identical. Dividing yesterday's price by two
+again would invent a gain.
+
+If both supplied closes are $50 and the factor is 2-for-1, that mistake reports
+\(\frac{50}{25}-1=+100\%\), not the observed 0%. The counterfactual is not a way to infer the
+provider’s share basis from price movements. A missing or invalid action entry is not evidence of no
+split.
 
 The optional case keeps the same original holding of one share and the same 2-for-1 split
 in three rows. With as-traded closes of $100 and $50 the position is worth $100 both times.

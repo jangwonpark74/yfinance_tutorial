@@ -12,11 +12,11 @@ Counts capture direction, not revision size. Do not add the overlapping 7-day an
 
 Theory
 ------
-Breadth weights revision directions equally, not by the size of the EPS change. Three upward
-revisions and one downward revision give \(\frac{3-1}{3+1}=50\%\); thirty up and ten down give
-the same percentage with more activity. One large cut could still outweigh all the small
-increases in the consensus EPS level. No revisions means no direction to measure, not an even
-split.
+A revision count gives each change one vote, regardless of size. Three increases and one cut give a
+net two upward votes out of four changes: \(\frac{3-1}{3+1}=50\%\). Thirty increases and ten cuts
+give the same breadth with much more activity. One large cut can still pull average expected
+earnings down despite a majority of increases. With no revisions there are no votes to divide by;
+leave breadth unknown rather than calling it zero.
 
 In the fictional replay, both histories show three up and one down on January 30
 and again on January 31. One has no new revisions; the other loses a January 1

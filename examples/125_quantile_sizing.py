@@ -12,12 +12,13 @@ A tenth percentile is not a maximum loss. The position can lose more than the ta
 
 Theory
 ------
-A lower-quantile forecast targets a return boundary rather than the average return below it.
-The asymmetric training loss penalizes forecasting too high more heavily at the tenth
-percentile. For sizing, suppose the lower return estimate is −200 bp. Adding roughly 10 bp of
-costs puts the sizing denominator near 210 bp, so a 100 bp portfolio budget requests about
-48% exposure. This is a loss scenario scaled by the requested fraction, not a guarantee that
-90% of future losses stay within budget.
+Suppose the model puts the tenth percentile of the next session's return at −2%. That estimates
+where the worst tenth of outcomes begins, not how bad those outcomes average. To learn this boundary
+the model penalizes a lower-tail forecast that is too high more heavily than one that is too low.
+
+For sizing, −2% is a 200 basis-point loss scenario. Add roughly 10 basis points for fees: risking
+100 basis points of the whole account calls for about 48% exposure, not the whole account. If the
+market falls farther, the actual loss can exceed the budget. This is a sizing rule, not insurance.
 
 Run python examples/125_quantile_sizing.py --risk-budget-case. The 10,000 USD
 accounts each budget a 100 USD loss under the same estimated −200 bp move. The

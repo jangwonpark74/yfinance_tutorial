@@ -11,12 +11,14 @@ This empirical residual buffer has no guaranteed coverage under dependent, shift
 
 Theory
 ------
-Measure past overprediction as forecast minus realized return on dates not used to fit ridge.
-A positive high quantile of those errors estimates how far to lower the next forecast; a
-negative one is floored at zero so the “buffer” never boosts a forecast. For example, +15 bp
-from the model with a 50 bp buffer becomes −35 bp before the fee allowance and exposure cap.
-One buffer is shared across dates, so it can be too small precisely when market conditions
-become more variable.
+How much room should you allow for a return forecast being too optimistic? Fit ridge on early dates,
+then compare its forecasts with actual returns on different, later training dates. Forecast minus
+actual is the amount of overprediction. Take a high percentile of those errors as a cushion; if it
+is negative, use zero instead. The cushion can lower a forecast but never raise it.
+
+A +15 basis-point forecast with a 50 basis-point cushion becomes −35 before allowing for fees and
+the position cap. One cushion is shared across dates, so it may be too small when the market becomes
+more volatile.
 
 For \(n\) sorted calibration errors \(e_i=\widehat{r}_i-r_i\), the zero-based
 index for the lab's higher quantile at level \(q\) is \(k=\lceil(n-1)q\rceil\).

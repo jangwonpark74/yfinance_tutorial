@@ -11,11 +11,12 @@ The count ignores the size of each loss. A persistent decline can produce a stri
 
 Theory
 ------
-The count retains only the signs of three consecutive adjusted-close changes. Three tiny
-declines qualify just as three large ones do; one huge decline followed by a flat close does
-not. A run of four declines gives two overlapping qualifying windows, not two independent
-selloffs. The account treats each as a separate next-session opportunity. It does not hold
-continuously until price returns to the level before the streak.
+Count directions rather than dollars. Four adjusted closes in descending order give three
+consecutive declines and qualify, even if each decline was tiny. One huge fall followed by a flat
+day breaks the streak. With four declines in a row, the first three and the last three both qualify.
+That's two signals from one selloff, not independent evidence of two selloffs. The account may
+request a separate trade for each next session; it does not keep holding until the old price
+returns.
 
 Both policies count the same close changes \(d_t=C_t-C_{t-1}\). The first-only
 version adds a reset condition before the three declines:

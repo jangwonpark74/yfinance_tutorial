@@ -12,11 +12,14 @@ The equity and FX daily closes are not simultaneous. This translation is illustr
 
 Theory
 ------
-Write the units before choosing between multiplication and division: \(\frac{\mathrm{KRW}/\mathrm{share}}{\mathrm{KRW}/\mathrm{USD}}=\mathrm{USD}/\mathrm{share}\). A ₩70,000 share is $50 at ₩1,400 per dollar but $56 at ₩1,250, even if its
-Korean price never moves. Across two dates the dollar growth factor equals the local
-share-price factor divided by the exchange-rate factor. Matching date labels gives an
-indicative translation; it does not establish that the FX and equity quotes were executable
-at the same instant.
+How many dollars would buy one Korean share? If it costs ₩70,000 and one dollar buys ₩1,400, divide
+to get $50 per share. If a dollar later buys only ₩1,250, the same share is worth $56 even with no
+local price change. The units show why you divide:
+\(\frac{\mathrm{KRW}/\mathrm{share}}{\mathrm{KRW}/\mathrm{USD}}=\mathrm{USD}/\mathrm{share}\).
+
+Across dates, divide the share's local growth factor by the growth factor of the won-per-dollar
+quote. This translates value; it does not establish a trading price. A Korean closing price and an
+exchange rate labeled with the same date need not have been available at the same instant.
 
 The separate fictional dividend case keeps a 1,400 KRW per-share entitlement fixed.
 It is worth $1.00 at the ex-date translation rate of 1,400 KRW/USD. If the payment

@@ -12,11 +12,10 @@ At panel end means aligned within this response, not guaranteed current by an ex
 
 Theory
 ------
-“Last price known” and “return for the panel’s last interval” are different questions. A
-Friday close with no Thursday close can be current and still have no measurable daily change.
-Conversely, a Thursday close can be the last valid level while the rest of the panel has
-reached Friday. Retaining a date and a status beside each level prevents a watchlist from
-silently comparing returns earned over different intervals.
+There are two questions on a watchlist: “What's the last price I know?” and “How much did it change
+over the latest session?” A Friday price answers the first. Without Thursday's price it cannot
+answer the second. Conversely, a valid Thursday price is stale when the rest of the list has reached
+Friday. Read the date and status beside the price before comparing the changes.
 """
 
 import pandas as pd

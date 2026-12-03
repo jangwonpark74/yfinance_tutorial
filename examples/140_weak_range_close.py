@@ -11,11 +11,11 @@ A very narrow range can produce an extreme ratio. A zero range is undefined and 
 
 Theory
 ------
-Subtracting the low and dividing by high minus low puts the close on a scale from zero at the
-session low to one at the high. A bar from $100 to $110 closing at $101 scores 0.10 whether
-it opened at $100 or at $109. This rule can therefore trigger on either an up or a down
-session: it tests the location of the finish, not the signed daily return. A zero-width bar
-cannot identify any location within a range.
+Where did the price finish between today's extremes? If the low is $100, the high $110 and the close
+$101, the finish is $1 up a $10 range: 0.10 of the way from bottom to top. That is inside the bottom
+quarter, so it qualifies whether the open was $100 or $109. “Weak close” means near the day's low,
+not necessarily a losing day. If high and low are identical, there's no range against which to
+locate the close.
 """
 
 import lab

@@ -12,11 +12,11 @@ This is a simple 14-session average in price units, not Wilder’s smoothed ATR.
 
 Theory
 ------
-True range is the width of the smallest price interval containing yesterday’s close and
-today’s high and low. If the prior close was $100 and every trade today took place between
-$105 and $108, the day range is $3 but the true range is $8. The extra $5 was a gap, not a
-price at which a buyer could necessarily trade. Averaging these widths keeps the units in
-dollars per share; it does not estimate a percentage return.
+Yesterday's $100 close matters even if today's first trades are far above it. Suppose today's low is
+$105 and its high is $108. The session covered $3 between its trades, but the interval containing
+both those prices and yesterday's close is $8 wide. That wider measure is true range. It includes
+the overnight gap; it does not imply you could have bought at $100 today. Averaging these ranges
+gives dollars per share, not a percentage return.
 
 Use a close as tomorrow’s anchor only if it is finite, positive, and does not
 contradict either available bound from its own bar. If a $120 close is printed

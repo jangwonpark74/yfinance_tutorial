@@ -11,12 +11,16 @@ Root mean squared error penalizes large misses more heavily than mean absolute e
 
 Theory
 ------
-Ridge chooses coefficients to minimize squared forecast errors plus a penalty proportional to
-the sum of squared slopes. When two standardized inputs tell much the same story, a large
-positive slope and a large offsetting negative slope can fit the past but pay a high penalty.
-Shrinking them can stabilize predictions at the cost of some bias. Here the target is the
-next adjusted close-to-close return. A smaller RMSE than zero or the training mean is
-evidence about forecast error, not profit available to an opening buyer.
+Two indicators can tell nearly the same story. An ordinary fitted line can give one a huge positive
+weight and the other a huge negative weight: they mostly cancel in the training data but can produce
+wild forecasts when the indicators diverge. Ridge regression charges a penalty for large squared
+weights as well as for squared forecast errors. It accepts some error in fitting the past to make
+the forecast less sensitive to small changes.
+
+Compare errors on later dates against predicting zero and predicting the training mean. Lower
+root-mean-square error (RMSE) means a closer forecast on that measure. The answer being predicted
+here runs from one adjusted close to the next. An investor buying at the open cannot earn a move
+that happened overnight.
 
 On each test date, subtract ridge squared error from baseline squared error.
 Average these paired differences in squared percentage points (\(\mathrm{pp}^2\)). Positive

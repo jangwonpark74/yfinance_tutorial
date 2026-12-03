@@ -12,11 +12,11 @@ These bounds are conditional on exact whole-fund weights for the same date and c
 
 Theory
 ------
-Imagine investing one dollar in each fund and matching the dollars held in the same security.
-If a name gets eight cents in SPY and three in QQQ, only three cents can be paired; the other
-five have no counterpart in QQQ. Summing these smaller weights counts matched exposure once.
-Applied only to jointly disclosed top holdings, this is a lower bound for long-only full
-portfolios on a common date, not evidence that the undisclosed names differ.
+Do two fund names actually buy different investments? Put one dollar in each fund and pair the cents
+invested in the same security. If SPY puts eight cents into one company and QQQ puts three there,
+only three cents match. Add the smaller weight for each shared holding, not both weights. With only
+the top holdings disclosed, this counts overlap you can see. For long-only funds measured on the
+same date, the true overlap can be larger, because undisclosed holdings may also match.
 
 To find the largest possible overlap, let each fund's undisclosed weight
 first match names shown only by the other fund. Then match whatever unknown

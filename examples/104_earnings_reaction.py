@@ -11,12 +11,12 @@ These are retrospective associations. Without explicit calendar fields, the fixe
 
 Theory
 ------
-For an after-close announcement, use the close before the news and the next session’s open;
-comparing two quarter-end prices would mix in months of unrelated trading. If the stock gaps
-−2% while QQQ gaps −3%, its relative gap is +1 percentage point despite an absolute loss.
-Subtraction uses a benchmark sensitivity of one, not an estimated market model. Even a
-matched positive EPS surprise cannot separate guidance, broader news and what was already
-priced in.
+When earnings arrive after trading closes, compare the last close before the announcement with the
+next session's open. Comparing quarter-end prices instead would mix the news with months of
+unrelated trading. If the stock opens 2% lower while QQQ opens 3% lower, shareholders lost money
+even though the stock did one percentage point better than the benchmark. This simple subtraction
+assumes one-for-one benchmark sensitivity. It can't tell you how much of the move came from the EPS
+surprise, guidance, or other overnight news.
 
 The optional offline case separates benchmark subtraction from a fitted market
 model. On four earlier sessions, pair the fictional stock and benchmark

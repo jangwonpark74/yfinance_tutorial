@@ -12,12 +12,15 @@ A better condition number is numerical evidence, not proof of better future allo
 
 Theory
 ------
-Blending a sample covariance matrix S with its own diagonal leaves each asset’s variance
-unchanged. At 75% shrinkage an off-diagonal covariance retains only a quarter of its sample
-value. This can stop two nearly identical historical return series from making a small error
-loom large when a matrix is inverted. The condition number compares largest to smallest
-eigenvalue; a more stable matrix is not proof that the assumed smaller correlations will
-forecast the next crisis better.
+Historical relationships between assets are estimates. Suppose two funds moved almost identically in
+a short sample. A calculation that tries to distinguish them by inverting their covariance matrix
+may magnify a small measurement error. Shrinkage here keeps the estimated variance of each fund but
+pulls the estimated relationships between funds toward zero. At 75% shrinkage a pair retains only a
+quarter of its original covariance.
+
+The condition number compares the largest and smallest directions of variance (the largest and
+smallest eigenvalues). A better-conditioned matrix is less sensitive to numerical error. That
+doesn't mean the weaker correlations it assumes will be correct in the next crisis.
 
 The first two numeric result columns describe the original price replay. The synthetic
 columns use a separate four-return training sample and compare two preselected fits:

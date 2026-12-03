@@ -11,12 +11,14 @@ PCA preserves feature variation, not predictability. A low-variance component ca
 
 Theory
 ------
-Principal components are directions of variation in the standardized inputs. Keeping three
-projects the six features into a smaller space; ridge can shrink slopes in that space but
-cannot recover discarded directions. Two market days with the same retained coordinates get
-the same forecast even if a discarded feature combination distinguishes them. PCA never
-looked at the return target when choosing its directions, so explaining most feature
-variation need not mean preserving the best signal for trading.
+Six market indicators can repeat much of the same information. Principal component analysis (PCA)
+combines the standardized inputs into directions, keeping the three with the most variation in
+training. Ridge then predicts returns using only those three summaries. Two days that look identical
+in the summaries get the same prediction, whatever the other three directions say.
+
+PCA chose what moves most, not what predicts returns best. A small difference between two otherwise
+similar indicators may be quiet but useful. Once that direction is discarded, the return model can't
+recover it.
 
 In the worked case, each of three feature pairs usually moves together.
 Most of the training variation comes from those shared moves. Only the

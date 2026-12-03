@@ -12,20 +12,18 @@ By default the audit checks only dates in the response. Use an independent sessi
 
 Theory
 ------
-These checks are necessary conditions for a usable bar, not proof of a correct price. A close
-above the high contradicts the definition of the high. Two otherwise valid rows bearing the
-same session date could double-count volume. But multiplying all four prices by the same
-erroneous factor preserves their ordering and can pass every within-row price check. Keep
-flagged rows visible and reconcile suspicious prices or dates with another record before
-using them. A missing value must stay missing whether pandas represents it as
-NaN or as the nullable value pd.NA.
-For this price-only diagnostic a session needs one dated bar with complete,
-positive and consistent OHLC. A volume-only problem still fails the row audit
-but does not withhold a price move. This SPY feed measures volume in whole
-shares: 100.5 is flagged, not rounded, while a reported zero passes the
-volume check. Other feeds may report different units. Mark a quarantined date as missing on the
-observed date grid instead of dropping it and computing a multi-observation
-move. This grid does not detect an exchange session wholly absent from the tape.
+A bar can pass a sanity check and still report the wrong price. A close above the high is
+impossible, and two rows for one session could count its volume twice. But if every price were
+accidentally doubled, their order would still look right. A flag tells you what to investigate, not
+how to fix it. Keep the suspect row visible and check another record. A blank stays unknown whether
+the software labels it NaN or pd.NA.
+
+To calculate a price move, require one dated bar whose open, high, low and close are all positive
+and consistent. A volume-only problem still fails the row audit but does not withhold a price move.
+This SPY feed measures volume in whole shares: 100.5 is flagged, not rounded, while a reported zero
+passes the volume check. Other feeds may report different units. Mark a quarantined date as missing
+on the observed date grid instead of dropping it and computing a multi-observation move. This grid
+does not detect an exchange session wholly absent from the tape.
 
 Run python examples/47_bar_audit.py --calendar-case. The fictional tape
 has a Monday close of 100, a Wednesday close of 110 and a Thursday close

@@ -11,12 +11,14 @@ Branch choices and thresholds are teaching assumptions. Comparing them on the sa
 
 Theory
 ------
-The gate compares today’s 100-session average with that average 20 sessions earlier. A
-positive change selects a close above the prior channel; a flat or falling average selects a
-negative prior-window z-score instead. Only the selected branch can request an order. The
-breakout reading is a percentage and the reversion reading is in standard deviations, so
-averaging the two displayed readings is meaningless. Attribute filled trades and net dollars
-by branch to see which decisions actually drove the combined account.
+Think of this rule as a switch, not an average of two signals. Compare the 100-session average with
+where it stood 20 sessions earlier. If it rose, look for a close above the previous 20-session high.
+If it was flat or fell, look instead for a close at least 1.5 standard deviations below the previous
+20-close average. Only the selected test can trigger an order.
+
+Don't average the displayed readings: a percentage above a ceiling and a number of standard
+deviations below a mean have different units. To understand the combined outcome, look at which
+branch actually bought shares and how many net dollars those trades made or lost.
 
 Booked attribution reconciles realized dollars inside one chronological book.
 Let \(E_T\) be the combined ending equity and \(P_{\mathrm{rev}}\) its booked

@@ -12,12 +12,14 @@ Annualization assumes a trading-day convention and stable return variance; it is
 
 Theory
 ------
-Standard deviation first subtracts the average daily return, so it measures variation around
-that average, not the size of a loss. A series of identical negative returns has zero sample
-volatility despite losing wealth every day. The 10- and 20-day estimates use complete rolling
-sets of returns, not just that many prices. Multiplying daily volatility by \(\sqrt{252}\) translates
-units under a stable-variance, uncorrelated-return assumption; it does not reveal the next
-year’s risk.
+Could an investment lose money every day and still have zero measured volatility? Yes, if its daily
+percentage loss is identical every time. Standard deviation measures how much returns differ from
+their own average, not how much wealth you lost. Each rolling estimate needs 10 or 20 complete daily
+returns, not merely that many closing prices.
+
+Multiplying daily standard deviation by \(\sqrt{252}\) expresses it on a yearly scale. That
+conversion assumes stable daily variance and no correlation between daily returns. It doesn't tell
+you what next year's losses will be.
 
 An explicit missing close breaks both adjacent one-session returns. In the fictional
 schedule, a missing close separates an observed $100 from the next observed $110.

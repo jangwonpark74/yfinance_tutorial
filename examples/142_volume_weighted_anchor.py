@@ -11,12 +11,12 @@ This daily-bar anchor weights entire days at their closing price. It is not intr
 
 Theory
 ------
-The 20-session anchor is a weighted average of daily closes: each close gets its session’s
-share volume as weight, including today’s. A high-volume low close therefore pulls the anchor
-toward itself, potentially reducing the measured discount relative to a simple average. The
-rule tests a close at least 2% below this particular reference. Since the volume did not all
-trade at the close, the anchor is neither a transaction-level VWAP nor the actual cost basis
-of current owners.
+Use each day's share volume to decide how much its closing price counts in a 20-session average. A
+low close on a busy day pulls the reference down more than the same close on a quiet day. Because
+today is included, a busy selloff can make today's discount to the reference smaller than you might
+expect. The rule requires the ordinary close to be at least 2% below that reference. Most shares
+needn't have traded at their day's closing price: this is a weighted average of closes, not the
+average price investors actually paid.
 """
 
 import lab

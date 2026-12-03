@@ -12,17 +12,18 @@ This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that a
 
 Theory
 ------
-**Start with one balance sheet.** Working capital is current assets minus current
-liabilities; the current ratio is assets divided by positive liabilities. At $120
-of assets and $100 of liabilities, the cushion is $20 and the ratio is 1.20.
-At $160 of assets and $135 of liabilities, the cushion rises to $25 but the ratio
-falls to about 1.185. Neither number tells you whether collections arrive before
-the bills fall due.
-To explain the dollar change, add the change in current assets and subtract the
-change in current liabilities. Match only the same fiscal month and day one
-year earlier in this fixed-year-end example. If either balance is unavailable
-or the fiscal date changes, do not turn the difference into an annual bridge.
-This bridge reconciles two balance sheets; it is not a statement of cash flows.
+**Start with one balance sheet.** Could a company have a bigger cushion in dollars but less cover
+for each dollar of bills? With $120 in current assets and $100 in current liabilities, it has $20
+left over and $1.20 of assets per dollar owed. With $160 and $135, it has $25 left over but only
+about $1.185 per dollar owed. The dollar cushion is working capital; the coverage multiple is the
+current ratio, which needs a positive liability balance. Neither tells you whether customers will
+pay before the bills fall due.
+
+To explain the dollar change, add the change in current assets and subtract the change in current
+liabilities. Match only the same fiscal month and day one year earlier in this fixed-year-end
+example. If either balance is unavailable or the fiscal date changes, do not turn the difference
+into an annual bridge. This bridge reconciles two balance sheets; it is not a statement of cash
+flows.
 
 In the fictional timing replay, each firm has $20 of cash, $100 of receivables
 and $100 of current liabilities: working capital is $20 and the current ratio

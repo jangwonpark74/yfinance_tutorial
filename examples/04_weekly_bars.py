@@ -13,12 +13,13 @@ Week ending is a bucket label, not necessarily a trading date. Boundary weeks an
 
 Theory
 ------
-Aggregation depends on what the field measures. Volume is a flow: add the shares traded. High
-and low are extremes: keep the maximum and minimum, even if they happened midweek. Open and
-close are endpoints, so averaging the daily closes would answer a different question. In a
-four-session holiday week, 100 shares each day means 400 shares, not weaker daily activity
-than a five-session week at the same pace. The Friday label names a bucket; it need not be a
-trading date.
+To make one weekly bar, imagine assembling the week's trading diary. Use the first open and last
+close for the endpoints, the highest high and lowest low for the extremes, and add the shares traded
+for volume. Averaging the closes would give neither the week's closing price nor its high.
+
+Suppose 100 shares trade each session. A four-session holiday week totals 400 shares: less volume
+than a five-session week, but the same pace per session. The Friday date labels the week even if the
+exchange was closed that Friday.
 
 A row can be present without being usable. Suppose a daily High is $99 and its
 Low is $101. That range is impossible, so the weekly price fields stay blank

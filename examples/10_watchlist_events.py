@@ -12,11 +12,11 @@ Calendars are vendor estimates and can move. Repeated parallel metadata fetches 
 
 Theory
 ------
-Count populated fields, not future events. An earnings date reported as a range occupies one
-field, while the ex-dividend and payment dates for a single distribution occupy two. The
-former tells you about timing uncertainty; the latter distinguish who qualifies from when
-cash is delivered. Counting individual dates as independent catalysts would overstate the
-evidence even with a perfectly complete response.
+Think of the watchlist as a form with boxes to fill, not a count of upcoming announcements. An
+earnings window with two possible dates fills one box because the date is uncertain. A single
+dividend can fill two boxes: the ex-dividend date tells you which buyers qualify, and the payment
+date tells you when the cash is due. More filled boxes mean more information, not necessarily more
+events.
 """
 
 import pandas as pd

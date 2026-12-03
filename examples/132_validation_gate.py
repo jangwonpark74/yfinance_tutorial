@@ -11,12 +11,13 @@ Searching three thresholds still creates selection risk even when the test year 
 
 Theory
 ------
-A classifier and its entry gate solve different problems. Fitting the classifier estimates
-probabilities; testing gates on an earlier validation account chooses where participation
-paid after fees, whole-share sizing and skipped fills. A threshold can win by avoiding one
-large loss even if it changes few classifications. The reported score is probability minus
-the selected gate: +0.02 means two probability points above the boundary, not a 2% expected
-return. The chosen gate must stay fixed on the evaluation dates.
+Making a forecast and deciding when to act on it are separate jobs. Train the model on the earliest
+dates. Then try different entry thresholds on a later validation account using the actual simulated
+fees, whole shares and unfilled orders. Pick the threshold there, before inspecting the evaluation
+period, and leave it fixed. A threshold may win simply because it avoided one costly trade.
+
+Read the score as distance from that chosen threshold: +0.02 means the estimated probability is two
+percentage points above it. It does not mean the expected return is 2%.
 
 The candidate order is 48%, 52%, then 56%. Among thresholds with the exact
 highest ending validation equity, the first candidate is selected. This

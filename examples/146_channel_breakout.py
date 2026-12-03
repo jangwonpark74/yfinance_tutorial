@@ -11,12 +11,13 @@ This is a one-session breakout test, not the original multi-day Turtle system. A
 
 Theory
 ------
-The channel ceiling is yesterday’s trailing maximum high, not the highest price including
-today. Including today would make a strict closing breakout impossible on a valid bar because
-the close cannot exceed its own high. An intraday excursion above the old ceiling with a
-close back below it also fails. The test asks whether a confirmed breakout carries into the
-next open-to-close interval, not whether an investor could have bought the old ceiling before
-seeing the close.
+Draw the ceiling before today's trading: it is the highest high in the previous 20 sessions. The
+rule asks whether today's close finished strictly above that ceiling. A brief trade above it isn't
+enough if the price falls back by the close. Including today's high in the ceiling would make the
+test impossible on a valid bar, because today's close can't be above today's high.
+
+Only the close confirms the signal. The test is whether strength continues from the next open to the
+next close, not whether a buyer could have captured the breakout that first drew attention to it.
 
 For ordinary highs \(H_i\) and close \(C_t\), the intended threshold is
 \(U_t=\max(H_{t-20},\ldots,H_{t-1})\). If an implementation omits the

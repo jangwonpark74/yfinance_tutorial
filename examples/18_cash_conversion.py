@@ -12,17 +12,15 @@ A large ratio can reflect temporary working-capital movements. It is not proof o
 
 Theory
 ------
-A sale on credit can raise net income this year without bringing in cash until next year.
-Later collection can raise cash flow without creating new earnings. Operating cash divided by
-positive net income therefore measures conversion for a period, not the profitability of each
-sale. When earnings approach zero the ratio can explode even with modest cash flow; when
-earnings are nonpositive this lab leaves the ratio blank rather than reversing its
-interpretation. The cash-minus-earnings amount remains defined on a loss
-year if both statements are present. It is a difference of two reported totals,
-not a breakdown of working capital, noncash items or accounting quality. For
-example, $1 billion of cash and $10 million of earnings give a ratio of 100
-and a gap of $990 million. A $10 million loss makes the ratio unavailable
-but leaves a $1.01 billion gap.
+A customer buys on credit in December and pays in January. The sale can add to this year's earnings,
+but its cash arrives next year. The cash-conversion ratio asks how many dollars of operating cash
+arrived per dollar of positive net income in the period. It does not measure how profitable the sale
+was.
+
+The ratio can swing wildly near zero profit. With $1 billion of operating cash and $10 million of
+earnings, it is 100, while cash minus earnings is $990 million. Change earnings to a $10 million
+loss: this lab leaves the ratio blank, but the dollar gap is still meaningful at $1.01 billion. The
+totals alone don't identify the cause of the gap.
 """
 
 import numpy as np

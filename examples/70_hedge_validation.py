@@ -11,11 +11,14 @@ The diagnostic omits financing, borrowing constraints, trading costs and basis r
 
 Theory
 ------
-Holding one dollar of QQQ against a hypothetical short position of b dollars of SPY gives
-residual return \(r_{\mathrm{QQQ}}-b\,r_{\mathrm{SPY}}\) per dollar of QQQ. The training covariance divided by SPY
-variance is the b that minimizes the training variance of that residual. It need not minimize
-variance on later dates. A fair check freezes b first; re-estimating it on the holdout would
-answer how well a hedge could have fit prices already seen, before borrow or trading costs.
+Imagine owning $1 of QQQ and selling short b dollars of SPY to offset some market swings. For a
+single interval the combined return per dollar of QQQ is \(r_{\mathrm{QQQ}}-b\,r_{\mathrm{SPY}}\),
+before costs. From the earlier data, divide the funds' covariance by SPY's variance to find the
+hedge size that made those past combined returns least variable.
+
+Now freeze that size and try it on later dates. A hedge can have fit the past very well and still
+leave substantial risk later. Fitting it again on the later dates would tell you which hedge you
+wish you'd held; it would not test the one you actually chose.
 
 Observed beta and residual beta are retrospective diagnostics. Residual beta
 is observed beta minus the frozen beta, provided the benchmark actually

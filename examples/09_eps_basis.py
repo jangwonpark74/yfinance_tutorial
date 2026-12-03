@@ -12,11 +12,14 @@ These are changing analyst estimates, not reported earnings. Missing coverage is
 
 Theory
 ------
-The subtraction isolates a difference in the definition of earnings, provided the company,
-fiscal horizon and currency match. If normalized EPS is $1.20 and GAAP EPS is $1.00, the gap
-is $0.20 per share, not a 20-point change in a profit margin. Even a large gap between
-consensus figures cannot identify which expense was excluded: that requires the
-reconciliation and, potentially, the composition of the two analyst groups.
+Imagine two estimates of the same company's profit for the same quarter. One uses standard
+accounting rules (GAAP); the other adjusts earnings to remove items considered unusual. If
+normalized earnings per share are $1.20 and GAAP earnings per share are $1.00, the difference is
+$0.20 per share. It is not a change in sales margin.
+
+Match the company, period and currency first. The gap alone cannot tell you which expense was
+removed or whether it will recur. For that you need the earnings reconciliation, and it matters
+whether the same analysts supplied both estimates.
 
 A comparison of $1.00 against €2.00 is not a $1.00 EPS gap. For live inputs,
 keep both reported amounts but withhold the difference if either currency

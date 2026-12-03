@@ -12,12 +12,14 @@ Conditional independence is a strong approximation for overlapping market indica
 
 Theory
 ------
-Bayes’ rule starts with the prior odds that a session clears costs and multiplies by how much
-more likely its features are among past winners than non-winners. Gaussian naive Bayes models
-each feature with a separate bell curve within each class, then multiplies the likelihoods as
-if the features were conditionally independent. A daily move and a five-day move can partly
-describe the same shock. Counting that evidence twice can push the estimated probability
-across the entry gate without adding genuinely independent information.
+Start with how often past sessions cleared fees. Now ask whether today's indicators looked more
+common before past successes or before failures. Bayes' rule uses that evidence to update the
+starting odds. Here each indicator gets a bell-shaped distribution in each group, and the model
+multiplies the evidence from the individual indicators.
+
+That multiplication assumes the indicators are independent once the outcome group is known.
+Yesterday's move is also part of the five-day move. Treating the two as separate confirmations can
+push the quoted chance above the entry threshold without adding a second piece of news.
 
 Run python examples/121_bayes_evidence.py --evidence-case. On this invented balanced
 training set, a single feature yields a probability of about 53.00%. Giving the same

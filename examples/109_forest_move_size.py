@@ -12,12 +12,14 @@ Absolute daily return is a noisy observed move, not implied volatility, a confid
 
 Theory
 ------
-A conditional average of absolute returns answers “how large might the move be?”, not “which
-way will it go?” A −2% and a +2% day supply the same 2% training target. A forest’s leaf
-averages can learn that some input combinations precede larger moves without learning
-anything about their signs. Across test days, mean overprediction and underprediction can
-cancel in bias; MAE cannot cancel that way. Neither statistic is an option price or an
-annualized volatility.
+A 2% gain and a 2% loss give this model the same answer to learn: a move of size 2%. Each tree
+groups similar past observations and predicts the average absolute next return in that group; the
+forest combines those estimates. It can learn which days tend to be bumpy without learning whether
+to buy or sell.
+
+To grade size forecasts, a signed average error shows whether the model usually aims too high or too
+low, but opposite errors can cancel. Mean absolute error (MAE) counts both misses by size. Neither
+statistic is an option premium or an annualized volatility.
 
 Before testing, freeze the 90th percentile of absolute training outcomes. Mark a test
 move as large only if it exceeds that cutoff. Ties stay out; if there are no exceedances,

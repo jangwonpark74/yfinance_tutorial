@@ -12,11 +12,11 @@ Provider IV is model-derived; stale prices, tiny placeholder values and wide spr
 
 Theory
 ------
-Implied volatility is the volatility input that reconciles an option price with a pricing
-model, not the option’s realized return. Pairing a put and call at the same strike and expiry
-holds the contractual reference price and remaining life fixed. If the quoted IVs are 28% and
-25%, the put-minus-call gap is 3 volatility points. Different quote times, pricing
-assumptions or a suspect near-zero input can produce a gap without implying a riskless trade.
+An option's implied volatility (IV) is a price translated into a model's volatility units, not a
+return someone earned. Compare a call and a put with the same strike and expiration so that neither
+the reference price nor the time remaining changes. A 28% put IV minus a 25% call IV is a gap of
+three volatility points. Different quote times, model choices or an unreliable near-zero IV can all
+produce a gap. It does not by itself identify a risk-free trade.
 
 The comparison is only defined after the key is unambiguous. Numeric 100 and text
 100.00 are the same strike; they should match across sides. But two call rows with

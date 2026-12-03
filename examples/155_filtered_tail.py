@@ -11,13 +11,14 @@ This filter changes the scale of past portfolio shocks, not their supply. It doe
 
 Theory
 ------
-Filtering separates a shock’s size in volatility units from the scale of the forecast day.
-Divide each historical portfolio loss by the volatility estimate available before that loss,
-then multiply by the volatility now forecast for the next session. A 3% loss in a
-1.5%-volatility market becomes a 1% scenario at today’s 0.5% volatility. Using the old shock
-to inflate its own denominator would make large surprises appear artificially ordinary. The
-method relies on the standardized shocks remaining representative; rescaling cannot supply a
-crisis absent from the window.
+Was a 3% loss large for the market conditions at the time? If the daily volatility forecast
+available before that loss was 1.5%, the loss was twice that day's risk scale. To reuse a shock of
+the same size relative to risk when the next session's forecast is 0.5%, make it a 1% loss scenario.
+Do this for each past loss before measuring the tail.
+
+Use the risk estimate made before each historical loss, so a shock can't raise its own yardstick.
+This method assumes old shocks measured in volatility units remain relevant. Rescaling history can't
+supply a type of crisis the window never contained.
 
 For historical loss \(L_i\), prior volatility \(\sigma_i\), and next-session forecast
 volatility \(\sigma_*\), the new scenario is \(L_i^*=(L_i/\sigma_i)\sigma_*\).

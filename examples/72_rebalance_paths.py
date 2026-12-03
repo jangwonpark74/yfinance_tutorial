@@ -11,17 +11,17 @@ Daily rebalancing is frictionless in this comparison. Any difference is path-dep
 
 Theory
 ------
-Consider two assets starting at equal weights. One doubles and then halves; the other stays
-flat. Buy-and-hold ends back at its initial wealth. A daily equal-weight investor first grows
-by a factor of 1.5, sells some of the winner to restore equal weights, then retains 0.75 of
-that larger base: 1.125 overall before costs. The difference comes from which dollars faced
-the second move. It is not a guaranteed rebalancing bonus on a persistently trending path.
-For the audit, first apply the difference in the period's portfolio returns to
-buy-and-hold opening wealth. This is the allocation effect on a common capital
-base. Then apply the mix return to the opening wealth gap. This is the effect
-of compounding the difference already earned. Their sum equals the change
-in the wealth gap. It is a benchmark-based attribution, not an estimate of
-trading costs or a guaranteed premium.
+Imagine $50 in each of two assets. One doubles while the other stays flat, leaving $150. If the
+winner then halves, doing nothing takes you back to $100. But if you reset to $75 in each just
+before that fall, only $75 faces the loss and you finish with $112.50 before costs. Rebalancing
+changed which dollars were exposed on the second day. If the winner had kept rising instead, selling
+it early would have hurt.
+
+For the audit, first apply the difference in the period's portfolio returns to buy-and-hold opening
+wealth. This is the allocation effect on a common capital base. Then apply the mix return to the
+opening wealth gap. This is the effect of compounding the difference already earned. Their sum
+equals the change in the wealth gap. It is a benchmark-based attribution, not an estimate of trading
+costs or a guaranteed premium.
 
 The strategy can rebalance only on dates present in the input. If the doubled-price
 session disappears from the example above, an observed-row replay sees two flat

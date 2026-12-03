@@ -12,12 +12,11 @@ Agreement can reduce exposure without improving selection. Compare the trade cou
 
 Theory
 ------
-Taking the smaller of the ridge and tree forecasts implements an AND rule: the minimum clears
-the hurdle if and only if both predictions do. For example, estimates of +25 bp and +5 bp
-would average +15 bp, yet their minimum is +5 bp and the order is vetoed. This conservative
-score is not a lower confidence bound. The models share training outcomes and can agree on
-the same mistake; the cost of agreement can be missing good trades as well as avoiding bad
-ones.
+Imagine one model forecasting a 25 basis-point rise and another forecasting only 5. Their average is
+15, but this rule gives either model a veto. It takes the smaller forecast, 5, and compares it with
+the trading costs. An order therefore requires both to clear the hurdle. The smaller number is not a
+statistical lower bound: the models learned from the same outcomes and can be wrong together. A veto
+may avoid a loss or miss a profitable trade.
 
 Run python examples/119_consensus_entry.py --veto-case to hold forecasts, costs and
 execution assumptions fixed while changing only the decision rule. Three separate

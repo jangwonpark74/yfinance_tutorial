@@ -11,11 +11,13 @@ Four names yield a coarse, noisy IC; cross-asset ranks are not an investable lon
 
 Theory
 ------
-Rank IC correlates two orderings across assets on the same signal date. Any strictly
-increasing transformation of the signal leaves its ranks and hence the IC unchanged, even if
-it changes the displayed forecast magnitudes. If every asset later loses money in the
-predicted order, the IC can still be +1. The forward ranking begins at the next observed
-close, so correctly ranking a move that happened before entry earns no credit here.
+A ranking can be perfect even when every fund loses money. If the top pick loses least and the
+bottom pick loses most, the order was right, not profitable. Rank information coefficient (rank IC)
+compares the signal order across funds on one date with the order of their later returns. A strictly
+increasing transformation changes the numbers on the signals but not their order or this score.
+
+The later return starts at the next observed close, when the comparison assumes entry. A signal gets
+no credit for correctly ordering a move that had already happened before then.
 
 The invalid comparison starts the forward return at the signal close instead of the
 next close. It keeps the same exit and score but includes one extra, pre-entry

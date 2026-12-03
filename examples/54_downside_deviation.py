@@ -11,12 +11,14 @@ Both Sortino ratios use a 252-observation convention. The positive hurdle is a f
 
 Theory
 ------
-Downside deviation measures shortfall from a chosen target, here zero. Square each
-below-target return, count all other days as zero, average over all days and take the square
-root. A single −2% day and three flat days have a daily downside deviation of 1%; taking the
-standard deviation of only the losing days would miss the frequency altogether. With no
-downside observations the Sortino denominator vanishes, so the lab does not report a finite
-reward-to-downside ratio.
+How far did returns fall short of the target, counting days when nothing went wrong as well? With a
+zero target, a −2% return misses by two percentage points and a positive or flat return misses by
+zero. Square each miss, average over all days, then take the square root to return to daily
+percentage units. One −2% day and three flat days give 1% downside deviation.
+
+Measuring only the losing days would discard how often they occurred. If nothing falls short,
+downside deviation is zero. The Sortino ratio divides reward above the target by that measure, so
+the lab leaves the ratio blank rather than dividing by zero.
 
 The second fit uses a hypothetical 5% effective annual hurdle. Convert it to daily
 as \((1+0.05)^{1/252}-1\), about 1.94 bp. Subtract this daily hurdle from every

@@ -11,7 +11,16 @@ Run --pin-case to trace the separate stock position that can remain after assign
 
 Theory
 ------
-Between the short strikes, all four options expire worthless and the opening credit after fees is the gain. Below the long put, the put spread costs its entire width. Above the long call, the call spread costs its width instead. The two spreads cannot both finish in the money: subtract the credit from the wider wing, not the sum of the widths, to get the worst modeled loss per share.
+Think of an iron condor as getting paid upfront for accepting losses outside a middle price range,
+with another option on each side to limit the damage. If the share finishes between the two strikes
+you sold, none of the options pays at expiry and you keep the opening credit after fees. Far below
+that range the put pair loses the distance between its strikes; far above it the call pair loses the
+distance between its strikes.
+
+There is only one price at expiry. It can't finish both below the left wing and above the right
+wing. For the largest modeled loss per share, use the wider wing and subtract the net credit, not
+the sum of both widths. This is an expiration payoff, not a guarantee about what happens if an
+option is assigned early.
 
 For a $3 put wing, a $2 call wing and a net credit of $1.10 per share, one standard package can gain $110 but lose $190 on the put side or $90 on the call side. This exercise requires a positive credit smaller than both wings, so two distinct break-evens exist. A large IV-minus-RV reading does not tell you whether an adverse move will reach either wing.
 

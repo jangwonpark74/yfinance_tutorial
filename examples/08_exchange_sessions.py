@@ -14,11 +14,10 @@ Do not hard-code New York offsets: daylight saving rules and shortened sessions 
 
 Theory
 ------
-A session has a start instant and an end instant. Subtracting those instants after converting
-both to UTC gives elapsed hours, while the exchange zone tells you which local trading day
-they belong to. This distinction matters when comparing activity: 600 shares in six hours and
-300 in three have the same average trading rate. A half-length session can therefore halve
-the daily total without any fall in trading intensity.
+Compare trading pace, not just the number of shares. If 600 shares trade in six hours on one day and
+300 in three on another, the total halves but the hourly pace is unchanged. To measure the hours
+correctly, put both the opening and closing instants on the same clock (UTC) and subtract. Use the
+exchange's local clock to identify which trading day those hours belong to.
 
 Convert the instant to Asia/Seoul rather than adding a fixed number of hours to
 the New York clock. An example 09:30–16:00 New York session at UTC−05:00 is

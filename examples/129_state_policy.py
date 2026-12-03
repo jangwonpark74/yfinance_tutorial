@@ -11,12 +11,14 @@ A cluster ID is arbitrary. The payoff attached to a training cluster is not a st
 
 Theory
 ------
-The state assignment and its payoff answer different questions. K-means groups earlier dates
-by volatility, range and relative volume without seeing their returns. Only afterward does
-the policy attach the mean following session return to each training group. A test date
-inherits that number from its nearest center, not from its own later payoff. Reordering the
-state IDs changes nothing if the payoffs move with them; a rare group with one large win,
-however, can have a very fragile entry signal.
+First sort past days by what was visible at the close: volatility, trading range and relative
+volume. Don't use the next session's payoff to decide which days look alike. Only after forming the
+groups does the lab attach a payoff to each one: the average following session return of its
+training members.
+
+A new day takes the payoff estimate of the nearest frozen group center. Renaming the groups doesn't
+change the decision as long as their payoffs travel with them. In a small group, a single big win
+can lift the average enough to permit an order; the label is no guarantee of another win.
 
 Two hundred fifty-two labeled sessions can still contain just one distinct
 feature vector. Even if their average payoff is +20 bp, the data cannot

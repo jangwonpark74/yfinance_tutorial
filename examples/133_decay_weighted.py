@@ -11,11 +11,13 @@ Recent regimes can reverse; weighting recent labels more heavily sacrifices effe
 
 Theory
 ------
-A half-life of 126 observations means weight one for the newest labeled return, one half 126
-observations back and one quarter 252 back. There is no hard cutoff. Weighting the scaler too
-ensures that “one standard deviation” and the slope penalty reflect the same emphasis on
-recent history as the fitting loss. A 63-session refit schedule is a separate choice: weights
-alter each fit; they do not update the coefficients after every new price.
+How quickly should old evidence fade? At each fit the newest known outcome carries full weight. One
+126-observation half-life back, an outcome counts half as much; another half-life back it counts a
+quarter as much. There's no cliff at which a past day suddenly stops counting. Use the same weights
+to measure the usual scale of the inputs and to fit the return forecast.
+
+Do not confuse fading memory with a daily refit. The half-life says how to weigh observations when
+fitting; the separate 63-session schedule says when the model actually learns new weights.
 
 For standardized inputs \(z_i\), an unpenalized intercept \(a\), coefficient
 vector \(\beta\), and positive total weight \(W=\sum_i w_i\), the ridge

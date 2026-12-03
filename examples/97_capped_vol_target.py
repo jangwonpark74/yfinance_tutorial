@@ -11,18 +11,20 @@ Zero cash return, no fees and no leverage in the base rule. Trailing volatility 
 
 Theory
 ------
-If cash earns zero and exposure to SPY is fixed at w for an interval, that interval’s
-estimated volatility scales by w. An annualized estimate of 20% calls for half exposure to
-target 10%; a 5% estimate would call for double exposure, which this cash-only rule caps at
-one. The estimate is delayed before application. A surprise move or a long quiet period at
-the cap can therefore leave realized volatility on either side of the target.
-Estimated post-sizing volatility is exposure times the delayed asset estimate,
-not the standard deviation of the realized strategy returns. Count strictly
-positive estimates below target as leverage-needed days. A zero estimate is
-reported separately: no finite exposure reaches a positive target in that model;
-this classroom policy holds 100% SPY as its explicit fallback, not a risk guarantee.
-If all returns in the estimation window are identical, treat the scale as zero
-even when that common return is nonzero. Do not call it a leverage-needed day.
+If half your account is in SPY and the other half is in cash earning zero, a given SPY move has half
+the effect on the account. At an estimated 20% annual volatility, half exposure targets 10%. At an
+estimated 5%, reaching 10% would require borrowing to buy twice the account value. This rule won't
+borrow: it stops at 100% invested.
+
+The rule sizes from an earlier volatility estimate, not from future returns. A sudden jump or a long
+quiet stretch can therefore leave actual risk above or below target.
+
+Estimated post-sizing volatility is exposure times the delayed asset estimate, not the standard
+deviation of the realized strategy returns. Count strictly positive estimates below target as
+leverage-needed days. A zero estimate is reported separately: no finite exposure reaches a positive
+target in that model; this classroom policy holds 100% SPY as its explicit fallback, not a risk
+guarantee. If all returns in the estimation window are identical, treat the scale as zero even when
+that common return is nonzero. Do not call it a leverage-needed day.
 
 A missing session is not a zero return. If an adjusted close jumps from $100 to $120
 and back to $100, removing the $120 row hides both moves. In the synthetic regression

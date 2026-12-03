@@ -11,12 +11,14 @@ This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-r
 
 Theory
 ------
-Five log returns add to a five-session log return. Its variance is the sum of the five daily
-variances plus twice the sum of the pairwise covariances. With common variance and no serial
-covariance the population ratio to five times daily variance is one; positive or negative
-serial covariance can move it in either direction. Nonoverlapping blocks avoid counting a day
-twice, but greatly reduce the number of five-day observations. A ratio away from one is not
-by itself a significance test.
+A week's return depends on whether daily moves reinforce or offset each other. Five daily log
+returns add exactly. If each has the same variance and the days are uncorrelated, the variance of
+their sum is five times daily variance. The variance ratio compares the measured five-session
+variance with that benchmark. Moves that persist tend to raise it; moves that reverse tend to lower
+it, because cross-day relationships also enter the variance of the sum.
+
+Using nonoverlapping weeks avoids counting the same day twice, but leaves fewer weeks to measure. A
+ratio different from one is an observation, not a test proving that returns are predictable.
 
 The second anchor skips the first daily log return, then forms its own complete
 blocks. Recalculate the daily variance using exactly the returns in those blocks,

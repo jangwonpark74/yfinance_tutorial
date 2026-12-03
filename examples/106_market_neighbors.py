@@ -13,12 +13,14 @@ The neighbors need not be independent; consecutive dates share lookback windows.
 
 Theory
 ------
-“Nearest” depends on the choice of ruler. Standardizing by earlier means and standard
-deviations makes a one-standard-deviation change on any input count equally in distance. Two
-such differences give distance \(\sqrt2\), smaller than a two-standard-deviation mismatch on a single
-input. Select the neighbors without seeing their following returns, then average those
-outcomes. Correlated features can still count similar information twice, and five close
-analogues can disagree sharply about what happened next.
+To find a past day that looks like today, first decide how to measure “looks like.” Compare each
+input in units of its own earlier standard deviation, so a normally wide-ranging input does not
+dominate just because its numbers are larger. A mismatch of one unit on each of two inputs gives a
+distance of \(\sqrt2\), closer than a mismatch of two units on one input.
+
+Select the five nearest past days before looking at what the market did next. Their average next
+return describes those five outcomes; they can disagree sharply. Including two measurements of
+nearly the same thing can give that characteristic two votes in choosing the neighbors.
 
 The stock-only comparison removes only TLT's five-session return. It uses the same
 query and training dates, the same five-neighbor rule, and training-only scales.

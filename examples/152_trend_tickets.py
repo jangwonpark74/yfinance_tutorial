@@ -11,12 +11,14 @@ Daily bars do not establish that an auction would have filled the requested size
 
 Theory
 ------
-A decision to enter is not yet an exposure. Shares must be affordable at the highest
-permitted entry price before tomorrow’s open is known. With $10,000, a $100 signal close, a
-$102 opening limit and a 5 bp entry fee, at most 97 whole shares are requested. A $103 open
-then leaves the account in cash, even on a day that later rallies. Compare with daily entry
-to isolate timing under the same rules, and with cash to see whether the trades earned
-anything in absolute dollars.
+A buy signal isn't a purchase. Before the open, imagine an account with $10,000, yesterday's signal
+close of $100, and an instruction not to pay above $102. Allowing for the 5 basis-point entry fee,
+it can request at most 97 whole shares at its limit. If the fund opens at $103, it buys none,
+whatever happens later that day.
+
+Compare with a daily-entry account facing the same limit and fees to ask whether the timing helped.
+Compare with cash to ask whether the account actually made money. Beating the first comparator does
+not guarantee beating the second.
 
 If \(E_0\) is starting cash and \(E_T^{\mathrm{rule}}\) and
 \(E_T^{\mathrm{daily}}\) are ending equity in the two trading accounts, report

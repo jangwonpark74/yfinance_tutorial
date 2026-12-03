@@ -12,15 +12,18 @@ A contract can have stale or missing quotes. Its midpoint is not an execution pr
 
 Theory
 ------
-The midpoint is a valuation convention between two sides of a quote. Hypothetical bid/ask
-pairs of $1/$3 and $1.90/$2.10 both give a $2 midpoint, yet an immediate buyer faces very
-different asks. A mid by itself says little about executable cost. Implied volatility is a
-model-dependent estimate inferred by finding a volatility that reproduces a chosen
-premium. A valid midpoint does not by itself validate the provider’s IV for that strike.
-A True/False flag is neither a dollar quote nor an implied volatility. If a
-$6 ask has a bid recorded as True, leave the midpoint blank rather than
-inventing a $1 bid and $3.50 midpoint. A valid IV can still be shown when
-the premium quote is unusable.
+Would you pay the same price in these two markets? With a $1 bid and $3 ask, the midpoint is $2.
+With a $1.90 bid and $2.10 ask, it is also $2. But an immediate buyer looking at the displayed
+offers sees $3 in the first market and $2.10 in the second. The midpoint is a reference, not a
+promised fill.
+
+Implied volatility (IV) works backward: what level of price variability would make a pricing model
+reproduce an option premium? Checking the bid and ask doesn't independently verify the provider's
+IV.
+
+A True/False flag is neither a dollar quote nor an implied volatility. If a $6 ask has a bid
+recorded as True, leave the midpoint blank rather than inventing a $1 bid and $3.50 midpoint. A
+valid IV can still be shown when the premium quote is unusable.
 
 **Worked case: test the offer, not just the midpoint.** Run `--intrinsic-case` with synthetic
 quotes for an immediately exercisable American call with a $95 strike. At a

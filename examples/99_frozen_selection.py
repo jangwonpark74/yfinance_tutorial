@@ -11,22 +11,26 @@ This is one illustrative split with frictionless execution and zero cash yield. 
 
 Theory
 ------
-Selecting the best of several noisy rules tends to select some luck along with any signal.
-All three lookbacks therefore compete on dates for which even the slowest rule has warmed up,
-and only the selection period chooses the winner. The later return asks what happened to that
-single frozen choice relative to passive ownership. Switching to the best-looking test
-lookback after reading the table would turn the holdout into another selection period.
-The cutoff is a fixed classroom calendar choice, not a function of the file length.
-Compare the compounded wealth of each rule using the original price ratios. A round trip
-that returns to its starting price is exactly flat. If rules tie, choose the shortest lookback.
-A fraction-based split would move when observations are appended and could silently
-feed old holdout dates back into selection. The cutoff is inclusive, and a weekend or
-holiday does not need a price row. Appending observations does not protect against
-revisions to the original selection prices; retain the original input for that audit.
-A missing trading session can change a moving average, the execution lag, and
-even the winning lookback without moving the cutoff. Pass an independent
-`expected_sessions` calendar to `explore` to check the full tape before comparing
-rules. Without it, windows and lags count observed rows, not scheduled sessions.
+If you try three trading rules on the same history, one can finish first by luck. Let all three
+compete only after even the slowest has enough history to make a decision. Use the earlier period to
+pick one rule, then lock in its lookback. The later period asks how that particular choice did
+against simply holding the asset. Changing the rule after seeing the later result spends the test
+period on selection a second time.
+
+The cutoff is a fixed classroom calendar choice, not a function of the file length. Compare the
+compounded wealth of each rule using the original price ratios. A round trip that returns to its
+starting price is exactly flat. If rules tie, choose the shortest lookback. A fraction-based split
+would move when observations are appended and could silently feed old holdout dates back into
+selection.
+
+The cutoff is inclusive, and a weekend or holiday does not need a price row. Appending observations
+does not protect against revisions to the original selection prices; retain the original input for
+that audit.
+
+A missing trading session can change a moving average, the execution lag, and even the winning
+lookback without moving the cutoff. Pass an independent `expected_sessions` calendar to `explore` to
+check the full tape before comparing rules. Without it, windows and lags count observed rows, not
+scheduled sessions.
 """
 
 from fractions import Fraction

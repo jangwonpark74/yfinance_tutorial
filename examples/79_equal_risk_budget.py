@@ -11,12 +11,16 @@ This is a full-window illustration with a positive definite symmetric covariance
 
 Theory
 ------
-The risk share assigned to holding i is \(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\), not its capital weight. The solver
-first finds positive unscaled positions x with \(x_i(\Sigma x)_i\) equal to the target budget. Scaling
-all positions to sum to one multiplies both numerator and denominator of each share by the
-same factor squared, so normalization preserves the shares. This is why the test of success
-is equal risk shares rather than equal dollars, and why changing one correlation can alter
-several allocations.
+Suppose you want four holdings to account for equal portions of the portfolio's swings. Putting a
+quarter of the cash in each won't generally do it: one might swing twice as much, or two might move
+almost in lockstep. A risk budget is a target share of total portfolio risk, not a spending
+allowance or a maximum loss.
+
+For holding i, the risk share is \(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\): its weight times
+its covariance with the whole mix, divided by portfolio variance. The solver finds positive position
+sizes x whose \(x_i(\Sigma x)_i\) match the target budgets, then scales all positions to add to one.
+Scaling changes numerator and denominator in the same proportion, so the shares survive. Check the
+achieved risk shares, not whether the dollar amounts match.
 
 The tilt doubles one unnormalized budget, not the resulting risk share. With four assets,
 equal targets of 25% become 40% for the first asset and 20% for each other asset.

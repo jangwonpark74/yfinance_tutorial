@@ -11,12 +11,14 @@ A low z-score describes an unusual price, not a probability that it will bounce.
 
 Theory
 ------
-The z-score standardizes a price level against the previous 20 adjusted closes, not a one-day
-return against previous returns. If the prior mean is $100 and the prior standard deviation
-$2, a $97 close is 1.5 standard deviations below the mean and qualifies. The same $3
-shortfall in a more volatile window may not. This tests whether a relative price displacement
-precedes a rebound after the next open; the rolling mean is neither intrinsic value nor a
-price the strategy is entitled to receive.
+Is a $3 fall a big discount or an ordinary fluctuation? That depends on the recent level and spread
+of prices. If the previous 20 adjusted closes averaged $100 with a standard deviation of $2, today's
+$97 close sits 1.5 standard deviations below that mean and qualifies. This z-score measures a price
+level, not a one-day return. The same $3 gap can fail the rule in a noisier period.
+
+Think of the average as a ruler for recent prices, not a claim about fair value. The test is whether
+a rebound is still available after the next open, not whether price will eventually revisit the
+average.
 
 In the fictional tape, the previous 20 closes alternate between $98 and $102.
 Today's $96.90 close scores about −1.511 against that earlier window and

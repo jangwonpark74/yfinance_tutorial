@@ -11,11 +11,16 @@ The score is not a return and the interval is not a probability of future victor
 
 Theory
 ------
-Write L for the realized loss, v for forecast VaR, e for positive forecast ES, and α for the
-tail probability. The joint score is \(\frac{\max(L-v,0)}{\alpha e}+\frac ve+\log(e)-1\). It charges for
-the excess above VaR, while the log term prevents a desk from improving its average score
-simply by promising an arbitrarily large ES. All three loss quantities must use the same
-units.
+A desk forecasts two things: where the worst losses begin (value at risk, or VaR) and how bad they
+average beyond that point (expected shortfall, or ES). Count breaches alone and a tiny miss looks
+the same as a disaster. This score grades the two forecasts together on the same realized losses; a
+lower average score is better.
+
+Write L for realized loss, v for forecast VaR, e for positive forecast ES and α for the fraction of
+outcomes in the tail. The score is \(\frac{\max(L-v,0)}{\alpha e}+\frac ve+\log(e)-1\). The first
+term charges for the amount by which loss exceeded the cutoff. Raising e would soften that charge,
+but the log term makes a permanently inflated ES costly. Compare models using identical dates and
+the same loss units throughout.
 
 Suppose nineteen losses are below a 2% VaR and the twentieth is 6%, with \(\alpha=0.05\). Holding
 VaR fixed, ES forecasts of 3% and 6% both have one breach. Using percentage-point units their

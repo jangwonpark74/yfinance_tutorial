@@ -12,11 +12,12 @@ A rebased price path is not a portfolio simulation. The chosen base date materia
 
 Theory
 ------
-Treat the base value of 100 as an equal starting investment, not a common share count. If one
-adjusted price goes from $50 to $60, its index goes to 120; a $100 share that goes to $110
-reaches only 110. Choosing the first date with positive prices for both prevents one line
-from quietly accumulating returns before the other starts. Rebasing changes the level on the
-chart, never the underlying percentage change between two valid dates.
+Start both chart lines at 100 as if you had invested $100 in each fund on the same day. A share
+rising from $50 to $60 takes its line to 120. A more expensive share rising from $100 to $110
+reaches only 110: the dollar gain per share is identical, but the gain per dollar invested is not.
+Start at the first usable positive price shared by both funds. Changing the chart's scale can't
+change either fund's return between two given dates; changing the starting date can change the
+comparison.
 
 **Worked case: same end date, different winner.** Fund A moves from $100 to
 $125 to $120. Fund B moves from $50 to $50 to $55. Start on the first date

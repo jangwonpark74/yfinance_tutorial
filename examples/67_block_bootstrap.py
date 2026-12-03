@@ -11,12 +11,14 @@ Circular wrapping joins the end to the beginning. The interval assumes the windo
 
 Theory
 ------
-Resampling a single day at a time breaks the ordering of a losing streak. Drawing contiguous
-blocks instead keeps the neighboring returns inside each selected block together; the wrap
-from the end back to the start lets every day be a possible starting point. A longer block
-preserves more local dependence but offers fewer distinct stretches in a resampled history.
-The percentiles describe uncertainty about the mean daily return, not the range containing
-95% of future daily returns.
+If a loss on Monday is often followed by another on Tuesday, shuffling single days breaks a real
+feature of the sample. The block bootstrap draws consecutive stretches of returns instead, assembles
+a new history and records its average. At the end of the original series a block wraps to the
+beginning, so even the last day can be a starting point.
+
+Longer blocks retain more of the original order but give fewer pieces to draw in each new history.
+The percentiles summarize uncertainty about the mean daily return under that resampling scheme. They
+do not describe the range of individual returns you should expect next week.
 
 The classroom reporting rule requires enough observed returns to contain at least
 four complete blocks of the selected length. Count them as \(\left\lfloor\frac{n}{\ell}\right\rfloor\)

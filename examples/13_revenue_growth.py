@@ -12,13 +12,14 @@ Fiscal year-end is not the filing date. These historical figures may incorporate
 
 Theory
 ------
-Growth measures the change relative to the earlier sales base: \(\frac{S_t-S_{t-1}}{S_{t-1}}\). A move from $100 billion to $110 billion is 10% growth; subtracting the two
-numbers alone gives dollars, not a rate. Requiring the same fiscal end one year earlier
-prevents a missing year from turning a two-year change into an annual one. A changed fiscal
-year-end can leave a genuine company with no exact match under this convention.
-February 29 has no exact February 29 match in the previous year, so it is not
-silently matched to February 28. A confirmed zero prior revenue can support
-a dollar change but cannot be the denominator of a growth percentage.
+If annual sales rise from $100 billion to $110 billion, the business sold $10 billion more, or 10%
+more than the year before. The earlier year is the base. In symbols, growth is
+\(\frac{S_t-S_{t-1}}{S_{t-1}}\), where each S is a full year's sales. If the earlier year had zero
+sales, you can still report the dollar increase but not a percentage.
+
+The lab requires a fiscal year ending on the same month and day one year earlier. It won't call a
+two-year increase one year's growth just because a row is missing. A changed fiscal year-end or a
+February 29 without an exact prior-year match leaves the rate blank under this rule.
 """
 
 import pandas as pd

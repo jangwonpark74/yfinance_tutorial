@@ -11,14 +11,16 @@ Only six observations define each tail average; repeated or overlapping neighbor
 
 Theory
 ------
-First choose 60 comparable earlier feature vectors without consulting their future payoffs.
-Then average the six worst realized session returns among those neighbors. This estimates the
-severity of the local lower tail, not the return of the sixth-worst neighbor alone. Making
-the single worst outcome worse can shrink the allocation even when the boundary of the worst
-six stays fixed. If feature distances tie at the neighbor cutoff, take the earlier observed
-dates before inspecting their outcomes. Choosing a tied neighbor because it later lost more
-would change both the estimated tail and the exposure using the outcome. Six historical
-losses offer little information about shocks unlike any of the neighbors.
+Think of 60 earlier days that looked like today before anyone knew the next session's return. Line
+up the subsequent outcomes and average the worst six. That is a local estimate of how painful bad
+outcomes were, not just the location of the sixth-worst outcome. If the worst day gets worse, the
+average falls and the rule may request fewer shares even though the sixth-worst return never
+changes.
+
+If feature distances tie at the neighbor cutoff, take the earlier observed dates before inspecting
+their outcomes. Choosing a tied neighbor because it later lost more would change both the estimated
+tail and the exposure using the outcome. Six historical losses offer little information about shocks
+unlike any of the neighbors.
 
 Require a usable return for each of the 60 selected dates before ranking
 their returns. A missing return can sort to the end even if the missing

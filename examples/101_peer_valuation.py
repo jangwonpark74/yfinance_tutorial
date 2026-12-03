@@ -12,12 +12,11 @@ This is a three-company comparison, not a sector percentile or a Seeking Alpha g
 
 Theory
 ------
-Leave the company being evaluated out of its own reference multiple. If the two other
-companies trade at 18× and 22× forward earnings, their median is 20×; a 30× company carries a
-50% premium to that reference. Adding the expensive company to its own comparison changes the
-benchmark. Matching price sessions and using positive FY+1 EPS makes the units comparable,
-but a premium can still reflect different growth, capital needs or risk rather than
-mispricing.
+When asking whether a share looks expensive next to its peers, don't let it set its own yardstick.
+Two other companies at 18 and 22 times next fiscal year's expected earnings have a median multiple
+of 20. A company at 30 times earnings costs 50% more per expected earnings dollar than that
+benchmark. Use prices from matching sessions and positive earnings estimates for the same horizon.
+The premium can reflect different growth prospects or risk; it is not proof of overpricing.
 
 With only two peers, their median is their midpoint. At peer multiples of 18× and
 30×, a 27× stock is 12.5% above the midpoint of 24× while still within the peer

@@ -12,13 +12,14 @@ A region-scoped sector listing is a current provider view, not a historical memb
 
 Theory
 ------
-A constituent weight has a denominator: the sector in the specified region. A reported weight
-of 0.06 represents six of every hundred units in that sector measure, not 6% of the eight
-names displayed. Renormalizing the short list to 100% would answer “how large among these
-names?” rather than “how large in the sector?” A company can gain weight without growing if
-the rest of its sector shrinks. A fractional weight must be between 0 and 1, inclusive.
-A reported zero is 0%; missing values, booleans, and out-of-range values are not weights.
-A numeric string such as 0.06 is read as a fraction, not as a percentage string.
+Read a company's regional sector weight as its slice of the whole sector in that region. A weight of
+0.06 means six cents in every sector dollar, not six cents in every dollar held in the eight names
+shown. Scaling just those eight to 100% changes the question. A company's slice can grow even if its
+own value stands still, simply because the others shrink.
+
+A fractional weight must be between 0 and 1, inclusive. A reported zero is 0%; missing values,
+booleans, and out-of-range values are not weights. A numeric string such as 0.06 is read as a
+fraction, not as a percentage string.
 """
 
 import pandas as pd

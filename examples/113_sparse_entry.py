@@ -12,12 +12,14 @@ A zero coefficient is conditional on this penalty and the other predictors, not 
 
 Theory
 ------
-Lasso penalizes the sum of absolute standardized slopes. Unlike a squared penalty, its sharp
-corner at zero can make a fitted slope exactly zero, so an input may drop out of the forecast
-entirely. With two closely related momentum features, one can survive while the other
-disappears even if both carry similar information. A zero slope is not proof that the market
-variable is irrelevant. It means this penalized fit did not need it to set the predicted
-session return against the fee hurdle.
+What if two indicators say much the same thing about tomorrow's session? Lasso fits a return
+forecast but charges for the sum of the absolute sizes of its weights after the inputs are put on
+comparable scales. The penalty can push a weight all the way to zero. The forecast then stops using
+that input, rather than merely giving it a smaller role.
+
+With two similar momentum indicators, one may survive and the other vanish. That does not prove the
+excluded indicator is economically irrelevant. It says this fit could do without it when estimating
+whether the next session's move would cover fees.
 
 Run python examples/113_sparse_entry.py --duplicate-case. On the invented training data,
 two standardized predictors are identical. Splitting a positive slope between them

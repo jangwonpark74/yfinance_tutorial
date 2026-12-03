@@ -11,11 +11,14 @@ A price-only gap may reflect a dividend. This rule buys the next session, not th
 
 Theory
 ------
-First require an opening gap down of at least 1% from the prior close; then ask how much of
-the lost dollar distance the session recovered. From a $100 prior close and a $96 open, $98
-is the halfway point. A close there qualifies despite being below yesterday’s close. That $2
-recovery is information for the signal, not profit for the order it generates: the simulated
-buyer does not enter until the following session.
+A recovery need not get the investor back to yesterday's price. After a $100 close, a $96 open
+leaves a $4 gap. A $98 close recovers $2, half the gap, so it meets the recovery test despite still
+being $2 below the previous close. The rule first requires an opening drop of at least 1%, then
+checks how much of it was recovered.
+
+The rebound used to recognize the pattern is not the strategy's profit. The closing price first
+tells the rule that the recovery happened; its earliest possible purchase is in the following
+session.
 
 The cutoffs include exact ties. A $10.89 open after $11 is exactly
 1% lower in quoted cents, and $9.03 is exactly halfway between $10

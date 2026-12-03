@@ -12,12 +12,13 @@ Historical and live inputs do not establish when either side was available. Even
 
 Theory
 ------
-A dollar spread is ambiguous until you know the price of the option. A $0.20 spread around a
-$2 midpoint is 10% of mid; the same spread around $0.50 is 40%. The ratio describes the full
-distance from bid to ask relative to a common reference: for bid \(b\) and
-ask \(a\), the spread fraction is \((a-b)/(b+(a-b)/2)\). Someone marking a single purchase at
-mid incurs roughly half that spread if they buy at the ask; a round trip crosses both sides
-if the quote stays unchanged.
+A twenty-cent gap between the bid and ask is much more expensive on a cheap option. Around a $2
+midpoint it is 10% of the midpoint; around $0.50 it is 40%. The lab divides the full gap by the
+midpoint: \((a-b)/(b+(a-b)/2)\), where a is the ask and b the bid.
+
+A buyer paying the ask pays half the spread above the midpoint. Selling immediately at the unchanged
+bid would cost the other half. This compares quoted prices; it doesn't guarantee either side has
+enough contracts for the order.
 
 Choose the call strikes before checking quote quality. A strike listed
 only for puts cannot take the place of a call in this sample. An unusable

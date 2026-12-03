@@ -12,16 +12,15 @@ Yahoo’s historical dividend event date is generally the ex-date, not the cash 
 
 Theory
 ------
-Cash per share is additive across distributions, unlike returns. Hypothetical quarterly
-entries of $0, $0.50 and $0.25 imply $0.75 of distributions per continuously eligible share;
-ten such shares would generate $7.50 before tax. A missing field cannot be treated like the
-reported zero. Negative and nonfinite values, or values that cannot be read as numbers, violate
-this cash-distribution field convention. A true/false flag is not a cash
-amount: true is not a one-dollar dividend and false is not a confirmed zero.
-The event count can still show known
-positive entries while the total remains unknown. These field checks cannot
-count absent trading sessions without a separate exchange calendar. A yield would also need a price denominator, and a reinvested return would need a
-reinvestment convention.
+For a share you held through every qualifying date, add the cash payments. Quarterly distributions
+of $0, $0.50 and $0.25 total $0.75 per share, or $7.50 on ten shares before tax. A reported zero
+says nothing was paid on that row. A blank means you don't know; you can count the payments you did
+see without pretending their sum is the full total. Negative amounts, nonfinite values, invalid text
+and true/false flags aren't valid cash distributions in this feed.
+
+These field checks cannot count absent trading sessions without a separate exchange calendar. A
+yield would also need a price denominator, and a reinvested return would need a reinvestment
+convention.
 
 Do not use the provider's ex-date as a substitute for the payment date in a cash budget.
 The optional case uses a separate fictional ledger with both dates and a continuously

@@ -11,12 +11,14 @@ This prediction uses a prior close to forecast a later return. It does not model
 
 Theory
 ------
-Predicting tomorrow with a fitted intercept and slope on today’s return must improve on
-something available at the time. Here the rival always predicts the training mean, including
-on later dates; it does not get to know the test mean. Relative \(R^2\) is one minus the ratio of
-the model’s squared errors to that rival’s on the same rows. If the model’s sum were 12
-against the rival’s 10, the score would be −0.20: a valid forecast result, not a broken
-regression.
+Before giving a forecasting model credit, ask what it beat. Here a simple rival predicts the average
+return seen in training and keeps using it on later days. Both forecasts face the same later
+outcomes. Square their errors so large misses count more, add them up, then calculate one minus the
+model total divided by the rival total. This is relative \(R^2\).
+
+If the model scores 12 units of squared error and the rival scores 10, relative skill is −0.20: the
+model made 20% more squared error. A negative result is useful evidence. Letting the rival know the
+later average would change the question.
 
 For comparison, the hindsight column computes the usual centered \(R^2\) denominator
 from each split’s realized mean. It is a valid descriptive normalization, not a

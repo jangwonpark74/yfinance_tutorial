@@ -12,14 +12,15 @@ These are KRW price levels for two known listings, not USD returns. Suffixes and
 
 Theory
 ------
-The natural key for a price here is (listing, session), not the company name or the number
-printed before the exchange suffix. The unit is KRW for one share of the stock or one unit of
-the fund. A cheaper fund unit does not mean a cheaper portfolio of companies: an issuer could
-split every unit in two and halve the quoted price without changing the value held. Preserve
-the identifier as text and use changes within each series to compare performance.
-Require one price row per real session date and one column per exact symbol before
-reshaping. Otherwise the long table could give two closes for one listing on one
-date. Do not resolve a conflict by keeping the first row or choosing the larger price.
+A Korean stock price is won per share of a particular listing on a particular trading day. Keep the
+whole symbol, including leading zeros and the exchange suffix; a company name alone doesn't identify
+that price. A fund trading at fewer won per unit isn't necessarily cheaper: splitting every unit in
+two would halve the price without changing anyone's investment. Compare changes in the same listing
+over time, not the sticker prices of different units.
+
+Require one price row per real session date and one column per exact symbol before reshaping.
+Otherwise the long table could give two closes for one listing on one date. Do not resolve a
+conflict by keeping the first row or choosing the larger price.
 
 The optional synthetic case turns the long table into a close-of-session
 position report. On the requested date, two shares with a valid 100,000 KRW

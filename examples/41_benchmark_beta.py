@@ -12,12 +12,16 @@ This is a short-window regression slope of raw returns, not a CAPM estimate with
 
 Theory
 ------
-Beta is a slope: \(\beta=\operatorname{Cov}(r_{\mathrm{QQQ}},r_{\mathrm{SPY}})/\operatorname{Var}(r_{\mathrm{SPY}})\)
-on the same return pairs. Equivalently, it is
-their correlation times the ratio of QQQ volatility to SPY volatility on the same dates. If
-every QQQ return were exactly twice the corresponding varying SPY return, correlation would
-be one but beta would be two. That describes sensitivity to benchmark moves; a high beta
-alone says nothing about average outperformance.
+Correlation asks whether QQQ and SPY move together. Beta asks how big QQQ's move tends to be for a
+given change in SPY's return. If QQQ's returns were always twice SPY's varying returns, correlation
+would be one, but beta would be two. That is sensitivity, not evidence that QQQ earns more on
+average.
+
+The fitted slope is
+\(\beta=\operatorname{Cov}(r_{\mathrm{QQQ}},r_{\mathrm{SPY}})/\operatorname{Var}(r_{\mathrm{SPY}})\).
+The top measures how the returns vary together; the bottom measures variation in the benchmark.
+Equivalently, multiply their correlation by QQQ's volatility divided by SPY's volatility, using the
+same paired dates throughout.
 
 The reverse regression divides the same covariance by the asset's variance. When both
 variances are positive and the return pairs are identical, multiplying the two slopes gives

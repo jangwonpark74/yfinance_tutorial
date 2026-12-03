@@ -12,12 +12,11 @@ A partial session and an early close mechanically reduce volume. The final volum
 
 Theory
 ------
-Relative volume compares today with a reference that was knowable before today’s trading
-began. A volume of 300 against a prior five-session median of 100 gives a multiple of three,
-whatever the share price. The median depends on the middle observation rather than the size
-of the largest one; one enormous prior day has less influence than it would on a mean.
-Several unusually busy days can still move the baseline, so a falling multiple need not mean
-volume fell.
+Was today busy compared with a normal session for this stock? If 300 shares traded today and the
+middle volume among the preceding five sessions was 100, relative volume is three times normal on
+that measure. The reference excludes today so a busy session can't raise its own hurdle. A median is
+less affected than an average by one huge day, but several busy days can lift it. A lower multiple
+need not mean fewer shares traded today.
 
 If the input supplies an authoritative Session type, only regular completed sessions enter
 the benchmark. Keep early closes and incomplete snapshots visible, but give neither a daily

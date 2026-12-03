@@ -13,12 +13,14 @@ Reliability is not profitability or proof of discrimination. The exercise descri
 
 Theory
 ------
-Calibration asks whether events assigned a probability p occur about p of the time. Ten
-forecasts near 60% with six subsequent up days could be well calibrated as a group, even
-though four individual calls would be wrong if treated as certain. A model that always
-predicts the unconditional up rate could also be calibrated while distinguishing no dates at
-all. Compare observed frequency with the mean forecast actually inside the bin, not the bin
-midpoint or the fraction of trades that made money after fees.
+If a forecaster repeatedly says “about a 60% chance of an up day,” do roughly six in ten of those
+days finish up? That's calibration: judge a group of similar probabilities against how often the
+event happened, not whether one prediction came true. Compare the observed fraction with the actual
+average forecast in that group, not the midpoint of its label.
+
+A model that repeats the market's long-run up frequency could be well calibrated yet never
+distinguish one day from another. And an up day here means a strictly positive return, not
+necessarily a profit after fees.
 
 The calibration gap is mean forecast minus observed frequency, in percentage points.
 It can be zero even when the pairing between forecasts and outcomes matters. Two forecasts,

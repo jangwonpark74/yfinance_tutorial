@@ -11,12 +11,12 @@ Daily closes are coarse observations. The positive gap is illustrative, not a st
 
 Theory
 ------
-Quadratic variation squares each log return on its own. Bipower variation pairs the absolute
-value of each return with the preceding one, with a scale adjustment. An isolated large move
-next to small moves contributes its square to the first sum but only large-times-small
-products to the second. Two large neighboring moves can lift both. The reported gap floors
-negative differences at zero; on daily bars a positive gap is a diagnostic, not
-identification of a particular intraday price jump.
+Was a large move isolated or surrounded by other large moves? The first measure (quadratic
+variation) adds squared log returns, so one big day counts heavily on its own. The second (bipower
+variation) multiplies neighboring absolute moves and adds the scaled products. A big day next to
+small days then counts less than two big days next to one another. The reported jump proxy keeps
+only the positive part of the difference. A positive gap on daily data is a reason to inspect the
+path, not proof of an intraday jump.
 
 Keep the signed gap before flooring so a negative result is not mistaken for exact
 agreement. In the synthetic practice tape, two paths contain the same three large

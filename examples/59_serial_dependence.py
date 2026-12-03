@@ -11,11 +11,11 @@ Scanning many lags increases the chance of finding an apparently interesting coe
 
 Theory
 ------
-At lag k, compare the return ending today with the return ending k observations earlier. The
-first k returns have no partner, so larger lags are estimated from fewer pairs. Positive
-correlation means above-average moves tend to line up with earlier above-average moves and
-below with below; it is not the fraction of days on which the signs match. A large sample
-reading among several inspected lags may arise by chance.
+Does a return resemble an earlier one? At lag one, pair today's return with yesterday's. At lag two,
+look two observations back. Larger lags leave fewer pairs because the early dates have no partner.
+Positive correlation means returns above their average tend to be paired with earlier returns above
+their average, and likewise for below-average returns. It doesn't count how often the market rose
+twice in a row. Looking at many lags makes a striking result by chance more likely.
 
 Taking absolute values ignores direction. Positive magnitude correlation means large
 moves tend to be paired with large moves and small with small at that lag. The signs

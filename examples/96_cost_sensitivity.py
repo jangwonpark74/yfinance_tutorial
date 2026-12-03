@@ -11,16 +11,19 @@ Flat proportional fees omit spreads that vary with liquidity, market impact, tax
 
 Theory
 ------
-A fee in basis points is charged on the notional traded, not on every dollar held each day.
-Trading 20% of wealth at 5 bp costs 1 bp of wealth under this convention. The account then
-earns the gross portfolio return on what remains: \(G_{\mathrm{net}}=(1-f)(1+r_{\mathrm{gross}})\). Gross and net balances therefore compound on different bases. Their ending gap
-need not equal a simple sum of quoted fee rates.
-For 100 initial units, a fee actually paid is the period's fee fraction times
-the net account's opening wealth. To express that fee in terminal units, grow
-it by the gross factors from the fee's own period through the end. The
-difference between those two amounts is the foregone investment P&L; it can
-be negative when the remaining investment path loses money. Their sum
-reconciles the gross-minus-net terminal gap in this fixed-rule model.
+Fees apply to the dollars that change hands. If you trade one fifth of the account at 5 basis points
+per dollar traded, you spend 1 basis point of the whole account. One basis point is one hundredth of
+a percent. The money spent on the fee can't earn the subsequent return.
+
+In \(G_{\mathrm{net}}=(1-f)(1+r_{\mathrm{gross}})\), f is the fee as a fraction of opening wealth,
+not the quoted rate per dollar traded. The two factors say “pay first, then invest what's left.”
+That's why the difference between ending balances need not equal the sum of cash fees.
+
+For 100 initial units, a fee actually paid is the period's fee fraction times the net account's
+opening wealth. To express that fee in terminal units, grow it by the gross factors from the fee's
+own period through the end. The difference between those two amounts is the foregone investment P&L;
+it can be negative when the remaining investment path loses money. Their sum reconciles the
+gross-minus-net terminal gap in this fixed-rule model.
 
 **Worked case: the same cash fee can leave different terminal gaps.** Run `--terminal-case`.
 Two synthetic accounts start at 100 and each pays 1 to enter a single position.

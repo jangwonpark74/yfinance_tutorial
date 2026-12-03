@@ -11,12 +11,14 @@ A small calibration set or changing market regime can make apparently precise pr
 
 Theory
 ------
-The support-vector model produces a signed margin, not a probability measured in percent. A
-separate sigmoid maps margins to observed frequencies of clearing costs in a later slice of
-training history. This can change which margins cross a 50% probability gate without changing
-the underlying SVM fit. Using the same dates to fit the separator and calibrate it would let
-its in-sample separation stand in for out-of-sample reliability. The reserved calibration
-slice does not eliminate future shifts in that mapping.
+A support-vector classifier gives a score saying which side of its boundary a day falls on and how
+strongly it leans that way. A score of 0.8 does not mean an 80% chance. To give scores a probability
+scale, take a later slice of training days and fit an S-shaped curve linking their scores to how
+often the session actually covered fees.
+
+The entry rule uses that estimated probability. Calibrating on the same examples that taught the
+classifier its boundary would reward it for separating cases it had already seen. Using held-back
+examples is fairer, but the link between score and success can still change in the future.
 
 ROC AUC measures the fraction of positive-negative pairs ranked correctly, counting a tie
 as half. Brier loss instead compares each probability \(p_i\) to its binary outcome \(y_i\):

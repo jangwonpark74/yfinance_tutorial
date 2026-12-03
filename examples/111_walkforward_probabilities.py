@@ -12,17 +12,21 @@ This is a replay of historical forecasts on revised adjusted closes, not a live 
 
 Theory
 ------
-A Brier score prices confidence in a binary prediction: for probability 0.8 the squared error
-is 0.04 on an up day and 0.64 on a non-up day. This distinguishes a confident mistake from a
-near coin flip even when both predict the same sign. Each fold’s constant comparator uses
-only its training up frequency. To assess the whole replay, pool the two sets of losses by
-test-day count before taking their ratio; averaging fold skill percentages would give
-different denominators equal influence. Equivalently, each fold's relative skill is
-weighted by its baseline's total squared error when those baseline errors are positive.
-For example, 63 dates with model/base losses 0.16/0.20 and one date with losses 0.72/0.40
-give +16.92% pooled skill, not the −30% unweighted average of the +20% and −80% fold skills.
-The Pooled row spans the test sample but has no single training cutoff, size or base rate.
-Skill is blank if the pooled baseline never makes a squared error.
+How much should a confident wrong call count against a forecaster? The Brier score compares the
+quoted probability with one for an up day or zero otherwise and squares the difference. An 80%
+forecast scores 0.04 if the market rises but 0.64 if it doesn't. Lower is better. Two forecasters
+can pick the same direction and earn different scores.
+
+Each test block has a simple rival: always quote the fraction of up days in the preceding training
+sample. Add model errors across all test days, do the same for the rival, then compare the totals.
+Averaging the blocks' skill percentages instead gives a short block too much influence when its
+contribution to total baseline error is small.
+
+Equivalently, each fold's relative skill is weighted by its baseline's total squared error when
+those baseline errors are positive. For example, 63 dates with model/base losses 0.16/0.20 and one
+date with losses 0.72/0.40 give +16.92% pooled skill, not the −30% unweighted average of the +20%
+and −80% fold skills. The Pooled row spans the test sample but has no single training cutoff, size
+or base rate. Skill is blank if the pooled baseline never makes a squared error.
 
 Complete price rows are not proof that all scheduled dates are present. If
 a price moves from 100 to 99 on the next session and then to 102, omitting

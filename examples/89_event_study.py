@@ -11,15 +11,15 @@ Shows up to 12 completed qualifying events, or a counts-only row when none can b
 
 Theory
 ------
-An event is defined relative to the market’s own recent history: a loss can be extreme in a
-quiet window and ordinary in a volatile one. In a steadily rising window the historical
-10th percentile can be positive. A +0.5% day below a +1% threshold is a relative weak day,
-not a selloff. Require the trigger return to be strictly below both zero and the prior
-threshold. The forward return starts at the close after the
-trigger, so it includes neither the triggering fall nor an immediate bounce before that
-entry. Skipping overlapping holding windows avoids counting one rebound several times. It
-still leaves a conditional historical sample, not a control group showing that selloffs
-caused the later returns.
+First decide what counts as a selloff without looking ahead. A weak day relative to recent history
+isn't necessarily a loss: if the earlier 10th percentile was +1%, a +0.5% day is below it but the
+investor still made money. This lab requires an actual negative return that is also strictly below
+the earlier cutoff.
+
+Start measuring the outcome at the close of the session after the selloff, not at the close that
+triggered the signal. That leaves out both the drop that selected the event and any bounce before
+the assumed entry. Don't reuse overlapping holding periods to count the same rebound several times.
+Even then you're describing what followed selected events, not proving the drops caused a recovery.
 
 The study waits until the previous event’s exit close before accepting another
 trigger. The entry for that next event is one close later. This is deliberately

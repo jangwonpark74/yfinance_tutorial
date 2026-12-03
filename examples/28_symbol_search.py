@@ -12,11 +12,11 @@ A ranked search hit is not proof of identity, liquidity, market-data coverage or
 
 Theory
 ------
-A search term identifies a business imperfectly; an investable price belongs to a particular
-listing. Two results for the same company can trade on different exchanges, in different
-currencies or in different share units. An EQUITY flag narrows the instrument type but does
-not resolve those distinctions. Verify the symbol and exchange before joining its price to
-fundamentals; a top search rank cannot make a wrong join valid.
+Finding the right company is only the first step to finding a price. The same business can have
+listings on different exchanges, quoted in different currencies or representing different numbers of
+underlying shares. An EQUITY label tells you that a result is stock, not that it is the listing you
+want. Check the symbol and exchange before attaching a price to the company's earnings. A high
+search rank is no substitute for that match.
 """
 
 import pandas as pd

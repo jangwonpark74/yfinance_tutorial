@@ -12,7 +12,15 @@ The starting share mark is not a purchase fill or the investor’s tax basis. P/
 
 Theory
 ------
-The put gives the holder the right to sell at the floor strike. The call buyer can take the shares at the cap strike. At expiry the share-plus-options position is therefore worth the terminal share price clipped between those strikes. Subtract starting spot and the signed overlay cost: put ask minus call bid plus opening fees per share. A negative cost is a credit, not zero. Compare all alternatives from the same starting mark.
+Picture an investor who owns the shares and wants a floor under their expiry value. Buying a put
+gives the investor the right to sell at the lower strike even if the market falls farther. To help
+pay for it, the investor sells a call and gives up gains above the higher strike. Between those two
+strikes, the shares still rise or fall dollar for dollar.
+
+That floor and ceiling describe the ending value, not profit. For profit per share, subtract the
+starting share price and the net cost of the options: put ask paid minus call bid received plus
+opening fees per share. If that cost is negative, you received a credit. Compare the collar, the
+put-only hedge and unhedged shares from the same starting price.
 
 A put can show a higher implied volatility than the call yet have a smaller dollar premium. Wing IV depends on strike, maturity and pricing assumptions; it is not cash that can be spent on protection. A lower entry cost for the collar comes with a continuing obligation: above the call strike the shares alone keep gaining but the collar stops. Between the strikes, its difference from unhedged shares is just the overlay cost.
 

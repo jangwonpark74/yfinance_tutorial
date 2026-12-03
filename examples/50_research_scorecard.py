@@ -12,17 +12,18 @@ Panel coverage is not an exchange-calendar audit. Volatility is annualized using
 
 Theory
 ------
-Twenty adjacent daily returns require 21 closes, and their volatility depends on the
-intermediate path. Two funds can have identical endpoint gains but very different daily
-swings. The coverage gate makes both columns refer to the same complete interval instead of
-ranking a shorter history. Excess here is subtraction: a 4% fund return against SPY’s 1% is
-+3 percentage points, not the growth rate of a long-fund/short-SPY trading account.
-Tracking error measures a different property: the standard deviation of the
-daily fund-minus-benchmark returns, annualized under the same 252-session
-convention. Matching endpoint returns need not imply low tracking error.
-Both legs need complete data for the same 20 intervals.
-A status flag such as True is not a $1 close. Treat it as a missing
-observation before counting coverage or calculating either return series.
+Two funds can start and end at the same prices yet take very different routes. For a fair 20-session
+comparison you need 21 consecutive usable closes: two endpoints and all the steps in between. The
+endpoint prices give the holding-period return; the daily changes show how bumpy the journey was.
+
+If the fund gained 4% and SPY gained 1%, the fund finished ahead by three percentage points. That
+difference is not the return on a financed long–short trade. Tracking error asks a different
+question: how much did the daily fund-minus-SPY return vary? The lab measures its standard deviation
+over the same 20 intervals and puts it on a yearly scale using 252 sessions. A small ending gap
+needn't mean the paths stayed close.
+
+A status flag such as True is not a $1 close. Treat it as a missing observation before counting
+coverage or calculating either return series.
 
 Run python examples/50_research_scorecard.py --matched-window-case for a separate
 year-end reporting exercise. Earliest source data, earliest eligible valuation

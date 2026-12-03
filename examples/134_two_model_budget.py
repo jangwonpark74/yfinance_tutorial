@@ -11,11 +11,11 @@ An average absolute move is not a loss quantile. The 100 bp budget is a sizing s
 
 Theory
 ------
-Separate permission to trade from the size of the trade. The classifier must first favor
-clearing costs. If it does, the forest’s estimated absolute move sets the size: a 200 bp
-forecast gives a half-budget request under the 100 bp sizing rule. The same large move
-forecast gives no order if the probability gate fails. An absolute move treats rallies and
-declines alike; it is a scale estimate, not a stop distance or a bound on downside loss.
+Ask two questions in order: “Is the next session likely enough to cover fees?” and, only if yes,
+“How much cash should be exposed?” A classifier answers the first. A second model estimates the size
+of the move, ignoring its direction. For an estimated move of 200 basis points, the rule uses half
+the cash budget under its 100 basis-point sizing scale. If the first model says no, that same size
+estimate leads to no order. A size forecast is not a stop or a limit on what the investor can lose.
 
 Write the classifier's probability of clearing fees as \(p_t\) and the expected
 absolute move in basis points as \(m_t\). Compare the two policies at a common

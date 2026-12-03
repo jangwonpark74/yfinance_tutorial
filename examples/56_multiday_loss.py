@@ -11,11 +11,14 @@ Adjacent five-day windows overlap. Do not count them as independent stress event
 
 Theory
 ------
-The worst five-session loss is a search over actual five-session paths, not five times the
-worst day or the worst day times \(\sqrt5\). A sharp fall followed by a rebound can produce a smaller
-five-day loss than five modest declines. Adjacent five-session windows share four daily
-moves; many bad windows can therefore be evidence of one episode rather than many independent
-stress events. Dates report the prices at both endpoints for the worst rolling window.
+If you held for five sessions, what loss would you actually have lived through? Compare the price at
+the end of each five-session stretch with its starting price. A plunge followed by a rebound can
+lose less over the full stretch than five small declines. Neither five times the worst daily loss
+nor the worst daily loss times \(\sqrt5\) answers that question.
+
+Move the starting date by just one session and four daily moves stay in the window. Several terrible
+five-session results can all trace back to one selloff. Use the two endpoint dates in the output to
+locate it.
 
 For the disjoint comparison, fix the first observed close as the anchor before
 looking at outcomes. Compare closes 0 to 5, 5 to 10, and so on; the shared

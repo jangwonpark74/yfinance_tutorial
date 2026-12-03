@@ -11,12 +11,15 @@ A common covariance matrix for winners and losers is a simplifying assumption, n
 
 Theory
 ------
-Linear discriminant analysis compares the feature vector with the two class centers using a
-shared covariance matrix. Along two features that usually move together, one joint movement
-carries less new information than two independent surprises. Shrinking the covariance
-estimate limits the influence of nearly redundant directions when computing that distance.
-Under the shared-covariance model the boundary is linear; it is not evidence that the market
-truly separates profitable and unprofitable sessions with a straight line.
+Suppose two indicators usually rise together. Seeing both rise is less surprising than seeing one
+rise while the other falls. Linear discriminant analysis uses that pattern when it compares today
+with two groups of past days: sessions that beat fees and sessions that didn't. It compares each
+group's center using a shared estimate of how the indicators vary together.
+
+Shrinkage stabilizes that estimate so tiny differences between nearly duplicate inputs don't
+dominate the comparison. The model uses a straight decision boundary and the rule requests a trade
+only above a 52% estimated chance. Neither the line nor the cutoff proves markets fall into two
+cleanly separated groups.
 """
 
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis

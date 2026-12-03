@@ -12,12 +12,12 @@ The scaling rule is a teaching assumption, not a calibrated utility optimum. A s
 
 Theory
 ------
-The classifier estimates the probability of a session beating the fee hurdle. The sizing rule
-answers a different question by mapping that probability onto a cash fraction: at 50% it
-commits nothing, at 60% half, and at 70% or above the full budget. This is a chosen linear
-policy between the endpoints, not a Kelly fraction derived from payoff sizes. Whole-share
-rounding and the opening limit can produce less exposure than the requested fraction,
-including zero.
+A 60% probability is not an instruction to invest 60% of your money. First the model estimates how
+likely the next session is to beat fees. Then a separate rule decides what fraction of cash to
+offer: none at 50%, half at 60%, all at 70% or higher, with a straight line between the endpoints.
+This schedule is a design choice, not an optimal bet calculated from win and loss sizes. Whole-share
+rounding or an open above the limit can leave actual exposure below the request. Sometimes no shares
+are bought.
 
 Run python examples/120_logistic_budget.py --budget-case. At a 55% forecast a 10,000 USD
 account budgets 2,500 USD. A 102 USD opening limit plus the entry fee permits 24

@@ -11,12 +11,15 @@ The null is conditional and approximate. Selecting the rule after viewing the re
 
 Theory
 ------
-Centering exposure at 0.5 makes an invested day and a cash day opposite deviations from a
-half-invested reference. Multiplying that deviation by the market return gives a signed
-timing advantage. Flipping the sign of a whole ten-day sum preserves the magnitudes and
-within-block pattern, but exchanges advantage and disadvantage under a symmetry assumption.
-The two-sided p-value counts equally or more extreme magnitudes; it is not the probability
-the strategy will lose money.
+Did moving between cash and the market help relative to always keeping half the account invested?
+Subtract 0.5 from the invested fraction, then multiply by the market return. Being fully invested on
+an up day helps relative to half exposure; being in cash on the same day hurts.
+
+Add those differences within ten-day blocks. The placebo test asks what totals we'd see if each
+block's advantage could just as plausibly have had the opposite sign. Flipping a whole block keeps
+the size and internal pattern of its moves together. The two-sided p-value counts results at least
+as extreme in either direction under that symmetry assumption. It is not the chance of a future
+trading loss.
 
 For two positive block totals of 4% and 6%, the four signed totals are
 +10%, +2%, −2% and −10%. Two of the four are just as extreme as the

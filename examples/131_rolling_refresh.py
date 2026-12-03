@@ -11,12 +11,14 @@ Refreshing more often increases estimation noise and does not guarantee a faster
 
 Theory
 ------
-Two clocks govern this forecast. At each 21-session refit the most recent 252 eligible
-labeled sessions determine the coefficients; between refits new features change the
-probability without changing those coefficients. Rolling the training window removes the
-oldest data rather than merely adding new data. That can help when relationships drift, at
-the cost of fewer observations than an expanding fit. A loss realized today cannot
-retroactively change the probability used to trade today.
+New prices arrive more often than this model goes back to school. At a refit, take the most recent
+252 eligible sessions whose outcomes are known. Train the model and leave its weights unchanged for
+the next 21 evaluation observations. Tomorrow's inputs can change tomorrow's forecast even though
+the model hasn't been fitted again.
+
+At the next refit some old outcomes drop out as newer ones enter. That may help if the market
+relationship changes, but it also throws away observations. Today's loss can inform a later fit; it
+can't change the probability used for today's trade.
 
 Suppose the only fee-clearing outcome rolls out of the 252-row window.
 The window is still full, but it now has only one label: did not clear fees.

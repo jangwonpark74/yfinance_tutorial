@@ -11,16 +11,18 @@ Depths are positive magnitudes and use peaks seen within this sample only.
 
 Theory
 ------
-Compare four observations with drawdowns of 0%, −10%, 0%, 0% against 0%, −10%, −10%, −10%.
-Both paths reach the same maximum depth. Their root-mean-square drawdowns are 5% and about
-8.66%, respectively, because the second investor spends longer below the peak. Squaring makes
-deep days particularly costly, but zero-drawdown days still enter the denominator. This is a
-summary of an underwater path, not the volatility of daily returns.
-The overall root-mean-square drawdown equals the underwater-only RMS depth
-times the square root of the fraction of observed dates underwater. The two
-sample paths both have a 10% RMS depth on underwater dates, but the fractions
-are \(\tfrac14\text{ and }\tfrac34\). A path always at its peak has index 0 and no conditional
-depth estimate. Fractions count observed marks, not elapsed calendar time.
+Imagine two investors who each see a 10% drawdown. One is back at the peak by the next observation.
+The other stays 10% below for three observations. The worst loss looks the same, but their
+experience differs. The Ulcer Index squares each observed drawdown, averages over all dates
+(including dates at the peak), then takes the square root. Across four dates, depths of 0%, 10%, 0%,
+0% give 5%; depths of 0%, 10%, 10%, 10% give about 8.66%. A long wait or a deep fall lifts the
+index; daily return volatility measures something else.
+
+The overall root-mean-square drawdown equals the underwater-only RMS depth times the square root of
+the fraction of observed dates underwater. The two sample paths both have a 10% RMS depth on
+underwater dates, but the fractions are \(\tfrac14\text{ and }\tfrac34\). A path always at its peak
+has index 0 and no conditional depth estimate. Fractions count observed marks, not elapsed calendar
+time.
 """
 
 import numpy as np

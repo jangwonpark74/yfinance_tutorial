@@ -11,11 +11,13 @@ Uses daily observations around zero; it is not intraday realized semivariance.
 
 Theory
 ------
-The denominator is the sum of squared returns about zero, not sample variance about a fitted
-mean. For returns of +1%, +1% and −2%, the downside contributes 4 of 6 squared percentage
-points, or two thirds of the total, despite only one loss. The two shares add to 100%
-whenever any return is nonzero. They measure how much squared movement each side supplied,
-not the chances of an up or down day.
+Did losses account for much of the size of daily moves, or were there simply many losing days? With
+two +1% days and one −2% day, squaring the moves gives 1, 1 and 4 in squared percentage points. The
+one loss supplied four of six units, or two thirds of the total movement by this measure.
+
+The lab squares returns relative to zero; it doesn't subtract an average as sample variance does.
+The up and down shares sum to 100% if there is any movement to divide. They describe intensity, not
+the probability of the next day being up or down.
 
 The down-day contribution to the uncentered second moment is the fraction of
 down days times their mean squared return. Squaring the conditional root-mean-square

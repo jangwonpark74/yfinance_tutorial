@@ -11,12 +11,12 @@ Momentum on closing prices includes overnight moves, but this ledger earns only 
 
 Theory
 ------
-The 21-session and 63-session momentum signals are not independent votes: the longer window
-contains the whole shorter one. Its growth factor is the product of growth over the earlier
-42 sessions and growth over the last 21. A recent rally can thus make both signals positive
-even when the earlier segment was weak. The rule asks for both endpoint comparisons to be
-positive at the close; it does not require an uninterrupted uptrend or capture gains before
-the next open.
+Are two positive momentum readings two pieces of independent evidence? Not here. The past 63
+sessions include all of the past 21. The longer growth factor equals the growth factor over the
+earlier 42 sessions times the factor over the latest 21. A strong recent rally can lift both
+readings above zero even if prices fell during the earlier stretch. The rule requires two positive
+endpoint returns, not 63 days of uninterrupted gains. Neither past gain can be earned by the order
+placed for the next open.
 
 Writing \(R_{42,\mathrm{early}}\) for the adjusted return from session
 \(t-63\) to \(t-21\), and \(R_{21}\) for the return from \(t-21\) to \(t\),

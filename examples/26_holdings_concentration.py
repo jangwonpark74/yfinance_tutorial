@@ -12,10 +12,11 @@ Only a published subset is visible. Do not treat this list as the fund’s compl
 
 Theory
 ------
-The cumulative column estimates the exposure carried by the largest disclosed holdings, using
-the whole fund as denominator. Two names at 8% and 5% account for 13 cents per fund dollar.
-Calling the first name \(\frac{8}{13}\) of the fund instead would mistake the selected list for the
-portfolio.
+How much of a fund dollar rests on just a few names? If its two largest disclosed holdings weigh 8%
+and 5%, they account for 13 cents of each dollar invested in the whole fund. The first holding
+represents \(\frac{8}{13}\) of that two-name slice, but only 8% of the fund. Read down the
+cumulative column to see how quickly the disclosed names add up; don't change the denominator as you
+go.
 
 In the synthetic replay, A is 8%, B is 5%, and C is unreported. A and B still
 account for 13% of fund weight. That is the sum of two named positions, not

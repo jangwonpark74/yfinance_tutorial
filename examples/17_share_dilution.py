@@ -12,15 +12,15 @@ Weighted-average shares are not period-end shares outstanding. Potentially anti-
 
 Theory
 ------
-Keep profit fixed to isolate the effect of the share count. With $100 million of earnings and
-100 million basic shares, EPS is $1. If the comparable diluted denominator is 125 million,
-EPS would be $0.80 on the same numerator. A 25% increase in shares does not imply a 25% fall
-in EPS because the shares enter a denominator. The lab compares weighted-average counts, not
-the number of shares issued on the reporting date.
-In the constant-earnings sensitivity, the EPS reduction fraction is one minus
-basic divided by diluted, \(1-\frac{N_{\mathrm{basic}}}{N_{\mathrm{diluted}}}\). The
-reported EPS calculation can use a different earnings numerator. These columns
-isolate denominator sensitivity; they do not reconstruct actual diluted EPS.
+Imagine sharing the same $100 million of profit among more shares. Divided among 100 million shares
+it is $1 each; divided among 125 million it is $0.80. A quarter more shares means a fifth less
+earnings per share (EPS), not a quarter less. The counts here are averages weighted by how long
+shares were outstanding, not a count taken on the last day of the year.
+
+In the constant-earnings sensitivity, the EPS reduction fraction is one minus basic divided by
+diluted, \(1-\frac{N_{\mathrm{basic}}}{N_{\mathrm{diluted}}}\). The reported EPS calculation can use
+a different earnings numerator. These columns isolate denominator sensitivity; they do not
+reconstruct actual diluted EPS.
 
 The separate fictional convertible case holds the added shares at 25 million.
 Assume one instrument outstanding all year, no other adjustments, and that all

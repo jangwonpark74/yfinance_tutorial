@@ -11,12 +11,11 @@ A four-ETF cross-section is for demonstration. Lookbacks are trading-session app
 
 Theory
 ------
-Both scores start at the same price 252 observed intervals ago. The skip score ends 21
-intervals before today. The full growth factor equals the skip-period factor times the
-last-month factor; you cannot remove the month by simply subtracting two simple returns. A
-hypothetical path of 100 → 120 → 108 gives +20% before the skipped month and +8% over the
-full window, with no change in the earlier history. The “month” here is a count of sessions,
-not a calendar month-end.
+Did the fund have a strong year, or just a strong last month? Start both measurements at the same
+adjusted price 252 observed sessions ago. One ends today; the skip-month measure stops 21 sessions
+earlier. For example, a price path of 100, then 120, then 108 gained 20% before the last stretch but
+only 8% overall. The last stretch multiplied 120 by 0.90; it didn't subtract ten percentage points
+from the earlier gain. Here a “month” means a fixed count of sessions, not a calendar month.
 
 The two ranks use the same assets and average tied positions. A positive rank
 improvement means skipping the latest 21 intervals moves an asset closer to rank one.

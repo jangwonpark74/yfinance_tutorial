@@ -11,13 +11,16 @@ An adjusted open is a comparison value, not a quoted fill. The opening buyer doe
 
 Theory
 ------
-Use the same adjustment factor for both ends of the next daytime leg. Multiplying its
-ordinary open by that day’s adjusted-close/ordinary-close ratio puts the open on the adjusted
-scale. The adjusted overnight factor times ordinary close/open then cancels that intermediate
-price and recovers the adjusted close-to-close factor. If yesterday closed at $100 and
-tomorrow both opens and closes at $105 with no adjustment change, that is +500 bp for a
-holder but 0 bp before fees for an opening buyer. The reconstructed adjusted open is not an
-execution quote.
+Suppose a fund closes at $100 and next opens and closes at $105, with no change in the adjustment
+for distributions or splits. An overnight holder gained 5% (500 basis points); a buyer at $105 made
+nothing before fees. A close-to-close forecast and an open-to-close trade therefore need different
+return labels.
+
+To split the holder's return on a consistent basis, multiply the next ordinary open by that day's
+adjusted close divided by its ordinary close. This puts the opening value on the adjusted scale.
+Multiplying the adjusted overnight growth factor by the ordinary close/open factor then gives the
+adjusted close-to-close factor. That constructed open helps reconcile returns; it wasn't a price
+available to trade.
 
 Let \(A_t\) be the adjusted close and \(C_t,O_t\) the ordinary close and open.
 On the trade date \(t\), use \(O_t^{\mathrm{adj}}=O_t A_t/C_t\). The factors reconcile as

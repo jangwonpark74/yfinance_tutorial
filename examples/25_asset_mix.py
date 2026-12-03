@@ -12,13 +12,14 @@ Keep reported zero distinct from unknown. The provider’s values need not add t
 
 Theory
 ------
-Asset allocation answers “what fraction of the whole fund is in each class?” If disclosed
-rows show 70% stocks and 20% bonds, the visible rows account for 90% of the fund.
-Renormalizing them would assume away the rest; labeling the residual cash would invent its
-identity. Even a complete list of class weights does not tell you an equity sleeve’s sector
-exposure or a bond sleeve’s sensitivity to interest rates. Convert finite numeric fractions
-only: booleans and unusable text do not measure an exposure. Keep a signed provider value as
-reported, but check the provider’s definition before treating it as a long-only allocation.
+Imagine accounting for a dollar invested in a fund. If the disclosed classes are 70 cents of stocks
+and 20 cents of bonds, you can explain 90 cents. Don't stretch those rows to fill the dollar or call
+the missing ten cents cash. Even a complete class breakdown won't tell you which stock sectors the
+fund owns or how much its bonds would lose if rates rose.
+
+Convert finite numeric fractions only: booleans and unusable text do not measure an exposure. Keep a
+signed provider value as reported, but check the provider’s definition before treating it as a
+long-only allocation.
 
 In the fictional look-through case, technology is 30% of each fund's equity
 sleeve, but stocks are 70% of one fund and 40% of another. The two funds

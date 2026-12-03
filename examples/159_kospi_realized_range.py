@@ -11,7 +11,12 @@ Intraday ranges do not observe a jump between yesterday’s close and today’s 
 
 Theory
 ------
-For each session, \(r_t=\log\!\left(\frac{P_t}{P_{t-1}}\right)\). The close-based estimate is \(100\sqrt{252}\,\operatorname{sd}(r)\). Twenty returns require twenty-one closes. Opposite intraday excursions can cancel by the close; a close-to-close measure cannot see them.
+An index can swing widely during the day and finish almost where it started. A measure that uses
+closing prices won't see that daytime journey. Here we first measure the daily change from one KOSPI
+Composite close to the next as a log return, \(r_t=\log\!\left(\frac{P_t}{P_{t-1}}\right)\). Twenty
+such changes need twenty-one closes. Their standard deviation, put on an annual percentage scale, is
+\(100\sqrt{252}\,\operatorname{sd}(r)\). Compare it with a measure based on each day's high and low:
+that sees movement within the session but not the gap from yesterday's close to today's open.
 
 Parkinson’s diffusion model relates the expected squared log high/low ratio to 4 log(2) times the session variance. Average the squared log ranges before taking a square root. An overnight jump with no subsequent trading range contributes zero to this estimator but still changes the holder’s close-to-close return. Its efficiency argument assumes a continuously observed, driftless diffusion: holidays, discrete index marks and overnight news are reasons to compare the two estimates, not to declare the smaller one correct.
 

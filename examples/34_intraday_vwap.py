@@ -12,11 +12,11 @@ This estimates VWAP (volume-weighted average price) from bars, not individual tr
 
 Theory
 ------
-A volume-weighted price answers “at what price did the average share trade?”, not “what was
-the average bar price?” If two bars have representative prices $10 and $20 with volumes 100
-and 300, the weighted price is $17.50 rather than $15. This lab gives every share in a bar
-the same representative price, \(\frac{H+L+C}{3}\). The actual trades inside that bar
-are unknown, so the session reset and volume weights cannot make it a tick-level VWAP.
+If 100 shares trade at $10 and 300 at $20, the average share traded for $17.50, not $15. More shares
+changed hands at the higher price. That is the idea behind a volume-weighted average price (VWAP).
+This lab has bars rather than individual trades: it uses \(\frac{H+L+C}{3}\), the average of each
+bar's high, low and close, as the price for all of that bar's shares. Weighting that estimate by
+volume is useful, but cannot recover the actual prices of trades inside the bar.
 
 For each bar, the estimated traded value is \(P_i V_i\): its estimated price
 times the number of shares traded. Divide the sum of those values by the

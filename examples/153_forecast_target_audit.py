@@ -11,12 +11,14 @@ Reusing a familiar evaluation year is a teaching comparison, not a new market tr
 
 Theory
 ------
-Changing the training label changes what the regression is trying to learn, even when
-features, penalty and dates are identical. Suppose a feature reliably forecasts an overnight
-gap but tells you nothing about the move from open to close. It can help a close-to-close fit
-without helping the daytime order. Both ridge predictions are therefore scored against
-realized session returns on every test date. Net cash answers a separate question: only
-orders crossing the hurdle and filling can affect it, and each fill pays both fees.
+Suppose an indicator predicts a jump between last night's close and this morning's open, but says
+nothing about the rest of today. A model trained to predict close-to-close returns can learn that
+relationship. A trader buying only at the open can't collect the jump. This lab keeps the inputs,
+dates and fitting rule the same and changes the return the model is taught to predict.
+
+Grade both forecasts against the same daytime return on every test date. Then read net cash
+separately. A forecast error counts on every scored day, but only an order that clears the cost
+hurdle and fills affects the trading account, and each fill pays fees on entry and exit.
 
 For actual session returns \(y_t\) and forecasts \(\hat y_t\), both in basis points,
 the error score is

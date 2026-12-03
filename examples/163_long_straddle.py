@@ -11,7 +11,16 @@ These are hypothetical expiry settlements, not realized SPY returns. The two ask
 
 Theory
 ------
-At expiry a call pays \(\max(S-K,0)\) per share and a put pays \(\max(K-S,0)\). At a common strike K, one or both expire worthless and their sum is the absolute terminal distance \(\lvert S-K\rvert\). Subtract both asks and the per-share equivalent of the two entry fees. The worst settlement is exactly K. Upside profit has no fixed ceiling; on the downside SPY cannot fall below zero.
+A long straddle pairs a call with a put at the same strike and expiry. Either a rise or a fall can
+pay off, but you must cover the price of both options. If SPY finishes at the strike, neither option
+pays anything: you lose both premiums and the entry fees. Above the strike the call pays the
+distance above it; below, the put pays the distance below. It is the distance from the strike at
+expiry, not the direction or the distance traveled along the way, that determines the payout.
+
+With S the expiry price and K the strike, the per-share payoffs are \(\max(S-K,0)\) and
+\(\max(K-S,0)\). They sum to \(\lvert S-K\rvert\). Subtract both asks and both fees converted to
+dollars per share to get net profit. Upside has no fixed ceiling, but on the downside the share
+price cannot fall below zero.
 
 **Fictional example: a $100 strike.** Check the chart’s input source before comparing exact numbers. Suppose the call costs $2.10 and the put $2.00. Premiums cost $410 for the pair; two entry fees bring the total to $411.30. A $4 move from the strike still loses money. Expiration break-even is a premium hurdle, not a one-standard-deviation IV forecast. A volatile path can end back at the strike and lose the entire debit if the position is held unhedged to expiry.
 

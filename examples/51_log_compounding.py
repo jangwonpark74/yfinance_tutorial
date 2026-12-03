@@ -11,11 +11,13 @@ All three columns use the same observations; the sum of simple returns is not a 
 
 Theory
 ------
-Simple returns apply to changing amounts of capital. A 10% rise followed by a 10% fall takes
-$100 to $99 although the two percentages sum to zero. Logarithms turn a product into a sum:
-\(\log(1+r_1)+\log(1+r_2)\) is log of the ending wealth factor. Exponentiate that sum and
-subtract one to recover the −1% holding-period return. The log sum itself is not the
-percentage change in wealth.
+Start with $100, gain 10%, then lose 10%. The gain is $10 but the loss is $11 because it comes out
+of $110. You finish at $99, down 1%, even though the two quoted returns add to zero. Multiply the
+two growth factors to follow the money.
+
+Log returns are a convenient way to do the same accounting by addition: \(\log(1+r_1)+\log(1+r_2)\)
+is the log of the combined growth factor. Undo the log by exponentiating, then subtract one. Only
+that last number is the ordinary percentage gain or loss.
 
 For a portfolio, first add the constituent simple returns weighted by their actual
 beginning-of-interval weights, then take the log of the portfolio growth factor.

@@ -12,12 +12,13 @@ A price just across a learned split can produce a different order even if condit
 
 Theory
 ------
-A regression tree partitions the input space into groups and predicts the average
-next-session return among training dates in the corresponding terminal group, or leaf. Two
-quite different dates that reach the same leaf get exactly the same forecast, while a tiny
-change across a split can change the order decision abruptly. The minimum leaf size keeps a
-single spectacular day from forming its own rule; it does not make the leaf average a
-guaranteed return or a probability.
+Think of the tree as a short series of yes-or-no questions about a day. At the end of a branch, it
+forecasts the average next-session return of the training days that reached the same endpoint,
+called a leaf. Two different-looking days in one leaf get exactly the same forecast; a small change
+that crosses a split can change the order decision abruptly.
+
+Requiring at least 40 training days per leaf stops one spectacular day from becoming a rule of its
+own. The leaf value is an average return, not a success probability or a promised payoff.
 
 Run python examples/115_tree_leaf.py --leaf-case. The invented tree splits on relative
 volume at 1.00, with 40 training observations per leaf. At 0.99 it forecasts 6 bp and

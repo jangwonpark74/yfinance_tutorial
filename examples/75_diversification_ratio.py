@@ -11,12 +11,12 @@ A higher diversification ratio does not imply higher expected return or smaller 
 
 Theory
 ------
-The numerator weights each asset’s standalone volatility as if all risk pointed in the same
-direction; the denominator uses the actual covariances. For equal weights in two uncorrelated
-assets of equal volatility, the ratio is \(\sqrt2\). If the two returns instead move perfectly
-together in the same direction, it is one. A larger ratio describes more cancellation
-relative to that mix’s own numerator; it need not identify the mix with the lowest absolute
-volatility.
+How bumpy would this mix be if all the holdings moved in lockstep, compared with how bumpy it
+actually was? The diversification ratio divides the weighted sum of separate volatilities by the
+volatility of the whole portfolio. For equal amounts of two equally volatile assets, perfect
+positive correlation gives one: nothing cancels. Zero correlation gives \(\sqrt2\) because the
+combined swings are smaller. A higher ratio means more risk reduction relative to that mix's own
+starting point, not necessarily the lowest risk in dollars or percent.
 
 The stress replaces only the covariance with the product of the two sample standard
 deviations. For a long-only mix, that makes portfolio volatility exactly the

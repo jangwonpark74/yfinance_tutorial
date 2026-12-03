@@ -12,10 +12,10 @@ These are snapshots of a changing analyst population; a change in the mix does n
 
 Theory
 ------
-A rating mix describes the stock of opinions at a snapshot, not the flow of upgrades. Four
-favorable ratings out of five yield 80%; the same four among ten give 40%. The share can fall
-simply because additional neutral analysts joined coverage. To infer a downgrade you would
-need matched analyst histories, not just successive totals in five categories.
+The mix counts opinions on file, not changes of mind. Four favorable ratings out of five are 80%. If
+five neutral analysts start coverage, the same four favorable ratings now make up only 40%. Nobody
+had to downgrade the stock. To distinguish an actual downgrade from a change in who covers the
+company, follow individual analysts rather than comparing totals alone.
 """
 
 import yfinance as yf

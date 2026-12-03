@@ -11,12 +11,14 @@ Two years of four US-listed ETFs is a teaching sample, not evidence of robust al
 
 Theory
 ------
-Trace one rebalance backward before reading its return. For a return at row i, the 63-return
-estimation window ends at \(i-2\). Row \(i-1\) is left out so that the target can be decided before
-it takes effect. The account then lets weights drift between scheduled trades. Equal weight
-faces the same dates and fee per dollar traded, but not necessarily the same fee bill: its
-orders can have different sizes. Compare net wealth and drawdown against initial cash, not
-just the two gross returns.
+Follow a single rebalance before judging the final balance. For the return labeled row i, the risk
+estimates use 63 returns ending at \(i-2\). The most recent row, \(i-1\), is deliberately left out
+so the allocation is decided before it earns the return. After the rebalance, prices move the
+weights away from their targets until the next trade.
+
+Equal weight is a fairer comparison when it trades on the same dates at the same fee per dollar. It
+need not pay the same total fees because its orders can be larger or smaller. Compare what remains
+after fees and measure declines from a wealth history that includes the starting cash.
 
 In the saved replay, the first 63-return window ends on April 4, 2023. The return
 ending April 5 is skipped, and the target applies to the return ending April 6.

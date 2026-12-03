@@ -12,11 +12,13 @@ Consecutive neighbors share history and their votes are not independent evidence
 
 Theory
 ------
-The vote estimates a particular event: did the next open-to-close move exceed the two-sided
-fee hurdle? The 35 neighbors are chosen in standardized feature space and closer ones carry
-more weight, so the returned probability need not equal a simple count divided by 35. Even a
-strong weighted majority says nothing about how large the losing minority’s losses were. The
-55% gate controls participation, not expected dollar profit or statistical confidence.
+Ask the 35 most similar earlier days a specific yes-or-no question: did the next open-to-close gain
+cover both trading fees? Inputs are put on comparable scales before measuring similarity. A closer
+day gets more weight, so the model's vote need not equal the fraction of all 35 that said yes.
+
+The rule asks for a weighted vote above 55% before ordering. A majority of small gains can be
+outweighed by a minority of large losses. The vote controls whether to participate; it measures
+neither expected dollar profit nor confidence that the rule works.
 
 Run python examples/116_neighbor_vote.py --vote-case. In this invented case, five of
 35 neighbors have the same standardized features as the query and all five beat the

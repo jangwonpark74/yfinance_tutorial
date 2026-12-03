@@ -12,13 +12,13 @@ Target distance is not an expected return or a probability. A changing summary m
 
 Theory
 ------
-Target distance uses the current share price as its base. A $120 target is 20% above a $100
-share, but if the share rises to $120 with no analyst revision, the distance falls to zero.
-Thus a change in upside need not mean a change in anyone’s valuation. The low, median, mean
-and high summarize targets; they are not outcomes with known probabilities or a forecast of
-dividend-inclusive return. The mean and median can be in either order, but
-both must lie inside the reported low and high for the same snapshot. Reject
-contradictions rather than swapping labels. If one bound is missing, still
+A target is measured from today's price. If a share trades at $100, a $120 target sits 20% above it.
+If the share then reaches $120, that gap vanishes even if no analyst changes an estimate. The low,
+median, mean and high describe the targets on file. They are neither odds of reaching those prices
+nor estimates of return including dividends.
+
+The mean and median can be in either order, but both must lie inside the reported low and high for
+the same snapshot. Reject contradictions rather than swapping labels. If one bound is missing, still
 check the other; do not infer a missing number.
 
 For two snapshots, use a price-first bridge. Hold the old target fixed and move

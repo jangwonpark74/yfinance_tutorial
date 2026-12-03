@@ -12,11 +12,11 @@ An estimate labelled “30 days ago” describes what the source reports at coll
 
 Theory
 ------
-Keep the forecast period fixed and move only the observation date. If EPS for the same year
-was $2.00 thirty days ago, $2.20 seven days ago and $2.10 now, the 30-day change is +$0.10
-while the 7-day change is −$0.10. The recent cut partly reversed an earlier rise. These
-changes overlap; adding them would count the last week twice. Neither figure is growth in the
-company’s realized earnings.
+Follow one forecast through time, not different years' earnings. Suppose the estimate for the same
+fiscal year was $2.00 per share thirty days ago, $2.20 a week ago and $2.10 today. Compared with
+last month, analysts raised the estimate by $0.10. Compared with last week, they cut it by $0.10.
+Both statements are true. Don't add those changes: the longer comparison already includes the last
+week. Neither number is a change in reported profit.
 
 Run python examples/20_eps_vintages.py --contributor-case for a separate synthetic
 audit. The two full panels each contain three contributors for the same issuer, fiscal

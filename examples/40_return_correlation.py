@@ -12,12 +12,15 @@ Correlation of price levels is not return correlation. Different pairwise sample
 
 Theory
 ------
-Correlation divides the covariance of paired returns by the product of their standard
-deviations. Doubling one fund’s returns therefore changes its volatility but not its
-correlation with the other fund. A constant series has no standard deviation and hence no
-defined correlation, even if it always stays flat when its peer moves. Check the paired
-count: different pairs in the same table can use different dates and need not describe a
-single common sample.
+Do the funds tend to have unusually good days together and unusually bad days together? Pair their
+returns by date and compare each with its own average. Covariance measures that joint movement;
+dividing by both funds' standard deviations gives correlation, which describes the pattern without
+depending on the size of the swings. Doubling every return of one fund leaves the correlation
+unchanged.
+
+If one fund never moves, there's no variation to compare and correlation is undefined, not zero.
+Check the number of paired returns: two squares in the same table may describe different sets of
+dates.
 
 In the fictional case, A moves exactly with B on one set of dates and exactly with C on
 another. B moves exactly against C on a third. Each individual Pearson coefficient is

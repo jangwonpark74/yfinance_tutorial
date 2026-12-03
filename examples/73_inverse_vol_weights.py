@@ -11,18 +11,21 @@ Full-window calibration is retrospective. The weights are not an out-of-sample p
 
 Theory
 ------
-Set each weight proportional to one divided by the asset’s volatility, then normalize so the
-weights sum to one. In a two-asset example with annual volatilities of 10% and 20%, this
-gives two thirds to the first and one third to the second: each weight times its own
-volatility is the same. With several assets that does not generally equalize contributions to
-total portfolio risk, because those also depend on correlations. Annualizing every input by
-the same factor does not change the weights.
-For either mix, the share of portfolio variance assigned to asset i is
-\(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\). These are also the shares of
-Euler volatility contributions. With three equal-volatility sleeves, two of
-which move identically while the third is uncorrelated, equal capital gives
-40%, 40% and 20% of portfolio risk. If variance is zero, risk shares are
-undefined even though the capital weights still exist.
+If one fund swings twice as much as another, holding half as many dollars of it offsets that
+difference when each is viewed alone. With annual volatilities of 10% and 20%, inverse-volatility
+weights put two thirds of the money in the quieter fund and one third in the other. Each weight
+times its own volatility is then the same. Using daily instead of annual volatility changes neither
+weight if both use the same conversion.
+
+That rule ignores which holdings swing together. In a larger portfolio two nearly identical funds
+can dominate the risk even when every position has the same weight-times-volatility. To see what
+each contributed, use the portfolio relationships, not just the separate volatilities.
+
+For either mix, the share of portfolio variance assigned to asset i is \(\frac{w_i(\Sigma
+w)_i}{w^{\mathsf T}\Sigma w}\). These are also the shares of Euler volatility contributions. With
+three equal-volatility sleeves, two of which move identically while the third is uncorrelated, equal
+capital gives 40%, 40% and 20% of portfolio risk. If variance is zero, risk shares are undefined
+even though the capital weights still exist.
 
 Run python examples/73_inverse_vol_weights.py --duplicate-case. Start with
 uncorrelated fictional exposures A and B, each at 10% annual volatility.

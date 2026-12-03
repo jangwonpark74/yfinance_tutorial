@@ -12,12 +12,15 @@ Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded
 
 Theory
 ------
-On an ex-dividend date, compare two balance sheets, not just two price tags. If a share
-closes at $100 before a $2 distribution and at $98 afterward, the price return is −2%, but
-the eligible holder has $98 of stock plus $2 receivable: no loss before tax. Over this single
-interval the holder’s gross return factor is \(\frac{P_1+D}{P_0}\).
-Adjusted-close ratios aim to carry distributions through a longer series; an adjusted level
-is not the price paid for a share.
+Did the shareholder lose $2, or did $2 move from one pocket to another? Imagine owning a $100 share
+before it goes ex-dividend, the day new buyers no longer qualify for the payment. If it closes at
+$98 and you are owed $2, you still have $100 before tax. The share price fell 2%; your holding did
+not.
+
+For this interval the gross return factor is \(\frac{P_1+D}{P_0}\): divide the ending share price
+plus the dividend by the starting share price. A factor of one means you broke even. Over many
+dates, adjusted closes let you compare values on a distribution-adjusted basis. They are not prices
+you could have traded at; don't add the same dividend a second time.
 
 The reconstruction treats dividend cash as earned on the ex-date by an
 eligible holder; it is not a same-day cash payment or a reinvestment model.

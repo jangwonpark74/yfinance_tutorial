@@ -12,14 +12,14 @@ The quarter label is not the release timestamp. Live and saved Yahoo rows lack a
 
 Theory
 ------
-A surprise measures news relative to expectations, not whether the firm made money. If
-analysts expected a $1.00 loss per share and the actual loss is $0.80, actual minus estimated
-EPS is +$0.20. Dividing by the absolute $1.00 estimate gives a positive 20% surprise. An
-estimate of zero still permits a meaningful dollar difference, but there is no percentage
-base; this is why the two output columns need not both be populated. If the feed
-omits actuals or estimates entirely, keep any finite EPS it did supply and leave
-both surprise fields blank on incomplete quarters, including when replaying local inputs.
-An invalid EPS cell is also unknown. No missing EPS is treated as zero.
+Can a company lose money and still beat expectations? Yes: if analysts expected a $1.00 loss per
+share and the actual loss is $0.80, the company earned $0.20 per share more than expected. Divide by
+the size of the expected loss, $1.00, to get a positive 20% surprise. An estimate of exactly zero
+still lets you calculate the dollar difference, but not the percentage.
+
+If the feed omits actuals or estimates entirely, keep any finite EPS it did supply and leave both
+surprise fields blank on incomplete quarters, including when replaying local inputs. An invalid EPS
+cell is also unknown. No missing EPS is treated as zero.
 
 The fictional archive separates when the consensus describes the market
 (Consensus observed) from when the researcher could obtain it (Consensus

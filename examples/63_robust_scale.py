@@ -11,11 +11,14 @@ A robust estimate describes central dispersion and can understate the size of ge
 
 Theory
 ------
-Sample volatility squares deviations from the mean; one exceptional return can dominate it.
-Median absolute deviation instead finds the typical distance from the median return. The
-multiplier 1.4826 puts MAD on the standard-deviation scale for a normal distribution; it is
-not a universal conversion for heavy tails. For instance, a series with most days exactly
-flat can have zero MAD and still contain a large crash. Robust does not mean comprehensive.
+Would one extraordinary day change what you call a typical day? Standard deviation can move sharply
+because it squares each distance from the average. Median absolute deviation (MAD) takes the middle
+return, measures how far each day was from it, then takes the middle of those distances. The lab
+multiplies MAD by 1.4826 so its scale matches standard deviation for normally distributed returns.
+
+This measure is designed to resist an outlier, not to measure its damage. If most returns are
+exactly zero, MAD can be zero even when one investor suffered a crash. Read the worst loss alongside
+the typical scale.
 
 The stress replaces the final observed return with −15% for each asset. It does not
 add a day or rewrite any input prices. The historical estimates and the counterfactual

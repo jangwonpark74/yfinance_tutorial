@@ -11,16 +11,18 @@ Finite-threshold co-exceedance is not the limiting copula tail-dependence coeffi
 
 Theory
 ------
-First mark each asset’s own low-return days, then restrict the denominator to days when SPY
-is in its tail. If an asset is in its tail on 10 of 100 days, and three coincide with SPY’s
-ten tail days, its unconditional frequency is 10% but its conditional frequency is 30%.
-Dividing by 100 would instead estimate the joint frequency. This is a finite-threshold
-comparison, not a correlation or a claim about arbitrarily rare crashes.
-The independence reference is SPY tail count times the asset’s observed tail
-frequency: in this example \(10\times 10\%=1\). Three joint days are
-three times that reference. Ties at the inclusive cutoff can push either
-observed tail frequency above 10%, so do not plug in 10% by assumption.
-The reference is descriptive, not a test, and does not apply to SPY versus itself.
+Take 100 dates. Suppose an asset has ten unusually bad days, SPY has ten, and three dates appear on
+both lists. There are three different answers: the asset had a bad day on 10% of all dates, both had
+one on 3% of all dates, and the asset had one on 30% of SPY's bad days. The last answer uses only
+SPY's ten bad days as its denominator.
+
+Each asset is judged against its own low-return cutoff. This counts co-occurrences at those specific
+boundaries; it isn't a correlation or a forecast of what happens in a once-in-a-century crash.
+
+The independence reference is SPY tail count times the asset’s observed tail frequency: in this
+example \(10\times 10\%=1\). Three joint days are three times that reference. Ties at the inclusive
+cutoff can push either observed tail frequency above 10%, so do not plug in 10% by assumption. The
+reference is descriptive, not a test, and does not apply to SPY versus itself.
 
 Run python examples/68_tail_dependence.py --regime-case. With the same tail
 cutoffs for the entire fictional sample, both assets have no tail days during

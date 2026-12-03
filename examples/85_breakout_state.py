@@ -11,11 +11,12 @@ These are binary research states, not order fills. False breakouts and execution
 
 Theory
 ------
-Different entry and exit thresholds create memory. A close above the previous 20-close
-maximum sets the state to invested; a close below the previous 10-close minimum clears it.
-Between the boundaries yesterday’s state persists: the same close can mean “stay in” or “stay
-out” depending on the path. The held column uses a still earlier decision because a known
-signal and the return interval to which it is applied are separate events.
+Ask someone whether they own the fund, not just where it closed today. A close above the previous
+20-close high tells this rule to get in. A close below the previous 10-close low tells it to get
+out. Between those levels it does nothing: an investor who was in stays in, and one who was out
+stays out. That memory is the difference between a position and a one-day signal. The held column
+applies the earlier decision on the lesson's delayed trade schedule; a new signal can't earn a move
+that already happened.
 
 The one-shot control holds only when the delayed date had an entry-channel break,
 not on later carry days. It uses the same delay, so any difference is due to memory,

@@ -12,12 +12,14 @@ Volume is turnover and open interest is a stock of contracts, often on a differe
 
 Theory
 ------
-Volume counts transactions during a period; open interest counts outstanding contracts at a
-reference time. A contract can change hands repeatedly without creating a new open position,
-so volume divided by open interest can exceed one. The lab divides the group totals, not the
-average of strike-level ratios: a small strike should not get the same influence as a large
-one merely because each occupies one row. Neither count tells you whether buyers or sellers
-initiated the trades.
+Imagine one existing option contract changing hands several times. Each transfer adds to trading
+volume, but if an existing owner sells to a new owner, the number of contracts outstanding needn't
+rise. That outstanding count is open interest. Volume can therefore exceed open interest without an
+error.
+
+To compare the whole group, add its contract volumes and divide by its total open interest.
+Averaging the individual ratios would give a tiny strike as much weight as a busy one. Neither total
+reveals which side initiated the trades.
 
 Within this single-underlying slice, expiry, side and strike identify a
 contract. Count it only once. An exact repeat and a conflicting repeat are

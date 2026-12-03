@@ -11,14 +11,14 @@ Adjacent folds sample adjacent market regimes and are not independent experiment
 
 Theory
 ------
-Stand at the start of a scoring block. Its first prediction uses returns strictly before its
-first outcome. Once that outcome is known, it can join the expanding mean for the next
-prediction in the very same block. This mimics a researcher learning sequentially, not one
-who knew the block in advance. Comparing absolute errors with zero on identical dates tests
-whether estimating a changing historical average was worth the sampling noise.
-The tail of the tape can contain a shorter fold. Keep it and add absolute errors
-across all scored sessions before dividing by their total count. An equal-weight
-average of fold MAEs answers a different question and can overemphasize the tail.
+Imagine forecasting each morning, then adding the result to your notebook only after the session
+ends. Today's result can help tomorrow's forecast but cannot help today's. That's how the expanding
+average works even within a group of test days (a fold). Compare it with a forecast of zero by
+measuring the absolute size of both misses on each of the same dates.
+
+The tail of the tape can contain a shorter fold. Keep it and add absolute errors across all scored
+sessions before dividing by their total count. An equal-weight average of fold MAEs answers a
+different question and can overemphasize the tail.
 
 **Worked case: one day is not one full fold.** After a synthetic warm-up, the
 first 63 scored days return +0.6% each. Both forecasts then face one final

@@ -12,16 +12,17 @@ Two funds can report their weights on different dates. A difference in sector we
 
 Theory
 ------
-A sector tilt subtracts benchmark weight from fund weight. A hypothetical 30% allocation
-against 20% is +10 percentage points, not “10% more” (it is 50% larger relative to the
-benchmark weight). The subtraction answers how many cents per invested dollar are
-reallocated. It does not attribute performance: that also depends on sector returns and which
-securities each fund held inside the sector. A reported 0% is a real input, but a blank or a
-malformed weight is not zero. If either side is unusable, show the other side if known and
-leave the tilt blank. These long-only allocation weights are fractions from
-zero through one. A negative tilt can be valid; a negative allocation
-weight or a reported fraction above one is outside this comparison. Do not
-guess whether an out-of-range value was supplied in percentage units.
+If you put a dollar into the fund rather than the benchmark, where does that dollar go differently?
+A 30% technology weight versus 20% puts ten extra cents into technology. The tilt is +10 percentage
+points, even though the fund's technology position is 50% larger relative to the benchmark's. A tilt
+describes a bet, not its payoff. For that you need to know how the sector and the particular
+holdings performed.
+
+A reported 0% is a real input, but a blank or a malformed weight is not zero. If either side is
+unusable, show the other side if known and leave the tilt blank. These long-only allocation weights
+are fractions from zero through one. A negative tilt can be valid; a negative allocation weight or a
+reported fraction above one is outside this comparison. Do not guess whether an out-of-range value
+was supplied in percentage units.
 
 The fictional attribution case starts with 30% technology in the fund versus
 20% in the benchmark. The rest is invested in a second sector. Both portfolios

@@ -11,16 +11,16 @@ Counts use observed sessions, not calendar days. Peaks before the sample are unk
 
 Theory
 ------
-Duration measures the time spent waiting for recovery, not the distance below the peak. On
-hypothetical closes 100, 90, 95, 100, the spell lasts two observations: the rise from 90 to
-95 improves wealth but does not end the wait. Returning exactly to 100 resets the count. If
-the series stops at 95, the reported current spell is still open; its observed length is a
-lower bound on the eventual time to recovery. Report the longest recovered
-spell separately: count only the observations below the peak, not the recovery
-date. If more than one recovered spell has the same length, use the earliest
-recovery. For an open spell, record the last peak before it began and its first
-deepest trough, but do not assign a recovery date to it. Zero recovered length
-and a blank recovery date mean no completed underwater spell was observed.
+Depth asks “How far below my peak am I?” Duration asks “How long have I been waiting to get back?”
+On closes of 100, 90, 95, 100, two observations sit below the peak. The rise to 95 helps, but the
+wait doesn't end until 100. If the file ends at 95, you know you have waited at least two
+observations; you don't know the eventual recovery date.
+
+Report the longest recovered spell separately: count only the observations below the peak, not the
+recovery date. If more than one recovered spell has the same length, use the earliest recovery. For
+an open spell, record the last peak before it began and its first deepest trough, but do not assign
+a recovery date to it. Zero recovered length and a blank recovery date mean no completed underwater
+spell was observed.
 
 **Worked case: starting the reporting window can hide an open spell.** Run `--history-case`.
 Both views report as of the same final close of 97. The reporting window sees only

@@ -12,16 +12,16 @@ FCF definitions vary. A mismatch is a reason to inspect the statement; do not si
 
 Theory
 ------
-Capex is already signed in this input. With $12 billion of operating cash and a −$5 billion
-capex line, the reconstruction leaves $7 billion, not $17 billion. The difference from
-reported free cash flow is a reconciliation in dollars, not a growth rate. Agreement checks
-the arithmetic and field convention; it does not mean all $7 billion is available for
-distribution after debt repayments or acquisitions.
-The sign audit is separate from the residual: a positive capex line merits a
-convention review even if reported FCF matches the arithmetic. Do not flip the
-sign silently. Capex burden, the outflow divided by positive operating cash,
-uses only the stated nonpositive capex convention. If operating cash is zero
-or negative, the dollar reconstruction still works but the burden is unavailable.
+How much operating cash remains after spending on long-lived assets? Suppose operations bring in $12
+billion and the capital spending line already shows a $5 billion outflow as −$5 billion. Add the
+signed amounts: $7 billion remains. Subtracting the negative number would turn spending into income.
+Compare the $7 billion with reported free cash flow (FCF). Matching totals confirm this arithmetic,
+not that the whole amount is free to pay shareholders after debt repayments or acquisitions.
+
+The sign audit is separate from the residual: a positive capex line merits a convention review even
+if reported FCF matches the arithmetic. Do not flip the sign silently. Capex burden, the outflow
+divided by positive operating cash, uses only the stated nonpositive capex convention. If operating
+cash is zero or negative, the dollar reconstruction still works but the burden is unavailable.
 
 **Worked case: same reconciled FCF, different collection timing.** Run `--collection-case`.
 Each fictional firm reports $12 billion of operating cash flow, −$5 billion

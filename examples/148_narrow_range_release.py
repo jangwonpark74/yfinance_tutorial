@@ -11,12 +11,11 @@ This tests an end-of-day confirmation rule. A daily high crossing the level with
 
 Theory
 ------
-The setup and confirmation belong to different bars. Yesterday’s high–low width must be the
-smallest (ties allowed) among the seven sessions ending yesterday. Today’s close must then
-exceed yesterday’s high. Compression alone says nothing about the direction of the next move.
-Using today’s narrowness after observing today’s breakout would test a different rule; using
-today’s intraday high rather than its close would count breakouts that did not hold into the
-decision time.
+Tell the story in two days. Yesterday was quiet: its high minus its low was the smallest width in
+the seven sessions ending yesterday, with ties allowed. Today supplied the direction: its close had
+to finish above yesterday's high. A narrow day on its own says nothing about which way price will
+break. Using today's width to label the setup, or today's high instead of its close to confirm it,
+would count a different pattern.
 
 Write the daily width as \(W_t=H_t-L_t\). The setup condition is
 \(W_{t-1}=\min(W_{t-7},\ldots,W_{t-1})\); the confirmation condition

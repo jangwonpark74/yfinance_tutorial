@@ -12,12 +12,13 @@ The default window has no knowledge of preceding peaks. This is sample drawdown,
 
 Theory
 ------
-The reference is the highest observed value to date, not the initial investment
-or the preceding close. With adjusted close \(P_t\) and observed high-water mark
-\(H_t\), the signed drawdown is \(P_t/H_t-1\). A slide from 100 to 80 is a 20% drawdown; getting back to 100 then
-takes a 25% gain on the smaller base. Several of the worst rows can belong to that one spell
-below the peak. They are not necessarily separate crashes, and an earlier peak outside the
-sample can make the true holding-period drawdown deeper.
+Imagine watching your account climb to 100 and then fall to 80. You're 20% below the best value
+you've seen. Recovering needs a 25% gain because you're now starting from 80. Drawdown makes that
+comparison at every date: \(P_t/H_t-1\), where \(P_t\) is today's adjusted close and \(H_t\) is the
+highest adjusted close seen so far.
+
+Several deeply negative rows may all describe one long fall, not several crashes. If the chart
+starts after your actual peak, it can understate how far underwater you are.
 
 A report can begin while a position is already underwater. In the optional case the same
 visible path starts at $100 and falls to $90. Starting the high-water mark at the first

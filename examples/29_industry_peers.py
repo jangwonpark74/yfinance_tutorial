@@ -12,11 +12,11 @@ The region parameter scopes the request; it does not verify each firm’s domici
 
 Theory
 ------
-The leader-relative measure divides two weights with the same industry denominator, so that
-denominator cancels. If one name has a 6% industry weight and the leader has 12%, the smaller
-is half the weight of the leader, not half the industry. Its ratio could fall simply because
-the leader grew. Keep the original industry percentages when the question is about
-concentration rather than the ranking of peers.
+Suppose one company accounts for 6 cents of every dollar in its industry and the leader accounts for
+12 cents. Compared with the leader, the first weighs half as much. Compared with the industry, it
+still weighs only 6%. The ratio divides two percentages of the same whole, so the whole cancels. Use
+the original weights to discuss industry concentration; use the ratio to discuss relative size. It
+can fall because the leader grew, even if the smaller company didn't shrink.
 
 Check every returned peer before cutting the display to eight rows. An unreported
 weight may belong to a larger peer even if its row sorts off the screen. We still

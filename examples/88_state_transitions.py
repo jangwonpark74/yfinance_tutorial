@@ -11,12 +11,13 @@ Adjacent rolling windows share observations; apparent state persistence need not
 
 Theory
 ------
-Each transition row estimates a different conditional frequency: count transitions from that
-row’s starting state into “High” and divide by all transitions out of that state. No observed
-departures means no estimate. Successive 20-day volatility windows share 19 returns, so a
-high-to-high transition can be common even without a lasting shift in the economic regime.
-Freezing the threshold on earlier dates avoids another source of apparent persistence:
-redefining “high” using future observations.
+After a high-volatility day, how often was the next reading also high? Start with the days labeled
+high that have a next observation; divide the number followed by high by that starting count. Repeat
+separately for days labeled low. If no transition started in a group, there's no rate to estimate.
+
+Two adjacent 20-day readings use 19 of the same returns. A single big move can keep the label high
+on both dates without a new economic regime having begun. Set the high/low cutoff on earlier data
+and keep it fixed, so later prices don't redefine the states you are counting.
 
 The five- and twenty-observation windows share four and nineteen returns with
 their respective next windows. Each has its own calibration median but both use

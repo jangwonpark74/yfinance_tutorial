@@ -11,11 +11,11 @@ A single year contains few breaches. An unavailable transition probability is no
 
 Theory
 ------
-Coverage asks how many forecasts were breached; independence asks how the breaches were
-ordered. Mark a breach 1 and a non-breach 0. The sequences 01010 and 01100 both have two hits
-in five sessions. In the first, no hit is followed by another; in the second, one of two hit
-predecessors is followed by a hit. The coverage likelihood is identical, but the transition
-counts differ.
+Two risk forecasts can miss equally often but fail in different ways. Call a breach a day when loss
+exceeds the forecast cutoff, and mark it 1; mark other days 0. The sequences 01010 and 01100 each
+have two breaches in five sessions. Only the second includes a breach immediately after a breach.
+Counting misses tests coverage; comparing what happened after a breach with what happened after a
+quiet day asks whether misses cluster. The total alone can't answer both questions.
 
 Two breaches on Tuesday and Thursday are not consecutive if Wednesday was a trading
 session. In the synthetic missing-session case, removing a flat Wednesday close

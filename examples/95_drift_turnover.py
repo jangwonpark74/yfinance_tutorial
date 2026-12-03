@@ -11,16 +11,18 @@ These are rebalance-event fractions of pre-trade wealth, not annual fund turnove
 
 Theory
 ------
-The order is the difference between desired and currently held weights, not between two
-instructions issued weeks apart. If a 50/50 pair has drifted to 60/40, restoring the same
-target sells 10% of wealth and buys 10%. This lab’s absolute risky-notional convention
-reports 20% traded, not zero and not the one-way 10% sometimes called turnover. The initial
-move from cash also consumes trading notional even though no security is sold.
-A 100% purchase from cash has 100% total traded, zero matched buy/sell notional,
-and a 100% cash draw. At a fully invested rebalance, matched notional is the
-lesser leg: a 10% sale funding a 10% purchase matches 10%, trades 20%, and
-draws no net cash. Half of total traded equals matched notional only when the
-legs are equal.
+Suppose you instructed your account to hold two funds 50/50. A month later the winning fund is 60%
+of the account and the other is 40%. Repeating the same 50/50 instruction still requires a trade:
+sell 10% of the account in one fund and buy 10% in the other. The lab counts both legs, so 20% of
+wealth traded. A one-way turnover measure would say 10%.
+
+Measure orders from what you actually own just before trading, not from last month's target. Buying
+your first holdings out of cash also generates trading volume, even with no sale to match it.
+
+A 100% purchase from cash has 100% total traded, zero matched buy/sell notional, and a 100% cash
+draw. At a fully invested rebalance, matched notional is the lesser leg: a 10% sale funding a 10%
+purchase matches 10%, trades 20%, and draws no net cash. Half of total traded equals matched
+notional only when the legs are equal.
 
 Synthetic execution case: run python examples/95_drift_turnover.py --execution-case
 from the course root. Start at 60/40/0 in A/B/cash and request 40/60/0. A 15%

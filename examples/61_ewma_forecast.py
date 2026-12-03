@@ -11,11 +11,15 @@ The uncentered recursion assumes negligible daily mean. The seed and chosen deca
 
 Theory
 ------
-The model updates variance, not volatility: \[\sigma_{t+1}^{2}=0.94\,\sigma_t^{2}+0.06\,r_t^{2}\]. Expressed in percent units, a 1% prior daily volatility and a ±3% day
-give a next variance of 1.48 percent-squared, hence volatility of about 1.22%. The estimate
-rises after either sign of surprise. The shift puts that new estimate beside the following
-day’s outcome. A single absolute move is only a noisy comparison with predicted volatility,
-not the true volatility for that date.
+After a large move in either direction, should tomorrow's risk estimate rise? This rule blends the
+previous estimate of daily variance with the square of today's return:
+\[\sigma_{t+1}^{2}=0.94\,\sigma_t^{2}+0.06\,r_t^{2}\]. Squaring removes the sign, so a 3% rise and a
+3% fall have the same effect. Starting from 1% daily volatility, the new variance is 1.48 in
+percent-squared units; taking its square root gives about 1.22% daily volatility.
+
+The updated number belongs to the next day, not the day whose move just went into it. One subsequent
+move can be large or small even under a good risk forecast: its absolute size isn't the day's true
+volatility.
 
 Compare \(\lambda=0.94\) with \(\lambda=0.98\). The larger value puts 2% rather than 6% weight on
 the newest squared return, so the immediate response is smaller and older shocks

@@ -11,12 +11,12 @@ The first path assumes idealized execution at the signal close. Both omit costs 
 
 Theory
 ------
-Label each return by the close at which it ends. For the return ending Wednesday, the
-idealized rule uses Tuesday’s closing signal; the delayed rule uses Monday’s, leaving
-Tuesday’s close for execution. They differ on this interval only if those signals disagree.
-This lets a reader locate exactly which price moves were gained or missed by waiting.
-Multiplying Wednesday’s return by Wednesday’s signal instead would let that return help
-decide whether to count itself.
+Draw three closes in order: Monday, Tuesday, Wednesday. The return labeled Wednesday runs from
+Tuesday's close to Wednesday's close. The idealized rule assigns it using Tuesday's closing signal;
+the delayed rule uses Monday's, allowing Tuesday's close for execution. If the two signals agree,
+that return counts the same way in both accounts. If they differ, you can point to the exact gain or
+loss affected by waiting. Using Wednesday's signal would let the move itself help decide whether the
+account owned it.
 
 The ledger keeps every row where the exposures disagree, in addition to the
 regular wealth snapshots. Its execution reference close is the start of the return

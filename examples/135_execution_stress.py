@@ -11,12 +11,14 @@ The stress test holds the signal fixed, not the number of shares. Neither cost l
 
 Theory
 ------
-The two accounts use the same averaged model forecasts and requested fractions, including the
-entry gate calculated at the base fee. Only execution fees change. This isolates the stress
-of charging more for an unchanged policy; it does not ask which policy would be optimal at
-the higher fee. A new fee affects both current buying power and accumulated cash.
-Consequently the whole-share counts can diverge, and tripling the per-side fee need not
-triple the final dollar drag.
+What if exactly the same trading instructions faced higher fees? Give two accounts the same averaged
+forecasts, the same base-fee entry decision and the same requested fraction of cash. Charge one 5
+basis points per side and the other 15. This asks how the existing rule survives more expensive
+trading, not which rule you would have chosen had you designed it for the higher fee.
+
+The instructions match, but the share counts needn't. A larger fee can put the next whole share out
+of reach today. The resulting cash balance also changes what the account can buy tomorrow. Tripling
+the rate needn't triple the final dollar gap.
 
 In the fictional two-session bridge, both books start with $10,000. On the
 first session, the higher fee makes the stress book request 99 shares instead

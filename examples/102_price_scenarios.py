@@ -12,11 +12,11 @@ The multiples are teaching assumptions, not analyst targets. The cases have no a
 
 Theory
 ------
-A scenario price is the product of two distinct inputs: prospective earnings per share and
-the price investors might pay per dollar of those earnings. Reverse the calculation to
-interrogate the assumption. At a $100 close and an assumed 25× multiple, break-even EPS is
-$4; $5 would imply $125, or 25% price upside before dividends. The bull row raises both EPS
-and the multiple. It is a joint scenario, not a probability-weighted expected price.
+A scenario price answers a conditional question: if the company earned this much per share, and
+investors paid this much for each earnings dollar, what would a share cost? At a $100 market price
+and an assumed multiple of 25, it takes $4 of earnings per share to justify that price. At $5 the
+same multiple gives $125, a 25% price gain before dividends. The bull case changes both assumptions
+together. It tells you what combination would produce that outcome, not how likely the outcome is.
 
 Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple
 effect changes only P/E, and the interaction is the change in EPS times the change in

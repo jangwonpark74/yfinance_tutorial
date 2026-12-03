@@ -14,13 +14,16 @@ not before it.
 
 Theory
 ------
-A prior-window z-score asks how unusual one daily return was on the scale that existed before
-it occurred. If the previous mean were zero and the previous standard deviation 1.5%, today’s
-−3% return would score −2. Including today in the reference could shift the mean down and
-widen the scale, making the very shock being measured look less exceptional. Both windows use
-20 observed returns and sample standard deviation (ddof=1). The self-included comparison
-drops the oldest prior return, not an extra observation, so the difference is not a change in
-sample size. It is a descriptive comparison, not a surprise against a pre-existing baseline.
+How unusual was today's move by yesterday's standards? If the preceding 20 daily returns averaged
+zero and their standard deviation was 1.5%, a −3% return was two usual units below average: its
+z-score is −2. Put today into the reference first and the fall can both lower the average and widen
+the yardstick. That makes today's fall look less exceptional, but it no longer measures surprise
+against what you knew beforehand.
+
+Both windows use 20 observed returns and sample standard deviation (ddof=1). The self-included
+comparison drops the oldest prior return, not an extra observation, so the difference is not a
+change in sample size. It is a descriptive comparison, not a surprise against a pre-existing
+baseline.
 
 For ten prior moves of +6.25% and ten of −6.25%, a new −50% move scores about −7.80
 against the prior 20 but only about −3.70 when scored against the window containing itself

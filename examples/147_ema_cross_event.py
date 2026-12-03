@@ -11,7 +11,14 @@ A crossover is not a fill. If the next open exceeds the buy limit, the order exp
 
 Theory
 ------
-For a span N, start the EMA at the first adjusted close. Each session, add \(\frac{2}{N+1}\) times the difference between the new adjusted close and the previous EMA to that EMA. The 10-session line reacts faster than the 30-session line. Each is displayed only after N closes. The rule needs today’s spread and yesterday’s, so it cannot recognize a crossover before the 31st close. Equal EMAs today are not a bullish cross; equal EMAs yesterday followed by a positive spread today can be.
+A moving average is a slower-moving reference for price. An exponential moving average (EMA) starts
+here at the first adjusted close. With span N, move the old average by \(\frac{2}{N+1}\) of the gap
+from it to the new close. A span of 10 follows prices more quickly than a span of 30.
+
+The signal is the moment the fast line crosses above the slow line, not every day it stays above.
+Yesterday's lines may have been equal, but today's fast line must be strictly higher. Each line is
+shown only after its own span of closes. You need both yesterday's comparison and today's, so the
+first possible crossover reading is at close 31.
 
 Separate the signal clock from the trade clock. The chart marks the close where the spread turned positive. The ticket uses the next session’s ordinary open and close, not the adjusted EMA levels. The 2025 window is defined by trade date: the previous year’s last close can supply the first signal, but the last close of 2025 has no next trade in this window.
 

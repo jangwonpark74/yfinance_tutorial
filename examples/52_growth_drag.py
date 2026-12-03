@@ -11,11 +11,11 @@ This gap describes observed variability; it is not a separate cost to subtract f
 
 Theory
 ------
-The arithmetic mean answers “what was the average one-day return?” The geometric mean asks
-for the constant daily rate that would reproduce the same ending wealth. With returns of +10%
-and −10%, the arithmetic mean is zero but the geometric rate is \(\sqrt{0.99}-1\), about −0.50% per
-day. Variability makes the two means diverge even with no fees. This gap is a property of
-compounding, not a cash charge deducted from the account.
+After a 10% gain and a 10% loss, $100 has become $99. The arithmetic average of the two daily
+returns is zero. But a constant rate that actually took $100 to $99 over two days would have to be
+negative: \(\sqrt{0.99}-1\), about −0.50% a day. That constant rate is the geometric average. The
+gap between the two averages is a consequence of applying gains and losses to changing amounts of
+money. No fee was deducted.
 
 For small fluctuations around the arithmetic mean a, expand \(\log(1+r)\) around a.
 The linear term averages to zero and the quadratic term lowers mean log growth by

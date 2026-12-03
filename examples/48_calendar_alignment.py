@@ -12,12 +12,11 @@ An absent quote may mean a holiday or a provider gap. Equal local date labels do
 
 Theory
 ------
-A common date label is weaker than a common information set. On a date with both
-observations, the Korean close occurs before the US close, so today’s US close was not
-available to someone at today’s Korean close. On a one-sided date, a blank could reflect
-either a holiday or unavailable data. Forward-filling would turn that ambiguity into a zero
-return and could make the two markets appear less volatile or shift their apparent lead–lag
-relation.
+Imagine making a decision just as the Korean market closes. The US closing price printed beside the
+same date hasn't happened yet. A row shared by the two markets isn't necessarily information you
+could have used together. If only one market has a price, the other might have been closed or its
+price might be missing. Copying its previous close into the blank invents a flat return and can
+distort both measured risk and which market appears to move first.
 
 Require unique, real dates in YYYY-MM-DD format before counting coverage.
 Duplicate rows can otherwise count the same date twice, and invalid dates

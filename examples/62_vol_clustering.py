@@ -11,12 +11,10 @@ These descriptive coefficients do not establish a profitable trading rule.
 
 Theory
 ------
-Imagine a string of quiet days followed by a string of large moves whose signs are coin
-flips. Knowing yesterday’s sign tells you little about today’s, but knowing yesterday’s
-magnitude helps distinguish the quiet stretch from the turbulent one. Correlating adjacent
-absolute returns tests that second idea without letting gains cancel losses. A stronger
-magnitude correlation can therefore motivate a risk forecast while offering no reason to buy
-rather than sell.
+Think of a turbulent week when prices lurch up one day and down the next. Yesterday's move might
+tell you nothing about today's direction but still warn you to expect a wider swing. Compare today's
+absolute return with yesterday's absolute return to study size, then compare the signed returns to
+study direction. A pattern in sizes can help estimate risk without telling you which way to trade.
 
 Compare the same lag-one pairs under each transformation. The optional synthetic
 case replaces one −3% return with −30%, without adding a day or changing the

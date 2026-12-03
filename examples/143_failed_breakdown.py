@@ -11,12 +11,11 @@ The daily bar does not reveal a feasible fill at the floor or the time spent bel
 
 Theory
 ------
-The reference floor is the lowest low of the previous ten sessions, excluding today. The low
-must go strictly below that known level and the close must finish back at or above it.
-Touching the floor without breaking it is not a failed breakdown. The two recorded dollar
-distances distinguish how deep the breach was from how far the close recovered. They do not
-tell you how long the price stayed below the floor or what an intraday order there would have
-earned.
+Mark the lowest low from the ten sessions before today. That is the floor the rule already knew. To
+count as a failed breakdown, today's low must go below it, then today's close must be back at or
+above it. Just touching the old low doesn't qualify. The two dollar distances in the output tell you
+how far below the floor trading went and where it finished relative to the floor. Daily bars don't
+tell you how long it stayed below or whether an order at the floor would have filled.
 
 For today’s low \(L_t\), close \(C_t\), and prior floor
 \(F_t=\min(L_{t-10},\ldots,L_{t-1})\), the rule requires both

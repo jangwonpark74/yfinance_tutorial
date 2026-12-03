@@ -12,7 +12,16 @@ The IV is a two-contract proxy, not VIX. Trailing SPY price volatility is not th
 
 Theory
 ------
-Implied volatility is the annualized volatility input consistent with an option price under a pricing model. Here the provider supplies it as a decimal. Take the simple average of the call and put IVs at the same listed strike and expiry, expressed in percent. Do not substitute a neighboring contract, a midpoint price or a single surviving IV. The cutoff of 0.00001 in raw IV units is a classroom screen for suspect tiny readings, not a universal floor.
+Think of two ways to arrive at a volatility number. One looks at what people are paying for options
+and works backward through a pricing model. That is implied volatility (IV). The other measures how
+much the underlying actually moved over a past window. That is realized volatility (RV). Even in the
+same annual percentage units they answer different questions.
+
+For IV, use the provider's decimal readings from the call and put at the same selected
+near-the-money strike and expiry. Average the two and express the result in percent. If one is
+unusable, leave the pair unavailable rather than switching strikes or using the remaining leg. The
+0.00001 cutoff in raw decimal units screens suspiciously tiny values in this lab; it isn't a
+universal minimum volatility.
 
 Realized volatility looks backward. For n adjacent log price returns, \(\mathrm{RV}=100\sqrt{252}\,\operatorname{sd}(r_1,\ldots,r_n)\). Use \(n+1\) observed closes; never fill an unknown close or jump across it. An IV of 25% and trailing RV of 20% differ by 5 volatility points. The variance gap is the difference of their squares, \(25^2-20^2=225\) squared points, not the square of their difference (\(5^2\)). Neither calculation prices the spread crossing, time decay or terminal move of a straddle. A short lookback can change the sign without changing any option quote.
 

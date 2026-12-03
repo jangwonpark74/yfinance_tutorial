@@ -11,12 +11,11 @@ Historical worst day is selected after the fact, not a future loss bound. This i
 
 Theory
 ------
-Select the date of the worst equal-weight portfolio return first; then multiply every asset’s
-return on that one date by its starting weight. A 25% sleeve that loses 4% contributes −1
-percentage point to the portfolio, while a same-size sleeve gaining 2% offsets half a point.
-Adding each asset’s worst return from a different date would construct a hypothetical joint
-shock, not explain the observed worst day. The contributions here are signed returns, not
-positive loss amounts.
+First find the day the whole portfolio did worst. Then ask what each holding did on that same day. A
+holding that began at 25% of the account and fell 4% cost the account one percentage point. Another
+25% holding that gained 2% offset half a point. Adding these signed contributions explains the day's
+return. Combining each holding's worst loss from a different date would answer a different question:
+what if those losses had all happened together?
 
 In the student tape, columns named Weight plus the asset label record assumed
 weights at that close. Shift them one row before multiplying by each next

@@ -11,7 +11,17 @@ An ex-post implied-minus-realized variance gap is neither a directly tradable pr
 
 Theory
 ------
-VKOSPI summarizes roughly one month of variance priced through KOSPI 200 options. Compare like with like: square the quote in volatility points, rather than subtracting a standard deviation from a variance. The realized proxy is \[\frac{365}{30}\sum_i\left[100\log\!\left(\frac{P_i}{P_{i-1}}\right)\right]^2\] over returns after the origin through expiry. Do not demean those returns or include the move into the origin. This annualization is tied to the actual 30-calendar-day interval, not to an assumed number of trading sessions.
+What did Korean option prices imply about the size of future swings, and how much did the KOSPI 200
+actually move afterward? Start at the date of the VKOSPI quote. The quote expresses volatility as an
+annual percentage. Squaring the quoted number gives annual variance in squared percentage points.
+Compare it with subsequent realized variance for the same underlying and horizon, not with the level
+of the KOSPI Composite or with volatility in different units.
+
+For the 30 calendar days after the quote, square and add each close-to-close log return expressed in
+percent, then put the sum on a yearly scale:
+\[\frac{365}{30}\sum_i\left[100\log\!\left(\frac{P_i}{P_{i-1}}\right)\right]^2\]. Don't subtract the
+mean return or count the return leading into the quote date. This is what happened after that
+forecast, not something known when the options were priced.
 
 For a hypothetical quote of 20 and just one nonzero 2% log return, implied variance is 400 squared points, realized variance is 48.667 and the gap is +351.333. The entire future path is needed to know that gap; at the origin, only 400 is observable. A positive gap on a single path is not the difference between two conditional expectations. Requiring a close on the exact expiry also changes the set of origins studied.
 

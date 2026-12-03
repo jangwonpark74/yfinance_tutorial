@@ -11,22 +11,25 @@ Risk shares depend on the estimated covariance and may change sharply in a crisi
 
 Theory
 ------
-Let \(\Sigma\) be the covariance matrix and \(w\) the weights. Portfolio volatility is \(\sigma=\sqrt{w^{\mathsf T}\Sigma w}\); \((\Sigma w)_i\)
-is holding i’s covariance with the whole portfolio. Its marginal effect on volatility is
-\(\frac{(\Sigma w)_i}{\sigma}\). Multiplying by its weight gives its component, and summing the components recovers
-\(\frac{w^{\mathsf T}\Sigma w}{\sigma}=\sigma\). The percentage-point contributions therefore sum to volatility, while their
-shares sum to 100%. A holding that moves against the portfolio can have a negative
-contribution despite positive standalone volatility.
-A contribution measures existing exposure. A funded weight shift is different:
-a one-percentage-point increase in one sleeve requires reducing all others by
-one percentage point in total. Use the marginal volatility of the growing
-sleeve minus the weight-averaged marginal volatility of the funding sleeves
-for a first-order estimate. Recompute portfolio volatility at the new weights
-for the exact change at the same covariance. Neither calculation predicts
-future covariance, transaction costs or trading outcomes. Check that the
-covariance matrix is symmetric and cannot imply negative variance for any
-portfolio. Two different values for the same asset pair can leave the risk
-shares summing neatly while giving the wrong sign for a funded shift.
+Which holding accounts for the portfolio's ups and downs? A holding that swings widely on its own
+can reduce total risk if it tends to rise when the rest falls. To allocate today's volatility, look
+at each holding's size and how it moves with the whole account.
+
+Write \(w\) for the capital weights and \(\Sigma\) for the table of covariances, which measures how
+pairs of returns move together. Portfolio volatility is \(\sigma=\sqrt{w^{\mathsf T}\Sigma w}\). For
+positive portfolio volatility, \(\frac{(\Sigma w)_i}{\sigma}\) is the sensitivity to a small
+increase in holding i before deciding how to fund it. Multiply by the holding's weight to get its
+contribution. The contributions add to \(\frac{w^{\mathsf T}\Sigma w}{\sigma}=\sigma\); dividing
+each by volatility gives shares that add to 100%.
+
+A contribution measures existing exposure. A funded weight shift is different: a
+one-percentage-point increase in one sleeve requires reducing all others by one percentage point in
+total. Use the marginal volatility of the growing sleeve minus the weight-averaged marginal
+volatility of the funding sleeves for a first-order estimate. Recompute portfolio volatility at the
+new weights for the exact change at the same covariance. Neither calculation predicts future
+covariance, transaction costs or trading outcomes. Check that the covariance matrix is symmetric and
+cannot imply negative variance for any portfolio. Two different values for the same asset pair can
+leave the risk shares summing neatly while giving the wrong sign for a funded shift.
 
 Run python examples/74_euler_risk.py --funded-case for two fictional sleeves.
 Each has 20% annual volatility and their correlation is −0.99. From 49.7% A

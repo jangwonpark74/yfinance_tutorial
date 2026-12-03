@@ -12,11 +12,14 @@ This is a conditional next-session worksheet, not an order or a backtest. Levels
 
 Theory
 ------
-The share count must satisfy two limits at once: cash must cover the purchase including its
-fee, and the planned loss at the stop must fit the dollar risk budget. With a hypothetical
-$100 entry, $96 stop and 0.1% fee per side, each share risks \(100.10-95.904=4.196\ \mathrm{USD}\). A
-$50 loss budget permits 11 whole shares, not 12. That budget assumes execution at the stop; a
-lower gap exit increases loss per share even though the number ordered never changes.
+Being able to afford a trade is not the same as being able to afford its planned loss. With a
+hypothetical $100 entry and a 0.1% fee, one share costs $100.10. Selling at a $96 stop after the
+exit fee brings back $95.904. The planned loss is \(100.10-95.904=4.196\ \mathrm{USD}\) per share. A
+$50 loss budget therefore permits 11 whole shares, not 12, and less if the cash account can't fund
+11.
+
+“Planned” matters: if the market opens below the stop, the sale may bring in less than $95.904. The
+share count was fixed beforehand. A stop is not insurance that caps the actual loss at $50.
 
 Require a valid high, low and close on all 21 observed bars before sizing.
 A missing high can hide the highest entry reference; a missing prior close

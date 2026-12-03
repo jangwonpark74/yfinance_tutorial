@@ -11,15 +11,15 @@ Conditional payoff sizes are held constant within each sign; large losses can be
 
 Theory
 ------
-For a return R, its conditional mean splits into probability of a gain times average gain
-plus probability of a non-gain times average non-gain. This lab lets the probability depend
-on the features but takes both payoff sizes from training history. A 60% chance of +20 bp and
-a 40% chance of −60 bp imply −12 bp before fees. The classifier can favor an up day while the
-payoff calculation correctly declines the trade; the sign label here means above zero, not
-above the fee hurdle. Flat outcomes belong to the non-up group. A missing
-return is not a flat day: reject an incomplete training tape before fitting
-rather than counting it as non-up in the classifier and skipping it in the
-payoff average. Both sign groups must have observed outcomes.
+Would you buy if the chance of a gain were 60%? Not if wins averaged only +20 basis points and the
+other 40% of outcomes averaged −60. The weighted average is −12 basis points even before fees. This
+model predicts the chance of a positive open-to-close return, then uses earlier average returns for
+the up and non-up groups to translate chance into a payoff. A flat session belongs to the non-up
+group. “Up” here means above zero, not above fees.
+
+A missing return is not a flat day: reject an incomplete training tape before fitting rather than
+counting it as non-up in the classifier and skipping it in the payoff average. Both sign groups must
+have observed outcomes.
 
 Let \(p\) be the probability of a strictly positive open-to-close return, \(g\) its
 conditional mean in basis points, and \(m\) the conditional mean of non-up returns.

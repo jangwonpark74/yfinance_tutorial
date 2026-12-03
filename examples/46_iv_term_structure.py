@@ -12,17 +12,17 @@ Snapshots across expiries are not simultaneous. This compares observed listed ma
 
 Theory
 ------
-Volatility is quoted at an annual rate; time to expiry determines how much uncertainty can
-accumulate. Under a constant-variance illustration, cumulative variance scales as \(\mathrm{IV}^2 T\). Thus two expiries can show identical annualized IV while the longer option spans
-more potential price movement. Conversely, a high near-term IV may reflect a single event
-concentrated into fewer days. Compare the actual days and strikes before attributing a slope
-to the passage of time.
-Choose the nearest listed call using strike and spot only, with ties going to
-the lower strike. If its IV is unusable, keep the chosen contract and leave
-the comparison blank. Replacing it after seeing IV would change the
-moneyness of the term comparison.
-A status flag is not a dollar price. Require a usable underlying quote
-and skip call rows with flagged strikes before selecting the nearest call.
+Would the same annual volatility imply the same amount of movement over a week and a month? No. At a
+constant annual rate, cumulative variance grows with time: \(\mathrm{IV}^2 T\), where T is time in
+years and IV is expressed as an annual rate. The longer expiry covers more time. Conversely, one
+anticipated earnings announcement can concentrate uncertainty in a short option and make its annual
+rate look high. Check both the time remaining and the strikes before interpreting the difference.
+
+Choose the nearest listed call using strike and spot only, with ties going to the lower strike. If
+its IV is unusable, keep the chosen contract and leave the comparison blank. Replacing it after
+seeing IV would change the moneyness of the term comparison. A status flag is not a dollar price.
+Require a usable underlying quote and skip call rows with flagged strikes before selecting the
+nearest call.
 
 Select the expiries jointly before requesting either chain. Let \((d_s,d_l)\) be an
 ordered pair of positive listed day counts. Minimize

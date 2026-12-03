@@ -11,16 +11,16 @@ This is conditional descriptive exposure, not a hedge you could select using tom
 
 Theory
 ------
-Downside beta fits a slope using only returns on dates when SPY fell. Both covariance and
-market variance must be measured within that same subset. Using the all-day variance in the
-denominator would confound sensitivity with the narrower range of market returns left after
-filtering. A hedge can look responsive on all days but weak on down days; check the number of
-down pairs and their dispersion before attributing that difference to a stable asymmetry.
-Beta is not the ratio of mean returns. For example, if QQQ consistently earns
-two times the SPY return minus one percentage point in the down subset, beta is
-2 but the ratio of means exceeds 2 on that subset. A flat SPY day is neither
-up nor down, but it is still an observation in the all-days fit. The classroom
-audit withholds beta for fewer than three pairs or zero benchmark variance.
+Does the asset respond differently on days the market falls? Keep only the dates when SPY fell and
+fit a line to the two returns on those dates. Downside beta is its slope: how much the asset return
+tends to change for a change in the benchmark return within that group. Use the group's own
+benchmark variance, not the variance across all days. A handful of down days with almost identical
+SPY returns provides little evidence about that slope.
+
+Beta is not the ratio of mean returns. For example, if QQQ consistently earns two times the SPY
+return minus one percentage point in the down subset, beta is 2 but the ratio of means exceeds 2 on
+that subset. A flat SPY day is neither up nor down, but it is still an observation in the all-days
+fit. The classroom audit withholds beta for fewer than three pairs or zero benchmark variance.
 
 The optional synthetic case has slope +1 on both market-down and
 market-up dates. Both fits include an intercept. Nevertheless, the pooled

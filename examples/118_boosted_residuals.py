@@ -11,11 +11,11 @@ More boosting stages can fit noise. Testing repeatedly on 2025 spends the same h
 
 Theory
 ------
-Boosting builds an additive forecast rather than averaging independent trees. Under squared
-error, the next shallow tree tries to explain what the current forecast missed. With a
-learning rate of 0.04, a fitted residual correction of +5 bp adds just +0.2 bp to the running
-forecast. Only the sum is compared with costs. Later stages can learn useful nonlinear
-corrections or fit historical noise; more stages are not new observations.
+Boosting edits a forecast in stages. Start with a constant estimate, see what it got wrong, and fit
+a small tree to those remaining errors. Use only a fraction of its suggested correction: at a
+learning rate of 0.04, a +5 basis-point correction adds just +0.2 basis points. The next tree works
+on what's still unexplained. Compare only the final sum with trading costs. More stages can improve
+the fit to earlier days without adding any new evidence about later ones.
 
 In the offline stage case, the training outcomes are 3 bp in the low-feature group
 and 11 bp in the high-feature group, 50 observations each. The starting prediction

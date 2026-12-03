@@ -12,11 +12,13 @@ The close-to-open leg is an overnight return only if the two bars are consecutiv
 
 Theory
 ------
-Follow one dollar carried from the previous observed close through today’s open and close. Its value is
-multiplied first by \(\frac O{C_{t-1}}\) and then by \(\frac{C_t}O\); the intermediate open
-cancels. A 10% gap up followed by a 10% session loss leaves \(1.10\times0.90=0.99\) dollars, not
-one dollar. Only the second leg belongs to someone who enters at the open. This calculation
-uses price moves, not cash dividends.
+Who owned the share when the price moved? If a dollar invested at yesterday's close gains 10%
+overnight, it's worth $1.10 at the open. A 10% drop during the session then leaves
+\(1.10\times0.90=0.99\) dollars. Someone buying at the open experienced only the drop.
+
+Multiply the overnight factor \(\frac O{C_{t-1}}\) by the session factor \(\frac{C_t}O\). Today's
+open appears once above and once below the line and cancels, leaving today's close divided by the
+prior close. This reconciles price changes; it does not include cash dividends.
 
 The optional example uses fictional calendar labels. The same Tuesday close at $100
 and Thursday open at $105 give a 5% move across two calendar days. If Wednesday was

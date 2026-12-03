@@ -16,11 +16,11 @@ calculating returns.
 
 Theory
 ------
-For each fund, a one-session return compares today’s adjusted close with the
-previous session’s adjusted close. On the shared grid, keep Tuesday even when
-only one fund reported a price. If fund B is missing Tuesday’s close, both
-Tuesday’s and Wednesday’s one-session returns for B are unknown. Fund A’s
-returns are unaffected.
+A daily return needs two prices: today's adjusted close and the preceding session's adjusted close
+for the same fund. Suppose Monday, Tuesday and Wednesday are trading sessions. You have all three
+closes for fund A but no Tuesday close for fund B. You can measure B's Monday-to-Wednesday change,
+but you cannot tell how much happened on Tuesday or Wednesday. Keep Tuesday's row. Both daily
+returns for B are unknown; fund A can still have two perfectly good returns.
 
 The download groups columns by price field and then ticker. Selecting
 `panel["Adj Close"]` leaves the ticker columns; `reindex(columns=SYMBOLS)`

@@ -11,17 +11,19 @@ Adjacent-transition rates are descriptive, not a test of independence or loss se
 
 Theory
 ------
-An exception compares today’s loss with yesterday’s estimate of a high loss quantile. The
-rolling 126-loss history must exclude today: otherwise a severe loss could raise the very
-limit against which it is judged. Equality does not count as a breach here. The nominal 5% is
-a long-run calibration target, not a quota for every window. One very severe breach and one
-marginal breach count equally, so frequency alone cannot validate a reserve for tail
-severity. The same number of breaches can be isolated or arrive in streaks: the
-sequences 0,0,1,1,0,0 and 0,1,0,1,0,0 both have two breaches, but only the
-first has a breach immediately after another breach. Tabulate each next row by
-whether the prior row breached, using only pairs where both forecasts exist.
-A missing denominator gives an unavailable rate, not 0%. A high rate on a
-handful of pairs is weak evidence, not a formal independence result.
+Mark a breach only when today's loss is strictly greater than the loss threshold you set beforehand.
+That threshold, value at risk (VaR), comes from the preceding 126 losses. If today's loss could
+raise its own threshold, you'd be grading the forecast with the answer already in hand.
+
+A nominal 5% breach rate is a long-run target, not a requirement that every window contain exactly
+5%. A tiny miss and a catastrophic miss each count once. Frequency alone says nothing about the
+dollars lost beyond the threshold.
+
+The same number of breaches can be isolated or arrive in streaks: the sequences 0,0,1,1,0,0 and
+0,1,0,1,0,0 both have two breaches, but only the first has a breach immediately after another
+breach. Tabulate each next row by whether the prior row breached, using only pairs where both
+forecasts exist. A missing denominator gives an unavailable rate, not 0%. A high rate on a handful
+of pairs is weak evidence, not a formal independence result.
 
 In the optional case, the prior 126 observations include seven 50% losses and 119 zero losses.
 Linear interpolation places the historical 95% threshold at 37.5%. The next loss is exactly

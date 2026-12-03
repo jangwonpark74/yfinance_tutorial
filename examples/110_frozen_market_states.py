@@ -14,21 +14,17 @@ A cluster is a geometric grouping, not an observed economic regime. A state name
 
 Theory
 ------
-K-means minimizes squared distance to a center in the two standardized input coordinates.
-Cluster numbers have no inherent ordering: swapping the numbers would leave every distance
-and assignment unchanged. Naming the centers by training volatility gives the output a stable
-meaning only when the centers differ on that feature. If both have the same
-stock-volatility center within a small numerical tolerance, use lower and higher bond momentum instead. A constant
-stock-volatility feature cannot create one lower-vol and one higher-vol state.
-Use only the frozen training coordinates to choose the names.
-A test day is assigned to its nearer frozen center even if both centers are far
-away. Compare its distance with the largest training-member distance from that same center,
-using Euclidean distance in the same standardized coordinates. A strict exceedance flags
-a weak geometric match, not a new state. In a one-dimensional analogy with centers at
-−1 and +1 and a training radius of 0.4 around +1, a point at +6 is assigned to +1 but
-is 5 units away. The flag is descriptive: a maximum is sensitive to outliers and sample
-size and is not a confidence bound. The next-day move summary still covers all assigned
-test dates. Those outcomes play no role in assignment or in the distance flag.
+Imagine sorting past days on a map with two axes: stock volatility and bond momentum. Put both on
+comparable scales using earlier data. K-means finds two centers and groups days by closeness to
+them. The numbers assigned to the groups are arbitrary, so name them by the centers' training
+volatility. If that is effectively tied, use bond momentum rather than calling identical volatility
+values “high” and “low.”
+
+Every later day gets the name of its nearer frozen center, even a day that looks like nothing in
+training. Suppose the centers sit at −1 and +1 and the members near +1 were at most 0.4 units away.
+A new point at +6 is assigned to +1, but at five units away it falls outside that group's past
+range. The lab flags this weak match; it doesn't declare a new state or attach a confidence level.
+The later return is used to summarize outcomes, never to assign the day.
 
 The optional synthetic Gaussian mixture illustrates the analogous distinction for
 probabilistic assignments. Give two components equal prior weights, means of −1 and +1,

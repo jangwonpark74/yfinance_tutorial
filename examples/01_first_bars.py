@@ -12,11 +12,12 @@ An in-progress session can change. The range is not a return, and volume is not 
 
 Theory
 ------
-A daily bar preserves four prices, not the sequence of trades. Suppose the open and close are
-both $100 and the extremes are $95 and $105. A low-then-high path and a high-then-low path
-both produce a $10 range and a zero open-to-close return. A stop below $100 and a profit
-target above it could have been reached in either order. Even perfect daily bars cannot
-settle which order would have filled first.
+Suppose you buy a share at the open for $100 and sell it at the close for $100. You break even
+before costs. Yet if the lowest trade was $95 and the highest was $105, the day's range was $10 per
+share. The range measures how far apart the extremes were, not how much you earned.
+
+Could you have sold at your profit target before hitting your stop? The bar doesn't say. A fall to
+$95 followed by a rally to $105 leaves exactly the same daily record as a rally followed by a fall.
 
 If high and low are both $100, the range really is zero. If a row reports
 a high of $99 and a low of $101, a negative range would be a data error.

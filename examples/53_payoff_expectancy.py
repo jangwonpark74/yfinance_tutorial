@@ -11,11 +11,11 @@ These are contributions per observed day, not average gains conditional on a win
 
 Theory
 ------
-Think of expectancy as win frequency times average win plus loss frequency times average
-loss, with flat days contributing zero. Three gains of 10 bp and one loss of 50 bp produce
-contributions of +7.5 and −12.5 bp per observation: the mean is −5 bp despite a 75% win rate.
-Each contribution divides by all four days. Averaging just the winners answers a different
-question and cannot be added directly to the conditional average loss.
+How can a rule win on three days out of four and still lose on average? Imagine three gains of 10
+basis points and one loss of 50 (one basis point is 0.01%). Across all four days, wins contributed
++7.5 basis points per day and losses contributed −12.5. The average was −5. To estimate a payoff per
+opportunity, weight the average win and average loss by how often each occurred. Flat days
+contribute nothing to the total but still belong in the count.
 
 Let W be the average gain on winning days and L the positive magnitude of the average
 loss on losing days. If p is the win fraction among nonflat days, their average

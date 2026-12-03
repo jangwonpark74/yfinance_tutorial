@@ -11,12 +11,14 @@ Unusual is not synonymous with bearish. The filter may remove some of the best d
 
 Theory
 ------
-An isolation tree repeatedly splits feature space. A point in a sparse region tends to be
-isolated in fewer splits than one buried in a dense cluster. The training contamination
-setting anchors a cutoff; the sign of the decision score tells the policy whether the current
-point looks ordinary enough to admit. No next-session returns train this detector, so a
-negative score means unusual, not an expected loss. A new market can also put more than 10%
-of test observations below the training cutoff.
+Imagine repeatedly splitting a group of past market days by their characteristics. An isolated day
+can often be separated from the rest with just a few questions; a day surrounded by similar ones
+usually takes more. An isolation forest uses that difference to flag unusual inputs. The cutoff is
+set from the training data, not from what happened to returns afterward.
+
+A negative score tells the rule to stay out because the day looks unfamiliar. It does not predict a
+loss. The cutoff is not a quota either: if market conditions change, more than 10% of new days can
+fall below the training boundary.
 
 The signed inlier score \(d_t\) is measured relative to the fitted cutoff. The
 policy, including its boundary tie, is

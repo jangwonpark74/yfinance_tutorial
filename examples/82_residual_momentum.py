@@ -11,14 +11,18 @@ A one-factor residual can still contain omitted-factor, sector and estimation ri
 
 Theory
 ------
-Fit an intercept and SPY slope on the earlier window, then ask how much of each later QQQ
-move the frozen relationship failed to explain. With an intercept of 0.1% per day, beta of
-1.5 and a 1% SPY gain, a 2% QQQ gain leaves a +0.4 percentage-point residual. The column
-accumulates these differences by addition; it is not compounded hedge wealth. A persistent
-residual could reflect a changed market sensitivity rather than an independent source of
-alpha. The last calibration return must precede the first scored return. An
-overlapping window gives the fitted model access to returns it is supposed to
-score later, even if both windows have the right number of observations.
+How much of QQQ's move would its old relationship with SPY have led you to expect? Suppose that
+earlier fit predicted a base 0.1% per day plus 1.5 times SPY's return. On a day SPY gains 1%, it
+predicts 1.6% for QQQ. If QQQ actually gains 2%, the unexplained part, or residual, is +0.4
+percentage points.
+
+Add those later residuals to measure a run of moves the old relationship didn't explain. The sum
+isn't the compounded return on a hedge. A run of positive surprises could mean QQQ's sensitivity
+changed, not that you've found a repeatable source of profit.
+
+The last calibration return must precede the first scored return. An overlapping window gives the
+fitted model access to returns it is supposed to score later, even if both windows have the right
+number of observations.
 
 The same-window column is a counterexample, not an alternative signal. An ordinary
 least-squares fit with an intercept forces its own residuals to sum to zero, so

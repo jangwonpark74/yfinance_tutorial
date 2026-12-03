@@ -11,16 +11,19 @@ Both nonzero bandwidths are illustrative. HAC addresses certain dependence, not 
 
 Theory
 ------
-For an average of n independent daily returns, variance of the average is daily variance
-divided by n. Dependence adds cross-day covariance terms. Here the five-lag estimate adds
-twice each lag covariance, with a larger weight for nearby pairs, before dividing by n and
-taking the square root. Positive persistence can widen the standard error; alternation can
-narrow it. All columns attach uncertainty to the same mean, not to the return on the next
-trade. Compare \(L\in\{0,5,10\}\) without choosing a bandwidth based on the preferred
-error bar. \(L=0\) is the zero-autocovariance benchmark. At lag k there are \(n-k\)
-pairs, but each autocovariance is divided by n under this Bartlett convention.
-A bandwidth is omitted if its highest lag has no pairs. Having a single pair at
-that lag makes the calculation possible, not the inference reliable.
+An average based on a streak of similar days can be less precise than one based on independent days.
+The standard error measures uncertainty about that average, not the likely size of tomorrow's move.
+For independent returns with common variance, divide daily variance by the number of days and take
+the square root.
+
+The five-lag calculation also counts how returns move together up to five observations apart, giving
+nearer pairs more weight. Positive persistence can widen the error bar; alternation can narrow it.
+The average itself stays the same in each column.
+
+Compare \(L\in\{0,5,10\}\) without choosing a bandwidth based on the preferred error bar. \(L=0\) is
+the zero-autocovariance benchmark. At lag k there are \(n-k\) pairs, but each autocovariance is
+divided by n under this Bartlett convention. A bandwidth is omitted if its highest lag has no pairs.
+Having a single pair at that lag makes the calculation possible, not the inference reliable.
 
 **Worked case: same returns, different order.** Each path has six +1% days
 and six −1% days, so both have a zero mean and the same zero-lag standard

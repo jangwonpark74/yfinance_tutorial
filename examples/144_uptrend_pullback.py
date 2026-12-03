@@ -11,12 +11,12 @@ Long moving averages react slowly at turning points. Filtering losses can also d
 
 Theory
 ------
-This rule makes a conditional reversal hypothesis: a three-session fall of at least 2% might
-mean something different above the 200-session average than below it. Two identical pullbacks
-can therefore produce opposite entry decisions. The slow condition compares today’s price
-level with its average; it does not require the average itself to be rising. To test whether
-that filter adds value, the useful comparator is the same pullback rule without the slow
-condition, on the same eligible sessions and after the same costs.
+Would you interpret the same three-day dip differently in a fund trading above its long-term
+average? This rule tests that idea rather than assuming it's true. First require at least a 2% fall
+over three sessions. Then compare today's adjusted close with its 200-session average. A qualifying
+dip above the average can prompt an order; the same dip below it cannot. The average itself need not
+be rising. To judge the filter, compare with buying the same dips without it on the same eligible
+dates and after the same fees.
 
 For adjusted close \(C_t\) and current trailing average \(M_t\), write the
 three-session return as \(r_t=C_t/C_{t-3}-1\). The filtered policy requires

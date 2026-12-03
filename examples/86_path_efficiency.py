@@ -11,12 +11,12 @@ An efficient historical path is not evidence that the trend will continue.
 
 Theory
 ------
-Think of the daily log moves as signed steps along a line. The net distance between endpoints
-cannot exceed the sum of the absolute step lengths, so efficiency lies between zero and one
-when the path moves at all. Equal forward and backward log steps give zero efficiency even on
-a very volatile path; a sequence of only declines gives one. Use the separate signed move to
-recover direction. A completely flat path gives zero divided by zero, not evidence of a
-perfect trend.
+Compare how far a walker ended from home with how far they walked in all. Here each step is a daily
+log price change: add the signed steps for the net move, take its absolute size, and divide by the
+sum of the absolute step sizes. An uninterrupted fall scores one just like an uninterrupted rise.
+Equal steps out and back score zero however large the swings were. Use the signed move for
+direction. If the price never changed, there was no distance to divide by, so efficiency is
+undefined.
 
 Write U for the sum of positive log moves and D for the absolute sum of negative
 ones. Net movement is \(U-D\), travelled distance is \(U+D\), and the distance that

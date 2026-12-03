@@ -11,15 +11,18 @@ This is a boundary audit, not a model performance estimate. Additional embargo r
 
 Theory
 ------
-A supervised row has two clocks: the date of its inputs and the date when its target becomes
-knowable. For a five-session label starting three sessions before the test boundary, the
-ending price lies two sessions inside the test period. An early feature date does not make
-that target safe to train on. This lab also excludes labels ending exactly at the boundary.
-Purging prevents this particular leakage; it does not make overlapping rows within the
-training set independent.
-A short tape can end before some outcomes exist. Keep these pre-test signal dates
-in the candidate count but report their unavailable labels apart from observed
-labels that reach or cross the boundary. Only the latter enter the purged count.
+Put two dates on each training example: when the inputs were visible and when the answer was known.
+A signal three sessions before a test begins may look safely old. But if its answer is the return
+over the next five sessions, you need a price two sessions into the test to calculate it. Training
+on that row would let you peek.
+
+Remove, or purge, training rows whose answers end on or after the boundary. Purging fixes that
+timing error. It does not stop neighboring rows inside the training set from sharing several of the
+same returns.
+
+A short tape can end before some outcomes exist. Keep these pre-test signal dates in the candidate
+count but report their unavailable labels apart from observed labels that reach or cross the
+boundary. Only the latter enter the purged count.
 
 Timing is a separate check from whether the data can identify the label at all.
 Run python examples/93_purged_labels.py --first-touch-case for an invented example.

@@ -11,12 +11,11 @@ High volume is not proof of seller exhaustion; important news can attract volume
 
 Theory
 ------
-The two thresholds measure different things: price change supplies direction, while volume
-relative to the previous 20-session median supplies unusual activity. High volume alone
-cannot identify forced selling because every executed share has both a buyer and a seller. An
-equally large decline can fail the rule on normal volume. A next-session rebound would be
-consistent with temporary selling pressure, but would not establish it as the cause without
-evidence about who traded and why.
+A price drop tells you direction; share volume tells you how busy trading was. This rule requires
+both an adjusted-close fall of at least 1.5% and volume at least 1.5 times the middle volume of the
+previous 20 sessions. The same loss on an ordinary-volume day doesn't qualify. High volume doesn't
+tell you that sellers were forced out: every share sold was bought by someone. Even if price later
+rebounds, you'd need other evidence to explain who traded and why.
 
 If a $22.00 close becomes $21.67, the loss is exactly 1.5% in decimal
 prices. It qualifies when volume also reaches 1.5 times the median.

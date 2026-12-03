@@ -11,12 +11,15 @@ These are fixed one-session exposures before costs, not the drifted weights of a
 
 Theory
 ------
-Order scenarios by total portfolio loss before looking inside either sleeve. At 5% of 125
-sessions the tail contains 6.25 days of probability mass. With distinct losses that means six
-whole observations and one quarter of the seventh; ties share the remaining mass. Apply those
-same normalized weights to both sleeves, then multiply by their capital weights. The
-contributions must sum to portfolio expected shortfall because averaging and adding the
-sleeve losses commute once the tail dates are fixed.
+To find which holding hurt in the portfolio's worst periods, sort days by the loss of the whole
+portfolio, not by each holding's separate worst day. Expected shortfall (ES) averages the portfolio
+losses in the chosen tail. With 125 equally weighted days, 5% amounts to 6.25 days of probability
+weight: six full observations and a quarter of the next if there are no ties. If dates tie at the
+boundary, split the remaining weight equally between them.
+
+Now use those same tail dates and weights for stocks and bonds, including a gain if a holding helped
+on a bad portfolio day. Multiply each holding's average loss there by its capital weight. The pieces
+add back to the portfolio ES because you're averaging parts of the very same losses.
 
 For example, on a portfolio-tail day when stocks lose 8% and bonds gain 2%, a 60/40 mix loses
 4%: +4.8 points of stock loss and −0.8 points of bond loss. A bond can offset portfolio tail

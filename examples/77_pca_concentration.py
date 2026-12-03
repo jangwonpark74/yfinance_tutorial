@@ -11,16 +11,18 @@ Principal components are statistical directions, not identified economic factors
 
 Theory
 ------
-Using correlations gives each asset unit variance before looking for common directions. The
-eigenvalues divide that total standardized variance among the components. With four identical
-varying series the first direction would explain 100%; with four mutually uncorrelated series
-each direction would explain 25% and there would be no unique dominant direction. This
-measures concentration in the data, not the weight any investor has allocated to the first
-component. Covariance PCA skips standardization, so more volatile assets can exert more
-influence. Each method divides by its own total variance; the two scales are different.
-Report the largest absolute PC1 coefficient because the direction can flip sign without
-changing variance. It is not a portfolio weight or an asset share of variance. An
-eigenvalue tie at the top means there is no unique PC1 direction to interpret.
+Are four funds really showing four different patterns? Principal component analysis (PCA) looks for
+combinations of returns that capture common movement. Here the correlation version first puts each
+fund on the same volatility scale. If all four move identically, one pattern accounts for 100% of
+their variation. If all four are uncorrelated, each direction accounts for 25% and there is no
+unique leading pattern. The share explained describes the return data, not how much money anyone
+invested.
+
+Covariance PCA skips standardization, so more volatile assets can exert more influence. Each method
+divides by its own total variance; the two scales are different. Report the largest absolute PC1
+coefficient because the direction can flip sign without changing variance. It is not a portfolio
+weight or an asset share of variance. An eigenvalue tie at the top means there is no unique PC1
+direction to interpret.
 
 In the synthetic near-tie case, four unit-variance sleeves form two independent
 pairs. Each pair has a sum and a difference direction with eigenvalues

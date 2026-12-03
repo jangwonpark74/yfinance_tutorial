@@ -11,17 +11,20 @@ Historical tail estimates are sensitive to the window, quantile convention and s
 
 Theory
 ------
-A loss quantile answers “where does the tail begin?”; a tail mean asks “how bad are the
-selected losses?” Making an already extreme loss larger can increase the mean without moving
-the cutoff. Here the cutoff is an interpolated sample quantile, and every observation at or
-above it gets equal weight. With repeated losses at the boundary this can include more than
-5% of days. The exact historical ES (expected shortfall) uses a different accounting rule:
-sort losses worst first and include just enough probability mass to reach 5%. When several
-losses tie at the boundary, share the remaining weight equally among them, like Lab 154.
-In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean
-uses all three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving
-10.417%. The half is divided equally between the two tied dates. It is probability weight,
-not an extra observed day or evidence that the tail estimate is precise.
+Imagine sorting the days from worst loss to best. Value at risk (VaR) marks where the bad end of the
+list begins. Expected shortfall (ES) asks how large the losses in that part of the list average.
+Making the very worst day twice as bad can change the average without changing the boundary. Neither
+number is a maximum possible loss.
+
+This lab shows two ways to average near the boundary. One includes every loss at or above the
+interpolated cutoff; ties can give more than 5% of days a full vote. Exact historical ES instead
+fills exactly 5% of the available weight, splitting the last portion equally among losses tied at
+the boundary.
+
+In the student tape, the three largest losses are 12.5%, 6.25%, 6.25%. The inclusive mean uses all
+three (8.333%). Exact 5% ES uses one full 12.5% loss and half a 6.25% loss, giving 10.417%. The half
+is divided equally between the two tied dates. It is probability weight, not an extra observed day
+or evidence that the tail estimate is precise.
 
 Run the optional synthetic case with the same two worst losses, 12% and 4%, and zero losses
 on the other days. At 95% confidence, \(n\) observed losses provide tail mass \(m=0.05n\).

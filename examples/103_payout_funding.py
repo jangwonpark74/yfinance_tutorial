@@ -11,12 +11,12 @@ A negative cushion means these two uses exceeded that year's free cash flow, not
 
 Theory
 ------
-Build a cash bridge before calling a payout sustainable. In a hypothetical year with $12
-billion of free cash flow, $4 billion of dividends and $9 billion of repurchases, the
-dividend alone leaves $8 billion, yet both payouts together exceed FCF by $1 billion. That
-deficit asks where the extra cash came from; it does not prove new debt was issued, because
-existing cash could fund it. Gross repurchases also do not measure the net change in shares
-outstanding.
+Could this year's free cash flow cover both kinds of shareholder payout? Start with $12 billion, pay
+$4 billion in dividends, and $8 billion remains. If the company also spends $9 billion buying back
+shares, the two payouts together exceed the year's free cash flow by $1 billion. That is a funding
+question, not proof of new borrowing: the company could have spent cash it already held. Buyback
+spending alone also can't tell you whether shares outstanding fell; the company may have issued
+shares too.
 
 A blank, unreadable or nonfinite statement amount is unknown, not zero.
 A true/false flag is not an amount, share count or execution price. For example,
