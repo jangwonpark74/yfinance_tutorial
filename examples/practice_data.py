@@ -412,6 +412,34 @@ def _option_desk(number):
 
 def practice_frame(number):
     """Make a fresh input so a learner can mutate one observation and replay it."""
+    if 201 <= number <= 220:
+        return _panel("SPY", "TLT", "GLD")
+    if 166 <= number <= 200:
+        # Invented marks; labels and units mirror the Yahoo interface, not its values.
+        t = np.arange(24)
+        market = pd.DataFrame(
+            {
+                "Date": pd.bdate_range("2024-10-01", periods=len(t)).strftime(
+                    "%Y-%m-%d"
+                ),
+                "^FVX": 4 + 0.25 * np.sin(t / 4),
+                "^TNX": 4 + 0.40 * np.sin(t / 5),
+                "^TYX": 4 + 0.18 * np.cos(t / 3),
+                "SPY": 100 + 3 * np.sin(t / 2) - 12 * (t == 10),
+                "IEF": 100 + np.cos(t / 3),
+                "QQQ": 100 + 5 * np.sin(t / 2 + 0.3),
+                "TLT": 100 - 2 * np.sin(t / 4),
+            }
+        ).round(4)
+        if number <= 180:
+            fields = ["^FVX", "^TNX", "^TYX"]
+        elif number <= 190:
+            fields = ["SPY", "IEF", "QQQ", "TLT"]
+        elif number <= 195:
+            fields = ["SPY"]
+        else:
+            fields = ["^FVX", "^TNX"] + (["SPY", "TLT"] if number >= 198 else [])
+        return market[["Date", *fields]]
     if number == 151:
         # Deliberately different bases: the opening buyer can lose on an up adjusted day.
         return _table(

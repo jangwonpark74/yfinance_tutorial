@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
+
 from quant_notes import QUANT_VIEWS
 
 
@@ -29,6 +30,446 @@ class View:
 # Specify what to compare, not just which columns happen to be numeric. Each
 # axis has one unit; quantities with different units get independent views.
 VIEWS = {
+    201: View(
+        "lines",
+        "Turn adjusted ETF closes into a portfolio return",
+        "Date",
+        ("Portfolio %",),
+        "Daily return (%)",
+        "Look for a day when a positive stock contribution is offset by bonds or gold.",
+    ),
+    202: View(
+        "bars",
+        "Choose a return estimate for the optimizer",
+        "Asset",
+        ("Arithmetic %", "Growth %"),
+        "Annualized return (%)",
+        "Compare two summaries of the same ETF rather than ranking the funds on mismatched horizons.",
+    ),
+    203: View(
+        "bars",
+        "Reconcile six terms to portfolio variance",
+        "Pair",
+        ("Variance term %²",),
+        "Annual variance (percentage points squared)",
+        "Read each bar as a signed addition; no individual bar is the portfolio volatility.",
+    ),
+    204: View(
+        "bars",
+        "Hold volatility fixed and change correlation",
+        "Correlation",
+        ("Vol %",),
+        "Annualized volatility (%)",
+        "The lockstep case is an upper bound for a long-only weighted mix with these marginal risks.",
+    ),
+    205: View(
+        "lines",
+        "Trace the stock–bond opportunity set",
+        "SPY %",
+        ("Vol %",),
+        "Annualized volatility (%)",
+        "Read from all bonds on the left to all stocks on the right; the minimum need not be at an endpoint.",
+    ),
+    206: View(
+        "bars",
+        "Can adding gold raise the minimum attainable risk?",
+        "Universe",
+        ("Vol %",),
+        "Annualized volatility (%)",
+        "If the second bar is shorter, eligibility helped risk on this sample; it need not help realized returns.",
+    ),
+    207: View(
+        "frontier",
+        "Draw the efficient frontier",
+        "Vol %",
+        ("Mean %",),
+        "Annual arithmetic mean (%)",
+        "Moving right accepts more volatility; a surviving point must buy a higher estimated mean.",
+    ),
+    208: View(
+        "bars",
+        "Buy the least risk that clears a return floor",
+        "Floor %",
+        ("Vol %",),
+        "Minimum annualized volatility (%)",
+        "The final missing bar is marked n/a: failure to meet a target is not a risk-free investment.",
+    ),
+    209: View(
+        "bars",
+        "Put a price on variance",
+        "Aversion",
+        ("Vol %",),
+        "Annualized volatility (%)",
+        "Higher aversion may keep the same grid mix or select a less volatile one.",
+    ),
+    210: View(
+        "bars",
+        "Find the tangency fund for an assumed cash rate",
+        "Cash rate %",
+        ("Sharpe",),
+        "Excess return / volatility",
+        "A missing slope means there was no positive finite risky slope, not a measured Sharpe of zero.",
+    ),
+    211: View(
+        "frontier",
+        "Mix a risky fund with cash",
+        "Vol %",
+        ("Mean %",),
+        "Annual arithmetic mean (%)",
+        "The line starts at the assumed cash rate, not at the origin.",
+    ),
+    212: View(
+        "bars",
+        "Separate fund choice from client risk tolerance",
+        "Aversion",
+        ("Risky %", "Cash %"),
+        "Share of capital (%)",
+        "Compare the size of the sleeve, not the standalone ETF weights, when interpreting client preferences.",
+    ),
+    213: View(
+        "bars",
+        "Measure the cost of a concentration limit",
+        "Cap %",
+        ("Sharpe",),
+        "Excess return / volatility",
+        "Compare eligible counts as well as slopes: a rule may remove many portfolios but spare the best one.",
+    ),
+    214: View(
+        "bars",
+        "Infer the premia that would justify a policy",
+        "Asset",
+        ("Implied premium %", "Historical premium %"),
+        "Annual excess return (%)",
+        "Treat the difference as a disagreement between inputs, not evidence of mispricing.",
+    ),
+    215: View(
+        "bars",
+        "Compare a CAPM benchmark with realized returns",
+        "Asset",
+        ("CAPM mean %", "Historical mean %"),
+        "Annual arithmetic mean (%)",
+        "A difference between these bars is a sample residual to this proxy, not a forecast of next year.",
+    ),
+    216: View(
+        "bars",
+        "Shrink noisy means before choosing weights",
+        "Shrinkage %",
+        ("SPY %", "TLT %", "GLD %"),
+        "Portfolio weight (%)",
+        "Watch allocations move even though not a single observed price or covariance changed.",
+    ),
+    217: View(
+        "interval",
+        "Put uncertainty around the estimated mean",
+        "Asset",
+        ("Lower %", "Premium %", "Upper %"),
+        "Annual premium (%)",
+        "An interval crossing zero is compatible with premia of either sign under the stated assumptions.",
+    ),
+    218: View(
+        "bars",
+        "Change the estimation window, not the decision date",
+        "Window",
+        ("SPY %", "TLT %", "GLD %"),
+        "Portfolio weight (%)",
+        "Compare three weights across the two windows; neither fit uses a 2024 return.",
+    ),
+    219: View(
+        "bars",
+        "Test frozen risk estimates on later dates",
+        "Book",
+        ("Fit vol %", "Realized vol %"),
+        "Annualized volatility (%)",
+        "Compare each forecast with its own later realization before ranking one book against another.",
+    ),
+    220: View(
+        "bars",
+        "Defend an optimized portfolio against equal weight",
+        "Book",
+        ("Gross USD", "Net USD"),
+        "Ending wealth (USD per initial $100)",
+        "Compare net dollars across books, not a gross optimized balance against a net benchmark.",
+    ),
+    166: View(
+        "lines",
+        "Read a Treasury yield move",
+        "Date",
+        ("10Y change bp", "5Y change bp", "30Y change bp"),
+        "Basis points",
+        "Keep the move in basis points until you have specified the cash flows it reprices.",
+    ),
+    167: View(
+        "lines",
+        "Measure the long–short yield spread",
+        "Date",
+        ("30Y minus 5Y bp",),
+        "Basis points",
+        "Look at both endpoints before calling a higher long yield a steeper curve.",
+    ),
+    168: View(
+        "lines",
+        "Is the ten-year point off the line?",
+        "Date",
+        ("Belly residual bp",),
+        "Basis points",
+        "Weight by distance in years; a ten-year bond is much closer to five than to thirty.",
+    ),
+    169: View(
+        "lines",
+        "Which end drove the steepening?",
+        "Date",
+        ("Slope change bp", "5Y change bp", "30Y change bp"),
+        "Basis points",
+        "Read the short and long columns before calling a steepening a selloff.",
+    ),
+    170: View(
+        "lines",
+        "Separate a common yield move from a twist",
+        "Date",
+        ("Largest miss bp", "Parallel bp"),
+        "Basis points",
+        "Compare the common shift with the biggest residual, not the sum of signed residuals.",
+    ),
+    171: View(
+        "lines",
+        "Price a future dollar",
+        "Date",
+        ("PV USD",),
+        "USD",
+        "Keep the modeled zero-coupon price separate from the observed index quote.",
+    ),
+    172: View(
+        "lines",
+        "Why does a bond trade away from par?",
+        "Date",
+        ("Price USD", "Principal PV USD"),
+        "USD",
+        "Compare the discounted coupon stream with redemption before interpreting a premium.",
+    ),
+    173: View(
+        "lines",
+        "Translate duration into dollars",
+        "Date",
+        ("DV01 USD", "Repriced 1bp loss USD"),
+        "USD",
+        "Compare the local estimate with the cash loss on an actual model reprice.",
+    ),
+    174: View(
+        "lines",
+        "When does the duration estimate miss?",
+        "Date",
+        ("Linear error USD", "Quadratic error USD"),
+        "USD",
+        "Judge the estimates by their signed errors against the fully repriced bond.",
+    ),
+    175: View(
+        "lines",
+        "Can price fall while a bond earns its yield?",
+        "Date",
+        ("Holding return %", "Coupon return %", "Price return %"),
+        "Percent",
+        "Add the coupon and price components before comparing the total with the starting yield.",
+    ),
+    176: View(
+        "lines",
+        "Put two promises on today’s balance sheet",
+        "Date",
+        ("Liability PV USD", "5Y claim USD", "10Y claim USD"),
+        "USD",
+        "Discounting the sum at an average maturity would value a different promise.",
+    ),
+    177: View(
+        "lines",
+        "When does a funded ratio improve without investment gains?",
+        "Date",
+        ("Funded %",),
+        "Percent",
+        "Here assets never move, so all variation in coverage comes from the liability mark.",
+    ),
+    178: View(
+        "lines",
+        "Measure the rate risk of a surplus",
+        "Date",
+        ("Asset DV01 USD", "Liability DV01 USD"),
+        "USD",
+        "A rate move that hurts the asset position can help the plan if its debt loses more value.",
+    ),
+    179: View(
+        "lines",
+        "Build a two-bond liability hedge",
+        "Date",
+        ("Short sleeve USD", "Long sleeve USD"),
+        "USD",
+        "Two distinct maturity exposures can meet both conditions, but still leave other risks.",
+    ),
+    180: View(
+        "lines",
+        "Break a duration hedge with a curve twist",
+        "Date",
+        ("After twist surplus USD", "Liability change USD"),
+        "USD",
+        "Choose a stress the hedge was not designed to match and keep its original holdings fixed.",
+    ),
+    181: View(
+        "lines",
+        "Measure the manager against the mandate",
+        "Date",
+        ("Active pp",),
+        "Percentage points",
+        "Read the manager and benchmark returns before interpreting their difference.",
+    ),
+    182: View(
+        "bars",
+        "Split participation into up and down markets",
+        "Regime",
+        ("Capture %",),
+        "Percent",
+        "Small groups or a denominator close to zero make capture hard to interpret.",
+    ),
+    183: View(
+        "bars",
+        "Can a frequent winner lose on average?",
+        "Window",
+        ("Mean active pp", "Positive contribution pp", "Negative contribution pp"),
+        "Percentage points",
+        "Read the contributions of all wins and losses on the same denominator.",
+    ),
+    184: View(
+        "bars",
+        "Which sleeve creates tracking risk?",
+        "Sleeve",
+        ("Variance contribution",),
+        "Squared basis points per interval",
+        "Attribute the variation of the difference rather than the variation of the asset alone.",
+    ),
+    185: View(
+        "lines",
+        "Reconcile active returns to a dollar gap",
+        "Date",
+        ("Wealth gap USD",),
+        "USD",
+        "A zero-active-return day can change the size of an existing dollar lead.",
+    ),
+    186: View(
+        "lines",
+        "Price the decision to overweight equity",
+        "Date",
+        ("Allocation pp",),
+        "Percentage points",
+        "The relevant equity move is its advantage over the Treasury sleeve it displaces.",
+    ),
+    187: View(
+        "lines",
+        "Price the choice of funds at policy weights",
+        "Date",
+        ("Selection pp", "Equity selection pp", "Bond selection pp"),
+        "Percentage points",
+        "Compare the substitutions within equity and Treasury before combining them.",
+    ),
+    188: View(
+        "lines",
+        "Who gets credit for sizing a winning pick?",
+        "Date",
+        ("Interaction pp", "Equity interaction pp", "Bond interaction pp"),
+        "Percentage points",
+        "Compare the signs of the weight difference and the return difference in each sleeve.",
+    ),
+    189: View(
+        "lines",
+        "Reconcile the manager’s active return",
+        "Date",
+        ("Active pp", "Allocation pp", "Manager-weight selection pp"),
+        "Percentage points",
+        "Check the nonoverlapping effects against the observed total before comparing manager narratives.",
+    ),
+    190: View(
+        "lines",
+        "Link daily attribution to the terminal gap",
+        "Date",
+        ("Linked allocation pp", "Linked selection pp", "Linked interaction pp"),
+        "Percentage points",
+        "Earlier decisions should carry the wealth base and subsequent market growth that affected their terminal value.",
+    ),
+    191: View(
+        "lines",
+        "Does the spending check clear before or after the market move?",
+        "Date",
+        ("Start draw balance USD", "End draw balance USD"),
+        "USD",
+        "Compare funded dollars after each check, not just the size of the checks.",
+    ),
+    192: View(
+        "lines",
+        "Reverse the market tape, not the spending plan",
+        "Date",
+        ("Forward USD", "Reversed USD"),
+        "USD",
+        "Hold cash requests fixed when reversing returns so the experiment changes only their sequence.",
+    ),
+    193: View(
+        "lines",
+        "Who bears the risk of a spending cut?",
+        "Date",
+        ("Fixed draw USD", "Fractional draw USD"),
+        "USD",
+        "Read the payment columns before celebrating a larger terminal balance.",
+    ),
+    194: View(
+        "lines",
+        "How long does a cash reserve prevent forced sales?",
+        "Date",
+        ("Cash reserve USD", "Equity sold USD"),
+        "USD",
+        "Read the first forced-sale row alongside the last positive reserve balance.",
+    ),
+    195: View(
+        "lines",
+        "When can the committee cut the check?",
+        "Date",
+        ("Authorized draw USD", "Paid USD"),
+        "USD",
+        "Trace one loss through today’s payment and the following interval’s smaller authorization.",
+    ),
+    196: View(
+        "lines",
+        "Reserve the first payment before allocating risk capital",
+        "Date",
+        ("Risk sleeve USD", "Reserve invested USD", "Reserve shortfall USD"),
+        "USD",
+        "Only risk capital plus dollars actually invested equals $100. A shortfall is additional cash needed today, not an investment.",
+    ),
+    197: View(
+        "lines",
+        "Solve the return the remaining capital must earn",
+        "Date",
+        ("Required annual %", "10Y proxy %"),
+        "Percent",
+        "Compare the hurdle with the rate proxy before proposing more risk.",
+    ),
+    198: View(
+        "lines",
+        "Explain why surplus changed",
+        "Date",
+        ("Surplus change USD", "Asset change USD", "Liability change USD"),
+        "USD",
+        "Read the asset and liability changes with the same sign convention and in the same currency.",
+    ),
+    199: View(
+        "lines",
+        "Price the sponsor’s funding buffer",
+        "Date",
+        ("Top-up USD",),
+        "USD",
+        "Compute the dollar gap against the specified target, not an arbitrary percentage of assets.",
+    ),
+    200: View(
+        "lines",
+        "Write the funding committee’s stress memo",
+        "Date",
+        ("Cash call USD", "Stressed surplus USD"),
+        "USD",
+        "Separate the stressed coverage verdict from any forecast about the probability of that event.",
+    ),
     1: View(
         "ohlc",
         "What happened inside each SPY session?",
@@ -429,81 +870,201 @@ VIEWS = {
         "20-interval return minus SPY · pp",
         "Zero means matched SPY, not zero absolute return. A missing bar means the ETF or the benchmark failed the coverage check.",
     ),
-    101: View("bars", "Who pays more for the same dollar of estimated earnings?", "Ticker",
-              ("Forward P/E", "Other two P/E"), "Price / next fiscal year EPS · times",
-              "Compare within each pair. A shorter company bar means a discount to these two alternatives, not necessarily to its industry."),
-    102: View("bars", "What do the assumptions imply relative to the observed close?", "Case",
-              ("Price gap %",), "Implied price versus close · %",
-              "The zero line is the observed close. Moving from bear to bull changes both the assumed P/E and the EPS input; these are not confidence intervals."),
-    103: View("bars", "How much cash survives each payout?", "Fiscal end",
-              ("FCF USD bn", "After dividend USD bn", "Cash left USD bn"), "USD billions",
-              "Read the three levels within a fiscal year in order. The first step down is dividends, the second is repurchases. Do not add the three bars."),
-    104: View("bars", "How did MSFT open compared with its benchmark?", "Date",
-              ("MSFT gap %", "QQQ gap %"), "Adjusted close to next open · %",
-              "The label is the release date, not the opening date. Compare the two moves, then check the reported EPS surprise in the result table."),
-    105: View("bars", "How much can one gap change the paper result?", "Exit case",
-              ("Net P/L USD",), "Hypothetical net profit or loss · USD",
-              "Every bar assumes the same entry price and share count. Compare the gap loss with the stop loss and the $50 budget; none of these exits was observed."),
-    147: View("ema_cross", "Which closes produced a bullish crossover?", "Signal date",
-              ("EMA 10", "EMA 30", "Rule state"), "EMA of adjusted close · USD/share",
-              "Read the solid 10-session line against the dashed 30-session line. A triangle marks a close where the fast EMA moved from at or below the slow EMA to above it. It marks a signal, not a purchase."),
-    151: View("lines", "Which part of the move could the opening buyer earn?", "Trade date",
-              ("Adjusted overnight bp", "Session bp", "Next adjusted bp"), "Return · bp",
-              "Read down one trade date. Only the session move occurs after the open. The adjusted whole-day return compounds both legs rather than adding them."),
-    152: View("lines", "Did the trend account beat both alternatives?", "Trade date",
-              ("Equity USD", "Daily entry USD", "Cash USD"), "Closing account value · USD",
-              "All three start with the same cash. A lead over daily entry can still be a loss; check the cash line and the number of shares actually filled."),
-    153: View("bars", "Which accounts preserved capital after fees?", "Policy",
-              ("Net return %",), "Net return on starting cash · %",
-              "Zero is unchanged cash. Compare the two ridge rows to isolate the choice of training label, then check both against the fixed rule and the training mean."),
-    154: View("bars", "Who contributed to the portfolio tail?", "Asset",
-              ("Component ES pp", "Weighted standalone pp"), "Contribution · percentage points of portfolio value",
-              "Compare measuring both funds on the portfolio’s worst days with measuring each on its own worst days. Only the first series adds to portfolio expected shortfall."),
-    155: View("lines", "When did the realized loss cross a forecast limit?", "Outcome date",
-              ("Loss %", "Raw VaR %", "Filtered VaR %"), "One-session portfolio loss · %",
-              "A loss above a limit is a breach for that model. A negative loss is a gain. The limits plotted on an outcome date were known at the preceding close."),
-    156: View("bars", "Does the previous breach change the rate?", "Model",
-              ("Hit rate %", "Hit after quiet %", "Hit after hit %"), "Observed breach frequency · %",
-              "Compare the overall rate to the two conditional rates. A zero is a measured rate; n/a means there was no predecessor of that kind. Use the counts to judge how noisy each percentage is."),
-    157: View("interval", "Does the score difference distinguish the two forecasts?", "Block (days)",
-              ("Lower 95%", "Mean difference", "Upper 95%"), "Mean FZ0 difference · filtered minus raw",
-              "The dot is the observed mean; the line spans the paired bootstrap interval. Left of zero favors the filter. The three rows change the assumed block length, not the models or dates."),
-    158: View("lines", "How large a 30-day S&P 500 move is priced?", "Date",
-              ("30d move %",), "30-calendar-day implied move scale · %",
-              "A higher point means a larger priced move in either direction. The output table also expresses each percentage in S&P 500 index points at that day’s cash level."),
-    159: View("lines", "Do closing returns and intraday ranges tell the same story?", "Date",
-              ("Close vol %", "Range vol %"), "Trailing 20-session volatility · annualized %",
-              "Both estimates end on the date shown. The high–low estimate sees intraday excursions but not a gap between sessions. The close estimate can miss an excursion that reverses before the close."),
-    160: View("lines", "What was priced, and what happened afterward?", "Origin",
-              ("VKOSPI pts", "Realized vol %"), "30-day volatility in annualized points",
-              "Only VKOSPI was observed at the origin. The second line shows the later 30-day outcome plotted back at its origin for comparison. A gap in that line is an unscored origin, not zero volatility."),
-    161: View("lines", "How different were the two readings available in Seoul?", "Seoul date",
-              ("Gap pts",), "VKOSPI minus earlier US VIX · volatility points",
-              "Above zero means the Korean mark was higher than the eligible US closing mark. Check its source date and age in the result table. A missing comparison is not equality."),
-    162: View("bars", "Does the same option look expensive over both lookbacks?", "RV window",
-              ("ATM IV %", "Trailing RV %"), "Annualized volatility · %",
-              "Each pair uses one backwards-looking window (10 or 20 returns) and the same forward-looking ATM quote. Compare bar lengths, not their sum. Missing is not zero."),
-    163: View("payoff", "How far from the strike does the straddle recover its cost?", "Scenario spot USD",
-              ("Straddle P/L USD",), "One long straddle at expiry · USD",
-              "The vertex is the strike, not necessarily today’s spot. The dotted zero line marks recovery of both asks and both opening fees. Each dot is a hypothetical price, not a later market observation."),
-    164: View("payoff", "Which wing sets the worst expiration loss?", "Scenario spot USD",
-              ("Condor P/L USD",), "One short iron condor at expiry · USD",
-              "Between short strikes the package keeps its credit. Beyond each long strike the loss flattens at that wing’s width less credit. These are terminal payoffs, not a path of trades."),
-    165: View("payoff", "Where does the collar protect shares, and where does it cap them?", "Scenario spot USD",
-              ("Shares P/L USD", "Put-only P/L USD", "Collar P/L USD"), "P/L from the same starting share mark · USD",
-              "Compare the three positions at one horizontal price. The collar has two flat tails; put-only protection leaves the rally uncapped. The quoted stock mark is the comparison basis for all three."),
+    101: View(
+        "bars",
+        "Who pays more for the same dollar of estimated earnings?",
+        "Ticker",
+        ("Forward P/E", "Other two P/E"),
+        "Price / next fiscal year EPS · times",
+        "Compare within each pair. A shorter company bar means a discount to these two alternatives, not necessarily to its industry.",
+    ),
+    102: View(
+        "bars",
+        "What do the assumptions imply relative to the observed close?",
+        "Case",
+        ("Price gap %",),
+        "Implied price versus close · %",
+        "The zero line is the observed close. Moving from bear to bull changes both the assumed P/E and the EPS input; these are not confidence intervals.",
+    ),
+    103: View(
+        "bars",
+        "How much cash survives each payout?",
+        "Fiscal end",
+        ("FCF USD bn", "After dividend USD bn", "Cash left USD bn"),
+        "USD billions",
+        "Read the three levels within a fiscal year in order. The first step down is dividends, the second is repurchases. Do not add the three bars.",
+    ),
+    104: View(
+        "bars",
+        "How did MSFT open compared with its benchmark?",
+        "Date",
+        ("MSFT gap %", "QQQ gap %"),
+        "Adjusted close to next open · %",
+        "The label is the release date, not the opening date. Compare the two moves, then check the reported EPS surprise in the result table.",
+    ),
+    105: View(
+        "bars",
+        "How much can one gap change the paper result?",
+        "Exit case",
+        ("Net P/L USD",),
+        "Hypothetical net profit or loss · USD",
+        "Every bar assumes the same entry price and share count. Compare the gap loss with the stop loss and the $50 budget; none of these exits was observed.",
+    ),
+    147: View(
+        "ema_cross",
+        "Which closes produced a bullish crossover?",
+        "Signal date",
+        ("EMA 10", "EMA 30", "Rule state"),
+        "EMA of adjusted close · USD/share",
+        "Read the solid 10-session line against the dashed 30-session line. A triangle marks a close where the fast EMA moved from at or below the slow EMA to above it. It marks a signal, not a purchase.",
+    ),
+    151: View(
+        "lines",
+        "Which part of the move could the opening buyer earn?",
+        "Trade date",
+        ("Adjusted overnight bp", "Session bp", "Next adjusted bp"),
+        "Return · bp",
+        "Read down one trade date. Only the session move occurs after the open. The adjusted whole-day return compounds both legs rather than adding them.",
+    ),
+    152: View(
+        "lines",
+        "Did the trend account beat both alternatives?",
+        "Trade date",
+        ("Equity USD", "Daily entry USD", "Cash USD"),
+        "Closing account value · USD",
+        "All three start with the same cash. A lead over daily entry can still be a loss; check the cash line and the number of shares actually filled.",
+    ),
+    153: View(
+        "bars",
+        "Which accounts preserved capital after fees?",
+        "Policy",
+        ("Net return %",),
+        "Net return on starting cash · %",
+        "Zero is unchanged cash. Compare the two ridge rows to isolate the choice of training label, then check both against the fixed rule and the training mean.",
+    ),
+    154: View(
+        "bars",
+        "Who contributed to the portfolio tail?",
+        "Asset",
+        ("Component ES pp", "Weighted standalone pp"),
+        "Contribution · percentage points of portfolio value",
+        "Compare measuring both funds on the portfolio’s worst days with measuring each on its own worst days. Only the first series adds to portfolio expected shortfall.",
+    ),
+    155: View(
+        "lines",
+        "When did the realized loss cross a forecast limit?",
+        "Outcome date",
+        ("Loss %", "Raw VaR %", "Filtered VaR %"),
+        "One-session portfolio loss · %",
+        "A loss above a limit is a breach for that model. A negative loss is a gain. The limits plotted on an outcome date were known at the preceding close.",
+    ),
+    156: View(
+        "bars",
+        "Does the previous breach change the rate?",
+        "Model",
+        ("Hit rate %", "Hit after quiet %", "Hit after hit %"),
+        "Observed breach frequency · %",
+        "Compare the overall rate to the two conditional rates. A zero is a measured rate; n/a means there was no predecessor of that kind. Use the counts to judge how noisy each percentage is.",
+    ),
+    157: View(
+        "interval",
+        "Does the score difference distinguish the two forecasts?",
+        "Block (days)",
+        ("Lower 95%", "Mean difference", "Upper 95%"),
+        "Mean FZ0 difference · filtered minus raw",
+        "The dot is the observed mean; the line spans the paired bootstrap interval. Left of zero favors the filter. The three rows change the assumed block length, not the models or dates.",
+    ),
+    158: View(
+        "lines",
+        "How large a 30-day S&P 500 move is priced?",
+        "Date",
+        ("30d move %",),
+        "30-calendar-day implied move scale · %",
+        "A higher point means a larger priced move in either direction. The output table also expresses each percentage in S&P 500 index points at that day’s cash level.",
+    ),
+    159: View(
+        "lines",
+        "Do closing returns and intraday ranges tell the same story?",
+        "Date",
+        ("Close vol %", "Range vol %"),
+        "Trailing 20-session volatility · annualized %",
+        "Both estimates end on the date shown. The high–low estimate sees intraday excursions but not a gap between sessions. The close estimate can miss an excursion that reverses before the close.",
+    ),
+    160: View(
+        "lines",
+        "What was priced, and what happened afterward?",
+        "Origin",
+        ("VKOSPI pts", "Realized vol %"),
+        "30-day volatility in annualized points",
+        "Only VKOSPI was observed at the origin. The second line shows the later 30-day outcome plotted back at its origin for comparison. A gap in that line is an unscored origin, not zero volatility.",
+    ),
+    161: View(
+        "lines",
+        "How different were the two readings available in Seoul?",
+        "Seoul date",
+        ("Gap pts",),
+        "VKOSPI minus earlier US VIX · volatility points",
+        "Above zero means the Korean mark was higher than the eligible US closing mark. Check its source date and age in the result table. A missing comparison is not equality.",
+    ),
+    162: View(
+        "bars",
+        "Does the same option look expensive over both lookbacks?",
+        "RV window",
+        ("ATM IV %", "Trailing RV %"),
+        "Annualized volatility · %",
+        "Each pair uses one backwards-looking window (10 or 20 returns) and the same forward-looking ATM quote. Compare bar lengths, not their sum. Missing is not zero.",
+    ),
+    163: View(
+        "payoff",
+        "How far from the strike does the straddle recover its cost?",
+        "Scenario spot USD",
+        ("Straddle P/L USD",),
+        "One long straddle at expiry · USD",
+        "The vertex is the strike, not necessarily today’s spot. The dotted zero line marks recovery of both asks and both opening fees. Each dot is a hypothetical price, not a later market observation.",
+    ),
+    164: View(
+        "payoff",
+        "Which wing sets the worst expiration loss?",
+        "Scenario spot USD",
+        ("Condor P/L USD",),
+        "One short iron condor at expiry · USD",
+        "Between short strikes the package keeps its credit. Beyond each long strike the loss flattens at that wing’s width less credit. These are terminal payoffs, not a path of trades.",
+    ),
+    165: View(
+        "payoff",
+        "Where does the collar protect shares, and where does it cap them?",
+        "Scenario spot USD",
+        ("Shares P/L USD", "Put-only P/L USD", "Collar P/L USD"),
+        "P/L from the same starting share mark · USD",
+        "Compare the three positions at one horizontal price. The collar has two flat tails; put-only protection leaves the rally uncapped. The quoted stock mark is the comparison basis for all three.",
+    ),
 }
 
 SECOND_VIEWS = {
-    162: View("bars", "Would an RV-sized terminal move pay for the straddle?", "RV window",
-              ("Down case P/L USD", "Up case P/L USD"), "Hypothetical expiration P/L · USD per straddle",
-              "Use the quoted asks and two fees in both cases. Only the assumed terminal move depends on the lookback. Neither bar is a realized profit or probability-weighted average."),
-    155: View("lines", "How severe were losses expected to be in the tail?", "Outcome date",
-              ("Raw ES %", "Filtered ES %"), "One-session expected shortfall · %",
-              "These are forecasts of the average loss in the tail, not additional limits with a 5% breach target. Compare them on the same dates as the VaR chart."),
-    153: View("bars", "Which forecast missed the daytime return by less?", "Policy",
-              ("Session RMSE bp",), "Open-to-close RMSE · bp",
-              "Shorter is better on this axis. The fixed rule has no numeric prediction, so its error is unavailable, not zero. The most accurate forecast need not produce the best account."),
+    162: View(
+        "bars",
+        "Would an RV-sized terminal move pay for the straddle?",
+        "RV window",
+        ("Down case P/L USD", "Up case P/L USD"),
+        "Hypothetical expiration P/L · USD per straddle",
+        "Use the quoted asks and two fees in both cases. Only the assumed terminal move depends on the lookback. Neither bar is a realized profit or probability-weighted average.",
+    ),
+    155: View(
+        "lines",
+        "How severe were losses expected to be in the tail?",
+        "Outcome date",
+        ("Raw ES %", "Filtered ES %"),
+        "One-session expected shortfall · %",
+        "These are forecasts of the average loss in the tail, not additional limits with a 5% breach target. Compare them on the same dates as the VaR chart.",
+    ),
+    153: View(
+        "bars",
+        "Which forecast missed the daytime return by less?",
+        "Policy",
+        ("Session RMSE bp",),
+        "Open-to-close RMSE · bp",
+        "Shorter is better on this axis. The fixed rule has no numeric prediction, so its error is unavailable, not zero. The most accurate forecast need not produce the best account.",
+    ),
     4: View(
         "bars",
         "How many sessions formed each bar?",
@@ -720,8 +1281,17 @@ def _series(ax, frame, spec, labels):
             )
         if spec.kind == "ema_cross":
             crossed = frame["Rule state"].eq("Enter").to_numpy(dtype=bool)
-            ax.scatter(x[crossed], _number_column(frame, "EMA 10")[crossed], marker="^", s=78,
-                       color=COLORS[2], edgecolors="white", linewidths=0.8, zorder=4, gid="bullish-crossovers")
+            ax.scatter(
+                x[crossed],
+                _number_column(frame, "EMA 10")[crossed],
+                marker="^",
+                s=78,
+                color=COLORS[2],
+                edgecolors="white",
+                linewidths=0.8,
+                zorder=4,
+                gid="bullish-crossovers",
+            )
         if spec.kind == "split":
             ax.margins(y=0.27)
             for pos, (close, factor) in enumerate(
@@ -851,19 +1421,36 @@ def _image(lab, frame, spec):
             _presence(ax, frame, spec, labels)
         elif spec.kind == "scatter":
             _scatter(ax, lab, frame, spec)
+        elif spec.kind == "frontier":
+            ax.plot(frame[spec.key], frame[spec.fields[0]], "o-", ms=4, color=COLORS[0])
+            ax.set(xlabel="Annualized volatility (%)", ylabel=spec.unit)
+            ax.grid(alpha=0.5)
         elif spec.kind == "payoff":
-            x = _number_column(frame, spec.key)  # unequal strike distances must occupy unequal space
+            x = _number_column(
+                frame, spec.key
+            )  # unequal strike distances must occupy unequal space
             for i, field in enumerate(spec.fields):
-                ax.plot(x, _number_column(frame, field), color=COLORS[i], marker=MARKERS[i],
-                        linestyle=("-", "--", ":")[i], ms=4)
+                ax.plot(
+                    x,
+                    _number_column(frame, field),
+                    color=COLORS[i],
+                    marker=MARKERS[i],
+                    linestyle=("-", "--", ":")[i],
+                    ms=4,
+                )
             ax.axhline(0, color="#657e77", lw=1, ls=":")
             if saved_straddle(lab):
                 for label, price, pnl in straddle_landmarks(lab.result):
                     precision = 2 if label == "Strike" else 3
                     ax.annotate(
                         f"{label}\n${price:,.{precision}f}",
-                        (price, pnl), xytext=(0, 10), textcoords="offset points",
-                        ha="center", va="bottom", fontsize=8, color="#263b35",
+                        (price, pnl),
+                        xytext=(0, 10),
+                        textcoords="offset points",
+                        ha="center",
+                        va="bottom",
+                        fontsize=8,
+                        color="#263b35",
                         bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5},
                     )
             ax.set(xlabel="Assumed SPY price at expiry · USD/share", ylabel=spec.unit)
@@ -876,15 +1463,22 @@ def _image(lab, frame, spec):
         fig.savefig(buffer, format="svg", metadata={"Date": None})
     encoded = b64encode(buffer.getvalue()).decode("ascii")
     title = escape(spec.title)
-    return f'''<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+    return f"""<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
 <div class="plot-area" role="region" aria-label="{title}, scroll horizontally when enlarged" tabindex="0">
-<img class="chart-img" alt="{title}. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,{encoded}"></div></div>'''
+<img class="chart-img" alt="{title}. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,{encoded}"></div></div>"""
 
 
 def _legend(spec):
-    if spec.kind not in ("lines", "listings", "bars", "ema_cross", "payoff") or len(spec.fields) < 2:
+    if (
+        spec.kind not in ("lines", "listings", "bars", "ema_cross", "payoff")
+        or len(spec.fields) < 2
+    ):
         return ""
-    labels = (*spec.fields[:2], "▲ Bullish crossover") if spec.kind == "ema_cross" else spec.fields
+    labels = (
+        (*spec.fields[:2], "▲ Bullish crossover")
+        if spec.kind == "ema_cross"
+        else spec.fields
+    )
     items = "".join(
         f'<li><i class="series-{i}"></i>{escape(name)}</li>'
         for i, name in enumerate(labels)
@@ -910,7 +1504,11 @@ def _cards(frame, spec):
 def lesson_visual(lab, spec, table):
     frame = visual_data(lab, spec)
     drawing = _cards(frame, spec) if spec.kind == "cards" else _image(lab, frame, spec)
-    tickets = '<p><a href="#crossover-tickets">Match each signal to its next-session order →</a></p>' if spec.kind == 'ema_cross' else ''
+    tickets = (
+        '<p><a href="#crossover-tickets">Match each signal to its next-session order →</a></p>'
+        if spec.kind == "ema_cross"
+        else ""
+    )
     reference = ""
     if saved_straddle(lab):
         reference = (
@@ -925,16 +1523,28 @@ def lesson_visual(lab, spec, table):
 def visual_section(lab, table):
     other = SECOND_VIEWS.get(lab.number)
     if lab.decision_code:
-        fields = ('Equity USD', 'Benchmark USD')
-        if 'Stress equity USD' in lab.result:
-            fields += ('Stress equity USD',)
-        spec = View('lines', f'{lab.result.Ticker.iloc[0]}: what happened to the $10,000?',
-                    'Trade date', fields, 'Closing account value · USD',
-                    'Compare equity after costs with an opening order every session. A flat stretch can mean the signal stayed in cash or the opening price exceeded its limit. Compare Requested with Shares in the ledger to tell which.')
+        fields = ("Equity USD", "Benchmark USD")
+        if "Stress equity USD" in lab.result:
+            fields += ("Stress equity USD",)
+        spec = View(
+            "lines",
+            f"{lab.result.Ticker.iloc[0]}: what happened to the $10,000?",
+            "Trade date",
+            fields,
+            "Closing account value · USD",
+            "Compare equity after costs with an opening order every session. A flat stretch can mean the signal stayed in cash or the opening price exceeded its limit. Compare Requested with Shares in the ledger to tell which.",
+        )
         if lab.number in VIEWS:
-            spec, other = VIEWS[lab.number], spec  # show signal evidence first; retain the execution comparison
+            spec, other = (
+                VIEWS[lab.number],
+                spec,
+            )  # show signal evidence first; retain the execution comparison
     else:
-        spec = View(*QUANT_VIEWS[lab.number]) if lab.number in QUANT_VIEWS else VIEWS[lab.number]
+        spec = (
+            View(*QUANT_VIEWS[lab.number])
+            if lab.number in QUANT_VIEWS
+            else VIEWS[lab.number]
+        )
     primary = lesson_visual(lab, spec, table)
     extra = (
         (

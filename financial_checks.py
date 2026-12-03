@@ -1,6 +1,226 @@
 """Lesson-specific questions for challenging financial interpretations of the saved output."""
 
 CHECKS = {
+    "201_weighted_returns": (
+        "Portfolio %",
+        "Rescaling every price of one ETF leaves all its percentage changes unchanged.",
+    ),
+    "202_mean_vs_growth": (
+        "Arithmetic %",
+        "Two opposite percentage moves average to zero but leave wealth below its initial level.",
+    ),
+    "203_covariance_bridge": (
+        "Variance term %²",
+        "Reconcile the sum to 252 times the daily sample variance of the weighted return, using percent returns on both sides.",
+    ),
+    "204_correlation_worlds": (
+        "Vol %",
+        "Under perfect positive correlation, calculate volatility by weighting individual standard deviations directly.",
+    ),
+    "205_two_fund_locus": (
+        "Vol %",
+        "The bond-only endpoint must reproduce the TLT standalone volatility even though gold was downloaded too.",
+    ),
+    "206_expand_feasible_set": (
+        "Vol %",
+        "The expanded minimum cannot exceed the restricted minimum because zero gold is feasible in both searches.",
+    ),
+    "207_efficient_frontier": (
+        "Mean %",
+        "A lower mean at the same risk is never a second efficient point.",
+    ),
+    "208_return_floor": (
+        "Vol %",
+        "A floor one percentage point above the best asset mean must leave zero eligible portfolios.",
+    ),
+    "209_variance_utility": (
+        "Vol %",
+        "Recalculate the utility after dividing displayed mean and volatility by 100; square volatility, not mean.",
+    ),
+    "210_tangency_rate": (
+        "Sharpe",
+        "A risky mean exactly equal to the cash rate cannot produce a positive excess-return slope.",
+    ),
+    "211_capital_allocation_line": (
+        "Mean %",
+        "Half the risky holding halves the premium over cash, not the total expected return.",
+    ),
+    "212_two_fund_separation": (
+        "Risky %",
+        "The riskier client cannot allocate above 100% here even if the unconstrained utility optimum calls for leverage.",
+    ),
+    "213_weight_cap": (
+        "Sharpe",
+        "A capped optimum cannot beat the uncapped optimum on the identical grid and inputs.",
+    ),
+    "214_implied_premia": (
+        "Implied premium %",
+        "Only the model-implied premium scales with assumed risk aversion; the realized sample mean does not.",
+    ),
+    "215_security_market_line": (
+        "Gap pp",
+        "The market-proxy row must have beta one and zero gap unless the proxy has constant returns.",
+    ),
+    "216_mean_shrinkage": (
+        "Vol %",
+        "At full shrinkage compare the resulting variance, not just the weights, with the global grid minimum.",
+    ),
+    "217_premium_uncertainty": (
+        "SE pp",
+        "The annual mean estimate and its standard error both scale by 252 from daily units, not by the square root of 252.",
+    ),
+    "218_estimation_window": (
+        "SPY %",
+        "A revised 2024 close cannot change either estimate when both training datasets end in 2023.",
+    ),
+    "219_frozen_risk": (
+        "Realized vol %",
+        "Shocking a holdout price may change realized volatility but cannot change the fitted volatility.",
+    ),
+    "220_portfolio_holdout": (
+        "Net vs equal USD",
+        "A positive ending gain can coexist with a negative net dollar gap versus equal weight.",
+    ),
+    "166_yield_changes": (
+        "10Y change bp",
+        "If all three quoted yields are unchanged, all three changes are zero even if a bond earned coupon income.",
+    ),
+    "167_curve_slope": (
+        "30Y minus 5Y bp",
+        "An inverted spread can become less negative without turning positive.",
+    ),
+    "168_curve_belly": (
+        "Belly residual bp",
+        "Changing only the ten-year mark changes curvature without changing the endpoint spread.",
+    ),
+    "169_curve_twist": (
+        "Slope change bp",
+        "A widening spread need not pay a long-only bondholder a positive return.",
+    ),
+    "170_parallel_residual": (
+        "Largest miss bp",
+        "A zero residual sum can coexist with a large error at the maturity you actually hold.",
+    ),
+    "171_discount_dollar": (
+        "PV USD",
+        "At a negative discount rate a certain future payment can have a present value above face.",
+    ),
+    "172_coupon_par": (
+        "Price USD",
+        "A discount to par can reflect a low coupon without implying default risk.",
+    ),
+    "173_duration_dv01": (
+        "DV01 USD",
+        "Two positions of equal duration can carry different dollar risks because their market values differ.",
+    ),
+    "174_convexity_error": (
+        "Linear error USD",
+        "Halving the shock quarters the quadratic correction; it does not halve it.",
+    ),
+    "175_bond_carry": (
+        "Holding return %",
+        "A premium bond can lose price value at unchanged yields while earning a positive total return.",
+    ),
+    "176_liability_strip": (
+        "Liability PV USD",
+        "A lower PV reduces the modeled funding cost, not the contractual dollars due.",
+    ),
+    "177_funded_status": (
+        "Funded %",
+        "Identical funded ratios need not imply identical dollar contributions to restore full funding.",
+    ),
+    "178_surplus_dv01": (
+        "Asset DV01 USD",
+        "Reverse the sign of the DV01 gap to estimate surplus change for a one-basis-point rise.",
+    ),
+    "179_barbell_match": (
+        "Short sleeve USD",
+        "The hedge weights are current values, not face amounts payable at maturity.",
+    ),
+    "180_key_rate_twist": (
+        "After twist surplus USD",
+        "Rebalancing after the twist cannot erase the loss on the positions held through it.",
+    ),
+    "181_active_return": (
+        "Active pp",
+        "If the two books both lose money, positive active return means losing less, not making a profit.",
+    ),
+    "182_market_capture": (
+        "Capture %",
+        "An absent down-market group has no downside capture, not a capture of zero.",
+    ),
+    "183_active_payoff": (
+        "Mean active pp",
+        "The positive and negative contributions must sum to the mean even if there are ties.",
+    ),
+    "184_tracking_variance": (
+        "Variance contribution",
+        "Dividing a sleeve contribution by zero total tracking variance produces no meaningful share.",
+    ),
+    "185_active_wealth": (
+        "Wealth gap USD",
+        "Summing active percentage points is not a substitute for comparing compounded dollars.",
+    ),
+    "186_allocation_effect": (
+        "Allocation pp",
+        "A positive equity return can still penalize an overweight if policy bonds earn more.",
+    ),
+    "187_selection_effect": (
+        "Selection pp",
+        "Replacing IEF by TLT can earn a selection effect simply by taking longer interest-rate exposure.",
+    ),
+    "188_interaction_effect": (
+        "Interaction pp",
+        "An underweight and an underperformer have two negative signs; their interaction is positive.",
+    ),
+    "189_attribution_bridge": (
+        "Active pp",
+        "A near-zero residual validates the bookkeeping, not the interpretation of selection as skill.",
+    ),
+    "190_linked_attribution": (
+        "Linked gap pp",
+        "Only the sum of all dated linked contributions should equal the full-window compounded gap.",
+    ),
+    "191_draw_timing": (
+        "Start draw balance USD",
+        "With positive returns the late draw keeps an extra dollar invested; that is exposure, not free cash.",
+    ),
+    "192_sequence_risk": (
+        "Forward USD",
+        "The reversed path is allowed to use the last observed return first because it is a stress test, not a prediction.",
+    ),
+    "193_variable_spending": (
+        "Fixed draw USD",
+        "Higher ending capital is not necessarily better service to the beneficiary; reconcile total payments too.",
+    ),
+    "194_cash_runway": (
+        "Cash reserve USD",
+        "A reserve postpones sales rather than guaranteeing that later sales will be at better prices.",
+    ),
+    "195_spending_guardrail": (
+        "Authorized draw USD",
+        "Verify the authorization does not react to a return observed only after that decision.",
+    ),
+    "196_reserve_first": (
+        "Risk sleeve USD",
+        "A reserve’s current cost and its future redemption are different dollar amounts at positive yields.",
+    ),
+    "197_funding_hurdle": (
+        "Required annual %",
+        "A negative hurdle means the book can absorb some loss and still meet the stated nominal target.",
+    ),
+    "198_surplus_bridge": (
+        "Surplus change USD",
+        "Positive ETF P/L is not enough to maintain funding if promised payments become more expensive faster.",
+    ),
+    "199_funding_buffer": (
+        "Top-up USD",
+        "Do not sum the independent daily cash calls as though the sponsor had actually paid each one.",
+    ),
+    "200_committee_stress": (
+        "Cash call USD",
+        "A zero cash call in one stress is not evidence that the plan is safe under other shocks.",
+    ),
     "01_first_bars": (
         "Range USD",
         "Recalculate high minus low, then compare close minus open. A wide range with an unchanged close is consistent with substantial intraday risk and no price gain for an opening buyer.",

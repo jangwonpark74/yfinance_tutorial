@@ -4,6 +4,226 @@ Each pair gives economic context, then an interpretation with its limits.
 """
 
 FINANCIAL_MEANING = {
+    "201_weighted_returns": (
+        "A $300 bond share does not make a portfolio safer than a $100 bond share. What matters here is the fraction of the account exposed to each return.",
+        "Read the contributions across a single date: their signed sum is the change in the whole account.",
+    ),
+    "202_mean_vs_growth": (
+        "A spending plan and a one-period optimizer need not ask the same question about a return history.",
+        "Use arithmetic means for the mean–variance trade-off and compounded growth to describe the path of a dollar.",
+    ),
+    "203_covariance_bridge": (
+        "A hedge works through its relationship with the rest of the account.",
+        "Pairs that offset one another can reduce total variance even if both assets have positive individual variances.",
+    ),
+    "204_correlation_worlds": (
+        "An apparent hedge can weaken without either ETF becoming more volatile on its own.",
+        "Changing only co-movement isolates the part of portfolio risk that standalone risk reports miss.",
+    ),
+    "205_two_fund_locus": (
+        "Replacing a little equity with bonds can initially lower risk. Past a certain point, adding still more bonds can raise it.",
+        "Trace the whole path rather than assuming the bond-only endpoint is always the safest.",
+    ),
+    "206_expand_feasible_set": (
+        "Permission to hold an asset is different from a mandate to buy it.",
+        "The risk comparison measures the value of the option to use gold, not a forecast of gold returns.",
+    ),
+    "207_efficient_frontier": (
+        "An investor need not decide how much risk to take before ruling out plainly inferior combinations.",
+        "Every point shown survives the comparison, but choosing among them still requires an investor preference.",
+    ),
+    "208_return_floor": (
+        "A required return can be too ambitious for the available assets.",
+        "Count the eligible mixes before interpreting the lowest risk; no solution is a valid finding.",
+    ),
+    "209_variance_utility": (
+        "Two savers can agree on the data and disagree about how costly a volatile year would be.",
+        "The preferred book maximizes a score. It need not have either the largest mean or the smallest variance.",
+    ),
+    "210_tangency_rate": (
+        "A cash alternative sets the hurdle a risky investment must clear.",
+        "Compare the return above that hurdle per unit of estimated volatility, not the largest raw mean.",
+    ),
+    "211_capital_allocation_line": (
+        "Holding cash changes the size of exposure without changing what the risky fund owns.",
+        "Total return has a cash intercept, while risky volatility starts at zero.",
+    ),
+    "212_two_fund_separation": (
+        "Designing the risky sleeve and deciding how much of the client account to put in it are separate decisions.",
+        "Look inside the risky sleeve before concluding that clients hold different investment strategies.",
+    ),
+    "213_weight_cap": (
+        "An investor can prefer a concentration limit even when it gives up some estimated reward per unit of risk.",
+        "Compare the same objective before and after the rule. The loss of flexibility is distinct from its potential governance benefit.",
+    ),
+    "214_implied_premia": (
+        "A policy portfolio embeds a view about which risks deserve compensation.",
+        "Reverse optimization makes that view visible without claiming that the sample average is the true premium.",
+    ),
+    "215_security_market_line": (
+        "A market-sensitive risk and a standalone risk are not the same exposure.",
+        "Read the model gap only relative to the chosen SPY proxy and the stated cash assumption.",
+    ),
+    "216_mean_shrinkage": (
+        "An apparently superior ETF may get too much capital because its estimated mean is noisy.",
+        "Shrinking the means tests how much the allocation relies on believing their differences.",
+    ),
+    "217_premium_uncertainty": (
+        "The return number with the most decimal places may still be the least certain input.",
+        "Compare the estimated premium with uncertainty about its mean, not with the size of a typical daily move.",
+    ),
+    "218_estimation_window": (
+        "Two identical mandates can hold different assets if their researchers choose different lookbacks.",
+        "A large shift calls for investigating estimate stability before treating small weight differences as precise.",
+    ),
+    "219_frozen_risk": (
+        "The easiest period in which to look low risk is the one used to select the weights.",
+        "The later sample can overturn the fitted risk ranking without any arithmetic error.",
+    ),
+    "220_portfolio_holdout": (
+        "A simple benchmark can be a serious competitor once both accounts have to fund their trades.",
+        "The net dollar difference is a historical comparison. It does not tell you which rule will win the next holdout.",
+    ),
+    "166_yield_changes": (
+        "A rates blotter and a performance report answer different questions.",
+        "Keep the move in basis points until you have specified the cash flows it reprices.",
+    ),
+    "167_curve_slope": (
+        "A dealer can change both quotes without changing the long-end yield pickup.",
+        "Look at both endpoints before calling a higher long yield a steeper curve.",
+    ),
+    "168_curve_belly": (
+        "A relative-value screen needs a comparison maturity as well as two wings.",
+        "Weight by distance in years; a ten-year bond is much closer to five than to thirty.",
+    ),
+    "169_curve_twist": (
+        "A fixed-income briefing should distinguish direction from shape.",
+        "Read the short and long columns before calling a steepening a selloff.",
+    ),
+    "170_parallel_residual": (
+        "A single rate shock is convenient for a risk meeting, but it can hide a large local move.",
+        "Compare the common shift with the biggest residual, not the sum of signed residuals.",
+    ),
+    "171_discount_dollar": (
+        "The face amount tells a treasurer what will be paid, not what it costs to fund today.",
+        "Keep the modeled zero-coupon price separate from the observed index quote.",
+    ),
+    "172_coupon_par": (
+        "Investors buy a stream of dollars rather than a coupon percentage.",
+        "Compare the discounted coupon stream with redemption before interpreting a premium.",
+    ),
+    "173_duration_dv01": (
+        "A hedge order needs dollars of rate sensitivity rather than just years to maturity.",
+        "Compare the local estimate with the cash loss on an actual model reprice.",
+    ),
+    "174_convexity_error": (
+        "A large stress is a test of the approximation as well as the position.",
+        "Judge the estimates by their signed errors against the fully repriced bond.",
+    ),
+    "175_bond_carry": (
+        "A holder can collect income and still see the bond mark decline.",
+        "Add the coupon and price components before comparing the total with the starting yield.",
+    ),
+    "176_liability_strip": (
+        "A sponsor owes dollars at two different dates.",
+        "Discounting the sum at an average maturity would value a different promise.",
+    ),
+    "177_funded_status": (
+        "An investment team and an actuary can both explain a change in funding.",
+        "Here assets never move, so all variation in coverage comes from the liability mark.",
+    ),
+    "178_surplus_dv01": (
+        "Surplus has rate exposure on both sides of the balance sheet.",
+        "A rate move that hurts the asset position can help the plan if its debt loses more value.",
+    ),
+    "179_barbell_match": (
+        "One asset can match today’s liability value without matching its slope.",
+        "Two distinct maturity exposures can meet both conditions, but still leave other risks.",
+    ),
+    "180_key_rate_twist": (
+        "A committee should challenge even a perfectly balanced duration report.",
+        "Choose a stress the hedge was not designed to match and keep its original holdings fixed.",
+    ),
+    "181_active_return": (
+        "A manager can beat policy and disappoint the client in dollars.",
+        "Read the manager and benchmark returns before interpreting their difference.",
+    ),
+    "182_market_capture": (
+        "A defensive manager can participate in rallies and selloffs by very different amounts.",
+        "Small groups or a denominator close to zero make capture hard to interpret.",
+    ),
+    "183_active_payoff": (
+        "A scorecard that pays for win rate alone ignores the cost of infrequent misses.",
+        "Read the contributions of all wins and losses on the same denominator.",
+    ),
+    "184_tracking_variance": (
+        "A sleeve can be volatile without causing the account to diverge from policy.",
+        "Attribute the variation of the difference rather than the variation of the asset alone.",
+    ),
+    "185_active_wealth": (
+        "The sponsor ultimately spends dollars, not isolated performance points.",
+        "A zero-active-return day can change the size of an existing dollar lead.",
+    ),
+    "186_allocation_effect": (
+        "An overweight has a funding source as well as a destination.",
+        "The relevant equity move is its advantage over the Treasury sleeve it displaces.",
+    ),
+    "187_selection_effect": (
+        "A fair fund-choice comparison first fixes how much capital each role receives.",
+        "Compare the substitutions within equity and Treasury before combining them.",
+    ),
+    "188_interaction_effect": (
+        "Tilting toward a substitute changes the amount exposed to its relative result.",
+        "Compare the signs of the weight difference and the return difference in each sleeve.",
+    ),
+    "189_attribution_bridge": (
+        "Two competent reporting desks can use different labels for the same performance.",
+        "Check the nonoverlapping effects against the observed total before comparing manager narratives.",
+    ),
+    "190_linked_attribution": (
+        "The sponsor needs one attribution for the whole reporting window.",
+        "Earlier decisions should carry the wealth base and subsequent market growth that affected their terminal value.",
+    ),
+    "191_draw_timing": (
+        "The same distribution instruction has a different market exposure depending on its settlement convention.",
+        "Compare funded dollars after each check, not just the size of the checks.",
+    ),
+    "192_sequence_risk": (
+        "Spending can turn an early drawdown into a permanent loss of units.",
+        "Hold cash requests fixed when reversing returns so the experiment changes only their sequence.",
+    ),
+    "193_variable_spending": (
+        "An apparently resilient spending account may have passed the loss on to its beneficiaries.",
+        "Read the payment columns before celebrating a larger terminal balance.",
+    ),
+    "194_cash_runway": (
+        "A cash bucket buys time before equity must be liquidated.",
+        "Read the first forced-sale row alongside the last positive reserve balance.",
+    ),
+    "195_spending_guardrail": (
+        "A budget authorized before the close cannot depend on the closing mark.",
+        "Trace one loss through today’s payment and the following interval’s smaller authorization.",
+    ),
+    "196_reserve_first": (
+        "Cash committed to a near liability cannot also finance the growth portfolio.",
+        "Reserve cost is what a full match would take. Only the amount actually invested plus the risk budget must add back to the original $100.",
+    ),
+    "197_funding_hurdle": (
+        "A funding gap can be expressed as a required return, but that does not make the return achievable.",
+        "Compare the hurdle with the rate proxy before proposing more risk.",
+    ),
+    "198_surplus_bridge": (
+        "A sponsor can lose ground even in a profitable investment quarter.",
+        "Read the asset and liability changes with the same sign convention and in the same currency.",
+    ),
+    "199_funding_buffer": (
+        "Full funding is a different mandate from maintaining a cushion.",
+        "Compute the dollar gap against the specified target, not an arbitrary percentage of assets.",
+    ),
+    "200_committee_stress": (
+        "A useful committee memo says which promise is at risk, under which shock and by how much.",
+        "Separate the stressed coverage verdict from any forecast about the probability of that event.",
+    ),
     "01_first_bars": (
         "Two investors can own the same fund on the same day and have different experiences. One "
         "bought at the open and held until the close; the other bought during a brief price "
