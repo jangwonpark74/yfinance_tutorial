@@ -10,6 +10,35 @@ from test_course import EXAMPLES, load
 
 
 class EquityResearch(unittest.TestCase):
+    def test_peer_premiums_do_not_treat_status_flags_as_dollar_amounts(self):
+        from examples.practice_data import practice_frame
+
+        for field in ("Close", "avg"):
+            for flag in (True, False):
+                frame = practice_frame(101).astype({field: object})
+                aapl = frame["Ticker"].eq("AAPL")
+                frame.loc[aapl, field] = flag
+                out = explore(101, frame).set_index("Ticker")
+                with self.subTest(field=field, flag=flag):
+                    self.assertTrue(pd.isna(out.at["AAPL", "Forward P/E"]))
+                    self.assertTrue(out["Premium %"].isna().all())
+                    self.assertEqual(out.at["MSFT", "Forward P/E"], 25)
+                    frame.loc[aapl, field] = 1
+                    self.assertTrue(explore(101, frame)["Premium %"].notna().all())
+
+    def test_scenarios_withhold_flagged_eps_and_reject_flagged_close(self):
+        from examples.practice_data import practice_frame
+
+        frame = practice_frame(102)
+        with self.assertRaisesRegex(ValueError, "positive MSFT close"):
+            explore(102, frame.assign(Close=True))
+        flagged = explore(102, frame.assign(low=True)).set_index("Case")
+        self.assertTrue(pd.isna(flagged.at["Bear", "Implied USD"]))
+        self.assertEqual(flagged.at["Base", "Implied USD"], 100)
+        self.assertEqual(flagged.at["Bull", "Implied USD"], 150)
+        real = explore(102, frame.assign(low=1)).set_index("Case")
+        self.assertEqual(real.at["Bear", "Implied USD"], 20)
+
     def test_sales_and_margin_effects_reconcile_with_falling_operating_income(self):
         from examples.practice_data import practice_frame
 
