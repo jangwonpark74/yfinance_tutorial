@@ -5,7 +5,7 @@
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
 <main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
 <div class="lab-context"><span>Lab 107 / 165</span><a class="" href="../index.html#track-106">Financial machine learning with stock and bond prices</a></div>
-<h1>Can ridge regression beat a flat return forecast?</h1><p class="lede">Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?</p>
+<h1>Can ridge regression beat a flat return forecast?</h1><p class="lede">Can three market signals forecast SPY’s next daily return better than guessing zero?</p>
 <div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
 <p class="lab-api"><span>Python API</span> <code>yf.download + Ridge</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
 <h2>Holdout return errors versus two baselines</h2><table aria-label="Output preview"><thead><tr><th scope="col">Forecast</th>
@@ -16,7 +16,7 @@
 <article class="lab-content" aria-label="Can ridge regression beat a flat return forecast?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>It is easy to produce a precise-looking number for tomorrow’s return. The harder question is whether information about stocks and bonds improves it enough to beat guessing no change. This model limits how strongly it can react to any one historical pattern.</p><p><strong>How to read this example.</strong> Compare its typical miss with the misses of the simple alternatives on exactly the same later dates. A smaller miss is a forecasting improvement by that measure. It does not say the predicted moves were large enough to cover trading costs.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> Read the paired squared-error gain beside each baseline. Positive favors ridge, but an interval including zero leaves the apparent improvement inconclusive. A short holdout still shows the point estimate; a blank interval is not a zero-width interval.</p></section>
-<section id="theory"><h2>How the example works</h2><p>Two indicators can tell nearly the same story. An ordinary fitted line can give one a huge positive weight and the other a huge negative weight: they mostly cancel in the training data but can produce wild forecasts when the indicators diverge. Ridge regression charges a penalty for large squared weights as well as for squared forecast errors. It accepts some error in fitting the past to make the forecast less sensitive to small changes.</p><p>Compare errors on later dates against predicting zero and predicting the training mean. Lower root-mean-square error (RMSE) means a closer forecast on that measure. The answer being predicted here runs from one adjusted close to the next. An investor buying at the open cannot earn a move that happened overnight.</p><p>On each test date, subtract ridge squared error from baseline squared error. Average these paired differences in squared percentage points (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msup><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathrm{pp}^2</annotation></semantics></math>). Positive means ridge lost less. Do not subtract RMSEs or resample errors independently. A 95% circular block-bootstrap interval resamples contiguous five-session blocks of these differences, wrapping at the end, to preserve some short-run dependence. It conditions on the frozen fit and this holdout; it does not account for a different training window, a regime change or choosing among many models. Five sessions is a fixed teaching choice, not a calibrated dependence length. This exercise reports an interval only with at least ten complete blocks (50 paired dates); a shorter sample still gets a point estimate. That reporting floor does not guarantee coverage.</p><p>The optional case uses four fictional training rows and the same two later rows for each fit. At alpha 4, one feature produces slope 1 and later mean squared error 1. Two identical copies split the fitted slope, giving two weights of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac23</annotation></semantics></math> and an error of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>4</mn><mn>9</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac49</annotation></semantics></math>. For combined slope b, equal splitting minimizes the squared-coefficient penalty at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac{b^2}{2}</annotation></semantics></math> instead of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">b^2</annotation></semantics></math>. The copy added no information; it weakened the penalty on the same signal. Alpha 8 restores the one-feature penalty in this isolated case. Doubling alpha in a larger model would also change shrinkage on other features, so this is not a general correction. In real comparisons, choose feature sets and penalties on earlier validation data, leaving the final holdout untouched.</p></section>
+<section id="theory"><h2>How the example works</h2><p>When two signals usually move together, a model can give one a large positive weight and the other a large negative weight. They nearly cancel on the training dates, but a small gap between them later can produce a big forecast. Ridge penalizes large squared weights, accepting a less exact fit to the past to make the forecast less sensitive to that gap.</p><p>Here the model predicts SPY’s return from one adjusted close to the next. A lower root mean squared error (RMSE) means smaller misses on that measure, not a trading profit: someone buying at the next open cannot earn the part of the move that happened overnight.</p><p>To compare fairly, score both forecasts on each test date. Subtract ridge’s squared error from the simple guess’s squared error, then average. A positive gain favors ridge. The 95% circular block-bootstrap interval resamples five days at a time so nearby days can stay together. It needs at least 50 paired dates here; shorter samples still get a point estimate. This classroom rule does not guarantee coverage.</p><p>Optional: run <code>--duplicate-case</code> to see why copying a column can change a ridge fit. Two identical columns add no information, but the model can share the weight between them and pay a smaller penalty. For combined weight <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math>, the penalty becomes <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\tfrac{b^2}{2}</annotation></semantics></math> instead of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">b^2</annotation></semantics></math>. In this small example, raising alpha from 4 to 8 restores the original penalty. That is not a general fix for duplicated inputs.</p></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
 <p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Ridge regression</dt><dd>A linear prediction model fitted with a penalty on squared coefficients. Shrinking coefficients can stabilize correlated inputs, but it does not ensure better holdout forecasts.</dd><dt>Pipeline / training-only fit</dt><dd>A sequence of transformations and an estimator fitted together. The scaler learns only from training dates, and its fixed transformation is then applied to later test inputs.</dd><dt>MAE / baseline</dt><dd>Mean absolute error averages the magnitude of forecast errors. Compare ridge with zero and training-mean forecasts on identical dates; errors shown in return percentage points are not strategy profits.</dd></dl></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 107</p>
@@ -140,7 +140,11 @@
 27
 28
 29
-30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+30
+31
+32
+33
+34</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">train</span><span class="p">,</span> <span class="n">test</span> <span class="o">=</span> <span class="n">ml</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">ml</span><span class="o">.</span><span class="n">dataset</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
     <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">FEATURES</span><span class="p">],</span> <span class="n">train</span><span class="p">[</span><span class="n">ml</span><span class="o">.</span><span class="n">TARGET</span><span class="p">])</span>
@@ -162,13 +166,17 @@
             <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span>
             <span class="s2">"MAE pp"</span><span class="p">:</span> <span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"RMSE pp"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
-            <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+            <span class="p">),</span>
         <span class="p">}</span>
         <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"Ridge"</span><span class="p">:</span>
             <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">paired_gain</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">ridge_loss</span><span class="p">))</span>
         <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
-    <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+        <span class="s2">"Int64"</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span></code></pre></div><details><summary>Trace the features, labels and model timing</summary><p>Stand at the close of the feature date. You can measure the inputs now; the next SPY return is not yet known. Follow <code>Outcome date</code> to see when it becomes a usable training label.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>ml_input.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
@@ -653,17 +661,39 @@
 104
 105
 106
-107</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ridge</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ml_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ml</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ridge</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + Ridge"</span><span class="p">,</span> <span class="s2">"Holdout return errors versus two baselines"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">BLOCK_LENGTH</span> <span class="o">=</span> <span class="mi">5</span>
@@ -721,13 +751,17 @@
             <span class="s2">"Test N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">),</span>
             <span class="s2">"MAE pp"</span><span class="p">:</span> <span class="n">error</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"RMSE pp"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
-            <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="s2">"OOS R2 vs zero %"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">zero_mse</span><span class="p">)</span> <span class="k">if</span> <span class="n">zero_mse</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+            <span class="p">),</span>
         <span class="p">}</span>
         <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"Ridge"</span><span class="p">:</span>
             <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">paired_gain</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">ridge_loss</span><span class="p">))</span>
         <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span>
-    <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Complete 5-session blocks"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+        <span class="s2">"Int64"</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
 
 
@@ -747,20 +781,40 @@
         <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">earlier</span><span class="p">,</span> <span class="n">copies</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">y_train</span><span class="p">)</span>
         <span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">later</span><span class="p">,</span> <span class="n">copies</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
         <span class="n">slopes</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"ridge"</span><span class="p">]</span><span class="o">.</span><span class="n">coef_</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">slopes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">slopes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">copies</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
-                     <span class="n">slopes</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="o">*</span><span class="n">predictions</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">y_later</span> <span class="o">-</span> <span class="n">predictions</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Alpha"</span><span class="p">,</span> <span class="s2">"First slope"</span><span class="p">,</span> <span class="s2">"Copy slope"</span><span class="p">,</span> <span class="s2">"Combined slope"</span><span class="p">,</span>
-        <span class="s2">"Prediction at -1"</span><span class="p">,</span> <span class="s2">"Prediction at +1"</span><span class="p">,</span> <span class="s2">"Holdout MSE"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">alpha</span><span class="p">,</span>
+                <span class="n">slopes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">slopes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">copies</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="n">slopes</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                <span class="o">*</span><span class="n">predictions</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">y_later</span> <span class="o">-</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Alpha"</span><span class="p">,</span>
+            <span class="s2">"First slope"</span><span class="p">,</span>
+            <span class="s2">"Copy slope"</span><span class="p">,</span>
+            <span class="s2">"Combined slope"</span><span class="p">,</span>
+            <span class="s2">"Prediction at -1"</span><span class="p">,</span>
+            <span class="s2">"Prediction at +1"</span><span class="p">,</span>
+            <span class="s2">"Holdout MSE"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--duplicate-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">duplicate_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">duplicate_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Start with the paired squared-error gain and its interval. Then run --duplicate-case. Did the copied input add information, or did keeping alpha fixed change the penalty on the existing signal?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Root mean squared error penalizes large misses more heavily than mean absolute error. An interval spanning zero is inconclusive, not proof that the forecasts are equivalent. Neither metric includes fills, costs or the size of a position.</p></section></div>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Start with RMSE: lower is better, and large misses count more. Then check the paired gain interval. If it includes zero, the test does not tell us which forecast is better.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These scores measure forecast errors. They do not tell you how much a trade would earn.</p></section></div>
 <p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method guide: <a class="" href="https://scikit-learn.org/stable/common_pitfalls.html">[12] scikit-learn: preprocessing, pipelines and data leakage</a>. The examples use chronological data splits, not random folds.</p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/106_market_neighbors.html">← Find historical neighbors of a market close</a><a class="" href="../lessons/108_direction_calibration.html">Next: Does a 55% probability behave like 55%? →</a></nav></article></div></div>
 <script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
