@@ -22,6 +22,12 @@ base. Then apply the mix return to the opening wealth gap. This is the effect
 of compounding the difference already earned. Their sum equals the change
 in the wealth gap. It is a benchmark-based attribution, not an estimate of
 trading costs or a guaranteed premium.
+
+The strategy can rebalance only on dates present in the input. If the doubled-price
+session disappears from the example above, an observed-row replay sees two flat
+endpoints and the 12.5 percentage-point gap vanishes. Pass an independent exchange
+calendar as `expected_sessions` to `explore` to reject a missing or unexpected session
+before computing either path. Without it, the result is an observed-row replay.
 """
 
 import pandas as pd
@@ -39,7 +45,9 @@ def fetch():
     return q.adjusted("SPY", "QQQ", "TLT", "GLD")
 
 
-def explore(frame):
+def explore(frame, *, expected_sessions=None):
+    if expected_sessions is not None:
+        lab.require_session_schedule(frame, expected_sessions)
     p = q.prices(frame)
     r = q.returns(frame)
     hold = 100 * (p / p.iloc[0]).mean(axis=1)

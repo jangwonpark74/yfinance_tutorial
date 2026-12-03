@@ -1428,6 +1428,18 @@ class QuantLabs(unittest.TestCase):
         equal = run(f.assign(B=f["A"]))
         np.testing.assert_allclose(equal["Mix minus hold"], 0, atol=1e-12)
 
+    def test_daily_rebalance_paths_reject_missing_rebalance_sessions(self):
+        run = lesson(72).explore
+        dates = ["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06"]
+        frame = pd.DataFrame({"Date": dates, "A": [100., 200., 100., 100.], "B": 100.})
+        full = run(frame, expected_sessions=dates).iloc[-1]
+        self.assertEqual(full["Constant mix"], 112.5)
+        self.assertEqual(full["Buy and hold"], 100.)
+        missing = frame.drop(index=1)
+        self.assertEqual(run(missing).iloc[-1]["Mix minus hold"], 0.)
+        with self.assertRaisesRegex(ValueError, "missing: 2025-03-04"):
+            run(missing, expected_sessions=dates)
+
     def test_inverse_vol_ticker_duplication_changes_exposure_until_group_is_fixed(self):
         rows = lesson(73).duplicate_case()
         np.testing.assert_array_equal(rows["Tickers"], [2, 3, 3])
