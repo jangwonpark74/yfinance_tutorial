@@ -29,12 +29,14 @@ An expiry can arrive with no rows for one side of the chain. Keep the
 reported IV on the other side, but leave the gap blank. An empty put
 table does not make put IV zero or prove that puts are not listed.
 If neither side has any rows, there is nothing to compare.
+A status flag is neither a strike nor an IV quote. A flagged strike cannot
+identify a contract; a flagged IV leaves only the other leg visible.
 """
 
 import pandas as pd
 import yfinance as yf
 import lab
-from chain_input import iv_percentages, near_strikes
+from chain_input import iv_percentages, near_strikes, numeric_field
 
 CAPABILITY = ("option_chain + pivot", "Same-strike put/call IV gap", 2)
 
@@ -48,7 +50,7 @@ def fetch():
 
 
 def explore(frame):
-    strike = pd.to_numeric(frame["strike"], errors="coerce")
+    strike = numeric_field(frame["strike"])
     keys_ok = (lab.valid_session_dates(frame["Expiry"]) & strike.gt(0) & strike.lt(float("inf"))
                & frame["Side"].isin(["call", "put"]))
     if not keys_ok.fillna(False).all():

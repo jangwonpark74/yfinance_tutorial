@@ -160,7 +160,7 @@
     <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">bid</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">ask</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
-    <span class="n">iv</span> <span class="o">=</span> <span class="n">numeric_field</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">))</span>
+    <span class="n">iv</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">iv</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -302,22 +302,12 @@
 61
 62
 63
-64
-65
-66
-67
-68
-69</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+64</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">numeric_field</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Read numeric values without interpreting flags as prices or volatility."""</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool</span><span class="p">)),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span><span class="p">,</span> <span class="n">numeric_field</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
@@ -344,7 +334,7 @@
     <span class="n">bid</span><span class="p">,</span> <span class="n">ask</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"bid"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">bid</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">bid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">ask</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">bid</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">ask</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span>
-    <span class="n">iv</span> <span class="o">=</span> <span class="n">numeric_field</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">))</span>
+    <span class="n">iv</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"impliedVolatility"</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Quoted IV %"</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">iv</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"strike"</span><span class="p">)</span>
 

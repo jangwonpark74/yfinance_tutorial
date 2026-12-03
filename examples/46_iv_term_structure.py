@@ -21,6 +21,8 @@ Choose the nearest listed call using strike and spot only, with ties going to
 the lower strike. If its IV is unusable, keep the chosen contract and leave
 the comparison blank. Replacing it after seeing IV would change the
 moneyness of the term comparison.
+A status flag is not a dollar price. Require a usable underlying quote
+and skip call rows with flagged strikes before selecting the nearest call.
 
 Select the expiries jointly before requesting either chain. Let \((d_s,d_l)\) be an
 ordered pair of positive listed day counts. Minimize
@@ -57,7 +59,7 @@ from itertools import combinations
 import pandas as pd
 import yfinance as yf
 import lab
-from chain_input import iv_percentages, near_strikes
+from chain_input import iv_percentages, near_strikes, numeric_field
 
 CAPABILITY = ("option_chain × expirations", "Listed near-spot IV term structure", 2)
 
@@ -117,16 +119,17 @@ def explore(frame):
     # Use row positions so repeated input index labels cannot mix maturities.
     frame = frame.reset_index(drop=True)
     validate_maturities(frame)
+    frame["Spot"] = lab.usable_prices(numeric_field(frame["Spot"]))
+    frame["strike"] = lab.usable_prices(numeric_field(frame["strike"]))
     chosen = []
     for expiry, chain in frame.groupby("Expiry", dropna=False, sort=True):
         if chain["Spot"].nunique(dropna=False) != 1:
             raise ValueError("need one spot per recorded expiry")
         spot = chain["Spot"].iloc[0]
-        if not 0 < spot < float("inf"):
+        if pd.isna(spot):
             raise ValueError(f"need a positive finite spot for {expiry}")
         calls = chain.loc[chain["Side"].eq("call")]
-        strikes = calls["strike"]
-        calls = calls.loc[strikes.gt(0) & strikes.lt(float("inf"))]
+        calls = calls.loc[calls["strike"].notna()]
         if calls.empty:
             raise ValueError(f"no eligible listed call strike for {expiry}")
         ordered = calls.assign(distance=(calls["strike"] - spot).abs()).sort_values(["distance", "strike"])
