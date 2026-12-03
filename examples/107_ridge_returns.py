@@ -1,57 +1,41 @@
 r"""Can ridge regression beat a flat return forecast?
 
-Does combining equity momentum, equity volatility and bond momentum predict the size and sign of SPY’s next daily return better than a simple guess?
+Can three market signals forecast SPY’s next daily return better than guessing zero?
 
-Fit a scaler and a ridge regression on the earlier dates only. The fixed penalty shrinks the coefficients of correlated inputs.
-Freeze the fit. Compare the model with zero and the training mean on identical later sessions. OOS R2 vs zero measures the percentage reduction in squared error: negative means the model did worse than forecasting no change.
+Train ridge on earlier dates, then freeze it. On the same later dates, compare its misses with two simple guesses: zero and the average return from training.
 
-Start with the paired squared-error gain and its interval. Then run --duplicate-case. Did the copied input add information, or did keeping alpha fixed change the penalty on the existing signal?
+Start with RMSE: lower is better, and large misses count more. Then check the paired gain interval. If it includes zero, the test does not tell us which forecast is better.
 
-Root mean squared error penalizes large misses more heavily than mean absolute error. An interval spanning zero is inconclusive, not proof that the forecasts are equivalent. Neither metric includes fills, costs or the size of a position.
+These scores measure forecast errors. They do not tell you how much a trade would earn.
 
 Theory
 ------
-Ridge chooses coefficients to minimize squared forecast errors plus a penalty proportional to
-the sum of squared slopes. When two standardized inputs tell much the same story, a large
-positive slope and a large offsetting negative slope can fit the past but pay a high penalty.
-Shrinking them can stabilize predictions at the cost of some bias. Here the target is the
-next adjusted close-to-close return. A smaller RMSE than zero or the training mean is
-evidence about forecast error, not profit available to an opening buyer.
+Ridge pulls large model weights toward zero. That can help when two inputs tell much the
+same story. This example forecasts the next adjusted close-to-close return.
 
-On each test date, subtract ridge squared error from baseline squared error.
-Average these paired differences in squared percentage points (\(\mathrm{pp}^2\)). Positive
-means ridge lost less. Do not subtract RMSEs or resample errors independently.
-A 95% circular block-bootstrap interval resamples contiguous five-session
-blocks of these differences, wrapping at the end, to preserve some short-run
-dependence. It conditions on the frozen fit and this holdout; it does not
-account for a different training window, a regime change or choosing among
-many models. Five sessions is a fixed teaching choice, not a calibrated
-dependence length. This exercise reports an interval only with at least ten
-complete blocks (50 paired dates); a shorter sample still gets a point
-estimate. That reporting floor does not guarantee coverage.
+To compare fairly, score both forecasts on each test date. Subtract ridge’s squared
+error from the simple guess’s squared error, then average. A positive gain favors ridge.
+The 95% circular block-bootstrap interval resamples five days at a time so nearby
+days can stay together. It needs at least 50 paired dates here; shorter samples still
+get a point estimate. This classroom rule does not guarantee coverage.
 
-The optional case uses four fictional training rows and the same two later rows for
-each fit. At alpha 4, one feature produces slope 1 and later mean squared error 1.
-Two identical copies split the fitted slope, giving two weights of \(\tfrac23\) and an error
-of \(\tfrac49\). For combined slope b, equal splitting minimizes the squared-coefficient
-penalty at \(\tfrac{b^2}{2}\) instead of \(b^2\). The copy added no information; it weakened the penalty
-on the same signal. Alpha 8 restores the one-feature penalty in this isolated case.
-Doubling alpha in a larger model would also change shrinkage on other features, so
-this is not a general correction. In real comparisons, choose feature sets and penalties
-on earlier validation data, leaving the final holdout untouched.
+Optional: run `--duplicate-case` to see why copying a column can change a ridge fit.
+Two identical columns add no information, but the model can share the weight between
+them and pay a smaller penalty. For combined weight \(b\), the penalty becomes
+\(\tfrac{b^2}{2}\) instead of \(b^2\). In this small example, raising alpha from 4 to 8
+restores the original penalty. That is not a general fix for duplicated inputs.
 """
 
 import sys
 
+import lab
+import ml_input as ml
 import numpy as np
 import pandas as pd
+import quant_input as q
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
-import lab
-import ml_input as ml
-import quant_input as q
 
 CAPABILITY = ("yf.download + Ridge", "Holdout return errors versus two baselines", 3)
 BLOCK_LENGTH = 5
@@ -109,13 +93,17 @@ def explore(frame):
             "Test N": len(test),
             "MAE pp": error.abs().mean(),
             "RMSE pp": np.sqrt(error.pow(2).mean()),
-            "OOS R2 vs zero %": 100 * (1 - error.pow(2).mean() / zero_mse) if zero_mse > 0 else np.nan,
+            "OOS R2 vs zero %": (
+                100 * (1 - error.pow(2).mean() / zero_mse) if zero_mse > 0 else np.nan
+            ),
         }
         if name != "Ridge":
             row.update(paired_gain(error.pow(2) - ridge_loss))
         scores.append(row)
     result = pd.DataFrame(scores)
-    result["Complete 5-session blocks"] = result["Complete 5-session blocks"].astype("Int64")
+    result["Complete 5-session blocks"] = result["Complete 5-session blocks"].astype(
+        "Int64"
+    )
     return result
 
 
@@ -135,16 +123,36 @@ def duplicate_case():
         model.fit(np.repeat(earlier, copies, axis=1), y_train)
         predictions = model.predict(np.repeat(later, copies, axis=1))
         slopes = model.named_steps["ridge"].coef_
-        rows.append((label, alpha, slopes[0], slopes[1] if copies == 2 else np.nan,
-                     slopes.sum(), *predictions, np.mean((y_later - predictions)**2)))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Alpha", "First slope", "Copy slope", "Combined slope",
-        "Prediction at -1", "Prediction at +1", "Holdout MSE",
-    ])
+        rows.append(
+            (
+                label,
+                alpha,
+                slopes[0],
+                slopes[1] if copies == 2 else np.nan,
+                slopes.sum(),
+                *predictions,
+                np.mean((y_later - predictions) ** 2),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Alpha",
+            "First slope",
+            "Copy slope",
+            "Combined slope",
+            "Prediction at -1",
+            "Prediction at +1",
+            "Holdout MSE",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--duplicate-case"]:
-        print(duplicate_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+        print(
+            duplicate_case().to_string(index=False, float_format=lambda x: f"{x:.4f}")
+        )
     else:
         lab.run(__file__, fetch, explore)
