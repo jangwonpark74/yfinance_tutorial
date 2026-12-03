@@ -24,9 +24,11 @@ def adjusted(*symbols):
 
 def prices(frame):
     """Fail on duplicate dates or missing/nonpositive prices, not silently shorter intervals."""
-    p = lab.daily_panel(frame).astype(float)
+    p = lab.daily_panel(frame)
     if not p.columns.is_unique:
         raise ValueError("need unique asset columns")
+    numeric = p.mask(p.map(pd.api.types.is_bool))
+    p = numeric.apply(pd.to_numeric, errors="coerce").astype(float)
     if not (np.isfinite(p) & p.gt(0)).all().all():
         raise ValueError(
             "quant labs require a complete finite positive adjusted-close panel"
