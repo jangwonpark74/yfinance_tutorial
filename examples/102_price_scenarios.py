@@ -32,7 +32,9 @@ are allowed. For instance, a field labeled low containing $10 and a field
 labeled high containing $2 would give a $200 “bear” value and a $60 “bull”
 value under the assumed multiples. Reject that inconsistent input rather
 than sorting or relabeling the source fields. An unavailable estimate stays
-blank; it does not invalidate the other cases or excuse reversed endpoints.
+blank in the calculations; it does not invalidate the other cases or excuse
+reversed endpoints. A status flag is not a dollar amount. If the close is a
+flag, reject the comparison instead of calculating gaps from a fictitious price.
 
 The snapshot labels are part of the calculation. A current-year EPS may be
 numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS
@@ -64,7 +66,7 @@ import sys
 import pandas as pd
 
 import lab
-from equity_input import snapshot
+from equity_input import positive_amount, snapshot
 
 CAPABILITY = (
     "get_earnings_estimate + scenario P/E",
@@ -86,11 +88,11 @@ def explore(frame):
     if "Session" not in frame or not lab.valid_session_dates(frame["Session"]).all():
         raise ValueError("need a valid price session in YYYY-MM-DD format")
     row = frame.iloc[0]
-    close = row["Close"]
-    if pd.isna(close) or not isfinite(close) or close <= 0:
+    close = positive_amount(row["Close"])
+    if not isfinite(close):
         raise ValueError("need a positive MSFT close")
     base_multiple = 25
-    eps_by_field = {field: positive_eps(row[field]) for field in ("low", "avg", "high")}
+    eps_by_field = {field: positive_amount(row[field]) for field in ("low", "avg", "high")}
     known_eps = [eps for eps in eps_by_field.values() if isfinite(eps)]
     if known_eps != sorted(known_eps):
         raise ValueError("usable EPS must satisfy low <= average <= high")
@@ -123,10 +125,6 @@ def explore(frame):
             }
         )
     return pd.DataFrame(cases)
-
-
-def positive_eps(value):
-    return value if pd.notna(value) and isfinite(value) and value > 0 else float("nan")
 
 
 def joint_case():

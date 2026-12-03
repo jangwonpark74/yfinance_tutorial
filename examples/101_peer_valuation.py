@@ -25,6 +25,8 @@ range. The reported span exposes that distinction and is withheld if either peer
 lacks a meaningful multiple. The input check matches the stated normalized USD
 basis and FY+1 horizon label. That label does not make the firms' fiscal
 year-ends identical or turn a recent estimate into a point-in-time observation.
+An input flag such as True is not a one-dollar price or EPS. Leave that
+company's P/E blank instead of letting it change the other peer comparisons.
 
 Run python examples/101_peer_valuation.py --vintage-case. At the fictional
 16:00 New York close, A’s last available EPS estimate is $10, so its $300
@@ -40,7 +42,7 @@ import sys
 import pandas as pd
 
 import lab
-from equity_input import snapshot
+from equity_input import positive_amount, snapshot
 
 CAPABILITY = ("history + get_earnings_estimate", "Leave-one-out forward valuation", 2)
 
@@ -62,8 +64,8 @@ def explore(frame):
         if field not in frame or not frame[field].eq(expected).fillna(False).all():
             raise ValueError("need matching FY+1 horizon and normalized USD EPS basis")
     firms = frame.set_index("Ticker")
-    close = firms.Close.where(firms.Close.gt(0) & firms.Close.lt(float("inf")))
-    eps = firms.avg.where(firms.avg.gt(0) & firms.avg.lt(float("inf")))
+    close = firms["Close"].map(positive_amount)
+    eps = firms["avg"].map(positive_amount)
     pe = close / eps
     peers = {}
     for ticker in firms.index:
