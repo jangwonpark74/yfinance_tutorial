@@ -17,6 +17,10 @@ pairs of $1/$3 and $1.90/$2.10 both give a $2 midpoint, yet an immediate buyer f
 different asks. A mid by itself says little about executable cost. Implied volatility is a
 model-dependent estimate inferred by finding a volatility that reproduces a chosen
 premium. A valid midpoint does not by itself validate the provider’s IV for that strike.
+A True/False flag is neither a dollar quote nor an implied volatility. If a
+$6 ask has a bid recorded as True, leave the midpoint blank rather than
+inventing a $1 bid and $3.50 midpoint. A valid IV can still be shown when
+the premium quote is unusable.
 
 **Worked case: test the offer, not just the midpoint.** Run `--intrinsic-case` with synthetic
 quotes for an immediately exercisable American call with a $95 strike. At a
@@ -45,6 +49,11 @@ import lab
 from chain_input import iv_percentages
 
 
+def numeric_field(raw):
+    """Read numeric values without interpreting flags as prices or volatility."""
+    return pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
+
+
 def fetch():
     stock = yf.Ticker("SPY")
     expiries = stock.options
@@ -52,13 +61,11 @@ def fetch():
         raise ValueError("no expirations available")
     chain = stock.option_chain(expiries[0])
     spot = (chain.underlying or {}).get("regularMarketPrice")
-    if not spot or not 0 < spot < float("inf"):
+    if pd.api.types.is_bool(spot) or not spot or not 0 < spot < float("inf"):
         raise ValueError("missing underlying quote")
     fields = ["contractSymbol", "strike", "bid", "ask", "impliedVolatility"]
     calls = lab.check(chain.calls).reindex(columns=fields).reset_index(drop=True)
-    raw = calls["strike"]
-    numeric = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce")
-    strikes = lab.usable_prices(numeric).dropna()
+    strikes = lab.usable_prices(numeric_field(calls["strike"])).dropna()
     if strikes.empty:
         raise ValueError(f"no valid call strikes for {expiries[0]}")
     nearest = (strikes - spot).abs().nsmallest(5).index
@@ -66,10 +73,14 @@ def fetch():
 
 
 def explore(frame):
-    valid = frame["bid"].gt(0) & frame["ask"].ge(frame["bid"]) & frame["ask"].lt(float("inf"))
-    frame["Mid USD"] = ((frame["bid"] + frame["ask"]) / 2).where(valid)
-    frame["Quoted IV %"], frame["Screened IV %"] = iv_percentages(frame.pop("impliedVolatility"))
-    return frame.sort_values("strike")
+    rows = frame.copy()
+    rows[["bid", "ask"]] = rows[["bid", "ask"]].apply(numeric_field)
+    bid, ask = rows["bid"], rows["ask"]
+    valid = bid.gt(0) & ask.ge(bid) & ask.lt(float("inf"))
+    rows["Mid USD"] = (0.5 * bid + 0.5 * ask).where(valid)
+    iv = numeric_field(rows.pop("impliedVolatility"))
+    rows["Quoted IV %"], rows["Screened IV %"] = iv_percentages(iv)
+    return rows.sort_values("strike")
 
 
 def intrinsic_case():

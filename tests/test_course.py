@@ -86,6 +86,29 @@ class Course(unittest.TestCase):
         self.assertTrue(rows['Mid USD'].iloc[:2].isna().all())
         self.assertEqual(rows['Mid USD'].iloc[2], 2.5)
 
+    def test_option_midpoint_and_iv_ignore_status_flags_independently(self):
+        mod = load(EXAMPLES / "11_option_chain.py")
+        tape = pd.DataFrame({
+            "strike": [95, 96, 97, 98, 99],
+            "bid": [True, 1, "1.00", 0, pd.NA],
+            "ask": [6, True, "6.00", 6, 6],
+            "impliedVolatility": ["0.20", "0.20", True, 0.2, False],
+        })
+        rows = mod.explore(tape)
+        self.assertTrue(rows.loc[[0, 1, 3, 4], "Mid USD"].isna().all())
+        self.assertEqual(rows.loc[2, "Mid USD"], 3.5)
+        self.assertEqual(rows.loc[[0, 1, 3], "Quoted IV %"].tolist(), [20, 20, 20])
+        self.assertTrue(rows.loc[[2, 4], ["Quoted IV %", "Screened IV %"]].isna().all().all())
+
+    def test_live_option_selection_rejects_flag_underlying_quote(self):
+        mod = load(EXAMPLES / "11_option_chain.py")
+        with patch.object(mod.yf, "Ticker") as ticker:
+            stock = ticker.return_value
+            stock.options = ["2025-03-21"]
+            stock.option_chain.return_value.underlying = {"regularMarketPrice": True}
+            with self.assertRaisesRegex(ValueError, "missing underlying quote"):
+                mod.fetch()
+
     def test_capstone_csv_from_documented_cli(self):
         with TemporaryDirectory() as d:
             dest = Path(d) / 'watchlist.csv'
