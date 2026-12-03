@@ -105,6 +105,40 @@ class ResearchCapstone(unittest.TestCase):
             self.assertTrue(exported.pop('Captured UTC').eq(self.stamp).all())
             pd.testing.assert_frame_equal(exported, frame, check_dtype=False, atol=1e-9)
 
+    def test_sector_family_audit_keeps_rankings_separate_from_evidence(self):
+        audit = self.research.family_audit(self.results["weekly"]).set_index("Method")
+        self.assertTrue(audit["Weeks"].eq(51).all())
+        self.assertEqual(audit["Mean active bp/week"].idxmax(), "Stumps")
+        self.assertAlmostEqual(audit.at["Stumps", "Mean active bp/week"], 11.358139, places=5)
+        self.assertAlmostEqual(audit.at["Stumps", "Joint lower 95% bp/week"], -12.098136, places=5)
+        self.assertTrue(audit["Joint lower 95% bp/week"].le(audit["Individual lower 95% bp/week"]).all())
+        self.assertTrue(audit["Evidence"].eq("No positive lower bound").all())
+
+    def test_sector_family_audit_preserves_common_week_dependence(self):
+        r = self.research
+        dates = pd.date_range("2025-01-03", periods=24, freq="W-FRI").strftime("%Y-%m-%d")
+        frame = pd.DataFrame({
+            name: 0.0 if name == "Equal weight" else .01 + np.tile([-.001, .001], 12)
+            for name in r.METHODS
+        }, index=dates)
+        weekly = frame.rename_axis(index="Exit", columns="Method").stack().rename("Net").reset_index()
+        rows = r.family_audit(weekly.iloc[::-1])
+        np.testing.assert_allclose(rows["Mean active bp/week"], 100.)
+        # Perfectly dependent challengers are not four independent opportunities.
+        np.testing.assert_allclose(rows["Joint lower 95% bp/week"], rows["Individual lower 95% bp/week"])
+        self.assertTrue(rows["Evidence"].eq("Positive lower bound").all())
+        with self.assertRaisesRegex(ValueError, "matched returns"):
+            r.family_audit(weekly.iloc[1:])
+        with self.assertRaisesRegex(ValueError, "consecutive evaluation weeks"):
+            r.family_audit(weekly[weekly.Exit.ne(dates[5])])
+        with self.assertRaisesRegex(ValueError, "one dated return"):
+            r.family_audit(pd.concat([weekly, weekly.iloc[[0]]], ignore_index=True))
+        short = r.family_audit(weekly[weekly.Exit.isin(dates[:5])])
+        self.assertTrue(short["Joint lower 95% bp/week"].isna().all())
+        flat = r.family_audit(weekly.assign(Net=0.0))
+        self.assertTrue(flat["Mean active bp/week"].eq(0).all())
+        self.assertTrue(flat["Joint lower 95% bp/week"].isna().all())
+
     def test_single_asset_bridge_scores_against_zero_not_the_test_mean(self):
         from test_ml_labs import prices
 

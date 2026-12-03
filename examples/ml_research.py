@@ -11,6 +11,7 @@ import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.linear_model import Ridge
 
+import lab
 import quant_input as q
 from sector_replay import SECTORS, load_panel
 from trade_replay import complete_positive
@@ -80,17 +81,57 @@ def top_three(scores):
     return ((4 - first) / (1 + last - first)).clip(0, 1) / 3
 
 
+def stationary_weeks(n):
+    """Draw 2,000 circular sequences with expected block length of four weeks."""
+    rng = np.random.default_rng(107)
+    idx = rng.integers(n, size=(2000, n))
+    restart = rng.random(idx.shape) < .25
+    for j in range(1, n):
+        idx[:, j] = np.where(restart[:, j], idx[:, j], (idx[:, j-1] + 1) % n)
+    return idx
+
+
 def interval(values):
-    """Paired stationary bootstrap of the mean, expected run length 4 weeks, fixed seed."""
+    """Paired stationary-bootstrap interval for a single mean."""
     v = np.asarray(values, dtype=float)
     if len(v) < 16 or not np.isfinite(v).all():
         return np.nan, np.nan
-    rng = np.random.default_rng(107)
-    idx = rng.integers(len(v), size=(2000, len(v)))
-    restart = rng.random(idx.shape) < .25
-    for j in range(1, len(v)):
-        idx[:, j] = np.where(restart[:, j], idx[:, j], (idx[:, j-1] + 1) % len(v))
-    return tuple(np.quantile(v[idx].mean(axis=1), [.025, .975]))
+    return tuple(np.quantile(v[stationary_weeks(len(v))].mean(axis=1), [.025, .975]))
+
+
+def family_audit(weekly):
+    """Compute simultaneous lower bounds for the fixed challengers versus equal weight."""
+    benchmark, *challengers = METHODS
+    if (set(weekly["Method"]) != set(METHODS)
+            or not lab.valid_session_dates(weekly["Exit"]).all()
+            or weekly.duplicated(["Exit", "Method"]).any()):
+        raise ValueError("need one dated return per method in the fixed evaluation family")
+    net = weekly.pivot(index="Exit", columns="Method", values="Net").sort_index()
+    periods = pd.DatetimeIndex(net.index).to_period("W-FRI")
+    if (not np.isfinite(net).fillna(False).all().all() or not net.gt(-1).fillna(False).all().all()
+            or not np.all(np.diff(periods.asi8) == 1)):
+        raise ValueError("need complete matched returns on consecutive evaluation weeks")
+    active = 1e4 * net[challengers].sub(net[benchmark], axis=0).to_numpy()
+    mean = active.mean(axis=0)
+    singles, joint = np.full(len(challengers), np.nan), np.full(len(challengers), np.nan)
+    status = np.full(len(challengers), "Withheld: fewer than 16 weeks", dtype=object)
+    if len(net) >= 16:
+        centered = active - mean
+        boot = centered[stationary_weeks(len(net))].mean(axis=1)
+        scale = boot.std(axis=0, ddof=1)
+        usable = (np.ptp(active, axis=0) > 0) & (scale > 0)
+        status[:] = "Withheld: no sample variation"
+        if usable.any():
+            # Each draw uses common weeks, keeping cross-strategy dependence.
+            z = boot[:, usable] / scale[usable]
+            singles[usable] = mean[usable] - scale[usable] * np.quantile(z, .95, axis=0)
+            joint[usable] = mean[usable] - scale[usable] * np.quantile(z.max(axis=1), .95)
+            status[usable] = np.where(joint[usable] > 0, "Positive lower bound", "No positive lower bound")
+    return pd.DataFrame({
+        "Method": challengers, "Benchmark": benchmark, "Weeks": len(net),
+        "Mean active bp/week": mean, "Individual lower 95% bp/week": singles,
+        "Joint lower 95% bp/week": joint, "Evidence": status,
+    })
 
 
 def experiment(rows):
@@ -164,10 +205,16 @@ def export(results, stamp, dest):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('output/ml_research'))
+    parser.add_argument('--family-audit', action='store_true',
+                        help='also compare the fixed strategy family on common net-return weeks')
     args = parser.parse_args()
     panel, captured = load_panel()
     results = experiment(dataset(panel))
     export(results, captured, args.output)
     for name in ('summary', 'uncertainty'):
         print(results[name].to_string(index=False, na_rep='—', float_format=lambda x: f'{x:.3f}'))
+    if args.family_audit:
+        audit = family_audit(results['weekly'])
+        export({'family_audit': audit}, captured, args.output)
+        print(audit.to_string(index=False, na_rep='—', float_format=lambda x: f'{x:.3f}'))
     print(f'Saved sector prices captured {captured}; exports: {args.output.resolve()}')
