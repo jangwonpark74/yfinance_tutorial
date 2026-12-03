@@ -89,6 +89,28 @@ sides, so it can exceed 100% of NAV without leverage. These are scenario
 results from one already-inspected period, not estimates of spread, market
 impact or capacity, and not a rule for selecting the best model.
 
+### Which individual orders look large relative to usual trading?
+
+Run `python examples/sector_trade_size.py --output output/sector_trade_size`.
+This keeps the 5 bp cash-balanced replay and its targets fixed, then scales
+the starting portfolio to $10M, $50M and $100M. Compare the absolute size of
+each modeled buy or sell with that ETF’s median daily dollar-volume proxy:
+ordinary close times share volume over the 20 reported sessions ending at
+the signal. A rebalance is flagged once if any leg is strictly above the
+illustrative 5% screen.
+
+At $10M no rebalance is flagged. At $100M, the counts out of 51 are **0** for
+equal weight, **9** for Momentum, **27** for Ridge, **31** for Stumps, and
+**36** for Boosting. Ridge has fewer flags than Stumps but the larger peak
+leg: a modeled **$35.09M XLRE buy** for the June 16, 2025 entry, about **21.41%**
+of its pre-entry proxy. Keeping the worst leg visible matters even if
+average turnover is lower. Inspect the signed amounts and the earlier
+signal date in the exported $100M leg file.
+
+This is a size screen, not an execution model. Daily trading volume is not
+closing-auction depth, and a ratio below 5% does not establish a fill. Scaling
+the portfolio here does not reprice spreads, impact, borrow or partial fills.
+
 ## Audit it yourself
 
 The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
