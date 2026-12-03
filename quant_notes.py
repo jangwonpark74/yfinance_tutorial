@@ -3,22 +3,34 @@
 QUANT_READINGS = {
     "106_market_neighbors": (
         "Read the four features as a description of the market at one close: one-day and five-day SPY returns, trailing daily volatility, and a five-day TLT return. `StandardScaler.fit` learns means and scales from the earlier rows only. In that coordinate system a one-standard-deviation difference contributes equally on each axis. `kneighbors` ranks earlier rows by distance without consulting their outcomes. Only after selection do we look up and average their following returns.",
-        "For the {Query date} query, the {Neighbor date} analogue lies {Distance} standardized Euclidean units away. Its next SPY return was {Next SPY %}%. The five-neighbor mean forecast was {Forecast %}%; the query’s own next return was {Query realized %}%. A small distance measures resemblance, not certainty.", 1),
+        "For the {Query date} query, the {Neighbor date} analogue lies {Distance} standardized Euclidean units away. Its next SPY return was {Next SPY %}%. The five-neighbor mean forecast was {Forecast %}%; the query’s own next return was {Query realized %}%. A small distance measures resemblance, not certainty.",
+        1,
+    ),
     "107_ridge_returns": (
         "Ridge fits a weighted sum of the features plus an intercept. It trades squared training error against a penalty on large weights; scaling first keeps percentage ranges from deciding which feature gets penalized most. `fit` sees training rows only. On test dates all three forecasts face the same outcomes. MAE is the typical absolute miss in percentage points; RMSE gives larger misses extra weight.",
-        "From the first test close on {First test close} to the last outcome on {Last outcome}, {Forecast} had MAE {MAE pp} pp and RMSE {RMSE pp} pp over {Test N} forecasts. Compare each error with the same column in the zero and training-mean rows. A tiny advantage in one period is not evidence of a lasting edge.", 3),
+        "From the first test close on {First test close} to the last outcome on {Last outcome}, {Forecast} had MAE {MAE pp} pp and RMSE {RMSE pp} pp over {Test N} forecasts. Compare each error with the same column in the zero and training-mean rows. A tiny advantage in one period is not evidence of a lasting edge.",
+        3,
+    ),
     "108_direction_calibration": (
         "The logistic model turns a weighted sum of standardized inputs into a number between zero and one. `predict_proba` is used instead of a yes/no prediction: 51% and 90% should not count as equally confident. `pd.cut` collects probabilities into fixed, right-closed bins (45% is in the first, 55% in the second). The mean of the observed 0/1 labels gives the actual fraction of up days in each bin. Empty bins retain a count of zero and no estimated rate.",
-        "In the {Band} band, {Days} forecasts averaged {Mean forecast %}% probability of an up day; {Observed up %}% of the outcomes were up. Read the count before judging the gap: a few observations can make a reliability estimate swing sharply.", 2),
+        "In the {Band} band, {Days} forecasts averaged {Mean forecast %}% probability of an up day; {Observed up %}% of the outcomes were up. Read the count before judging the gap: a few observations can make a reliability estimate swing sharply.",
+        2,
+    ),
     "109_forest_move_size": (
         "A regression tree repeatedly splits feature space into groups and predicts their average training target. The forest averages trees fitted on bootstrap samples; shallow depth and a minimum leaf size limit how specifically it can fit old days. Training on absolute returns means a large drop and a large rise have the same target. The competitor also updates its trailing average at each forecast close, but never sees the following move.",
-        "Over {Test N} test days the {Forecast} predicted a mean move of {Mean predicted %}% versus {Mean observed %}% observed. Its bias was {Bias pp} pp and its MAE was {MAE pp} pp. Positive and negative misses cancel in bias; they do not cancel in MAE.", 2),
+        "Over {Test N} test days the {Forecast} predicted a mean move of {Mean predicted %}% versus {Mean observed %}% observed. Its bias was {Bias pp} pp and its MAE was {MAE pp} pp. Positive and negative misses cancel in bias; they do not cancel in MAE.",
+        2,
+    ),
     "110_frozen_market_states": (
         "K-means alternates between assigning each training point to the nearest center and moving each center to the mean of its assigned points. It never uses tomorrow’s return. The numerical cluster IDs are arbitrary, so `inverse_transform` recovers the centers in financial units and the training centers determine the names: use stock volatility, or bond momentum when volatility ties. `predict` assigns held-out days without moving either center. Next-day return is only used to describe those assignments afterward.",
-        "The {State} was centered on {Center daily vol %}% trailing daily SPY volatility and {Center TLT 5d %}% five-session bond return. It received {Train N} training and {Test N} test days. The next absolute SPY move averaged {Next absolute move %}% on those test days; an unoccupied state has no such average.", 1),
+        "The {State} was centered on {Center daily vol %}% trailing daily SPY volatility and {Center TLT 5d %}% five-session bond return. It received {Train N} training and {Test N} test days. The next absolute SPY move averaged {Next absolute move %}% on those test days; an unoccupied state has no such average.",
+        1,
+    ),
     "111_walkforward_probabilities": (
         "When a new block begins, discard any training row whose outcome date reaches the block’s first feature date. Refit both the scaler and the classifier, then freeze them while the next block’s features arrive. The reference probability is the up frequency in that same training set. A Brier loss is the average squared difference between probability and the 0/1 outcome. Dividing the model’s loss by the baseline’s loss before subtracting from one makes negative skill an explicit result, not a failed run.",
-        "In fold {Fold}, the last training outcome was {Last training outcome}, before the {First test close} test start. Over {Test N} predictions the model scored {Model Brier}, versus {Baseline Brier} for the frozen historical frequency. Skill was {Skill %}%; positive favors the model, negative favors the baseline.", 1),
+        "In fold {Fold}, the last training outcome was {Last training outcome}, before the {First test close} test start. Over {Test N} predictions the model scored {Model Brier}, versus {Baseline Brier} for the frozen historical frequency. Skill was {Skill %}%; positive favors the model, negative favors the baseline.",
+        1,
+    ),
     "51_log_compounding": (
         "`log1p(r)` takes the logarithm of the gross factor without first rounding it. "
         "Addition in log space corresponds to multiplication in wealth space; `expm1` takes "
@@ -112,11 +124,12 @@ QUANT_READINGS = {
         1,
     ),
     "62_vol_clustering": (
-        "Taking absolute values removes direction but preserves size. A positive magnitude "
-        "autocorrelation suggests large moves tend to follow large moves, even if the signed "
-        "return correlation is close to zero.",
-        "{Asset}: signed lag-one correlation is {Signed lag 1}, compared with {Magnitude lag "
-        "1} for magnitudes.",
+        "Shift squared returns before computing either forecast. Score every later date with "
+        "log forecast variance plus realized square divided by the forecast. Only the paired "
+        "difference is invariant to the units used for both models. A negative difference favors EWMA.",
+        "For {Asset}, {Scored dates} of {Evaluation dates} dates can be scored. EWMA minus "
+        "expanding loss is {Paired difference}; the five-session block interval is "
+        "[{Block 95% low}, {Block 95% high}].",
         1,
     ),
     "63_robust_scale": (
@@ -336,7 +349,7 @@ QUANT_READINGS = {
         "Pearson correlation of average ranks is Spearman correlation. Rows are dates and the "
         "cross-section contains four ETFs. The future label begins at the next close; it is for "
         "evaluation, never for computing the rank. The invalid label takes one extra interval "
-        "before entry. Both scores use the same assets and exit. The report shows the last 24 anchors.",
+        "before entry. Both scores use the same assets and exit. Export all complete anchors, not just the preview.",
         "At {Signal date}, rank IC is {Rank IC}, scored from {Entry} through {Exit}.",
         1,
     ),
@@ -474,12 +487,54 @@ QUANT_READINGS = {
 }
 
 QUANT_VIEWS = {
-    106: ("bars", "What followed the five closest historical sessions?", "Neighbor date", ("Next SPY %", "Forecast %"), "Next-session SPY return · %", "The first bar is each analogue’s actual next return. The second repeats their common mean: it is one query forecast, not five independent forecasts."),
-    107: ("bars", "Does regularization reduce error on later dates?", "Forecast", ("MAE pp", "RMSE pp"), "Return forecast error · pp", "Compare like colors across methods. Shorter is better. Both measures are in percentage points, not portfolio returns."),
-    108: ("bars", "Probability forecast versus observed frequency", "Band", ("Mean forecast %", "Observed up %"), "Probability or observed frequency · %", "Equal-length bars mean average agreement within a band. Check Days below: a measured 0% differs from a band with no observations."),
-    109: ("bars", "How far off was the typical move-size forecast?", "Forecast", ("MAE pp",), "Absolute error of move size · pp", "Compare errors on identical dates. A lower bar means more accurate magnitude forecasts, not a better directional call."),
-    110: ("bars", "What happened after assignment to each state?", "State", ("Next absolute move %",), "Mean next-session absolute SPY return · %", "Labels refer to the training centers. Bar lengths are later outcomes that played no role in learning or naming those centers."),
-    111: ("bars", "Compare individual folds with pooled Brier skill", "Fold", ("Skill %",), "Brier skill relative to training frequency · %", "Zero is a tie; negative is worse than the base rate. The final block can be shorter. Pooled divides observation-weighted losses; it is not another fold."),
+    106: (
+        "bars",
+        "What followed the five closest historical sessions?",
+        "Neighbor date",
+        ("Next SPY %", "Forecast %"),
+        "Next-session SPY return · %",
+        "The first bar is each analogue’s actual next return. The second repeats their common mean: it is one query forecast, not five independent forecasts.",
+    ),
+    107: (
+        "bars",
+        "Does regularization reduce error on later dates?",
+        "Forecast",
+        ("MAE pp", "RMSE pp"),
+        "Return forecast error · pp",
+        "Compare like colors across methods. Shorter is better. Both measures are in percentage points, not portfolio returns.",
+    ),
+    108: (
+        "bars",
+        "Probability forecast versus observed frequency",
+        "Band",
+        ("Mean forecast %", "Observed up %"),
+        "Probability or observed frequency · %",
+        "Equal-length bars mean average agreement within a band. Check Days below: a measured 0% differs from a band with no observations.",
+    ),
+    109: (
+        "bars",
+        "How far off was the typical move-size forecast?",
+        "Forecast",
+        ("MAE pp",),
+        "Absolute error of move size · pp",
+        "Compare errors on identical dates. A lower bar means more accurate magnitude forecasts, not a better directional call.",
+    ),
+    110: (
+        "bars",
+        "What happened after assignment to each state?",
+        "State",
+        ("Next absolute move %",),
+        "Mean next-session absolute SPY return · %",
+        "Labels refer to the training centers. Bar lengths are later outcomes that played no role in learning or naming those centers.",
+    ),
+    111: (
+        "bars",
+        "Compare individual folds with pooled Brier skill",
+        "Fold",
+        ("Skill %",),
+        "Brier skill relative to training frequency · %",
+        "Zero is a tie; negative is worse than the base rate. The final block can be shorter. Pooled divides observation-weighted losses; it is not another fold.",
+    ),
     51: (
         "bars",
         "Reconcile log returns with compounded wealth",
@@ -573,11 +628,11 @@ QUANT_VIEWS = {
     ),
     62: (
         "bars",
-        "Look for volatility clustering",
+        "Did recent moves improve the variance forecast?",
         "Asset",
-        ("Signed lag 1", "Magnitude lag 1"),
-        "Lag-one correlation",
-        "Compare directions and magnitudes on the same scale. Their signs need not agree.",
+        ("Paired difference",),
+        "Mean QLIKE: EWMA minus expanding",
+        "Below zero favors EWMA on the same outcome dates. Check the paired block interval in the result table.",
     ),
     63: (
         "bars",

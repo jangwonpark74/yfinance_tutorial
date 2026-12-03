@@ -45,6 +45,8 @@ def run_check(root, module, args, paths):
 
 
 def inspect(root, paths):
+    # Tool diagnostics use physical paths, including macOS /private/var.
+    root = root.resolve()
     problems = {}
 
     def flag(filename, tool, message):

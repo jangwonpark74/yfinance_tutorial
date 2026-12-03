@@ -3,7 +3,7 @@
 Do trailing cross-sectional ranks agree with subsequent return ranks?
 
 Read the saved adjusted closes for SPY, QQQ, TLT, GLD in date order.
-At disjoint evaluation anchors, compare 21-session trailing rankings with five-session forward rankings after a one-close delay.
+At every complete disjoint evaluation anchor, compare 21-session trailing rankings with five-session forward rankings after a one-close delay. Export the full dated ledger with --csv rather than averaging just the screen preview.
 
 Compare the valid forward ranking with an intentionally early-start label. Can using the signal close flip the IC sign?
 
@@ -80,7 +80,7 @@ def explore(frame):
                 "Median forward %": 100 * future.median(),
             }
         )
-    return pd.DataFrame(rows).tail(24)
+    return pd.DataFrame(rows)
 
 
 def sector_fixture():

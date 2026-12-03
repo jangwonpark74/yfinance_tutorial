@@ -7,7 +7,7 @@ Require a negative return below the prior-window threshold. Retain only events w
 
 Compare all completed triggers with those retained after spacing. Use --completion-case to compare no selloff, a trigger still awaiting an exit, and the same trigger after a complete holding window.
 
-Shows up to 12 completed qualifying events, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
+Exports all completed events retained by the spacing rule, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
 
 Theory
 ------
@@ -25,8 +25,8 @@ The study waits until the previous event’s exit close before accepting another
 trigger. The entry for that next event is one close later. This is deliberately
 more conservative than merely forbidding shared holding returns. Count every
 raw trigger first, then separate triggers with no observed exit from completed
-ones that were excluded by spacing. Full-sample counts are repeated below even
-when the output shows only the last 12 selected events.
+ones that were excluded by spacing. Use --csv to see every retained event, including the earliest;
+the number of dated rows must reconcile to the retained count, not to the size of a screen preview.
 
 In the offline completion case, a flat tape produces no trigger. A separate tape
 ends on a drop from 100 to 90: one trigger, no exit, and no reported forward
@@ -77,17 +77,13 @@ def explore(frame):
         )
         next_free = t + 6
     detail = ["Event", "Entry", "Exit", "Trigger %", "Prior threshold %", "Forward %"]
-    return (
-        pd.DataFrame(rows or [dict.fromkeys(detail, np.nan)], columns=detail)
-        .assign(
-            **{
-                "Completed triggers": len(complete),
-                "Retained after spacing": len(rows),
-                "Excluded by spacing": len(complete) - len(rows),
-                "Incomplete triggers": len(triggers) - len(complete),
-            }
-        )
-        .tail(12)
+    return pd.DataFrame(rows or [dict.fromkeys(detail, np.nan)], columns=detail).assign(
+        **{
+            "Completed triggers": len(complete),
+            "Retained after spacing": len(rows),
+            "Excluded by spacing": len(complete) - len(rows),
+            "Incomplete triggers": len(triggers) - len(complete),
+        }
     )
 
 

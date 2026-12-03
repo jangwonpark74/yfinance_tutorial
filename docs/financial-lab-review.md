@@ -645,15 +645,15 @@ How does an exponentially decaying variance forecast respond to a large move?
 
 **Limit:** The uncentered recursion assumes negligible daily mean. The seed and chosen decay affect early estimates.
 
-### 62. Look for volatility clustering
+### 62. Does a faster risk forecast beat a simple baseline?
 
-Can return directions be hard to predict while large moves still cluster?
+Does giving recent moves more weight improve tomorrow's variance forecast, or does it merely explain yesterday's turbulence?
 
-**Saved evidence:** `Magnitude lag 1` = **0.015** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/62_vol_clustering.html) · [Calculation](../examples/62_vol_clustering.py)
+**Saved evidence:** `Paired difference` = **-0.002** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/62_vol_clustering.html) · [Calculation](../examples/62_vol_clustering.py)
 
-**Financial cross-check:** Compare persistence of move size with persistence of signed returns. Knowing that tomorrow may be turbulent does not tell a trader whether to buy or sell.
+**Financial cross-check:** Start with the count of common scored dates. Subtract expanding-history loss from EWMA loss and check the five-session block interval against zero. Magnitude correlation alone cannot tell which forecast scored better.
 
-**Limit:** These descriptive coefficients do not establish a profitable trading rule.
+**Limit:** Squared daily return is a noisy observation of the conditional second moment, not observed latent volatility. The score compares two risk forecasts on this history; it says nothing about trade direction, profits or a universally best decay.
 
 ### 63. Compare robust and conventional volatility
 
@@ -904,7 +904,7 @@ Which asset travelled most directly from its start to its finish?
 
 Do trailing cross-sectional ranks agree with subsequent return ranks?
 
-**Saved evidence:** `Rank IC` = **0.800** (row 1 of 24; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/87_rank_ic.html) · [Calculation](../examples/87_rank_ic.py)
+**Saved evidence:** `Rank IC` = **-0.400** (row 1 of 80; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/87_rank_ic.html) · [Calculation](../examples/87_rank_ic.py)
 
 **Financial cross-check:** Trace one signal date through the delayed entry and common exit. Test whether the excluded interval changes the ranking. In the separate sector case, distinguish overall ranks from ordering the names within each sector.
 
@@ -924,11 +924,11 @@ How often does a high-volatility classification persist to the next observation?
 
 What followed unusually negative sessions without repeatedly counting the same recovery?
 
-**Saved evidence:** `Forward %` = **-1.018** (row 1 of 12; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/89_event_study.html) · [Calculation](../examples/89_event_study.py)
+**Saved evidence:** `Forward %` = **0.905** (row 1 of 27; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/89_event_study.html) · [Calculation](../examples/89_event_study.py)
 
 **Financial cross-check:** Trace event, entry and exit separately. Reconcile raw completed triggers to kept and excluded outcomes, and do not count a trigger without an observed exit as a completed event.
 
-**Limit:** Shows up to 12 completed qualifying events, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
+**Limit:** Exports all completed events retained by the spacing rule, or a counts-only row when none can be scored. Conditional outcomes are descriptive, not causal evidence of a rebound.
 
 ### 90. Attribute ETF returns with a multi-factor regression
 

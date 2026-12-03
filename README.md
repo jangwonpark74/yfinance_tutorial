@@ -46,6 +46,8 @@ Run `make run` to replay all numbered examples in order from their saved samples
 
 ## How the labs work
 
+The [quant curriculum review](docs/quant-curriculum-review.md) gives a keep, repair, or replace decision for each of the 165 labs, with results from the saved replays. It explains why [Lab 62](lessons/62_vol_clustering.html) now scores next-session variance forecasts, why [87](lessons/87_rank_ic.html) and [89](lessons/89_event_study.html) export every eligible observation, and why beating the daily-entry benchmark can still mean losing money.
+
 The [financial review of every lab](docs/financial-lab-review.md) pairs one actual saved result per lesson with a question that tests its interpretation. The same cross-check appears before the code in each lesson. See the [enhancement plan](docs/plans/financial-lab-enhancements.md) for the fixes, acceptance tests, and the research that would require new evidence.
 
 - **No flags:** load the saved input in `samples/` and execute the real `explore()` calculation. The input names its provider(s); it is not a mock API or a canned stdout transcript.
