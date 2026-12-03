@@ -434,6 +434,35 @@ class EquityResearch(unittest.TestCase):
         self.assertTrue(check["End shares m"].iloc[1:].isna().all())
         self.assertTrue(check["Net cash buyback USD m"].iloc[1:3].isna().all())
 
+    def test_payout_and_share_bridge_do_not_turn_flags_into_numbers(self):
+        module = load(next(EXAMPLES.glob("103_*.py")))
+        trades = pd.DataFrame({
+            "Begin shares m": [100] * 5,
+            "Issue USD m": [0, 0, 0, 0, False],
+            "Issue USD/share": [None] * 5,
+            "Buyback USD m": [40, 40, 0, False, 40],
+            "Buyback USD/share": [True, "20", False, "20", "20"],
+        })
+        shares = module.share_count_bridge(trades)
+        self.assertEqual(shares["Net cash buyback USD m"].iloc[:3].tolist(), [40, 40, 0])
+        self.assertTrue(shares["Net cash buyback USD m"].iloc[3:].isna().all())
+        self.assertTrue(pd.isna(shares.at[0, "Repurchased shares m"]))
+        self.assertEqual(shares["Repurchased shares m"].iloc[1:3].tolist(), [2, 0])
+        self.assertTrue(pd.isna(shares.at[3, "Repurchased shares m"]))
+        self.assertTrue(pd.isna(shares.at[4, "Issued shares m"]))
+        self.assertTrue(shares.loc[[0, 3, 4], "End shares m"].isna().all())
+        self.assertEqual(shares["End shares m"].iloc[1:3].tolist(), [98, 100])
+        statements = pd.DataFrame({
+            "Fiscal end": ["2024-12-31", "2025-12-31"],
+            "FreeCashFlow": ["6000000000", "6000000000"],
+            "CashDividendsPaid": [-4e9, -4e9],
+            "RepurchaseOfCapitalStock": [False, 0],
+        })
+        payout = module.explore(statements)
+        self.assertEqual(payout["After dividend USD bn"].tolist(), [2, 2])
+        self.assertTrue(pd.isna(payout.at[0, "Cash left USD bn"]))
+        self.assertEqual(payout.at[1, "Cash left USD bn"], 2)
+
     def test_zero_buybacks_are_observed_but_unknown_buybacks_are_not(self):
         f = pd.DataFrame(
             {
