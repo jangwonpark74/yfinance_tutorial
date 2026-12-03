@@ -4,7 +4,7 @@
 
 **Quant Research Field Guide** is an offline Python course for independent learners who know basic arithmetic and want to evaluate a strategy from the underlying observations. Students can start with a two-row price table, or use the workbook checkpoints to enter at portfolio analysis or machine learning. They finish by reviewing a trading hypothesis, reconciling a simulated order to the cent and explaining their decision in a one-page memo.
 
-The student ZIP contains 165 illustrated lessons with runnable Python and editable original inputs. The five-assignment workbook ends with a strategy audit and a ten-point rubric. The [quant trading practicum](../student_edition/trading_path.html) continues with seven assignments, two offline desk exercises and an editable research record. A learner can earn full marks for rejecting the strategy or halting a paper account. Reading the HTML requires only a browser. Running the examples requires Python 3.11–3.14 with the supplied environment. Internet access is needed for the initial dependency installation.
+The student ZIP contains 220 illustrated lessons with runnable Python and editable original inputs. The five-assignment workbook ends with a strategy audit and a ten-point rubric. The [quant trading practicum](../student_edition/trading_path.html) continues with seven assignments, two offline desk exercises and an editable research record. A learner can earn full marks for rejecting the strategy or halting a paper account. Reading the HTML requires only a browser. Running the examples requires Python 3.14 with the supplied environment. Internet access is needed for the initial dependency installation.
 
 ## Findings and changes
 
@@ -54,9 +54,10 @@ Use **`output/quant-research-student.zip`** as the distribution candidate. Extra
 
 Use the [authoring and release prompts](course-author-prompts.md) to revise a lesson, audit timing, grade a capstone or prepare a future edition. Marketing claims can describe the delivered learning outcomes and reproducible exercises. Learner outcomes, sales conversion and superiority over other courses would require separate evidence.
 
-## How to check the current 165-lab edition
+## How to check the current 200-lab edition
 
 - Compare both editions of [Lab 104](../lessons/104_earnings_reaction.html#limits). The prices and opening gaps differ; the warning about release timing and QQQ as a benchmark must not. Every numbered page links to its author's explanation of what the result cannot establish.
+- Run [Lab 200](../lessons/200_committee_stress.html) from the extracted ZIP. Reconcile its cash call to the excess of stressed liability value over stressed assets, floored at zero. Use the synthetic marks in that edition; the [historical desk worksheet](institutional-desk.md) has a different set of observations and is not packaged.
 - Run the [edited-input assignment](../student_edition/workbook.html#input-experiment) from the extracted ZIP. With a QQQ gap, three peers still have an excess return; with an SPY gap, none do. The CSV must say **Local experiment**, identify `classroom-v1` as its parent scenario and retain the input digest. The checkout's version instead identifies the parent capture. Neither exercise alters the answer key.
 - `make check` checks the archive inventory, the local links and the published limits. Extraction is a separate release check: run the numbered scripts from the extracted directory, not the checkout, and look for **Original synthetic teaching data** in each result. The [earlier release records below](#verification-record-for-the-earlier-150-lab-release) are not fingerprints of the current ZIP.
 

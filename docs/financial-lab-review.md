@@ -1713,3 +1713,575 @@ You already own 100 shares. If you buy a downside put and write a covered call t
 **Financial cross-check:** Above the call strike, another dollar on SPY adds $100 to the unhedged shares and nothing to the intact collar at expiry. Raising only reported IV changes neither payoff.
 
 **Limit:** The starting share mark is not a purchase fill or the investor’s tax basis. P/L excludes dividends, financing, taxes, early assignment and exit or exercise fees. None of the settlements is a forecast; an American-style covered call can be assigned before expiry.
+
+## Read a Treasury yield curve
+
+### 166. Read a Treasury yield move
+
+The ten-year quote rose. Did the bondholder earn that change?
+
+**Saved evidence:** `10Y change bp` = **4.200** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/166_yield_changes.html) · [Calculation](../examples/166_yield_changes.py)
+
+**Financial cross-check:** If all three quoted yields are unchanged, all three changes are zero even if a bond earned coupon income.
+
+**Limit:** These are changes between observed marks, not bond returns or proof that every exchange session is present.
+
+### 167. Measure the long–short yield spread
+
+Does lending for thirty years offer a higher quoted yield than lending for five?
+
+**Saved evidence:** `30Y minus 5Y bp` = **55.900** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/167_curve_slope.html) · [Calculation](../examples/167_curve_slope.py)
+
+**Financial cross-check:** An inverted spread can become less negative without turning positive.
+
+**Limit:** The spread is neither a forecast of short rates nor the expected excess return of a long Treasury.
+
+### 168. Is the ten-year point off the line?
+
+How unusual is the ten-year yield relative to its two neighbors?
+
+**Saved evidence:** `Belly residual bp` = **11.020** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/168_curve_belly.html) · [Calculation](../examples/168_curve_belly.py)
+
+**Financial cross-check:** Changing only the ten-year mark changes curvature without changing the endpoint spread.
+
+**Limit:** A straight maturity line is a comparison convention, not fair value or a tradable butterfly.
+
+### 169. Which end drove the steepening?
+
+The term spread widened. Were short yields falling or long yields rising?
+
+**Saved evidence:** `Slope change bp` = **2.000** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/169_curve_twist.html) · [Calculation](../examples/169_curve_twist.py)
+
+**Financial cross-check:** A widening spread need not pay a long-only bondholder a positive return.
+
+**Limit:** The shape label describes a change, not the sign of the spread or the cause of the move.
+
+### 170. Separate a common yield move from a twist
+
+Would a single rate shock describe all three maturities?
+
+**Saved evidence:** `Largest miss bp` = **1.000** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/170_parallel_residual.html) · [Calculation](../examples/170_parallel_residual.py)
+
+**Financial cross-check:** A zero residual sum can coexist with a large error at the maturity you actually hold.
+
+**Limit:** Equal maturity weights are descriptive, not a portfolio hedge or an estimated principal component.
+
+## Price a bond and measure its rate risk
+
+### 171. Price a future dollar
+
+What would $100 promised in ten years be worth at today’s ten-year quote?
+
+**Saved evidence:** `PV USD` = **69.249** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/171_discount_dollar.html) · [Calculation](../examples/171_discount_dollar.py)
+
+**Financial cross-check:** At a negative discount rate a certain future payment can have a present value above face.
+
+**Limit:** The Yahoo index is a yield proxy, not a ten-year zero-coupon spot quote or an executable STRIP price.
+
+### 172. Why does a bond trade away from par?
+
+What offsets a below-market coupon on an otherwise identical promise?
+
+**Saved evidence:** `Price USD` = **102.111** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/172_coupon_par.html) · [Calculation](../examples/172_coupon_par.py)
+
+**Financial cross-check:** A discount to par can reflect a low coupon without implying default risk.
+
+**Limit:** These are model prices immediately after a coupon date. Real Treasury coupon conventions and accrued interest differ.
+
+### 173. Translate duration into dollars
+
+What is the approximate dollar loss for a one-basis-point rate rise?
+
+**Saved evidence:** `DV01 USD` = **0.083** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/173_duration_dv01.html) · [Calculation](../examples/173_duration_dv01.py)
+
+**Financial cross-check:** Two positions of equal duration can carry different dollar risks because their market values differ.
+
+**Limit:** DV01 here is a positive loss magnitude for rising yields. It is local and assumes every payment uses the same yield.
+
+### 174. When does the duration estimate miss?
+
+How much of a large shock does a first-order price estimate leave out?
+
+**Saved evidence:** `Linear error USD` = **-0.400** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/174_convexity_error.html) · [Calculation](../examples/174_convexity_error.py)
+
+**Financial cross-check:** Halving the shock quarters the quadratic correction; it does not halve it.
+
+**Limit:** Fixed cash flows give positive convexity here. Callable bonds can respond differently, and a Taylor approximation is not a full reprice.
+
+### 175. Can price fall while a bond earns its yield?
+
+A premium bond drifts toward par. What does the holder earn if yields stay fixed?
+
+**Saved evidence:** `Holding return %` = **3.743** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/175_bond_carry.html) · [Calculation](../examples/175_bond_carry.py)
+
+**Financial cross-check:** A premium bond can lose price value at unchanged yields while earning a positive total return.
+
+**Limit:** This is one hypothetical year per quote, not one year of subsequently observed bond P/L. There is no reinvestment interval for the single ending coupon.
+
+## Fund and hedge two promised payments
+
+### 176. Put two promises on today’s balance sheet
+
+How much capital would cover $40 in five years and $80 in ten years under the model?
+
+**Saved evidence:** `Liability PV USD` = **89.044** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/176_liability_strip.html) · [Calculation](../examples/176_liability_strip.py)
+
+**Financial cross-check:** A lower PV reduces the modeled funding cost, not the contractual dollars due.
+
+**Limit:** Quoted benchmark yields stand in for effective annual spot rates. The result is not an actuarial valuation or a bootstrapped discount curve.
+
+### 177. When does a funded ratio improve without investment gains?
+
+Can a sponsor appear better funded while the asset account stays at $100?
+
+**Saved evidence:** `Funded %` = **112.304** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/177_funded_status.html) · [Calculation](../examples/177_funded_status.py)
+
+**Financial cross-check:** Identical funded ratios need not imply identical dollar contributions to restore full funding.
+
+**Limit:** These are separate fixed-horizon valuations at a constant asset mark, not the return history of a pension fund.
+
+### 178. Measure the rate risk of a surplus
+
+If assets and liabilities have the same value, is the plan hedged?
+
+**Saved evidence:** `Asset DV01 USD` = **0.043** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/178_surplus_dv01.html) · [Calculation](../examples/178_surplus_dv01.py)
+
+**Financial cross-check:** Reverse the sign of the DV01 gap to estimate surplus change for a one-basis-point rise.
+
+**Limit:** The gap is first order, per parallel basis point, under fixed promised cash flows. It omits twists and spread moves.
+
+### 179. Build a two-bond liability hedge
+
+What dollar holdings match both the value and local parallel sensitivity of the two claims?
+
+**Saved evidence:** `Short sleeve USD` = **77.940** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/179_barbell_match.html) · [Calculation](../examples/179_barbell_match.py)
+
+**Financial cross-check:** The hedge weights are current values, not face amounts payable at maturity.
+
+**Limit:** This matches first-order parallel risk, not individual payment dates. Short and long name maturities, not trade directions. The calculation does not impose long-only feasibility. If the wing durations agree to within one part in a trillion, their difference cannot reliably size two holdings; those cells stay blank, not zero.
+
+### 180. Break a duration hedge with a curve twist
+
+What happens to a hedge matched at today’s curve if only the ten-year rate falls immediately afterward?
+
+**Saved evidence:** `After twist surplus USD` = **-2.742** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/180_key_rate_twist.html) · [Calculation](../examples/180_key_rate_twist.py)
+
+**Financial cross-check:** Rebalancing after the twist cannot erase the loss on the positions held through it.
+
+**Limit:** This is a hypothetical isolated key-rate shock. It assumes five- and thirty-year zero rates do not move; it is not a likelihood estimate.
+
+## Evaluate an ETF manager against policy
+
+### 181. Measure the manager against the mandate
+
+How much did an active ETF mix beat its benchmark, and how much extra wealth is that relative to the benchmark?
+
+**Saved evidence:** `Active pp` = **-0.065** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/181_active_return.html) · [Calculation](../examples/181_active_return.py)
+
+**Financial cross-check:** If the two books both lose money, positive active return means losing less, not making a profit.
+
+**Limit:** Adjusted closes approximate reinvested returns. Daily resets are frictionless assumptions, not actual holdings or fills.
+
+### 182. Split participation into up and down markets
+
+Did the manager participate more in the policy’s gains or its losses?
+
+**Saved evidence:** `Capture %` = **163.670** (row 1 of 3; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/182_market_capture.html) · [Calculation](../examples/182_market_capture.py)
+
+**Financial cross-check:** An absent down-market group has no downside capture, not a capture of zero.
+
+**Limit:** This is arithmetic capture per observed interval, not a geometric monthly vendor statistic. Count flat intervals separately: a policy return within 1e-12 of zero in decimal units has no up/down direction. Its capture is undefined, even if the manager made money.
+
+### 183. Can a frequent winner lose on average?
+
+Is the manager’s win rate high enough to pay for the size of its misses?
+
+**Saved evidence:** `Mean active pp` = **0.020** (row 1 of 1; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/183_active_payoff.html) · [Calculation](../examples/183_active_payoff.py)
+
+**Financial cross-check:** The positive and negative contributions must sum to the mean even if there are ties.
+
+**Limit:** This is a descriptive tally; overlapping exposures and time dependence prevent interpreting the win fraction as an independent success probability.
+
+### 184. Which sleeve creates tracking risk?
+
+Does the equity sleeve add tracking risk or offset deviations made by bonds?
+
+**Saved evidence:** `Variance contribution` = **1,249.018** (row 1 of 2; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/184_tracking_variance.html) · [Calculation](../examples/184_tracking_variance.py)
+
+**Financial cross-check:** Dividing a sleeve contribution by zero total tracking variance produces no meaningful share.
+
+**Limit:** Contributions are in squared basis points per observed interval, not annualized tracking-error percentages. A short sample is noisy.
+
+### 185. Reconcile active returns to a dollar gap
+
+Where did the manager’s lead in ending dollars come from?
+
+**Saved evidence:** `Wealth gap USD` = **-0.065** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/185_active_wealth.html) · [Calculation](../examples/185_active_wealth.py)
+
+**Financial cross-check:** Summing active percentage points is not a substitute for comparing compounded dollars.
+
+**Limit:** This gap compares two hypothetical funded accounts; it is not a tradable long–short P/L without financing and execution assumptions.
+
+## Attribute and link active returns
+
+### 186. Price the decision to overweight equity
+
+How much active return came from holding 70% rather than 60% in equity, before picking funds?
+
+**Saved evidence:** `Allocation pp` = **0.033** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/186_allocation_effect.html) · [Calculation](../examples/186_allocation_effect.py)
+
+**Financial cross-check:** A positive equity return can still penalize an overweight if policy bonds earn more.
+
+**Limit:** Equity and Treasury are the chosen attribution buckets. Another policy benchmark or grouping can change the allocation effect.
+
+### 187. Price the choice of funds at policy weights
+
+Would QQQ and TLT beat the benchmark if the manager had kept the policy mix?
+
+**Saved evidence:** `Selection pp` = **-0.164** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/187_selection_effect.html) · [Calculation](../examples/187_selection_effect.py)
+
+**Financial cross-check:** Replacing IEF by TLT can earn a selection effect simply by taking longer interest-rate exposure.
+
+**Limit:** Selection is a return attribution label, not evidence of stock-picking skill: growth and duration exposures differ between these ETFs.
+
+### 188. Who gets credit for sizing a winning pick?
+
+What extra result comes from putting more capital behind the manager’s relative winner?
+
+**Saved evidence:** `Interaction pp` = **0.066** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/188_interaction_effect.html) · [Calculation](../examples/188_interaction_effect.py)
+
+**Financial cross-check:** An underweight and an underperformer have two negative signs; their interaction is positive.
+
+**Limit:** Interaction depends on the attribution convention. It does not represent an additional cash flow into the portfolio.
+
+### 189. Reconcile the manager’s active return
+
+Can two attribution reports disagree about selection while agreeing to the last dollar?
+
+**Saved evidence:** `Active pp` = **-0.065** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/189_attribution_bridge.html) · [Calculation](../examples/189_attribution_bridge.py)
+
+**Financial cross-check:** A near-zero residual validates the bookkeeping, not the interpretation of selection as skill.
+
+**Limit:** The identity holds for the specified start weights, common dates and exhaustive sleeves. It is an accounting check, not causal identification.
+
+### 190. Link daily attribution to the terminal gap
+
+Which earlier decisions still explain the manager’s lead at the reporting close?
+
+**Saved evidence:** `Linked gap pp` = **-0.065** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/190_linked_attribution.html) · [Calculation](../examples/190_linked_attribution.py)
+
+**Financial cross-check:** Only the sum of all dated linked contributions should equal the full-window compounded gap.
+
+**Limit:** The terminal link uses later benchmark returns on purpose. It is end-of-window reporting, not a signal available on the attributed date.
+
+## Pay spending from a volatile account
+
+### 191. Does the spending check clear before or after the market move?
+
+Two accounts owe $1 per interval. How much does payment timing alone change the ending balance?
+
+**Saved evidence:** `Start draw balance USD` = **99.042** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/191_draw_timing.html) · [Calculation](../examples/191_draw_timing.py)
+
+**Financial cross-check:** With positive returns the late draw keeps an extra dollar invested; that is exposure, not free cash.
+
+**Limit:** Fractional liquidation at the mark is assumed instantaneous and free. This is a spending stress, not a sustainable daily withdrawal rate.
+
+### 192. Reverse the market tape, not the spending plan
+
+Can the same collection of returns leave a different amount for a spender?
+
+**Saved evidence:** `Forward USD` = **99.042** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/192_sequence_risk.html) · [Calculation](../examples/192_sequence_risk.py)
+
+**Financial cross-check:** The reversed path is allowed to use the last observed return first because it is a stress test, not a prediction.
+
+**Limit:** The reversed tape is an invented path on the same interval labels, not a second historical market or an independent trial.
+
+### 193. Who bears the risk of a spending cut?
+
+Does a rule that preserves portfolio value also preserve the beneficiary’s income?
+
+**Saved evidence:** `Fixed draw USD` = **1** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/193_variable_spending.html) · [Calculation](../examples/193_variable_spending.py)
+
+**Financial cross-check:** Higher ending capital is not necessarily better service to the beneficiary; reconcile total payments too.
+
+**Limit:** An interval is an observed return step, not a year. The exaggerated draw rate isolates the spending mechanism.
+
+### 194. How long does a cash reserve prevent forced sales?
+
+Can segregating $10 at the start fund ten checks without selling SPY?
+
+**Saved evidence:** `Cash reserve USD` = **9.000** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/194_cash_runway.html) · [Calculation](../examples/194_cash_runway.py)
+
+**Financial cross-check:** A reserve postpones sales rather than guaranteeing that later sales will be at better prices.
+
+**Limit:** There are no replenishments, fees or settlement delays. The cash balance is not the entire portfolio’s liquidity in an actual market.
+
+### 195. When can the committee cut the check?
+
+Will a spending trigger use yesterday’s known balance or today’s yet-unknown loss?
+
+**Saved evidence:** `Authorized draw USD` = **1.000** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/195_spending_guardrail.html) · [Calculation](../examples/195_spending_guardrail.py)
+
+**Financial cross-check:** Verify the authorization does not react to a return observed only after that decision.
+
+**Limit:** The $90 threshold is an assumed policy on nominal remaining capital. Withdrawals themselves can trigger it without a market loss.
+
+## Funding committee: reserves, hurdles and stress
+
+### 196. Reserve the first payment before allocating risk capital
+
+How much of a $100 grant fund is actually available to pursue the long-term goal?
+
+**Saved evidence:** `Risk sleeve USD` = **66.355** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/196_reserve_first.html) · [Calculation](../examples/196_reserve_first.py)
+
+**Financial cross-check:** A reserve’s current cost and its future redemption are different dollar amounts at positive yields.
+
+**Limit:** The reserve assumes a default-free dollar zero matching the payment exactly. This is not the same as buying a Treasury ETF with rolling duration.
+
+### 197. Solve the return the remaining capital must earn
+
+What annual growth rate would turn the residual risk budget into the $80 ten-year payment?
+
+**Saved evidence:** `Required annual %` = **1.888** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/197_funding_hurdle.html) · [Calculation](../examples/197_funding_hurdle.py)
+
+**Financial cross-check:** A negative hurdle means the book can absorb some loss and still meet the stated nominal target.
+
+**Limit:** The required return is a break-even rate, not a forecast or an argument for taking enough risk to reach it. Nonpositive residual capital cannot fund this target by compounding.
+
+### 198. Explain why surplus changed
+
+Did the investment book move, did the debt reprice, or did both happen?
+
+**Saved evidence:** `Surplus change USD` = **-0.036** (row 1 of 63; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/198_surplus_bridge.html) · [Calculation](../examples/198_surplus_bridge.py)
+
+**Financial cross-check:** Positive ETF P/L is not enough to maintain funding if promised payments become more expensive faster.
+
+**Limit:** Liability maturities are held constant to isolate repricing. This is a constant-horizon scenario series, not a dated actuarial roll-forward with accrual or benefit payments.
+
+### 199. Price the sponsor’s funding buffer
+
+What contribution would restore 110% coverage on each valuation date?
+
+**Saved evidence:** `Top-up USD` = **0.000** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/199_funding_buffer.html) · [Calculation](../examples/199_funding_buffer.py)
+
+**Financial cross-check:** Do not sum the independent daily cash calls as though the sponsor had actually paid each one.
+
+**Limit:** Each row is a separate what-if on the same unaltered holdings. The contribution is not deposited and carried into future rows.
+
+### 200. Write the funding committee’s stress memo
+
+Would the fund still cover both promises after equities sell off and discount rates fall?
+
+**Saved evidence:** `Cash call USD` = **2.610** (row 1 of 64; captured 2026-12-03T14:15:18+00:00). [Lesson](../lessons/200_committee_stress.html) · [Calculation](../examples/200_committee_stress.py)
+
+**Financial cross-check:** A zero cash call in one stress is not evidence that the plan is safe under other shocks.
+
+**Limit:** This is one simultaneous deterministic scenario, not a VaR percentile, an actuarial deficit, or a recommendation to raise cash. ETF returns are assumed separately from liability rate moves.
+
+## Build a portfolio from adjusted ETF returns
+
+### 201. Turn adjusted ETF closes into a portfolio return
+
+If stocks rise and bonds fall on the same day, what happens to a dollar split between them?
+
+**Saved evidence:** `Portfolio %` = **0.985** (row 1 of 501; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/201_weighted_returns.html) · [Calculation](../examples/201_weighted_returns.py)
+
+**Financial cross-check:** Rescaling every price of one ETF leaves all its percentage changes unchanged.
+
+**Limit:** These are hypothetical daily rebalanced returns before fees. Adjusted closes are not executable prices; do not add dividends a second time.
+
+### 202. Choose a return estimate for the optimizer
+
+Is the return investors compounded the same number that goes into a mean–variance objective?
+
+**Saved evidence:** `Arithmetic %` = **23.916** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/202_mean_vs_growth.html) · [Calculation](../examples/202_mean_vs_growth.py)
+
+**Financial cross-check:** Two opposite percentage moves average to zero but leave wealth below its initial level.
+
+**Limit:** Annualized estimates describe this sample, not a promised next-year return. The 252-session convention is not an exact calendar CAGR.
+
+### 203. Reconcile six terms to portfolio variance
+
+Where does portfolio risk come from when three individual volatilities do not add up?
+
+**Saved evidence:** `Variance term %²` = **41.079** (row 1 of 6; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/203_covariance_bridge.html) · [Calculation](../examples/203_covariance_bridge.py)
+
+**Financial cross-check:** Reconcile the sum to 252 times the daily sample variance of the weighted return, using percent returns on both sides.
+
+**Limit:** A negative covariance term offsets variance; it is not a negative standalone variance or a guaranteed hedge.
+
+### 204. Hold volatility fixed and change correlation
+
+What would disappear if all three funds moved in lockstep?
+
+**Saved evidence:** `Vol %` = **9.668** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/204_correlation_worlds.html) · [Calculation](../examples/204_correlation_worlds.py)
+
+**Financial cross-check:** Under perfect positive correlation, calculate volatility by weighting individual standard deviations directly.
+
+**Limit:** Zero and perfect correlations are scenarios. Neither is a forecast inferred from the latest close.
+
+### 205. Trace the stock–bond opportunity set
+
+Why does average return follow a straight line in stock weight while risk can bend?
+
+**Saved evidence:** `Vol %` = **16.388** (row 1 of 31; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/205_two_fund_locus.html) · [Calculation](../examples/205_two_fund_locus.py)
+
+**Financial cross-check:** The bond-only endpoint must reproduce the TLT standalone volatility even though gold was downloaded too.
+
+**Limit:** These are gross sample estimates for daily-reset weights; the points include inefficient mixes.
+
+## Find efficient portfolios on a weight grid
+
+### 206. Can adding gold raise the minimum attainable risk?
+
+What changes if gold becomes eligible but nobody has to buy it?
+
+**Saved evidence:** `Vol %` = **10.576** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/206_expand_feasible_set.html) · [Calculation](../examples/206_expand_feasible_set.py)
+
+**Financial cross-check:** The expanded minimum cannot exceed the restricted minimum because zero gold is feasible in both searches.
+
+**Limit:** Minimum means minimum on this long-only grid for this sample. Estimated risk may rise on new dates.
+
+### 207. Draw the efficient frontier
+
+Which portfolios survive when a saver wants more return and less risk?
+
+**Saved evidence:** `Mean %` = **16.135** (row 1 of 32; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/207_efficient_frontier.html) · [Calculation](../examples/207_efficient_frontier.py)
+
+**Financial cross-check:** A lower mean at the same risk is never a second efficient point.
+
+**Limit:** This is the nondominated boundary of a finite grid under historical estimates, not the exact continuous frontier or a forecast.
+
+### 208. Buy the least risk that clears a return floor
+
+Does an ambitious required return leave any feasible allocation?
+
+**Saved evidence:** `Vol %` = **9.512** (row 1 of 4; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/208_return_floor.html) · [Calculation](../examples/208_return_floor.py)
+
+**Financial cross-check:** A floor one percentage point above the best asset mean must leave zero eligible portfolios.
+
+**Limit:** A feasible estimated floor is not a promised realized return. An absent allocation means infeasible, not zero volatility.
+
+### 209. Put a price on variance
+
+Can two investors agree about every ETF and still rationally choose different mixes?
+
+**Saved evidence:** `Vol %` = **12.819** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/209_variance_utility.html) · [Calculation](../examples/209_variance_utility.py)
+
+**Financial cross-check:** Recalculate the utility after dividing displayed mean and volatility by 100; square volatility, not mean.
+
+**Limit:** Utility is a model of preferences, not a dollar profit or a guarantee. The calculation uses decimal returns, not percent-scaled inputs.
+
+### 210. Find the tangency fund for an assumed cash rate
+
+Which risky mix gives the most estimated excess return per unit of risk?
+
+**Saved evidence:** `Sharpe` = **2.140** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/210_tangency_rate.html) · [Calculation](../examples/210_tangency_rate.py)
+
+**Financial cross-check:** A risky mean exactly equal to the cash rate cannot produce a positive excess-return slope.
+
+**Limit:** Cash rates are assumptions, not Treasury quotes. A zero-volatility positive excess has no finite slope; the lab refuses that case.
+
+## Connect cash, constraints and asset pricing
+
+### 211. Mix a risky fund with cash
+
+What does a 50% cash allocation do to expected return and volatility?
+
+**Saved evidence:** `Mean %` = **2.000** (row 1 of 5; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/211_capital_allocation_line.html) · [Calculation](../examples/211_capital_allocation_line.py)
+
+**Financial cross-check:** Half the risky holding halves the premium over cash, not the total expected return.
+
+**Limit:** Cash is modeled as constant. No borrowing, changing cash yields, fees or inflation are included.
+
+### 212. Separate fund choice from client risk tolerance
+
+Can cautious and adventurous investors use the same risky fund?
+
+**Saved evidence:** `Risky %` = **100.000** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/212_two_fund_separation.html) · [Calculation](../examples/212_two_fund_separation.py)
+
+**Financial cross-check:** The riskier client cannot allocate above 100% here even if the unconstrained utility optimum calls for leverage.
+
+**Limit:** Separation requires the same beliefs, opportunity set and cash rate. A binding no-borrowing rule may make two clients look identical.
+
+### 213. Measure the cost of a concentration limit
+
+What return–risk trade-off is lost when no ETF may exceed half the account?
+
+**Saved evidence:** `Sharpe` = **1.945** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/213_weight_cap.html) · [Calculation](../examples/213_weight_cap.py)
+
+**Financial cross-check:** A capped optimum cannot beat the uncapped optimum on the identical grid and inputs.
+
+**Limit:** The cap limits capital concentration, not each sleeve’s loss contribution. Any Sharpe cost is an in-sample comparison.
+
+### 214. Infer the premia that would justify a policy
+
+Instead of asking for weights given expected returns, what returns make an existing portfolio look optimal?
+
+**Saved evidence:** `Implied premium %` = **3.745** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/214_implied_premia.html) · [Calculation](../examples/214_implied_premia.py)
+
+**Financial cross-check:** Only the model-implied premium scales with assumed risk aversion; the realized sample mean does not.
+
+**Limit:** These are reverse-optimized premia under a model, not observed equilibrium returns. The policy weights are assumed, not market capitalizations.
+
+### 215. Compare a CAPM benchmark with realized returns
+
+Does an ETF that is volatile on its own necessarily have a high market beta?
+
+**Saved evidence:** `Gap pp` = **0.000** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/215_security_market_line.html) · [Calculation](../examples/215_security_market_line.py)
+
+**Financial cross-check:** The market-proxy row must have beta one and zero gap unless the proxy has constant returns.
+
+**Limit:** SPY is an equity proxy, not the entire market portfolio. The in-sample gap is not evidence of skill or a tradable alpha.
+
+## Challenge portfolio estimates out of sample
+
+### 216. Shrink noisy means before choosing weights
+
+What happens when we trust the differences between asset means less?
+
+**Saved evidence:** `Vol %` = **12.819** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/216_mean_shrinkage.html) · [Calculation](../examples/216_mean_shrinkage.py)
+
+**Financial cross-check:** At full shrinkage compare the resulting variance, not just the weights, with the global grid minimum.
+
+**Limit:** The shrinkage strengths are examples, not fitted hyperparameters. A quieter allocation is not proof of a better forecast.
+
+### 217. Put uncertainty around the estimated mean
+
+How precisely can a short daily history identify an annual equity or bond premium?
+
+**Saved evidence:** `SE pp` = **9.091** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/217_premium_uncertainty.html) · [Calculation](../examples/217_premium_uncertainty.py)
+
+**Financial cross-check:** The annual mean estimate and its standard error both scale by 252 from daily units, not by the square root of 252.
+
+**Limit:** The interval assumes independent, identically distributed daily returns and a normal approximation. It is not a prediction interval or a robust test under serial dependence.
+
+### 218. Change the estimation window, not the decision date
+
+How sensitive is a portfolio to the amount of history used to fit it?
+
+**Saved evidence:** `SPY %` = **100.000** (row 1 of 2; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/218_estimation_window.html) · [Calculation](../examples/218_estimation_window.py)
+
+**Financial cross-check:** A revised 2024 close cannot change either estimate when both training datasets end in 2023.
+
+**Limit:** Window sensitivity is not a contest to select the better window after looking at later returns. Different windows estimate different market histories.
+
+### 219. Test frozen risk estimates on later dates
+
+Did the mix with the least fitted risk actually fluctuate least in the holdout?
+
+**Saved evidence:** `Realized vol %` = **10.382** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/219_frozen_risk.html) · [Calculation](../examples/219_frozen_risk.py)
+
+**Financial cross-check:** Shocking a holdout price may change realized volatility but cannot change the fitted volatility.
+
+**Limit:** This tests one later period and three fixed books, not independent trials. Realized volatility ignores trading costs and does not measure all losses.
+
+### 220. Defend an optimized portfolio against equal weight
+
+After paying for the same daily rebalance policy, did optimization beat a simple three-way split?
+
+**Saved evidence:** `Net vs equal USD` = **9.713** (row 1 of 3; captured 2026-11-27T15:50:59+00:00). [Lesson](../lessons/220_portfolio_holdout.html) · [Calculation](../examples/220_portfolio_holdout.py)
+
+**Financial cross-check:** A positive ending gain can coexist with a negative net dollar gap versus equal weight.
+
+**Limit:** Gross and net are simulated total-return wealth. Trading at adjusted-close returns is an approximation, the final positions are marked not liquidated, and one holdout is not validation of an investment strategy.

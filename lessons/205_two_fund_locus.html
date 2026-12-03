@@ -1,0 +1,384 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Trace the stock–bond opportunity set · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 205 / 220</span><a class="" href="../index.html#track-201">Build a portfolio from adjusted ETF returns</a></div>
+<h1>Trace the stock–bond opportunity set</h1><p class="lede">Why does average return follow a straight line in stock weight while risk can bend?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download · Adj Close</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Trace the stock–bond opportunity set</h2><table aria-label="Output preview"><thead><tr><th scope="col">SPY %</th>
+<th scope="col">Vol %</th></tr></thead><tbody><tr><th scope="row">0.000</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>16.388</span></div></td></tr><tr><th scope="row">3.333</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:96.961%"><i class="positive"></i></span><span>15.890</span></div></td></tr><tr><th scope="row">6.667</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:94.002%"><i class="positive"></i></span><span>15.405</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 31 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Trace the stock–bond opportunity set"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Replacing a little equity with bonds can initially lower risk. Past a certain point, adding still more bonds can raise it.</p><p><strong>How to read this example.</strong> Trace the whole path rather than assuming the bond-only endpoint is always the safest.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> The bond-only endpoint must reproduce the TLT standalone volatility even though gold was downloaded too.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Swapping a dollar of bonds for stocks changes expected return by the same amount at every step. The variance change depends on how much of each asset you already own.</p><p>With stock fraction x, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>&#x003BC;</mi><mi>p</mi></msub><mo>&#x0003D;</mo><mi>x</mi><msub><mi>&#x003BC;</mi><mi>s</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><msub><mi>&#x003BC;</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">\mu_p=x\mu_s+(1-x)\mu_b</annotation></semantics></math>, but <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msubsup><mi>&#x003C3;</mi><mi>p</mi><mn>2</mn></msubsup><mo>&#x0003D;</mo><msup><mi>x</mi><mn>2</mn></msup><msubsup><mi>&#x003C3;</mi><mi>s</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>x</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><msubsup><mi>&#x003C3;</mi><mi>b</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><mn>2</mn><mi>x</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><msub><mi>&#x003C3;</mi><mrow><mi>s</mi><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sigma_p^2=x^2\sigma_s^2+(1-x)^2\sigma_b^2+2x(1-x)\sigma_{sb}</annotation></semantics></math>. The table traces the entire two-fund set, not just its efficient branch.</p><p><strong>Desk check: locate the bottom of the curve without the grid.</strong> Differentiate variance with respect to stock weight. The continuous minimum is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>x</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>&#x003C3;</mi><mi>b</mi><mn>2</mn></msubsup><mo>&#x02212;</mo><msub><mi>&#x003C3;</mi><mrow><mi>s</mi><mi>b</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>&#x003C3;</mi><mi>s</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><msubsup><mi>&#x003C3;</mi><mi>b</mi><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>&#x003C3;</mi><mrow><mi>s</mi><mi>b</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">x=(\sigma_b^2-\sigma_{sb})/(\sigma_s^2+\sigma_b^2-2\sigma_{sb})</annotation></semantics></math>, clipped to the long-only interval when the denominator is positive. At 20% stock risk, 10% bond risk and zero correlation it is 20% stock, not 50%. The denominator is the variance of stock return minus bond return; when it is zero, switching weights cannot change volatility.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Opportunity set</dt><dd>All combinations permitted by the weights and assets, whether efficient or not.</dd><dt>Adjusted close</dt><dd>A distribution- and split-adjusted price series used for return comparisons, not an executable share price.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 205</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Trace the stock–bond opportunity set</h3><p>Read from all bonds on the left to all stocks on the right; the minimum need not be at an endpoint.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Trace the stock–bond opportunity set, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Trace the stock–bond opportunity set. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSAzNy45OTg1MjEgMTkwLjE5ODk3OSAKTCA0MjEuNzk5NzYgMTkwLjE5ODk3OSAKTCA0MjEuNzk5NzYgMy4wMDAyNCAKTCAzNy45OTg1MjEgMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzEiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtMzYxZWM2M2YzYSIgZD0iTSAwIDAgCkwgMCAzLjUgCiIgc3R5bGU9InN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9kZWZzPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zNjFlYzYzZjNhIiB4PSI1NS40NDQwMzIiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjU1LjQ0NDAzMiIgeT0iMjA0LjAzNjg2OSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTUuNDQ0MDMyIDIwNC4wMzY4NjkpIj4wLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTM2MWVjNjNmM2EiIHg9IjE3MS43NDc0MzgiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE3MS43NDc0MzgiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE3MS43NDc0MzggMjA0LjAzNjg2OSkiPjMzLjMzMzMzMzMzMzMzMzMzPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zNjFlYzYzZjNhIiB4PSIyODguMDUwODQzIiB5PSIxOTAuMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiA5cHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyODguMDUwODQzIiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyODguMDUwODQzIDIwNC4wMzY4NjkpIj42Ni42NjY2NjY2NjY2NjY2NjwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF80Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMzYxZWM2M2YzYSIgeD0iNDA0LjM1NDI0OSIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF80Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNDA0LjM1NDI0OSIgeT0iMjA0LjAzNjg2OSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDA0LjM1NDI0OSAyMDQuMDM2ODY5KSI+MTAwLjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIyOS44OTkxNDEiIHk9IjIxNy43OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIyOS44OTkxNDEgMjE3Ljc5NzQxNikiPlNQWSAlIMK3IG9ic2VydmF0aW9uIG9yZGVyPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMiI+CiAgICA8ZyBpZD0ieXRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPHBhdGggZD0iTSAzNy45OTg1MjEgMTY5LjI4NjQwNyAKTCA0MjEuNzk5NzYgMTY5LjI4NjQwNyAKIiBjbGlwLXBhdGg9InVybCgjcGIxMDQwYjAzZWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtOGZhNGYxMTE1NCIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtOGZhNGYxMTE1NCIgeD0iMzcuOTk4NTIxIiB5PSIxNjkuMjg2NDA3IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMzAuOTk4NTIxIiB5PSIxNzMuNDY1MTE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMC45OTg1MjEgMTczLjQ2NTExOCkiPjExPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8cGF0aCBkPSJNIDM3Ljk5ODUyMSAxNDAuMDAyMjk3IApMIDQyMS43OTk3NiAxNDAuMDAyMjk3IAoiIGNsaXAtcGF0aD0idXJsKCNwYjEwNDBiMDNlYSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThmYTRmMTExNTQiIHg9IjM3Ljk5ODUyMSIgeT0iMTQwLjAwMjI5NyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjMwLjk5ODUyMSIgeT0iMTQ0LjE4MTAwOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzAuOTk4NTIxIDE0NC4xODEwMDgpIj4xMjwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF85Ij4KICAgICAgPHBhdGggZD0iTSAzNy45OTg1MjEgMTEwLjcxODE4NiAKTCA0MjEuNzk5NzYgMTEwLjcxODE4NiAKIiBjbGlwLXBhdGg9InVybCgjcGIxMDQwYjAzZWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtOGZhNGYxMTE1NCIgeD0iMzcuOTk4NTIxIiB5PSIxMTAuNzE4MTg2IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMzAuOTk4NTIxIiB5PSIxMTQuODk2ODk3IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMC45OTg1MjEgMTE0Ljg5Njg5NykiPjEzPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPHBhdGggZD0iTSAzNy45OTg1MjEgODEuNDM0MDc1IApMIDQyMS43OTk3NiA4MS40MzQwNzUgCiIgY2xpcC1wYXRoPSJ1cmwoI3BiMTA0MGIwM2VhKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThmYTRmMTExNTQiIHg9IjM3Ljk5ODUyMSIgeT0iODEuNDM0MDc1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iMzAuOTk4NTIxIiB5PSI4NS42MTI3ODYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDMwLjk5ODUyMSA4NS42MTI3ODYpIj4xNDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMyI+CiAgICAgIDxwYXRoIGQ9Ik0gMzcuOTk4NTIxIDUyLjE0OTk2NSAKTCA0MjEuNzk5NzYgNTIuMTQ5OTY1IAoiIGNsaXAtcGF0aD0idXJsKCNwYjEwNDBiMDNlYSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI204ZmE0ZjExMTU0IiB4PSIzNy45OTg1MjEiIHk9IjUyLjE0OTk2NSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMC45OTg1MjEiIHk9IjU2LjMyODY3NiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzAuOTk4NTIxIDU2LjMyODY3NikiPjE1PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPHBhdGggZD0iTSAzNy45OTg1MjEgMjIuODY1ODU0IApMIDQyMS43OTk3NiAyMi44NjU4NTQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BiMTA0MGIwM2VhKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbThmYTRmMTExNTQiIHg9IjM3Ljk5ODUyMSIgeT0iMjIuODY1ODU0IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzExIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjMwLjk5ODUyMSIgeT0iMjcuMDQ0NTY1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMC45OTg1MjEgMjcuMDQ0NTY1KSI+MTY8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfMTIiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIxMC41OTg2NzgiIHk9Ijk2LjU5OTYwOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDEwLjU5ODY3OCA5Ni41OTk2MDkpIj5Bbm51YWxpemVkIHZvbGF0aWxpdHkgKCUpPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMTciPgogICAgPHBhdGggZD0iTSA1NS40NDQwMzIgMTEuNTA5Mjc0IApMIDY3LjA3NDM3MyAyNi4wNzY3NzUgCkwgNzguNzA0NzEzIDQwLjI4OTc5IApMIDkwLjMzNTA1NCA1NC4xMTM3NTUgCkwgMTAxLjk2NTM5NCA2Ny41MTA2MDMgCkwgMTEzLjU5NTczNSA4MC40Mzg1NjUgCkwgMTI1LjIyNjA3NiA5Mi44NTIwMSAKTCAxMzYuODU2NDE2IDEwNC43MDEzODcgCkwgMTQ4LjQ4Njc1NyAxMTUuOTMzMjkgCkwgMTYwLjExNzA5NyAxMjYuNDkwNjk3IApMIDE3MS43NDc0MzggMTM2LjMxMzQ0NCAKTCAxODMuMzc3Nzc4IDE0NS4zMzg5NjkgCkwgMTk1LjAwODExOSAxNTMuNTAzMzg0IApMIDIwNi42Mzg0NTkgMTYwLjc0Mjg5OSAKTCAyMTguMjY4OCAxNjYuOTk1NTg5IApMIDIyOS44OTkxNDEgMTcyLjIwMzQ1OCAKTCAyNDEuNTI5NDgxIDE3Ni4zMTQ2OTggCkwgMjUzLjE1OTgyMiAxNzkuMjg1OTcgCkwgMjY0Ljc5MDE2MiAxODEuMDg0NTI5IApMIDI3Ni40MjA1MDMgMTgxLjY4OTk0NSAKTCAyODguMDUwODQzIDE4MS4wOTUyMzQgCkwgMjk5LjY4MTE4NCAxNzkuMzA3MjU2IApMIDMxMS4zMTE1MjUgMTc2LjM0NjMyNiAKTCAzMjIuOTQxODY1IDE3Mi4yNDUwODcgCkwgMzM0LjU3MjIwNiAxNjcuMDQ2Nzg5IApMIDM0Ni4yMDI1NDYgMTYwLjgwMzE3OCAKTCAzNTcuODMyODg3IDE1My41NzIyMDQgCkwgMzY5LjQ2MzIyNyAxNDUuNDE1NzY2IApMIDM4MS4wOTM1NjggMTM2LjM5NzY0NiAKTCAzOTIuNzIzOTA5IDEyNi41ODE3MzYgCkwgNDA0LjM1NDI0OSAxMTYuMDMwNjE4IAoiIGNsaXAtcGF0aD0idXJsKCNwYjEwNDBiMDNlYSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICMxMjY2NTM7IHN0cm9rZS13aWR0aDogMS44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICA8ZGVmcz4KICAgICA8cGF0aCBpZD0ibTQ2NzZiZWFlYmQiIGQ9Ik0gMCAyIApDIDAuNTMwNDA2IDIgMS4wMzkxNiAxLjc4OTI2NyAxLjQxNDIxNCAxLjQxNDIxNCAKQyAxLjc4OTI2NyAxLjAzOTE2IDIgMC41MzA0MDYgMiAwIApDIDIgLTAuNTMwNDA2IDEuNzg5MjY3IC0xLjAzOTE2IDEuNDE0MjE0IC0xLjQxNDIxNCAKQyAxLjAzOTE2IC0xLjc4OTI2NyAwLjUzMDQwNiAtMiAwIC0yIApDIC0wLjUzMDQwNiAtMiAtMS4wMzkxNiAtMS43ODkyNjcgLTEuNDE0MjE0IC0xLjQxNDIxNCAKQyAtMS43ODkyNjcgLTEuMDM5MTYgLTIgLTAuNTMwNDA2IC0yIDAgCkMgLTIgMC41MzA0MDYgLTEuNzg5MjY3IDEuMDM5MTYgLTEuNDE0MjE0IDEuNDE0MjE0IApDIC0xLjAzOTE2IDEuNzg5MjY3IC0wLjUzMDQwNiAyIDAgMiAKegoiIHN0eWxlPSJzdHJva2U6ICMxMjY2NTMiLz4KICAgIDwvZGVmcz4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNwYjEwNDBiMDNlYSkiPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSI1NS40NDQwMzIiIHk9IjExLjUwOTI3NCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSI3OC43MDQ3MTMiIHk9IjQwLjI4OTc5IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTQ2NzZiZWFlYmQiIHg9IjEwMS45NjUzOTQiIHk9IjY3LjUxMDYwMyIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSIxMjUuMjI2MDc2IiB5PSI5Mi44NTIwMSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSIxNDguNDg2NzU3IiB5PSIxMTUuOTMzMjkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNDY3NmJlYWViZCIgeD0iMTcxLjc0NzQzOCIgeT0iMTM2LjMxMzQ0NCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSIxOTUuMDA4MTE5IiB5PSIxNTMuNTAzMzg0IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTQ2NzZiZWFlYmQiIHg9IjIxOC4yNjg4IiB5PSIxNjYuOTk1NTg5IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTQ2NzZiZWFlYmQiIHg9IjI0MS41Mjk0ODEiIHk9IjE3Ni4zMTQ2OTgiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNDY3NmJlYWViZCIgeD0iMjY0Ljc5MDE2MiIgeT0iMTgxLjA4NDUyOSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSIyODguMDUwODQzIiB5PSIxODEuMDk1MjM0IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTQ2NzZiZWFlYmQiIHg9IjMxMS4zMTE1MjUiIHk9IjE3Ni4zNDYzMjYiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNDY3NmJlYWViZCIgeD0iMzM0LjU3MjIwNiIgeT0iMTY3LjA0Njc4OSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI200Njc2YmVhZWJkIiB4PSIzNTcuODMyODg3IiB5PSIxNTMuNTcyMjA0IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTQ2NzZiZWFlYmQiIHg9IjM4MS4wOTM1NjgiIHk9IjEzNi4zOTc2NDYiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNDY3NmJlYWViZCIgeD0iNDA0LjM1NDI0OSIgeT0iMTE2LjAzMDYxOCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8zIj4KICAgIDxwYXRoIGQ9Ik0gMzcuOTk4NTIxIDE5MC4xOTg5NzkgCkwgMzcuOTk4NTIxIDMuMDAwMjQgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNCI+CiAgICA8cGF0aCBkPSJNIDM3Ljk5ODUyMSAxOTAuMTk4OTc5IApMIDQyMS43OTk3NiAxOTAuMTk4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICA8L2c+CiA8L2c+CiA8ZGVmcz4KICA8Y2xpcFBhdGggaWQ9InBiMTA0MGIwM2VhIj4KICAgPHJlY3QgeD0iMzcuOTk4NTIxIiB5PSIzLjAwMDI0IiB3aWR0aD0iMzgzLjgwMTIzOSIgaGVpZ2h0PSIxODcuMTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 31 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Trace the stock–bond opportunity set"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>SPY %</th>
+      <th>Vol %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.000</td>
+      <td>16.388</td>
+    </tr>
+    <tr>
+      <td>3.333</td>
+      <td>15.890</td>
+    </tr>
+    <tr>
+      <td>6.667</td>
+      <td>15.405</td>
+    </tr>
+    <tr>
+      <td>10.000</td>
+      <td>14.933</td>
+    </tr>
+    <tr>
+      <td>13.333</td>
+      <td>14.475</td>
+    </tr>
+    <tr>
+      <td>16.667</td>
+      <td>14.034</td>
+    </tr>
+    <tr>
+      <td>20.000</td>
+      <td>13.610</td>
+    </tr>
+    <tr>
+      <td>23.333</td>
+      <td>13.205</td>
+    </tr>
+    <tr>
+      <td>26.667</td>
+      <td>12.822</td>
+    </tr>
+    <tr>
+      <td>30.000</td>
+      <td>12.461</td>
+    </tr>
+    <tr>
+      <td>33.333</td>
+      <td>12.126</td>
+    </tr>
+    <tr>
+      <td>36.667</td>
+      <td>11.818</td>
+    </tr>
+    <tr>
+      <td>40.000</td>
+      <td>11.539</td>
+    </tr>
+    <tr>
+      <td>43.333</td>
+      <td>11.292</td>
+    </tr>
+    <tr>
+      <td>46.667</td>
+      <td>11.078</td>
+    </tr>
+    <tr>
+      <td>50.000</td>
+      <td>10.900</td>
+    </tr>
+    <tr>
+      <td>53.333</td>
+      <td>10.760</td>
+    </tr>
+    <tr>
+      <td>56.667</td>
+      <td>10.659</td>
+    </tr>
+    <tr>
+      <td>60.000</td>
+      <td>10.597</td>
+    </tr>
+    <tr>
+      <td>63.333</td>
+      <td>10.576</td>
+    </tr>
+    <tr>
+      <td>66.667</td>
+      <td>10.597</td>
+    </tr>
+    <tr>
+      <td>70.000</td>
+      <td>10.658</td>
+    </tr>
+    <tr>
+      <td>73.333</td>
+      <td>10.759</td>
+    </tr>
+    <tr>
+      <td>76.667</td>
+      <td>10.899</td>
+    </tr>
+    <tr>
+      <td>80.000</td>
+      <td>11.076</td>
+    </tr>
+    <tr>
+      <td>83.333</td>
+      <td>11.290</td>
+    </tr>
+    <tr>
+      <td>86.667</td>
+      <td>11.537</td>
+    </tr>
+    <tr>
+      <td>90.000</td>
+      <td>11.815</td>
+    </tr>
+    <tr>
+      <td>93.333</td>
+      <td>12.123</td>
+    </tr>
+    <tr>
+      <td>96.667</td>
+      <td>12.458</td>
+    </tr>
+    <tr>
+      <td>100.000</td>
+      <td>12.819</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>yf.download()</code> requests daily SPY, TLT and GLD bars from 2023-01-01 through an exclusive 2025-01-01 end. With <code>auto_adjust=False</code>, select the multi-ticker <code>Adj Close</code> field, not <code>Close</code>. The calculation rejects incomplete price rows rather than forward-filling them.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>205_two_fund_locus.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">m</span><span class="o">.</span><span class="n">ASSETS</span><span class="p">)</span></code></pre></div><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 4 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/205_two_fund_locus.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>TLT</th>
+      <th>GLD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>86.767</td>
+      <td>171.060</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>87.955</td>
+      <td>172.670</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>88.323</td>
+      <td>170.520</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Hold no gold. Sweep the SPY fraction from 0% to 100% against TLT and evaluate both annualized moments at every grid point.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>205_two_fund_locus.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">GLD</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">m</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">edge</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()])</span></code></pre></div><h3>From ETF prices to aligned returns</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>modern_portfolio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">ASSETS</span><span class="p">)</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need adjusted closes for SPY, TLT and GLD"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="p">[</span><span class="s2">"Date"</span><span class="p">,</span> <span class="o">*</span><span class="n">ASSETS</span><span class="p">]])</span></code></pre></div><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least three closes for two observed returns"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span></code></pre></div><h3>Score the feasible portfolios</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>modern_portfolio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exhaust the three-asset simplex in steps of 1/30 of capital."""</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="mi">30</span> <span class="o">-</span> <span class="n">i</span> <span class="o">-</span> <span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">31</span> <span class="o">-</span> <span class="n">i</span><span class="p">)])</span> <span class="o">/</span> <span class="mi">30</span>
+    <span class="n">mu</span> <span class="o">=</span> <span class="n">YEAR</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="nb">list</span><span class="p">(</span><span class="n">ASSETS</span><span class="p">)]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">mu</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">shrink</span><span class="p">)</span> <span class="o">*</span> <span class="n">mu</span> <span class="o">+</span> <span class="n">shrink</span> <span class="o">*</span> <span class="n">mu</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="c1"># Each column is one candidate's daily return. Its sample variance is w'Σw;</span>
+    <span class="c1"># measuring it directly also avoids subtracting large terms for a perfect hedge.</span>
+    <span class="n">daily</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[:,</span> <span class="nb">list</span><span class="p">(</span><span class="n">ASSETS</span><span class="p">)]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">@</span> <span class="n">w</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">variance</span> <span class="o">=</span> <span class="n">YEAR</span> <span class="o">*</span> <span class="n">daily</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">ASSETS</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="n">mean</span><span class="o">=</span><span class="n">w</span> <span class="o">@</span> <span class="n">mu</span><span class="p">,</span> <span class="n">var</span><span class="o">=</span><span class="n">variance</span><span class="p">,</span> <span class="n">vol</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span>
+    <span class="p">)</span></code></pre></div><h3>Translate the choice into holdings</h3><div class="source-panel"><div class="source-label"><b>Python</b><span>modern_portfolio.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="o">**</span><span class="p">{</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2"> %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">row</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">ASSETS</span><span class="p">},</span>
+        <span class="s2">"Mean %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">row</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">],</span>
+        <span class="s2">"Vol %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">row</span><span class="o">.</span><span class="n">vol</span><span class="p">,</span>
+    <span class="p">}</span></code></pre></div><p>Source files: <a class="" href="../examples/modern_portfolio.py">Portfolio weights, grid and timing</a> · <a class="" href="../examples/quant_input.py">Price validation and funded trading costs</a></p></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 6 of 31 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>SPY %</th>
+      <th>TLT %</th>
+      <th>GLD %</th>
+      <th>Mean %</th>
+      <th>Vol %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.000</td>
+      <td>100.000</td>
+      <td>0.000</td>
+      <td>-2.460</td>
+      <td>16.388</td>
+    </tr>
+    <tr>
+      <td>3.333</td>
+      <td>96.667</td>
+      <td>0.000</td>
+      <td>-1.581</td>
+      <td>15.890</td>
+    </tr>
+    <tr>
+      <td>6.667</td>
+      <td>93.333</td>
+      <td>0.000</td>
+      <td>-0.702</td>
+      <td>15.405</td>
+    </tr>
+    <tr>
+      <td>10.000</td>
+      <td>90.000</td>
+      <td>0.000</td>
+      <td>0.177</td>
+      <td>14.933</td>
+    </tr>
+    <tr>
+      <td>13.333</td>
+      <td>86.667</td>
+      <td>0.000</td>
+      <td>1.057</td>
+      <td>14.475</td>
+    </tr>
+    <tr>
+      <td>16.667</td>
+      <td>83.333</td>
+      <td>0.000</td>
+      <td>1.936</td>
+      <td>14.034</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> Putting 0.000% in SPY and 100.000% in TLT gives mean -2.460% and volatility 16.388%.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/205_two_fund_locus.py">205_two_fund_locus.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>205_two_fund_locus.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">modern_portfolio</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">m</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download · Adj Close"</span><span class="p">,</span> <span class="s2">"Trace the stock–bond opportunity set"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">m</span><span class="o">.</span><span class="n">ASSETS</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">GLD</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">m</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">edge</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()])</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find the two endpoints. Compare the volatility halfway between them with the average of the endpoint volatilities.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>These are gross sample estimates for daily-reset weights; the points include inefficient mixes.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><p>Method background: <a class="" href="https://doi.org/10.2307/2975974">[8] Markowitz (1952), Portfolio Selection</a>. The paper motivates the concept, not the exact ETF rule or settings shown here.</p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/204_correlation_worlds.html">← Hold volatility fixed and change correlation</a><a class="" href="../lessons/206_expand_feasible_set.html">Next: Can adding gold raise the minimum attainable risk? →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

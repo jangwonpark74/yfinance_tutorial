@@ -1,0 +1,615 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Price the choice of funds at policy weights · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 187 / 220</span><a class="" href="../index.html#track-186">Attribute and link active returns</a></div>
+<h1>Price the choice of funds at policy weights</h1><p class="lede">Would QQQ and TLT beat the benchmark if the manager had kept the policy mix?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + selection effect</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Selection pp</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
+<th scope="col">Selection pp</th></tr></thead><tbody><tr><th scope="row">2024-10-02</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:72.247%;--left:0.000%;--size:72.247%"><i class="negative"></i></span><span>-0.164</span></div></td></tr><tr><th scope="row">2024-10-03</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:72.247%;--left:24.670%;--size:47.577%"><i class="negative"></i></span><span>-0.108</span></div></td></tr><tr><th scope="row">2024-10-04</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:72.247%;--left:72.247%;--size:27.753%"><i class="positive"></i></span><span>0.063</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 63 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Price the choice of funds at policy weights"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A fair fund-choice comparison first fixes how much capital each role receives.</p><p><strong>How to read this example.</strong> Compare the substitutions within equity and Treasury before combining them.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Replacing IEF by TLT can earn a selection effect simply by taking longer interest-rate exposure.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Compare like roles before combining them. Within equity, the alternative is SPY; within Treasury, it is IEF. Applying policy weights isolates the substitution decision without also crediting the manager for allocating additional capital to it.</p><p>A +2 point equity selection spread and a −1 point Treasury spread at 60/40 yield +0.8 points, not the unweighted +1 point sum.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Selection effect</dt><dd>Within-sleeve fund return difference aggregated at policy weights.</dd><dt>Percentage point</dt><dd>One percentage point is a difference of 0.01 in decimal return.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 187</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Price the choice of funds at policy weights</h3><p>Compare the substitutions within equity and Treasury before combining them.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Selection pp</li><li><i class="series-1"></i>Equity selection pp</li><li><i class="series-2"></i>Bond selection pp</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Price the choice of funds at policy weights, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Price the choice of funds at policy weights. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMjIzLjJwdCIgdmlld0JveD0iMCAwIDQyNC44IDIyMy4yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSI+CiA8bWV0YWRhdGE+CiAgPHJkZjpSREYgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpjYz0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbnMjIiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICA8Y2M6V29yaz4KICAgIDxkYzp0eXBlIHJkZjpyZXNvdXJjZT0iaHR0cDovL3B1cmwub3JnL2RjL2RjbWl0eXBlL1N0aWxsSW1hZ2UiLz4KICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgPGRjOmNyZWF0b3I+CiAgICAgPGNjOkFnZW50PgogICAgICA8ZGM6dGl0bGU+TWF0cGxvdGxpYiB2My4xMS4yLCBodHRwczovL21hdHBsb3RsaWIub3JnLzwvZGM6dGl0bGU+CiAgICAgPC9jYzpBZ2VudD4KICAgIDwvZGM6Y3JlYXRvcj4KICAgPC9jYzpXb3JrPgogIDwvcmRmOlJERj4KIDwvbWV0YWRhdGE+CiA8ZGVmcz4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPip7c3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgc3Ryb2tlLWxpbmVjYXA6IGJ1dHR9PC9zdHlsZT4KIDwvZGVmcz4KIDxnIGlkPSJmaWd1cmVfMSI+CiAgPGcgaWQ9InBhdGNoXzEiPgogICA8cGF0aCBkPSJNIDAgMjIzLjIgCkwgNDI0LjggMjIzLjIgCkwgNDI0LjggMCAKTCAwIDAgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogIDwvZz4KICA8ZyBpZD0iYXhlc18xIj4KICAgPGcgaWQ9InBhdGNoXzIiPgogICAgPHBhdGggZD0iTSA1Ny43MTA4NjUgMTkwLjE5ODk3OSAKTCA0MTEuNjg4NzAyIDE5MC4xOTg5NzkgCkwgNDExLjY4ODcwMiAzLjAwMDI0IApMIDU3LjcxMDg2NSAzLjAwMDI0IAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im0wMWMyN2YyNmU4IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAxYzI3ZjI2ZTgiIHg9IjczLjgwMDc2NyIgeT0iMTkwLjE5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogOXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNzMuODAwNzY3IiB5PSIyMDQuMDM2ODY5IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA3My44MDA3NjcgMjA0LjAzNjg2OSkiPjIwMjQtMTAtMDI8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAxYzI3ZjI2ZTgiIHg9IjE3Ny42MDY1ODQiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE3Ny42MDY1ODQiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE3Ny42MDY1ODQgMjA0LjAzNjg2OSkiPjIwMjQtMTAtMzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAxYzI3ZjI2ZTgiIHg9IjI4Ni42MDI2OTIiIHk9IjE5MC4xOTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDlweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI4Ni42MDI2OTIiIHk9IjIwNC4wMzY4NjkiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI4Ni42MDI2OTIgMjA0LjAzNjg2OSkiPjIwMjQtMTEtMjk8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTAxYzI3ZjI2ZTgiIHg9IjM5NS41OTg4IiB5PSIxOTAuMTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiA5cHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzOTUuNTk4OCIgeT0iMjA0LjAzNjg2OSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzk1LjU5ODggMjA0LjAzNjg2OSkiPjIwMjQtMTItMzE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfNSI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzNC42OTk3ODMiIHk9IjIxNy43OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzNC42OTk3ODMgMjE3Ljc5NzQxNikiPkRhdGUgwrcgb2JzZXJ2YXRpb24gb3JkZXI8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8cGF0aCBkPSJNIDU3LjcxMDg2NSAxNzcuNzc1ODk1IApMIDQxMS42ODg3MDIgMTc3Ljc3NTg5NSAKIiBjbGlwLXBhdGg9InVybCgjcDUzMjAzZDVmNWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtMWI5NDEwZDc0MiIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMWI5NDEwZDc0MiIgeD0iNTcuNzEwODY1IiB5PSIxNzcuNzc1ODk1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTAuNzEwODY1IiB5PSIxODEuOTU0NjA2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1MC43MTA4NjUgMTgxLjk1NDYwNikiPuKIkjAuNzU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxwYXRoIGQ9Ik0gNTcuNzEwODY1IDE0OS4zOTk0MiAKTCA0MTEuNjg4NzAyIDE0OS4zOTk0MiAKIiBjbGlwLXBhdGg9InVybCgjcDUzMjAzZDVmNWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzgiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20xYjk0MTBkNzQyIiB4PSI1Ny43MTA4NjUiIHk9IjE0OS4zOTk0MiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjUwLjcxMDg2NSIgeT0iMTUzLjU3ODEzMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTAuNzEwODY1IDE1My41NzgxMzEpIj7iiJIwLjUwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8cGF0aCBkPSJNIDU3LjcxMDg2NSAxMjEuMDIyOTQ1IApMIDQxMS42ODg3MDIgMTIxLjAyMjk0NSAKIiBjbGlwLXBhdGg9InVybCgjcDUzMjAzZDVmNWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMWI5NDEwZDc0MiIgeD0iNTcuNzEwODY1IiB5PSIxMjEuMDIyOTQ1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTAuNzEwODY1IiB5PSIxMjUuMjAxNjU2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1MC43MTA4NjUgMTI1LjIwMTY1NikiPuKIkjAuMjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8cGF0aCBkPSJNIDU3LjcxMDg2NSA5Mi42NDY0NyAKTCA0MTEuNjg4NzAyIDkyLjY0NjQ3IAoiIGNsaXAtcGF0aD0idXJsKCNwNTMyMDNkNWY1YSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20xYjk0MTBkNzQyIiB4PSI1Ny43MTA4NjUiIHk9IjkyLjY0NjQ3IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTAuNzEwODY1IiB5PSI5Ni44MjUxODEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDUwLjcxMDg2NSA5Ni44MjUxODEpIj4wLjAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPHBhdGggZD0iTSA1Ny43MTA4NjUgNjQuMjY5OTk1IApMIDQxMS42ODg3MDIgNjQuMjY5OTk1IAoiIGNsaXAtcGF0aD0idXJsKCNwNTMyMDNkNWY1YSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20xYjk0MTBkNzQyIiB4PSI1Ny43MTA4NjUiIHk9IjY0LjI2OTk5NSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI1MC43MTA4NjUiIHk9IjY4LjQ0ODcwNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTAuNzEwODY1IDY4LjQ0ODcwNikiPjAuMjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzYiPgogICAgIDxnIGlkPSJsaW5lMmRfMTUiPgogICAgICA8cGF0aCBkPSJNIDU3LjcxMDg2NSAzNS44OTM1MiAKTCA0MTEuNjg4NzAyIDM1Ljg5MzUyIAoiIGNsaXAtcGF0aD0idXJsKCNwNTMyMDNkNWY1YSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTYiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20xYjk0MTBkNzQyIiB4PSI1Ny43MTA4NjUiIHk9IjM1Ljg5MzUyIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzExIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjUwLjcxMDg2NSIgeT0iNDAuMDcyMjMxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA1MC43MTA4NjUgNDAuMDcyMjMxKSI+MC41MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNyI+CiAgICAgIDxwYXRoIGQ9Ik0gNTcuNzEwODY1IDcuNTE3MDQ1IApMIDQxMS42ODg3MDIgNy41MTcwNDUgCiIgY2xpcC1wYXRoPSJ1cmwoI3A1MzIwM2Q1ZjVhKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xOCI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTFiOTQxMGQ3NDIiIHg9IjU3LjcxMDg2NSIgeT0iNy41MTcwNDUiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNTAuNzEwODY1IiB5PSIxMS42OTU3NTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDUwLjcxMDg2NSAxMS42OTU3NTYpIj4wLjc1PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzEzIj4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMTAuNTk4Njc3IiB5PSI5Ni41OTk2MDkiIHRyYW5zZm9ybT0icm90YXRlKC05MCAxMC41OTg2NzcgOTYuNTk5NjA5KSI+UGVyY2VudGFnZSBwb2ludHM8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xOSI+CiAgICA8cGF0aCBkPSJNIDczLjgwMDc2NyAxMTEuMjEwNDUzIApMIDc4Ljk5MTA1OCAxMDQuODY4Nzc4IApMIDg0LjE4MTM0OCA4NS41NDE5MDkgCkwgODkuMzcxNjM5IDEyMS43NjgzODYgCkwgOTQuNTYxOTMgNTEuNDY0NzE0IApMIDk5Ljc1MjIyMSA5NS4wNTEzMTQgCkwgMTA0Ljk0MjUxMiAxMDUuNzcyNTg2IApMIDExMC4xMzI4MDMgMTQyLjU0MjEzMiAKTCAxMTUuMzIzMDk0IDc5Ljc1Mzc3MSAKTCAxMjAuNTEzMzg0IDk4LjgxNjUyMSAKTCAxMjUuNzAzNjc1IDEwOS4zNTk3MTMgCkwgMTMwLjg5Mzk2NiAxMzYuODc5Nzc0IApMIDEzNi4wODQyNTcgNzYuMDI3MDgxIApMIDE0MS4yNzQ1NDggMTEyLjY3ODU3IApMIDE0Ni40NjQ4MzkgNzIuODg0MTg4IApMIDE1MS42NTUxMyAxMzYuNTcxNTYgCkwgMTU2Ljg0NTQyIDMzLjEwMzkyNSAKTCAxNjIuMDM1NzExIDY0LjI0Nzk0IApMIDE2Ny4yMjYwMDIgMTE0LjM5MTkxMyAKTCAxNzIuNDE2MjkzIDMzLjIzNDgyNSAKTCAxNzcuNjA2NTg0IDEwMy40ODI0NDIgCkwgMTgyLjc5Njg3NSAxMjEuMjcyNDI1IApMIDE4Ny45ODcxNjYgMTA4LjEyNzQxOSAKTCAxOTMuMTc3NDU3IDUxLjU3NjIzMyAKTCAxOTguMzY3NzQ3IDY2LjQxMjM0NyAKTCAyMDMuNTU4MDM4IDE1NC42MDc3OTggCkwgMjA4Ljc0ODMyOSAxNy43MTk0MzcgCkwgMjEzLjkzODYyIDY2LjE4MDk4MiAKTCAyMTkuMTI4OTExIDExMi42NjczNDEgCkwgMjI0LjMxOTIwMiAxMjMuMzc3NTQyIApMIDIyOS41MDk0OTMgMTQ0Ljg2ODQ4MiAKTCAyMzQuNjk5NzgzIDY5LjQwNjQ3NSAKTCAyMzkuODkwMDc0IDE4MS42ODk5NDUgCkwgMjQ1LjA4MDM2NSA3NS4zODk5NDEgCkwgMjUwLjI3MDY1NiA1Ny4yNTE2NzcgCkwgMjU1LjQ2MDk0NyAxMDYuNjExODggCkwgMjYwLjY1MTIzOCAxMDUuNzk4MzQzIApMIDI2NS44NDE1MjkgMTAzLjIyNzkzOSAKTCAyNzEuMDMxODE5IDM2LjQzMzgwMyAKTCAyNzYuMjIyMTEgOTkuNjY3OTQ5IApMIDI4MS40MTI0MDEgMTEyLjQ0NzEyNCAKTCAyODYuNjAyNjkyIDQ3LjQxMTc4NCAKTCAyOTEuNzkyOTgzIDE5LjQwODQ5OCAKTCAyOTYuOTgzMjc0IDEwMS4xODIyNDIgCkwgMzAyLjE3MzU2NSAxOS4yMjYxMTYgCkwgMzA3LjM2Mzg1NiA5MC42NjA4ODggCkwgMzEyLjU1NDE0NiA1Mi4yMDUzMTcgCkwgMzE3Ljc0NDQzNyAxMzYuNzMwOTg5IApMIDMyMi45MzQ3MjggMTA3LjkxMTg1NSAKTCAzMjguMTI1MDE5IDUyLjg4Mjg4NiAKTCAzMzMuMzE1MzEgMTM5LjM2MTc5IApMIDMzOC41MDU2MDEgNjQuMzAxOTc0IApMIDM0My42OTU4OTIgMTEuNTA5Mjc0IApMIDM0OC44ODYxODIgODMuNTMzNzQ5IApMIDM1NC4wNzY0NzMgMTU3LjA1MTI4MyAKTCAzNTkuMjY2NzY0IDE2OS4wNTM4NDkgCkwgMzY0LjQ1NzA1NSAxMDUuODUzMjA0IApMIDM2OS42NDczNDYgODguNjE5NjEyIApMIDM3NC44Mzc2MzcgNTkuMjYwMzg3IApMIDM4MC4wMjc5MjggMTAzLjc1NDkzNiAKTCAzODUuMjE4MjE4IDEzNi45MDc0MjIgCkwgMzkwLjQwODUwOSA5NS42NDYxMyAKTCAzOTUuNTk4OCAxNDEuNjkyNzkgCiIgY2xpcC1wYXRoPSJ1cmwoI3A1MzIwM2Q1ZjVhKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzEyNjY1Mzsgc3Ryb2tlLXdpZHRoOiAxLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgIDxkZWZzPgogICAgIDxwYXRoIGlkPSJtMGQwM2E0MmUwZCIgZD0iTSAwIDIgCkMgMC41MzA0MDYgMiAxLjAzOTE2IDEuNzg5MjY3IDEuNDE0MjE0IDEuNDE0MjE0IApDIDEuNzg5MjY3IDEuMDM5MTYgMiAwLjUzMDQwNiAyIDAgCkMgMiAtMC41MzA0MDYgMS43ODkyNjcgLTEuMDM5MTYgMS40MTQyMTQgLTEuNDE0MjE0IApDIDEuMDM5MTYgLTEuNzg5MjY3IDAuNTMwNDA2IC0yIDAgLTIgCkMgLTAuNTMwNDA2IC0yIC0xLjAzOTE2IC0xLjc4OTI2NyAtMS40MTQyMTQgLTEuNDE0MjE0IApDIC0xLjc4OTI2NyAtMS4wMzkxNiAtMiAtMC41MzA0MDYgLTIgMCAKQyAtMiAwLjUzMDQwNiAtMS43ODkyNjcgMS4wMzkxNiAtMS40MTQyMTQgMS40MTQyMTQgCkMgLTEuMDM5MTYgMS43ODkyNjcgLTAuNTMwNDA2IDIgMCAyIAp6CiIgc3R5bGU9InN0cm9rZTogIzEyNjY1MyIvPgogICAgPC9kZWZzPgogICAgPGcgY2xpcC1wYXRoPSJ1cmwoI3A1MzIwM2Q1ZjVhKSI+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjczLjgwMDc2NyIgeT0iMTExLjIxMDQ1MyIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSI5OS43NTIyMjEiIHk9Ijk1LjA1MTMxNCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSIxMjUuNzAzNjc1IiB5PSIxMDkuMzU5NzEzIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjE1MS42NTUxMyIgeT0iMTM2LjU3MTU2IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjE3Ny42MDY1ODQiIHk9IjEwMy40ODI0NDIiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMGQwM2E0MmUwZCIgeD0iMjAzLjU1ODAzOCIgeT0iMTU0LjYwNzc5OCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSIyMjkuNTA5NDkzIiB5PSIxNDQuODY4NDgyIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjI1NS40NjA5NDciIHk9IjEwNi42MTE4OCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSIyODEuNDEyNDAxIiB5PSIxMTIuNDQ3MTI0IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjMwNy4zNjM4NTYiIHk9IjkwLjY2MDg4OCIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSIzMzMuMzE1MzEiIHk9IjEzOS4zNjE3OSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogIzEyNjY1MyIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20wZDAzYTQyZTBkIiB4PSIzNTkuMjY2NzY0IiB5PSIxNjkuMDUzODQ5IiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjMTI2NjUzIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTBkMDNhNDJlMGQiIHg9IjM4NS4yMTgyMTgiIHk9IjEzNi45MDc0MjIiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICMxMjY2NTMiLz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzIwIj4KICAgIDxwYXRoIGQ9Ik0gNzMuODAwNzY3IDg1Ljg5NzYxNiAKTCA3OC45OTEwNTggODUuMjgzMzg0IApMIDg0LjE4MTM0OCA3My41MDQ4NzggCkwgODkuMzcxNjM5IDEwNC4wMjgwNTEgCkwgOTQuNTYxOTMgNTUuMzQ2ODk2IApMIDk5Ljc1MjIyMSA4Ni4yMzExNzYgCkwgMTA0Ljk0MjUxMiA4OC40NjA2OTMgCkwgMTEwLjEzMjgwMyAxMjIuNzgzMTM0IApMIDExNS4zMjMwOTQgOTEuMTk2MDQzIApMIDEyMC41MTMzODQgMTMwLjc2NDIyIApMIDEyNS43MDM2NzUgMTIxLjQxNTIzOCAKTCAxMzAuODkzOTY2IDg4LjUxMzI4NyAKTCAxMzYuMDg0MjU3IDc0LjIwNDgwNCAKTCAxNDEuMjc0NTQ4IDY4LjM3NjI5MSAKTCAxNDYuNDY0ODM5IDgxLjYwNTU5MyAKTCAxNTEuNjU1MTMgMTM0Ljc3ODY5OCAKTCAxNTYuODQ1NDIgNTIuMTUxNzMxIApMIDE2Mi4wMzU3MTEgNDguNzk0MjExIApMIDE2Ny4yMjYwMDIgMTEyLjU5OTcyOSAKTCAxNzIuNDE2MjkzIDM4LjIzMjU5MiAKTCAxNzcuNjA2NTg0IDEyMy41MTM5NTUgCkwgMTgyLjc5Njg3NSAxMzEuMDUzMjY4IApMIDE4Ny45ODcxNjYgNzEuMDAyMTE1IApMIDE5My4xNzc0NTcgOTcuODE1NDU0IApMIDE5OC4zNjc3NDcgODguMTE2NDQzIApMIDIwMy41NTgwMzggNzcuMDAwNDUzIApMIDIwOC43NDgzMjkgMzguMDgxMjIzIApMIDIxMy45Mzg2MiAxMTQuMTg4MjE1IApMIDIxOS4xMjg5MTEgMTAzLjEwODk3NiAKTCAyMjQuMzE5MjAyIDgzLjgxODI3OSAKTCAyMjkuNTA5NDkzIDEwNC43MTg0MjMgCkwgMjM0LjY5OTc4MyA5Ni4xODQwMDEgCkwgMjM5Ljg5MDA3NCAxNjcuNjc5MjEzIApMIDI0NS4wODAzNjUgNzMuMjM1MjMyIApMIDI1MC4yNzA2NTYgNzAuNjg4MzM4IApMIDI1NS40NjA5NDcgOTguODc1OSAKTCAyNjAuNjUxMjM4IDEwNC43MDkwODIgCkwgMjY1Ljg0MTUyOSAxMDIuODI5ODIzIApMIDI3MS4wMzE4MTkgMTA0Ljk3Nzc1NSAKTCAyNzYuMjIyMTEgOTEuNjM5NTYxIApMIDI4MS40MTI0MDEgMTI1LjYzMTIxMyAKTCAyODYuNjAyNjkyIDc1LjExMjE0IApMIDI5MS43OTI5ODMgMzAuNzAyNTU0IApMIDI5Ni45ODMyNzQgNzQuOTIyMTE1IApMIDMwMi4xNzM1NjUgNTAuNzM4OTcgCkwgMzA3LjM2Mzg1NiAxMDAuMzEwODQxIApMIDMxMi41NTQxNDYgNDQuNjA4NjEyIApMIDMxNy43NDQ0MzcgMTEwLjYxMDA4NCAKTCAzMjIuOTM0NzI4IDk0LjY3OTkwOCAKTCAzMjguMTI1MDE5IDIzLjM3MjQ3OSAKTCAzMzMuMzE1MzEgMTAxLjUwODM0MSAKTCAzMzguNTA1NjAxIDM5LjE2NDYwMiAKTCAzNDMuNjk1ODkyIDIzLjY1MzQzNSAKTCAzNDguODg2MTgyIDk0LjU4MDU2NiAKTCAzNTQuMDc2NDczIDEzNS4zNzAzMzcgCkwgMzU5LjI2Njc2NCAxMjAuODgyMTMzIApMIDM2NC40NTcwNTUgMTE0Ljk3NjI0NSAKTCAzNjkuNjQ3MzQ2IDY3LjA3NjUzNCAKTCAzNzQuODM3NjM3IDc1Ljk5NjUzOCAKTCAzODAuMDI3OTI4IDk3LjcyNTUwOCAKTCAzODUuMjE4MjE4IDExMS40ODc1MzQgCkwgMzkwLjQwODUwOSAxMDUuNTA2OTI1IApMIDM5NS41OTg4IDEyNS43MjM1MjggCiIgY2xpcC1wYXRoPSJ1cmwoI3A1MzIwM2Q1ZjVhKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZS1kYXNoYXJyYXk6IDYuNjYsMi44ODsgc3Ryb2tlLWRhc2hvZmZzZXQ6IDA7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLXdpZHRoOiAxLjgiLz4KICAgIDxkZWZzPgogICAgIDxwYXRoIGlkPSJtMjhlNmI2ODNhYyIgZD0iTSAtMiAyIApMIDIgMiAKTCAyIC0yIApMIC0yIC0yIAp6CiIgc3R5bGU9InN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgPC9kZWZzPgogICAgPGcgY2xpcC1wYXRoPSJ1cmwoI3A1MzIwM2Q1ZjVhKSI+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjczLjgwMDc2NyIgeT0iODUuODk3NjE2IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9Ijk5Ljc1MjIyMSIgeT0iODYuMjMxMTc2IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjEyNS43MDM2NzUiIHk9IjEyMS40MTUyMzgiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjhlNmI2ODNhYyIgeD0iMTUxLjY1NTEzIiB5PSIxMzQuNzc4Njk4IiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjE3Ny42MDY1ODQiIHk9IjEyMy41MTM5NTUiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjhlNmI2ODNhYyIgeD0iMjAzLjU1ODAzOCIgeT0iNzcuMDAwNDUzIiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjIyOS41MDk0OTMiIHk9IjEwNC43MTg0MjMiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjhlNmI2ODNhYyIgeD0iMjU1LjQ2MDk0NyIgeT0iOTguODc1OSIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI20yOGU2YjY4M2FjIiB4PSIyODEuNDEyNDAxIiB5PSIxMjUuNjMxMjEzIiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjMwNy4zNjM4NTYiIHk9IjEwMC4zMTA4NDEiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjhlNmI2ODNhYyIgeD0iMzMzLjMxNTMxIiB5PSIxMDEuNTA4MzQxIiBzdHlsZT0iZmlsbDogI2IwNGQyMTsgc3Ryb2tlOiAjYjA0ZDIxOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbTI4ZTZiNjgzYWMiIHg9IjM1OS4yNjY3NjQiIHk9IjEyMC44ODIxMzMiIHN0eWxlPSJmaWxsOiAjYjA0ZDIxOyBzdHJva2U6ICNiMDRkMjE7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtMjhlNmI2ODNhYyIgeD0iMzg1LjIxODIxOCIgeT0iMTExLjQ4NzUzNCIgc3R5bGU9ImZpbGw6ICNiMDRkMjE7IHN0cm9rZTogI2IwNGQyMTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMjEiPgogICAgPHBhdGggZD0iTSA3My44MDA3NjcgMTE3Ljk1OTMwNiAKTCA3OC45OTEwNTggMTEyLjIzMTg2NCAKTCA4NC4xODEzNDggMTA0LjY4MzUwMiAKTCA4OS4zNzE2MzkgMTEwLjM4NjgwNSAKTCA5NC41NjE5MyA4OC43NjQyODggCkwgOTkuNzUyMjIxIDEwMS40NjY2MDkgCkwgMTA0Ljk0MjUxMiAxMDkuOTU4MzYzIApMIDExMC4xMzI4MDMgMTEyLjQwNTQ2OSAKTCAxMTUuMzIzMDk0IDgxLjIwNDE5OCAKTCAxMjAuNTEzMzg0IDYwLjY5ODc3MiAKTCAxMjUuNzAzNjc1IDgwLjU5MDk0NSAKTCAxMzAuODkzOTY2IDE0MS4wMTI5NTcgCkwgMTM2LjA4NDI1NyA5NC40Njg3NDcgCkwgMTQxLjI3NDU0OCAxMzYuOTQ4NzQ5IApMIDE0Ni40NjQ4MzkgODMuOTI1MDY1IApMIDE1MS42NTUxMyA5NC40MzkzMzIgCkwgMTU2Ljg0NTQyIDczLjU5ODY2NSAKTCAxNjIuMDM1NzExIDEwOC4xMDAxOTkgCkwgMTY3LjIyNjAwMiA5NC40Mzg2NTQgCkwgMTcyLjQxNjI5MyA4Ny42NDg3MDMgCkwgMTc3LjYwNjU4NCA3Mi42MTQ5NTcgCkwgMTgyLjc5Njg3NSA4Mi44NjU2MjggCkwgMTg3Ljk4NzE2NiAxMjkuNzcxNzc0IApMIDE5My4xNzc0NTcgNDYuNDA3MjQ5IApMIDE5OC4zNjc3NDcgNzAuOTQyMzc0IApMIDIwMy41NTgwMzggMTcwLjI1MzgxNSAKTCAyMDguNzQ4MzI5IDcyLjI4NDY4MyAKTCAyMTMuOTM4NjIgNDQuNjM5MjM3IApMIDIxOS4xMjg5MTEgMTAyLjIwNDgzNiAKTCAyMjQuMzE5MjAyIDEzMi4yMDU3MzMgCkwgMjI5LjUwOTQ5MyAxMzIuNzk2NTI5IApMIDIzNC42OTk3ODMgNjUuODY4OTQ0IApMIDIzOS44OTAwNzQgMTA2LjY1NzIwMiAKTCAyNDUuMDgwMzY1IDk0LjgwMTE3OSAKTCAyNTAuMjcwNjU2IDc5LjIwOTgwOSAKTCAyNTUuNDYwOTQ3IDEwMC4zODI0NSAKTCAyNjAuNjUxMjM4IDkzLjczNTczMSAKTCAyNjUuODQxNTI5IDkzLjA0NDU4NiAKTCAyNzEuMDMxODE5IDI0LjEwMjUxOCAKTCAyNzYuMjIyMTEgMTAwLjY3NDg1OCAKTCAyODEuNDEyNDAxIDc5LjQ2MjM4MSAKTCAyODYuNjAyNjkyIDY0Ljk0NjExNCAKTCAyOTEuNzkyOTgzIDgxLjM1MjQxNSAKTCAyOTYuOTgzMjc0IDExOC45MDY1OTcgCkwgMzAyLjE3MzU2NSA2MS4xMzM2MTYgCkwgMzA3LjM2Mzg1NiA4Mi45OTY1MTYgCkwgMzEyLjU1NDE0NiAxMDAuMjQzMTc2IApMIDMxNy43NDQ0MzcgMTE4Ljc2NzM3NSAKTCAzMjIuOTM0NzI4IDEwNS44Nzg0MTcgCkwgMzI4LjEyNTAxOSAxMjIuMTU2ODc3IApMIDMzMy4zMTUzMSAxMzAuNDk5OTE4IApMIDMzOC41MDU2MDEgMTE3Ljc4Mzg0MiAKTCAzNDMuNjk1ODkyIDgwLjUwMjMwOCAKTCAzNDguODg2MTgyIDgxLjU5OTY1MyAKTCAzNTQuMDc2NDczIDExNC4zMjc0MTcgCkwgMzU5LjI2Njc2NCAxNDAuODE4MTg2IApMIDM2NC40NTcwNTUgODMuNTIzNDI5IApMIDM2OS42NDczNDYgMTE0LjE4OTU0OCAKTCAzNzQuODM3NjM3IDc1LjkxMDMxOSAKTCAzODAuMDI3OTI4IDk4LjY3NTg5OCAKTCAzODUuMjE4MjE4IDExOC4wNjYzNTkgCkwgMzkwLjQwODUwOSA4Mi43ODU2NzUgCkwgMzk1LjU5ODggMTA4LjYxNTczMiAKIiBjbGlwLXBhdGg9InVybCgjcDUzMjAzZDVmNWEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlLWRhc2hhcnJheTogMS44LDIuOTc7IHN0cm9rZS1kYXNob2Zmc2V0OiAwOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS13aWR0aDogMS44Ii8+CiAgICA8ZGVmcz4KICAgICA8cGF0aCBpZD0ibWI4MDcxNjQ1ZjEiIGQ9Ik0gMCAtMiAKTCAtMiAyIApMIDIgMiAKegoiIHN0eWxlPSJzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgIDwvZGVmcz4KICAgIDxnIGNsaXAtcGF0aD0idXJsKCNwNTMyMDNkNWY1YSkiPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSI3My44MDA3NjciIHk9IjExNy45NTkzMDYiIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYjgwNzE2NDVmMSIgeD0iOTkuNzUyMjIxIiB5PSIxMDEuNDY2NjA5IiBzdHlsZT0iZmlsbDogIzQ5NWM5Yzsgc3Ryb2tlOiAjNDk1YzljOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbWI4MDcxNjQ1ZjEiIHg9IjEyNS43MDM2NzUiIHk9IjgwLjU5MDk0NSIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSIxNTEuNjU1MTMiIHk9Ijk0LjQzOTMzMiIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSIxNzcuNjA2NTg0IiB5PSI3Mi42MTQ5NTciIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYjgwNzE2NDVmMSIgeD0iMjAzLjU1ODAzOCIgeT0iMTcwLjI1MzgxNSIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSIyMjkuNTA5NDkzIiB5PSIxMzIuNzk2NTI5IiBzdHlsZT0iZmlsbDogIzQ5NWM5Yzsgc3Ryb2tlOiAjNDk1YzljOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbWI4MDcxNjQ1ZjEiIHg9IjI1NS40NjA5NDciIHk9IjEwMC4zODI0NSIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSIyODEuNDEyNDAxIiB5PSI3OS40NjIzODEiIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYjgwNzE2NDVmMSIgeD0iMzA3LjM2Mzg1NiIgeT0iODIuOTk2NTE2IiBzdHlsZT0iZmlsbDogIzQ5NWM5Yzsgc3Ryb2tlOiAjNDk1YzljOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbWI4MDcxNjQ1ZjEiIHg9IjMzMy4zMTUzMSIgeT0iMTMwLjQ5OTkxOCIgc3R5bGU9ImZpbGw6ICM0OTVjOWM7IHN0cm9rZTogIzQ5NWM5Yzsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICAgIDx1c2UgeGxpbms6aHJlZj0iI21iODA3MTY0NWYxIiB4PSIzNTkuMjY2NzY0IiB5PSIxNDAuODE4MTg2IiBzdHlsZT0iZmlsbDogIzQ5NWM5Yzsgc3Ryb2tlOiAjNDk1YzljOyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgICAgPHVzZSB4bGluazpocmVmPSIjbWI4MDcxNjQ1ZjEiIHg9IjM4NS4yMTgyMTgiIHk9IjExOC4wNjYzNTkiIHN0eWxlPSJmaWxsOiAjNDk1YzljOyBzdHJva2U6ICM0OTVjOWM7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDU3LjcxMDg2NSAxOTAuMTk4OTc5IApMIDU3LjcxMDg2NSAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzQiPgogICAgPHBhdGggZD0iTSA1Ny43MTA4NjUgMTkwLjE5ODk3OSAKTCA0MTEuNjg4NzAyIDE5MC4xOTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDUzMjAzZDVmNWEiPgogICA8cmVjdCB4PSI1Ny43MTA4NjUiIHk9IjMuMDAwMjQiIHdpZHRoPSIzNTMuOTc3ODM3IiBoZWlnaHQ9IjE4Ny4xOTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 63 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Price the choice of funds at policy weights"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Selection pp</th>
+      <th>Equity selection pp</th>
+      <th>Bond selection pp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-10-02</td>
+      <td>-0.164</td>
+      <td>0.059</td>
+      <td>-0.223</td>
+    </tr>
+    <tr>
+      <td>2024-10-03</td>
+      <td>-0.108</td>
+      <td>0.065</td>
+      <td>-0.173</td>
+    </tr>
+    <tr>
+      <td>2024-10-04</td>
+      <td>0.063</td>
+      <td>0.169</td>
+      <td>-0.106</td>
+    </tr>
+    <tr>
+      <td>2024-10-07</td>
+      <td>-0.257</td>
+      <td>-0.100</td>
+      <td>-0.156</td>
+    </tr>
+    <tr>
+      <td>2024-10-08</td>
+      <td>0.363</td>
+      <td>0.329</td>
+      <td>0.034</td>
+    </tr>
+    <tr>
+      <td>2024-10-09</td>
+      <td>-0.021</td>
+      <td>0.057</td>
+      <td>-0.078</td>
+    </tr>
+    <tr>
+      <td>2024-10-10</td>
+      <td>-0.116</td>
+      <td>0.037</td>
+      <td>-0.153</td>
+    </tr>
+    <tr>
+      <td>2024-10-11</td>
+      <td>-0.440</td>
+      <td>-0.266</td>
+      <td>-0.174</td>
+    </tr>
+    <tr>
+      <td>2024-10-14</td>
+      <td>0.114</td>
+      <td>0.013</td>
+      <td>0.101</td>
+    </tr>
+    <tr>
+      <td>2024-10-15</td>
+      <td>-0.054</td>
+      <td>-0.336</td>
+      <td>0.281</td>
+    </tr>
+    <tr>
+      <td>2024-10-16</td>
+      <td>-0.147</td>
+      <td>-0.253</td>
+      <td>0.106</td>
+    </tr>
+    <tr>
+      <td>2024-10-17</td>
+      <td>-0.390</td>
+      <td>0.036</td>
+      <td>-0.426</td>
+    </tr>
+    <tr>
+      <td>2024-10-18</td>
+      <td>0.146</td>
+      <td>0.162</td>
+      <td>-0.016</td>
+    </tr>
+    <tr>
+      <td>2024-10-21</td>
+      <td>-0.176</td>
+      <td>0.214</td>
+      <td>-0.390</td>
+    </tr>
+    <tr>
+      <td>2024-10-22</td>
+      <td>0.174</td>
+      <td>0.097</td>
+      <td>0.077</td>
+    </tr>
+    <tr>
+      <td>2024-10-23</td>
+      <td>-0.387</td>
+      <td>-0.371</td>
+      <td>-0.016</td>
+    </tr>
+    <tr>
+      <td>2024-10-24</td>
+      <td>0.525</td>
+      <td>0.357</td>
+      <td>0.168</td>
+    </tr>
+    <tr>
+      <td>2024-10-25</td>
+      <td>0.250</td>
+      <td>0.386</td>
+      <td>-0.136</td>
+    </tr>
+    <tr>
+      <td>2024-10-28</td>
+      <td>-0.192</td>
+      <td>-0.176</td>
+      <td>-0.016</td>
+    </tr>
+    <tr>
+      <td>2024-10-29</td>
+      <td>0.523</td>
+      <td>0.479</td>
+      <td>0.044</td>
+    </tr>
+    <tr>
+      <td>2024-10-30</td>
+      <td>-0.095</td>
+      <td>-0.272</td>
+      <td>0.176</td>
+    </tr>
+    <tr>
+      <td>2024-10-31</td>
+      <td>-0.252</td>
+      <td>-0.338</td>
+      <td>0.086</td>
+    </tr>
+    <tr>
+      <td>2024-11-01</td>
+      <td>-0.136</td>
+      <td>0.191</td>
+      <td>-0.327</td>
+    </tr>
+    <tr>
+      <td>2024-11-04</td>
+      <td>0.362</td>
+      <td>-0.046</td>
+      <td>0.407</td>
+    </tr>
+    <tr>
+      <td>2024-11-05</td>
+      <td>0.231</td>
+      <td>0.040</td>
+      <td>0.191</td>
+    </tr>
+    <tr>
+      <td>2024-11-06</td>
+      <td>-0.546</td>
+      <td>0.138</td>
+      <td>-0.684</td>
+    </tr>
+    <tr>
+      <td>2024-11-07</td>
+      <td>0.660</td>
+      <td>0.481</td>
+      <td>0.179</td>
+    </tr>
+    <tr>
+      <td>2024-11-08</td>
+      <td>0.233</td>
+      <td>-0.190</td>
+      <td>0.423</td>
+    </tr>
+    <tr>
+      <td>2024-11-11</td>
+      <td>-0.176</td>
+      <td>-0.092</td>
+      <td>-0.084</td>
+    </tr>
+    <tr>
+      <td>2024-11-12</td>
+      <td>-0.271</td>
+      <td>0.078</td>
+      <td>-0.349</td>
+    </tr>
+    <tr>
+      <td>2024-11-13</td>
+      <td>-0.460</td>
+      <td>-0.106</td>
+      <td>-0.354</td>
+    </tr>
+    <tr>
+      <td>2024-11-14</td>
+      <td>0.205</td>
+      <td>-0.031</td>
+      <td>0.236</td>
+    </tr>
+    <tr>
+      <td>2024-11-15</td>
+      <td>-0.784</td>
+      <td>-0.661</td>
+      <td>-0.123</td>
+    </tr>
+    <tr>
+      <td>2024-11-18</td>
+      <td>0.152</td>
+      <td>0.171</td>
+      <td>-0.019</td>
+    </tr>
+    <tr>
+      <td>2024-11-19</td>
+      <td>0.312</td>
+      <td>0.193</td>
+      <td>0.118</td>
+    </tr>
+    <tr>
+      <td>2024-11-20</td>
+      <td>-0.123</td>
+      <td>-0.055</td>
+      <td>-0.068</td>
+    </tr>
+    <tr>
+      <td>2024-11-21</td>
+      <td>-0.116</td>
+      <td>-0.106</td>
+      <td>-0.010</td>
+    </tr>
+    <tr>
+      <td>2024-11-22</td>
+      <td>-0.093</td>
+      <td>-0.090</td>
+      <td>-0.004</td>
+    </tr>
+    <tr>
+      <td>2024-11-25</td>
+      <td>0.495</td>
+      <td>-0.109</td>
+      <td>0.604</td>
+    </tr>
+    <tr>
+      <td>2024-11-26</td>
+      <td>-0.062</td>
+      <td>0.009</td>
+      <td>-0.071</td>
+    </tr>
+    <tr>
+      <td>2024-11-27</td>
+      <td>-0.174</td>
+      <td>-0.291</td>
+      <td>0.116</td>
+    </tr>
+    <tr>
+      <td>2024-11-29</td>
+      <td>0.399</td>
+      <td>0.154</td>
+      <td>0.244</td>
+    </tr>
+    <tr>
+      <td>2024-12-02</td>
+      <td>0.645</td>
+      <td>0.546</td>
+      <td>0.100</td>
+    </tr>
+    <tr>
+      <td>2024-12-03</td>
+      <td>-0.075</td>
+      <td>0.156</td>
+      <td>-0.231</td>
+    </tr>
+    <tr>
+      <td>2024-12-04</td>
+      <td>0.647</td>
+      <td>0.369</td>
+      <td>0.278</td>
+    </tr>
+    <tr>
+      <td>2024-12-05</td>
+      <td>0.017</td>
+      <td>-0.068</td>
+      <td>0.085</td>
+    </tr>
+    <tr>
+      <td>2024-12-06</td>
+      <td>0.356</td>
+      <td>0.423</td>
+      <td>-0.067</td>
+    </tr>
+    <tr>
+      <td>2024-12-09</td>
+      <td>-0.388</td>
+      <td>-0.158</td>
+      <td>-0.230</td>
+    </tr>
+    <tr>
+      <td>2024-12-10</td>
+      <td>-0.134</td>
+      <td>-0.018</td>
+      <td>-0.117</td>
+    </tr>
+    <tr>
+      <td>2024-12-11</td>
+      <td>0.350</td>
+      <td>0.610</td>
+      <td>-0.260</td>
+    </tr>
+    <tr>
+      <td>2024-12-12</td>
+      <td>-0.412</td>
+      <td>-0.078</td>
+      <td>-0.333</td>
+    </tr>
+    <tr>
+      <td>2024-12-13</td>
+      <td>0.250</td>
+      <td>0.471</td>
+      <td>-0.221</td>
+    </tr>
+    <tr>
+      <td>2024-12-16</td>
+      <td>0.715</td>
+      <td>0.608</td>
+      <td>0.107</td>
+    </tr>
+    <tr>
+      <td>2024-12-17</td>
+      <td>0.080</td>
+      <td>-0.017</td>
+      <td>0.097</td>
+    </tr>
+    <tr>
+      <td>2024-12-18</td>
+      <td>-0.567</td>
+      <td>-0.376</td>
+      <td>-0.191</td>
+    </tr>
+    <tr>
+      <td>2024-12-19</td>
+      <td>-0.673</td>
+      <td>-0.249</td>
+      <td>-0.424</td>
+    </tr>
+    <tr>
+      <td>2024-12-20</td>
+      <td>-0.116</td>
+      <td>-0.197</td>
+      <td>0.080</td>
+    </tr>
+    <tr>
+      <td>2024-12-23</td>
+      <td>0.035</td>
+      <td>0.225</td>
+      <td>-0.190</td>
+    </tr>
+    <tr>
+      <td>2024-12-24</td>
+      <td>0.294</td>
+      <td>0.147</td>
+      <td>0.147</td>
+    </tr>
+    <tr>
+      <td>2024-12-26</td>
+      <td>-0.098</td>
+      <td>-0.045</td>
+      <td>-0.053</td>
+    </tr>
+    <tr>
+      <td>2024-12-27</td>
+      <td>-0.390</td>
+      <td>-0.166</td>
+      <td>-0.224</td>
+    </tr>
+    <tr>
+      <td>2024-12-30</td>
+      <td>-0.026</td>
+      <td>-0.113</td>
+      <td>0.087</td>
+    </tr>
+    <tr>
+      <td>2024-12-31</td>
+      <td>-0.432</td>
+      <td>-0.291</td>
+      <td>-0.141</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>Use ETF Adj Close for SPY, IEF, QQQ and TLT. Return observations share the same dates; none is forward-filled.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>187_selection_effect.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">FUNDS</span><span class="p">)</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 64 rows × 5 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/187_selection_effect.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>IEF</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-10-01</td>
+      <td>555.794</td>
+      <td>90.583</td>
+      <td>476.448</td>
+      <td>89.766</td>
+    </tr>
+    <tr>
+      <td>2024-10-02</td>
+      <td>556.028</td>
+      <td>90.325</td>
+      <td>477.121</td>
+      <td>89.010</td>
+    </tr>
+    <tr>
+      <td>2024-10-03</td>
+      <td>555.012</td>
+      <td>89.864</td>
+      <td>476.765</td>
+      <td>88.171</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Weight the QQQ-minus-SPY return by 60% and TLT-minus-IEF by 40%. Keep each contribution visible.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>187_selection_effect.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">*</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="mi">40</span> <span class="o">*</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">TLT</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">rows</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"Equity selection pp"</span><span class="p">:</span> <span class="n">e</span><span class="p">,</span> <span class="s2">"Bond selection pp"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"Selection pp"</span><span class="p">:</span> <span class="n">e</span> <span class="o">+</span> <span class="n">f</span><span class="p">}</span>
+    <span class="p">)</span></code></pre></div><details><summary>Trace the Yahoo fields and shared calculations</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>institutional_desk.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">capture</span><span class="p">(</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One completed quarter. No fill across absent fields or market holidays."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2024-10-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"Close"</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">CURVE</span> <span class="k">else</span> <span class="s2">"Adj Close"</span><span class="p">,</span> <span class="n">s</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">}</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">series</span><span class="p">))</span>
+    <span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">symbols</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">FUNDS</span><span class="p">)</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">manager</span> <span class="o">=</span> <span class="mf">0.70</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">+</span> <span class="mf">0.30</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">TLT</span>
+    <span class="n">policy</span> <span class="o">=</span> <span class="mf">0.60</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span> <span class="o">+</span> <span class="mf">0.40</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span>
+    <span class="k">return</span> <span class="n">r</span><span class="p">,</span> <span class="n">manager</span><span class="p">,</span> <span class="n">policy</span></code></pre></div><a class="" href="../examples/institutional_desk.py">Read the pricing, benchmark and cash-flow functions</a></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-12-03T14:15:18+00:00</time>. First 6 of 63 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Equity selection pp</th>
+      <th>Bond selection pp</th>
+      <th>Selection pp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-10-02</td>
+      <td>0.059</td>
+      <td>-0.223</td>
+      <td>-0.164</td>
+    </tr>
+    <tr>
+      <td>2024-10-03</td>
+      <td>0.065</td>
+      <td>-0.173</td>
+      <td>-0.108</td>
+    </tr>
+    <tr>
+      <td>2024-10-04</td>
+      <td>0.169</td>
+      <td>-0.106</td>
+      <td>0.063</td>
+    </tr>
+    <tr>
+      <td>2024-10-07</td>
+      <td>-0.100</td>
+      <td>-0.156</td>
+      <td>-0.257</td>
+    </tr>
+    <tr>
+      <td>2024-10-08</td>
+      <td>0.329</td>
+      <td>0.034</td>
+      <td>0.363</td>
+    </tr>
+    <tr>
+      <td>2024-10-09</td>
+      <td>0.057</td>
+      <td>-0.078</td>
+      <td>-0.021</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> At policy weights the equity substitution adds 0.059 points and the Treasury substitution -0.223 points.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/187_selection_effect.py">187_selection_effect.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>187_selection_effect.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">institutional_desk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">d</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + selection effect"</span><span class="p">,</span> <span class="s2">"Selection pp"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">FUNDS</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="mi">60</span> <span class="o">*</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="mi">40</span> <span class="o">*</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">TLT</span> <span class="o">-</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">rows</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"Equity selection pp"</span><span class="p">:</span> <span class="n">e</span><span class="p">,</span> <span class="s2">"Bond selection pp"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"Selection pp"</span><span class="p">:</span> <span class="n">e</span> <span class="o">+</span> <span class="n">f</span><span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Set QQQ equal to SPY while TLT underperforms IEF. Which contribution survives?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Selection is a return attribution label, not evidence of stock-picking skill: growth and duration exposures differ between these ETFs.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/186_allocation_effect.html">← Price the decision to overweight equity</a><a class="" href="../lessons/188_interaction_effect.html">Next: Who gets credit for sizing a winning pick? →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
