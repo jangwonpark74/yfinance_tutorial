@@ -1,10 +1,9 @@
 """Shared quant price, accounting and resampling conventions. No network on import."""
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-
-import lab
 
 
 def adjusted(*symbols):
@@ -52,11 +51,13 @@ def paired_interval(values, block=5):
     """Circular block-bootstrap percentile interval for a mean of paired differences."""
     x = np.asarray(values, dtype=float)
     if x.ndim != 1 or block < 1 or len(x) < 2 * block or not np.isfinite(x).all():
-        raise ValueError("need finite paired observations and at least two complete blocks")
+        raise ValueError(
+            "need finite paired observations and at least two complete blocks"
+        )
     rng = np.random.default_rng(913)
     starts = rng.integers(len(x), size=(2000, (len(x) + block - 1) // block))
     indices = (starts[:, :, None] + np.arange(block)) % len(x)
-    means = x[indices.reshape(2000, -1)[:, :len(x)]].mean(axis=1)
+    means = x[indices.reshape(2000, -1)[:, : len(x)]].mean(axis=1)
     return np.quantile(means, [0.025, 0.975])
 
 

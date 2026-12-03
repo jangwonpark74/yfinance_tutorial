@@ -3,21 +3,22 @@
 from fractions import Fraction
 from math import floor
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
+from lab import require_session_schedule
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
-import lab
-from lab import require_session_schedule
 
 FIELDS = ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
 X = ["Day bp", "Week bp", "Gap bp", "Range bp", "Vol bp", "Relative volume"]
 Y = "Next session bp"
 FEE_BP = 5.0
 START_USD = 10_000.0
+
+
 def fee_hurdle(fee_bp):
     """Strict gross return threshold in bp for symmetric fees on both notionals."""
     if not 0 <= fee_bp < 10_000:
@@ -160,8 +161,11 @@ def account(days, fractions, fee_bp=FEE_BP, *, comparison_fee_bp=None):
     comparison_fee = None
     if comparison_fee_bp is not None:
         if not np.isfinite(comparison_fee_bp) or not 0 <= comparison_fee_bp < 10_000:
-            raise ValueError("comparison fee must be finite and between zero and 10000 bp, exclusive")
+            raise ValueError(
+                "comparison fee must be finite and between zero and 10000 bp, exclusive"
+            )
         comparison_fee = Fraction(str(comparison_fee_bp)) / 10_000
+
     def whole_shares(cash, weight, limit, fee):
         # Compare exact fee-inclusive costs before flooring, not within a tolerance.
         return (cash * weight) // (limit * (1 + fee))
@@ -177,7 +181,9 @@ def account(days, fractions, fee_bp=FEE_BP, *, comparison_fee_bp=None):
     ):
         limit = floor(prev * 1.02 * 100 + 1e-8) / 100
         if limit <= 0:
-            raise ValueError("signal price is too small for a positive cent-rounded limit")
+            raise ValueError(
+                "signal price is too small for a positive cent-rounded limit"
+            )
         limit_amount, opening_amount, close_amount, allocation = (
             Fraction(str(value)) for value in (limit, opening, close, weight)
         )
@@ -186,22 +192,46 @@ def account(days, fractions, fee_bp=FEE_BP, *, comparison_fee_bp=None):
         shares = requested if fills_at_open else 0
         comparison = ()
         if comparison_fee is not None:
-            comparison = (whole_shares(cash, allocation, limit_amount, comparison_fee)
-                          if fills_at_open else 0,)
+            comparison = (
+                (
+                    whole_shares(cash, allocation, limit_amount, comparison_fee)
+                    if fills_at_open
+                    else 0
+                ),
+            )
         gross = shares * (close_amount - opening_amount)
         costs = shares * (opening_amount + close_amount) * fee
         net = gross - costs
         cash += net
-        records.append((limit, requested, shares, float(gross), float(costs),
-                        float(net), float(cash), *comparison))
-    columns = ["Limit USD", "Requested", "Shares", "Gross USD", "Costs USD",
-               "Net USD", "Equity USD"]
+        records.append(
+            (
+                limit,
+                requested,
+                shares,
+                float(gross),
+                float(costs),
+                float(net),
+                float(cash),
+                *comparison,
+            )
+        )
+    columns = [
+        "Limit USD",
+        "Requested",
+        "Shares",
+        "Gross USD",
+        "Costs USD",
+        "Net USD",
+        "Equity USD",
+    ]
     if comparison_fee is not None:
         columns.append("Comparison fee shares")
     return pd.DataFrame(records, columns=columns, index=days.index)
 
 
-def replay(frame, decide, score_name, *, refit=None, stress=False, expected_sessions=None):
+def replay(
+    frame, decide, score_name, *, refit=None, stress=False, expected_sessions=None
+):
     if expected_sessions is not None:
         require_session_schedule(frame, expected_sessions)
     days = signals(panel(frame), decide, refit)
@@ -236,13 +266,23 @@ def settle(result, *, stress=False):
 
 def account_summary(r):
     """Absolute return, benchmark-relative result and risk for one funded account."""
-    peak = r['Equity USD'].cummax().clip(lower=START_USD)
-    ending, benchmark = r['Equity USD'].iloc[-1], r['Benchmark USD'].iloc[-1]
+    peak = r["Equity USD"].cummax().clip(lower=START_USD)
+    ending, benchmark = r["Equity USD"].iloc[-1], r["Benchmark USD"].iloc[-1]
     filled = r.Shares.gt(0)
-    return {'Ticker': r.Ticker.iloc[0], 'From': r['Trade date'].iloc[0],
-            'Through': r['Trade date'].iloc[-1], 'Sessions': len(r), 'Filled round trips': int(filled.sum()),
-            'Sessions invested %': 100 * filled.mean(),
-            'Starting USD': START_USD, 'Gross USD': r['Gross USD'].sum(), 'Costs USD': r['Costs USD'].sum(),
-            'Net USD': r['Net USD'].sum(), 'Ending USD': ending, 'Net return %': 100 * (ending / START_USD - 1),
-            'Worst drawdown %': 100 * (r['Equity USD'] / peak - 1).min(),
-            'Benchmark ending USD': benchmark, 'Excess vs daily entry pp': 100 * (ending - benchmark) / START_USD}
+    return {
+        "Ticker": r.Ticker.iloc[0],
+        "From": r["Trade date"].iloc[0],
+        "Through": r["Trade date"].iloc[-1],
+        "Sessions": len(r),
+        "Filled round trips": int(filled.sum()),
+        "Sessions invested %": 100 * filled.mean(),
+        "Starting USD": START_USD,
+        "Gross USD": r["Gross USD"].sum(),
+        "Costs USD": r["Costs USD"].sum(),
+        "Net USD": r["Net USD"].sum(),
+        "Ending USD": ending,
+        "Net return %": 100 * (ending / START_USD - 1),
+        "Worst drawdown %": 100 * (r["Equity USD"] / peak - 1).min(),
+        "Benchmark ending USD": benchmark,
+        "Excess vs daily entry pp": 100 * (ending - benchmark) / START_USD,
+    }

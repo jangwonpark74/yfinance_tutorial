@@ -46,12 +46,12 @@ It uses no new signal outcome and makes no claim about realized fills.
 
 import sys
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.cluster import KMeans
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + State payoff", "IWM dated trade ledger", 3)
 TERMS = {
@@ -69,14 +69,18 @@ def decide(train, features):
     cols = ["Vol bp", "Range bp", "Relative volume"]
     training_features = train[cols]
     if len(training_features.drop_duplicates()) < 3:
-        raise ValueError("three-state policy needs at least three distinct training feature vectors")
+        raise ValueError(
+            "three-state policy needs at least three distinct training feature vectors"
+        )
     model = make_pipeline(
         StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=7)
     )
     labels = model.fit_predict(training_features)
     payoffs = train.groupby(labels)[tr.Y].mean()
     if len(payoffs) != 3:
-        raise ValueError("three-state policy needs training members in all three fitted states")
+        raise ValueError(
+            "three-state policy needs training members in all three fitted states"
+        )
     bp = payoffs.loc[model.predict(features[cols])].to_numpy()
     return bp, bp > tr.HURDLE
 
@@ -90,7 +94,9 @@ def state_case():
     returns = pd.Series([-10, -10, -10, 90], index=pd.RangeIndex(1, 5))
     rows = []
     datasets = [("All observations", returns)]
-    datasets.extend((f"Omit session {session}", returns.drop(session)) for session in returns.index)
+    datasets.extend(
+        (f"Omit session {session}", returns.drop(session)) for session in returns.index
+    )
     for name, history in datasets:
         score = history.mean()
         rows.append((name, len(history), score, score > tr.HURDLE))
@@ -99,7 +105,9 @@ def state_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--state-case"]:
-        print(f"Original synthetic teaching data | fixed state assignment | hurdle {tr.HURDLE:.3f} bp")
+        print(
+            f"Original synthetic teaching data | fixed state assignment | hurdle {tr.HURDLE:.3f} bp"
+        )
         print(state_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

@@ -48,9 +48,9 @@ contribution is negative.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = ("yf.download + euler risk", "Decompose portfolio volatility by asset", 3)
@@ -61,8 +61,14 @@ def fetch():
 
 
 def decompose(cov, w):
-    if (w.empty or not w.index.is_unique or not cov.index.is_unique or not cov.columns.is_unique
-            or set(cov.index) != set(w.index) or set(cov.columns) != set(w.index)):
+    if (
+        w.empty
+        or not w.index.is_unique
+        or not cov.index.is_unique
+        or not cov.columns.is_unique
+        or set(cov.index) != set(w.index)
+        or set(cov.columns) != set(w.index)
+    ):
         raise ValueError("need matching unique covariance and weight labels")
     cov = cov.loc[w.index, w.index]
     matrix = cov.to_numpy(dtype=float, na_value=np.nan)
@@ -77,7 +83,9 @@ def decompose(cov, w):
         if np.linalg.eigvalsh((scaled + scaled.T) / 2)[0] < -tolerance:
             raise ValueError("need a positive semidefinite covariance matrix")
         if not np.array_equal(matrix, matrix.T):
-            cov = (cov / 2) + (cov.T / 2)  # Reconcile roundoff before computing marginals.
+            cov = (cov / 2) + (
+                cov.T / 2
+            )  # Reconcile roundoff before computing marginals.
     variance = w @ cov @ w
     if not np.isfinite(variance) or variance <= 0:
         raise ValueError("portfolio volatility must be positive and finite")
@@ -118,19 +126,27 @@ def explore(frame):
 def funded_case():
     """Same fictional annual covariance for every point along the funded trade."""
     w = pd.Series({"A": 0.497, "B": 0.503})
-    cov = pd.DataFrame([[0.04, -0.0396], [-0.0396, 0.04]], index=w.index, columns=w.index)
+    cov = pd.DataFrame(
+        [[0.04, -0.0396], [-0.0396, 0.04]], index=w.index, columns=w.index
+    )
     rows = []
     for step_pp in (0.0, 0.3, 0.6, 1.0):
         weights = w + pd.Series({"A": step_pp / 100, "B": -step_pp / 100})
-        rows.append((step_pp, 100 * weights["A"], 100 * np.sqrt(weights @ cov @ weights)))
-    path = pd.DataFrame(rows, columns=["A purchase pp", "A capital %", "Portfolio vol %"])
+        rows.append(
+            (step_pp, 100 * weights["A"], 100 * np.sqrt(weights @ cov @ weights))
+        )
+    path = pd.DataFrame(
+        rows, columns=["A purchase pp", "A capital %", "Portfolio vol %"]
+    )
     return decompose(cov, w), path
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--funded-case"]:
         exposure, path = funded_case()
-        print("Original synthetic data: annual covariance kept fixed; no transaction costs.")
+        print(
+            "Original synthetic data: annual covariance kept fixed; no transaction costs."
+        )
         print(exposure.to_string(index=False, float_format="{:.6f}".format))
         print()
         print(path.to_string(index=False, float_format="{:.6f}".format))

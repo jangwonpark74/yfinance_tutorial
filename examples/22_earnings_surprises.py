@@ -41,10 +41,10 @@ actuals require reconciliation before scoring.
 
 from numbers import Real
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_earnings_history", "EPS surprise in dollars and percent", 2)
 CLOCKS = ("Consensus observed", "Consensus available", "Decision time", "Release time")
@@ -60,35 +60,45 @@ def fetch():
 
 
 def finite_eps(value):
-    return isinstance(value, Real) and not isinstance(value, bool) and np.isfinite(value)
+    return (
+        isinstance(value, Real) and not isinstance(value, bool) and np.isfinite(value)
+    )
 
 
 def usable_eps(frame):
     """Keep finite EPS and represent a missing column or invalid cell as unknown."""
     fields = frame.reindex(columns=["epsActual", "epsEstimate"])
-    return fields.apply(lambda series: series.where(series.map(finite_eps))).astype(float)
+    return fields.apply(lambda series: series.where(series.map(finite_eps))).astype(
+        float
+    )
 
 
 def select_vintages(frame):
     """Match each retrospective outcome to an estimate knowable before release."""
     if not lab.valid_session_dates(frame["Quarter"]).all():
         raise ValueError("expected ISO quarter-end dates")
-    clocks = pd.DataFrame({name: lab.exchange_times(frame[name], "UTC") for name in CLOCKS})
+    clocks = pd.DataFrame(
+        {name: lab.exchange_times(frame[name], "UTC") for name in CLOCKS}
+    )
     if clocks.isna().any().any():
         raise ValueError("all four archive clocks are required")
     if (clocks["Consensus observed"] > clocks["Consensus available"]).any():
         raise ValueError("consensus cannot be available before it was observed")
     if (clocks["Decision time"] >= clocks["Release time"]).any():
         raise ValueError("decision must precede the release")
-    if clocks.assign(Quarter=frame["Quarter"]).duplicated(
-        ["Quarter", "Consensus observed", "Consensus available"]
-    ).any():
+    if (
+        clocks.assign(Quarter=frame["Quarter"])
+        .duplicated(["Quarter", "Consensus observed", "Consensus available"])
+        .any()
+    ):
         raise ValueError("duplicate consensus vintage")
     frame = frame.assign(**usable_eps(frame))
     rows = []
     for quarter, group in frame.groupby("Quarter"):
         timing = clocks.loc[group.index]
-        if any(timing[name].nunique() != 1 for name in ("Decision time", "Release time")):
+        if any(
+            timing[name].nunique() != 1 for name in ("Decision time", "Release time")
+        ):
             raise ValueError(f"{quarter}: conflicting decision or release times")
         outcomes = group["epsActual"].dropna().unique()
         if len(outcomes) > 1:
@@ -97,7 +107,13 @@ def select_vintages(frame):
         eligible = timing.loc[timing["Consensus available"] <= timing["Decision time"]]
         selected = group.iloc[0].to_dict()
         if eligible.empty:
-            selected.update({"epsEstimate": np.nan, "Consensus observed": None, "Consensus available": None})
+            selected.update(
+                {
+                    "epsEstimate": np.nan,
+                    "Consensus observed": None,
+                    "Consensus available": None,
+                }
+            )
             selected["Vintage status"] = "No consensus available by decision"
         else:
             order = eligible.sort_values(["Consensus observed", "Consensus available"])
@@ -121,8 +137,9 @@ def explore(frame):
     diff = eps["epsActual"] - eps["epsEstimate"]
     base = eps["epsEstimate"].abs()
     return frame.assign(
-        epsActual=eps["epsActual"], epsEstimate=eps["epsEstimate"],
-        **{"EPS surprise": diff, "Surprise %": 100 * diff / base.where(base > 0)}
+        epsActual=eps["epsActual"],
+        epsEstimate=eps["epsEstimate"],
+        **{"EPS surprise": diff, "Surprise %": 100 * diff / base.where(base > 0)},
     )
 
 

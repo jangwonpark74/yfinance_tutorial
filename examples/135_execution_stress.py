@@ -76,16 +76,16 @@ haircuts are counterfactual, not observed quotes, spreads, or fill probabilities
 """
 
 import sys
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from math import sqrt
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
-from sklearn.ensemble import GradientBoostingRegressor
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Cost stress test", "SPY dated trade ledger", 3)
 TERMS = {
@@ -126,12 +126,16 @@ def adverse_marks(days, slippage_bp):
         "Open USD": (1 + rate, ROUND_CEILING),
         "Close USD": (1 - rate, ROUND_FLOOR),
     }
-    return days.assign(**{
-        name: days[name].map(lambda price: float(
-            (Decimal(str(price)) * multiplier).quantize(cent, rounding=rounding)
-        ))
-        for name, (multiplier, rounding) in change.items()
-    })
+    return days.assign(
+        **{
+            name: days[name].map(
+                lambda price: float(
+                    (Decimal(str(price)) * multiplier).quantize(cent, rounding=rounding)
+                )
+            )
+            for name, (multiplier, rounding) in change.items()
+        }
+    )
 
 
 def slippage_audit(frame):
@@ -141,15 +145,32 @@ def slippage_audit(frame):
     for bp in (0, 5, 10, 15):
         marks = adverse_marks(days, bp)
         model = tr.account(marks, days["Allocation"])
-        daily = tr.account(marks, [1.] * len(marks))
+        daily = tr.account(marks, [1.0] * len(marks))
         model_return = 100 * (model["Equity USD"].iloc[-1] / tr.START_USD - 1)
         daily_return = 100 * (daily["Equity USD"].iloc[-1] / tr.START_USD - 1)
-        rows.append((bp, tr.FEE_BP, model.Shares.gt(0).sum(), daily.Shares.gt(0).sum(),
-                     model_return, daily_return, model_return - daily_return))
-    return pd.DataFrame(rows, columns=[
-        "Slippage bp/side", "Fee bp/side", "Strategy fills", "Daily-entry fills",
-        "Strategy net %", "Daily-entry net %", "Excess vs daily entry pp",
-    ])
+        rows.append(
+            (
+                bp,
+                tr.FEE_BP,
+                model.Shares.gt(0).sum(),
+                daily.Shares.gt(0).sum(),
+                model_return,
+                daily_return,
+                model_return - daily_return,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Slippage bp/side",
+            "Fee bp/side",
+            "Strategy fills",
+            "Daily-entry fills",
+            "Strategy net %",
+            "Daily-entry net %",
+            "Excess vs daily entry pp",
+        ],
+    )
 
 
 def size_impact_case():
@@ -162,29 +183,42 @@ def size_impact_case():
     break_even = adv_usd * ((gross_bp - linear_bp) / impact_scale_bp) ** 2
 
     rows = []
-    for label, notional in (("Small", 10_000), ("Break-even", break_even), ("Large", 40_000)):
+    for label, notional in (
+        ("Small", 10_000),
+        ("Break-even", break_even),
+        ("Large", 40_000),
+    ):
         size_to_adv = notional / adv_usd
         impact_bp = impact_scale_bp * sqrt(size_to_adv)
-        gross, linear, impact = (notional * bp / 10_000 for bp in (gross_bp, linear_bp, impact_bp))
-        rows.append({
-            "Case": label,
-            "Order USD": notional,
-            "Size to ADV %": 100 * size_to_adv,
-            "Gross bp": gross_bp,
-            "Linear fee bp": linear_bp,
-            "Impact bp": impact_bp,
-            "Gross USD": gross,
-            "Linear fee USD": linear,
-            "Impact USD": impact,
-            "Net USD": gross - linear - impact,
-        })
+        gross, linear, impact = (
+            notional * bp / 10_000 for bp in (gross_bp, linear_bp, impact_bp)
+        )
+        rows.append(
+            {
+                "Case": label,
+                "Order USD": notional,
+                "Size to ADV %": 100 * size_to_adv,
+                "Gross bp": gross_bp,
+                "Linear fee bp": linear_bp,
+                "Impact bp": impact_bp,
+                "Gross USD": gross,
+                "Linear fee USD": linear,
+                "Impact USD": impact,
+                "Net USD": gross - linear - impact,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def fee_bridge_case():
     """Reconcile higher fees and changed quantities for an identical order policy."""
-    days = pd.DataFrame({"Signal close USD": [97.92, 99.61],
-                         "Open USD": [99.0, 100.0], "Close USD": [100.0, 99.0]})
+    days = pd.DataFrame(
+        {
+            "Signal close USD": [97.92, 99.61],
+            "Open USD": [99.0, 100.0],
+            "Close USD": [100.0, 99.0],
+        }
+    )
     base_fee, stress_fee = tr.FEE_BP, 15.0
     base = tr.account(days, [1, 1], fee_bp=base_fee, comparison_fee_bp=stress_fee)
     stress = tr.account(days, [1, 1], fee_bp=stress_fee)
@@ -192,31 +226,36 @@ def fee_bridge_case():
     stress_cash = stress["Equity USD"].shift(fill_value=tr.START_USD)
     same_cash_shares = base["Comparison fee shares"]
     round_trip = days["Open USD"] + days["Close USD"]
-    stress_per_share = (days["Close USD"] - days["Open USD"]
-                        - round_trip * stress_fee / 10_000)
+    stress_per_share = (
+        days["Close USD"] - days["Open USD"] - round_trip * stress_fee / 10_000
+    )
     rate_effect = -base.Shares * (stress_fee - base_fee) / 10_000 * round_trip
     fee_sizing = (same_cash_shares - base.Shares) * stress_per_share
     cash_path = (stress.Shares - same_cash_shares) * stress_per_share
-    return pd.DataFrame({
-        "Session": [1, 2],
-        "Base starting cash USD": base_cash,
-        "Stress starting cash USD": stress_cash,
-        "Base shares": base.Shares,
-        "Stress-fee shares at base cash": same_cash_shares,
-        "Stress shares": stress.Shares,
-        "Fee-rate effect USD": rate_effect,
-        "Fee sizing effect USD": fee_sizing,
-        "Cash-path effect USD": cash_path,
-        "Net P/L difference USD": stress["Net USD"] - base["Net USD"],
-        "Equity difference USD": stress["Equity USD"] - base["Equity USD"],
-    })
+    return pd.DataFrame(
+        {
+            "Session": [1, 2],
+            "Base starting cash USD": base_cash,
+            "Stress starting cash USD": stress_cash,
+            "Base shares": base.Shares,
+            "Stress-fee shares at base cash": same_cash_shares,
+            "Stress shares": stress.Shares,
+            "Fee-rate effect USD": rate_effect,
+            "Fee sizing effect USD": fee_sizing,
+            "Cash-path effect USD": cash_path,
+            "Net P/L difference USD": stress["Net USD"] - base["Net USD"],
+            "Equity difference USD": stress["Equity USD"] - base["Equity USD"],
+        }
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--slippage-audit"]:
         sys.argv.pop(1)
         if {"--live", "--record"}.intersection(sys.argv[1:]):
-            sys.exit("--slippage-audit is offline; use saved, practice, or custom input.")
+            sys.exit(
+                "--slippage-audit is offline; use saved, practice, or custom input."
+            )
         lab.run(__file__, fetch, slippage_audit)
     elif sys.argv[1:] == ["--impact-case"]:
         print("Synthetic size impact: one full fill; not calibrated to market data.")

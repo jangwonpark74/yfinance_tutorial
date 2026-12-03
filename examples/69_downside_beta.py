@@ -46,9 +46,9 @@ to compare the same paired returns under the conditional and pooled fits.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -64,7 +64,12 @@ def fetch():
 
 def summarize(r):
     rows = []
-    subsets = [("Down", r.SPY < 0), ("Up", r.SPY > 0), ("Flat", r.SPY == 0), ("All", r.SPY.notna())]
+    subsets = [
+        ("Down", r.SPY < 0),
+        ("Up", r.SPY > 0),
+        ("Flat", r.SPY == 0),
+        ("All", r.SPY.notna()),
+    ]
     for name, mask in subsets:
         d = r.loc[mask]
         v = d.SPY.var() if len(d) >= 2 else np.nan
@@ -72,15 +77,21 @@ def summarize(r):
         beta = d.QQQ.cov(d.SPY) / v if len(d) >= 3 and varied and v > 0 else np.nan
         market_mean = d.SPY.mean()
         asset_mean = d.QQQ.mean()
-        rows.append({
-            "Subset": name,
-            "Pairs": len(d),
-            "Beta": beta,
-            "SPY daily SD %": 100 * np.sqrt(v),
-            "SPY mean %": 100 * market_mean,
-            "QQQ mean %": 100 * asset_mean,
-            "Mean return ratio": asset_mean / market_mean if name in {"Down", "Up"} and len(d) else np.nan,
-        })
+        rows.append(
+            {
+                "Subset": name,
+                "Pairs": len(d),
+                "Beta": beta,
+                "SPY daily SD %": 100 * np.sqrt(v),
+                "SPY mean %": 100 * market_mean,
+                "QQQ mean %": 100 * asset_mean,
+                "Mean return ratio": (
+                    asset_mean / market_mean
+                    if name in {"Down", "Up"} and len(d)
+                    else np.nan
+                ),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -90,19 +101,25 @@ def explore(frame):
 
 def pooling_case():
     """Use the usual lab slopes on a fictional tape with different group means."""
-    tape = pd.DataFrame({
-        "SPY": [-0.03, -0.02, -0.01, 0.01, 0.02, 0.03],
-        "QQQ": [0.04, 0.05, 0.06, -0.06, -0.05, -0.04],
-    })
+    tape = pd.DataFrame(
+        {
+            "SPY": [-0.03, -0.02, -0.01, 0.01, 0.02, 0.03],
+            "QQQ": [0.04, 0.05, 0.06, -0.06, -0.05, -0.04],
+        }
+    )
     return tape.mul(100).add_suffix(" synthetic return %"), summarize(tape)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--pooling-case"]:
-        print("Original synthetic data: six paired sessions, not observed SPY or QQQ returns.")
+        print(
+            "Original synthetic data: six paired sessions, not observed SPY or QQQ returns."
+        )
         tape, fits = pooling_case()
         print(tape.to_string(index=False, float_format="{:.2f}".format))
         print()
-        print(fits.to_string(index=False, na_rep="Withheld", float_format="{:.4f}".format))
+        print(
+            fits.to_string(index=False, na_rep="Withheld", float_format="{:.4f}".format)
+        )
     else:
         lab.run(__file__, fetch, explore)

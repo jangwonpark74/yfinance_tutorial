@@ -354,8 +354,18 @@
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p>Read KRED’s KRVKOSPI chart and Naver’s KPI200 closes. An outer join retains dates reported by only one source. The live code checks the named series and fixed-window boundaries rather than substituting an ETF or the broad KOSPI Composite.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>160_vkospi_forward_variance.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
-2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">vol</span><span class="o">.</span><span class="n">kospi200</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div>
+2
+3
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">vol</span><span class="o">.</span><span class="n">kospi200</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span></code></pre></div>
 <details><summary>Preview the input to <code>explore()</code> · 63 rows × 3 columns</summary>
 <p>These are the first 3 rows of the <a class="" href="../samples/160_vkospi_forward_variance.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
@@ -412,33 +422,59 @@
 24
 25
 26
-27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">squared</span> <span class="o">=</span> <span class="n">squared_returns</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s2">"VKOSPI"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
         <span class="n">realized</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">quote</span><span class="p">):</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'no origin quote'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"no origin quote"</span>
         <span class="k">elif</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'beyond sample'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"beyond sample"</span>
         <span class="k">elif</span> <span class="n">end</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'expiry not a scheduled session'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'no expiry close'</span>
-        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">end</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">]):</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'missing expected expiry close'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'no expiry close'</span>
-        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">])</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'missing expected close'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'incomplete price path'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"expiry not a scheduled session"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"no expiry close"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">end</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">]):</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"missing expected expiry close"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"no expiry close"</span>
+        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">])</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"missing expected close"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"incomplete price path"</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'scored'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"scored"</span>
             <span class="n">realized</span> <span class="o">=</span> <span class="p">(</span><span class="mi">365</span> <span class="o">/</span> <span class="mi">30</span><span class="p">)</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'Origin'</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s1">'Expiry'</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s1">'VKOSPI pts'</span><span class="p">:</span> <span class="n">quote</span><span class="p">,</span>
-                     <span class="s1">'Status'</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span> <span class="s1">'Calendar basis'</span><span class="p">:</span> <span class="s1">'Supplied sessions'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'Unverified observed rows'</span><span class="p">,</span>
-                     <span class="s1">'Returns'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s1">'scored'</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                     <span class="s1">'Implied var pt²'</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Realized var pt²'</span><span class="p">:</span> <span class="n">realized</span><span class="p">,</span> <span class="s1">'Realized vol %'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">realized</span><span class="p">),</span>
-                     <span class="s1">'Variance gap pt²'</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">realized</span><span class="p">})</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s1">'Returns'</span><span class="p">:</span> <span class="s1">'Int64'</span><span class="p">})</span></code></pre></div><p><b>Coverage of this replay (63 rows):</b> scored: 26; beyond sample: 21; no expiry close: 16. A missing comparison is not zero.</p><p><a class="" href="../examples/volatility_input.py">Inspect source identifiers, dates and input checks</a></p><p>Method and data definitions: <a class="" href="https://kred.dev/en/series/KRVKOSPI">[25] KRED, published V-KOSPI 200 series (KRVKOSPI)</a> · <a class="" href="https://m.stock.naver.com/domestic/index/KPI200/total">[27] Naver Finance, KOSPI 200 price index (KPI200)</a>.</p></section>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Origin"</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s2">"Expiry"</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s2">"VKOSPI pts"</span><span class="p">:</span> <span class="n">quote</span><span class="p">,</span>
+                <span class="s2">"Status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+                <span class="s2">"Calendar basis"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">"Supplied sessions"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"Unverified observed rows"</span>
+                <span class="p">),</span>
+                <span class="s2">"Returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">"scored"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"Implied var pt²"</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+                <span class="s2">"Realized var pt²"</span><span class="p">:</span> <span class="n">realized</span><span class="p">,</span>
+                <span class="s2">"Realized vol %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">realized</span><span class="p">),</span>
+                <span class="s2">"Variance gap pt²"</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">realized</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s2">"Returns"</span><span class="p">:</span> <span class="s2">"Int64"</span><span class="p">})</span></code></pre></div><p><b>Coverage of this replay (63 rows):</b> scored: 26; beyond sample: 21; no expiry close: 16. A missing comparison is not zero.</p><p><a class="" href="../examples/volatility_input.py">Inspect source identifiers, dates and input checks</a></p><p>Method and data definitions: <a class="" href="https://kred.dev/en/series/KRVKOSPI">[25] KRED, published V-KOSPI 200 series (KRVKOSPI)</a> · <a class="" href="https://m.stock.naver.com/domestic/index/KPI200/total">[27] Naver Finance, KOSPI 200 price index (KPI200)</a>.</p></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED KRED + NAVER SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T23:31:42+00:00</time>. First 6 of 63 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -653,42 +689,86 @@
 118
 119
 120
-121</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">volatility_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vol</span>
 
 <span class="n">DATA_PROVIDER</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">KRED_NAVER</span>
-<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'KRVKOSPI + KPI200 daily closes'</span><span class="p">,</span> <span class="s1">'30-calendar-day implied versus subsequent realized variance'</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"KRVKOSPI + KPI200 daily closes"</span><span class="p">,</span>
+    <span class="s2">"30-calendar-day implied versus subsequent realized variance"</span><span class="p">,</span>
+    <span class="mi">25</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">vol</span><span class="o">.</span><span class="n">kospi200</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">vol</span><span class="o">.</span><span class="n">kospi200</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">if</span> <span class="s1">'Record'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">:</span>
-        <span class="n">panel</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s1">'VKOSPI'</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"Record"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="n">panel</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">"VKOSPI"</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">)</span>
         <span class="n">panel</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">panel</span><span class="p">,</span> <span class="kc">False</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s1">'Record'</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s1">'session'</span><span class="p">,</span> <span class="s1">'observation'</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Record must be session or observation'</span><span class="p">)</span>
-    <span class="n">sessions</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s1">'Record'</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'session'</span><span class="p">)]</span>
-    <span class="k">if</span> <span class="n">sessions</span><span class="p">[[</span><span class="s1">'VKOSPI'</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">]]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'session records must not contain quotes'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Record"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">"session"</span><span class="p">,</span> <span class="s2">"observation"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Record must be session or observation"</span><span class="p">)</span>
+    <span class="n">sessions</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Record"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"session"</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">sessions</span><span class="p">[[</span><span class="s2">"VKOSPI"</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">]]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"session records must not contain quotes"</span><span class="p">)</span>
     <span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">sessions</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">panel</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s1">'Record'</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s1">'observation'</span><span class="p">)],</span> <span class="s1">'VKOSPI'</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">)</span>
+    <span class="n">panel</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Record"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"observation"</span><span class="p">)],</span> <span class="s2">"VKOSPI"</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span>
+    <span class="p">)</span>
     <span class="n">panel</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">panel</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'observation outside supplied session calendar'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observation outside supplied session calendar"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">panel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="kc">True</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">squared_returns</span><span class="p">(</span><span class="n">panel</span><span class="p">):</span>
-    <span class="k">return</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">panel</span><span class="p">[</span><span class="s1">'KOSPI 200'</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">panel</span><span class="p">[</span><span class="s2">"KOSPI 200"</span><span class="p">])</span><span class="o">.</span><span class="n">diff</span><span class="p">())</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">expiry</span><span class="p">):</span>
@@ -699,29 +779,42 @@
     <span class="n">p</span><span class="p">,</span> <span class="n">scheduled</span> <span class="o">=</span> <span class="n">path_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">squared</span> <span class="o">=</span> <span class="n">squared_returns</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s2">"VKOSPI"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">window_returns</span><span class="p">(</span><span class="n">squared</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
         <span class="n">realized</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">quote</span><span class="p">):</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'no origin quote'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"no origin quote"</span>
         <span class="k">elif</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'beyond sample'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"beyond sample"</span>
         <span class="k">elif</span> <span class="n">end</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'expiry not a scheduled session'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'no expiry close'</span>
-        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">end</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">]):</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'missing expected expiry close'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'no expiry close'</span>
-        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="s1">'KOSPI 200'</span><span class="p">])</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'missing expected close'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'incomplete price path'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"expiry not a scheduled session"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"no expiry close"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">end</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">]):</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"missing expected expiry close"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"no expiry close"</span>
+        <span class="k">elif</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">start</span><span class="p">,</span> <span class="s2">"KOSPI 200"</span><span class="p">])</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"missing expected close"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"incomplete price path"</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">status</span> <span class="o">=</span> <span class="s1">'scored'</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="s2">"scored"</span>
             <span class="n">realized</span> <span class="o">=</span> <span class="p">(</span><span class="mi">365</span> <span class="o">/</span> <span class="mi">30</span><span class="p">)</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'Origin'</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s1">'Expiry'</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s1">'VKOSPI pts'</span><span class="p">:</span> <span class="n">quote</span><span class="p">,</span>
-                     <span class="s1">'Status'</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span> <span class="s1">'Calendar basis'</span><span class="p">:</span> <span class="s1">'Supplied sessions'</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s1">'Unverified observed rows'</span><span class="p">,</span>
-                     <span class="s1">'Returns'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s1">'scored'</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                     <span class="s1">'Implied var pt²'</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'Realized var pt²'</span><span class="p">:</span> <span class="n">realized</span><span class="p">,</span> <span class="s1">'Realized vol %'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">realized</span><span class="p">),</span>
-                     <span class="s1">'Variance gap pt²'</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">realized</span><span class="p">})</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s1">'Returns'</span><span class="p">:</span> <span class="s1">'Int64'</span><span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Origin"</span><span class="p">:</span> <span class="n">start</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s2">"Expiry"</span><span class="p">:</span> <span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="s2">"VKOSPI pts"</span><span class="p">:</span> <span class="n">quote</span><span class="p">,</span>
+                <span class="s2">"Status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+                <span class="s2">"Calendar basis"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">"Supplied sessions"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"Unverified observed rows"</span>
+                <span class="p">),</span>
+                <span class="s2">"Returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="s2">"scored"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"Implied var pt²"</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+                <span class="s2">"Realized var pt²"</span><span class="p">:</span> <span class="n">realized</span><span class="p">,</span>
+                <span class="s2">"Realized vol %"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">realized</span><span class="p">),</span>
+                <span class="s2">"Variance gap pt²"</span><span class="p">:</span> <span class="n">quote</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">realized</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">({</span><span class="s2">"Returns"</span><span class="p">:</span> <span class="s2">"Int64"</span><span class="p">})</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">overlap_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">return_date</span><span class="p">):</span>
@@ -749,29 +842,40 @@
         <span class="n">contribution</span> <span class="o">=</span> <span class="p">(</span><span class="mi">365</span> <span class="o">/</span> <span class="mi">30</span><span class="p">)</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">focus</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">share</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">path</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">focus</span><span class="p">]</span> <span class="o">/</span> <span class="n">path</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
-        <span class="s2">"Calendar basis"</span><span class="p">:</span> <span class="s2">"Supplied sessions"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"Unverified observed rows"</span><span class="p">,</span>
-        <span class="s2">"Scored windows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">),</span>
-        <span class="s2">"Min adjacent shared returns"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
-        <span class="s2">"Max adjacent shared returns"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
-        <span class="s2">"Return-disjoint windows"</span><span class="p">:</span> <span class="n">disjoint</span><span class="p">,</span>
-        <span class="s2">"Return date"</span><span class="p">:</span> <span class="n">return_date</span><span class="p">,</span>
-        <span class="s2">"Windows using return"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">focus</span> <span class="ow">in</span> <span class="n">window</span> <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">),</span>
-        <span class="s2">"Focus origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span>
-        <span class="s2">"Return contribution pt²"</span><span class="p">:</span> <span class="n">contribution</span><span class="p">,</span>
-        <span class="s2">"Share of focus variance %"</span><span class="p">:</span> <span class="n">share</span><span class="p">,</span>
-    <span class="p">}])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"Calendar basis"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">"Supplied sessions"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">"Unverified observed rows"</span>
+                <span class="p">),</span>
+                <span class="s2">"Scored windows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">windows</span><span class="p">),</span>
+                <span class="s2">"Min adjacent shared returns"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+                <span class="s2">"Max adjacent shared returns"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span>
+                <span class="s2">"Return-disjoint windows"</span><span class="p">:</span> <span class="n">disjoint</span><span class="p">,</span>
+                <span class="s2">"Return date"</span><span class="p">:</span> <span class="n">return_date</span><span class="p">,</span>
+                <span class="s2">"Windows using return"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">focus</span> <span class="ow">in</span> <span class="n">window</span> <span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">),</span>
+                <span class="s2">"Focus origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span>
+                <span class="s2">"Return contribution pt²"</span><span class="p">:</span> <span class="n">contribution</span><span class="p">,</span>
+                <span class="s2">"Share of focus variance %"</span><span class="p">:</span> <span class="n">share</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--overlap-audit'</span><span class="p">]:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--overlap-audit"</span><span class="p">]:</span>
         <span class="n">audit</span><span class="p">,</span> <span class="n">stamp</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span>
-            <span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span>
-            <span class="k">lambda</span> <span class="n">frame</span><span class="p">:</span> <span class="n">overlap_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s1">'2024-07-10'</span><span class="p">,</span> <span class="n">return_date</span><span class="o">=</span><span class="s1">'2024-08-05'</span><span class="p">),</span>
+            <span class="vm">__file__</span><span class="p">,</span>
+            <span class="n">fetch</span><span class="p">,</span>
+            <span class="k">lambda</span> <span class="n">frame</span><span class="p">:</span> <span class="n">overlap_audit</span><span class="p">(</span>
+                <span class="n">frame</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"2024-07-10"</span><span class="p">,</span> <span class="n">return_date</span><span class="o">=</span><span class="s2">"2024-08-05"</span>
+            <span class="p">),</span>
             <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">stamp</span><span class="si">}</span><span class="s2"> | return reuse is not independent evidence"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s1">'n/a'</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.3f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">audit</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">header</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"n/a"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.3f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Delete the June 4 observation row in the student tape but keep its session row. Which part of the June 3 result remains known? Why does the scheduled closure on June 6 not break the complete case? Compare an exact expiry on a closed day with one whose scheduled close is missing. Then run --overlap-audit to see how often one market move appears in the saved scores.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

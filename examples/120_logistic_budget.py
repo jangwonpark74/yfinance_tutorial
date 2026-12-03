@@ -30,9 +30,9 @@ may fail to reserve even one share. Each synthetic ticket starts with the same c
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import trade_replay as tr
 
 CAPABILITY = ("yf.download + Probability sizing", "MSFT dated trade ledger", 3)
@@ -70,23 +70,26 @@ def budget_case():
         ("Below one share", 0.501, 100.0),
     ):
         fraction = float(cash_fraction(p))
-        prices = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [opening],
-                               "Close USD": [opening]})
+        prices = pd.DataFrame(
+            {"Signal close USD": [100.0], "Open USD": [opening], "Close USD": [opening]}
+        )
         ticket = tr.account(prices, [fraction]).iloc[0]
         budget = tr.START_USD * fraction
         reserved = ticket["Requested"] * ticket["Limit USD"] * (1 + fee)
         spent = ticket["Shares"] * opening * (1 + fee)
-        rows.append({
-            "Case": name,
-            "Budget USD": budget,
-            "Requested": int(ticket["Requested"]),
-            "Filled": int(ticket["Shares"]),
-            "Reserved USD": reserved,
-            "Spent USD": spent,
-            "Spent % of cash": 100 * spent / tr.START_USD,
-            "Rounding USD": budget - reserved,
-            "Released USD": reserved - spent,
-        })
+        rows.append(
+            {
+                "Case": name,
+                "Budget USD": budget,
+                "Requested": int(ticket["Requested"]),
+                "Filled": int(ticket["Shares"]),
+                "Reserved USD": reserved,
+                "Spent USD": spent,
+                "Spent % of cash": 100 * spent / tr.START_USD,
+                "Rounding USD": budget - reserved,
+                "Released USD": reserved - spent,
+            }
+        )
     return pd.DataFrame(rows)
 
 

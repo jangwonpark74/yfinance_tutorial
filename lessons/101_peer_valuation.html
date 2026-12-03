@@ -202,7 +202,10 @@
 41
 42
 43
-44</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+44
+45
+46
+47</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span>
         <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span>
@@ -223,9 +226,12 @@
         <span class="n">others</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">ticker</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
         <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
             <span class="p">(</span><span class="n">others</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
         <span class="p">)</span>
-    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">relative</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">NA</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"string"</span><span class="p">)</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">median</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Within peer range"</span>
@@ -406,11 +412,38 @@
 92
 93
 94
-95</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">equity_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">positive_amount</span><span class="p">,</span> <span class="n">snapshot</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"history + get_earnings_estimate"</span><span class="p">,</span> <span class="s2">"Leave-one-out forward valuation"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -441,9 +474,12 @@
         <span class="n">others</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">ticker</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
         <span class="n">peers</span><span class="p">[</span><span class="n">ticker</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
             <span class="p">(</span><span class="n">others</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">median</span><span class="p">(),</span> <span class="n">others</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">others</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="k">else</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),)</span> <span class="o">*</span> <span class="mi">3</span>
         <span class="p">)</span>
-    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">peers</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">relative</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">NA</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">firms</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"string"</span><span class="p">)</span>
     <span class="n">valid</span> <span class="o">=</span> <span class="n">pe</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">median</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">relative</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Within peer range"</span>
@@ -468,14 +504,22 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">vintage_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Compare the same fictional price snapshot with two EPS availability cutoffs."""</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Ticker"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span> <span class="s2">"Session"</span><span class="p">:</span> <span class="s2">"2025-01-10"</span><span class="p">,</span>
-        <span class="s2">"Horizon"</span><span class="p">:</span> <span class="s2">"+1y"</span><span class="p">,</span> <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"normalized USD"</span><span class="p">,</span>
-        <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mi">300</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">],</span> <span class="s2">"avg"</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Ticker"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span>
+            <span class="s2">"Session"</span><span class="p">:</span> <span class="s2">"2025-01-10"</span><span class="p">,</span>
+            <span class="s2">"Horizon"</span><span class="p">:</span> <span class="s2">"+1y"</span><span class="p">,</span>
+            <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"normalized USD"</span><span class="p">,</span>
+            <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mi">300</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">],</span>
+            <span class="s2">"avg"</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">close_time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2025-01-10T16:00:00-05:00"</span><span class="p">)</span>
     <span class="n">releases</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
-        <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">([</span><span class="s2">"2025-01-10T15:30:00-05:00"</span><span class="p">,</span> <span class="s2">"2025-01-10T16:30:00-05:00"</span><span class="p">])</span>
+        <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">],</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"2025-01-10T15:30:00-05:00"</span><span class="p">,</span> <span class="s2">"2025-01-10T16:30:00-05:00"</span><span class="p">]</span>
+        <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">cutoff</span> <span class="ow">in</span> <span class="p">(</span>
@@ -486,18 +530,36 @@
         <span class="n">estimate</span> <span class="o">=</span> <span class="n">known</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">current</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">avg</span><span class="o">=</span><span class="n">frame</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">Ticker</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s2">"A"</span><span class="p">),</span> <span class="n">estimate</span><span class="p">))</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Ticker"</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span>
-            <span class="n">label</span><span class="p">,</span> <span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">close_time</span><span class="p">),</span>
-            <span class="n">estimate</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Forward P/E"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Other two P/E"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Premium %"</span><span class="p">],</span>
-        <span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"A EPS available at"</span><span class="p">,</span> <span class="s2">"Known at close"</span><span class="p">,</span> <span class="s2">"A EPS USD"</span><span class="p">,</span> <span class="s2">"A P/E"</span><span class="p">,</span> <span class="s2">"Peer midpoint"</span><span class="p">,</span> <span class="s2">"Premium %"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+                <span class="nb">bool</span><span class="p">(</span><span class="n">known</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">close_time</span><span class="p">),</span>
+                <span class="n">estimate</span><span class="p">,</span>
+                <span class="n">result</span><span class="p">[</span><span class="s2">"Forward P/E"</span><span class="p">],</span>
+                <span class="n">result</span><span class="p">[</span><span class="s2">"Other two P/E"</span><span class="p">],</span>
+                <span class="n">result</span><span class="p">[</span><span class="s2">"Premium %"</span><span class="p">],</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">records</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"A EPS available at"</span><span class="p">,</span>
+            <span class="s2">"Known at close"</span><span class="p">,</span>
+            <span class="s2">"A EPS USD"</span><span class="p">,</span>
+            <span class="s2">"A P/E"</span><span class="p">,</span>
+            <span class="s2">"Peer midpoint"</span><span class="p">,</span>
+            <span class="s2">"Premium %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--vintage-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: same 2025-01-10 16:00 New York close and peers."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: same 2025-01-10 16:00 New York close and peers."</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">vintage_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>

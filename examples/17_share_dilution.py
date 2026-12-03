@@ -43,9 +43,9 @@ contract terms, apply its accounting policies or issue any shares.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_income_stmt", "Dilutive share increment", 2)
 
@@ -70,16 +70,20 @@ def explore(frame):
     status = pd.Series("Comparable counts", index=data.index)
     status = status.mask(~available, "Unavailable: missing or invalid count")
     status = status.mask(inverted, "Review diluted below basic")
-    return data.index.to_frame(name="Fiscal end").assign(
-        **{
-            "Basic shares mn": basic / 1e6,
-            "Diluted shares mn": diluted / 1e6,
-            "Extra shares mn": extra / 1e6,
-            "Increment %": 100 * extra / basic,
-            "Fixed-earnings EPS reduction %": 100 * extra / diluted,
-            "Count status": status,
-        }
-    ).reset_index(drop=True)
+    return (
+        data.index.to_frame(name="Fiscal end")
+        .assign(
+            **{
+                "Basic shares mn": basic / 1e6,
+                "Diluted shares mn": diluted / 1e6,
+                "Extra shares mn": extra / 1e6,
+                "Increment %": 100 * extra / basic,
+                "Fixed-earnings EPS reduction %": 100 * extra / diluted,
+                "Count status": status,
+            }
+        )
+        .reset_index(drop=True)
+    )
 
 
 def convertible_case():
@@ -96,13 +100,33 @@ def convertible_case():
         candidate = (earnings + addback) / (shares + additional)
         # Compare exact integer products before dividing or rounding EPS.
         include = addback * shares < earnings * additional
-        rows.append((label, earnings, addback, shares, additional, basic, candidate,
-                     include, candidate if include else basic))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Earnings USD mn", "After-tax add-back USD mn", "Basic shares mn",
-        "Potential shares mn", "Basic EPS USD", "If-converted EPS USD", "Include?",
-        "Illustrative diluted EPS USD",
-    ])
+        rows.append(
+            (
+                label,
+                earnings,
+                addback,
+                shares,
+                additional,
+                basic,
+                candidate,
+                include,
+                candidate if include else basic,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Earnings USD mn",
+            "After-tax add-back USD mn",
+            "Basic shares mn",
+            "Potential shares mn",
+            "Basic EPS USD",
+            "If-converted EPS USD",
+            "Include?",
+            "Illustrative diluted EPS USD",
+        ],
+    )
 
 
 if __name__ == "__main__":

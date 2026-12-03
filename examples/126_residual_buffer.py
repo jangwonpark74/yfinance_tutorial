@@ -42,13 +42,13 @@ promise that a corresponding fraction of future returns will clear the buffer.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Residual buffer", "QQQ dated trade ledger", 3)
 TERMS = {
@@ -93,14 +93,34 @@ def buffer_case():
     for level in (RESIDUAL_LEVEL, 0.95):
         buffer = residual_buffer(errors, level)
         lower = point_bp - buffer
-        rows.append((100 * level, len(errors), point_bp, buffer, lower, 100 * buffered_allocation(lower)))
-    return pd.DataFrame(rows, columns=["Percentile", "Calibration rows", "Point forecast bp",
-                                      "Buffer bp", "Buffered return bp", "Allocation %"])
+        rows.append(
+            (
+                100 * level,
+                len(errors),
+                point_bp,
+                buffer,
+                lower,
+                100 * buffered_allocation(lower),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Percentile",
+            "Calibration rows",
+            "Point forecast bp",
+            "Buffer bp",
+            "Buffered return bp",
+            "Allocation %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--buffer-case"]:
-        print("Original synthetic teaching data | same calibration errors and point forecast")
+        print(
+            "Original synthetic teaching data | same calibration errors and point forecast"
+        )
         print(buffer_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

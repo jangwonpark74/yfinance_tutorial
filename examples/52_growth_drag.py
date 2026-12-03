@@ -48,9 +48,9 @@ not a forecast of typical daily growth.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -85,10 +85,12 @@ def explore(frame):
 
 
 def skew_case():
-    returns = pd.DataFrame({
-        "Large loss": [-0.50, 0.25, 0.25],
-        "Large gain": [0.50, -0.25, -0.25],
-    })
+    returns = pd.DataFrame(
+        {
+            "Large loss": [-0.50, 0.25, 0.25],
+            "Large gain": [0.50, -0.25, -0.25],
+        }
+    )
     rows = growth_metrics(returns).set_index("Asset")
     rows["Variance (decimal returns)"] = returns.var(ddof=0)
     rows["Ending wealth per $1"] = (1 + returns).prod()

@@ -46,69 +46,104 @@ of when a call holder will exercise. The dividend is included in economic
 P/L once earned, not assumed available as cash before payment. The main
 chart still excludes assignment before expiry and all dividends.
 """
+
 import sys
 
+import lab
 import numpy as np
+import option_desk as desk
 import pandas as pd
 
-import lab
-import option_desk as desk
-
-CAPABILITY = ('option_chain + covered call and protective put', 'Collar vs shares and put-only hedge, with wing IV', 2)
+CAPABILITY = (
+    "option_chain + covered call and protective put",
+    "Collar vs shares and put-only hedge, with wing IV",
+    2,
+)
 
 
 def fetch():
-    return desk.capture(targets=(.98, 1.02))
+    return desk.capture(targets=(0.98, 1.02))
 
 
 def explore(frame):
     chain = desk.book(frame)
-    floor, cap = chain.strike(.98), chain.strike(1.02)
-    put, call = chain.leg('put', floor), chain.leg('call', cap)
+    floor, cap = chain.strike(0.98), chain.strike(1.02)
+    put, call = chain.leg("put", floor), chain.leg("call", cap)
     debit = put.ask - call.bid + 2 * desk.FEE / desk.SHARES
     call_net = call.bid - desk.FEE / desk.SHARES
     if abs(call_net) < 1e-12:  # treat floating-point fee equality as zero
         call_net = 0.0
     crossing = cap + call_net if call_net > 0 else np.nan
-    relation = ("One crossing" if call_net > 0
-                else "Tie through call strike" if call_net == 0 else "Put-only always leads")
+    relation = (
+        "One crossing"
+        if call_net > 0
+        else "Tie through call strike" if call_net == 0 else "Put-only always leads"
+    )
     end = desk.settlements(chain.spot, floor, cap, crossing)
     advantage = desk.SHARES * (call_net - np.maximum(end - cap, 0))
     shares = desk.SHARES * (end - chain.spot)
-    return pd.DataFrame({'Scenario spot USD': end, 'Shares P/L USD': shares,
-                         'Put-only P/L USD': shares + desk.SHARES * (np.maximum(floor - end, 0) - put.ask) - desk.FEE,
-                         'Collar P/L USD': desk.SHARES * (np.clip(end, floor, cap) - chain.spot - debit),
-                         'Collar less put-only USD': advantage,
-                         'Equal P/L spot USD': crossing, 'Put-only comparison': relation,
-                         'Net call credit/share': call_net,
-                         'Net hedge debit/share': debit, 'Floor P/L USD': desk.SHARES * (floor - chain.spot - debit),
-                         'Cap P/L USD': desk.SHARES * (cap - chain.spot - debit), 'Put strike USD': floor, 'Call strike USD': cap,
-                         'Put ask/share': put.ask, 'Call bid/share': call.bid, 'Put IV %': put['IV %'], 'Call IV %': call['IV %'],
-                         'Put minus call IV pp': put['IV %'] - call['IV %'], 'Spot USD': chain.spot,
-                         'Chain date': chain.date, 'Expiry': chain.expiry})
+    return pd.DataFrame(
+        {
+            "Scenario spot USD": end,
+            "Shares P/L USD": shares,
+            "Put-only P/L USD": shares
+            + desk.SHARES * (np.maximum(floor - end, 0) - put.ask)
+            - desk.FEE,
+            "Collar P/L USD": desk.SHARES
+            * (np.clip(end, floor, cap) - chain.spot - debit),
+            "Collar less put-only USD": advantage,
+            "Equal P/L spot USD": crossing,
+            "Put-only comparison": relation,
+            "Net call credit/share": call_net,
+            "Net hedge debit/share": debit,
+            "Floor P/L USD": desk.SHARES * (floor - chain.spot - debit),
+            "Cap P/L USD": desk.SHARES * (cap - chain.spot - debit),
+            "Put strike USD": floor,
+            "Call strike USD": cap,
+            "Put ask/share": put.ask,
+            "Call bid/share": call.bid,
+            "Put IV %": put["IV %"],
+            "Call IV %": call["IV %"],
+            "Put minus call IV pp": put["IV %"] - call["IV %"],
+            "Spot USD": chain.spot,
+            "Chain date": chain.date,
+            "Expiry": chain.expiry,
+        }
+    )
 
 
 def assignment_case():
     """Trace two assumed call assignment dates on original fictional inputs."""
-    start, floor, cap, terminal = 100., 95., 105., 106.
+    start, floor, cap, terminal = 100.0, 95.0, 105.0, 106.0
     fees, dividend_per_share = 2 * desk.FEE, 1.20
     delivery_gain = desk.SHARES * (cap - start)
-    put_payoff = desk.SHARES * max(floor - terminal, 0.)
+    put_payoff = desk.SHARES * max(floor - terminal, 0.0)
     rows = []
-    for path, entitled in (("Assigned before ex-date", False), ("Assigned at expiry", True)):
-        dividend = desk.SHARES * dividend_per_share if entitled else 0.
-        rows.append({
-            "Path": path, "Expiry spot USD": terminal, "Delivery strike USD": cap,
-            "Share gain USD": delivery_gain, "Put payoff USD": put_payoff,
-            "Dividend earned USD": dividend, "Entry fees USD": fees,
-            "Economic P/L USD": delivery_gain + put_payoff + dividend - fees,
-        })
+    for path, entitled in (
+        ("Assigned before ex-date", False),
+        ("Assigned at expiry", True),
+    ):
+        dividend = desk.SHARES * dividend_per_share if entitled else 0.0
+        rows.append(
+            {
+                "Path": path,
+                "Expiry spot USD": terminal,
+                "Delivery strike USD": cap,
+                "Share gain USD": delivery_gain,
+                "Put payoff USD": put_payoff,
+                "Dividend earned USD": dividend,
+                "Entry fees USD": fees,
+                "Economic P/L USD": delivery_gain + put_payoff + dividend - fees,
+            }
+        )
     return pd.DataFrame(rows)
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--assignment-case']:
-        print('Original synthetic case | offsetting premiums | conditional assignment paths')
-        print(assignment_case().to_string(index=False, float_format='{:.2f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--assignment-case"]:
+        print(
+            "Original synthetic case | offsetting premiums | conditional assignment paths"
+        )
+        print(assignment_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

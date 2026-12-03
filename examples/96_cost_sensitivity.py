@@ -44,8 +44,8 @@ paying fees can improve wealth.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -98,10 +98,17 @@ def terminal_case():
         gross, net = (100 * (1 + book[col]).prod() for col in ("Gross", "Net"))
         paid, foregone = fee_bridge(book, 100)
         rows.append((label, gross, net, paid, foregone, gross - net))
-    return pd.DataFrame(rows, columns=[
-        "Path", "Gross ending wealth", "Net ending wealth", "Cash fees",
-        "Foregone P&L", "Terminal gap",
-    ])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Path",
+            "Gross ending wealth",
+            "Net ending wealth",
+            "Cash fees",
+            "Foregone P&L",
+            "Terminal gap",
+        ],
+    )
 
 
 if __name__ == "__main__":

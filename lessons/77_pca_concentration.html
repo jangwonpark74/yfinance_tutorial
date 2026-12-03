@@ -307,11 +307,39 @@
 85
 86
 87
-88</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -347,23 +375,47 @@
         <span class="p">(</span><span class="s2">"Exact tie"</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"C/D slightly ahead"</span><span class="p">,</span> <span class="mf">0.600</span><span class="p">,</span> <span class="mf">0.601</span><span class="p">),</span>
     <span class="p">):</span>
-        <span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
-            <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">ab</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
-            <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">cd</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-        <span class="p">])</span>
+        <span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                <span class="p">[</span><span class="n">ab</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+                <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">cd</span><span class="p">],</span>
+                <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
         <span class="n">shares</span><span class="p">,</span> <span class="n">leader</span> <span class="o">=</span> <span class="n">spectrum</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
         <span class="n">eig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
         <span class="n">top_two</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[:,</span> <span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
         <span class="n">projector</span> <span class="o">=</span> <span class="n">top_two</span> <span class="o">@</span> <span class="n">top_two</span><span class="o">.</span><span class="n">T</span>
         <span class="k">if</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">baseline</span> <span class="o">=</span> <span class="n">projector</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">ab</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="n">leader</span><span class="p">,</span> <span class="n">shares</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">shares</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-                     <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span>
-                     <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">projector</span> <span class="o">-</span> <span class="n">baseline</span><span class="p">,</span> <span class="nb">ord</span><span class="o">=</span><span class="s2">"fro"</span><span class="p">)))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"A/B correlation"</span><span class="p">,</span> <span class="s2">"C/D correlation"</span><span class="p">,</span> <span class="s2">"PC1 leads"</span><span class="p">,</span> <span class="s2">"PC1 explained %"</span><span class="p">,</span>
-        <span class="s2">"Top two explained %"</span><span class="p">,</span> <span class="s2">"PC1–PC2 gap"</span><span class="p">,</span> <span class="s2">"PC2–PC3 gap"</span><span class="p">,</span> <span class="s2">"Projector distance"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">ab</span><span class="p">,</span>
+                <span class="n">cd</span><span class="p">,</span>
+                <span class="n">leader</span><span class="p">,</span>
+                <span class="n">shares</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">shares</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span>
+                <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">eig</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">projector</span> <span class="o">-</span> <span class="n">baseline</span><span class="p">,</span> <span class="nb">ord</span><span class="o">=</span><span class="s2">"fro"</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"A/B correlation"</span><span class="p">,</span>
+            <span class="s2">"C/D correlation"</span><span class="p">,</span>
+            <span class="s2">"PC1 leads"</span><span class="p">,</span>
+            <span class="s2">"PC1 explained %"</span><span class="p">,</span>
+            <span class="s2">"Top two explained %"</span><span class="p">,</span>
+            <span class="s2">"PC1–PC2 gap"</span><span class="p">,</span>
+            <span class="s2">"PC2–PC3 gap"</span><span class="p">,</span>
+            <span class="s2">"Projector distance"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
@@ -392,7 +444,11 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--near-tie-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | unit variance and independent pairs"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">near_tie_case</span><span class="p">()</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"No unique PC1"</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">near_tie_case</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"No unique PC1"</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Which asset has the largest absolute coefficient in the first component under each method? Run --near-tie-case to test whether the names are stable when two components explain almost the same amount.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

@@ -136,7 +136,9 @@
 32
 33
 34
-35</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+35
+36
+37</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"y"</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">shift</span><span class="p">()})</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="n">cut</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
@@ -167,7 +169,9 @@
                 <span class="s2">"Outcome start"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                 <span class="s2">"Outcome end"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
                 <span class="s2">"Frozen benchmark bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">baseline</span><span class="p">,</span>
-                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -298,11 +302,28 @@
 79
 80
 81
-82</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -347,7 +368,9 @@
                 <span class="s2">"Outcome start"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
                 <span class="s2">"Outcome end"</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
                 <span class="s2">"Frozen benchmark bp"</span><span class="p">:</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">baseline</span><span class="p">,</span>
-                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                <span class="s2">"Hindsight-centered R2"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="mi">1</span> <span class="o">-</span> <span class="n">sse</span> <span class="o">/</span> <span class="n">hindsight</span> <span class="k">if</span> <span class="n">hindsight</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -365,14 +388,29 @@
     <span class="n">leverage</span> <span class="o">=</span> <span class="n">q_basis</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">q_basis</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">actual</span> <span class="o">=</span> <span class="n">outcomes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">fitted</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"Fit first three"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">actual</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">forecast</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"Fit all four (hindsight)"</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">actual</span><span class="p">,</span> <span class="n">fitted</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">leverage</span><span class="p">,</span>
-         <span class="n">residual</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">leverage</span><span class="p">)),</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Fit"</span><span class="p">,</span> <span class="s2">"Saw last outcome?"</span><span class="p">,</span> <span class="s2">"Actual bp"</span><span class="p">,</span> <span class="s2">"Prediction bp"</span><span class="p">,</span>
-        <span class="s2">"Actual minus prediction bp"</span><span class="p">,</span> <span class="s2">"In-fit leverage"</span><span class="p">,</span> <span class="s2">"Deletion error bp"</span><span class="p">,</span>
-    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span><span class="s2">"Fit first three"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">actual</span><span class="p">,</span> <span class="n">forecast</span><span class="p">,</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">forecast</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"Fit all four (hindsight)"</span><span class="p">,</span>
+                <span class="kc">True</span><span class="p">,</span>
+                <span class="n">actual</span><span class="p">,</span>
+                <span class="n">fitted</span><span class="p">,</span>
+                <span class="n">residual</span><span class="p">,</span>
+                <span class="n">leverage</span><span class="p">,</span>
+                <span class="n">residual</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">leverage</span><span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Fit"</span><span class="p">,</span>
+            <span class="s2">"Saw last outcome?"</span><span class="p">,</span>
+            <span class="s2">"Actual bp"</span><span class="p">,</span>
+            <span class="s2">"Prediction bp"</span><span class="p">,</span>
+            <span class="s2">"Actual minus prediction bp"</span><span class="p">,</span>
+            <span class="s2">"In-fit leverage"</span><span class="p">,</span>
+            <span class="s2">"Deletion error bp"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

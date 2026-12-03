@@ -33,9 +33,9 @@ to compare the same two synthetic funds and end date.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + rebasing", "Common-base index paths", 3)
 
@@ -67,21 +67,31 @@ def explore(frame):
 
 def anchor_case():
     """Keep both prices and the end date fixed; move only the report start."""
-    prices = pd.DataFrame({
-        "Date": ["2025-02-03", "2025-02-04", "2025-02-05"],
-        "Fund A": [100, 125, 120],
-        "Fund B": [50, 50, 55],
-    })
+    prices = pd.DataFrame(
+        {
+            "Date": ["2025-02-03", "2025-02-04", "2025-02-05"],
+            "Fund A": [100, 125, 120],
+            "Fund B": [50, 50, 55],
+        }
+    )
     rows = []
     for window in (prices, prices.iloc[1:]):
         path = explore(window)
         end = path.iloc[-1]
         a, b = end["Fund A index"] - 100, end["Fund B index"] - 100
-        rows.append((path["Date"].iloc[0], end["Date"], a, b,
-                     "Fund A" if a > b else "Fund B"))
-    return pd.DataFrame(rows, columns=[
-        "Start date", "End date", "Fund A return %", "Fund B return %", "Leader",
-    ])
+        rows.append(
+            (path["Date"].iloc[0], end["Date"], a, b, "Fund A" if a > b else "Fund B")
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Start date",
+            "End date",
+            "Fund A return %",
+            "Fund B return %",
+            "Leader",
+        ],
+    )
 
 
 if __name__ == "__main__":

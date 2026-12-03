@@ -58,9 +58,9 @@ single fictional feed and does not model quote staleness or authorize a trade.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + FX cross", "Indicative USD translation", 3)
 
@@ -92,36 +92,50 @@ def explore(frame):
 
 def dividend_fx_case():
     """Translate the same fictional cash entitlement at two valuation marks."""
-    rows = pd.DataFrame({
-        "Case": ["Stronger won at payment", "Weaker won at payment", "Missing FX at payment"],
-        "Dividend KRW": 1400,
-        "Ex-date KRW per USD": 1400,
-        "Payment-date KRW per USD": [1250, 1600, None],
-    })
-    rows["Ex-date value USD"] = translated_usd(rows["Dividend KRW"], rows["Ex-date KRW per USD"])
-    rows["Payment value USD"] = translated_usd(rows["Dividend KRW"], rows["Payment-date KRW per USD"])
+    rows = pd.DataFrame(
+        {
+            "Case": [
+                "Stronger won at payment",
+                "Weaker won at payment",
+                "Missing FX at payment",
+            ],
+            "Dividend KRW": 1400,
+            "Ex-date KRW per USD": 1400,
+            "Payment-date KRW per USD": [1250, 1600, None],
+        }
+    )
+    rows["Ex-date value USD"] = translated_usd(
+        rows["Dividend KRW"], rows["Ex-date KRW per USD"]
+    )
+    rows["Payment value USD"] = translated_usd(
+        rows["Dividend KRW"], rows["Payment-date KRW per USD"]
+    )
     rows["FX revaluation USD"] = rows["Payment value USD"] - rows["Ex-date value USD"]
     return rows
 
 
 def return_case():
     """Return two synchronized synthetic marks and an exact base-currency bridge."""
-    marks = pd.DataFrame({
-        "Mark": ["Start", "End"],
-        "Close KRW": [70000, 73500],
-        "KRW per USD": [1400, 1500],
-    })
+    marks = pd.DataFrame(
+        {
+            "Mark": ["Start", "End"],
+            "Close KRW": [70000, 73500],
+            "KRW per USD": [1400, 1500],
+        }
+    )
     marks["Value USD"] = translated_usd(marks["Close KRW"], marks["KRW per USD"])
     start, end = marks.iloc[0], marks.iloc[1]
     local = end["Close KRW"] / start["Close KRW"] - 1
     currency = start["KRW per USD"] / end["KRW per USD"] - 1
-    bridge = pd.Series({
-        "Local price contribution pp": 100 * local,
-        "Currency contribution pp": 100 * currency,
-        "Interaction contribution pp": 100 * local * currency,
-        "Additive approximation %": 100 * (local + currency),
-        "USD price return %": 100 * (end["Value USD"] / start["Value USD"] - 1),
-    })
+    bridge = pd.Series(
+        {
+            "Local price contribution pp": 100 * local,
+            "Currency contribution pp": 100 * currency,
+            "Interaction contribution pp": 100 * local * currency,
+            "Additive approximation %": 100 * (local + currency),
+            "USD price return %": 100 * (end["Value USD"] / start["Value USD"] - 1),
+        }
+    )
     return marks, bridge
 
 
@@ -130,25 +144,50 @@ def cutoff_mark(won, quotes, cutoff):
     quote_time = lab.exchange_times(quotes["Quote time"], "Asia/Seoul")
     received = lab.exchange_times(quotes["Received at"], "Asia/Seoul")
     limit = lab.exchange_times(pd.Series([cutoff]), "Asia/Seoul").iloc[0]
-    if (pd.isna(limit) or quote_time.isna().any() or received.isna().any()
-            or not quote_time.is_unique or received.lt(quote_time).any()):
-        raise ValueError("need a dated cutoff and unique FX quotes with receipt no earlier than quote")
+    if (
+        pd.isna(limit)
+        or quote_time.isna().any()
+        or received.isna().any()
+        or not quote_time.is_unique
+        or received.lt(quote_time).any()
+    ):
+        raise ValueError(
+            "need a dated cutoff and unique FX quotes with receipt no earlier than quote"
+        )
     eligible = quotes.assign(**{"Quote time": quote_time, "Received at": received})
-    eligible = eligible.loc[received.le(limit) & lab.usable_prices(quotes["KRW per USD"]).notna()]
+    eligible = eligible.loc[
+        received.le(limit) & lab.usable_prices(quotes["KRW per USD"]).notna()
+    ]
     if eligible.empty:
-        return pd.Series({"Quote time": pd.NaT, "Received at": pd.NaT,
-                          "KRW per USD": float("nan"), "Indicative USD": float("nan")})
+        return pd.Series(
+            {
+                "Quote time": pd.NaT,
+                "Received at": pd.NaT,
+                "KRW per USD": float("nan"),
+                "Indicative USD": float("nan"),
+            }
+        )
     mark = eligible.sort_values("Quote time").iloc[-1].copy()
     mark["Indicative USD"] = won / mark["KRW per USD"]
     return mark
 
 
 def cutoff_case():
-    quotes = pd.DataFrame({
-        "Quote time": ["2025-02-12T15:20+09:00", "2025-02-12T15:29+09:00", "2025-02-12T23:00+09:00"],
-        "Received at": ["2025-02-12T15:21+09:00", "2025-02-12T15:31+09:00", "2025-02-12T23:01+09:00"],
-        "KRW per USD": [1400, 1500, 1250],
-    })
+    quotes = pd.DataFrame(
+        {
+            "Quote time": [
+                "2025-02-12T15:20+09:00",
+                "2025-02-12T15:29+09:00",
+                "2025-02-12T23:00+09:00",
+            ],
+            "Received at": [
+                "2025-02-12T15:21+09:00",
+                "2025-02-12T15:31+09:00",
+                "2025-02-12T23:01+09:00",
+            ],
+            "KRW per USD": [1400, 1500, 1250],
+        }
+    )
     cutoffs = ["2025-02-12T15:30+09:00", "2025-02-12T23:01+09:00"]
     marks = pd.DataFrame([cutoff_mark(70_000, quotes, cutoff) for cutoff in cutoffs])
     marks.insert(0, "Reporting cutoff", cutoffs)
@@ -157,7 +196,9 @@ def cutoff_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--dividend-fx-case"]:
-        print(dividend_fx_case().to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+        print(
+            dividend_fx_case().to_string(index=False, float_format=lambda x: f"{x:.4f}")
+        )
     elif sys.argv[1:] == ["--return-case"]:
         print("Original synthetic data: a local price gain, measured in dollars.")
         marks, bridge = return_case()

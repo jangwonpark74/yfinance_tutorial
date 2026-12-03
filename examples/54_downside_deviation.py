@@ -55,9 +55,9 @@ to compare both denominators and the reported Sortino.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -78,7 +78,10 @@ POSITIVE_ANNUAL_HURDLE = 0.05
 def downside_stats(returns, annual_hurdle):
     if not np.isfinite(annual_hurdle) or annual_hurdle <= -1:
         raise ValueError("annual hurdle must be finite and above -100%")
-    if returns.empty or not np.isfinite(returns.to_numpy(dtype=float, na_value=np.nan)).all():
+    if (
+        returns.empty
+        or not np.isfinite(returns.to_numpy(dtype=float, na_value=np.nan)).all()
+    ):
         raise ValueError("downside comparison needs a complete finite return panel")
     daily_hurdle = np.expm1(np.log1p(annual_hurdle) / SESSIONS_PER_YEAR)
     excess = returns - daily_hurdle
@@ -105,21 +108,27 @@ def explore(frame):
 
 def frequency_case():
     """Keep mean return fixed while changing shortfall frequency and severity."""
-    returns = pd.DataFrame({
-        "A": [-0.04] + [0.12 / 7] * 7,
-        "B": [-0.03, 0.05] * 4,
-    })
+    returns = pd.DataFrame(
+        {
+            "A": [-0.04] + [0.12 / 7] * 7,
+            "B": [-0.03, 0.05] * 4,
+        }
+    )
     below = returns.lt(0)
     conditional = np.sqrt(returns.where(below).pow(2).mean())
     _, annual_downside, sortino = downside_stats(returns, 0)
-    return pd.DataFrame({
-        "Mean session return %": 100 * returns.mean(),
-        "Shortfall sessions": below.sum(),
-        "Shortfall-only RMS %": 100 * conditional,
-        "All-session downside %": 100 * annual_downside / np.sqrt(SESSIONS_PER_YEAR),
-        "Worst session %": 100 * returns.min(),
-        "Annualized Sortino (zero target)": sortino,
-    }).rename_axis("Synthetic path")
+    return pd.DataFrame(
+        {
+            "Mean session return %": 100 * returns.mean(),
+            "Shortfall sessions": below.sum(),
+            "Shortfall-only RMS %": 100 * conditional,
+            "All-session downside %": 100
+            * annual_downside
+            / np.sqrt(SESSIONS_PER_YEAR),
+            "Worst session %": 100 * returns.min(),
+            "Annualized Sortino (zero target)": sortino,
+        }
+    ).rename_axis("Synthetic path")
 
 
 if __name__ == "__main__":

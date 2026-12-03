@@ -22,9 +22,9 @@ two-year increase one year's growth just because a row is missing. A changed fis
 February 29 without an exact prior-year match leaves the rate blank under this rule.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_income_stmt", "Fiscal sales & YoY growth", 2)
 
@@ -42,16 +42,22 @@ def explore(frame):
     # Match the date label literally; a calendar offset would clamp February 29.
     prior_labels = pd.Index([f"{int(day[:4]) - 1:04d}{day[4:]}" for day in sales.index])
     previous = sales.reindex(prior_labels).set_axis(sales.index)
-    matched = pd.Series(prior_labels, index=sales.index).where(prior_labels.isin(sales.index))
-    return sales.index.to_frame(name="Fiscal end").assign(
-        **{
-            "Sales USD bn": sales / 1e9,
-            "Prior fiscal end": matched,
-            "Prior sales USD bn": previous / 1e9,
-            "YoY sales change USD bn": (sales - previous) / 1e9,
-            "YoY %": 100 * (sales / previous.where(previous > 0) - 1),
-        }
-    ).reset_index(drop=True)
+    matched = pd.Series(prior_labels, index=sales.index).where(
+        prior_labels.isin(sales.index)
+    )
+    return (
+        sales.index.to_frame(name="Fiscal end")
+        .assign(
+            **{
+                "Sales USD bn": sales / 1e9,
+                "Prior fiscal end": matched,
+                "Prior sales USD bn": previous / 1e9,
+                "YoY sales change USD bn": (sales - previous) / 1e9,
+                "YoY %": 100 * (sales / previous.where(previous > 0) - 1),
+            }
+        )
+        .reset_index(drop=True)
+    )
 
 
 if __name__ == "__main__":

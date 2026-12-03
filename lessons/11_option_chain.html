@@ -84,7 +84,9 @@
 13
 14
 15
-16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+16
+17
+18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
     <span class="n">stock</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
     <span class="n">expiries</span> <span class="o">=</span> <span class="n">stock</span><span class="o">.</span><span class="n">options</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">expiries</span><span class="p">:</span>
@@ -99,7 +101,9 @@
     <span class="k">if</span> <span class="n">strikes</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no valid call strikes for </span><span class="si">{</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">nearest</span> <span class="o">=</span> <span class="p">(</span><span class="n">strikes</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">nsmallest</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">index</span>
-    <span class="k">return</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">strike</span><span class="o">=</span><span class="n">strikes</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nearest</span><span class="p">]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Expiry</span><span class="o">=</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Spot</span><span class="o">=</span><span class="n">spot</span><span class="p">)</span></code></pre></div>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">strike</span><span class="o">=</span><span class="n">strikes</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nearest</span><span class="p">]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Expiry</span><span class="o">=</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Spot</span><span class="o">=</span><span class="n">spot</span><span class="p">)</span>
+    <span class="p">)</span></code></pre></div>
 <details><summary>Preview the input to <code>explore()</code> · 5 rows × 7 columns</summary>
 <p>These are the first 3 rows of the <a class="" href="../samples/11_option_chain.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
@@ -302,11 +306,20 @@
 61
 62
 63
-64</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span><span class="p">,</span> <span class="n">numeric_field</span>
 
 
@@ -325,7 +338,9 @@
     <span class="k">if</span> <span class="n">strikes</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no valid call strikes for </span><span class="si">{</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">nearest</span> <span class="o">=</span> <span class="p">(</span><span class="n">strikes</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">nsmallest</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">index</span>
-    <span class="k">return</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">strike</span><span class="o">=</span><span class="n">strikes</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nearest</span><span class="p">]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Expiry</span><span class="o">=</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Spot</span><span class="o">=</span><span class="n">spot</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">strike</span><span class="o">=</span><span class="n">strikes</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">nearest</span><span class="p">]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Expiry</span><span class="o">=</span><span class="n">expiries</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Spot</span><span class="o">=</span><span class="n">spot</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
@@ -341,18 +356,22 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">intrinsic_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Audit three hypothetical marks for the same immediately exercisable call."""</span>
-    <span class="n">chain</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Mid below intrinsic"</span><span class="p">,</span> <span class="s2">"Stale underlying"</span><span class="p">,</span> <span class="s2">"Ask below intrinsic"</span><span class="p">],</span>
-        <span class="s2">"strike"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span>
-        <span class="s2">"bid"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"ask"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
-        <span class="s2">"Spot"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
-        <span class="s2">"Synchronized"</span><span class="p">:</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span>
-        <span class="s2">"impliedVolatility"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="n">chain</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Mid below intrinsic"</span><span class="p">,</span> <span class="s2">"Stale underlying"</span><span class="p">,</span> <span class="s2">"Ask below intrinsic"</span><span class="p">],</span>
+            <span class="s2">"strike"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span>
+            <span class="s2">"bid"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="s2">"ask"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+            <span class="s2">"Spot"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span>
+            <span class="s2">"Synchronized"</span><span class="p">:</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span>
+            <span class="s2">"impliedVolatility"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">chain</span><span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Marked intrinsic USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">])</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid less marked intrinsic USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Marked intrinsic USD"</span><span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid less marked intrinsic USD"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Marked intrinsic USD"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Ask less marked intrinsic USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"ask"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Marked intrinsic USD"</span><span class="p">]</span>
     <span class="n">comparable</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Synchronized"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Mid USD"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Usable ask gap USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Ask less marked intrinsic USD"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">comparable</span><span class="p">)</span>
@@ -362,8 +381,11 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--intrinsic-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: compare midpoint and offer to intrinsic value."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">intrinsic_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                                         <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">intrinsic_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare bid, ask and midpoint. Which columns would stop you from mistaking this snapshot for an executable trading price?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

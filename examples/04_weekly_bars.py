@@ -58,9 +58,9 @@ availability assumption. Date labels alone cannot recover arrival times.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -73,7 +73,9 @@ def fetch():
 def clean_daily_fields(daily):
     """Treat unusable fields as blank without removing their session rows."""
     price_fields = ["Open", "High", "Low", "Close"]
-    prices = lab.usable_prices(daily[price_fields].apply(pd.to_numeric, errors="coerce"))
+    prices = lab.usable_prices(
+        daily[price_fields].apply(pd.to_numeric, errors="coerce")
+    )
     high, low = prices["High"], prices["Low"]
     endpoints = prices[["Open", "Close"]]
     below_low = endpoints.lt(low, axis=0).any(axis=1)
@@ -91,13 +93,15 @@ def explore(frame, expected=None):
     daily = clean_daily_fields(lab.daily_panel(frame))
     daily.index = pd.to_datetime(daily.index)
     weeks = daily.resample("W-FRI")
-    weekly = weeks.agg({
-        "Open": "first",
-        "High": "max",
-        "Low": "min",
-        "Close": "last",
-        "Volume": "sum",
-    })
+    weekly = weeks.agg(
+        {
+            "Open": "first",
+            "High": "max",
+            "Low": "min",
+            "Close": "last",
+            "Volume": "sum",
+        }
+    )
 
     session_count = weeks.size()
     # These aggregations skip blank values. Keep a field only if every daily row supplies it.
@@ -128,21 +132,38 @@ def audit_schedule(frame, expected):
     observed.index = observed.index.strftime("%Y-%m-%d")
     weekly["Sessions"] = weekly["Week ending"].map(observed)
     complete = weekly["Sessions"].eq(weekly["Expected sessions"])
-    weekly["Session coverage"] = complete.map({
-        True: "Complete dates",
-        False: "Missing scheduled bar",
-    })
+    weekly["Session coverage"] = complete.map(
+        {
+            True: "Complete dates",
+            False: "Missing scheduled bar",
+        }
+    )
     return weekly
 
 
 def coverage_fixture():
     schedule = [
-        "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08",
-        "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16",
+        "2026-01-05",
+        "2026-01-06",
+        "2026-01-07",
+        "2026-01-08",
+        "2026-01-12",
+        "2026-01-13",
+        "2026-01-14",
+        "2026-01-15",
+        "2026-01-16",
     ]
     dates = [date for date in schedule if date != "2026-01-14"]
-    bars = pd.DataFrame({"Date": dates, "Open": 100, "High": 103,
-                         "Low": 99, "Close": 102, "Volume": 100})
+    bars = pd.DataFrame(
+        {
+            "Date": dates,
+            "Open": 100,
+            "High": 103,
+            "Low": 99,
+            "Close": 102,
+            "Volume": 100,
+        }
+    )
     return bars, schedule
 
 
@@ -150,11 +171,19 @@ def availability_case():
     bars, schedule = coverage_fixture()
     schedule = schedule[:4]
     bars = bars.loc[bars["Date"].isin(schedule)].copy()
-    bars.loc[bars["Date"].eq(schedule[-1]), ["High", "Close", "Volume"]] = [105, 104, 150]
+    bars.loc[bars["Date"].eq(schedule[-1]), ["High", "Close", "Volume"]] = [
+        105,
+        104,
+        150,
+    ]
     scheduled_close = pd.Timestamp("2026-01-08 18:00", tz="UTC")
     bars["Arrived"] = pd.to_datetime(bars["Date"] + " 18:04", utc=True)
     rows = []
-    for as_of in (scheduled_close - pd.Timedelta(minutes=1), scheduled_close, bars["Arrived"].max()):
+    for as_of in (
+        scheduled_close - pd.Timedelta(minutes=1),
+        scheduled_close,
+        bars["Arrived"].max(),
+    ):
         visible = bars.loc[bars["Arrived"].le(as_of)]
         week = audit_schedule(visible, schedule).iloc[0].to_dict()
         if as_of < scheduled_close:
@@ -166,16 +195,24 @@ def availability_case():
         else:
             status = "Ready"
         del week["Session coverage"]
-        rows.append({"As of (UTC)": as_of.strftime("%Y-%m-%d %H:%M"), **week, "Status": status})
+        rows.append(
+            {"As of (UTC)": as_of.strftime("%Y-%m-%d %H:%M"), **week, "Status": status}
+        )
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--coverage-case"]:
         print("Original synthetic teaching data | supplied fictional trading schedule")
-        print(audit_schedule(*coverage_fixture()).to_string(index=False, na_rep="Withheld"))
+        print(
+            audit_schedule(*coverage_fixture()).to_string(
+                index=False, na_rep="Withheld"
+            )
+        )
     elif sys.argv[1:] == ["--asof-case"]:
-        print("Original synthetic data: a fictional holiday week with a delayed final daily bar.")
+        print(
+            "Original synthetic data: a fictional holiday week with a delayed final daily bar."
+        )
         print(availability_case().to_string(index=False, na_rep="Withheld"))
     else:
         lab.run(__file__, fetch, explore)

@@ -37,9 +37,9 @@ error, the per-prediction error is
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -58,7 +58,9 @@ def explore(frame):
     pred = r.expanding(min_periods=126).mean().shift()
     dates = r.index[pred.notna()]
     if dates.empty:
-        raise ValueError("need 126 warm-up returns and at least one later scored return")
+        raise ValueError(
+            "need 126 warm-up returns and at least one later scored return"
+        )
     rows = []
     pooled_n = 0
     pooled_model = pooled_zero = 0.0
@@ -90,15 +92,26 @@ def explore(frame):
 
 def weighting_case():
     """Apply the same forecast rules; change only the unit used to average errors."""
-    returns = np.array([.01] * 126 + [.006] * 63 + [-.10])
+    returns = np.array([0.01] * 126 + [0.006] * 63 + [-0.10])
     prices = np.r_[100.0, 100 * np.cumprod(1 + returns)]
     dates = pd.bdate_range("2025-01-06", periods=len(prices)).strftime("%Y-%m-%d")
     folds = explore(pd.DataFrame({"Date": dates, "SPY": prices}))
     last = folds.iloc[-1]
-    return pd.DataFrame([
-        ("Each of 64 days", last["Pooled expanding MAE bp"], last["Pooled zero MAE bp"]),
-        ("Each of 2 folds", folds["Expanding MAE bp"].mean(), folds["Zero MAE bp"].mean()),
-    ], columns=["Equal weight given to", "Expanding MAE bp", "Zero MAE bp"])
+    return pd.DataFrame(
+        [
+            (
+                "Each of 64 days",
+                last["Pooled expanding MAE bp"],
+                last["Pooled zero MAE bp"],
+            ),
+            (
+                "Each of 2 folds",
+                folds["Expanding MAE bp"].mean(),
+                folds["Zero MAE bp"].mean(),
+            ),
+        ],
+        columns=["Equal weight given to", "Expanding MAE bp", "Zero MAE bp"],
+    )
 
 
 if __name__ == "__main__":

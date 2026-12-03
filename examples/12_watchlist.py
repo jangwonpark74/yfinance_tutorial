@@ -18,10 +18,9 @@ answer the second. Conversely, a valid Thursday price is stale when the rest of 
 Friday. Read the date and status beside the price before comparing the changes.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
-
 
 SYMBOLS = ["SPY", "QQQ", "IWM"]
 
@@ -46,11 +45,11 @@ def explore(frame):
                 "Last date": last,
                 "Last close": series.loc[last] if last is not None else None,
                 "Latest change %": change,
-                "Status": "missing"
-                if last is None
-                else "at panel end"
-                if at_end
-                else "lagging",
+                "Status": (
+                    "missing"
+                    if last is None
+                    else "at panel end" if at_end else "lagging"
+                ),
             }
         )
     return pd.DataFrame(rows)

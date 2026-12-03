@@ -308,12 +308,30 @@
 73
 74
 75
-76</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
@@ -344,8 +362,12 @@
     <span class="n">good_prices</span> <span class="o">=</span> <span class="n">previous</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">close</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
     <span class="n">eligible</span> <span class="o">=</span> <span class="n">good_cash</span> <span class="o">&amp;</span> <span class="n">no_split</span> <span class="o">&amp;</span> <span class="n">good_prices</span>
     <span class="n">frame</span><span class="p">[</span><span class="s2">"Dividend contribution pp"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">cash</span> <span class="o">/</span> <span class="n">previous</span><span class="p">))</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eligible</span><span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"Cash-inclusive return %"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">close</span> <span class="o">+</span> <span class="n">cash</span><span class="p">)</span> <span class="o">/</span> <span class="n">previous</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">eligible</span><span class="p">)</span>
-    <span class="n">frame</span><span class="p">[</span><span class="s2">"Adjusted minus cash-inclusive pp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Adj Close change %"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Cash-inclusive return %"</span><span class="p">]</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Cash-inclusive return %"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">close</span> <span class="o">+</span> <span class="n">cash</span><span class="p">)</span> <span class="o">/</span> <span class="n">previous</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+        <span class="n">eligible</span>
+    <span class="p">)</span>
+    <span class="n">frame</span><span class="p">[</span><span class="s2">"Adjusted minus cash-inclusive pp"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">frame</span><span class="p">[</span><span class="s2">"Adj Close change %"</span><span class="p">]</span> <span class="o">-</span> <span class="n">frame</span><span class="p">[</span><span class="s2">"Cash-inclusive return %"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Reconstructed"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">frame</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">good_cash</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Missing or invalid dividend"</span>
     <span class="n">status</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">no_split</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Split or unknown split status"</span>
@@ -368,10 +390,19 @@
         <span class="k">if</span> <span class="n">pay</span><span class="p">:</span>
             <span class="n">cash</span> <span class="o">+=</span> <span class="n">receivable</span>
             <span class="n">receivable</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">stage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">receivable</span><span class="p">,</span> <span class="n">shares</span> <span class="o">*</span> <span class="n">close</span> <span class="o">+</span> <span class="n">cash</span> <span class="o">+</span> <span class="n">receivable</span><span class="p">))</span>
-    <span class="n">ledger</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Stage"</span><span class="p">,</span> <span class="s2">"Close $"</span><span class="p">,</span> <span class="s2">"Cash $"</span><span class="p">,</span> <span class="s2">"Receivable $"</span><span class="p">,</span> <span class="s2">"NAV $"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">receivable</span><span class="p">,</span> <span class="n">shares</span> <span class="o">*</span> <span class="n">close</span> <span class="o">+</span> <span class="n">cash</span> <span class="o">+</span> <span class="n">receivable</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="n">ledger</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Stage"</span><span class="p">,</span>
+            <span class="s2">"Close $"</span><span class="p">,</span>
+            <span class="s2">"Cash $"</span><span class="p">,</span>
+            <span class="s2">"Receivable $"</span><span class="p">,</span>
+            <span class="s2">"NAV $"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
     <span class="n">ledger</span><span class="p">[</span><span class="s2">"Session return %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="n">ledger</span><span class="p">[</span><span class="s2">"Holding return %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span> <span class="o">/</span> <span class="n">ledger</span><span class="p">[</span><span class="s2">"NAV $"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">ledger</span>
@@ -380,8 +411,13 @@
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--settlement-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: dividend accrual and later cash payment."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">settlement_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                                          <span class="n">na_rep</span><span class="o">=</span><span class="s2">"No prior NAV"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">settlement_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">na_rep</span><span class="o">=</span><span class="s2">"No prior NAV"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Start with a $100 close, a $98 next close, and a $2 dividend. What are the price return and eligible holder’s return? Then use the settlement case to explain why the dividend does not count as spendable cash yet.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

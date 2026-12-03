@@ -22,9 +22,9 @@ booleans, and out-of-range values are not weights. A numeric string such as 0.06
 fraction, not as a percentage string.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -36,7 +36,9 @@ def explore(frame):
     result = frame.reindex(columns=["Symbol", "name", "market weight"]).copy()
     weights = result.pop("market weight")
     # Do not turn True and False into 100% and 0%.
-    fractions = pd.to_numeric(weights.mask(weights.map(pd.api.types.is_bool)), errors="coerce")
+    fractions = pd.to_numeric(
+        weights.mask(weights.map(pd.api.types.is_bool)), errors="coerce"
+    )
     valid = fractions.between(0, 1)
     result["Market weight %"] = fractions.where(valid) * 100
     return result

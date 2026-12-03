@@ -37,9 +37,9 @@ calendar must already cover the relevant exchange and instrument.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history(keepna=True)", "Row-level bar diagnostics", 2)
 
@@ -54,14 +54,20 @@ def explore(frame, *, sessions=None):
     absent = []
     if sessions is not None:
         schedule = pd.Series(sessions, dtype="object")
-        if schedule.empty or not lab.valid_session_dates(schedule).all() or not schedule.is_unique:
+        if (
+            schedule.empty
+            or not lab.valid_session_dates(schedule).all()
+            or not schedule.is_unique
+        ):
             raise ValueError("need a nonempty calendar of unique valid session dates")
         valid_dates = frame.loc[lab.valid_session_dates(frame["Date"]), "Date"]
         if not valid_dates.isin(schedule).all():
             raise ValueError("a valid input date is outside the supplied calendar")
         absent = schedule.loc[~schedule.isin(valid_dates)].tolist()
         if absent:
-            frame = pd.concat([frame, pd.DataFrame({"Date": absent})], ignore_index=True)
+            frame = pd.concat(
+                [frame, pd.DataFrame({"Date": absent})], ignore_index=True
+            )
     fields = ["Open", "High", "Low", "Close", "Volume"]
     x = frame[fields].apply(pd.to_numeric, errors="coerce")
     prices = x[["Open", "High", "Low", "Close"]]
@@ -72,9 +78,12 @@ def explore(frame, *, sessions=None):
             "missing/nonfinite": ~finite.all(axis=1),
             "nonpositive price": prices.le(0).any(axis=1),
             "negative volume": x["Volume"].lt(0).fillna(False),
-            "fractional share volume": (volume.ge(0) & volume.mod(1).ne(0)).fillna(False),
-            "invalid OHLC": ((x["High"] < prices.max(axis=1))
-                             | (x["Low"] > prices.min(axis=1))).fillna(False),
+            "fractional share volume": (volume.ge(0) & volume.mod(1).ne(0)).fillna(
+                False
+            ),
+            "invalid OHLC": (
+                (x["High"] < prices.max(axis=1)) | (x["Low"] > prices.min(axis=1))
+            ).fillna(False),
             "invalid date": ~lab.valid_session_dates(frame["Date"]),
             "duplicate date": frame["Date"].duplicated(keep=False),
         }
@@ -83,10 +92,9 @@ def explore(frame, *, sessions=None):
 
     dates = frame["Date"]
     grid = pd.Index(sorted(dates.loc[~flags["invalid date"]].unique()))
-    price_ok = (
-        (prices.gt(0) & finite[prices.columns]).all(axis=1)
-        & ~flags[["invalid OHLC", "invalid date", "duplicate date"]].any(axis=1)
-    )
+    price_ok = (prices.gt(0) & finite[prices.columns]).all(axis=1) & ~flags[
+        ["invalid OHLC", "invalid date", "duplicate date"]
+    ].any(axis=1)
     closes = x.loc[price_ok, "Close"].set_axis(dates.loc[price_ok]).reindex(grid)
     prior = dates.map(closes.shift())
     status = pd.Series("Eligible", index=frame.index)
@@ -101,8 +109,10 @@ def explore(frame, *, sessions=None):
     frame["Observed close move %"] = 100 * (x["Close"].where(price_ok) / prior - 1)
     if sessions is not None:
         valid = ~flags["invalid date"]
-        return pd.concat([frame.loc[valid].sort_values("Date", kind="stable"), frame.loc[~valid]],
-                         ignore_index=True)
+        return pd.concat(
+            [frame.loc[valid].sort_values("Date", kind="stable"), frame.loc[~valid]],
+            ignore_index=True,
+        )
     return frame
 
 
@@ -110,10 +120,16 @@ def calendar_case():
     """The same fictional OHLC rows against observed and scheduled grids."""
     schedule = ["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06"]
     close = [100.0, 110.0, 112.0]
-    tape = pd.DataFrame({
-        "Date": [schedule[i] for i in (0, 2, 3)], "Open": close,
-        "High": close, "Low": close, "Close": close, "Volume": 100,
-    })
+    tape = pd.DataFrame(
+        {
+            "Date": [schedule[i] for i in (0, 2, 3)],
+            "Open": close,
+            "High": close,
+            "Low": close,
+            "Close": close,
+            "Volume": 100,
+        }
+    )
     columns = ["Date", "Price move status", "Observed close move %"]
     return explore(tape)[columns], explore(tape, sessions=schedule)[columns]
 

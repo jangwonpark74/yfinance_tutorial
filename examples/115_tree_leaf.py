@@ -31,10 +31,10 @@ The training count is support for the leaf, not a prediction interval.
 
 import sys
 
-import pandas as pd
-from sklearn.tree import DecisionTreeRegressor
 import lab
+import pandas as pd
 import trade_replay as tr
+from sklearn.tree import DecisionTreeRegressor
 
 CAPABILITY = ("yf.download + Terminal leaf", "IWM dated trade ledger", 3)
 TERMS = {
@@ -78,20 +78,27 @@ def leaf_case():
     ):
         order = forecasts[i] > tr.HURDLE
         # Each single-session replay starts with the same cash.
-        day = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [opening],
-                            "Close USD": [opening + 1.0]})
+        day = pd.DataFrame(
+            {
+                "Signal close USD": [100.0],
+                "Open USD": [opening],
+                "Close USD": [opening + 1.0],
+            }
+        )
         ticket = tr.account(day, [order]).iloc[0]
-        rows.append({
-            "Case": name,
-            "Root split": tree.tree_.threshold[0],
-            "Relative volume": features.at[i, "Relative volume"],
-            "Leaf train N": int(support[i]),
-            SCORE: forecasts[i],
-            "Order": "Yes" if order else "No",
-            "Limit USD": ticket["Limit USD"],
-            "Open USD": opening,
-            "Shares": int(ticket["Shares"]),
-        })
+        rows.append(
+            {
+                "Case": name,
+                "Root split": tree.tree_.threshold[0],
+                "Relative volume": features.at[i, "Relative volume"],
+                "Leaf train N": int(support[i]),
+                SCORE: forecasts[i],
+                "Order": "Yes" if order else "No",
+                "Limit USD": ticket["Limit USD"],
+                "Open USD": opening,
+                "Shares": int(ticket["Shares"]),
+            }
+        )
     return pd.DataFrame(rows)
 
 

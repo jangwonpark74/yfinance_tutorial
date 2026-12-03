@@ -183,7 +183,9 @@
 22
 23
 24
-25</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+25
+26
+27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Summarize observed daily bars into one row per Friday-ending week."""</span>
     <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">audit_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
@@ -191,13 +193,15 @@
     <span class="n">daily</span> <span class="o">=</span> <span class="n">clean_daily_fields</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">daily</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">weeks</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"W-FRI"</span><span class="p">)</span>
-    <span class="n">weekly</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">agg</span><span class="p">({</span>
-        <span class="s2">"Open"</span><span class="p">:</span> <span class="s2">"first"</span><span class="p">,</span>
-        <span class="s2">"High"</span><span class="p">:</span> <span class="s2">"max"</span><span class="p">,</span>
-        <span class="s2">"Low"</span><span class="p">:</span> <span class="s2">"min"</span><span class="p">,</span>
-        <span class="s2">"Close"</span><span class="p">:</span> <span class="s2">"last"</span><span class="p">,</span>
-        <span class="s2">"Volume"</span><span class="p">:</span> <span class="s2">"sum"</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">weekly</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Open"</span><span class="p">:</span> <span class="s2">"first"</span><span class="p">,</span>
+            <span class="s2">"High"</span><span class="p">:</span> <span class="s2">"max"</span><span class="p">,</span>
+            <span class="s2">"Low"</span><span class="p">:</span> <span class="s2">"min"</span><span class="p">,</span>
+            <span class="s2">"Close"</span><span class="p">:</span> <span class="s2">"last"</span><span class="p">,</span>
+            <span class="s2">"Volume"</span><span class="p">:</span> <span class="s2">"sum"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
     <span class="n">session_count</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
     <span class="c1"># These aggregations skip blank values. Keep a field only if every daily row supplies it.</span>
@@ -394,11 +398,48 @@
 120
 121
 122
-123</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
@@ -411,7 +452,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">clean_daily_fields</span><span class="p">(</span><span class="n">daily</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Treat unusable fields as blank without removing their session rows."""</span>
     <span class="n">price_fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]</span>
-    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">daily</span><span class="p">[</span><span class="n">price_fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">))</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span>
+        <span class="n">daily</span><span class="p">[</span><span class="n">price_fields</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">high</span><span class="p">,</span> <span class="n">low</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"High"</span><span class="p">],</span> <span class="n">prices</span><span class="p">[</span><span class="s2">"Low"</span><span class="p">]</span>
     <span class="n">endpoints</span> <span class="o">=</span> <span class="n">prices</span><span class="p">[[</span><span class="s2">"Open"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span>
     <span class="n">below_low</span> <span class="o">=</span> <span class="n">endpoints</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -429,13 +472,15 @@
     <span class="n">daily</span> <span class="o">=</span> <span class="n">clean_daily_fields</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">daily</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">weeks</span> <span class="o">=</span> <span class="n">daily</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"W-FRI"</span><span class="p">)</span>
-    <span class="n">weekly</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">agg</span><span class="p">({</span>
-        <span class="s2">"Open"</span><span class="p">:</span> <span class="s2">"first"</span><span class="p">,</span>
-        <span class="s2">"High"</span><span class="p">:</span> <span class="s2">"max"</span><span class="p">,</span>
-        <span class="s2">"Low"</span><span class="p">:</span> <span class="s2">"min"</span><span class="p">,</span>
-        <span class="s2">"Close"</span><span class="p">:</span> <span class="s2">"last"</span><span class="p">,</span>
-        <span class="s2">"Volume"</span><span class="p">:</span> <span class="s2">"sum"</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">weekly</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Open"</span><span class="p">:</span> <span class="s2">"first"</span><span class="p">,</span>
+            <span class="s2">"High"</span><span class="p">:</span> <span class="s2">"max"</span><span class="p">,</span>
+            <span class="s2">"Low"</span><span class="p">:</span> <span class="s2">"min"</span><span class="p">,</span>
+            <span class="s2">"Close"</span><span class="p">:</span> <span class="s2">"last"</span><span class="p">,</span>
+            <span class="s2">"Volume"</span><span class="p">:</span> <span class="s2">"sum"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
     <span class="n">session_count</span> <span class="o">=</span> <span class="n">weeks</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
     <span class="c1"># These aggregations skip blank values. Keep a field only if every daily row supplies it.</span>
@@ -466,21 +511,38 @@
     <span class="n">observed</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">weekly</span><span class="p">[</span><span class="s2">"Sessions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">weekly</span><span class="p">[</span><span class="s2">"Week ending"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">observed</span><span class="p">)</span>
     <span class="n">complete</span> <span class="o">=</span> <span class="n">weekly</span><span class="p">[</span><span class="s2">"Sessions"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">weekly</span><span class="p">[</span><span class="s2">"Expected sessions"</span><span class="p">])</span>
-    <span class="n">weekly</span><span class="p">[</span><span class="s2">"Session coverage"</span><span class="p">]</span> <span class="o">=</span> <span class="n">complete</span><span class="o">.</span><span class="n">map</span><span class="p">({</span>
-        <span class="kc">True</span><span class="p">:</span> <span class="s2">"Complete dates"</span><span class="p">,</span>
-        <span class="kc">False</span><span class="p">:</span> <span class="s2">"Missing scheduled bar"</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">weekly</span><span class="p">[</span><span class="s2">"Session coverage"</span><span class="p">]</span> <span class="o">=</span> <span class="n">complete</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="kc">True</span><span class="p">:</span> <span class="s2">"Complete dates"</span><span class="p">,</span>
+            <span class="kc">False</span><span class="p">:</span> <span class="s2">"Missing scheduled bar"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">weekly</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">coverage_fixture</span><span class="p">():</span>
     <span class="n">schedule</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="s2">"2026-01-05"</span><span class="p">,</span> <span class="s2">"2026-01-06"</span><span class="p">,</span> <span class="s2">"2026-01-07"</span><span class="p">,</span> <span class="s2">"2026-01-08"</span><span class="p">,</span>
-        <span class="s2">"2026-01-12"</span><span class="p">,</span> <span class="s2">"2026-01-13"</span><span class="p">,</span> <span class="s2">"2026-01-14"</span><span class="p">,</span> <span class="s2">"2026-01-15"</span><span class="p">,</span> <span class="s2">"2026-01-16"</span><span class="p">,</span>
+        <span class="s2">"2026-01-05"</span><span class="p">,</span>
+        <span class="s2">"2026-01-06"</span><span class="p">,</span>
+        <span class="s2">"2026-01-07"</span><span class="p">,</span>
+        <span class="s2">"2026-01-08"</span><span class="p">,</span>
+        <span class="s2">"2026-01-12"</span><span class="p">,</span>
+        <span class="s2">"2026-01-13"</span><span class="p">,</span>
+        <span class="s2">"2026-01-14"</span><span class="p">,</span>
+        <span class="s2">"2026-01-15"</span><span class="p">,</span>
+        <span class="s2">"2026-01-16"</span><span class="p">,</span>
     <span class="p">]</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="n">date</span> <span class="k">for</span> <span class="n">date</span> <span class="ow">in</span> <span class="n">schedule</span> <span class="k">if</span> <span class="n">date</span> <span class="o">!=</span> <span class="s2">"2026-01-14"</span><span class="p">]</span>
-    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"Open"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">:</span> <span class="mi">103</span><span class="p">,</span>
-                         <span class="s2">"Low"</span><span class="p">:</span> <span class="mi">99</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">:</span> <span class="mi">102</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">:</span> <span class="mi">100</span><span class="p">})</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span>
+            <span class="s2">"Open"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="s2">"High"</span><span class="p">:</span> <span class="mi">103</span><span class="p">,</span>
+            <span class="s2">"Low"</span><span class="p">:</span> <span class="mi">99</span><span class="p">,</span>
+            <span class="s2">"Close"</span><span class="p">:</span> <span class="mi">102</span><span class="p">,</span>
+            <span class="s2">"Volume"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">bars</span><span class="p">,</span> <span class="n">schedule</span>
 
 
@@ -488,11 +550,19 @@
     <span class="n">bars</span><span class="p">,</span> <span class="n">schedule</span> <span class="o">=</span> <span class="n">coverage_fixture</span><span class="p">()</span>
     <span class="n">schedule</span> <span class="o">=</span> <span class="n">schedule</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span>
     <span class="n">bars</span> <span class="o">=</span> <span class="n">bars</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bars</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">schedule</span><span class="p">)]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-    <span class="n">bars</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bars</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">schedule</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="p">[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">105</span><span class="p">,</span> <span class="mi">104</span><span class="p">,</span> <span class="mi">150</span><span class="p">]</span>
+    <span class="n">bars</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bars</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">schedule</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="p">[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">,</span> <span class="s2">"Volume"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="mi">105</span><span class="p">,</span>
+        <span class="mi">104</span><span class="p">,</span>
+        <span class="mi">150</span><span class="p">,</span>
+    <span class="p">]</span>
     <span class="n">scheduled_close</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2026-01-08 18:00"</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">)</span>
     <span class="n">bars</span><span class="p">[</span><span class="s2">"Arrived"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">bars</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">" 18:04"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">as_of</span> <span class="ow">in</span> <span class="p">(</span><span class="n">scheduled_close</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">scheduled_close</span><span class="p">,</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"Arrived"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()):</span>
+    <span class="k">for</span> <span class="n">as_of</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="n">scheduled_close</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">scheduled_close</span><span class="p">,</span>
+        <span class="n">bars</span><span class="p">[</span><span class="s2">"Arrived"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+    <span class="p">):</span>
         <span class="n">visible</span> <span class="o">=</span> <span class="n">bars</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bars</span><span class="p">[</span><span class="s2">"Arrived"</span><span class="p">]</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">as_of</span><span class="p">)]</span>
         <span class="n">week</span> <span class="o">=</span> <span class="n">audit_schedule</span><span class="p">(</span><span class="n">visible</span><span class="p">,</span> <span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">as_of</span> <span class="o">&lt;</span> <span class="n">scheduled_close</span><span class="p">:</span>
@@ -504,16 +574,24 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">status</span> <span class="o">=</span> <span class="s2">"Ready"</span>
         <span class="k">del</span> <span class="n">week</span><span class="p">[</span><span class="s2">"Session coverage"</span><span class="p">]</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"As of (UTC)"</span><span class="p">:</span> <span class="n">as_of</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M"</span><span class="p">),</span> <span class="o">**</span><span class="n">week</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">:</span> <span class="n">status</span><span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"As of (UTC)"</span><span class="p">:</span> <span class="n">as_of</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M"</span><span class="p">),</span> <span class="o">**</span><span class="n">week</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">:</span> <span class="n">status</span><span class="p">}</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--coverage-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | supplied fictional trading schedule"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">audit_schedule</span><span class="p">(</span><span class="o">*</span><span class="n">coverage_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">audit_schedule</span><span class="p">(</span><span class="o">*</span><span class="n">coverage_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--asof-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: a fictional holiday week with a delayed final daily bar."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: a fictional holiday week with a delayed final daily bar."</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">availability_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>

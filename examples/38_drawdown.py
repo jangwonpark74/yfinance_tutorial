@@ -39,9 +39,9 @@ import math
 import sys
 from numbers import Real
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history + cummax", "Underwater observations", 2)
 
@@ -54,19 +54,23 @@ def fetch():
 def drawdown_table(frame, opening_peak=None):
     rows = lab.daily_panel(frame).reset_index()
     marks = rows["Adj Close"]
-    numeric = pd.to_numeric(marks.mask(marks.map(pd.api.types.is_bool)), errors="coerce")
+    numeric = pd.to_numeric(
+        marks.mask(marks.map(pd.api.types.is_bool)), errors="coerce"
+    )
     price = lab.usable_prices(numeric).astype(float)
     # Carry the observed high, never an assumed current close.
     peak = price.cummax().ffill()
     if opening_peak is not None:
-        if (isinstance(opening_peak, bool) or not isinstance(opening_peak, Real)
-                or not math.isfinite(opening_peak) or opening_peak <= 0):
+        if (
+            isinstance(opening_peak, bool)
+            or not isinstance(opening_peak, Real)
+            or not math.isfinite(opening_peak)
+            or opening_peak <= 0
+        ):
             raise ValueError("prior peak must be a finite positive price")
         peak = peak.fillna(opening_peak).clip(lower=opening_peak)
     rows["Running peak"] = peak
-    rows["Drawdown %"] = 100 * (
-        price / peak - 1
-    )
+    rows["Drawdown %"] = 100 * (price / peak - 1)
     return rows
 
 
@@ -77,28 +81,35 @@ def explore(frame):
 
 def peak_case():
     """Show two valid reporting windows on the same chronological set of marks."""
-    tape = pd.DataFrame({
-        "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
-        "Adj Close": [100, 90, 95, 125],
-    })
+    tape = pd.DataFrame(
+        {
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
+            "Adj Close": [100, 90, 95, 125],
+        }
+    )
     window = drawdown_table(tape)
     carried = drawdown_table(tape, opening_peak=120)
-    return pd.DataFrame({
-        "Date": window["Date"],
-        "Close": window["Adj Close"],
-        "Window peak": window["Running peak"],
-        "With prior peak": carried["Running peak"],
-        "Window drawdown %": window["Drawdown %"],
-        "Drawdown with prior peak %": carried["Drawdown %"],
-    })
+    return pd.DataFrame(
+        {
+            "Date": window["Date"],
+            "Close": window["Adj Close"],
+            "Window peak": window["Running peak"],
+            "With prior peak": carried["Running peak"],
+            "Window drawdown %": window["Drawdown %"],
+            "Drawdown with prior peak %": carried["Drawdown %"],
+        }
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--peak-case"]:
         prices = ("Close", "Window peak", "With prior peak")
-        print(peak_case().to_string(
-            index=False, formatters={name: "{:g}".format for name in prices},
-            float_format="{:.2f}".format,
-        ))
+        print(
+            peak_case().to_string(
+                index=False,
+                formatters={name: "{:g}".format for name in prices},
+                float_format="{:.2f}".format,
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

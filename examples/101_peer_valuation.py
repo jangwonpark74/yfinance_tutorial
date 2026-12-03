@@ -38,9 +38,8 @@ the fiscal horizon label. The live snapshot does not reconstruct this history.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 from equity_input import positive_amount, snapshot
 
 CAPABILITY = ("history + get_earnings_estimate", "Leave-one-out forward valuation", 2)
@@ -71,9 +70,12 @@ def explore(frame):
         others = pe.drop(ticker).dropna()
         peers[ticker] = (
             (others.min(), others.median(), others.max())
-            if len(others) == 2 else (float("nan"),) * 3
+            if len(others) == 2
+            else (float("nan"),) * 3
         )
-    low, median, high = (pd.Series({k: v[i] for k, v in peers.items()}) for i in range(3))
+    low, median, high = (
+        pd.Series({k: v[i] for k, v in peers.items()}) for i in range(3)
+    )
     relative = pd.Series(pd.NA, index=firms.index, dtype="string")
     valid = pe.notna() & median.notna()
     relative.loc[valid] = "Within peer range"
@@ -98,14 +100,22 @@ def explore(frame):
 
 def vintage_case():
     """Compare the same fictional price snapshot with two EPS availability cutoffs."""
-    frame = pd.DataFrame({
-        "Ticker": ["A", "B", "C"], "Session": "2025-01-10",
-        "Horizon": "+1y", "Basis": "normalized USD",
-        "Close": [300, 200, 300], "avg": 10.0,
-    })
+    frame = pd.DataFrame(
+        {
+            "Ticker": ["A", "B", "C"],
+            "Session": "2025-01-10",
+            "Horizon": "+1y",
+            "Basis": "normalized USD",
+            "Close": [300, 200, 300],
+            "avg": 10.0,
+        }
+    )
     close_time = pd.Timestamp("2025-01-10T16:00:00-05:00")
     releases = pd.Series(
-        [10.0, 15.0], index=pd.DatetimeIndex(["2025-01-10T15:30:00-05:00", "2025-01-10T16:30:00-05:00"])
+        [10.0, 15.0],
+        index=pd.DatetimeIndex(
+            ["2025-01-10T15:30:00-05:00", "2025-01-10T16:30:00-05:00"]
+        ),
     )
     records = []
     for label, cutoff in (
@@ -116,18 +126,36 @@ def vintage_case():
         estimate = known.iloc[-1]
         current = frame.assign(avg=frame["avg"].where(frame.Ticker.ne("A"), estimate))
         result = explore(current).set_index("Ticker").loc["A"]
-        records.append((
-            label, known.index[-1].isoformat(), bool(known.index[-1] <= close_time),
-            estimate, result["Forward P/E"], result["Other two P/E"], result["Premium %"],
-        ))
-    return pd.DataFrame(records, columns=[
-        "Case", "A EPS available at", "Known at close", "A EPS USD", "A P/E", "Peer midpoint", "Premium %",
-    ])
+        records.append(
+            (
+                label,
+                known.index[-1].isoformat(),
+                bool(known.index[-1] <= close_time),
+                estimate,
+                result["Forward P/E"],
+                result["Other two P/E"],
+                result["Premium %"],
+            )
+        )
+    return pd.DataFrame(
+        records,
+        columns=[
+            "Case",
+            "A EPS available at",
+            "Known at close",
+            "A EPS USD",
+            "A P/E",
+            "Peer midpoint",
+            "Premium %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--vintage-case"]:
-        print("Original synthetic data: same 2025-01-10 16:00 New York close and peers.")
+        print(
+            "Original synthetic data: same 2025-01-10 16:00 New York close and peers."
+        )
         print(vintage_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

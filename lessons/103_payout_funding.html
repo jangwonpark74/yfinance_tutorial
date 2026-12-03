@@ -363,14 +363,73 @@
 172
 173
 174
-175</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189
+190
+191
+192
+193
+194
+195
+196
+197
+198
+199
+200
+201
+202
+203
+204
+205
+206
+207
+208
+209
+210
+211
+212
+213
+214
+215
+216
+217
+218
+219
+220
+221
+222
+223
+224
+225
+226
+227
+228
+229
+230
+231
+232
+233
+234
+235</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"get_cash_flow + payout bridge"</span><span class="p">,</span>
@@ -413,6 +472,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">share_count_bridge</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Keep the cash and share ledgers separate. Amounts and shares are in millions."""</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">usable</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">minimum_included</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">numeric_amount</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="n">name</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
         <span class="n">valid</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">minimum_included</span> <span class="k">else</span> <span class="n">value</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -420,72 +480,110 @@
 
     <span class="n">issue_cash</span><span class="p">,</span> <span class="n">buy_cash</span> <span class="o">=</span> <span class="p">(</span><span class="n">usable</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Issue USD m"</span><span class="p">,</span> <span class="s2">"Buyback USD m"</span><span class="p">))</span>
     <span class="n">issue_price</span><span class="p">,</span> <span class="n">buy_price</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">usable</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">minimum_included</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Issue USD/share"</span><span class="p">,</span> <span class="s2">"Buyback USD/share"</span><span class="p">)</span>
+        <span class="n">usable</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">minimum_included</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Issue USD/share"</span><span class="p">,</span> <span class="s2">"Buyback USD/share"</span><span class="p">)</span>
     <span class="p">)</span>
     <span class="n">issued</span> <span class="o">=</span> <span class="p">(</span><span class="n">issue_cash</span> <span class="o">/</span> <span class="n">issue_price</span><span class="p">)</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">issue_cash</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">repurchased</span> <span class="o">=</span> <span class="p">(</span><span class="n">buy_cash</span> <span class="o">/</span> <span class="n">buy_price</span><span class="p">)</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">buy_cash</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">change</span> <span class="o">=</span> <span class="n">issued</span> <span class="o">-</span> <span class="n">repurchased</span>
     <span class="n">ending</span> <span class="o">=</span> <span class="n">usable</span><span class="p">(</span><span class="s2">"Begin shares m"</span><span class="p">)</span> <span class="o">+</span> <span class="n">change</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
-        <span class="s2">"Net cash buyback USD m"</span><span class="p">:</span> <span class="n">buy_cash</span> <span class="o">-</span> <span class="n">issue_cash</span><span class="p">,</span>
-        <span class="s2">"Issued shares m"</span><span class="p">:</span> <span class="n">issued</span><span class="p">,</span>
-        <span class="s2">"Repurchased shares m"</span><span class="p">:</span> <span class="n">repurchased</span><span class="p">,</span>
-        <span class="s2">"Share change m"</span><span class="p">:</span> <span class="n">change</span><span class="p">,</span>
-        <span class="s2">"End shares m"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ending</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ending</span><span class="p">)),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"Net cash buyback USD m"</span><span class="p">:</span> <span class="n">buy_cash</span> <span class="o">-</span> <span class="n">issue_cash</span><span class="p">,</span>
+            <span class="s2">"Issued shares m"</span><span class="p">:</span> <span class="n">issued</span><span class="p">,</span>
+            <span class="s2">"Repurchased shares m"</span><span class="p">:</span> <span class="n">repurchased</span><span class="p">,</span>
+            <span class="s2">"Share change m"</span><span class="p">:</span> <span class="n">change</span><span class="p">,</span>
+            <span class="s2">"End shares m"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ending</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ending</span><span class="p">)),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">share_count_case</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">share_count_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Lower issue price"</span><span class="p">,</span> <span class="s2">"Same price"</span><span class="p">,</span> <span class="s2">"Higher issue price"</span><span class="p">],</span>
-        <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">],</span>
-        <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">25.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-    <span class="p">}))</span>
+    <span class="k">return</span> <span class="n">share_count_bridge</span><span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Lower issue price"</span><span class="p">,</span> <span class="s2">"Same price"</span><span class="p">,</span> <span class="s2">"Higher issue price"</span><span class="p">],</span>
+                <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">],</span>
+                <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">25.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">zero_cash_case</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">share_count_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"No issuance"</span><span class="p">,</span> <span class="s2">"Missing issue price"</span><span class="p">,</span> <span class="s2">"Missing issue amount"</span><span class="p">],</span>
-        <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
-        <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">25.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-    <span class="p">}))[[</span><span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Net cash buyback USD m"</span><span class="p">,</span> <span class="s2">"Issued shares m"</span><span class="p">,</span> <span class="s2">"Repurchased shares m"</span><span class="p">,</span> <span class="s2">"End shares m"</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">share_count_bridge</span><span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"No issuance"</span><span class="p">,</span> <span class="s2">"Missing issue price"</span><span class="p">,</span> <span class="s2">"Missing issue amount"</span><span class="p">],</span>
+                <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+                <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+                <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">25.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">)[</span>
+        <span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Net cash buyback USD m"</span><span class="p">,</span>
+            <span class="s2">"Issued shares m"</span><span class="p">,</span>
+            <span class="s2">"Repurchased shares m"</span><span class="p">,</span>
+            <span class="s2">"End shares m"</span><span class="p">,</span>
+        <span class="p">]</span>
+    <span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">repurchase_value_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Use the cash-only share bridge, with unchanged earnings and operating value."""</span>
     <span class="n">cash</span><span class="p">,</span> <span class="n">start_shares</span><span class="p">,</span> <span class="n">start_equity</span><span class="p">,</span> <span class="n">earnings</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mf">2500.0</span><span class="p">,</span> <span class="mf">200.0</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">share_count_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Below intrinsic value"</span><span class="p">,</span> <span class="s2">"At intrinsic value"</span><span class="p">,</span> <span class="s2">"Above intrinsic value"</span><span class="p">],</span>
-        <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="n">start_shares</span><span class="p">,</span>
-        <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-        <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="n">cash</span><span class="p">,</span>
-        <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">],</span>
-    <span class="p">}))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">share_count_bridge</span><span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="s2">"Below intrinsic value"</span><span class="p">,</span>
+                    <span class="s2">"At intrinsic value"</span><span class="p">,</span>
+                    <span class="s2">"Above intrinsic value"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="s2">"Begin shares m"</span><span class="p">:</span> <span class="n">start_shares</span><span class="p">,</span>
+                <span class="s2">"Issue USD m"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+                <span class="s2">"Issue USD/share"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"Buyback USD m"</span><span class="p">:</span> <span class="n">cash</span><span class="p">,</span>
+                <span class="s2">"Buyback USD/share"</span><span class="p">:</span> <span class="p">[</span><span class="mf">20.0</span><span class="p">,</span> <span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Starting EPS USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">earnings</span> <span class="o">/</span> <span class="n">start_shares</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Post-buyback EPS USD"</span><span class="p">]</span> <span class="o">=</span> <span class="n">earnings</span> <span class="o">/</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"End shares m"</span><span class="p">]</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Starting value USD/share"</span><span class="p">]</span> <span class="o">=</span> <span class="n">start_equity</span> <span class="o">/</span> <span class="n">start_shares</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Post-buyback value USD/share"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">start_equity</span> <span class="o">-</span> <span class="n">cash</span><span class="p">)</span> <span class="o">/</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"End shares m"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">rows</span><span class="p">[[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Buyback USD/share"</span><span class="p">,</span> <span class="s2">"End shares m"</span><span class="p">,</span> <span class="s2">"Starting EPS USD"</span><span class="p">,</span>
-        <span class="s2">"Post-buyback EPS USD"</span><span class="p">,</span> <span class="s2">"Starting value USD/share"</span><span class="p">,</span> <span class="s2">"Post-buyback value USD/share"</span><span class="p">,</span>
-    <span class="p">]]</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">[</span>
+        <span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Buyback USD/share"</span><span class="p">,</span>
+            <span class="s2">"End shares m"</span><span class="p">,</span>
+            <span class="s2">"Starting EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Post-buyback EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Starting value USD/share"</span><span class="p">,</span>
+            <span class="s2">"Post-buyback value USD/share"</span><span class="p">,</span>
+        <span class="p">]</span>
+    <span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">share_segments</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">opening_shares</span><span class="p">,</span> <span class="n">changes</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Segment calendar-day outstanding shares on [start, end)."""</span>
     <span class="n">changes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">changes</span><span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="n">effective</span> <span class="k">for</span> <span class="n">effective</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">changes</span><span class="p">]</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="n">end</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
-        <span class="ow">not</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">day</span> <span class="o">&lt;</span> <span class="n">end</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">dates</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="n">end</span>
+        <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">dates</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dates</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">day</span> <span class="o">&lt;</span> <span class="n">end</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">dates</span><span class="p">)</span>
     <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need distinct effective dates within a positive reporting period"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need distinct effective dates within a positive reporting period"</span>
+        <span class="p">)</span>
     <span class="n">records</span><span class="p">,</span> <span class="n">cursor</span><span class="p">,</span> <span class="n">outstanding</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">start</span><span class="p">,</span> <span class="n">opening_shares</span>
     <span class="k">for</span> <span class="n">effective</span><span class="p">,</span> <span class="n">change</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">changes</span><span class="p">,</span> <span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">outstanding</span><span class="p">)</span> <span class="ow">or</span> <span class="n">outstanding</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
@@ -494,9 +592,16 @@
             <span class="n">days</span> <span class="o">=</span> <span class="p">(</span><span class="n">effective</span> <span class="o">-</span> <span class="n">cursor</span><span class="p">)</span><span class="o">.</span><span class="n">days</span>
             <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">cursor</span><span class="p">,</span> <span class="n">effective</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">outstanding</span><span class="p">,</span> <span class="n">days</span> <span class="o">*</span> <span class="n">outstanding</span><span class="p">))</span>
         <span class="n">cursor</span><span class="p">,</span> <span class="n">outstanding</span> <span class="o">=</span> <span class="n">effective</span><span class="p">,</span> <span class="n">outstanding</span> <span class="o">+</span> <span class="n">change</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"From inclusive"</span><span class="p">,</span> <span class="s2">"Through exclusive"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Shares m"</span><span class="p">,</span> <span class="s2">"Share-days m"</span><span class="p">,</span>
-    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">records</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"From inclusive"</span><span class="p">,</span>
+            <span class="s2">"Through exclusive"</span><span class="p">,</span>
+            <span class="s2">"Days"</span><span class="p">,</span>
+            <span class="s2">"Shares m"</span><span class="p">,</span>
+            <span class="s2">"Share-days m"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">eps_timing_case</span><span class="p">():</span>
@@ -514,25 +619,40 @@
         <span class="n">average</span> <span class="o">=</span> <span class="n">share_days</span> <span class="o">/</span> <span class="n">path</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">ending</span> <span class="o">=</span> <span class="n">path</span><span class="p">[</span><span class="s2">"Shares m"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">case</span><span class="p">,</span> <span class="n">share_days</span><span class="p">,</span> <span class="n">ending</span><span class="p">,</span> <span class="n">average</span><span class="p">,</span> <span class="mi">200</span> <span class="o">/</span> <span class="n">average</span><span class="p">,</span> <span class="mi">200</span> <span class="o">/</span> <span class="n">ending</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Share-days m"</span><span class="p">,</span> <span class="s2">"Ending shares m"</span><span class="p">,</span> <span class="s2">"Weighted shares m"</span><span class="p">,</span>
-        <span class="s2">"Basic EPS USD"</span><span class="p">,</span> <span class="s2">"Ending-share EPS proxy USD"</span><span class="p">,</span>
-    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Share-days m"</span><span class="p">,</span>
+            <span class="s2">"Ending shares m"</span><span class="p">,</span>
+            <span class="s2">"Weighted shares m"</span><span class="p">,</span>
+            <span class="s2">"Basic EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Ending-share EPS proxy USD"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--share-count-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | one share class, before fees"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">share_count_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">share_count_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--zero-cash-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | cash transactions only"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">zero_cash_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--repurchase-value-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: 100 million USD spent; no change to operating earnings."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">repurchase_value_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: 100 million USD spent; no change to operating earnings."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">repurchase_value_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--eps-timing-case"</span><span class="p">]:</span>
         <span class="n">segments</span><span class="p">,</span> <span class="n">summary</span> <span class="o">=</span> <span class="n">eps_timing_case</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: 200 million USD earnings; one ordinary share class."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: 200 million USD earnings; one ordinary share class."</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">segments</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>

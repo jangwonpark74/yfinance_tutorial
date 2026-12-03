@@ -180,10 +180,20 @@
 43
 44
 45
-46</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly one MSFT valuation snapshot"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">),</span>
+    <span class="p">):</span>
         <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need MSFT, FY+1 horizon and normalized USD basis"</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
@@ -193,7 +203,9 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
     <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
-    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)}</span>
+    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+    <span class="p">}</span>
     <span class="n">known_eps</span> <span class="o">=</span> <span class="p">[</span><span class="n">eps</span> <span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="n">eps_by_field</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">known_eps</span> <span class="o">!=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known_eps</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"usable EPS must satisfy low &lt;= average &lt;= high"</span><span class="p">)</span>
@@ -397,12 +409,37 @@
 103
 104
 105
-106</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">equity_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">positive_amount</span><span class="p">,</span> <span class="n">snapshot</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -419,7 +456,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly one MSFT valuation snapshot"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">),</span>
+    <span class="p">):</span>
         <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need MSFT, FY+1 horizon and normalized USD basis"</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
@@ -429,7 +470,9 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
     <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
-    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)}</span>
+    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+    <span class="p">}</span>
     <span class="n">known_eps</span> <span class="o">=</span> <span class="p">[</span><span class="n">eps</span> <span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="n">eps_by_field</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">known_eps</span> <span class="o">!=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known_eps</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"usable EPS must satisfy low &lt;= average &lt;= high"</span><span class="p">)</span>
@@ -467,13 +510,15 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">joint_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Change the joint state probabilities while holding both marginals fixed."""</span>
     <span class="n">price</span> <span class="o">=</span> <span class="mi">125</span>
-    <span class="n">states</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"EPS USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
-        <span class="s2">"P/E"</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
-        <span class="s2">"Move together"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
-        <span class="s2">"Move oppositely"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
-        <span class="s2">"Independent"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"EPS USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+            <span class="s2">"P/E"</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
+            <span class="s2">"Move together"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
+            <span class="s2">"Move oppositely"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"Independent"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">eps</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"EPS USD"</span><span class="p">]</span>
     <span class="n">multiple</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"P/E"</span><span class="p">]</span>
     <span class="n">implied</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">multiple</span>
@@ -485,19 +530,38 @@
         <span class="n">mean_eps</span><span class="p">,</span> <span class="n">mean_multiple</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">eps</span><span class="p">,</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">multiple</span>
         <span class="n">product</span> <span class="o">=</span> <span class="n">mean_eps</span> <span class="o">*</span> <span class="n">mean_multiple</span>
         <span class="n">covariance</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="p">((</span><span class="n">eps</span> <span class="o">-</span> <span class="n">mean_eps</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">multiple</span> <span class="o">-</span> <span class="n">mean_multiple</span><span class="p">))</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">mean_eps</span><span class="p">,</span> <span class="n">mean_multiple</span><span class="p">,</span> <span class="n">product</span><span class="p">,</span> <span class="n">covariance</span><span class="p">,</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">implied</span><span class="p">,</span>
-                     <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span><span class="p">[</span><span class="n">implied</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="p">)]</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
-    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Pairing"</span><span class="p">,</span> <span class="s2">"Mean EPS USD"</span><span class="p">,</span> <span class="s2">"Mean P/E"</span><span class="p">,</span> <span class="s2">"Product of means USD"</span><span class="p">,</span>
-        <span class="s2">"Covariance USD"</span><span class="p">,</span> <span class="s2">"Weighted price USD"</span><span class="p">,</span> <span class="s2">"Below close %"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">mean_eps</span><span class="p">,</span>
+                <span class="n">mean_multiple</span><span class="p">,</span>
+                <span class="n">product</span><span class="p">,</span>
+                <span class="n">covariance</span><span class="p">,</span>
+                <span class="n">weight</span> <span class="o">@</span> <span class="n">implied</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span><span class="p">[</span><span class="n">implied</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="p">)]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Pairing"</span><span class="p">,</span>
+            <span class="s2">"Mean EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Mean P/E"</span><span class="p">,</span>
+            <span class="s2">"Product of means USD"</span><span class="p">,</span>
+            <span class="s2">"Covariance USD"</span><span class="p">,</span>
+            <span class="s2">"Weighted price USD"</span><span class="p">,</span>
+            <span class="s2">"Below close %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">states</span><span class="p">,</span> <span class="n">summary</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--joint-case"</span><span class="p">]:</span>
         <span class="n">states</span><span class="p">,</span> <span class="n">summary</span> <span class="o">=</span> <span class="n">joint_case</span><span class="p">()</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: given joint probabilities; reference close 125 USD."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: given joint probabilities; reference close 125 USD."</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">states</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>

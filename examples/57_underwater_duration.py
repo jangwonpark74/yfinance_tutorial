@@ -47,8 +47,8 @@ would still count.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -79,13 +79,20 @@ def explore(frame):
                 "Longest spell": int(age.max()),
                 "Current spell": current,
                 "Peak or above days": int((~under).sum()),
-                "Longest recovered spell": int(completed.max()) if not completed.empty else 0,
-                "Longest recovered spell end": completed.idxmax() if not completed.empty else None,
+                "Longest recovered spell": (
+                    int(completed.max()) if not completed.empty else 0
+                ),
+                "Longest recovered spell end": (
+                    completed.idxmax() if not completed.empty else None
+                ),
                 "Current status": "Open at sample end" if current else "At sample peak",
                 "Current peak date": peak_date,
                 "Current trough date": trough_date,
-                "Current trough %": 100 * (price.at[trough_date] / price.at[peak_date] - 1)
-                if current else None,
+                "Current trough %": (
+                    100 * (price.at[trough_date] / price.at[peak_date] - 1)
+                    if current
+                    else None
+                ),
                 "As of": price.index[-1],
             }
         )
@@ -93,25 +100,49 @@ def explore(frame):
 
 
 def history_case():
-    prices = pd.DataFrame({
-        "Date": ["2026-01-05", "2026-01-06", "2026-01-07",
-                 "2026-01-08", "2026-01-09", "2026-01-12"],
-        "Synthetic": [100, 98, 96, 95, 92, 97],
-    })
+    prices = pd.DataFrame(
+        {
+            "Date": [
+                "2026-01-05",
+                "2026-01-06",
+                "2026-01-07",
+                "2026-01-08",
+                "2026-01-09",
+                "2026-01-12",
+            ],
+            "Synthetic": [100, 98, 96, 95, 92, 97],
+        }
+    )
     rows = []
-    for label, frame in (("Window only", prices.iloc[3:]), ("Including prior marks", prices)):
+    for label, frame in (
+        ("Window only", prices.iloc[3:]),
+        ("Including prior marks", prices),
+    ):
         row = explore(frame).drop(columns="Asset").iloc[0]
         rows.append({"View": label, "History starts": frame["Date"].iloc[0], **row})
-    return pd.DataFrame(rows)[[
-        "View", "History starts", "As of", "Current status", "Current spell",
-        "Current peak date", "Current trough date", "Current trough %",
-        "Longest recovered spell", "Longest recovered spell end",
-    ]]
+    return pd.DataFrame(rows)[
+        [
+            "View",
+            "History starts",
+            "As of",
+            "Current status",
+            "Current spell",
+            "Current peak date",
+            "Current trough date",
+            "Current trough %",
+            "Longest recovered spell",
+            "Longest recovered spell end",
+        ]
+    ]
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--history-case"]:
         print("Original synthetic data: same reporting window, different peak history.")
-        print(history_case().to_string(index=False, float_format=lambda value: f"{value:.2f}"))
+        print(
+            history_case().to_string(
+                index=False, float_format=lambda value: f"{value:.2f}"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

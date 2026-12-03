@@ -39,9 +39,9 @@ cutoff of a fictional tape, not a claim that incomplete outcomes resolve favorab
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = ("yf.download + event study", "Study non-overlapping selloff events", 3)
@@ -65,22 +65,30 @@ def explore(frame):
         if t < next_free:
             continue
         move = p.iloc[t + 6] / p.iloc[t + 1] - 1
-        rows.append({
-            "Event": p.index[t],
-            "Entry": p.index[t + 1],
-            "Exit": p.index[t + 6],
-            "Trigger %": 100 * r.iloc[t],
-            "Prior threshold %": 100 * threshold.iloc[t],
-            "Forward %": 100 * move,
-        })
+        rows.append(
+            {
+                "Event": p.index[t],
+                "Entry": p.index[t + 1],
+                "Exit": p.index[t + 6],
+                "Trigger %": 100 * r.iloc[t],
+                "Prior threshold %": 100 * threshold.iloc[t],
+                "Forward %": 100 * move,
+            }
+        )
         next_free = t + 6
     detail = ["Event", "Entry", "Exit", "Trigger %", "Prior threshold %", "Forward %"]
-    return pd.DataFrame(rows or [dict.fromkeys(detail, np.nan)], columns=detail).assign(**{
-        "Completed triggers": len(complete),
-        "Retained after spacing": len(rows),
-        "Excluded by spacing": len(complete) - len(rows),
-        "Incomplete triggers": len(triggers) - len(complete),
-    }).tail(12)
+    return (
+        pd.DataFrame(rows or [dict.fromkeys(detail, np.nan)], columns=detail)
+        .assign(
+            **{
+                "Completed triggers": len(complete),
+                "Retained after spacing": len(rows),
+                "Excluded by spacing": len(complete) - len(rows),
+                "Incomplete triggers": len(triggers) - len(complete),
+            }
+        )
+        .tail(12)
+    )
 
 
 def completion_case():
@@ -91,17 +99,30 @@ def completion_case():
     flat = [100.0] * 61
     trigger = [*flat, 90.0]
     complete = [*trigger, *([99.0] * 5), 103.95]
-    return pd.concat([
-        replay([*flat, 100.0]).assign(Cutoff="No selloff"),
-        replay(trigger).assign(Cutoff="Trigger close"),
-        replay(complete).assign(Cutoff="Exit observed"),
-    ], ignore_index=True)[["Cutoff", "Completed triggers", "Retained after spacing",
-                           "Incomplete triggers", "Trigger %", "Forward %"]]
+    return pd.concat(
+        [
+            replay([*flat, 100.0]).assign(Cutoff="No selloff"),
+            replay(trigger).assign(Cutoff="Trigger close"),
+            replay(complete).assign(Cutoff="Exit observed"),
+        ],
+        ignore_index=True,
+    )[
+        [
+            "Cutoff",
+            "Completed triggers",
+            "Retained after spacing",
+            "Incomplete triggers",
+            "Trigger %",
+            "Forward %",
+        ]
+    ]
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--completion-case"]:
-        print("Original synthetic teaching data | forward return starts at the next observed close")
+        print(
+            "Original synthetic teaching data | forward return starts at the next observed close"
+        )
         print(completion_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

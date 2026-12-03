@@ -30,9 +30,9 @@ end dates. Two separate requests that straddle a fiscal rollover could
 refer to different quarters under the same label.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -52,14 +52,17 @@ def explore(frame):
     currency_fields = ["gaap currency", "normalized currency"]
     if set(currency_fields).intersection(frame.columns):
         gaap, normalized = (
-            frame.reindex(columns=currency_fields)[name].astype("string") for name in currency_fields
+            frame.reindex(columns=currency_fields)[name].astype("string")
+            for name in currency_fields
         )
         known = gaap.str.fullmatch("[A-Za-z]{3}", na=False) & normalized.str.fullmatch(
             "[A-Za-z]{3}", na=False
         )
         same = gaap.eq(normalized).fillna(False)
         check = pd.Series("Same reported currency", index=frame.index)
-        check = check.mask(~same, "Reported currencies differ").mask(~known, "Currency unavailable")
+        check = check.mask(~same, "Reported currencies differ").mask(
+            ~known, "Currency unavailable"
+        )
         frame = frame.assign(**{"Currency check": check})
         difference = difference.where(known & same)
     return frame.assign(**{"Normalized minus GAAP": difference})

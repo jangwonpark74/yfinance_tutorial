@@ -31,22 +31,34 @@ assumption, not from the VIX quote. These are stipulated returns to
 illustrate that one variance number cannot identify a distribution;
 neither case estimates real-world or option-implied event probabilities.
 """
+
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
+import volatility_input as vol
 import yfinance as yf
 
-import lab
-import volatility_input as vol
-
-CAPABILITY = ('yf.download + calendar-time scaling', '30-day implied move in percent and SPX points', 3)
+CAPABILITY = (
+    "yf.download + calendar-time scaling",
+    "30-day implied move in percent and SPX points",
+    3,
+)
 
 
 def fetch():
-    bars = yf.download(['^VIX', '^GSPC'], start=vol.START, end=vol.END, auto_adjust=False,
-                       progress=False, threads=False, group_by='column', ignore_tz=True)
-    return vol.captured_window(lab.dated(lab.check(bars)['Close']), '^VIX', '^GSPC')
+    bars = yf.download(
+        ["^VIX", "^GSPC"],
+        start=vol.START,
+        end=vol.END,
+        auto_adjust=False,
+        progress=False,
+        threads=False,
+        group_by="column",
+        ignore_tz=True,
+    )
+    return vol.captured_window(lab.dated(lab.check(bars)["Close"]), "^VIX", "^GSPC")
 
 
 def move_scale(vix):
@@ -54,30 +66,36 @@ def move_scale(vix):
 
 
 def explore(frame):
-    quotes = vol.levels(frame, '^VIX', '^GSPC').rename(columns={'^VIX': 'VIX pts', '^GSPC': 'SPX pts'})
-    quotes['30d move %'] = move_scale(quotes['VIX pts'])
-    quotes['SPX move pts'] = quotes['SPX pts'] * quotes['30d move %'] / 100
+    quotes = vol.levels(frame, "^VIX", "^GSPC").rename(
+        columns={"^VIX": "VIX pts", "^GSPC": "SPX pts"}
+    )
+    quotes["30d move %"] = move_scale(quotes["VIX pts"])
+    quotes["SPX move pts"] = quotes["SPX pts"] * quotes["30d move %"] / 100
     return quotes.reset_index()
 
 
 def range_case():
     """Same centered standard deviation; different probability inside the band."""
-    scale = move_scale(20.)
+    scale = move_scale(20.0)
     rows = []
-    for label, p_move in [('More frequent moves', .5), ('Rarer moves', .1)]:
+    for label, p_move in [("More frequent moves", 0.5), ("Rarer moves", 0.1)]:
         jump = scale / np.sqrt(p_move)
-        returns = np.array([-jump, 0., jump])
+        returns = np.array([-jump, 0.0, jump])
         probabilities = np.array([p_move / 2, 1 - p_move, p_move / 2])
         mean = probabilities @ returns
         sd = np.sqrt(probabilities @ (returns - mean) ** 2)
         inside = probabilities[np.abs(returns) <= scale].sum()
         rows.append((label, jump, sd, 100 * inside))
-    return pd.DataFrame(rows, columns=['Case', 'Nonzero move %', '30d SD %', 'Inside one SD %'])
+    return pd.DataFrame(
+        rows, columns=["Case", "Nonzero move %", "30d SD %", "Inside one SD %"]
+    )
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--range-case']:
-        print('Original illustrative distributions | VIX 20 move scale | not market probabilities')
-        print(range_case().to_string(index=False, float_format='{:.3f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--range-case"]:
+        print(
+            "Original illustrative distributions | VIX 20 move scale | not market probabilities"
+        )
+        print(range_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

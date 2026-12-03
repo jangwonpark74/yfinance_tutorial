@@ -1528,10 +1528,16 @@
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
-4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="s2">"Adj Close"</span><span class="p">]</span>
     <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">z</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">z</span><span class="p">,</span> <span class="s1">'Adjusted close'</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span> <span class="s1">'Prior mean'</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s1">'Prior SD'</span><span class="p">:</span> <span class="n">sd</span><span class="p">})</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>strategy_replay.py</span></div>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span>
+        <span class="n">z</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">z</span><span class="p">,</span> <span class="s2">"Adjusted close"</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"Prior mean"</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"Prior SD"</span><span class="p">:</span> <span class="n">sd</span><span class="p">},</span>
+    <span class="p">)</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>strategy_replay.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -1649,7 +1655,34 @@
 56
 57
 58
-59</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fee_bp</span><span class="o">=</span><span class="n">FEE_BP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">comparison_fee_bp</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fee_bp</span><span class="o">=</span><span class="n">FEE_BP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">comparison_fee_bp</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Replay opening limits; an optional fee comparison uses the same starting cash."""</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">days</span><span class="p">[[</span><span class="s2">"Signal close USD"</span><span class="p">,</span> <span class="s2">"Open USD"</span><span class="p">,</span> <span class="s2">"Close USD"</span><span class="p">]]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">complete_positive</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
@@ -1669,8 +1702,11 @@
     <span class="n">comparison_fee</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">comparison_fee_bp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">comparison_fee_bp</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">comparison_fee_bp</span> <span class="o">&lt;</span> <span class="mi">10_000</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"comparison fee must be finite and between zero and 10000 bp, exclusive"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"comparison fee must be finite and between zero and 10000 bp, exclusive"</span>
+            <span class="p">)</span>
         <span class="n">comparison_fee</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">comparison_fee_bp</span><span class="p">))</span> <span class="o">/</span> <span class="mi">10_000</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">fee</span><span class="p">):</span>
         <span class="c1"># Compare exact fee-inclusive costs before flooring, not within a tolerance.</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">cash</span> <span class="o">*</span> <span class="n">weight</span><span class="p">)</span> <span class="o">//</span> <span class="p">(</span><span class="n">limit</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">))</span>
@@ -1686,7 +1722,9 @@
     <span class="p">):</span>
         <span class="n">limit</span> <span class="o">=</span> <span class="n">floor</span><span class="p">(</span><span class="n">prev</span> <span class="o">*</span> <span class="mf">1.02</span> <span class="o">*</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">1e-8</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span>
         <span class="k">if</span> <span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"signal price is too small for a positive cent-rounded limit"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"signal price is too small for a positive cent-rounded limit"</span>
+            <span class="p">)</span>
         <span class="n">limit_amount</span><span class="p">,</span> <span class="n">opening_amount</span><span class="p">,</span> <span class="n">close_amount</span><span class="p">,</span> <span class="n">allocation</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">))</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="n">opening</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
         <span class="p">)</span>
@@ -1695,16 +1733,38 @@
         <span class="n">shares</span> <span class="o">=</span> <span class="n">requested</span> <span class="k">if</span> <span class="n">fills_at_open</span> <span class="k">else</span> <span class="mi">0</span>
         <span class="n">comparison</span> <span class="o">=</span> <span class="p">()</span>
         <span class="k">if</span> <span class="n">comparison_fee</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">comparison</span> <span class="o">=</span> <span class="p">(</span><span class="n">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">allocation</span><span class="p">,</span> <span class="n">limit_amount</span><span class="p">,</span> <span class="n">comparison_fee</span><span class="p">)</span>
-                          <span class="k">if</span> <span class="n">fills_at_open</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,)</span>
+            <span class="n">comparison</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span>
+                    <span class="n">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">allocation</span><span class="p">,</span> <span class="n">limit_amount</span><span class="p">,</span> <span class="n">comparison_fee</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">fills_at_open</span>
+                    <span class="k">else</span> <span class="mi">0</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">close_amount</span> <span class="o">-</span> <span class="n">opening_amount</span><span class="p">)</span>
         <span class="n">costs</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">opening_amount</span> <span class="o">+</span> <span class="n">close_amount</span><span class="p">)</span> <span class="o">*</span> <span class="n">fee</span>
         <span class="n">net</span> <span class="o">=</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">costs</span>
         <span class="n">cash</span> <span class="o">+=</span> <span class="n">net</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">limit</span><span class="p">,</span> <span class="n">requested</span><span class="p">,</span> <span class="n">shares</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">costs</span><span class="p">),</span>
-                        <span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">cash</span><span class="p">),</span> <span class="o">*</span><span class="n">comparison</span><span class="p">))</span>
-    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Limit USD"</span><span class="p">,</span> <span class="s2">"Requested"</span><span class="p">,</span> <span class="s2">"Shares"</span><span class="p">,</span> <span class="s2">"Gross USD"</span><span class="p">,</span> <span class="s2">"Costs USD"</span><span class="p">,</span>
-               <span class="s2">"Net USD"</span><span class="p">,</span> <span class="s2">"Equity USD"</span><span class="p">]</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">limit</span><span class="p">,</span>
+                <span class="n">requested</span><span class="p">,</span>
+                <span class="n">shares</span><span class="p">,</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">costs</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">cash</span><span class="p">),</span>
+                <span class="o">*</span><span class="n">comparison</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"Limit USD"</span><span class="p">,</span>
+        <span class="s2">"Requested"</span><span class="p">,</span>
+        <span class="s2">"Shares"</span><span class="p">,</span>
+        <span class="s2">"Gross USD"</span><span class="p">,</span>
+        <span class="s2">"Costs USD"</span><span class="p">,</span>
+        <span class="s2">"Net USD"</span><span class="p">,</span>
+        <span class="s2">"Equity USD"</span><span class="p">,</span>
+    <span class="p">]</span>
     <span class="k">if</span> <span class="n">comparison_fee</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Comparison fee shares"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">days</span><span class="o">.</span><span class="n">index</span><span class="p">)</span></code></pre></div></details></section>
@@ -1934,11 +1994,28 @@
 53
 54
 55
-56</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">strategy_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sr</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -1965,7 +2042,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="s2">"Adj Close"</span><span class="p">]</span>
     <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">z</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">z</span><span class="p">,</span> <span class="s1">'Adjusted close'</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span> <span class="s1">'Prior mean'</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s1">'Prior SD'</span><span class="p">:</span> <span class="n">sd</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span>
+        <span class="n">z</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">z</span><span class="p">,</span> <span class="s2">"Adjusted close"</span><span class="p">:</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"Prior mean"</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span> <span class="s2">"Prior SD"</span><span class="p">:</span> <span class="n">sd</span><span class="p">},</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -1977,16 +2057,32 @@
     <span class="n">close</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">98.0</span><span class="p">,</span> <span class="mf">102.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="p">[</span><span class="mf">96.9</span><span class="p">])</span>
     <span class="n">prior</span> <span class="o">=</span> <span class="n">decide</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Adj Close"</span><span class="p">:</span> <span class="n">close</span><span class="p">}))</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">standardize</span><span class="p">(</span><span class="n">close</span><span class="p">,</span> <span class="n">close</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"Prior 20 closes"</span><span class="p">,</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"Prior mean"</span><span class="p">],</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"Prior SD"</span><span class="p">],</span> <span class="n">prior</span><span class="p">[</span><span class="n">SCORE</span><span class="p">],</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"Rule state"</span><span class="p">]),</span>
-        <span class="p">(</span><span class="s2">"Include today's close"</span><span class="p">,</span> <span class="n">mean</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">sd</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">z</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-         <span class="s2">"Enter"</span> <span class="k">if</span> <span class="n">z</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span> <span class="k">else</span> <span class="s2">"Cash"</span><span class="p">),</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Reference"</span><span class="p">,</span> <span class="s2">"Mean USD"</span><span class="p">,</span> <span class="s2">"Sample SD USD"</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="s2">"Signal"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span>
+                <span class="s2">"Prior 20 closes"</span><span class="p">,</span>
+                <span class="n">prior</span><span class="p">[</span><span class="s2">"Prior mean"</span><span class="p">],</span>
+                <span class="n">prior</span><span class="p">[</span><span class="s2">"Prior SD"</span><span class="p">],</span>
+                <span class="n">prior</span><span class="p">[</span><span class="n">SCORE</span><span class="p">],</span>
+                <span class="n">prior</span><span class="p">[</span><span class="s2">"Rule state"</span><span class="p">],</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"Include today's close"</span><span class="p">,</span>
+                <span class="n">mean</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="n">sd</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="n">z</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Enter"</span> <span class="k">if</span> <span class="n">z</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">ENTRY_Z</span> <span class="k">else</span> <span class="s2">"Cash"</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Reference"</span><span class="p">,</span> <span class="s2">"Mean USD"</span><span class="p">,</span> <span class="s2">"Sample SD USD"</span><span class="p">,</span> <span class="n">SCORE</span><span class="p">,</span> <span class="s2">"Signal"</span><span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--window-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | same $96.90 close | entry at z &lt;= -1.5"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic teaching data | same $96.90 close | entry at z &lt;= -1.5"</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">window_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.3f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>

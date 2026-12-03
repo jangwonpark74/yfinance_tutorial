@@ -155,7 +155,24 @@
 25
 26
 27
-28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="c1"># Use row positions so repeated input index labels cannot mix maturities.</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">validate_maturities</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
@@ -172,17 +189,34 @@
         <span class="n">calls</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
         <span class="k">if</span> <span class="n">calls</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no eligible listed call strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">])</span>
+        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">]</span>
+        <span class="p">)</span>
         <span class="n">selected</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duplicate call at the chosen strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
     <span class="n">calls</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">chosen</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">calls</span><span class="p">[</span><span class="s2">"Strike vs spot %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">/</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">calls</span><span class="p">[</span>
-        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Strike vs spot %"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div></section>
+    <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span>
+        <span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">calls</span><span class="p">[</span>
+            <span class="p">[</span>
+                <span class="s2">"Target"</span><span class="p">,</span>
+                <span class="s2">"Days"</span><span class="p">,</span>
+                <span class="s2">"Expiry"</span><span class="p">,</span>
+                <span class="s2">"Spot"</span><span class="p">,</span>
+                <span class="s2">"strike"</span><span class="p">,</span>
+                <span class="s2">"Strike vs spot %"</span><span class="p">,</span>
+                <span class="s2">"Call IV %"</span><span class="p">,</span>
+                <span class="s2">"Screened IV %"</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">]</span>
+        <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:33+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -332,12 +366,50 @@
 107
 108
 109
-110</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chain_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">iv_percentages</span><span class="p">,</span> <span class="n">near_strikes</span><span class="p">,</span> <span class="n">numeric_field</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"option_chain × expirations"</span><span class="p">,</span> <span class="s2">"Listed near-spot IV term structure"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -345,17 +417,28 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">choose_expiries</span><span class="p">(</span><span class="n">days</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Assign the 7- and 30-day targets to strictly increasing positive maturities."""</span>
-    <span class="n">future</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">expiry</span> <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
-                    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">expiry</span><span class="p">:</span> <span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">expiry</span><span class="p">],</span> <span class="n">expiry</span><span class="p">))</span>
-    <span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">short</span><span class="p">,</span> <span class="n">long</span><span class="p">)</span> <span class="k">for</span> <span class="n">short</span><span class="p">,</span> <span class="n">long</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">future</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-             <span class="k">if</span> <span class="n">days</span><span class="p">[</span><span class="n">short</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">]]</span>
+    <span class="n">future</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">expiry</span> <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">expiry</span><span class="p">:</span> <span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">expiry</span><span class="p">],</span> <span class="n">expiry</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="n">long</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">short</span><span class="p">,</span> <span class="n">long</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">future</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">days</span><span class="p">[</span><span class="n">short</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">]</span>
+    <span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need two distinct future maturities"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">pair</span><span class="p">):</span>
         <span class="n">short</span><span class="p">,</span> <span class="n">long</span> <span class="o">=</span> <span class="n">pair</span>
         <span class="n">short_error</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">short</span><span class="p">]</span> <span class="o">-</span> <span class="mi">7</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">short_error</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">]</span> <span class="o">-</span> <span class="mi">30</span><span class="p">),</span> <span class="n">short_error</span><span class="p">,</span> <span class="n">days</span><span class="p">[</span><span class="n">short</span><span class="p">],</span> <span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">],</span> <span class="n">pair</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">short_error</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">]</span> <span class="o">-</span> <span class="mi">30</span><span class="p">),</span>
+            <span class="n">short_error</span><span class="p">,</span>
+            <span class="n">days</span><span class="p">[</span><span class="n">short</span><span class="p">],</span>
+            <span class="n">days</span><span class="p">[</span><span class="n">long</span><span class="p">],</span>
+            <span class="n">pair</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">objective</span><span class="p">)</span>
 
@@ -378,9 +461,15 @@
     <span class="n">maturities</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Target"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">days</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">maturities</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">])</span>
     <span class="n">targets</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">maturities</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">])</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">maturities</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">maturities</span><span class="p">[</span><span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-            <span class="ow">or</span> <span class="ow">not</span> <span class="n">days</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">7</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need real expiry dates, positive whole days and 7/30-day targets"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">maturities</span><span class="o">.</span><span class="n">empty</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">maturities</span><span class="p">[</span><span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">days</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">targets</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">7</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need real expiry dates, positive whole days and 7/30-day targets"</span>
+        <span class="p">)</span>
     <span class="n">maturities</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">]</span> <span class="o">=</span> <span class="n">targets</span>
     <span class="n">maturities</span> <span class="o">=</span> <span class="n">maturities</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Expiry"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">maturities</span><span class="p">[</span><span class="s2">"Expiry"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">maturities</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">]</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
@@ -388,8 +477,10 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">maturities</span><span class="p">[</span><span class="s2">"Target"</span><span class="p">]</span><span class="o">.</span><span class="n">is_monotonic_increasing</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the short target must expire before the long target"</span><span class="p">)</span>
     <span class="n">expiries</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">maturities</span><span class="p">[</span><span class="s2">"Expiry"</span><span class="p">],</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">references</span> <span class="o">=</span> <span class="p">[</span><span class="n">expiry</span><span class="o">.</span><span class="n">toordinal</span><span class="p">()</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
-                  <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">day</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">expiries</span><span class="p">,</span> <span class="n">days</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">maturities</span><span class="o">.</span><span class="n">index</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+    <span class="n">references</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">expiry</span><span class="o">.</span><span class="n">toordinal</span><span class="p">()</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">expiry</span><span class="p">,</span> <span class="n">day</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">expiries</span><span class="p">,</span> <span class="n">days</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">maturities</span><span class="o">.</span><span class="n">index</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">]</span>
     <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">references</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">references</span><span class="p">))</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"maturities must share a calendar reference date"</span><span class="p">)</span>
 
@@ -411,17 +502,34 @@
         <span class="n">calls</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
         <span class="k">if</span> <span class="n">calls</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no eligible listed call strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">])</span>
+        <span class="n">ordered</span> <span class="o">=</span> <span class="n">calls</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">distance</span><span class="o">=</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">-</span> <span class="n">spot</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">]</span>
+        <span class="p">)</span>
         <span class="n">selected</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duplicate call at the chosen strike for </span><span class="si">{</span><span class="n">expiry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">chosen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
     <span class="n">calls</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">chosen</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">calls</span><span class="p">[</span><span class="s2">"Strike vs spot %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"strike"</span><span class="p">]</span> <span class="o">/</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Spot"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span><span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">calls</span><span class="p">[</span>
-        <span class="p">[</span><span class="s2">"Target"</span><span class="p">,</span> <span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">,</span> <span class="s2">"Spot"</span><span class="p">,</span> <span class="s2">"strike"</span><span class="p">,</span> <span class="s2">"Strike vs spot %"</span><span class="p">,</span> <span class="s2">"Call IV %"</span><span class="p">,</span> <span class="s2">"Screened IV %"</span><span class="p">]</span>
-    <span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">calls</span><span class="p">[</span><span class="s2">"Call IV %"</span><span class="p">],</span> <span class="n">calls</span><span class="p">[</span><span class="s2">"Screened IV %"</span><span class="p">]</span> <span class="o">=</span> <span class="n">iv_percentages</span><span class="p">(</span>
+        <span class="n">calls</span><span class="p">[</span><span class="s2">"impliedVolatility"</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">calls</span><span class="p">[</span>
+            <span class="p">[</span>
+                <span class="s2">"Target"</span><span class="p">,</span>
+                <span class="s2">"Days"</span><span class="p">,</span>
+                <span class="s2">"Expiry"</span><span class="p">,</span>
+                <span class="s2">"Spot"</span><span class="p">,</span>
+                <span class="s2">"strike"</span><span class="p">,</span>
+                <span class="s2">"Strike vs spot %"</span><span class="p">,</span>
+                <span class="s2">"Call IV %"</span><span class="p">,</span>
+                <span class="s2">"Screened IV %"</span><span class="p">,</span>
+            <span class="p">]</span>
+        <span class="p">]</span>
+        <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Days"</span><span class="p">,</span> <span class="s2">"Expiry"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">horizon_case</span><span class="p">():</span>
@@ -429,12 +537,14 @@
     <span class="n">days</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">7</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
     <span class="n">iv</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">])</span>
     <span class="n">variance</span> <span class="o">=</span> <span class="n">iv</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">days</span> <span class="o">/</span> <span class="mi">365</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">days</span><span class="p">,</span>
-        <span class="s2">"Annualized IV %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">iv</span><span class="p">,</span>
-        <span class="s2">"Cumulative variance (decimal squared)"</span><span class="p">:</span> <span class="n">variance</span><span class="p">,</span>
-        <span class="s2">"Horizon move scale %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">variance</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Calendar days"</span><span class="p">:</span> <span class="n">days</span><span class="p">,</span>
+            <span class="s2">"Annualized IV %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">iv</span><span class="p">,</span>
+            <span class="s2">"Cumulative variance (decimal squared)"</span><span class="p">:</span> <span class="n">variance</span><span class="p">,</span>
+            <span class="s2">"Horizon move scale %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">variance</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

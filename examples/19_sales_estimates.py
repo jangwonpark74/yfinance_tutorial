@@ -26,10 +26,10 @@ inverted, or the average lies outside the endpoints. The two-contributor
 floor is a reporting convention, not a claim of statistical precision.
 """
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_revenue_estimate", "Consensus sales range", 2)
 
@@ -43,7 +43,9 @@ def fetch():
 
 
 def explore(frame):
-    low, avg, high = (pd.to_numeric(frame[name], errors="coerce") for name in ("low", "avg", "high"))
+    low, avg, high = (
+        pd.to_numeric(frame[name], errors="coerce") for name in ("low", "avg", "high")
+    )
     count = lab.whole_counts(frame["numberOfAnalysts"])
     finite = np.isfinite(low) & np.isfinite(avg) & np.isfinite(high)
     valid_bounds = finite & low.ge(0) & avg.gt(0) & low.le(avg) & avg.le(high)
@@ -55,7 +57,9 @@ def explore(frame):
     status.loc[~enough] = "Fewer than two contributors"
     status.loc[count.isna()] = "Missing or invalid contributor count"
     status.loc[~valid_bounds] = "Missing or inconsistent estimates"
-    return frame.assign(**{"Range / avg %": width.where(np.isfinite(width)), "Range status": status})
+    return frame.assign(
+        **{"Range / avg %": width.where(np.isfinite(width)), "Range status": status}
+    )
 
 
 if __name__ == "__main__":

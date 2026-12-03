@@ -44,9 +44,9 @@ universal gap threshold and does not guarantee a stable subspace in live data.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -82,23 +82,47 @@ def near_tie_case():
         ("Exact tie", 0.600, 0.600),
         ("C/D slightly ahead", 0.600, 0.601),
     ):
-        matrix = np.array([
-            [1, ab, 0, 0], [ab, 1, 0, 0],
-            [0, 0, 1, cd], [0, 0, cd, 1],
-        ])
+        matrix = np.array(
+            [
+                [1, ab, 0, 0],
+                [ab, 1, 0, 0],
+                [0, 0, 1, cd],
+                [0, 0, cd, 1],
+            ]
+        )
         shares, leader = spectrum(matrix, assets)
         eig, axes = np.linalg.eigh(matrix)
         top_two = axes[:, -2:]
         projector = top_two @ top_two.T
         if baseline is None:
             baseline = projector
-        rows.append((label, ab, cd, leader, shares[0], shares[:2].sum(),
-                     eig[-1] - eig[-2], eig[-2] - eig[-3],
-                     np.linalg.norm(projector - baseline, ord="fro")))
-    return pd.DataFrame(rows, columns=[
-        "Case", "A/B correlation", "C/D correlation", "PC1 leads", "PC1 explained %",
-        "Top two explained %", "PC1–PC2 gap", "PC2–PC3 gap", "Projector distance",
-    ])
+        rows.append(
+            (
+                label,
+                ab,
+                cd,
+                leader,
+                shares[0],
+                shares[:2].sum(),
+                eig[-1] - eig[-2],
+                eig[-2] - eig[-3],
+                np.linalg.norm(projector - baseline, ord="fro"),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "A/B correlation",
+            "C/D correlation",
+            "PC1 leads",
+            "PC1 explained %",
+            "Top two explained %",
+            "PC1–PC2 gap",
+            "PC2–PC3 gap",
+            "Projector distance",
+        ],
+    )
 
 
 def explore(frame):
@@ -127,6 +151,10 @@ def explore(frame):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--near-tie-case"]:
         print("Original synthetic teaching data | unit variance and independent pairs")
-        print(near_tie_case().fillna("No unique PC1").to_string(index=False, float_format="{:.6f}".format))
+        print(
+            near_tie_case()
+            .fillna("No unique PC1")
+            .to_string(index=False, float_format="{:.6f}".format)
+        )
     else:
         lab.run(__file__, fetch, explore)

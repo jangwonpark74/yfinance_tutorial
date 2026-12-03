@@ -38,12 +38,11 @@ must already be known and on a consistent adjustment basis. Missing endpoints
 withhold the entire gate; future months and nearby observations are not substitutes.
 """
 
-from fractions import Fraction
 import sys
-
-import pandas as pd
+from fractions import Fraction
 
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -114,9 +113,17 @@ def canary_gate(tapes, decision_month):
 def canary_fixture():
     # Fix today's level at 100 and back out exact historic levels.
     months = ("2024-11", "2024-09", "2024-06", "2023-12")
-    ratios = (Fraction(975, 1000), Fraction(101, 100), Fraction(102, 100), Fraction(105, 100))
+    ratios = (
+        Fraction(975, 1000),
+        Fraction(101, 100),
+        Fraction(102, 100),
+        Fraction(105, 100),
+    )
     return {
-        "A": {"2024-12": 100, **{m: 100 / r for m, r in zip(months, ratios, strict=True)}},
+        "A": {
+            "2024-12": 100,
+            **{m: 100 / r for m, r in zip(months, ratios, strict=True)},
+        },
         "B": {"2024-12": 100, **dict.fromkeys(months, Fraction(10_000, 101))},
     }
 
@@ -128,7 +135,9 @@ def print_canary_case():
     print(", ".join(months))
     print("Canary | 12:4:2:1 net % | Raw gross sum (cutoff 19) | 40/30/20/10 net %")
     for name, score, gross, alt in rows:
-        print(f"{name} | {float(100 * score):+.3f}% | {float(gross):.2f} | {float(100 * alt):+.3f}%")
+        print(
+            f"{name} | {float(100 * score):+.3f}% | {float(gross):.2f} | {float(100 * alt):+.3f}%"
+        )
     print(f"12:4:2:1: {original} | 40/30/20/10: {alternate}")
     flat = {"Flat": dict.fromkeys(months, 100)}
     print(f"Flat case: {canary_gate(flat, '2024-12')[2]} (exact zero)")

@@ -19,10 +19,9 @@ date tells you when the cash is due. More filled boxes mean more information, no
 events.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
-
 
 SYMBOLS = ["MSFT", "AMZN"]
 FIELDS = ["Earnings Date", "Ex-Dividend Date", "Dividend Date"]

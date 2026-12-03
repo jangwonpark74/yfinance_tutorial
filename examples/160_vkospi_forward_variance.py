@@ -48,42 +48,53 @@ common. That is not an estimate of independent sample size: even disjoint
 windows can share a market regime. This audit neither changes the variance
 scores nor tests whether a falling VKOSPI is a reason to hold stocks.
 """
+
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-
-import lab
 import volatility_input as vol
 
 DATA_PROVIDER = lab.KRED_NAVER
-CAPABILITY = ('KRVKOSPI + KPI200 daily closes', '30-calendar-day implied versus subsequent realized variance', 25)
+CAPABILITY = (
+    "KRVKOSPI + KPI200 daily closes",
+    "30-calendar-day implied versus subsequent realized variance",
+    25,
+)
 
 
 def fetch():
-    return pd.concat([vol.vkospi(), vol.kospi200()], axis=1).sort_index().rename_axis('Date').reset_index()
+    return (
+        pd.concat([vol.vkospi(), vol.kospi200()], axis=1)
+        .sort_index()
+        .rename_axis("Date")
+        .reset_index()
+    )
 
 
 def path_panel(frame):
-    if 'Record' not in frame:
-        panel = vol.levels(frame, 'VKOSPI', 'KOSPI 200')
+    if "Record" not in frame:
+        panel = vol.levels(frame, "VKOSPI", "KOSPI 200")
         panel.index = pd.DatetimeIndex(panel.index)
         return panel, False
-    if not frame['Record'].isin(['session', 'observation']).all():
-        raise ValueError('Record must be session or observation')
-    sessions = frame.loc[frame['Record'].eq('session')]
-    if sessions[['VKOSPI', 'KOSPI 200']].notna().any().any():
-        raise ValueError('session records must not contain quotes')
+    if not frame["Record"].isin(["session", "observation"]).all():
+        raise ValueError("Record must be session or observation")
+    sessions = frame.loc[frame["Record"].eq("session")]
+    if sessions[["VKOSPI", "KOSPI 200"]].notna().any().any():
+        raise ValueError("session records must not contain quotes")
     expected = pd.DatetimeIndex(lab.daily_panel(sessions).index)
-    panel = vol.levels(frame.loc[frame['Record'].eq('observation')], 'VKOSPI', 'KOSPI 200')
+    panel = vol.levels(
+        frame.loc[frame["Record"].eq("observation")], "VKOSPI", "KOSPI 200"
+    )
     panel.index = pd.DatetimeIndex(panel.index)
     if not panel.index.isin(expected).all():
-        raise ValueError('observation outside supplied session calendar')
+        raise ValueError("observation outside supplied session calendar")
     return panel.reindex(expected), True
 
 
 def squared_returns(panel):
-    return (100 * np.log(panel['KOSPI 200']).diff()).pow(2)
+    return (100 * np.log(panel["KOSPI 200"]).diff()).pow(2)
 
 
 def window_returns(squared, origin, expiry):
@@ -94,29 +105,42 @@ def explore(frame):
     p, scheduled = path_panel(frame)
     squared = squared_returns(p)
     rows = []
-    for start, quote in p['VKOSPI'].items():
+    for start, quote in p["VKOSPI"].items():
         end = start + pd.Timedelta(days=30)
         path = window_returns(squared, start, end)
         realized = np.nan
         if pd.isna(quote):
-            status = 'no origin quote'
+            status = "no origin quote"
         elif end > p.index[-1]:
-            status = 'beyond sample'
+            status = "beyond sample"
         elif end not in p.index:
-            status = 'expiry not a scheduled session' if scheduled else 'no expiry close'
-        elif pd.isna(p.at[end, 'KOSPI 200']):
-            status = 'missing expected expiry close' if scheduled else 'no expiry close'
-        elif pd.isna(p.at[start, 'KOSPI 200']) or path.isna().any():
-            status = 'missing expected close' if scheduled else 'incomplete price path'
+            status = (
+                "expiry not a scheduled session" if scheduled else "no expiry close"
+            )
+        elif pd.isna(p.at[end, "KOSPI 200"]):
+            status = "missing expected expiry close" if scheduled else "no expiry close"
+        elif pd.isna(p.at[start, "KOSPI 200"]) or path.isna().any():
+            status = "missing expected close" if scheduled else "incomplete price path"
         else:
-            status = 'scored'
+            status = "scored"
             realized = (365 / 30) * path.sum()
-        rows.append({'Origin': start.date().isoformat(), 'Expiry': end.date().isoformat(), 'VKOSPI pts': quote,
-                     'Status': status, 'Calendar basis': 'Supplied sessions' if scheduled else 'Unverified observed rows',
-                     'Returns': len(path) if status == 'scored' else None,
-                     'Implied var pt²': quote**2, 'Realized var pt²': realized, 'Realized vol %': np.sqrt(realized),
-                     'Variance gap pt²': quote**2 - realized})
-    return pd.DataFrame(rows).astype({'Returns': 'Int64'})
+        rows.append(
+            {
+                "Origin": start.date().isoformat(),
+                "Expiry": end.date().isoformat(),
+                "VKOSPI pts": quote,
+                "Status": status,
+                "Calendar basis": (
+                    "Supplied sessions" if scheduled else "Unverified observed rows"
+                ),
+                "Returns": len(path) if status == "scored" else None,
+                "Implied var pt²": quote**2,
+                "Realized var pt²": realized,
+                "Realized vol %": np.sqrt(realized),
+                "Variance gap pt²": quote**2 - realized,
+            }
+        )
+    return pd.DataFrame(rows).astype({"Returns": "Int64"})
 
 
 def overlap_audit(frame, *, origin, return_date):
@@ -144,28 +168,39 @@ def overlap_audit(frame, *, origin, return_date):
         contribution = (365 / 30) * path.loc[focus]
         if path.sum() > 0:
             share = 100 * path.loc[focus] / path.sum()
-    return pd.DataFrame([{
-        "Calendar basis": "Supplied sessions" if scheduled else "Unverified observed rows",
-        "Scored windows": len(windows),
-        "Min adjacent shared returns": min(adjacent, default=np.nan),
-        "Max adjacent shared returns": max(adjacent, default=np.nan),
-        "Return-disjoint windows": disjoint,
-        "Return date": return_date,
-        "Windows using return": sum(focus in window for window in dates),
-        "Focus origin": origin,
-        "Return contribution pt²": contribution,
-        "Share of focus variance %": share,
-    }])
+    return pd.DataFrame(
+        [
+            {
+                "Calendar basis": (
+                    "Supplied sessions" if scheduled else "Unverified observed rows"
+                ),
+                "Scored windows": len(windows),
+                "Min adjacent shared returns": min(adjacent, default=np.nan),
+                "Max adjacent shared returns": max(adjacent, default=np.nan),
+                "Return-disjoint windows": disjoint,
+                "Return date": return_date,
+                "Windows using return": sum(focus in window for window in dates),
+                "Focus origin": origin,
+                "Return contribution pt²": contribution,
+                "Share of focus variance %": share,
+            }
+        ]
+    )
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--overlap-audit']:
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--overlap-audit"]:
         audit, stamp, mode = lab.evaluate(
-            __file__, fetch,
-            lambda frame: overlap_audit(frame, origin='2024-07-10', return_date='2024-08-05'),
+            __file__,
+            fetch,
+            lambda frame: overlap_audit(
+                frame, origin="2024-07-10", return_date="2024-08-05"
+            ),
             provider=DATA_PROVIDER,
         )
         print(f"{mode} | {stamp} | return reuse is not independent evidence")
-        print(audit.T.to_string(header=False, na_rep='n/a', float_format='{:.3f}'.format))
+        print(
+            audit.T.to_string(header=False, na_rep="n/a", float_format="{:.3f}".format)
+        )
     else:
         lab.run(__file__, fetch, explore, provider=DATA_PROVIDER)

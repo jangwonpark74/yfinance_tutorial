@@ -22,9 +22,9 @@ only above a 52% estimated chance. Neither the line nor the cutoff proves market
 cleanly separated groups.
 """
 
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 import lab
 import trade_replay as tr
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
 CAPABILITY = ("yf.download + Discriminant analysis", "IWM dated trade ledger", 3)
 TERMS = {

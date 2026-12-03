@@ -55,10 +55,10 @@ schedule. The default yfinance replay does not infer that schedule.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -89,8 +89,12 @@ def add_dividend_check(frame, close):
     good_prices = previous.notna() & close.notna()
     eligible = good_cash & no_split & good_prices
     frame["Dividend contribution pp"] = (100 * (cash / previous)).where(eligible)
-    frame["Cash-inclusive return %"] = (100 * ((close + cash) / previous - 1)).where(eligible)
-    frame["Adjusted minus cash-inclusive pp"] = frame["Adj Close change %"] - frame["Cash-inclusive return %"]
+    frame["Cash-inclusive return %"] = (100 * ((close + cash) / previous - 1)).where(
+        eligible
+    )
+    frame["Adjusted minus cash-inclusive pp"] = (
+        frame["Adj Close change %"] - frame["Cash-inclusive return %"]
+    )
     status = pd.Series("Reconstructed", index=frame.index)
     status.loc[~good_cash] = "Missing or invalid dividend"
     status.loc[~no_split] = "Split or unknown split status"
@@ -113,10 +117,19 @@ def settlement_case():
         if pay:
             cash += receivable
             receivable = 0
-        rows.append((stage, close, cash, receivable, shares * close + cash + receivable))
-    ledger = pd.DataFrame(rows, columns=[
-        "Stage", "Close $", "Cash $", "Receivable $", "NAV $",
-    ])
+        rows.append(
+            (stage, close, cash, receivable, shares * close + cash + receivable)
+        )
+    ledger = pd.DataFrame(
+        rows,
+        columns=[
+            "Stage",
+            "Close $",
+            "Cash $",
+            "Receivable $",
+            "NAV $",
+        ],
+    )
     ledger["Session return %"] = 100 * ledger["NAV $"].pct_change(fill_method=None)
     ledger["Holding return %"] = 100 * (ledger["NAV $"] / ledger["NAV $"].iloc[0] - 1)
     return ledger
@@ -125,7 +138,12 @@ def settlement_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--settlement-case"]:
         print("Original synthetic data: dividend accrual and later cash payment.")
-        print(settlement_case().to_string(index=False, float_format=lambda value: f"{value:.2f}",
-                                          na_rep="No prior NAV"))
+        print(
+            settlement_case().to_string(
+                index=False,
+                float_format=lambda value: f"{value:.2f}",
+                na_rep="No prior NAV",
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

@@ -18,8 +18,8 @@ had to downgrade the stock. To distinguish an actual downgrade from a change in 
 company, follow individual analysts rather than comparing totals alone.
 """
 
-import yfinance as yf
 import lab
+import yfinance as yf
 
 CAPABILITY = ("get_recommendations", "Rating mix by period", 2)
 BUCKETS = ["strongBuy", "buy", "hold", "sell", "strongSell"]

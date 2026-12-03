@@ -310,12 +310,44 @@
 71
 72
 73
-74</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ml_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ml</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -337,10 +369,18 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">reliability</span><span class="p">(</span><span class="n">prob</span><span class="p">,</span> <span class="n">observed</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Audit fixed bins using one finite forecast and one binary outcome per date."""</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">prob</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">nlevels</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
-            <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-            <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">observed</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need matching dated probabilities in [0, 1] and binary outcomes"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">prob</span><span class="o">.</span><span class="n">empty</span>
+        <span class="ow">or</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">nlevels</span> <span class="o">!=</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">hasnans</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">equals</span><span class="p">(</span><span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">prob</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">observed</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need matching dated probabilities in [0, 1] and binary outcomes"</span>
+        <span class="p">)</span>
     <span class="n">observed</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">bands</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span>
         <span class="n">prob</span><span class="p">,</span>
@@ -349,13 +389,19 @@
         <span class="n">include_lowest</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">audit</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-        <span class="p">{</span><span class="s2">"Band"</span><span class="p">:</span> <span class="n">bands</span><span class="p">,</span> <span class="s2">"Mean forecast %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prob</span><span class="p">,</span> <span class="s2">"Observed up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">observed</span><span class="p">,</span>
-         <span class="s2">"Mean Brier loss"</span><span class="p">:</span> <span class="p">(</span><span class="n">prob</span> <span class="o">-</span> <span class="n">observed</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)}</span>
+        <span class="p">{</span>
+            <span class="s2">"Band"</span><span class="p">:</span> <span class="n">bands</span><span class="p">,</span>
+            <span class="s2">"Mean forecast %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">prob</span><span class="p">,</span>
+            <span class="s2">"Observed up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">observed</span><span class="p">,</span>
+            <span class="s2">"Mean Brier loss"</span><span class="p">:</span> <span class="p">(</span><span class="n">prob</span> <span class="o">-</span> <span class="n">observed</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+        <span class="p">}</span>
     <span class="p">)</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Band"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">means</span> <span class="o">=</span> <span class="n">groups</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
     <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">groups</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
-    <span class="n">means</span><span class="p">[</span><span class="s2">"Forecast less observed pp"</span><span class="p">]</span> <span class="o">=</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Mean forecast %"</span><span class="p">]</span> <span class="o">-</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Observed up %"</span><span class="p">]</span>
+    <span class="n">means</span><span class="p">[</span><span class="s2">"Forecast less observed pp"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">means</span><span class="p">[</span><span class="s2">"Mean forecast %"</span><span class="p">]</span> <span class="o">-</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Observed up %"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">means</span><span class="p">[</span><span class="s2">"Overall Brier contribution"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">means</span><span class="p">[</span><span class="s2">"Mean Brier loss"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">means</span><span class="p">[</span><span class="s2">"Days"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="p">)</span>
     <span class="p">)</span>
@@ -367,15 +413,35 @@
     <span class="n">outcomes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
     <span class="n">rate</span> <span class="o">=</span> <span class="n">outcomes</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Constant 50%"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.50</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Separated 25% / 75%"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.75</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Constant 50%"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.50</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Separated 25% / 75%"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.75</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">),</span>
+    <span class="p">):</span>
         <span class="n">forecasts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">outcomes</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
         <span class="n">table</span> <span class="o">=</span> <span class="n">reliability</span><span class="p">(</span><span class="n">forecasts</span><span class="p">,</span> <span class="n">outcomes</span><span class="p">)</span>
         <span class="n">occupied</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">table</span><span class="o">.</span><span class="n">Days</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span>
-        <span class="n">separation</span> <span class="o">=</span> <span class="p">((</span><span class="n">occupied</span><span class="p">[</span><span class="s2">"Observed up %"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">-</span> <span class="n">rate</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">occupied</span><span class="o">.</span><span class="n">Days</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">occupied</span><span class="p">),</span> <span class="n">occupied</span><span class="p">[</span><span class="s2">"Forecast less observed pp"</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
-                     <span class="n">table</span><span class="p">[</span><span class="s2">"Overall Brier contribution"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">separation</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Forecast"</span><span class="p">,</span> <span class="s2">"Occupied bands"</span><span class="p">,</span> <span class="s2">"Largest calibration gap pp"</span><span class="p">,</span>
-                                      <span class="s2">"Brier loss"</span><span class="p">,</span> <span class="s2">"Grouped resolution"</span><span class="p">])</span>
+        <span class="n">separation</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">occupied</span><span class="p">[</span><span class="s2">"Observed up %"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">-</span> <span class="n">rate</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">occupied</span><span class="o">.</span><span class="n">Days</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">occupied</span><span class="p">),</span>
+                <span class="n">occupied</span><span class="p">[</span><span class="s2">"Forecast less observed pp"</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+                <span class="n">table</span><span class="p">[</span><span class="s2">"Overall Brier contribution"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+                <span class="n">separation</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Forecast"</span><span class="p">,</span>
+            <span class="s2">"Occupied bands"</span><span class="p">,</span>
+            <span class="s2">"Largest calibration gap pp"</span><span class="p">,</span>
+            <span class="s2">"Brier loss"</span><span class="p">,</span>
+            <span class="s2">"Grouped resolution"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

@@ -130,8 +130,12 @@
 4
 5
 6
-7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"upLast30days"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">))</span>
+7
+8
+9</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"upLast30days"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">activity</span> <span class="o">=</span> <span class="n">up</span> <span class="o">+</span> <span class="n">down</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
         <span class="n">Activity</span><span class="o">=</span><span class="n">activity</span><span class="p">,</span>
@@ -270,11 +274,41 @@
 86
 87
 88
-89</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_eps_revisions"</span><span class="p">,</span> <span class="s2">"Net revision breadth"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -286,7 +320,9 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"upLast30days"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">))</span>
+    <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">whole_counts</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"upLast30days"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">activity</span> <span class="o">=</span> <span class="n">up</span> <span class="o">+</span> <span class="n">down</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
         <span class="n">Activity</span><span class="o">=</span><span class="n">activity</span><span class="p">,</span>
@@ -307,45 +343,69 @@
         <span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">])</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">counts</span><span class="p">(</span><span class="n">mask</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"Direction"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"up"</span><span class="p">,</span> <span class="s2">"down"</span><span class="p">],</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">mask</span><span class="p">,</span> <span class="s2">"Direction"</span><span class="p">]</span>
+                <span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+                <span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"up"</span><span class="p">,</span> <span class="s2">"down"</span><span class="p">],</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+            <span class="p">)</span>
 
         <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">dates</span>
         <span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">counts</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">day</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">29</span><span class="p">),</span> <span class="n">day</span><span class="p">))</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">dates</span>
+            <span class="n">counts</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">day</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">29</span><span class="p">),</span> <span class="n">day</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">dates</span>
         <span class="p">]</span>
         <span class="n">arrivals</span> <span class="o">=</span> <span class="n">counts</span><span class="p">((</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">before</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">after</span><span class="p">))</span>
         <span class="n">expired</span> <span class="o">=</span> <span class="n">first</span> <span class="o">-</span> <span class="n">last</span> <span class="o">+</span> <span class="n">arrivals</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-            <span class="s2">"History"</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span> <span class="s2">"Prior up"</span><span class="p">:</span> <span class="n">first</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span> <span class="s2">"Prior down"</span><span class="p">:</span> <span class="n">first</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
-            <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span> <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
-            <span class="s2">"Up expired"</span><span class="p">:</span> <span class="n">expired</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span> <span class="s2">"New up"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span> <span class="s2">"New down"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
-        <span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"History"</span><span class="p">:</span> <span class="n">history</span><span class="p">,</span>
+                <span class="s2">"Prior up"</span><span class="p">:</span> <span class="n">first</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span>
+                <span class="s2">"Prior down"</span><span class="p">:</span> <span class="n">first</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
+                <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span>
+                <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
+                <span class="s2">"Up expired"</span><span class="p">:</span> <span class="n">expired</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span>
+                <span class="s2">"New up"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">[</span><span class="s2">"up"</span><span class="p">],</span>
+                <span class="s2">"New down"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">[</span><span class="s2">"down"</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="n">snapshots</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
     <span class="n">new_counts</span> <span class="o">=</span> <span class="n">snapshots</span><span class="p">[[</span><span class="s2">"New up"</span><span class="p">,</span> <span class="s2">"New down"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
         <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"New up"</span><span class="p">:</span> <span class="s2">"upLast30days"</span><span class="p">,</span> <span class="s2">"New down"</span><span class="p">:</span> <span class="s2">"downLast30days"</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">snapshots</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="s2">"Current up"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="s2">"Current down"</span><span class="p">,</span>
-    <span class="p">})</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Activity"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"New breadth %"</span><span class="p">:</span> <span class="n">explore</span><span class="p">(</span><span class="n">new_counts</span><span class="p">)[</span><span class="s2">"Net breadth %"</span><span class="p">]},</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">snapshots</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="s2">"Current up"</span><span class="p">,</span>
+                <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="s2">"Current down"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Activity"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="o">**</span><span class="p">{</span><span class="s2">"New breadth %"</span><span class="p">:</span> <span class="n">explore</span><span class="p">(</span><span class="n">new_counts</span><span class="p">)[</span><span class="s2">"Net breadth %"</span><span class="p">]},</span>
+        <span class="p">)</span>
     <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">magnitude_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Hold roster and revision counts fixed; change only revision sizes in cents."""</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Large cut"</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"Small cut"</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">])):</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">moves</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Large cut"</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">]),</span>
+        <span class="p">(</span><span class="s2">"Small cut"</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]),</span>
+    <span class="p">):</span>
         <span class="n">changes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">moves</span><span class="p">)</span>
         <span class="n">start</span> <span class="o">=</span> <span class="mi">200</span>
         <span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">changes</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-            <span class="s2">"Case"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
-            <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">changes</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">changes</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"Before EPS USD"</span><span class="p">:</span> <span class="n">start</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span>
-            <span class="s2">"After EPS USD"</span><span class="p">:</span> <span class="n">end</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span>
-            <span class="s2">"Consensus change %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">changes</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">start</span><span class="p">,</span>
-        <span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
+                <span class="s2">"upLast30days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">changes</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">changes</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Before EPS USD"</span><span class="p">:</span> <span class="n">start</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span>
+                <span class="s2">"After EPS USD"</span><span class="p">:</span> <span class="n">end</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span>
+                <span class="s2">"Consensus change %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">changes</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">start</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">explore</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
         <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"upLast30days"</span><span class="p">:</span> <span class="s2">"Up revisions"</span><span class="p">,</span> <span class="s2">"downLast30days"</span><span class="p">:</span> <span class="s2">"Down revisions"</span><span class="p">},</span>
     <span class="p">)</span>
@@ -355,8 +415,12 @@
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--roll-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">roll_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--magnitude-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: same revision breadth, opposite changes in consensus."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">magnitude_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: same revision breadth, opposite changes in consensus."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">magnitude_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Try three up revisions and one down revision. How does breadth differ from the percentage change in EPS? Run --roll-case to compare two identical snapshot histories. Can you tell which one had a new revision?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

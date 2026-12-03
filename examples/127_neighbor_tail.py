@@ -30,11 +30,11 @@ the sizing calculation rather than producing a loss estimate from an
 incomplete set.
 """
 
-import numpy as np
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import NearestNeighbors
 import lab
+import numpy as np
 import trade_replay as tr
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = ("yf.download + Local expected shortfall", "MSFT dated trade ledger", 3)
 TERMS = {

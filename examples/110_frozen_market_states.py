@@ -40,14 +40,13 @@ diagnostic, not proof of a new market regime or a validated trading cutoff.
 
 import sys
 
-import numpy as np
-import pandas as pd
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
-
 import lab
 import ml_input as ml
+import numpy as np
+import pandas as pd
 import quant_input as q
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = (
     "yf.download + KMeans",
@@ -71,8 +70,12 @@ def explore(frame):
     model = KMeans(n_clusters=2, n_init=10, random_state=7).fit(earlier)
     centers = scaler.inverse_transform(model.cluster_centers_)
     assigned = model.predict(later_features)
-    train_distance = np.linalg.norm(earlier - model.cluster_centers_[model.labels_], axis=1)
-    test_distance = np.linalg.norm(later_features - model.cluster_centers_[assigned], axis=1)
+    train_distance = np.linalg.norm(
+        earlier - model.cluster_centers_[model.labels_], axis=1
+    )
+    test_distance = np.linalg.norm(
+        later_features - model.cluster_centers_[assigned], axis=1
+    )
     if np.isclose(centers[0, 0], centers[1, 0], rtol=1e-12, atol=1e-12):
         names = ["Lower bond-momentum center", "Higher bond-momentum center"]
         order = np.argsort(centers[:, 1])
@@ -92,7 +95,9 @@ def explore(frame):
                 "Train N": (model.labels_ == k).sum(),
                 "Test N": len(later),
                 "Max training distance": radius,
-                "Beyond training distance N": int((test_distance[members] > radius).sum()),
+                "Beyond training distance N": int(
+                    (test_distance[members] > radius).sum()
+                ),
                 "Next absolute move %": later[ml.TARGET].abs().mean(),
             }
         )
@@ -101,18 +106,20 @@ def explore(frame):
 
 def mixture_case():
     """Score three invented observations under two fixed unit Gaussians."""
-    x = np.array([0., 1., 8.])
-    means = np.array([-1., 1.])
+    x = np.array([0.0, 1.0, 8.0])
+    means = np.array([-1.0, 1.0])
     weighted_log_densities = (
-        -np.log(2) - 0.5 * np.log(2 * np.pi) - 0.5 * (x[:, None] - means)**2
+        -np.log(2) - 0.5 * np.log(2 * np.pi) - 0.5 * (x[:, None] - means) ** 2
     )
     mixture_log_density = np.logaddexp.reduce(weighted_log_densities, axis=1)
     right = np.exp(weighted_log_densities[:, 1] - mixture_log_density)
-    return pd.DataFrame({
-        "Observation x": x,
-        "Right component %": 100 * right,
-        "Mixture log-density": mixture_log_density,
-    })
+    return pd.DataFrame(
+        {
+            "Observation x": x,
+            "Right component %": 100 * right,
+            "Mixture log-density": mixture_log_density,
+        }
+    )
 
 
 if __name__ == "__main__":

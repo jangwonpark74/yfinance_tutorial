@@ -64,10 +64,9 @@ remains an approximation.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-
-import lab
 
 CAPABILITY = (
     "get_earnings_dates + yf.download",
@@ -109,7 +108,9 @@ def fetch():
 
 def explore(frame):
     days = lab.daily_panel(frame)
-    release = lab.exchange_times(days["Event time"], "America/New_York", match_session=True)
+    release = lab.exchange_times(
+        days["Event time"], "America/New_York", match_session=True
+    )
     reports = release.notna() & days["Reported EPS"].notna()
     fields = {"Session close", "Next scheduled session"}
     supplied = fields.intersection(days.columns)
@@ -118,13 +119,19 @@ def explore(frame):
     close_tie = pd.Series(False, index=days.index)
     next_observed = days.index.to_series().shift(-1)
     if supplied:
-        close_at = lab.exchange_times(days["Session close"], "America/New_York", match_session=True)
+        close_at = lab.exchange_times(
+            days["Session close"], "America/New_York", match_session=True
+        )
         next_session = days["Next scheduled session"]
         specified = next_session.notna() | close_at.notna()
         valid_date = lab.valid_session_dates(next_session)
-        valid_next = valid_date & next_session.where(valid_date).gt(days.index.to_series())
+        valid_next = valid_date & next_session.where(valid_date).gt(
+            days.index.to_series()
+        )
         if ((specified | reports) & (close_at.isna() | ~valid_next)).any():
-            raise ValueError("a scheduled report needs a session close and a valid later next session")
+            raise ValueError(
+                "a scheduled report needs a session close and a valid later next session"
+            )
         skipped = valid_next & next_session.gt(next_observed)
         if skipped.any():
             date = days.index[skipped][0]
@@ -155,8 +162,12 @@ def explore(frame):
     if supplied:
         result["Calendar basis"] = "Supplied schedule"
         result["Gap status"] = "Calculated"
-        result.loc[result["Relative gap pp"].isna(), "Gap status"] = "Missing or unusable price"
-        result.loc[~next_session.isin(days.index), "Gap status"] = "Missing scheduled opening row"
+        result.loc[result["Relative gap pp"].isna(), "Gap status"] = (
+            "Missing or unusable price"
+        )
+        result.loc[~next_session.isin(days.index), "Gap status"] = (
+            "Missing scheduled opening row"
+        )
         result.loc[close_tie, "Gap status"] = "Release/close order unresolved"
     return lab.check(result.loc[keep]).sort_index(ascending=False).reset_index()
 
@@ -164,8 +175,10 @@ def explore(frame):
 def market_model_case():
     """Fit a one-factor model to historical pairs, then score an unseen synthetic event."""
     pre_event = pd.DataFrame(
-        {"Benchmark overnight %": [-2.0, -1.0, 1.0, 2.0],
-         "Stock overnight %": [-2.9, -1.7, 1.7, 2.9]},
+        {
+            "Benchmark overnight %": [-2.0, -1.0, 1.0, 2.0],
+            "Stock overnight %": [-2.9, -1.7, 1.7, 2.9],
+        },
         index=pd.Index([-4, -3, -2, -1], name="Session relative to event"),
     )
     x = pre_event["Benchmark overnight %"]
@@ -176,15 +189,17 @@ def market_model_case():
 
     benchmark_gap, stock_gap = -3.0, -4.0
     expected_gap = alpha + beta * benchmark_gap
-    event = pd.Series({
-        "Stock overnight %": stock_gap,
-        "Benchmark overnight %": benchmark_gap,
-        "One-for-one relative gap pp": stock_gap - benchmark_gap,
-        "Fitted intercept %": alpha,
-        "Fitted beta": beta,
-        "Model-implied stock gap %": expected_gap,
-        "Event residual pp": stock_gap - expected_gap,
-    })
+    event = pd.Series(
+        {
+            "Stock overnight %": stock_gap,
+            "Benchmark overnight %": benchmark_gap,
+            "One-for-one relative gap pp": stock_gap - benchmark_gap,
+            "Fitted intercept %": alpha,
+            "Fitted beta": beta,
+            "Model-implied stock gap %": expected_gap,
+            "Event residual pp": stock_gap - expected_gap,
+        }
+    )
     return pre_event, event
 
 

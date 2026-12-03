@@ -42,9 +42,9 @@ size estimate. This comparison reseeds after a missing range rather than bridgin
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history + lagged close", "Gap-aware range & average", 2)
 
@@ -64,7 +64,7 @@ def range_table(frame, *, expected_sessions=None):
     frame = daily.reset_index()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
     high, low, close = (prices[col] for col in ("High", "Low", "Close"))
-    contradicts_bar = (close.gt(high).fillna(False) | close.lt(low).fillna(False))
+    contradicts_bar = close.gt(high).fillna(False) | close.lt(low).fillna(False)
     previous = close.mask(contradicts_bar).shift()
     frame["Day range"] = (high - low).where(high.ge(low))
     frame["Prior close used"] = previous
@@ -108,7 +108,9 @@ def atr_case():
     bars.loc[15, ["High", "Low"]] = [108, 92]
     out = range_table(bars)
     out["Wilder 14-bar"] = wilder_14(out["True range"])
-    rows = out.loc[[14, 15, 28, 29], ["True range", "14-bar mean", "Wilder 14-bar"]].copy()
+    rows = out.loc[
+        [14, 15, 28, 29], ["True range", "14-bar mean", "Wilder 14-bar"]
+    ].copy()
     rows.insert(0, "Stage", ["Seed", "Shock", "Quiet bar 13", "Quiet bar 14"])
     return rows
 

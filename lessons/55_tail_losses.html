@@ -138,18 +138,26 @@
 12
 13
 14
-15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+15
+16
+17
+18
+19</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span> <span class="o">*</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ALPHA</span><span class="p">)</span>
     <span class="n">tail</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">cut</span><span class="p">))</span>
-    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="n">exact_mass</span> <span class="o">=</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="n">cut</span><span class="p">,</span>
             <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"Tail days"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
-            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">},</span>
             <span class="s2">"Exact tail mass (days)"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">exact_mass</span> <span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="n">estimates</span><span class="p">},</span>
         <span class="p">}</span>
     <span class="p">)</span></code></pre></div></section>
@@ -257,11 +265,22 @@
 52
 53
 54
-55</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tail_risk</span><span class="w"> </span><span class="kn">import</span> <span class="n">ALPHA</span><span class="p">,</span> <span class="n">empirical_tail</span>
 
@@ -280,14 +299,18 @@
     <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span> <span class="o">*</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">cut</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ALPHA</span><span class="p">)</span>
     <span class="n">tail</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">cut</span><span class="p">))</span>
-    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">asset</span><span class="p">:</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">)</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">loss</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="n">exact_mass</span> <span class="o">=</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
         <span class="p">{</span>
             <span class="s2">"VaR 95 %"</span><span class="p">:</span> <span class="n">cut</span><span class="p">,</span>
             <span class="s2">"Tail mean %"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
             <span class="s2">"Tail days"</span><span class="p">:</span> <span class="n">tail</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
-            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+            <span class="s2">"Exact ES 5% tail %"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">asset</span><span class="p">:</span> <span class="n">estimate</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">asset</span><span class="p">,</span> <span class="n">estimate</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">},</span>
             <span class="s2">"Exact tail mass (days)"</span><span class="p">:</span> <span class="p">{</span><span class="n">asset</span><span class="p">:</span> <span class="n">exact_mass</span> <span class="k">for</span> <span class="n">asset</span> <span class="ow">in</span> <span class="n">estimates</span><span class="p">},</span>
         <span class="p">}</span>
     <span class="p">)</span>
@@ -300,16 +323,25 @@
         <span class="n">losses</span> <span class="o">=</span> <span class="p">[</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">weights</span> <span class="o">=</span> <span class="n">empirical_tail</span><span class="p">(</span><span class="n">losses</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">n</span><span class="p">,</span> <span class="n">ALPHA</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="n">losses</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">losses</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">es</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Observations"</span><span class="p">,</span> <span class="s2">"Tail mass (days)"</span><span class="p">,</span> <span class="s2">"Worst loss %"</span><span class="p">,</span> <span class="s2">"Second-worst loss %"</span><span class="p">,</span>
-        <span class="s2">"Worst day share of ES weight %"</span><span class="p">,</span> <span class="s2">"Exact ES %"</span><span class="p">,</span>
-    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Observations"</span><span class="p">,</span>
+            <span class="s2">"Tail mass (days)"</span><span class="p">,</span>
+            <span class="s2">"Worst loss %"</span><span class="p">,</span>
+            <span class="s2">"Second-worst loss %"</span><span class="p">,</span>
+            <span class="s2">"Worst day share of ES weight %"</span><span class="p">,</span>
+            <span class="s2">"Exact ES %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--sample-size-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: two fixed extreme losses and more flat days."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">sample_size_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">sample_size_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>In the student SPY example, why does the inclusive mean use three whole observations when exactly 5% of 30 is only 1.5 observation-equivalents?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

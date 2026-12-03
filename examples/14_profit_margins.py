@@ -37,10 +37,10 @@ available, but leave the sales and margin effects blank. A missing bridge does
 not make a reported profit change zero or unknown.
 """
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_income_stmt", "Gross and operating margin bridge", 2)
 
@@ -66,20 +66,32 @@ def explore(frame):
     prior = dates - pd.DateOffset(years=1)
     # Do not treat February 28 as the same fiscal end as February 29.
     same_day = (dates.month == prior.month) & (dates.day == prior.day)
-    prior_sales = pd.Series(sales.reindex(prior).to_numpy(), index=dates).where(same_day)
-    prior_margin = pd.Series(margin.reindex(prior).to_numpy(), index=dates).where(same_day)
-    prior_operating = pd.Series(operating.reindex(prior).to_numpy(), index=dates).where(same_day)
+    prior_sales = pd.Series(sales.reindex(prior).to_numpy(), index=dates).where(
+        same_day
+    )
+    prior_margin = pd.Series(margin.reindex(prior).to_numpy(), index=dates).where(
+        same_day
+    )
+    prior_operating = pd.Series(operating.reindex(prior).to_numpy(), index=dates).where(
+        same_day
+    )
     bridge_available = np.isfinite(margin) & np.isfinite(prior_margin)
-    return pd.DataFrame({
-        "Fiscal end": dates.strftime("%Y-%m-%d"),
-        "Gross margin %": 100 * gross / sales,
-        "Operating margin %": 100 * margin,
-        "Gap pp": 100 * (gross / sales - margin),
-        "Operating income USD bn": operating / 1e9,
-        "Op income change USD bn": (operating - prior_operating) / 1e9,
-        "Sales effect USD bn": ((sales - prior_sales) * prior_margin / 1e9).where(bridge_available),
-        "Margin effect USD bn": (sales * (margin - prior_margin) / 1e9).where(bridge_available),
-    }).reset_index(drop=True)
+    return pd.DataFrame(
+        {
+            "Fiscal end": dates.strftime("%Y-%m-%d"),
+            "Gross margin %": 100 * gross / sales,
+            "Operating margin %": 100 * margin,
+            "Gap pp": 100 * (gross / sales - margin),
+            "Operating income USD bn": operating / 1e9,
+            "Op income change USD bn": (operating - prior_operating) / 1e9,
+            "Sales effect USD bn": ((sales - prior_sales) * prior_margin / 1e9).where(
+                bridge_available
+            ),
+            "Margin effect USD bn": (sales * (margin - prior_margin) / 1e9).where(
+                bridge_available
+            ),
+        }
+    ).reset_index(drop=True)
 
 
 if __name__ == "__main__":

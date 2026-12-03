@@ -40,12 +40,12 @@ same records cannot deliberately or accidentally change the result.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import NearestNeighbors
-import lab
 import trade_replay as tr
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = ("yf.download + Distance weighting", "QQQ dated trade ledger", 3)
 TERMS = {
@@ -77,7 +77,9 @@ def decide(train, features, *, weights="distance"):
         distance = np.take_along_axis(distances, order, axis=1)
         zero = distance == 0
         # Scale inverse distances by the nearest distance; votes are unchanged.
-        influence = np.divide(distance[:, :1], distance, out=np.zeros_like(distance), where=~zero)
+        influence = np.divide(
+            distance[:, :1], distance, out=np.zeros_like(distance), where=~zero
+        )
         influence = np.where(zero.any(axis=1, keepdims=True), zero, influence)
     success = tr.fee_clear_labels(train[tr.Y])[nearest]
     vote = (influence * success).sum(axis=1) / influence.sum(axis=1)
@@ -96,9 +98,15 @@ def vote_case():
     rows = []
     for name, weights in (("Distance", "distance"), ("Equal", "uniform")):
         vote, order = decide(train, query, weights=weights)
-        rows.append({"Weights": name, "Neighbors": 35,
-                     "Contributing neighbors": 5 if weights == "distance" else 35,
-                     "Vote %": 100 * vote[0], "Order": "Yes" if order[0] else "No"})
+        rows.append(
+            {
+                "Weights": name,
+                "Neighbors": 35,
+                "Contributing neighbors": 5 if weights == "distance" else 35,
+                "Vote %": 100 * vote[0],
+                "Order": "Yes" if order[0] else "No",
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -109,7 +117,10 @@ def tie_case():
     train[tr.Y] = [20] * 20 + [0] * 16
     query = pd.DataFrame(0.0, index=[0], columns=tr.X)
     rows = []
-    for label, data in (("Date order", train), ("Shuffled", train.sample(frac=1, random_state=1))):
+    for label, data in (
+        ("Date order", train),
+        ("Shuffled", train.sample(frac=1, random_state=1)),
+    ):
         vote, order = decide(data, query)
         rows.append((label, 100 * vote[0], bool(order[0])))
     return pd.DataFrame(rows, columns=["Input order", "Vote %", "Order"])

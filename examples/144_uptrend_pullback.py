@@ -42,9 +42,8 @@ it does not establish a general advantage for either policy.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -67,7 +66,11 @@ def decide(b, *, trend_filter=True):
 
 
 def explore(frame, *, trend_filter=True, expected_sessions=None):
-    return sr.replay(frame, lambda bars: decide(bars, trend_filter=trend_filter), expected_sessions=expected_sessions)
+    return sr.replay(
+        frame,
+        lambda bars: decide(bars, trend_filter=trend_filter),
+        expected_sessions=expected_sessions,
+    )
 
 
 def trend_filter_case():
@@ -77,18 +80,43 @@ def trend_filter_case():
     for context, baseline in (("Above average", 90), ("Below average", 110)):
         close = pd.Series([baseline] * 196 + [100, 100, 99, 99, 97, 99])
         opening = close.shift(fill_value=baseline)
-        bars = pd.DataFrame({
-            "Date": dates, "Ticker": "DEMO", "Open": opening, "Close": close,
-            "High": pd.concat([opening, close], axis=1).max(axis=1),
-            "Low": pd.concat([opening, close], axis=1).min(axis=1),
-            "Adj Close": close, "Volume": 1000,
-        })
+        bars = pd.DataFrame(
+            {
+                "Date": dates,
+                "Ticker": "DEMO",
+                "Open": opening,
+                "Close": close,
+                "High": pd.concat([opening, close], axis=1).max(axis=1),
+                "Low": pd.concat([opening, close], axis=1).min(axis=1),
+                "Adj Close": close,
+                "Volume": 1000,
+            }
+        )
         filtered = explore(bars).iloc[-1]
         unfiltered = explore(bars, trend_filter=False).iloc[-1]
-        rows.append((context, filtered[SCORE], filtered["Above SMA200 %"], filtered.Shares,
-                     unfiltered.Shares, filtered["Net USD"], unfiltered["Net USD"]))
-    return pd.DataFrame(rows, columns=["Context", SCORE, "Above SMA200 %", "Filtered shares",
-                                      "Unfiltered shares", "Filtered net USD", "Unfiltered net USD"])
+        rows.append(
+            (
+                context,
+                filtered[SCORE],
+                filtered["Above SMA200 %"],
+                filtered.Shares,
+                unfiltered.Shares,
+                filtered["Net USD"],
+                unfiltered["Net USD"],
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Context",
+            SCORE,
+            "Above SMA200 %",
+            "Filtered shares",
+            "Unfiltered shares",
+            "Filtered net USD",
+            "Unfiltered net USD",
+        ],
+    )
 
 
 if __name__ == "__main__":

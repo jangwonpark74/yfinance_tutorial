@@ -31,9 +31,9 @@ a higher target, but distance falls from 20% to about 14.55%. The quote
 effect is about −10.91 points and the target effect is +5.45 points.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_analyst_price_targets", "Target distance from quote", 2)
 
@@ -57,9 +57,12 @@ def check_target_bounds(snapshot, target):
         raise ValueError("inconsistent target bounds: low exceeds high")
     for label in ("mean", "median"):
         value = observed.get(label)
-        if pd.notna(value) and ((pd.notna(low) and value < low)
-                                or (pd.notna(high) and value > high)):
-            raise ValueError(f"inconsistent target bounds: {label} outside the reported range")
+        if pd.notna(value) and (
+            (pd.notna(low) and value < low) or (pd.notna(high) and value > high)
+        ):
+            raise ValueError(
+                f"inconsistent target bounds: {label} outside the reported range"
+            )
 
 
 def explore(frame):
@@ -83,19 +86,36 @@ def explore(frame):
     for day in (earlier, later):
         is_day = dates.eq(day)
         check_target_bounds(frame.loc[is_day], target.loc[is_day])
-    old = pd.DataFrame({"Statistic": frame["Statistic"], "Prior target": target,
-                        "Prior current": current}).loc[dates.eq(earlier)].set_index("Statistic")
+    old = (
+        pd.DataFrame(
+            {
+                "Statistic": frame["Statistic"],
+                "Prior target": target,
+                "Prior current": current,
+            }
+        )
+        .loc[dates.eq(earlier)]
+        .set_index("Statistic")
+    )
     prior_target = frame["Statistic"].map(old["Prior target"]).where(dates.eq(later))
     prior_current = frame["Statistic"].map(old["Prior current"]).where(dates.eq(later))
-    complete = prior_target.notna() & prior_current.notna() & target.notna() & current.notna()
+    complete = (
+        prior_target.notna() & prior_current.notna() & target.notna() & current.notna()
+    )
     quote_effect = 100 * (prior_target / current - prior_target / prior_current)
     target_effect = 100 * ((target - prior_target) / current)
     change = 100 * (target / current - prior_target / prior_current)
-    return result.assign(**{"Distance change pp": change.where(complete),
-                            "Quote effect pp": quote_effect.where(complete),
-                            "Target effect pp": target_effect.where(complete)}).sort_values(
-                                "Snapshot date", kind="stable"
-                            ).reset_index(drop=True)
+    return (
+        result.assign(
+            **{
+                "Distance change pp": change.where(complete),
+                "Quote effect pp": quote_effect.where(complete),
+                "Target effect pp": target_effect.where(complete),
+            }
+        )
+        .sort_values("Snapshot date", kind="stable")
+        .reset_index(drop=True)
+    )
 
 
 if __name__ == "__main__":

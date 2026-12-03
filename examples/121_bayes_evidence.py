@@ -32,10 +32,10 @@ pretending both conditional distributions were estimated.
 
 import sys
 
-import pandas as pd
-from sklearn.naive_bayes import GaussianNB
 import lab
+import pandas as pd
 import trade_replay as tr
+from sklearn.naive_bayes import GaussianNB
 
 CAPABILITY = ("yf.download + Gaussian naive Bayes", "QQQ dated trade ledger", 3)
 TERMS = {
@@ -52,9 +52,13 @@ def fetch():
 def decide(train, features, *, columns=tr.X):
     success = tr.fee_clear_labels(train[tr.Y])
     if not success.any() or success.all():
-        raise ValueError("Gaussian Bayes needs both fee-clearing and non-clearing training outcomes")
+        raise ValueError(
+            "Gaussian Bayes needs both fee-clearing and non-clearing training outcomes"
+        )
     if not train[columns].nunique().gt(1).any():
-        raise ValueError("Gaussian Bayes needs variation in at least one training feature")
+        raise ValueError(
+            "Gaussian Bayes needs variation in at least one training feature"
+        )
     model = GaussianNB().fit(train[columns], success)
     p = model.predict_proba(features[columns])[:, model.classes_.tolist().index(True)]
     return p, p > 0.55
@@ -72,12 +76,14 @@ def evidence_case():
     for label, columns in (("Single", ["Feature"]), ("Duplicate", ["Feature", "Copy"])):
         probability, order = decide(train, query, columns=columns)
         p = probability[0]
-        rows.append({
-            "Evidence": label,
-            "Success %": 100 * p,
-            "Success odds": p / (1 - p),
-            "Order": "Yes" if order[0] else "No",
-        })
+        rows.append(
+            {
+                "Evidence": label,
+                "Success %": 100 * p,
+                "Success odds": p / (1 - p),
+                "Order": "Yes" if order[0] else "No",
+            }
+        )
     return pd.DataFrame(rows)
 
 

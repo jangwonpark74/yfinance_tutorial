@@ -37,10 +37,9 @@ test and final outcome dates, but not exchange closures. Without that list,
 “next” means the next observed close, not a verified next exchange session.
 """
 
-import pandas as pd
-
 import lab
 import ml_input as ml
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -78,9 +77,9 @@ def explore(frame, *, expected_sessions=None):
                 "Training up %": 100 * base,
                 "Model Brier": loss,
                 "Baseline Brier": reference,
-                "Skill %": 100 * (1 - loss / reference)
-                if reference > 0
-                else float("nan"),
+                "Skill %": (
+                    100 * (1 - loss / reference) if reference > 0 else float("nan")
+                ),
             }
         )
     if not rows:

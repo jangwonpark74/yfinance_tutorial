@@ -1535,7 +1535,9 @@
 8
 9
 10
-11</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
     <span class="n">prev</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
     <span class="n">ratio</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">Open</span> <span class="o">/</span> <span class="n">prev</span>
     <span class="n">midpoint</span> <span class="o">=</span> <span class="p">(</span><span class="n">prev</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">Open</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
@@ -1544,7 +1546,9 @@
     <span class="c1"># Honor exact decimal-price ties lost to a few binary rounding steps.</span>
     <span class="n">tolerance</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
     <span class="n">gap_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">ratio</span> <span class="o">&lt;=</span> <span class="mf">0.99</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">ratio</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="n">reclaim_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">&gt;=</span> <span class="n">midpoint</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">midpoint</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">reclaim_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">&gt;=</span> <span class="n">midpoint</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">midpoint</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">gap_ok</span> <span class="o">&amp;</span> <span class="n">reclaim_ok</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span> <span class="s2">"Above midpoint USD"</span><span class="p">:</span> <span class="n">reclaim</span><span class="p">})</span></code></pre></div><p>After the signal close, set a limit 2% above that close and round it down to a cent. Size whole shares against the limit plus entry costs using only available cash. If the next reported open exceeds the limit, the opening order expires. Otherwise model a full fill at the open and an exit at that day’s close. Charge 5 basis points (0.05%) on each notional. Daily bars do not establish auction fills, spreads, depth or market impact; idle cash earns nothing and taxes are excluded.</p><details><summary>Trace the timing and cash ledger</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>strategy_replay.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
@@ -1663,7 +1667,34 @@
 56
 57
 58
-59</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fee_bp</span><span class="o">=</span><span class="n">FEE_BP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">comparison_fee_bp</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">account</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">fractions</span><span class="p">,</span> <span class="n">fee_bp</span><span class="o">=</span><span class="n">FEE_BP</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">comparison_fee_bp</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Replay opening limits; an optional fee comparison uses the same starting cash."""</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">days</span><span class="p">[[</span><span class="s2">"Signal close USD"</span><span class="p">,</span> <span class="s2">"Open USD"</span><span class="p">,</span> <span class="s2">"Close USD"</span><span class="p">]]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">complete_positive</span><span class="p">(</span><span class="n">prices</span><span class="p">):</span>
@@ -1683,8 +1714,11 @@
     <span class="n">comparison_fee</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">comparison_fee_bp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">comparison_fee_bp</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">comparison_fee_bp</span> <span class="o">&lt;</span> <span class="mi">10_000</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"comparison fee must be finite and between zero and 10000 bp, exclusive"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"comparison fee must be finite and between zero and 10000 bp, exclusive"</span>
+            <span class="p">)</span>
         <span class="n">comparison_fee</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">comparison_fee_bp</span><span class="p">))</span> <span class="o">/</span> <span class="mi">10_000</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">fee</span><span class="p">):</span>
         <span class="c1"># Compare exact fee-inclusive costs before flooring, not within a tolerance.</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">cash</span> <span class="o">*</span> <span class="n">weight</span><span class="p">)</span> <span class="o">//</span> <span class="p">(</span><span class="n">limit</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">))</span>
@@ -1700,7 +1734,9 @@
     <span class="p">):</span>
         <span class="n">limit</span> <span class="o">=</span> <span class="n">floor</span><span class="p">(</span><span class="n">prev</span> <span class="o">*</span> <span class="mf">1.02</span> <span class="o">*</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">1e-8</span><span class="p">)</span> <span class="o">/</span> <span class="mi">100</span>
         <span class="k">if</span> <span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"signal price is too small for a positive cent-rounded limit"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"signal price is too small for a positive cent-rounded limit"</span>
+            <span class="p">)</span>
         <span class="n">limit_amount</span><span class="p">,</span> <span class="n">opening_amount</span><span class="p">,</span> <span class="n">close_amount</span><span class="p">,</span> <span class="n">allocation</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">))</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="n">opening</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
         <span class="p">)</span>
@@ -1709,16 +1745,38 @@
         <span class="n">shares</span> <span class="o">=</span> <span class="n">requested</span> <span class="k">if</span> <span class="n">fills_at_open</span> <span class="k">else</span> <span class="mi">0</span>
         <span class="n">comparison</span> <span class="o">=</span> <span class="p">()</span>
         <span class="k">if</span> <span class="n">comparison_fee</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">comparison</span> <span class="o">=</span> <span class="p">(</span><span class="n">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">allocation</span><span class="p">,</span> <span class="n">limit_amount</span><span class="p">,</span> <span class="n">comparison_fee</span><span class="p">)</span>
-                          <span class="k">if</span> <span class="n">fills_at_open</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,)</span>
+            <span class="n">comparison</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">(</span>
+                    <span class="n">whole_shares</span><span class="p">(</span><span class="n">cash</span><span class="p">,</span> <span class="n">allocation</span><span class="p">,</span> <span class="n">limit_amount</span><span class="p">,</span> <span class="n">comparison_fee</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">fills_at_open</span>
+                    <span class="k">else</span> <span class="mi">0</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
         <span class="n">gross</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">close_amount</span> <span class="o">-</span> <span class="n">opening_amount</span><span class="p">)</span>
         <span class="n">costs</span> <span class="o">=</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">opening_amount</span> <span class="o">+</span> <span class="n">close_amount</span><span class="p">)</span> <span class="o">*</span> <span class="n">fee</span>
         <span class="n">net</span> <span class="o">=</span> <span class="n">gross</span> <span class="o">-</span> <span class="n">costs</span>
         <span class="n">cash</span> <span class="o">+=</span> <span class="n">net</span>
-        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">limit</span><span class="p">,</span> <span class="n">requested</span><span class="p">,</span> <span class="n">shares</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">costs</span><span class="p">),</span>
-                        <span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">cash</span><span class="p">),</span> <span class="o">*</span><span class="n">comparison</span><span class="p">))</span>
-    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Limit USD"</span><span class="p">,</span> <span class="s2">"Requested"</span><span class="p">,</span> <span class="s2">"Shares"</span><span class="p">,</span> <span class="s2">"Gross USD"</span><span class="p">,</span> <span class="s2">"Costs USD"</span><span class="p">,</span>
-               <span class="s2">"Net USD"</span><span class="p">,</span> <span class="s2">"Equity USD"</span><span class="p">]</span>
+        <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">limit</span><span class="p">,</span>
+                <span class="n">requested</span><span class="p">,</span>
+                <span class="n">shares</span><span class="p">,</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">costs</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">net</span><span class="p">),</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">cash</span><span class="p">),</span>
+                <span class="o">*</span><span class="n">comparison</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"Limit USD"</span><span class="p">,</span>
+        <span class="s2">"Requested"</span><span class="p">,</span>
+        <span class="s2">"Shares"</span><span class="p">,</span>
+        <span class="s2">"Gross USD"</span><span class="p">,</span>
+        <span class="s2">"Costs USD"</span><span class="p">,</span>
+        <span class="s2">"Net USD"</span><span class="p">,</span>
+        <span class="s2">"Equity USD"</span><span class="p">,</span>
+    <span class="p">]</span>
     <span class="k">if</span> <span class="n">comparison_fee</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">columns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Comparison fee shares"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">columns</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">days</span><span class="o">.</span><span class="n">index</span><span class="p">)</span></code></pre></div></details></section>
@@ -1940,12 +1998,37 @@
 59
 60
 61
-62</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">strategy_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sr</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">trade_replay</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tr</span>
 
@@ -1966,7 +2049,9 @@
     <span class="c1"># Honor exact decimal-price ties lost to a few binary rounding steps.</span>
     <span class="n">tolerance</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
     <span class="n">gap_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">ratio</span> <span class="o">&lt;=</span> <span class="mf">0.99</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">ratio</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-    <span class="n">reclaim_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">&gt;=</span> <span class="n">midpoint</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">midpoint</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">reclaim_ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">Close</span> <span class="o">&gt;=</span> <span class="n">midpoint</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span>
+        <span class="n">b</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">midpoint</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mi">0</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">sr</span><span class="o">.</span><span class="n">signal</span><span class="p">(</span><span class="n">gap_ok</span> <span class="o">&amp;</span> <span class="n">reclaim_ok</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">SCORE</span><span class="p">:</span> <span class="n">gap</span><span class="p">,</span> <span class="s2">"Above midpoint USD"</span><span class="p">:</span> <span class="n">reclaim</span><span class="p">})</span>
 
 
@@ -1976,30 +2061,55 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">dividend_gap_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Hold the traded tape fixed and change only the preceding owner's entitlement."""</span>
-    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-01-06"</span><span class="p">,</span> <span class="s2">"2025-01-07"</span><span class="p">,</span> <span class="s2">"2025-01-08"</span><span class="p">],</span>
-        <span class="s2">"Open"</span><span class="p">:</span> <span class="p">[</span><span class="mf">99.</span><span class="p">,</span> <span class="mf">98.</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span> <span class="s2">"High"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.</span><span class="p">,</span> <span class="mf">99.</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span> <span class="s2">"Low"</span><span class="p">:</span> <span class="p">[</span><span class="mf">99.</span><span class="p">,</span> <span class="mf">98.</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
-        <span class="c1"># The common input schema requires Adj Close, but this price-only rule never reads it.</span>
-        <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.</span><span class="p">,</span> <span class="mf">99.</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span> <span class="s2">"Adj Close"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.</span><span class="p">,</span> <span class="mf">99.</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
-        <span class="s2">"Volume"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"Ticker"</span><span class="p">:</span> <span class="s2">"SYNTHETIC"</span><span class="p">,</span>
-    <span class="p">})</span>
-    <span class="n">signal</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="k">lambda</span> <span class="n">result</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Trade date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"2025-01-08"</span><span class="p">)]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-01-06"</span><span class="p">,</span> <span class="s2">"2025-01-07"</span><span class="p">,</span> <span class="s2">"2025-01-08"</span><span class="p">],</span>
+            <span class="s2">"Open"</span><span class="p">:</span> <span class="p">[</span><span class="mf">99.0</span><span class="p">,</span> <span class="mf">98.0</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
+            <span class="s2">"High"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">99.0</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
+            <span class="s2">"Low"</span><span class="p">:</span> <span class="p">[</span><span class="mf">99.0</span><span class="p">,</span> <span class="mf">98.0</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
+            <span class="c1"># The common input schema requires Adj Close, but this price-only rule never reads it.</span>
+            <span class="s2">"Close"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">99.0</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
+            <span class="s2">"Adj Close"</span><span class="p">:</span> <span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">99.0</span><span class="p">,</span> <span class="mf">99.50</span><span class="p">],</span>
+            <span class="s2">"Volume"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
+            <span class="s2">"Ticker"</span><span class="p">:</span> <span class="s2">"SYNTHETIC"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">signal</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">explore</span><span class="p">(</span><span class="n">bars</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="k">lambda</span> <span class="n">result</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"Trade date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">"2025-01-08"</span><span class="p">)]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">prior</span><span class="p">,</span> <span class="n">opening</span> <span class="o">=</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"Open"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"Prior close USD"</span><span class="p">:</span> <span class="n">prior</span><span class="p">,</span> <span class="s2">"Signal day open USD"</span><span class="p">:</span> <span class="n">opening</span><span class="p">,</span>
-        <span class="n">SCORE</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="n">SCORE</span><span class="p">],</span> <span class="s2">"Dividend receivable/share USD"</span><span class="p">:</span> <span class="n">dividend</span><span class="p">,</span>
-        <span class="s2">"Prior holder open change %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">opening</span> <span class="o">+</span> <span class="n">dividend</span> <span class="o">-</span> <span class="n">prior</span><span class="p">)</span> <span class="o">/</span> <span class="n">prior</span><span class="p">,</span>
-        <span class="s2">"Rule state"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Rule state"</span><span class="p">],</span> <span class="s2">"Trade date"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Trade date"</span><span class="p">],</span>
-        <span class="s2">"Trade open USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Open USD"</span><span class="p">],</span> <span class="s2">"Trade close USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Close USD"</span><span class="p">],</span>
-        <span class="s2">"Strategy dividend USD"</span><span class="p">:</span> <span class="mf">0.</span><span class="p">,</span> <span class="s2">"Strategy gross USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Gross USD"</span><span class="p">],</span>
-        <span class="s2">"Strategy net USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Net USD"</span><span class="p">],</span>
-    <span class="p">}</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">dividend</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"No dividend"</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ex-dividend"</span><span class="p">,</span> <span class="mf">2.</span><span class="p">))])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"Prior close USD"</span><span class="p">:</span> <span class="n">prior</span><span class="p">,</span>
+                <span class="s2">"Signal day open USD"</span><span class="p">:</span> <span class="n">opening</span><span class="p">,</span>
+                <span class="n">SCORE</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="n">SCORE</span><span class="p">],</span>
+                <span class="s2">"Dividend receivable/share USD"</span><span class="p">:</span> <span class="n">dividend</span><span class="p">,</span>
+                <span class="s2">"Prior holder open change %"</span><span class="p">:</span> <span class="mi">100</span>
+                <span class="o">*</span> <span class="p">(</span><span class="n">opening</span> <span class="o">+</span> <span class="n">dividend</span> <span class="o">-</span> <span class="n">prior</span><span class="p">)</span>
+                <span class="o">/</span> <span class="n">prior</span><span class="p">,</span>
+                <span class="s2">"Rule state"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Rule state"</span><span class="p">],</span>
+                <span class="s2">"Trade date"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Trade date"</span><span class="p">],</span>
+                <span class="s2">"Trade open USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Open USD"</span><span class="p">],</span>
+                <span class="s2">"Trade close USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Close USD"</span><span class="p">],</span>
+                <span class="s2">"Strategy dividend USD"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
+                <span class="s2">"Strategy gross USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Gross USD"</span><span class="p">],</span>
+                <span class="s2">"Strategy net USD"</span><span class="p">:</span> <span class="n">signal</span><span class="p">[</span><span class="s2">"Net USD"</span><span class="p">],</span>
+            <span class="p">}</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">dividend</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"No dividend"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ex-dividend"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">))</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--dividend-gap-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic bars | ordinary prices and prior-holder entitlement"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">dividend_gap_case</span><span class="p">()</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Case"</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">dividend_gap_case</span><span class="p">()</span>
+            <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Case"</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Find a qualifying day and mark the prior close, gap open, midpoint and actual close. Which overnight move is not earned by the replay? Run --dividend-gap-case to compare the same gap with and without a cash dividend.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>decide()</code> and keep the input fixed.</small></section>

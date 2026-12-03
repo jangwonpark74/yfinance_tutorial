@@ -29,7 +29,11 @@ import lab
 import strategy_replay as sr
 import trade_replay as tr
 
-CAPABILITY = ("yf.download + Series.ewm", "SPY crossover signals and next-session fills", 3)
+CAPABILITY = (
+    "yf.download + Series.ewm",
+    "SPY crossover signals and next-session fills",
+    3,
+)
 SCORE = "EMA spread"
 
 
@@ -44,7 +48,8 @@ def decide(b):
     gap = fast - slow
     prior = gap.shift()
     return sr.signal(
-        (gap > 0) & (prior <= 0), **{SCORE: gap, "Prior EMA spread": prior, "EMA 10": fast, "EMA 30": slow}
+        (gap > 0) & (prior <= 0),
+        **{SCORE: gap, "Prior EMA spread": prior, "EMA 10": fast, "EMA 30": slow},
     )
 
 

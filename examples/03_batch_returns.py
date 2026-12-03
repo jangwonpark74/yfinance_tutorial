@@ -52,10 +52,9 @@ and compare the dates and prior-price labels before using the paired sample.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
-
 
 SYMBOLS = ["SPY", "QQQ"]
 
@@ -82,11 +81,13 @@ def explore(frame):
 
 def alignment_case():
     """Contrast return-first processing with a premature complete-price join."""
-    frame = pd.DataFrame({
-        "Date": ["2025-02-03", "2025-02-04", "2025-02-05", "2025-02-06"],
-        "A": [100, 105, 105, 115.50],
-        "B": [100, None, 121, 133.10],
-    })
+    frame = pd.DataFrame(
+        {
+            "Date": ["2025-02-03", "2025-02-04", "2025-02-05", "2025-02-06"],
+            "A": [100, 105, 105, 115.50],
+            "B": [100, None, 121, 133.10],
+        }
+    )
     returns = ["A change %", "B change %"]
     proper = explore(frame).set_index("Date")[returns]
     proper.columns = ["A session %", "B session %"]
@@ -99,7 +100,11 @@ def alignment_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--alignment-case"]:
-        print("Original synthetic data: four scheduled sessions, B is missing on Tuesday.")
-        print(alignment_case().to_string(na_rep="Withheld", float_format="{:.2f}".format))
+        print(
+            "Original synthetic data: four scheduled sessions, B is missing on Tuesday."
+        )
+        print(
+            alignment_case().to_string(na_rep="Withheld", float_format="{:.2f}".format)
+        )
     else:
         lab.run(__file__, fetch, explore)

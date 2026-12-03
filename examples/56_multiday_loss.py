@@ -48,8 +48,8 @@ disjoint summaries, and inspect the dated path to interpret repeated losses.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -93,17 +93,23 @@ def explore(frame):
 def boundary_case():
     closes = pd.Series([100] * 4 + [90, 81] + [72.9] * 5)
     returns = rolling_five(closes)
-    return pd.DataFrame({
-        "Start close": returns.index - 5,
-        "End close": returns.index,
-        "Five-interval return %": 100 * returns,
-        "Disjoint from close 0": (returns.index % 5) == 0,
-    }).reset_index(drop=True)
+    return pd.DataFrame(
+        {
+            "Start close": returns.index - 5,
+            "End close": returns.index,
+            "Five-interval return %": 100 * returns,
+            "Disjoint from close 0": (returns.index % 5) == 0,
+        }
+    ).reset_index(drop=True)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--boundary-case"]:
         print("Original synthetic data: one selloff straddles two fixed blocks.")
-        print(boundary_case().to_string(index=False, float_format=lambda value: f"{value:.2f}"))
+        print(
+            boundary_case().to_string(
+                index=False, float_format=lambda value: f"{value:.2f}"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

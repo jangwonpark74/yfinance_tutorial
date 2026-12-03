@@ -30,10 +30,10 @@ evidence for selecting the number of stages on held-out results.
 
 import sys
 
-import pandas as pd
-from sklearn.ensemble import GradientBoostingRegressor
 import lab
+import pandas as pd
 import trade_replay as tr
+from sklearn.ensemble import GradientBoostingRegressor
 
 CAPABILITY = ("yf.download + Gradient boosting", "SPY dated trade ledger", 3)
 TERMS = {
@@ -77,8 +77,16 @@ def stage_case():
     rows = []
     for stage, (low, high) in enumerate(model.staged_predict(queries), 1):
         rows.append((stage, low, high, low > tr.HURDLE, high > tr.HURDLE))
-    return pd.DataFrame(rows, columns=["Stage", "Low forecast bp", "High forecast bp",
-                                      "Low order", "High order"])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Stage",
+            "Low forecast bp",
+            "High forecast bp",
+            "Low order",
+            "High order",
+        ],
+    )
 
 
 if __name__ == "__main__":
@@ -87,7 +95,10 @@ if __name__ == "__main__":
         crossing = rows.loc[rows["High order"], "Stage"].iloc[0]
         print(f"Original synthetic teaching data | fee hurdle {tr.HURDLE:.3f} bp")
         print(f"First high-group order: stage {crossing}")
-        print(rows.loc[rows.Stage.isin([30, crossing - 1, crossing, 60])].to_string(
-            index=False, float_format="{:.3f}".format))
+        print(
+            rows.loc[rows.Stage.isin([30, crossing - 1, crossing, 60])].to_string(
+                index=False, float_format="{:.3f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

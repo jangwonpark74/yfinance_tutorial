@@ -27,8 +27,8 @@ there is no down-day RMS to estimate. If every day is flat, both movement shares
 are undefined, not zero. The percentage-point gap is descriptive, not a forecast.
 """
 
-import numpy as np
 import lab
+import numpy as np
 import quant_input as q
 
 CAPABILITY = (

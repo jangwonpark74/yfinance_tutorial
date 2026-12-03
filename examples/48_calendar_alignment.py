@@ -57,10 +57,10 @@ not silently fall back to the superseded quote.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + outer alignment", "Cross-market date coverage", 3)
 
@@ -94,31 +94,59 @@ def explore(frame):
 
 def asof_case():
     """Use a declared fictional tape to contrast the timelines, not the prices."""
-    us = pd.DataFrame({
-        "US date": ["2025-02-03", "2025-02-04", "2025-02-05"],
-        "US close at": pd.to_datetime([
-            "2025-02-03 21:00", "2025-02-04 21:00", "2025-02-05 21:00",
-        ], utc=True),
-        "US usable at": pd.to_datetime([
-            "2025-02-03 21:02", "2025-02-05 06:31", "2025-02-06 06:31",
-        ], utc=True),
-        "US price": [101, 112, 120],
-    })
-    decisions = pd.DataFrame({
-        "Korea decision": pd.to_datetime([
-            "2025-02-04 06:30", "2025-02-05 06:30", "2025-02-06 06:30",
-        ], utc=True),
-        "Korea date": ["2025-02-04", "2025-02-05", "2025-02-06"],
-    })
-    result = decisions.merge(
-        us[["US date", "US price"]], how="left", left_on="Korea date", right_on="US date",
+    us = pd.DataFrame(
+        {
+            "US date": ["2025-02-03", "2025-02-04", "2025-02-05"],
+            "US close at": pd.to_datetime(
+                [
+                    "2025-02-03 21:00",
+                    "2025-02-04 21:00",
+                    "2025-02-05 21:00",
+                ],
+                utc=True,
+            ),
+            "US usable at": pd.to_datetime(
+                [
+                    "2025-02-03 21:02",
+                    "2025-02-05 06:31",
+                    "2025-02-06 06:31",
+                ],
+                utc=True,
+            ),
+            "US price": [101, 112, 120],
+        }
     )
-    result = result.rename(columns={"US price": "Same-date price"}).drop(columns="US date")
+    decisions = pd.DataFrame(
+        {
+            "Korea decision": pd.to_datetime(
+                [
+                    "2025-02-04 06:30",
+                    "2025-02-05 06:30",
+                    "2025-02-06 06:30",
+                ],
+                utc=True,
+            ),
+            "Korea date": ["2025-02-04", "2025-02-05", "2025-02-06"],
+        }
+    )
+    result = decisions.merge(
+        us[["US date", "US price"]],
+        how="left",
+        left_on="Korea date",
+        right_on="US date",
+    )
+    result = result.rename(columns={"US price": "Same-date price"}).drop(
+        columns="US date"
+    )
 
     def last_known(key):
         return pd.merge_asof(
-            decisions, us.sort_values(key), left_on="Korea decision", right_on=key,
-            direction="backward", allow_exact_matches=True,
+            decisions,
+            us.sort_values(key),
+            left_on="Korea decision",
+            right_on=key,
+            direction="backward",
+            allow_exact_matches=True,
         )
 
     closes, available = last_known("US close at"), last_known("US usable at")
@@ -129,26 +157,37 @@ def asof_case():
             "Usable close date": available["US date"],
             "Age since close h": (
                 available["Korea decision"] - available["US close at"]
-            ).dt.total_seconds() / 3600,
+            ).dt.total_seconds()
+            / 3600,
         }
     ).drop(columns="Korea date")
 
 
 def replay_versions(tape, decisions):
     """One instrument: latest close, then latest visible version of that close."""
+
     def utc(value):
         stamp = pd.Timestamp(value)
         if pd.isna(stamp) or stamp.tzinfo is None:
-            raise ValueError("close, availability and decision require explicit time offsets")
+            raise ValueError(
+                "close, availability and decision require explicit time offsets"
+            )
         return stamp.tz_convert("UTC")
 
-    fields = ["Korea decision", "Selected close at", "Version usable at",
-              "As-of price", "Last arrival price"]
+    fields = [
+        "Korea decision",
+        "Selected close at",
+        "Version usable at",
+        "As-of price",
+        "Last arrival price",
+    ]
     cutoffs = list(map(utc, decisions))
     if not cutoffs:
         return pd.DataFrame(columns=fields)
     arrivals = tape["US usable at"].map(utc)
-    versions = tape.assign(**{"US usable at": arrivals}).loc[arrivals.le(max(cutoffs))].copy()
+    versions = (
+        tape.assign(**{"US usable at": arrivals}).loc[arrivals.le(max(cutoffs))].copy()
+    )
     versions["US close at"] = versions["US close at"].map(utc)
     if versions["US usable at"].lt(versions["US close at"]).any():
         raise ValueError("a close cannot be usable before it occurs")
@@ -157,7 +196,9 @@ def replay_versions(tape, decisions):
     price = pd.to_numeric(versions["US price"], errors="coerce").astype(float)
     if not (np.isfinite(price) & price.gt(0)).all():
         raise ValueError("need positive finite close prices")
-    versions = versions.assign(**{"US price": price}).sort_values(["US close at", "US usable at"])
+    versions = versions.assign(**{"US price": price}).sort_values(
+        ["US close at", "US usable at"]
+    )
     rows = []
     for decision in cutoffs:
         visible = versions.loc[versions["US usable at"].le(decision)]
@@ -167,8 +208,15 @@ def replay_versions(tape, decisions):
         chosen = visible.iloc[-1]
         # Only a diagnostic comparator; the last arrival may revise an older close.
         last = visible.loc[visible["US usable at"].eq(visible["US usable at"].max())]
-        rows.append((decision, chosen["US close at"], chosen["US usable at"], chosen["US price"],
-                     last["US price"].item() if len(last) == 1 else np.nan))
+        rows.append(
+            (
+                decision,
+                chosen["US close at"],
+                chosen["US usable at"],
+                chosen["US price"],
+                last["US price"].item() if len(last) == 1 else np.nan,
+            )
+        )
     return pd.DataFrame(rows, columns=fields)
 
 
@@ -189,6 +237,10 @@ if __name__ == "__main__":
         print(asof_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--revision-case"]:
         print("Original synthetic teaching data | all timestamps UTC")
-        print(replay_versions(*revision_fixture()).to_string(index=False, float_format="{:.2f}".format))
+        print(
+            replay_versions(*revision_fixture()).to_string(
+                index=False, float_format="{:.2f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

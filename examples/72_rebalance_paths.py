@@ -30,8 +30,8 @@ calendar as `expected_sessions` to `explore` to reject a missing or unexpected s
 before computing either path. Without it, the result is an observed-row replay.
 """
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -58,13 +58,15 @@ def explore(frame, *, expected_sessions=None):
     gap = mix - hold
     allocation = (hold_open * (mix_r - hold_r)).reindex(p.index, fill_value=0.0)
     compounding = (gap.shift().loc[r.index] * mix_r).reindex(p.index, fill_value=0.0)
-    out = pd.DataFrame({
-        "Constant mix": mix,
-        "Buy and hold": hold,
-        "Mix minus hold": gap,
-        "Cumulative allocation effect": allocation.cumsum(),
-        "Cumulative compounding effect": compounding.cumsum(),
-    })
+    out = pd.DataFrame(
+        {
+            "Constant mix": mix,
+            "Buy and hold": hold,
+            "Mix minus hold": gap,
+            "Cumulative allocation effect": allocation.cumsum(),
+            "Cumulative compounding effect": compounding.cumsum(),
+        }
+    )
     return out.iloc[sorted(set([*range(0, len(out), 21), len(out) - 1]))].reset_index()
 
 

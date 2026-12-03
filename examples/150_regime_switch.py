@@ -41,9 +41,8 @@ refits the regime rule, and the example does not rank the live branches.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -86,23 +85,39 @@ def replay_without_branch(ledger, branch):
 
 def branch_case():
     """Audit bookkeeping versus a separately funded policy on two invented tickets."""
-    ledger = pd.DataFrame({"Signal close USD": [100, 100], "Open USD": [100, 100],
-                           "Close USD": [110, 90], "Allocation": [1.0, 1.0],
-                           "Branch": ["Reversion", "Breakout"]})
+    ledger = pd.DataFrame(
+        {
+            "Signal close USD": [100, 100],
+            "Open USD": [100, 100],
+            "Close USD": [110, 90],
+            "Allocation": [1.0, 1.0],
+            "Branch": ["Reversion", "Breakout"],
+        }
+    )
     combined = tr.account(ledger, ledger.Allocation)
     knockout = replay_without_branch(ledger, "Reversion")
-    tickets = pd.DataFrame({
-        "Branch": ledger.Branch, "Combined shares": combined.Shares,
-        "Combined net USD": combined["Net USD"], "Breakout-only shares": knockout.Shares,
-        "Breakout-only net USD": knockout["Net USD"],
-    })
+    tickets = pd.DataFrame(
+        {
+            "Branch": ledger.Branch,
+            "Combined shares": combined.Shares,
+            "Combined net USD": combined["Net USD"],
+            "Breakout-only shares": knockout.Shares,
+            "Breakout-only net USD": knockout["Net USD"],
+        }
+    )
     ending = combined["Equity USD"].iloc[-1]
-    subtotal_only = ending - combined.loc[ledger.Branch.eq("Reversion"), "Net USD"].sum()
+    subtotal_only = (
+        ending - combined.loc[ledger.Branch.eq("Reversion"), "Net USD"].sum()
+    )
     actual = knockout["Equity USD"].iloc[-1]
-    summary = pd.Series({"Combined ending USD": ending,
-                         "Combined less booked reversion USD": subtotal_only,
-                         "Breakout-only ending USD": actual,
-                         "Replay less subtraction USD": actual - subtotal_only})
+    summary = pd.Series(
+        {
+            "Combined ending USD": ending,
+            "Combined less booked reversion USD": subtotal_only,
+            "Breakout-only ending USD": actual,
+            "Replay less subtraction USD": actual - subtotal_only,
+        }
+    )
     return tickets, summary
 
 

@@ -52,9 +52,9 @@ to compare both price bases on the same dates.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history + rolling.std", "Annualized historical volatility", 2)
 
@@ -81,10 +81,14 @@ def explore(frame):
 def gap_case():
     """Contrast an explicit missing session with an intentionally compressed price grid."""
     dates = pd.bdate_range("2025-01-06", periods=32).strftime("%Y-%m-%d")
-    tape = pd.DataFrame({"Date": dates, "Adj Close": [100.0] * 10 + [None] + [110.0] * 21})
+    tape = pd.DataFrame(
+        {"Date": dates, "Adj Close": [100.0] * 10 + [None] + [110.0] * 21}
+    )
     kept = volatility_table(tape).set_index("Date")
     wrong = volatility_table(tape.dropna()).set_index("Date")
-    rows = kept.loc[dates[[11, 20, 21, 30, 31]], ["10-day vol %", "20-day vol %"]].copy()
+    rows = kept.loc[
+        dates[[11, 20, 21, 30, 31]], ["10-day vol %", "20-day vol %"]
+    ].copy()
     rows["Compressed 10-day vol % (wrong)"] = wrong["10-day vol %"]
     return rows.reset_index()
 
@@ -92,9 +96,14 @@ def gap_case():
 def mark_case():
     """Use the same volatility pipeline on synthetic last-sale and quote-midpoint series."""
     dates = pd.bdate_range("2025-02-03", periods=11).strftime("%Y-%m-%d")
-    tape = pd.DataFrame({
-        "Date": dates, "Bid": 99, "Ask": 101, "Last trade": [99, 101] * 5 + [99],
-    })
+    tape = pd.DataFrame(
+        {
+            "Date": dates,
+            "Bid": 99,
+            "Ask": 101,
+            "Last trade": [99, 101] * 5 + [99],
+        }
+    )
     tape["Midpoint"] = (tape["Bid"] + tape["Ask"]) / 2
     for field in ("Last trade", "Midpoint"):
         marked = tape[["Date", field]].rename(columns={field: "Adj Close"})
@@ -106,7 +115,13 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--gap-case"]:
         print(gap_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     elif sys.argv[1:] == ["--mark-case"]:
-        print("Original synthetic data: fixed quote and closing trades alternating bid and ask.")
-        print(mark_case().to_string(index=False, na_rep="Withheld", float_format="{:.4f}".format))
+        print(
+            "Original synthetic data: fixed quote and closing trades alternating bid and ask."
+        )
+        print(
+            mark_case().to_string(
+                index=False, na_rep="Withheld", float_format="{:.4f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

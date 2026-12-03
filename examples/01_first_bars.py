@@ -25,9 +25,9 @@ Keep the original values visible and leave the range blank instead of
 swapping the prices or taking an absolute value.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():

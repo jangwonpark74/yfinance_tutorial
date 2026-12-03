@@ -61,10 +61,10 @@ to compare the same complete 20-session window for both funds.
 import sys
 from numbers import Real
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + coverage gate", "Benchmark-relative ETF research CSV", 3)
 
@@ -120,14 +120,20 @@ def explore(frame):
 
 
 def year_label(value):
-    if (not isinstance(value, Real) or pd.api.types.is_bool(value)
-            or not 1 <= value <= 9999 or int(value) != value):
+    if (
+        not isinstance(value, Real)
+        or pd.api.types.is_bool(value)
+        or not 1 <= value <= 9999
+        or int(value) != value
+    ):
         raise ValueError("year-end inputs require whole calendar years")
     return int(value)
 
 
 def year_end_marks(marks):
-    years = pd.Index([year_label(value) for value in marks.index], name=marks.index.name)
+    years = pd.Index(
+        [year_label(value) for value in marks.index], name=marks.index.name
+    )
     if not years.is_unique:
         raise ValueError("need one valuation per year")
     return marks.set_axis(years)
@@ -171,8 +177,10 @@ def window_audit(marks, eligible, requested_start):
 
 def window_case():
     marks = pd.DataFrame(
-        {"Strategy": [95, 100, 120, 144, 148.32, 152.7696],
-         "Benchmark": [None, None, None, 100, 108, 116.64]},
+        {
+            "Strategy": [95, 100, 120, 144, 148.32, 152.7696],
+            "Benchmark": [None, None, None, 100, 108, 116.64],
+        },
         index=range(2019, 2025),
     )
     return marks, {"Strategy": 2020, "Benchmark": 2022}
@@ -188,12 +196,18 @@ def print_window_case():
         print(f"{name}: first source {source}; eligible from {first} ({reason})")
     print("Separate windows (not comparable)")
     for name, stats in standalone.items():
-        print(f"{name}: {stats['base']} to {stats['through']}, "
-              f"total {stats['total %'][name]:+.2f}%, CAGR {stats['CAGR %'][name]:+.2f}%")
-    print(f"Matched base {matched['base']} at 100; first return through "
-          f"{matched['first return through']}; last valuation {matched['through']}")
+        print(
+            f"{name}: {stats['base']} to {stats['through']}, "
+            f"total {stats['total %'][name]:+.2f}%, CAGR {stats['CAGR %'][name]:+.2f}%"
+        )
+    print(
+        f"Matched base {matched['base']} at 100; first return through "
+        f"{matched['first return through']}; last valuation {matched['through']}"
+    )
     for name, value in matched["total %"].items():
-        print(f"{name}: matched total {value:+.2f}%, CAGR {matched['CAGR %'][name]:+.2f}%")
+        print(
+            f"{name}: matched total {value:+.2f}%, CAGR {matched['CAGR %'][name]:+.2f}%"
+        )
     excess = matched["total %"]["Strategy"] - matched["total %"]["Benchmark"]
     print(f"Matched excess: {excess:+.2f} pp")
 
@@ -203,27 +217,45 @@ def tracking_case():
     benchmark = 1.002
     upper = 1.012
     lower = benchmark**2 / upper  # Match cumulative wealth over each two-session pair.
-    factors = pd.DataFrame({
-        "SPY": [1.0] + [benchmark] * 20,
-        "QQQ": [1.0] + [1.001] * 20,
-        "IWM": [1.0] + [upper, lower] * 10,
-    })
-    frame = factors.cumprod().mul(100).assign(
-        Date=pd.bdate_range("2025-03-03", periods=21).strftime("%Y-%m-%d"),
+    factors = pd.DataFrame(
+        {
+            "SPY": [1.0] + [benchmark] * 20,
+            "QQQ": [1.0] + [1.001] * 20,
+            "IWM": [1.0] + [upper, lower] * 10,
+        }
+    )
+    frame = (
+        factors.cumprod()
+        .mul(100)
+        .assign(
+            Date=pd.bdate_range("2025-03-03", periods=21).strftime("%Y-%m-%d"),
+        )
     )
     rows = explore(frame).set_index("Ticker").loc[["SPY", "QQQ", "IWM"]]
     rows = rows.rename(index={"SPY": "Benchmark", "QQQ": "Fund A", "IWM": "Fund B"})
-    return rows[["Usable closes", "20-interval return %", "Excess vs SPY pp",
-                 "Annualized tracking error %"]].rename(
-        columns={"Excess vs SPY pp": "Ending difference vs benchmark pp"},
-    ).rename_axis("Synthetic path")
+    return (
+        rows[
+            [
+                "Usable closes",
+                "20-interval return %",
+                "Excess vs SPY pp",
+                "Annualized tracking error %",
+            ]
+        ]
+        .rename(
+            columns={"Excess vs SPY pp": "Ending difference vs benchmark pp"},
+        )
+        .rename_axis("Synthetic path")
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--matched-window-case"]:
         print_window_case()
     elif sys.argv[1:] == ["--tracking-case"]:
-        print("Original synthetic data: equally covered fund and benchmark price paths.")
+        print(
+            "Original synthetic data: equally covered fund and benchmark price paths."
+        )
         print(tracking_case().round(8).to_string(float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)

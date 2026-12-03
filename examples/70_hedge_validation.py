@@ -33,9 +33,9 @@ In the student example, beta moves from +1 to −1, so the frozen +1 hedge
 leaves −2 residual beta and doubles volatility on the holdout.
 """
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -70,7 +70,9 @@ def explore(frame):
         residual = d.QQQ - beta * d.SPY
         benchmark_var = sample_variance(d.SPY)
         raw_var, residual_var = sample_variance(d.QQQ), sample_variance(residual)
-        observed_beta = d.QQQ.cov(d.SPY) / benchmark_var if benchmark_var > 0 else np.nan
+        observed_beta = (
+            d.QQQ.cov(d.SPY) / benchmark_var if benchmark_var > 0 else np.nan
+        )
         rows.append(
             {
                 "Period": label,
@@ -79,7 +81,9 @@ def explore(frame):
                 "Residual vol %": 100 * np.sqrt(252) * np.sqrt(residual_var),
                 "Observed beta": observed_beta,
                 "Residual beta": observed_beta - beta,
-                "Variance removed %": 100 * (1 - residual_var / raw_var) if raw_var > 0 else np.nan,
+                "Variance removed %": (
+                    100 * (1 - residual_var / raw_var) if raw_var > 0 else np.nan
+                ),
             }
         )
     return pd.DataFrame(rows)

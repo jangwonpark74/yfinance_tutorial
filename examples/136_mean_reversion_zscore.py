@@ -35,9 +35,8 @@ shows a signal decision, not an order or fill.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -64,7 +63,10 @@ def standardize(close, reference):
 def decide(b):
     c = b["Adj Close"]
     z, mean, sd = standardize(c, c.shift().rolling(20))
-    return sr.signal(z <= ENTRY_Z, **{SCORE: z, 'Adjusted close': c, 'Prior mean': mean, 'Prior SD': sd})
+    return sr.signal(
+        z <= ENTRY_Z,
+        **{SCORE: z, "Adjusted close": c, "Prior mean": mean, "Prior SD": sd},
+    )
 
 
 def explore(frame, *, expected_sessions=None):
@@ -76,16 +78,32 @@ def window_case():
     close = pd.Series([98.0, 102.0] * 10 + [96.9])
     prior = decide(pd.DataFrame({"Adj Close": close})).iloc[-1]
     z, mean, sd = standardize(close, close.rolling(20))
-    return pd.DataFrame([
-        ("Prior 20 closes", prior["Prior mean"], prior["Prior SD"], prior[SCORE], prior["Rule state"]),
-        ("Include today's close", mean.iloc[-1], sd.iloc[-1], z.iloc[-1],
-         "Enter" if z.iloc[-1] <= ENTRY_Z else "Cash"),
-    ], columns=["Reference", "Mean USD", "Sample SD USD", SCORE, "Signal"])
+    return pd.DataFrame(
+        [
+            (
+                "Prior 20 closes",
+                prior["Prior mean"],
+                prior["Prior SD"],
+                prior[SCORE],
+                prior["Rule state"],
+            ),
+            (
+                "Include today's close",
+                mean.iloc[-1],
+                sd.iloc[-1],
+                z.iloc[-1],
+                "Enter" if z.iloc[-1] <= ENTRY_Z else "Cash",
+            ),
+        ],
+        columns=["Reference", "Mean USD", "Sample SD USD", SCORE, "Signal"],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--window-case"]:
-        print("Original synthetic teaching data | same $96.90 close | entry at z <= -1.5")
+        print(
+            "Original synthetic teaching data | same $96.90 close | entry at z <= -1.5"
+        )
         print(window_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

@@ -46,9 +46,8 @@ withholds the replay. This checks dates only; two bars do not suffice to fit the
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import trade_replay as tr
 
 CAPABILITY = ("yf.download + Rolling fit", "MSFT dated trade ledger", 3)
@@ -70,7 +69,9 @@ def decide(train, features):
 
 
 def explore(frame, *, expected_sessions=None):
-    return tr.replay(frame, decide, SCORE, refit=21, expected_sessions=expected_sessions)
+    return tr.replay(
+        frame, decide, SCORE, refit=21, expected_sessions=expected_sessions
+    )
 
 
 def calendar_case():

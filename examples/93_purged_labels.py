@@ -40,8 +40,8 @@ The case tracks observed crossings, not fills, and makes no claim about unobserv
 import sys
 from math import isfinite
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -58,7 +58,9 @@ def fetch():
 def explore(frame):
     p = q.prices(frame)["SPY"]
     if len(p) < 2:
-        raise ValueError("need at least one observed session on each side of the boundary")
+        raise ValueError(
+            "need at least one observed session on each side of the boundary"
+        )
     dates = p.index.to_series()
     boundary = p.index[len(p) // 2]
     rows = []
@@ -92,7 +94,12 @@ def crossing(price, stop, target):
 
 
 def ohlc(ordered_prices):
-    return ordered_prices[0], max(ordered_prices), min(ordered_prices), ordered_prices[-1]
+    return (
+        ordered_prices[0],
+        max(ordered_prices),
+        min(ordered_prices),
+        ordered_prices[-1],
+    )
 
 
 def valid_price(price):
@@ -110,7 +117,10 @@ def first_touch(bars, stop, target, deadline, *, ordered=False):
     validation. Reject invalid prices needed to determine the label.
     Returns the label and one-based resolving bar, if any.
     """
-    if not (valid_price(stop) and valid_price(target) and stop < target) or deadline < 1:
+    if (
+        not (valid_price(stop) and valid_price(target) and stop < target)
+        or deadline < 1
+    ):
         raise ValueError("need ordered barriers and a positive bar deadline")
     for number, bar in enumerate(bars[:deadline], 1):
         if ordered:
@@ -124,8 +134,10 @@ def first_touch(bars, stop, target, deadline, *, ordered=False):
                     return result, number
             continue
         opened, high, low, closed = bar
-        if (not all(map(valid_price, bar))
-                or not low <= min(opened, closed) <= max(opened, closed) <= high):
+        if (
+            not all(map(valid_price, bar))
+            or not low <= min(opened, closed) <= max(opened, closed) <= high
+        ):
             raise ValueError(f"bar {number}: need complete, consistent OHLC")
         result = crossing(opened, stop, target)
         if result is None:
@@ -151,7 +163,9 @@ def first_touch_case():
     print("Case | First bar O/H/L/C | Bar-only label | Ordered label")
     for name, path in cases:
         bars = tuple(map(ohlc, path))
-        labels = first_touch(bars, 98, 102, 2), first_touch(path, 98, 102, 2, ordered=True)
+        labels = first_touch(bars, 98, 102, 2), first_touch(
+            path, 98, 102, 2, ordered=True
+        )
         bar_label, tape_label = (
             label if n is None else f"{label} at bar {n}" for label, n in labels
         )

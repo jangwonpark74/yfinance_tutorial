@@ -53,8 +53,8 @@ for the synthetic comparison; the default replay still rolls its history.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -118,38 +118,61 @@ def cutoff_case(scored_loss=0.5):
         ("Includes scored loss", tape, 2, 127),
     ):
         threshold = loss_threshold(aligned).iloc[-1]
-        rows.append((label, first, end, end - first + 1, 100 * threshold,
-                     100 * scored_loss, bool(scored_loss > threshold)))
-    return pd.DataFrame(rows, columns=[
-        "Window", "First history row", "Last history row", "History observations",
-        "Threshold %", "Scored loss %", "Strict breach",
-    ])
+        rows.append(
+            (
+                label,
+                first,
+                end,
+                end - first + 1,
+                100 * threshold,
+                100 * scored_loss,
+                bool(scored_loss > threshold),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Window",
+            "First history row",
+            "Last history row",
+            "History observations",
+            "Threshold %",
+            "Scored loss %",
+            "Strict breach",
+        ],
+    )
 
 
 def severity_case():
     """Hold threshold, dates and breach count fixed; vary only the largest loss."""
     threshold = loss_threshold(pd.Series([0.01] * 126)).iloc[-1]
-    losses = pd.DataFrame({
-        "Small breach": [0.0] * 19 + [0.011],
-        "Large breach": [0.0] * 19 + [0.05],
-    })
+    losses = pd.DataFrame(
+        {
+            "Small breach": [0.0] * 19 + [0.011],
+            "Large breach": [0.0] * 19 + [0.05],
+        }
+    )
     breach = losses.gt(threshold)
     worst = losses.max()
-    return q.by_asset({
-        "Evaluated sessions": losses.count(),
-        "Exceptions": breach.sum(),
-        "Exception rate %": 100 * breach.mean(),
-        "Frozen threshold %": 100 * threshold,
-        "Worst loss %": 100 * worst,
-        "Largest excess pp": 100 * (worst - threshold).clip(lower=0),
-    })
+    return q.by_asset(
+        {
+            "Evaluated sessions": losses.count(),
+            "Exceptions": breach.sum(),
+            "Exception rate %": 100 * breach.mean(),
+            "Frozen threshold %": 100 * threshold,
+            "Worst loss %": 100 * worst,
+            "Largest excess pp": 100 * (worst - threshold).clip(lower=0),
+        }
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
         print(cutoff_case().to_string(index=False))
     elif sys.argv[1:] == ["--severity-case"]:
-        print("Original synthetic data: same exception count and timing, different losses.")
+        print(
+            "Original synthetic data: same exception count and timing, different losses."
+        )
         print(severity_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     else:
         lab.run(__file__, fetch, explore)

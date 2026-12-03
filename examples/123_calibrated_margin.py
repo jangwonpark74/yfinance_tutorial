@@ -38,14 +38,14 @@ scores or decisions establish profit: a binary label leaves out payoff size and 
 
 import sys
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-from sklearn.linear_model import LogisticRegression
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Margin calibration", "NVDA dated trade ledger", 3)
 TERMS = {
@@ -88,14 +88,26 @@ def ranking_case():
         ("Rescaled, equivalent cutoff", rescaled, scale * PROBABILITY_GATE),
     ):
         selected = forecasts.index[forecasts.gt(cutoff)]
-        rows.append((name, 100 * cutoff, roc_auc_score(cleared_fees, forecasts),
-                     brier_score_loss(cleared_fees, forecasts), ", ".join(map(str, selected))))
-    return pd.DataFrame(rows, columns=["Policy", "Cutoff %", "ROC AUC", "Brier loss", "Selected sessions"])
+        rows.append(
+            (
+                name,
+                100 * cutoff,
+                roc_auc_score(cleared_fees, forecasts),
+                brier_score_loss(cleared_fees, forecasts),
+                ", ".join(map(str, selected)),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=["Policy", "Cutoff %", "ROC AUC", "Brier loss", "Selected sessions"],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--ranking-case"]:
-        print("Original synthetic teaching data | one means cleared fees | strict probability cutoff")
+        print(
+            "Original synthetic teaching data | one means cleared fees | strict probability cutoff"
+        )
         print(ranking_case().to_string(index=False, float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)

@@ -34,10 +34,10 @@ derivatives when applying this to actual portfolios.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("funds_data.asset_classes", "Reported asset allocation", 2)
 
@@ -54,7 +54,9 @@ def fetch():
 def explore(frame):
     result = frame.copy()
     raw_weight = result.pop("Weight")
-    fractions = pd.to_numeric(raw_weight.mask(raw_weight.map(pd.api.types.is_bool)), errors="coerce")
+    fractions = pd.to_numeric(
+        raw_weight.mask(raw_weight.map(pd.api.types.is_bool)), errors="coerce"
+    )
     percent = fractions.astype(float) * 100
     result["Weight %"] = percent.where(np.isfinite(percent))
     return result.sort_values("Weight %", ascending=False)
@@ -62,19 +64,28 @@ def explore(frame):
 
 def lookthrough_case():
     """Fictional equity-sector weights with the denominator stated explicitly."""
-    rows = pd.DataFrame({
-        "Fund": ["Equity-heavy", "Bond-heavy", "Undisclosed sleeve"],
-        "Equities / NAV %": [70.0, 40.0, None],
-        "Technology / equities %": [30.0, 30.0, 30.0],
-    })
-    return rows.assign(**{
-        "Technology equities / NAV %":
-            rows["Equities / NAV %"] * rows["Technology / equities %"] / 100,
-    })
+    rows = pd.DataFrame(
+        {
+            "Fund": ["Equity-heavy", "Bond-heavy", "Undisclosed sleeve"],
+            "Equities / NAV %": [70.0, 40.0, None],
+            "Technology / equities %": [30.0, 30.0, 30.0],
+        }
+    )
+    return rows.assign(
+        **{
+            "Technology equities / NAV %": rows["Equities / NAV %"]
+            * rows["Technology / equities %"]
+            / 100,
+        }
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--lookthrough-case"]:
-        print(lookthrough_case().to_string(index=False, na_rep="Unknown", float_format="{:.2f}".format))
+        print(
+            lookthrough_case().to_string(
+                index=False, na_rep="Unknown", float_format="{:.2f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

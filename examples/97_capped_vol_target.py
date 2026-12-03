@@ -44,9 +44,9 @@ a gain on the same interval if the surprise had gone the other way.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -69,13 +69,15 @@ def sizing(returns):
     daily = window.std().mask(window.max().eq(window.min()), 0.0)
     risk = (daily * np.sqrt(252)).shift(2).dropna()
     weight = (TARGET / risk.where(risk > 0)).clip(upper=1).fillna(1.0)
-    return pd.DataFrame({
-        "Asset estimate": risk,
-        "Exposure": weight,
-        "Managed estimate": risk * weight,
-        "Leverage needed": risk.gt(0) & risk.lt(TARGET),
-        "Zero estimate": risk.eq(0),
-    })
+    return pd.DataFrame(
+        {
+            "Asset estimate": risk,
+            "Exposure": weight,
+            "Managed estimate": risk * weight,
+            "Leverage needed": risk.gt(0) & risk.lt(TARGET),
+            "Zero estimate": risk.eq(0),
+        }
+    )
 
 
 def explore(frame, *, expected_sessions=None):
@@ -85,7 +87,9 @@ def explore(frame, *, expected_sessions=None):
     audit = sizing(r)
     w = audit["Exposure"]
     if len(w) < 2:
-        raise ValueError('need two evaluated returns after volatility warm-up and execution lag')
+        raise ValueError(
+            "need two evaluated returns after volatility warm-up and execution lag"
+        )
     benchmark = r.loc[w.index]
     managed = w * benchmark
     rows = []
@@ -100,11 +104,22 @@ def explore(frame, *, expected_sessions=None):
                 "Target %": target,
                 "Evaluated returns": len(ret),
                 "Mean exposure %": 100 * exposure,
-                "Mean sizing estimate %": 100 * (
-                    audit["Asset estimate"] if label == "Buy and hold" else audit["Managed estimate"]
+                "Mean sizing estimate %": 100
+                * (
+                    audit["Asset estimate"]
+                    if label == "Buy and hold"
+                    else audit["Managed estimate"]
                 ).mean(),
-                "Leverage-needed days": pd.NA if label == "Buy and hold" else int(audit["Leverage needed"].sum()),
-                "Zero-estimate days": pd.NA if label == "Buy and hold" else int(audit["Zero estimate"].sum()),
+                "Leverage-needed days": (
+                    pd.NA
+                    if label == "Buy and hold"
+                    else int(audit["Leverage needed"].sum())
+                ),
+                "Zero-estimate days": (
+                    pd.NA
+                    if label == "Buy and hold"
+                    else int(audit["Zero estimate"].sum())
+                ),
             }
         )
     return pd.DataFrame(rows)
@@ -118,13 +133,34 @@ def zero_case():
     if not risk["Zero estimate"]:
         raise ValueError("the synthetic case requires a zero volatility estimate")
     loss_day = risk.name
-    return pd.DataFrame([
-        (policy, dates[-3], dates[-2], loss_day, 100 * risk["Asset estimate"],
-         100 * exposure, 100 * risk["Asset estimate"] * exposure,
-         0.0 if exposure == 0 else 100 * returns.at[loss_day] * exposure)
-        for policy, exposure in (("Full exposure fallback", risk["Exposure"]), ("Cash fallback", 0.0))
-    ], columns=["Policy", "Estimate ends", "Execution close", "Earned return ends",
-                "Asset estimate %", "Exposure %", "Managed estimate %", "Earned return %"])
+    return pd.DataFrame(
+        [
+            (
+                policy,
+                dates[-3],
+                dates[-2],
+                loss_day,
+                100 * risk["Asset estimate"],
+                100 * exposure,
+                100 * risk["Asset estimate"] * exposure,
+                0.0 if exposure == 0 else 100 * returns.at[loss_day] * exposure,
+            )
+            for policy, exposure in (
+                ("Full exposure fallback", risk["Exposure"]),
+                ("Cash fallback", 0.0),
+            )
+        ],
+        columns=[
+            "Policy",
+            "Estimate ends",
+            "Execution close",
+            "Earned return ends",
+            "Asset estimate %",
+            "Exposure %",
+            "Managed estimate %",
+            "Earned return %",
+        ],
+    )
 
 
 if __name__ == "__main__":

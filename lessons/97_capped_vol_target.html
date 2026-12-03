@@ -131,14 +131,29 @@
 27
 28
 29
-30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">expected_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">require_session_schedule</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">audit</span> <span class="o">=</span> <span class="n">sizing</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
     <span class="n">w</span> <span class="o">=</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need two evaluated returns after volatility warm-up and execution lag'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need two evaluated returns after volatility warm-up and execution lag"</span>
+        <span class="p">)</span>
     <span class="n">benchmark</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">managed</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">benchmark</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -153,11 +168,22 @@
                 <span class="s2">"Target %"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
                 <span class="s2">"Evaluated returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ret</span><span class="p">),</span>
                 <span class="s2">"Mean exposure %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
-                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span>
-                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
+                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span>
+                <span class="o">*</span> <span class="p">(</span>
+                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">NA</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="p">),</span>
+                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">NA</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></code></pre></div></section>
@@ -291,11 +317,47 @@
 88
 89
 90
-91</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -318,13 +380,15 @@
     <span class="n">daily</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">window</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">window</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="n">risk</span> <span class="o">=</span> <span class="p">(</span><span class="n">daily</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
     <span class="n">weight</span> <span class="o">=</span> <span class="p">(</span><span class="n">TARGET</span> <span class="o">/</span> <span class="n">risk</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">risk</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Asset estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="p">,</span>
-        <span class="s2">"Exposure"</span><span class="p">:</span> <span class="n">weight</span><span class="p">,</span>
-        <span class="s2">"Managed estimate"</span><span class="p">:</span> <span class="n">risk</span> <span class="o">*</span> <span class="n">weight</span><span class="p">,</span>
-        <span class="s2">"Leverage needed"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">risk</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">TARGET</span><span class="p">),</span>
-        <span class="s2">"Zero estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Asset estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="p">,</span>
+            <span class="s2">"Exposure"</span><span class="p">:</span> <span class="n">weight</span><span class="p">,</span>
+            <span class="s2">"Managed estimate"</span><span class="p">:</span> <span class="n">risk</span> <span class="o">*</span> <span class="n">weight</span><span class="p">,</span>
+            <span class="s2">"Leverage needed"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">risk</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">TARGET</span><span class="p">),</span>
+            <span class="s2">"Zero estimate"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -334,7 +398,9 @@
     <span class="n">audit</span> <span class="o">=</span> <span class="n">sizing</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
     <span class="n">w</span> <span class="o">=</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need two evaluated returns after volatility warm-up and execution lag'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need two evaluated returns after volatility warm-up and execution lag"</span>
+        <span class="p">)</span>
     <span class="n">benchmark</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">w</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">managed</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">benchmark</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -349,11 +415,22 @@
                 <span class="s2">"Target %"</span><span class="p">:</span> <span class="n">target</span><span class="p">,</span>
                 <span class="s2">"Evaluated returns"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ret</span><span class="p">),</span>
                 <span class="s2">"Mean exposure %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
-                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span>
-                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
+                <span class="s2">"Mean sizing estimate %"</span><span class="p">:</span> <span class="mi">100</span>
+                <span class="o">*</span> <span class="p">(</span>
+                    <span class="n">audit</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="n">audit</span><span class="p">[</span><span class="s2">"Managed estimate"</span><span class="p">]</span>
                 <span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">NA</span> <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+                <span class="s2">"Leverage-needed days"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">NA</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Leverage needed"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="p">),</span>
+                <span class="s2">"Zero-estimate days"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">NA</span>
+                    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"Buy and hold"</span>
+                    <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">audit</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
@@ -367,13 +444,34 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Zero estimate"</span><span class="p">]:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the synthetic case requires a zero volatility estimate"</span><span class="p">)</span>
     <span class="n">loss_day</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">name</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span> <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span> <span class="n">loss_day</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">],</span>
-         <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
-         <span class="mf">0.0</span> <span class="k">if</span> <span class="n">exposure</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">loss_day</span><span class="p">]</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">policy</span><span class="p">,</span> <span class="n">exposure</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"Full exposure fallback"</span><span class="p">,</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"Cash fallback"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Policy"</span><span class="p">,</span> <span class="s2">"Estimate ends"</span><span class="p">,</span> <span class="s2">"Execution close"</span><span class="p">,</span> <span class="s2">"Earned return ends"</span><span class="p">,</span>
-                <span class="s2">"Asset estimate %"</span><span class="p">,</span> <span class="s2">"Exposure %"</span><span class="p">,</span> <span class="s2">"Managed estimate %"</span><span class="p">,</span> <span class="s2">"Earned return %"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span>
+                <span class="n">policy</span><span class="p">,</span>
+                <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">],</span>
+                <span class="n">dates</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">],</span>
+                <span class="n">loss_day</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">],</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Asset estimate"</span><span class="p">]</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
+                <span class="mf">0.0</span> <span class="k">if</span> <span class="n">exposure</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">loss_day</span><span class="p">]</span> <span class="o">*</span> <span class="n">exposure</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">policy</span><span class="p">,</span> <span class="n">exposure</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span><span class="s2">"Full exposure fallback"</span><span class="p">,</span> <span class="n">risk</span><span class="p">[</span><span class="s2">"Exposure"</span><span class="p">]),</span>
+                <span class="p">(</span><span class="s2">"Cash fallback"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Policy"</span><span class="p">,</span>
+            <span class="s2">"Estimate ends"</span><span class="p">,</span>
+            <span class="s2">"Execution close"</span><span class="p">,</span>
+            <span class="s2">"Earned return ends"</span><span class="p">,</span>
+            <span class="s2">"Asset estimate %"</span><span class="p">,</span>
+            <span class="s2">"Exposure %"</span><span class="p">,</span>
+            <span class="s2">"Managed estimate %"</span><span class="p">,</span>
+            <span class="s2">"Earned return %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

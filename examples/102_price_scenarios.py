@@ -60,12 +60,11 @@ estimates of an actual stock’s downside odds. The default MSFT comparison
 remains an unweighted sensitivity.
 """
 
-from math import isfinite
 import sys
-
-import pandas as pd
+from math import isfinite
 
 import lab
+import pandas as pd
 from equity_input import positive_amount, snapshot
 
 CAPABILITY = (
@@ -82,7 +81,11 @@ def fetch():
 def explore(frame):
     if len(frame) != 1:
         raise ValueError("need exactly one MSFT valuation snapshot")
-    for field, expected in (("Ticker", "MSFT"), ("Horizon", "+1y"), ("Basis", "normalized USD")):
+    for field, expected in (
+        ("Ticker", "MSFT"),
+        ("Horizon", "+1y"),
+        ("Basis", "normalized USD"),
+    ):
         if field not in frame or not frame[field].eq(expected).fillna(False).all():
             raise ValueError("need MSFT, FY+1 horizon and normalized USD basis")
     if "Session" not in frame or not lab.valid_session_dates(frame["Session"]).all():
@@ -92,7 +95,9 @@ def explore(frame):
     if not isfinite(close):
         raise ValueError("need a positive MSFT close")
     base_multiple = 25
-    eps_by_field = {field: positive_amount(row[field]) for field in ("low", "avg", "high")}
+    eps_by_field = {
+        field: positive_amount(row[field]) for field in ("low", "avg", "high")
+    }
     known_eps = [eps for eps in eps_by_field.values() if isfinite(eps)]
     if known_eps != sorted(known_eps):
         raise ValueError("usable EPS must satisfy low <= average <= high")
@@ -130,13 +135,15 @@ def explore(frame):
 def joint_case():
     """Change the joint state probabilities while holding both marginals fixed."""
     price = 125
-    states = pd.DataFrame({
-        "EPS USD": [4, 4, 6, 6],
-        "P/E": [20, 30, 20, 30],
-        "Move together": [0.5, 0, 0, 0.5],
-        "Move oppositely": [0, 0.5, 0.5, 0],
-        "Independent": [0.25] * 4,
-    })
+    states = pd.DataFrame(
+        {
+            "EPS USD": [4, 4, 6, 6],
+            "P/E": [20, 30, 20, 30],
+            "Move together": [0.5, 0, 0, 0.5],
+            "Move oppositely": [0, 0.5, 0.5, 0],
+            "Independent": [0.25] * 4,
+        }
+    )
     eps = states["EPS USD"]
     multiple = states["P/E"]
     implied = eps * multiple
@@ -148,19 +155,38 @@ def joint_case():
         mean_eps, mean_multiple = weight @ eps, weight @ multiple
         product = mean_eps * mean_multiple
         covariance = weight @ ((eps - mean_eps) * (multiple - mean_multiple))
-        rows.append((label, mean_eps, mean_multiple, product, covariance, weight @ implied,
-                     100 * weight[implied.lt(price)].sum()))
-    summary = pd.DataFrame(rows, columns=[
-        "Pairing", "Mean EPS USD", "Mean P/E", "Product of means USD",
-        "Covariance USD", "Weighted price USD", "Below close %",
-    ])
+        rows.append(
+            (
+                label,
+                mean_eps,
+                mean_multiple,
+                product,
+                covariance,
+                weight @ implied,
+                100 * weight[implied.lt(price)].sum(),
+            )
+        )
+    summary = pd.DataFrame(
+        rows,
+        columns=[
+            "Pairing",
+            "Mean EPS USD",
+            "Mean P/E",
+            "Product of means USD",
+            "Covariance USD",
+            "Weighted price USD",
+            "Below close %",
+        ],
+    )
     return states, summary
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--joint-case"]:
         states, summary = joint_case()
-        print("Original synthetic data: given joint probabilities; reference close 125 USD.")
+        print(
+            "Original synthetic data: given joint probabilities; reference close 125 USD."
+        )
         print(states.to_string(index=False, float_format="{:.2f}".format))
         print()
         print(summary.to_string(index=False, float_format="{:.2f}".format))

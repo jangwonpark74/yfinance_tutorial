@@ -280,11 +280,20 @@
 72
 73
 74
-75</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -305,7 +314,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">downside_stats</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="n">annual_hurdle</span><span class="p">):</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">annual_hurdle</span><span class="p">)</span> <span class="ow">or</span> <span class="n">annual_hurdle</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"annual hurdle must be finite and above -100%"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">returns</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">returns</span><span class="o">.</span><span class="n">empty</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+    <span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"downside comparison needs a complete finite return panel"</span><span class="p">)</span>
     <span class="n">daily_hurdle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">annual_hurdle</span><span class="p">)</span> <span class="o">/</span> <span class="n">SESSIONS_PER_YEAR</span><span class="p">)</span>
     <span class="n">excess</span> <span class="o">=</span> <span class="n">returns</span> <span class="o">-</span> <span class="n">daily_hurdle</span>
@@ -332,21 +344,27 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">frequency_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Keep mean return fixed while changing shortfall frequency and severity."""</span>
-    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.04</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.12</span> <span class="o">/</span> <span class="mi">7</span><span class="p">]</span> <span class="o">*</span> <span class="mi">7</span><span class="p">,</span>
-        <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.04</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.12</span> <span class="o">/</span> <span class="mi">7</span><span class="p">]</span> <span class="o">*</span> <span class="mi">7</span><span class="p">,</span>
+            <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">below</span> <span class="o">=</span> <span class="n">returns</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">conditional</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">returns</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">below</span><span class="p">)</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">annual_downside</span><span class="p">,</span> <span class="n">sortino</span> <span class="o">=</span> <span class="n">downside_stats</span><span class="p">(</span><span class="n">returns</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Mean session return %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
-        <span class="s2">"Shortfall sessions"</span><span class="p">:</span> <span class="n">below</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
-        <span class="s2">"Shortfall-only RMS %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
-        <span class="s2">"All-session downside %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">annual_downside</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">SESSIONS_PER_YEAR</span><span class="p">),</span>
-        <span class="s2">"Worst session %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
-        <span class="s2">"Annualized Sortino (zero target)"</span><span class="p">:</span> <span class="n">sortino</span><span class="p">,</span>
-    <span class="p">})</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Synthetic path"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Mean session return %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="s2">"Shortfall sessions"</span><span class="p">:</span> <span class="n">below</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="s2">"Shortfall-only RMS %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
+            <span class="s2">"All-session downside %"</span><span class="p">:</span> <span class="mi">100</span>
+            <span class="o">*</span> <span class="n">annual_downside</span>
+            <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">SESSIONS_PER_YEAR</span><span class="p">),</span>
+            <span class="s2">"Worst session %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+            <span class="s2">"Annualized Sortino (zero target)"</span><span class="p">:</span> <span class="n">sortino</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Synthetic path"</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

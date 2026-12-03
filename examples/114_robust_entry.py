@@ -32,12 +32,12 @@ right signal, handles high-leverage input outliers, or improves trading performa
 
 import sys
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import HuberRegressor, LinearRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import HuberRegressor, LinearRegression
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Huber loss", "NVDA dated trade ledger", 3)
 TERMS = {
@@ -76,7 +76,10 @@ def outlier_case():
     shocked.loc[shocked.index[-1], tr.Y] = -400
     query = pd.DataFrame(0.0, index=[0], columns=tr.X)
     query[tr.X[0]] = 15.0
-    day = pd.DataFrame({"Signal close USD": [100.], "Open USD": [100.], "Close USD": [98.]})
+    day = pd.DataFrame(
+        {"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [98.0]}
+    )
+
     def ordinary_least_squares(train, features):
         return fit_and_decide(train, features, LinearRegression())
 
@@ -85,14 +88,19 @@ def outlier_case():
         for method, decision in (("Huber", decide), ("OLS", ordinary_least_squares)):
             forecast, order = decision(train, query)
             ledger = tr.account(day, order).iloc[0]
-            rows.append({
-                "Training": name,
-                "Method": method,
-                SCORE: forecast[0],
-                "Order": "Yes" if order[0] else "No",
-                "Shares": int(ledger["Shares"]),
-                **{key: ledger[key] for key in ("Gross USD", "Costs USD", "Net USD")},
-            })
+            rows.append(
+                {
+                    "Training": name,
+                    "Method": method,
+                    SCORE: forecast[0],
+                    "Order": "Yes" if order[0] else "No",
+                    "Shares": int(ledger["Shares"]),
+                    **{
+                        key: ledger[key]
+                        for key in ("Gross USD", "Costs USD", "Net USD")
+                    },
+                }
+            )
     return pd.DataFrame(rows)
 
 

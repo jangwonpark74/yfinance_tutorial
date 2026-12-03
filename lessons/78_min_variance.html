@@ -253,9 +253,15 @@
 77
 78
 79
-80</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+80
+81
+82
+83
+84
+85
+86</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -273,8 +279,11 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.5</span> <span class="o">&lt;=</span> <span class="n">cap</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"two fully invested assets require a cap from 50% to 100%"</span><span class="p">)</span>
     <span class="n">assets</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">]</span>
-    <span class="k">if</span> <span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span>
-            <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">assets</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">s</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">assets</span><span class="p">)</span>
+    <span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need covariance rows and columns labeled SPY and TLT"</span><span class="p">)</span>
     <span class="n">matrix</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">assets</span><span class="p">,</span> <span class="n">assets</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
@@ -297,8 +306,11 @@
     <span class="n">long_only</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">bounded</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">cap</span><span class="p">,</span> <span class="n">cap</span><span class="p">)</span>
     <span class="n">long_bound</span> <span class="o">=</span> <span class="s2">"SPY floor"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"TLT floor"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"None"</span>
-    <span class="n">cap_bound</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Both caps"</span> <span class="k">if</span> <span class="n">cap</span> <span class="o">==</span> <span class="mf">0.5</span> <span class="k">else</span> <span class="s2">"TLT cap"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">cap</span>
-                 <span class="k">else</span> <span class="s2">"SPY cap"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="n">cap</span> <span class="k">else</span> <span class="s2">"None"</span><span class="p">)</span>
+    <span class="n">cap_bound</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"Both caps"</span>
+        <span class="k">if</span> <span class="n">cap</span> <span class="o">==</span> <span class="mf">0.5</span>
+        <span class="k">else</span> <span class="s2">"TLT cap"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">cap</span> <span class="k">else</span> <span class="s2">"SPY cap"</span> <span class="k">if</span> <span class="n">w</span> <span class="o">&gt;</span> <span class="n">cap</span> <span class="k">else</span> <span class="s2">"None"</span>
+    <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">volatility</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
         <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">x</span><span class="p">])</span>

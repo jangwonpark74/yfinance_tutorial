@@ -37,10 +37,10 @@ distinct observed predictor values before taking the ratio.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + covariance", "Sample benchmark beta", 3)
 
@@ -61,8 +61,11 @@ def fetch():
 
 def paired_slope(response, predictor):
     """Slope with an intercept on the supplied common return pairs."""
-    if (not response.index.equals(predictor.index) or not response.index.is_unique
-            or not all(np.isfinite(x).fillna(False).all() for x in (response, predictor))):
+    if (
+        not response.index.equals(predictor.index)
+        or not response.index.is_unique
+        or not all(np.isfinite(x).fillna(False).all() for x in (response, predictor))
+    ):
         raise ValueError("beta requires finite, aligned return pairs with unique dates")
     if predictor.nunique() < 2:
         return None
@@ -104,13 +107,22 @@ def direction_case():
     ):
         forward = paired_slope(y, x)
         reverse = paired_slope(x, y)
-        product = forward * reverse if forward is not None and reverse is not None else None
-        squared_corr = x.corr(y)**2 if x.var() > 0 and y.var() > 0 else None
+        product = (
+            forward * reverse if forward is not None and reverse is not None else None
+        )
+        squared_corr = x.corr(y) ** 2 if x.var() > 0 and y.var() > 0 else None
         rows.append((label, len(x), forward, reverse, product, squared_corr))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Pairs", "Asset on benchmark", "Benchmark on asset", "Slope product",
-        "Correlation squared",
-    ])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Pairs",
+            "Asset on benchmark",
+            "Benchmark on asset",
+            "Slope product",
+            "Correlation squared",
+        ],
+    )
 
 
 if __name__ == "__main__":

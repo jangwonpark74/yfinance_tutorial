@@ -36,9 +36,8 @@ policies, not two independent signals or proof that either policy is better.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -66,7 +65,11 @@ def decide(b, *, first_only=False):
 
 
 def explore(frame, *, first_only=False, expected_sessions=None):
-    return sr.replay(frame, lambda bars: decide(bars, first_only=first_only), expected_sessions=expected_sessions)
+    return sr.replay(
+        frame,
+        lambda bars: decide(bars, first_only=first_only),
+        expected_sessions=expected_sessions,
+    )
 
 
 def streak_case():
@@ -74,21 +77,43 @@ def streak_case():
     dates = pd.bdate_range("2025-01-06", periods=7).strftime("%Y-%m-%d")
     close = pd.Series([100, 100, 99, 98, 97, 96, 99])
     opening = close.shift(fill_value=100)
-    frame = pd.DataFrame({"Date": dates, "Ticker": "DEMO", "Open": opening, "Close": close,
-                          "High": pd.concat([opening, close], axis=1).max(axis=1),
-                          "Low": pd.concat([opening, close], axis=1).min(axis=1),
-                          "Adj Close": close, "Volume": 1000})
+    frame = pd.DataFrame(
+        {
+            "Date": dates,
+            "Ticker": "DEMO",
+            "Open": opening,
+            "Close": close,
+            "High": pd.concat([opening, close], axis=1).max(axis=1),
+            "Low": pd.concat([opening, close], axis=1).min(axis=1),
+            "Adj Close": close,
+            "Volume": 1000,
+        }
+    )
     every = explore(frame)
     first = explore(frame, first_only=True)
-    audit = every[["Signal date", "Trade date", SCORE, "Rule state", "Shares", "Net USD"]].rename(
-        columns={"Rule state": "Every window", "Shares": "Every shares", "Net USD": "Every net USD"})
-    return audit.assign(**{"First window": first["Rule state"], "First shares": first.Shares,
-                           "First net USD": first["Net USD"]}).loc[audit[SCORE].eq(3)]
+    audit = every[
+        ["Signal date", "Trade date", SCORE, "Rule state", "Shares", "Net USD"]
+    ].rename(
+        columns={
+            "Rule state": "Every window",
+            "Shares": "Every shares",
+            "Net USD": "Every net USD",
+        }
+    )
+    return audit.assign(
+        **{
+            "First window": first["Rule state"],
+            "First shares": first.Shares,
+            "First net USD": first["Net USD"],
+        }
+    ).loc[audit[SCORE].eq(3)]
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--streak-case"]:
-        print("Original synthetic teaching data | same bars, separate flat-overnight books")
+        print(
+            "Original synthetic teaching data | same bars, separate flat-overnight books"
+        )
         print(streak_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

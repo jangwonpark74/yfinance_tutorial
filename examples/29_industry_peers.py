@@ -26,10 +26,10 @@ An explicit zero is a known weight; a Boolean flag is not a weight.
 This rule says nothing about unreturned peers.
 """
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.Industry", "Peer size relative to leader", 4)
 
@@ -50,7 +50,11 @@ def explore(frame):
     missing = int(weight.isna().sum())
     leader = weight.max()
     rows["Industry weight %"] = 100 * weight
-    rows["Leader = 1"] = weight / leader if not missing and pd.notna(leader) and leader > 0 else float("nan")
+    rows["Leader = 1"] = (
+        weight / leader
+        if not missing and pd.notna(leader) and leader > 0
+        else float("nan")
+    )
     rows["Unknown peer weights"] = missing
     return rows.sort_values("Industry weight %", ascending=False, kind="stable").head(8)
 

@@ -114,7 +114,8 @@
 10
 11
 12
-13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+13
+14</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">factor</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Stock Splits"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
     <span class="n">valid_action</span> <span class="o">=</span> <span class="n">factor</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">factor</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">))</span>
@@ -124,7 +125,8 @@
         <span class="o">**</span><span class="p">{</span>
             <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">split</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"boolean"</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid_action</span><span class="p">),</span>
             <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">change</span><span class="p">,</span>
-            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span>
+            <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -273,11 +275,53 @@
 86
 87
 88
-89</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"history(actions=True)"</span><span class="p">,</span> <span class="s2">"Split event and price context"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -299,7 +343,8 @@
         <span class="o">**</span><span class="p">{</span>
             <span class="s2">"Split recorded"</span><span class="p">:</span> <span class="n">split</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"boolean"</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">valid_action</span><span class="p">),</span>
             <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">change</span><span class="p">,</span>
-            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"Double-adjusted move % (wrong)"</span><span class="p">:</span> <span class="mi">100</span>
+            <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">change</span><span class="p">)</span> <span class="o">*</span> <span class="n">factor</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">split</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span>
 
@@ -317,15 +362,35 @@
         <span class="n">previous_units</span> <span class="o">=</span> <span class="n">event_shares</span> <span class="k">if</span> <span class="n">restated</span> <span class="k">else</span> <span class="n">old_shares</span>
         <span class="n">value_before</span> <span class="o">=</span> <span class="n">previous_close</span> <span class="o">*</span> <span class="n">previous_units</span>
         <span class="n">value_after</span> <span class="o">=</span> <span class="n">event_close</span> <span class="o">*</span> <span class="n">event_shares</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">previous_close</span><span class="p">,</span> <span class="n">event_close</span><span class="p">,</span> <span class="n">split_ratio</span><span class="p">,</span> <span class="n">previous_units</span><span class="p">,</span>
-                     <span class="n">event_shares</span><span class="p">,</span> <span class="n">value_before</span><span class="p">,</span> <span class="n">value_after</span><span class="p">,</span>
-                     <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">event_close</span> <span class="o">/</span> <span class="n">previous_close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
-                     <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">value_after</span> <span class="o">/</span> <span class="n">value_before</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Price basis and outcome"</span><span class="p">,</span> <span class="s2">"Previous close"</span><span class="p">,</span> <span class="s2">"Event close"</span><span class="p">,</span> <span class="s2">"Split ratio"</span><span class="p">,</span>
-        <span class="s2">"Previous shares in quoted units"</span><span class="p">,</span> <span class="s2">"Event shares"</span><span class="p">,</span> <span class="s2">"Value before"</span><span class="p">,</span> <span class="s2">"Value after"</span><span class="p">,</span>
-        <span class="s2">"Price move %"</span><span class="p">,</span> <span class="s2">"Holder return %"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">previous_close</span><span class="p">,</span>
+                <span class="n">event_close</span><span class="p">,</span>
+                <span class="n">split_ratio</span><span class="p">,</span>
+                <span class="n">previous_units</span><span class="p">,</span>
+                <span class="n">event_shares</span><span class="p">,</span>
+                <span class="n">value_before</span><span class="p">,</span>
+                <span class="n">value_after</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">event_close</span> <span class="o">/</span> <span class="n">previous_close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">value_after</span> <span class="o">/</span> <span class="n">value_before</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Price basis and outcome"</span><span class="p">,</span>
+            <span class="s2">"Previous close"</span><span class="p">,</span>
+            <span class="s2">"Event close"</span><span class="p">,</span>
+            <span class="s2">"Split ratio"</span><span class="p">,</span>
+            <span class="s2">"Previous shares in quoted units"</span><span class="p">,</span>
+            <span class="s2">"Event shares"</span><span class="p">,</span>
+            <span class="s2">"Value before"</span><span class="p">,</span>
+            <span class="s2">"Value after"</span><span class="p">,</span>
+            <span class="s2">"Price move %"</span><span class="p">,</span>
+            <span class="s2">"Holder return %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">cash_basis_case</span><span class="p">():</span>
@@ -344,21 +409,42 @@
         <span class="n">previous_value</span> <span class="o">=</span> <span class="n">prior_units</span> <span class="o">*</span> <span class="n">prior_close</span>
         <span class="n">cash</span> <span class="o">=</span> <span class="n">entitlement_units</span> <span class="o">*</span> <span class="n">cash_per_new_share</span>
         <span class="n">ending_value</span> <span class="o">=</span> <span class="n">share_value</span> <span class="o">+</span> <span class="n">cash</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">prior_units</span><span class="p">,</span> <span class="n">prior_close</span><span class="p">,</span> <span class="n">previous_value</span><span class="p">,</span>
-                     <span class="n">share_value</span><span class="p">,</span> <span class="n">entitlement_units</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">ending_value</span><span class="p">,</span>
-                     <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">ending_value</span> <span class="o">/</span> <span class="n">previous_value</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Basis or diagnostic"</span><span class="p">,</span> <span class="s2">"Previous shares in quoted units"</span><span class="p">,</span> <span class="s2">"Previous close USD"</span><span class="p">,</span>
-        <span class="s2">"Previous value USD"</span><span class="p">,</span> <span class="s2">"Ending share value USD"</span><span class="p">,</span> <span class="s2">"Shares counted for dividend"</span><span class="p">,</span>
-        <span class="s2">"Cash entitlement counted USD"</span><span class="p">,</span> <span class="s2">"Ending value counted USD"</span><span class="p">,</span> <span class="s2">"Return %"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">prior_units</span><span class="p">,</span>
+                <span class="n">prior_close</span><span class="p">,</span>
+                <span class="n">previous_value</span><span class="p">,</span>
+                <span class="n">share_value</span><span class="p">,</span>
+                <span class="n">entitlement_units</span><span class="p">,</span>
+                <span class="n">cash</span><span class="p">,</span>
+                <span class="n">ending_value</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">ending_value</span> <span class="o">/</span> <span class="n">previous_value</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Basis or diagnostic"</span><span class="p">,</span>
+            <span class="s2">"Previous shares in quoted units"</span><span class="p">,</span>
+            <span class="s2">"Previous close USD"</span><span class="p">,</span>
+            <span class="s2">"Previous value USD"</span><span class="p">,</span>
+            <span class="s2">"Ending share value USD"</span><span class="p">,</span>
+            <span class="s2">"Shares counted for dividend"</span><span class="p">,</span>
+            <span class="s2">"Cash entitlement counted USD"</span><span class="p">,</span>
+            <span class="s2">"Ending value counted USD"</span><span class="p">,</span>
+            <span class="s2">"Return %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">share_basis_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--cash-basis-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: 2-for-1 split, then a $2 gross entitlement per new share."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: 2-for-1 split, then a $2 gross entitlement per new share."</span>
+        <span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">cash_basis_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>

@@ -256,12 +256,52 @@
 115
 116
 117
-118</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
@@ -282,22 +322,30 @@
         <span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Old price"</span><span class="p">,</span> <span class="s2">"New price"</span><span class="p">,</span> <span class="s2">"Old EPS"</span><span class="p">,</span> <span class="s2">"New EPS"</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Case"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
-        <span class="s2">"Start P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
-        <span class="s2">"Price-only P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
-        <span class="s2">"EPS-only P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
-        <span class="s2">"End P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
-        <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
-        <span class="s2">"P/E move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">e1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="p">[[</span><span class="s2">"Case"</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"Start P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
+            <span class="s2">"Price-only P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">,</span>
+            <span class="s2">"EPS-only P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
+            <span class="s2">"End P/E"</span><span class="p">:</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">e1</span><span class="p">,</span>
+            <span class="s2">"Price move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="s2">"P/E move %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="n">p1</span> <span class="o">/</span> <span class="n">p0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">e1</span> <span class="o">/</span> <span class="n">e0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">multiple_case</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">multiple_bridge</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Higher EPS"</span><span class="p">,</span> <span class="s2">"Zero EPS"</span><span class="p">,</span> <span class="s2">"Negative EPS"</span><span class="p">],</span>
-        <span class="s2">"Old price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="s2">"New price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">],</span>
-        <span class="s2">"Old EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="s2">"New EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">],</span>
-    <span class="p">}))</span>
+    <span class="k">return</span> <span class="n">multiple_bridge</span><span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Higher EPS"</span><span class="p">,</span> <span class="s2">"Zero EPS"</span><span class="p">,</span> <span class="s2">"Negative EPS"</span><span class="p">],</span>
+                <span class="s2">"Old price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
+                <span class="s2">"New price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">132</span><span class="p">],</span>
+                <span class="s2">"Old EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+                <span class="s2">"New EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">instant</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
@@ -312,14 +360,18 @@
     <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">instant</span><span class="p">,</span> <span class="n">cutoffs</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">old</span> <span class="o">&gt;=</span> <span class="n">new</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prices</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered cutoffs and positive prices"</span><span class="p">)</span>
-    <span class="n">released</span> <span class="o">=</span> <span class="p">{</span><span class="n">fy</span><span class="p">:</span> <span class="n">instant</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="k">if</span> <span class="n">ts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">released</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">fy</span><span class="p">:</span> <span class="n">instant</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span> <span class="k">if</span> <span class="n">ts</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">reports</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="n">tape</span> <span class="o">=</span> <span class="n">forecasts</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Available</span><span class="o">=</span><span class="n">forecasts</span><span class="o">.</span><span class="n">Available</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">instant</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">tape</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"Fiscal end"</span><span class="p">,</span> <span class="s2">"Available"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique releases within each fiscal period"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">period</span><span class="p">(</span><span class="n">ts</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">min</span><span class="p">((</span><span class="n">fy</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">stamp</span> <span class="ow">in</span> <span class="n">released</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">stamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">stamp</span> <span class="o">&gt;</span> <span class="n">ts</span><span class="p">),</span>
-                   <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">min</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">fy</span> <span class="k">for</span> <span class="n">fy</span><span class="p">,</span> <span class="n">stamp</span> <span class="ow">in</span> <span class="n">released</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">stamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">stamp</span> <span class="o">&gt;</span> <span class="n">ts</span><span class="p">),</span>
+            <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">known</span><span class="p">(</span><span class="n">fy</span><span class="p">,</span> <span class="n">ts</span><span class="p">):</span>
         <span class="n">rows</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Fiscal end"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">fy</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">tape</span><span class="o">.</span><span class="n">Available</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">ts</span><span class="p">)]</span>
@@ -330,48 +382,76 @@
 
     <span class="n">old_fy</span><span class="p">,</span> <span class="n">new_fy</span> <span class="o">=</span> <span class="n">period</span><span class="p">(</span><span class="n">old</span><span class="p">),</span> <span class="n">period</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
     <span class="n">p0</span><span class="p">,</span> <span class="n">p1</span> <span class="o">=</span> <span class="n">prices</span>
-    <span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span> <span class="o">=</span> <span class="n">known</span><span class="p">(</span><span class="n">old_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">),</span> <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">new</span><span class="p">),</span> <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">)</span>
+    <span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">known</span><span class="p">(</span><span class="n">old_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">),</span>
+        <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">new</span><span class="p">),</span>
+        <span class="n">known</span><span class="p">(</span><span class="n">new_fy</span><span class="p">,</span> <span class="n">old</span><span class="p">),</span>
+    <span class="p">)</span>
     <span class="n">rolling_old</span><span class="p">,</span> <span class="n">rolling_new</span> <span class="o">=</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">new_eps</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Earlier fiscal end"</span><span class="p">:</span> <span class="n">old_fy</span><span class="p">,</span> <span class="s2">"Later fiscal end"</span><span class="p">:</span> <span class="n">new_fy</span><span class="p">,</span>
-           <span class="s2">"Earlier rolling P/E"</span><span class="p">:</span> <span class="n">rolling_old</span><span class="p">,</span> <span class="s2">"Later rolling P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">}</span>
-    <span class="n">bridge</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Earlier fixed P/E"</span><span class="p">,</span> <span class="s2">"Later fixed P/E"</span><span class="p">,</span> <span class="s2">"Price effect"</span><span class="p">,</span> <span class="s2">"Fiscal roll"</span><span class="p">,</span> <span class="s2">"Revision"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Earlier fiscal end"</span><span class="p">:</span> <span class="n">old_fy</span><span class="p">,</span>
+        <span class="s2">"Later fiscal end"</span><span class="p">:</span> <span class="n">new_fy</span><span class="p">,</span>
+        <span class="s2">"Earlier rolling P/E"</span><span class="p">:</span> <span class="n">rolling_old</span><span class="p">,</span>
+        <span class="s2">"Later rolling P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">bridge</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"Earlier fixed P/E"</span><span class="p">,</span>
+        <span class="s2">"Later fixed P/E"</span><span class="p">,</span>
+        <span class="s2">"Price effect"</span><span class="p">,</span>
+        <span class="s2">"Fiscal roll"</span><span class="p">,</span>
+        <span class="s2">"Revision"</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">old_eps</span><span class="p">,</span> <span class="n">new_eps</span><span class="p">,</span> <span class="n">overlap</span><span class="p">)):</span>
         <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">bridge</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">out</span>
 
     <span class="n">at_old_period</span><span class="p">,</span> <span class="n">at_new_period</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">old_eps</span><span class="p">,</span> <span class="n">p1</span> <span class="o">/</span> <span class="n">overlap</span>
-    <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
-        <span class="s2">"Earlier fixed P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">overlap</span><span class="p">,</span>
-        <span class="s2">"Later fixed P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
-        <span class="s2">"Price effect"</span><span class="p">:</span> <span class="n">at_old_period</span> <span class="o">-</span> <span class="n">rolling_old</span><span class="p">,</span>
-        <span class="s2">"Fiscal roll"</span><span class="p">:</span> <span class="n">at_new_period</span> <span class="o">-</span> <span class="n">at_old_period</span><span class="p">,</span>
-        <span class="s2">"Revision"</span><span class="p">:</span> <span class="n">rolling_new</span> <span class="o">-</span> <span class="n">at_new_period</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Earlier fixed P/E"</span><span class="p">:</span> <span class="n">p0</span> <span class="o">/</span> <span class="n">overlap</span><span class="p">,</span>
+            <span class="s2">"Later fixed P/E"</span><span class="p">:</span> <span class="n">rolling_new</span><span class="p">,</span>
+            <span class="s2">"Price effect"</span><span class="p">:</span> <span class="n">at_old_period</span> <span class="o">-</span> <span class="n">rolling_old</span><span class="p">,</span>
+            <span class="s2">"Fiscal roll"</span><span class="p">:</span> <span class="n">at_new_period</span> <span class="o">-</span> <span class="n">at_old_period</span><span class="p">,</span>
+            <span class="s2">"Revision"</span><span class="p">:</span> <span class="n">rolling_new</span> <span class="o">-</span> <span class="n">at_new_period</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">out</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fiscal_fixture</span><span class="p">():</span>
     <span class="n">past</span> <span class="o">=</span> <span class="s2">"2031-01-10T12:00:00Z"</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2031-02-01T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2031-03-01T12:00:00Z"</span><span class="p">),</span>
+        <span class="p">(</span><span class="mf">100.0</span><span class="p">,</span> <span class="mf">110.0</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"2031-02-01T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2031-03-01T12:00:00Z"</span><span class="p">),</span>
         <span class="p">{</span><span class="s2">"2030-12-31"</span><span class="p">:</span> <span class="s2">"2031-02-15T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">:</span> <span class="kc">None</span><span class="p">},</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-            <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2030-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">],</span>
-            <span class="s2">"Available"</span><span class="p">:</span> <span class="p">[</span><span class="n">past</span><span class="p">,</span> <span class="n">past</span><span class="p">,</span> <span class="s2">"2031-02-20T12:00:00Z"</span><span class="p">],</span> <span class="s2">"EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.8</span><span class="p">],</span>
-        <span class="p">}),</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2030-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">,</span> <span class="s2">"2031-12-31"</span><span class="p">],</span>
+                <span class="s2">"Available"</span><span class="p">:</span> <span class="p">[</span><span class="n">past</span><span class="p">,</span> <span class="n">past</span><span class="p">,</span> <span class="s2">"2031-02-20T12:00:00Z"</span><span class="p">],</span>
+                <span class="s2">"EPS"</span><span class="p">:</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">8.8</span><span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">),</span>
     <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--multiple-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | same forward EPS basis"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">multiple_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span>
-                                       <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">multiple_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--fiscal-roll-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | earliest fiscal year not yet reported"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic teaching data | earliest fiscal year not yet reported"</span>
+        <span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fiscal_roll</span><span class="p">(</span><span class="o">*</span><span class="n">fiscal_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span>
-                  <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span>
+                <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the offline multiple bridge. How can the share price rise while forward P/E

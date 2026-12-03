@@ -44,9 +44,9 @@ calibrate an error buffer, with the opposite sign convention.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -91,7 +91,9 @@ def explore(frame):
                 "Outcome start": d.index[0],
                 "Outcome end": d.index[-1],
                 "Frozen benchmark bp": 1e4 * baseline,
-                "Hindsight-centered R2": 1 - sse / hindsight if hindsight > 0 else np.nan,
+                "Hindsight-centered R2": (
+                    1 - sse / hindsight if hindsight > 0 else np.nan
+                ),
             }
         )
     return pd.DataFrame(rows)
@@ -109,14 +111,29 @@ def leverage_case():
     leverage = q_basis[-1] @ q_basis[-1]
     actual = outcomes[-1]
     residual = actual - fitted
-    return pd.DataFrame([
-        ("Fit first three", False, actual, forecast, actual - forecast, None, None),
-        ("Fit all four (hindsight)", True, actual, fitted, residual, leverage,
-         residual / (1 - leverage)),
-    ], columns=[
-        "Fit", "Saw last outcome?", "Actual bp", "Prediction bp",
-        "Actual minus prediction bp", "In-fit leverage", "Deletion error bp",
-    ])
+    return pd.DataFrame(
+        [
+            ("Fit first three", False, actual, forecast, actual - forecast, None, None),
+            (
+                "Fit all four (hindsight)",
+                True,
+                actual,
+                fitted,
+                residual,
+                leverage,
+                residual / (1 - leverage),
+            ),
+        ],
+        columns=[
+            "Fit",
+            "Saw last outcome?",
+            "Actual bp",
+            "Prediction bp",
+            "Actual minus prediction bp",
+            "In-fit leverage",
+            "Deletion error bp",
+        ],
+    )
 
 
 if __name__ == "__main__":

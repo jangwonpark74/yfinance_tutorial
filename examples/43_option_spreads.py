@@ -46,10 +46,10 @@ to infer available size from a yfinance chain or a guarantee of an actual fill.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 from chain_input import near_strikes
 
 CAPABILITY = ("option_chain + bid/ask", "Relative quote spreads", 2)
@@ -76,12 +76,16 @@ def explore(frame):
     price_status = pd.Series("Valid displayed prices", index=rows.index)
     price_status.loc[ask.lt(bid).fillna(False)] = "Crossed quote"
     price_status.loc[bid.le(0).fillna(False)] = "Nonpositive bid"
-    price_status.loc[~(np.isfinite(bid) & np.isfinite(ask)).fillna(False)] = "Nonfinite side"
+    price_status.loc[~(np.isfinite(bid) & np.isfinite(ask)).fillna(False)] = (
+        "Nonfinite side"
+    )
     price_status.loc[bid.isna() | ask.isna()] = "Missing side"
     rows["Quote price status"] = price_status
     valid = price_status.eq("Valid displayed prices")
     if supplied:
-        bid_at, ask_at, decision = (lab.exchange_times(rows[name], "UTC") for name in CLOCKS)
+        bid_at, ask_at, decision = (
+            lab.exchange_times(rows[name], "UTC") for name in CLOCKS
+        )
         bid_age = (decision - bid_at).dt.total_seconds()
         ask_age = (decision - ask_at).dt.total_seconds()
         skew = (bid_at - ask_at).abs().dt.total_seconds()
@@ -90,7 +94,9 @@ def explore(frame):
         status.loc[bid_age.gt(MAX_AGE_S) | ask_age.gt(MAX_AGE_S)] = "Stale side"
         status.loc[bid_age.lt(0) | ask_age.lt(0)] = "Side not yet available"
         status.loc[bid_age.isna() | ask_age.isna()] = "Missing quote clock"
-        rows["Oldest side age s"] = pd.concat([bid_age, ask_age], axis=1).max(axis=1, skipna=False)
+        rows["Oldest side age s"] = pd.concat([bid_age, ask_age], axis=1).max(
+            axis=1, skipna=False
+        )
         rows["Side timestamp skew s"] = skew
         rows["Quote time status"] = status
         valid &= status.eq("Within time limits")
@@ -121,12 +127,31 @@ def depth_case():
             remaining -= quantity
         filled = order_size - remaining
         average = premium_cents / (100 * filled) if filled else None
-        rows.append((label, 4.90, 5.10, order_size, filled, remaining, average,
-                     premium_cents * multiplier // 100))
-    return pd.DataFrame(rows, columns=[
-        "Book", "Bid", "Ask", "Requested", "Filled", "Unfilled",
-        "Average filled price", "Premium paid USD",
-    ])
+        rows.append(
+            (
+                label,
+                4.90,
+                5.10,
+                order_size,
+                filled,
+                remaining,
+                average,
+                premium_cents * multiplier // 100,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Book",
+            "Bid",
+            "Ask",
+            "Requested",
+            "Filled",
+            "Unfilled",
+            "Average filled price",
+            "Premium paid USD",
+        ],
+    )
 
 
 if __name__ == "__main__":

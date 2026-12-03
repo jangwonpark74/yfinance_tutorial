@@ -47,9 +47,9 @@ do not supply the matched revisions used in this classroom calculation.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_eps_revisions", "Net revision breadth", 2)
 
@@ -61,7 +61,9 @@ def fetch():
 
 
 def explore(frame):
-    up, down = (lab.whole_counts(frame[name]) for name in ("upLast30days", "downLast30days"))
+    up, down = (
+        lab.whole_counts(frame[name]) for name in ("upLast30days", "downLast30days")
+    )
     activity = up + down
     return frame.assign(
         Activity=activity,
@@ -82,45 +84,69 @@ def roll_case():
         tape["Date"] = pd.to_datetime(tape["Date"])
 
         def counts(mask):
-            return tape.loc[mask, "Direction"].value_counts().reindex(["up", "down"], fill_value=0)
+            return (
+                tape.loc[mask, "Direction"]
+                .value_counts()
+                .reindex(["up", "down"], fill_value=0)
+            )
 
         before, after = dates
         first, last = [
-            counts(tape["Date"].between(day - pd.Timedelta(days=29), day)) for day in dates
+            counts(tape["Date"].between(day - pd.Timedelta(days=29), day))
+            for day in dates
         ]
         arrivals = counts((tape["Date"] > before) & (tape["Date"] <= after))
         expired = first - last + arrivals
-        rows.append({
-            "History": history, "Prior up": first["up"], "Prior down": first["down"],
-            "upLast30days": last["up"], "downLast30days": last["down"],
-            "Up expired": expired["up"], "New up": arrivals["up"], "New down": arrivals["down"],
-        })
+        rows.append(
+            {
+                "History": history,
+                "Prior up": first["up"],
+                "Prior down": first["down"],
+                "upLast30days": last["up"],
+                "downLast30days": last["down"],
+                "Up expired": expired["up"],
+                "New up": arrivals["up"],
+                "New down": arrivals["down"],
+            }
+        )
     snapshots = explore(pd.DataFrame(rows))
     new_counts = snapshots[["New up", "New down"]].rename(
         columns={"New up": "upLast30days", "New down": "downLast30days"},
     )
-    return snapshots.rename(columns={
-        "upLast30days": "Current up", "downLast30days": "Current down",
-    }).drop(columns="Activity").assign(
-        **{"New breadth %": explore(new_counts)["Net breadth %"]},
+    return (
+        snapshots.rename(
+            columns={
+                "upLast30days": "Current up",
+                "downLast30days": "Current down",
+            }
+        )
+        .drop(columns="Activity")
+        .assign(
+            **{"New breadth %": explore(new_counts)["Net breadth %"]},
+        )
     )
 
 
 def magnitude_case():
     """Hold roster and revision counts fixed; change only revision sizes in cents."""
     rows = []
-    for label, moves in (("Large cut", [2, 2, 2, -20]), ("Small cut", [10, 10, 10, -2])):
+    for label, moves in (
+        ("Large cut", [2, 2, 2, -20]),
+        ("Small cut", [10, 10, 10, -2]),
+    ):
         changes = pd.Series(moves)
         start = 200
         end = (start + changes).mean()
-        rows.append({
-            "Case": label,
-            "upLast30days": int(changes.gt(0).sum()),
-            "downLast30days": int(changes.lt(0).sum()),
-            "Before EPS USD": start / 100,
-            "After EPS USD": end / 100,
-            "Consensus change %": 100 * changes.mean() / start,
-        })
+        rows.append(
+            {
+                "Case": label,
+                "upLast30days": int(changes.gt(0).sum()),
+                "downLast30days": int(changes.lt(0).sum()),
+                "Before EPS USD": start / 100,
+                "After EPS USD": end / 100,
+                "Consensus change %": 100 * changes.mean() / start,
+            }
+        )
     return explore(pd.DataFrame(rows)).rename(
         columns={"upLast30days": "Up revisions", "downLast30days": "Down revisions"},
     )
@@ -130,7 +156,11 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--roll-case"]:
         print(roll_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--magnitude-case"]:
-        print("Original synthetic data: same revision breadth, opposite changes in consensus.")
-        print(magnitude_case().to_string(index=False, float_format=lambda x: f"{x:.3f}"))
+        print(
+            "Original synthetic data: same revision breadth, opposite changes in consensus."
+        )
+        print(
+            magnitude_case().to_string(index=False, float_format=lambda x: f"{x:.3f}")
+        )
     else:
         lab.run(__file__, fetch, explore)

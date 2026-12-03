@@ -119,7 +119,11 @@
 9
 10
 11
-12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+12
+13
+14
+15
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">raw</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"market weight"</span><span class="p">)</span>
     <span class="n">is_flag</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">)))</span>
@@ -128,7 +132,11 @@
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">leader</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Industry weight %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"Leader = 1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">/</span> <span class="n">leader</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">leader</span><span class="p">)</span> <span class="ow">and</span> <span class="n">leader</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Leader = 1"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">weight</span> <span class="o">/</span> <span class="n">leader</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">leader</span><span class="p">)</span> <span class="ow">and</span> <span class="n">leader</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Unknown peer weights"</span><span class="p">]</span> <span class="o">=</span> <span class="n">missing</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Industry weight %"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -220,10 +228,14 @@
 28
 29
 30
-31</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+31
+32
+33
+34
+35</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.Industry"</span><span class="p">,</span> <span class="s2">"Peer size relative to leader"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 
@@ -244,7 +256,11 @@
     <span class="n">missing</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">weight</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
     <span class="n">leader</span> <span class="o">=</span> <span class="n">weight</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Industry weight %"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span>
-    <span class="n">rows</span><span class="p">[</span><span class="s2">"Leader = 1"</span><span class="p">]</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">/</span> <span class="n">leader</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">leader</span><span class="p">)</span> <span class="ow">and</span> <span class="n">leader</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Leader = 1"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">weight</span> <span class="o">/</span> <span class="n">leader</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span> <span class="ow">and</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">leader</span><span class="p">)</span> <span class="ow">and</span> <span class="n">leader</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Unknown peer weights"</span><span class="p">]</span> <span class="o">=</span> <span class="n">missing</span>
     <span class="k">return</span> <span class="n">rows</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Industry weight %"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
 

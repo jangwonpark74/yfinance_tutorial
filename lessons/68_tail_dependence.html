@@ -272,11 +272,26 @@
 73
 74
 75
-76</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -328,17 +343,34 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">tally</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">marks</span><span class="p">):</span>
         <span class="n">count_a</span><span class="p">,</span> <span class="n">count_b</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
         <span class="n">observed</span> <span class="o">=</span> <span class="p">(</span><span class="n">marks</span><span class="o">.</span><span class="n">A</span> <span class="o">&amp;</span> <span class="n">marks</span><span class="o">.</span><span class="n">B</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">),</span> <span class="n">count_a</span><span class="p">,</span> <span class="n">count_b</span><span class="p">,</span> <span class="n">observed</span><span class="p">,</span> <span class="n">count_a</span> <span class="o">*</span> <span class="n">count_b</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">label</span><span class="p">,</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">),</span>
+            <span class="n">count_a</span><span class="p">,</span>
+            <span class="n">count_b</span><span class="p">,</span>
+            <span class="n">observed</span><span class="p">,</span>
+            <span class="n">count_a</span> <span class="o">*</span> <span class="n">count_b</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">marks</span><span class="p">),</span>
+        <span class="p">)</span>
 
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">tally</span><span class="p">(</span><span class="s2">"Pooled"</span><span class="p">,</span> <span class="n">low</span><span class="p">)]</span>
     <span class="n">by_regime</span> <span class="o">=</span> <span class="p">[</span><span class="n">tally</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">marks</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">marks</span> <span class="ow">in</span> <span class="n">low</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">regime</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
     <span class="n">rows</span> <span class="o">+=</span> <span class="n">by_regime</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"Sum by regime"</span><span class="p">,</span> <span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="nb">sum</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">by_regime</span><span class="p">)))))</span>
-    <span class="n">report</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Scope"</span><span class="p">,</span> <span class="s2">"Sessions"</span><span class="p">,</span> <span class="s2">"A tail days"</span><span class="p">,</span> <span class="s2">"B tail days"</span><span class="p">,</span> <span class="s2">"Joint days"</span><span class="p">,</span> <span class="s2">"Independent joint days"</span><span class="p">,</span>
-    <span class="p">])</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Scope"</span><span class="p">,</span>
+            <span class="s2">"Sessions"</span><span class="p">,</span>
+            <span class="s2">"A tail days"</span><span class="p">,</span>
+            <span class="s2">"B tail days"</span><span class="p">,</span>
+            <span class="s2">"Joint days"</span><span class="p">,</span>
+            <span class="s2">"Independent joint days"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
     <span class="n">reference</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"Independent joint days"</span><span class="p">]</span>
-    <span class="n">report</span><span class="p">[</span><span class="s2">"Joint vs independent"</span><span class="p">]</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"Joint days"</span><span class="p">]</span> <span class="o">/</span> <span class="n">reference</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">report</span><span class="p">[</span><span class="s2">"Joint vs independent"</span><span class="p">]</span> <span class="o">=</span> <span class="n">report</span><span class="p">[</span><span class="s2">"Joint days"</span><span class="p">]</span> <span class="o">/</span> <span class="n">reference</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+        <span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">report</span>
 
 

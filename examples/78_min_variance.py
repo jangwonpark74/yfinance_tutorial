@@ -33,9 +33,9 @@ can raise that in-sample minimum or leave it unchanged; it cannot improve this p
 by shrinking the feasible set.
 """
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -53,8 +53,11 @@ def solve(s, cap=0.70):
     if not 0.5 <= cap <= 1:
         raise ValueError("two fully invested assets require a cap from 50% to 100%")
     assets = ["SPY", "TLT"]
-    if (s.shape != (2, 2) or set(s.index) != set(assets)
-            or set(s.columns) != set(assets)):
+    if (
+        s.shape != (2, 2)
+        or set(s.index) != set(assets)
+        or set(s.columns) != set(assets)
+    ):
         raise ValueError("need covariance rows and columns labeled SPY and TLT")
     matrix = s.loc[assets, assets].to_numpy(dtype=float, na_value=np.nan)
     if not np.isfinite(matrix).all():
@@ -77,8 +80,11 @@ def solve(s, cap=0.70):
     long_only = np.clip(w, 0, 1)
     bounded = np.clip(w, 1 - cap, cap)
     long_bound = "SPY floor" if w < 0 else "TLT floor" if w > 1 else "None"
-    cap_bound = ("Both caps" if cap == 0.5 else "TLT cap" if w < 1 - cap
-                 else "SPY cap" if w > cap else "None")
+    cap_bound = (
+        "Both caps"
+        if cap == 0.5
+        else "TLT cap" if w < 1 - cap else "SPY cap" if w > cap else "None"
+    )
 
     def volatility(x):
         v = np.array([x, 1 - x])

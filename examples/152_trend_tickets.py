@@ -38,20 +38,24 @@ so neither earns the later rally. The rule beats daily entry but both finish
 below $10,000 cash. The example audits account comparisons, not how the five-day
 signal is estimated or whether it outperforms in real markets.
 """
-import sys
 
-import numpy as np
-import pandas as pd
+import sys
 
 import holding_period as hp
 import lab
+import numpy as np
+import pandas as pd
 import trade_replay as tr
 
-CAPABILITY = ('yf.download + lagged trend + cash ledger', 'Costed rule, daily entry and cash by trade date', 3)
+CAPABILITY = (
+    "yf.download + lagged trend + cash ledger",
+    "Costed rule, daily entry and cash by trade date",
+    3,
+)
 
 
 def fetch():
-    return tr.bars('SPY')[['Date', *hp.PRICES]]
+    return tr.bars("SPY")[["Date", *hp.PRICES]]
 
 
 def explore(frame, *, expected_sessions=None):
@@ -59,29 +63,67 @@ def explore(frame, *, expected_sessions=None):
     enter = hp.trend(days)
     tickets = tr.account(days, enter)
     daily = tr.account(days, np.ones(len(days)))
-    evidence = days[['Trade date', 'Trailing 5d bp', 'Signal close USD', 'Open USD', 'Close USD']]
-    return evidence.assign(Enter=enter).join(tickets).assign(**{
-        'Daily entry USD': daily['Equity USD'], 'Cash USD': tr.START_USD,
-    }).reset_index()
+    evidence = days[
+        ["Trade date", "Trailing 5d bp", "Signal close USD", "Open USD", "Close USD"]
+    ]
+    return (
+        evidence.assign(Enter=enter)
+        .join(tickets)
+        .assign(
+            **{
+                "Daily entry USD": daily["Equity USD"],
+                "Cash USD": tr.START_USD,
+            }
+        )
+        .reset_index()
+    )
 
 
 def benchmark_case():
     """Contrast relative and absolute results on one invented execution tape."""
-    days = pd.DataFrame({"Signal close USD": [100] * 3, "Open USD": [100, 100, 103],
-                         "Close USD": [99, 90, 110]})
+    days = pd.DataFrame(
+        {
+            "Signal close USD": [100] * 3,
+            "Open USD": [100, 100, 103],
+            "Close USD": [99, 90, 110],
+        }
+    )
     rows = []
-    for name, signals in (("Rule", [1, 0, 1]), ("Daily entry", [1, 1, 1]), ("Cash", [0, 0, 0])):
+    for name, signals in (
+        ("Rule", [1, 0, 1]),
+        ("Daily entry", [1, 1, 1]),
+        ("Cash", [0, 0, 0]),
+    ):
         account = tr.account(days, signals)
         ending = account["Equity USD"].iloc[-1]
-        rows.append((name, sum(signals), account.Requested.gt(0).sum(), account.Shares.gt(0).sum(),
-                     ending, 100 * (ending - tr.START_USD) / tr.START_USD))
-    result = pd.DataFrame(rows, columns=["Book", "Signals", "Requests", "Fills",
-                                         "Ending equity USD", "Net return %"])
+        rows.append(
+            (
+                name,
+                sum(signals),
+                account.Requested.gt(0).sum(),
+                account.Shares.gt(0).sum(),
+                ending,
+                100 * (ending - tr.START_USD) / tr.START_USD,
+            )
+        )
+    result = pd.DataFrame(
+        rows,
+        columns=[
+            "Book",
+            "Signals",
+            "Requests",
+            "Fills",
+            "Ending equity USD",
+            "Net return %",
+        ],
+    )
     daily_return = result.loc[result.Book.eq("Daily entry"), "Net return %"].item()
-    return result.assign(**{"Excess over daily entry pp": result["Net return %"] - daily_return})
+    return result.assign(
+        **{"Excess over daily entry pp": result["Net return %"] - daily_return}
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     if sys.argv[1:] == ["--benchmark-case"]:
         print("Original synthetic teaching data | same execution rules and start cash")
         print(benchmark_case().to_string(index=False, float_format="{:.3f}".format))

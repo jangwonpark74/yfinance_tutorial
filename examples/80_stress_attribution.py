@@ -26,10 +26,9 @@ is zero-return cash, not redistributed across other assets. The observed dates
 do not certify the exchange calendar.
 """
 
+import lab
 import numpy as np
 import pandas as pd
-
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -54,10 +53,15 @@ def explore(frame):
         source = frame.set_index("Date")[labels].sort_index()
         weights = source.shift().reindex(r.index).apply(pd.to_numeric, errors="coerce")
         weights.columns = r.columns
-        if (weights.isna().any().any() or not np.isfinite(weights).all().all()
-                or weights.lt(0).any().any()
-                or weights.sum(axis=1).gt(1 + 1e-10).any()):
-            raise ValueError("start weights must be finite, long-only and total at most one")
+        if (
+            weights.isna().any().any()
+            or not np.isfinite(weights).all().all()
+            or weights.lt(0).any().any()
+            or weights.sum(axis=1).gt(1 + 1e-10).any()
+        ):
+            raise ValueError(
+                "start weights must be finite, long-only and total at most one"
+            )
         weight_dates = source.index.to_series().shift()
         basis = "Prior observed close"
     else:

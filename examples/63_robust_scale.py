@@ -44,9 +44,9 @@ description of the seven inputs, not a frequency estimate, a loss limit, or a fo
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -72,35 +72,47 @@ def explore(frame):
     stressed = r.copy()
     stressed.iloc[-1] = -0.15
     stress_sample, stress_mad = scales(stressed)
-    return q.by_asset({
-        "Sample vol %": sample,
-        "MAD vol %": mad,
-        "Stress sample vol %": stress_sample,
-        "Stress MAD vol %": stress_mad,
-        "Sample change pp": stress_sample - sample,
-        "MAD change pp": stress_mad - mad,
-        "Replaced return end": r.index[-1],
-        "Observations": len(r),
-    })
+    return q.by_asset(
+        {
+            "Sample vol %": sample,
+            "MAD vol %": mad,
+            "Stress sample vol %": stress_sample,
+            "Stress MAD vol %": stress_mad,
+            "Sample change pp": stress_sample - sample,
+            "MAD change pp": stress_mad - mad,
+            "Replaced return end": r.index[-1],
+            "Observations": len(r),
+        }
+    )
 
 
 def tail_case():
-    returns = pd.DataFrame({
-        "Base": [-0.02, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
-        "Deeper loss": [-0.15, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
-    })
+    returns = pd.DataFrame(
+        {
+            "Base": [-0.02, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
+            "Deeper loss": [-0.15, -0.01, -0.01, 0.0, 0.01, 0.01, 0.02],
+        }
+    )
     sample, mad = scales(returns)
-    return q.by_asset({
-        "Sample vol %": sample,
-        "MAD vol %": mad,
-        "Worst session return %": 100 * returns.min(),
-        "Observations": len(returns),
-    })
+    return q.by_asset(
+        {
+            "Sample vol %": sample,
+            "MAD vol %": mad,
+            "Worst session return %": 100 * returns.min(),
+            "Observations": len(returns),
+        }
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--tail-case"]:
-        print("Original synthetic data: seven returns with only the deepest loss changed.")
-        print(tail_case().to_string(index=False, float_format=lambda value: f"{value:.2f}"))
+        print(
+            "Original synthetic data: seven returns with only the deepest loss changed."
+        )
+        print(
+            tail_case().to_string(
+                index=False, float_format=lambda value: f"{value:.2f}"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

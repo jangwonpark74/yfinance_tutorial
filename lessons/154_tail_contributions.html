@@ -50,7 +50,7 @@
 <p>Use adjusted closes for SPY and TLT on the same observed dates. The observation date belongs to the close, not to the time the provider response was collected.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>154_tail_contributions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s1">'SPY'</span><span class="p">,</span> <span class="s1">'TLT'</span><span class="p">)</span></code></pre></div>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span></code></pre></div>
 <details><summary>Preview the input to <code>explore()</code> · 502 rows × 3 columns</summary>
 <p>These are the first 3 rows of the <a class="" href="../samples/154_tail_contributions.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
@@ -87,13 +87,25 @@
 4
 5
 6
-7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">losses</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">asset_losses</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">evaluation_dates</span><span class="p">(</span><span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">history</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first</span> <span class="o">-</span> <span class="n">risk</span><span class="o">.</span><span class="n">WINDOW</span><span class="p">:</span><span class="n">first</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">attribute</span><span class="p">(</span><span class="n">history</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'Window start'</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s1">'As of'</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-                                        <span class="s1">'Outcome date'</span><span class="p">:</span> <span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="s1">'Scenarios'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">),</span>
-                                        <span class="s1">'Tail mass (days)'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">ALPHA</span><span class="p">})</span></code></pre></div><details><summary>Trace the risk calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>tail_risk.py</span></div>
+    <span class="n">history</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first</span> <span class="o">-</span> <span class="n">risk</span><span class="o">.</span><span class="n">WINDOW</span> <span class="p">:</span> <span class="n">first</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">attribute</span><span class="p">(</span><span class="n">history</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"Window start"</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"As of"</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"Outcome date"</span><span class="p">:</span> <span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">first</span><span class="p">],</span>
+            <span class="s2">"Scenarios"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">),</span>
+            <span class="s2">"Tail mass (days)"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">ALPHA</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div><details><summary>Trace the risk calculation</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>tail_risk.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -105,17 +117,21 @@
 9
 10
 11
-12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">empirical_tail</span><span class="p">(</span><span class="n">losses</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">):</span>
+12
+13
+14</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">empirical_tail</span><span class="p">(</span><span class="n">losses</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">ALPHA</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Tail cutoff, ES and normalized scenario weights, including fractional ties."""</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">losses</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">x</span><span class="o">.</span><span class="n">size</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">alpha</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'need finite loss scenarios and a tail probability between zero and one'</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need finite loss scenarios and a tail probability between zero and one"</span>
+        <span class="p">)</span>
     <span class="c1"># Honor the quoted decimal level: 7% of 100 is exactly 7, not 7.000000000000001.</span>
     <span class="n">mass</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">alpha</span><span class="p">))</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
     <span class="n">cutoff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">)[</span><span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">mass</span><span class="p">))]</span>  <span class="c1"># last loss admitted, ranked worst first</span>
     <span class="n">worse</span><span class="p">,</span> <span class="n">tied</span> <span class="o">=</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">x</span> <span class="o">==</span> <span class="n">cutoff</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="p">(</span><span class="n">worse</span> <span class="o">+</span> <span class="n">tied</span> <span class="o">*</span> <span class="p">((</span><span class="n">mass</span> <span class="o">-</span> <span class="n">worse</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">/</span> <span class="n">tied</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span> <span class="o">/</span> <span class="n">mass</span>
-    <span class="n">es</span> <span class="o">=</span> <span class="n">cutoff</span> <span class="o">+</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">cutoff</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+    <span class="n">es</span> <span class="o">=</span> <span class="n">cutoff</span> <span class="o">+</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">cutoff</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">cutoff</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">weights</span></code></pre></div><div class="source-panel"><div class="source-label"><b>Python</b><span>154_tail_contributions.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
@@ -124,14 +140,30 @@
 5
 6
 7
-8</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">attribute</span><span class="p">(</span><span class="n">losses</span><span class="p">):</span>
+8
+9
+10
+11
+12
+13
+14
+15
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">attribute</span><span class="p">(</span><span class="n">losses</span><span class="p">):</span>
     <span class="n">var</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">mass</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">losses</span> <span class="o">@</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">)</span>
-    <span class="n">conditional</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span>  <span class="c1"># average signed loss per sleeve on PORTFOLIO tail days</span>
+    <span class="n">conditional</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span>
+    <span class="p">)</span>  <span class="c1"># average signed loss per sleeve on PORTFOLIO tail days</span>
     <span class="n">standalone</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">asset</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">asset</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span><span class="s1">'Weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">,</span> <span class="s1">'Loss in portfolio tail %'</span><span class="p">:</span> <span class="n">conditional</span><span class="p">,</span>
-                       <span class="s1">'Component ES pp'</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
-                       <span class="s1">'Weighted standalone pp'</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">standalone</span><span class="p">,</span>
-                       <span class="s1">'Portfolio VaR %'</span><span class="p">:</span> <span class="n">var</span><span class="p">,</span> <span class="s1">'Portfolio ES %'</span><span class="p">:</span> <span class="n">es</span><span class="p">})</span></code></pre></div></details><p><a class="" href="../examples/tail_risk.py">Shared loss convention, tail weights and forecast dates</a> · <a class="" href="../examples/quant_input.py">Adjusted prices and paired resampling</a></p><p>Method: <a class="" href="https://doi.org/10.1016/S0378-4266(02)00283-2">[19] Acerbi &amp; Tasche (2002), On the coherence of expected shortfall</a>. These references do not validate this particular portfolio or window.</p></section>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">,</span>
+            <span class="s2">"Loss in portfolio tail %"</span><span class="p">:</span> <span class="n">conditional</span><span class="p">,</span>
+            <span class="s2">"Component ES pp"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
+            <span class="s2">"Weighted standalone pp"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">standalone</span><span class="p">,</span>
+            <span class="s2">"Portfolio VaR %"</span><span class="p">:</span> <span class="n">var</span><span class="p">,</span>
+            <span class="s2">"Portfolio ES %"</span><span class="p">:</span> <span class="n">es</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div></details><p><a class="" href="../examples/tail_risk.py">Shared loss convention, tail weights and forecast dates</a> · <a class="" href="../examples/quant_input.py">Adjusted prices and paired resampling</a></p><p>Method: <a class="" href="https://doi.org/10.1016/S0378-4266(02)00283-2">[19] Acerbi &amp; Tasche (2002), On the coherence of expected shortfall</a>. These references do not validate this particular portfolio or window.</p></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -242,63 +274,111 @@
 56
 57
 58
-59</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tail_risk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">risk</span>
 
-<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'yf.download + historical ES attribution'</span><span class="p">,</span> <span class="s1">'Asset contributions on common portfolio tail dates'</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + historical ES attribution"</span><span class="p">,</span>
+    <span class="s2">"Asset contributions on common portfolio tail dates"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s1">'SPY'</span><span class="p">,</span> <span class="s1">'TLT'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">attribute</span><span class="p">(</span><span class="n">losses</span><span class="p">):</span>
     <span class="n">var</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">mass</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">losses</span> <span class="o">@</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">)</span>
-    <span class="n">conditional</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span>  <span class="c1"># average signed loss per sleeve on PORTFOLIO tail days</span>
+    <span class="n">conditional</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span>
+    <span class="p">)</span>  <span class="c1"># average signed loss per sleeve on PORTFOLIO tail days</span>
     <span class="n">standalone</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">asset</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">asset</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span><span class="s1">'Weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">,</span> <span class="s1">'Loss in portfolio tail %'</span><span class="p">:</span> <span class="n">conditional</span><span class="p">,</span>
-                       <span class="s1">'Component ES pp'</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
-                       <span class="s1">'Weighted standalone pp'</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">standalone</span><span class="p">,</span>
-                       <span class="s1">'Portfolio VaR %'</span><span class="p">:</span> <span class="n">var</span><span class="p">,</span> <span class="s1">'Portfolio ES %'</span><span class="p">:</span> <span class="n">es</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span><span class="p">,</span>
+            <span class="s2">"Loss in portfolio tail %"</span><span class="p">:</span> <span class="n">conditional</span><span class="p">,</span>
+            <span class="s2">"Component ES pp"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">conditional</span><span class="p">,</span>
+            <span class="s2">"Weighted standalone pp"</span><span class="p">:</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">*</span> <span class="n">standalone</span><span class="p">,</span>
+            <span class="s2">"Portfolio VaR %"</span><span class="p">:</span> <span class="n">var</span><span class="p">,</span>
+            <span class="s2">"Portfolio ES %"</span><span class="p">:</span> <span class="n">es</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">reweight_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Trace the same fictional scenarios across a tied portfolio loss cutoff."""</span>
-    <span class="n">losses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'SPY'</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">,</span>
-                           <span class="s1">'TLT'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">15.</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">})</span>
+    <span class="n">losses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">18</span><span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">WEIGHTS</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'More TLT'</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Baseline'</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="s1">'More SPY'</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)]:</span>
-        <span class="n">weights</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s1">'SPY'</span><span class="p">:</span> <span class="n">shift</span><span class="p">,</span> <span class="s1">'TLT'</span><span class="p">:</span> <span class="o">-</span><span class="n">shift</span><span class="p">})</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"More TLT"</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Baseline"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"More SPY"</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)]:</span>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">base</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="n">shift</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">:</span> <span class="o">-</span><span class="n">shift</span><span class="p">})</span>
         <span class="n">portfolio</span> <span class="o">=</span> <span class="n">losses</span> <span class="o">@</span> <span class="n">weights</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">es</span><span class="p">,</span> <span class="n">mass</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">empirical_tail</span><span class="p">(</span><span class="n">portfolio</span><span class="p">)</span>
         <span class="n">contributions</span> <span class="o">=</span> <span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">losses</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">mass</span><span class="p">)</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'Allocation'</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s1">'SPY weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span>
-                     <span class="s1">'SPY-only tail weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                     <span class="s1">'TLT-only tail weight %'</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                     <span class="s1">'SPY component pp'</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span> <span class="s1">'TLT component pp'</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">TLT</span><span class="p">,</span>
-                     <span class="s1">'Portfolio ES %'</span><span class="p">:</span> <span class="n">es</span><span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Allocation"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"SPY weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">weights</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span>
+                <span class="s2">"SPY-only tail weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="s2">"TLT-only tail weight %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">mass</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"SPY component pp"</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">SPY</span><span class="p">,</span>
+                <span class="s2">"TLT component pp"</span><span class="p">:</span> <span class="n">contributions</span><span class="o">.</span><span class="n">TLT</span><span class="p">,</span>
+                <span class="s2">"Portfolio ES %"</span><span class="p">:</span> <span class="n">es</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
     <span class="n">losses</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">asset_losses</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">expected_sessions</span><span class="o">=</span><span class="n">expected_sessions</span><span class="p">)</span>
     <span class="n">first</span> <span class="o">=</span> <span class="n">risk</span><span class="o">.</span><span class="n">evaluation_dates</span><span class="p">(</span><span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">history</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first</span> <span class="o">-</span> <span class="n">risk</span><span class="o">.</span><span class="n">WINDOW</span><span class="p">:</span><span class="n">first</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">attribute</span><span class="p">(</span><span class="n">history</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s1">'Window start'</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s1">'As of'</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-                                        <span class="s1">'Outcome date'</span><span class="p">:</span> <span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="s1">'Scenarios'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">),</span>
-                                        <span class="s1">'Tail mass (days)'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">ALPHA</span><span class="p">})</span>
+    <span class="n">history</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">first</span> <span class="o">-</span> <span class="n">risk</span><span class="o">.</span><span class="n">WINDOW</span> <span class="p">:</span> <span class="n">first</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">attribute</span><span class="p">(</span><span class="n">history</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+        <span class="o">**</span><span class="p">{</span>
+            <span class="s2">"Window start"</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"As of"</span><span class="p">:</span> <span class="n">history</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"Outcome date"</span><span class="p">:</span> <span class="n">losses</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">first</span><span class="p">],</span>
+            <span class="s2">"Scenarios"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">),</span>
+            <span class="s2">"Tail mass (days)"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">*</span> <span class="n">risk</span><span class="o">.</span><span class="n">ALPHA</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s1">'--reweight-case'</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s1">'Original synthetic teaching data | equal scenarios, same 5% tail mass'</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">reweight_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s1">'</span><span class="si">{:.2f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--reweight-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | equal scenarios, same 5% tail mass"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">reweight_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add the two Component ES pp entries. Now add the Weighted standalone pp entries. Which sum recovers portfolio expected shortfall? Why might a positive-weight holding have a negative contribution? Run --reweight-case to see why two tied tail scenarios need not stay tied after a small allocation change.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

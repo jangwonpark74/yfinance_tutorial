@@ -18,9 +18,9 @@ compares that one average return with the cost hurdle. A fixed random seed lets 
 reproduce the calculation; it doesn't turn the same market history into 64 independent tests.
 """
 
-from sklearn.ensemble import ExtraTreesRegressor
 import lab
 import trade_replay as tr
+from sklearn.ensemble import ExtraTreesRegressor
 
 CAPABILITY = ("yf.download + Extremely randomized trees", "MSFT dated trade ledger", 3)
 TERMS = {

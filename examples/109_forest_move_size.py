@@ -56,13 +56,12 @@ to compare both losses and the probability of a strictly larger move.
 
 import sys
 
-import numpy as np
-import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
-
 import lab
 import ml_input as ml
+import numpy as np
+import pandas as pd
 import quant_input as q
+from sklearn.ensemble import RandomForestRegressor
 
 CAPABILITY = (
     "yf.download + RandomForestRegressor",
@@ -111,33 +110,44 @@ def explore(frame):
 
 def quantile_case():
     """Score two targets on the same known synthetic absolute-move distribution."""
-    distribution = pd.DataFrame({
-        "Absolute move %": [1.0, 5.0],
-        "Probability": [0.90, 0.10],
-    })
+    distribution = pd.DataFrame(
+        {
+            "Absolute move %": [1.0, 5.0],
+            "Probability": [0.90, 0.10],
+        }
+    )
     moves = distribution["Absolute move %"]
     weights = distribution["Probability"]
     tau = 0.95
     mean = np.average(moves, weights=weights)
     quantile = moves[weights.cumsum().ge(tau)].iloc[0]
     rows = []
-    for name, estimate in [("Conditional mean", mean), ("Conditional 95th percentile", quantile)]:
+    for name, estimate in [
+        ("Conditional mean", mean),
+        ("Conditional 95th percentile", quantile),
+    ]:
         residual = moves - estimate
         loss = np.maximum(tau * residual, (tau - 1) * residual)
-        rows.append({
-            "Target": name,
-            "Forecast %": estimate,
-            "Expected squared error pp^2": np.average(residual.pow(2), weights=weights),
-            "Expected 95% pinball loss pp": np.average(loss, weights=weights),
-            "Strict exceedance %": 100 * weights[moves.gt(estimate)].sum(),
-        })
+        rows.append(
+            {
+                "Target": name,
+                "Forecast %": estimate,
+                "Expected squared error pp^2": np.average(
+                    residual.pow(2), weights=weights
+                ),
+                "Expected 95% pinball loss pp": np.average(loss, weights=weights),
+                "Strict exceedance %": 100 * weights[moves.gt(estimate)].sum(),
+            }
+        )
     return distribution, pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--quantile-case"]:
         distribution, scores = quantile_case()
-        print("Original synthetic data: two possible outcomes under the same information.")
+        print(
+            "Original synthetic data: two possible outcomes under the same information."
+        )
         print(distribution.to_string(index=False, float_format="{:.2f}".format))
         print()
         print(scores.to_string(index=False, float_format="{:.2f}".format))

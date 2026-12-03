@@ -61,9 +61,9 @@ to check the two denominators.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history + shift + rolling", "Prior-only volume baseline", 2)
 
@@ -78,14 +78,18 @@ def explore(frame):
     v = lab.whole_counts(f["Volume"])
     if "Session type" in f:
         if not f["Session type"].isin(["regular", "early close", "partial"]).all():
-            raise ValueError("need an explicit recognized session type for every labeled row")
+            raise ValueError(
+                "need an explicit recognized session type for every labeled row"
+            )
         regular = f["Session type"].eq("regular")
         prior = v.loc[regular].shift(1).rolling(5, min_periods=5).median()
-        f["Comparison basis"] = f["Session type"].map({
-            "regular": "Regular sessions only",
-            "early close": "Excluded: early close",
-            "partial": "Excluded: incomplete snapshot",
-        })
+        f["Comparison basis"] = f["Session type"].map(
+            {
+                "regular": "Regular sessions only",
+                "early close": "Excluded: early close",
+                "partial": "Excluded: incomplete snapshot",
+            }
+        )
     else:
         prior = v.shift(1).rolling(5, min_periods=5).median()
         f["Comparison basis"] = "Observed bars; session length unverified"
@@ -100,37 +104,75 @@ def split_volume_case():
     split_ratio, displayed_prior, current = 2, 100, 200
 
     def event_multiple(prior):
-        tape = pd.DataFrame({"Date": dates, "Volume": [prior] * 5 + [current],
-                             "Session type": "regular"})
+        tape = pd.DataFrame(
+            {
+                "Date": dates,
+                "Volume": [prior] * 5 + [current],
+                "Session type": "regular",
+            }
+        )
         return explore(tape)["Volume multiple"].iloc[-1]
 
     converted_prior = displayed_prior * split_ratio
     unconverted = event_multiple(displayed_prior)
     converted = event_multiple(converted_prior)
-    return pd.DataFrame([
-        ("Prior volume in old shares", displayed_prior, current, converted_prior,
-         converted, unconverted),
-        ("Prior volume already in new shares", displayed_prior, current, displayed_prior,
-         unconverted, converted),
-    ], columns=["Declared prior basis", "Displayed prior median", "Current new shares",
-                "Prior median in new shares", "Comparable multiple", "Wrong-basis multiple"])
+    return pd.DataFrame(
+        [
+            (
+                "Prior volume in old shares",
+                displayed_prior,
+                current,
+                converted_prior,
+                converted,
+                unconverted,
+            ),
+            (
+                "Prior volume already in new shares",
+                displayed_prior,
+                current,
+                displayed_prior,
+                unconverted,
+                converted,
+            ),
+        ],
+        columns=[
+            "Declared prior basis",
+            "Displayed prior median",
+            "Current new shares",
+            "Prior median in new shares",
+            "Comparable multiple",
+            "Wrong-basis multiple",
+        ],
+    )
 
 
 def pace_case():
     """Contrast a matched-period volume baseline with a mismatched daily total."""
-    history = pd.DataFrame({
-        "Prior session": pd.bdate_range("2025-03-03", periods=5).strftime("%Y-%m-%d"),
-        "First 30 minutes shares": [400, 550, 600, 650, 800],
-        "Completed session shares": [850, 950, 1000, 1100, 1300],
-    })
+    history = pd.DataFrame(
+        {
+            "Prior session": pd.bdate_range("2025-03-03", periods=5).strftime(
+                "%Y-%m-%d"
+            ),
+            "First 30 minutes shares": [400, 550, 600, 650, 800],
+            "Completed session shares": [850, 950, 1000, 1100, 1300],
+        }
+    )
     now = 750
     baselines = [
         ("Matched first 30 minutes", history["First 30 minutes shares"].median()),
-        ("Full day (not a pace baseline)", history["Completed session shares"].median()),
+        (
+            "Full day (not a pace baseline)",
+            history["Completed session shares"].median(),
+        ),
     ]
     comparison = pd.DataFrame(
         [(label, now, median, now / median) for label, median in baselines],
-        columns=["Comparison", "Current first 30 minutes shares", "Prior median shares", "Multiple"],
+        columns=[
+            "Comparison",
+            "Current first 30 minutes shares",
+            "Prior median shares",
+            "Multiple",
+        ],
     )
     return history, comparison
 
@@ -140,7 +182,9 @@ if __name__ == "__main__":
         print(split_volume_case().to_string(index=False))
     elif sys.argv[1:] == ["--pace-case"]:
         history, comparison = pace_case()
-        print("Original synthetic data: five prior regular sessions and a 30-minute snapshot on 2025-03-10.")
+        print(
+            "Original synthetic data: five prior regular sessions and a 30-minute snapshot on 2025-03-10."
+        )
         print(history.to_string(index=False))
         print()
         print(comparison.to_string(index=False, float_format="{:.2f}".format))

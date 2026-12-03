@@ -46,9 +46,9 @@ a numerical floor, not a recommended threshold for investment decisions.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -86,8 +86,16 @@ def rank_case():
             matrix = shrink_to_diagonal(source, intensity)
             condition, minimum, rank = condition_audit(matrix)
             rows.append((name, 100 * intensity, minimum, rank, condition))
-    return pd.DataFrame(rows, columns=["Matrix", "Shrinkage %", "Smallest eigenvalue",
-                                      "Numerical rank", "Condition number"])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Matrix",
+            "Shrinkage %",
+            "Smallest eigenvalue",
+            "Numerical rank",
+            "Condition number",
+        ],
+    )
 
 
 def synthetic_returns():

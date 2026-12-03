@@ -33,10 +33,10 @@ quietly filling missing returns with zero or clipping eigenvalues without a mode
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download + corr", "Pairwise correlations with counts", 3)
 
@@ -85,11 +85,14 @@ def explore(frame):
 def incoherent_case():
     """Return the synthetic tape, valid pair estimates, and implied risk diagnostics."""
     moves = np.array([-3, -1, 1, 3]) / 128
-    tape = pd.DataFrame([
-        *((a, a, None) for a in moves),
-        *((a, None, a) for a in moves),
-        *((None, a, -a) for a in moves),
-    ], columns=["A", "B", "C"])
+    tape = pd.DataFrame(
+        [
+            *((a, a, None) for a in moves),
+            *((a, None, a) for a in moves),
+            *((None, a, -a) for a in moves),
+        ],
+        columns=["A", "B", "C"],
+    )
     pairs = pairwise_correlations(tape)
     assets = list(tape.columns)
     matrix = pd.DataFrame(np.eye(len(assets)), index=assets, columns=assets)
@@ -100,7 +103,9 @@ def incoherent_case():
     audit = {
         "Common return rows": len(tape.dropna()),
         "Smallest eigenvalue": eigenvalues[0],
-        "Implied variance (unit variance inputs)": exposures @ matrix.to_numpy() @ exposures,
+        "Implied variance (unit variance inputs)": exposures
+        @ matrix.to_numpy()
+        @ exposures,
     }
     return tape, pairs, audit
 
@@ -111,6 +116,8 @@ if __name__ == "__main__":
         print(pairs.round(6).to_string(index=False))
         print(f"Common return rows: {audit['Common return rows']}")
         print(f"Smallest eigenvalue: {audit['Smallest eigenvalue']:.1f}")
-        print(f"Implied variance (unit variance inputs): {audit['Implied variance (unit variance inputs)']:.1f}")
+        print(
+            f"Implied variance (unit variance inputs): {audit['Implied variance (unit variance inputs)']:.1f}"
+        )
     else:
         lab.run(__file__, fetch, explore)

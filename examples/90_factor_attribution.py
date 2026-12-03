@@ -41,9 +41,9 @@ occurred in the same interval.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -65,7 +65,9 @@ def fit_factors(factors, response):
         or not np.isfinite(factors).fillna(False).all().all()
         or not np.isfinite(response).fillna(False).all()
     ):
-        raise ValueError("need finite factor and response returns on the same unique dates")
+        raise ValueError(
+            "need finite factor and response returns on the same unique dates"
+        )
     X = np.column_stack([np.ones(len(factors)), factors])
     coef, _, rank, _ = np.linalg.lstsq(X, response, rcond=None)
     if rank < X.shape[1]:
@@ -76,7 +78,9 @@ def fit_factors(factors, response):
 def explore(frame):
     r = q.returns(frame)
     factors = r[["SPY", "TLT", "GLD"]]
-    alternative = factors.assign(SPY=factors.SPY - factors.TLT).rename(columns={"SPY": "SPY minus TLT"})
+    alternative = factors.assign(SPY=factors.SPY - factors.TLT).rename(
+        columns={"SPY": "SPY minus TLT"}
+    )
     coef, parts, predicted = fit_factors(factors, r.QQQ)
     alt_coef, alt_parts, alt_predicted = fit_factors(alternative, r.QQQ)
     return pd.DataFrame(
@@ -95,18 +99,23 @@ def explore(frame):
 
 def compounding_case():
     dates = pd.bdate_range("2025-03-03", periods=8)
-    factors = pd.DataFrame({
-        "A": np.array([1, -1] * 4) / 16 + 1 / 64,
-        "B": np.array([1, 1, -1, -1] * 2) / 32,
-        "C": np.array([1] * 4 + [-1] * 4) / 64,
-    }, index=dates)
+    factors = pd.DataFrame(
+        {
+            "A": np.array([1, -1] * 4) / 16 + 1 / 64,
+            "B": np.array([1, 1, -1, -1] * 2) / 32,
+            "C": np.array([1] * 4 + [-1] * 4) / 64,
+        },
+        index=dates,
+    )
     response = pd.Series([0.25, -0.20] * 4, index=dates)
     coefficients, parts, _ = fit_factors(factors, response)
-    attribution = pd.DataFrame({
-        "Term": ["Intercept", *factors.columns],
-        "Coefficient": coefficients,
-        "Mean contribution bp": parts,
-    })
+    attribution = pd.DataFrame(
+        {
+            "Term": ["Intercept", *factors.columns],
+            "Coefficient": coefficients,
+            "Mean contribution bp": parts,
+        }
+    )
     return attribution, response.mean() * 1e4, 100 * ((1 + response).prod() - 1)
 
 
@@ -115,6 +124,8 @@ if __name__ == "__main__":
         attribution, mean_bp, cumulative_pct = compounding_case()
         print("Original synthetic teaching data: eight sessions, no trading costs.")
         print(attribution.to_string(index=False, float_format="{:.6f}".format))
-        print(f"Arithmetic mean: {mean_bp:.2f} bp/session; cumulative return: {cumulative_pct:.2f}%")
+        print(
+            f"Arithmetic mean: {mean_bp:.2f} bp/session; cumulative return: {cumulative_pct:.2f}%"
+        )
     else:
         lab.run(__file__, fetch, explore)

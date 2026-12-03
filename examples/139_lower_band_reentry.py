@@ -29,9 +29,8 @@ nothing about whether the next opening order fills or makes money.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -71,14 +70,19 @@ def flat_case():
     close = pd.Series([100.0] * 20 + [97.0] * 4)
     state = decide(pd.DataFrame({"Adj Close": close}))["Rule state"]
     change = close.diff()
-    return pd.DataFrame({
-        "Day at USD 97": range(1, 5),
-        "Close USD": close.tail(4).to_numpy(),
-        "Close change USD": change.tail(4).to_numpy(),
-        "Lower band USD": lower_band(close).tail(4).to_numpy(),
-        "Band rule": state.tail(4).to_numpy(),
-        "Band and higher close": state.eq("Enter").where(change.gt(0), False).tail(4).to_numpy(),
-    })
+    return pd.DataFrame(
+        {
+            "Day at USD 97": range(1, 5),
+            "Close USD": close.tail(4).to_numpy(),
+            "Close change USD": change.tail(4).to_numpy(),
+            "Lower band USD": lower_band(close).tail(4).to_numpy(),
+            "Band rule": state.tail(4).to_numpy(),
+            "Band and higher close": state.eq("Enter")
+            .where(change.gt(0), False)
+            .tail(4)
+            .to_numpy(),
+        }
+    )
 
 
 if __name__ == "__main__":

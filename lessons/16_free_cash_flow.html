@@ -137,7 +137,13 @@
 23
 24
 25
-26</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+26
+27
+28
+29
+30
+31
+32</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="s2">"Date"</span><span class="p">}))</span>
     <span class="n">cash</span><span class="p">,</span> <span class="n">capex</span><span class="p">,</span> <span class="n">reported</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">data</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">col</span><span class="p">]))</span>
@@ -152,17 +158,23 @@
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Outflow or zero"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">capex_status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="s2">"Review positive capex"</span><span class="p">)</span>
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">capex_status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Unavailable"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span>
-            <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="n">capex</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">rebuilt</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Reported FCF USD bn"</span><span class="p">:</span> <span class="n">reported</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">delta</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Capex burden %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">capex</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">cash</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cash</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
-            <span class="s2">"Residual status"</span><span class="p">:</span> <span class="n">residual_status</span><span class="p">,</span>
-            <span class="s2">"Capex sign status"</span><span class="p">:</span> <span class="n">capex_status</span><span class="p">,</span>
-        <span class="p">}</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code></pre></div></section>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="n">capex</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">rebuilt</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Reported FCF USD bn"</span><span class="p">:</span> <span class="n">reported</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">delta</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Capex burden %"</span><span class="p">:</span> <span class="mi">100</span>
+                <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">capex</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+                <span class="o">/</span> <span class="n">cash</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cash</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+                <span class="s2">"Residual status"</span><span class="p">:</span> <span class="n">residual_status</span><span class="p">,</span>
+                <span class="s2">"Capex sign status"</span><span class="p">:</span> <span class="n">capex_status</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:21:48+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -356,12 +368,43 @@
 121
 122
 123
-124</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_cash_flow"</span><span class="p">,</span> <span class="s2">"FCF reconstruction &amp; residual"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -391,34 +434,44 @@
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Outflow or zero"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">capex_status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="s2">"Review positive capex"</span><span class="p">)</span>
     <span class="n">capex_status</span> <span class="o">=</span> <span class="n">capex_status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"Unavailable"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="o">**</span><span class="p">{</span>
-            <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="n">capex</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">rebuilt</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Reported FCF USD bn"</span><span class="p">:</span> <span class="n">reported</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">delta</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
-            <span class="s2">"Capex burden %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">capex</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">cash</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cash</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
-            <span class="s2">"Residual status"</span><span class="p">:</span> <span class="n">residual_status</span><span class="p">,</span>
-            <span class="s2">"Capex sign status"</span><span class="p">:</span> <span class="n">capex_status</span><span class="p">,</span>
-        <span class="p">}</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="n">capex</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">rebuilt</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Reported FCF USD bn"</span><span class="p">:</span> <span class="n">reported</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">delta</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span>
+                <span class="s2">"Capex burden %"</span><span class="p">:</span> <span class="mi">100</span>
+                <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="n">capex</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">capex</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+                <span class="o">/</span> <span class="n">cash</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cash</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+                <span class="s2">"Residual status"</span><span class="p">:</span> <span class="n">residual_status</span><span class="p">,</span>
+                <span class="s2">"Capex sign status"</span><span class="p">:</span> <span class="n">capex_status</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">collection_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Use the same headline statement and vary only the disclosed timing evidence."""</span>
-    <span class="n">statement</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-12-31"</span><span class="p">],</span>
-        <span class="s2">"OperatingCashFlow"</span><span class="p">:</span> <span class="p">[</span><span class="mi">12_000_000_000</span><span class="p">],</span>
-        <span class="s2">"CapitalExpenditure"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">5_000_000_000</span><span class="p">],</span>
-        <span class="s2">"FreeCashFlow"</span><span class="p">:</span> <span class="p">[</span><span class="mi">7_000_000_000</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="n">statement</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-12-31"</span><span class="p">],</span>
+            <span class="s2">"OperatingCashFlow"</span><span class="p">:</span> <span class="p">[</span><span class="mi">12_000_000_000</span><span class="p">],</span>
+            <span class="s2">"CapitalExpenditure"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">5_000_000_000</span><span class="p">],</span>
+            <span class="s2">"FreeCashFlow"</span><span class="p">:</span> <span class="p">[</span><span class="mi">7_000_000_000</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">amounts</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">statement</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"On schedule"</span><span class="p">,</span> <span class="s2">"Early collection"</span><span class="p">,</span> <span class="s2">"Timing not supplied"</span><span class="p">],</span>
-        <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">amounts</span><span class="p">[</span><span class="s2">"Rebuilt FCF USD bn"</span><span class="p">],</span>
-        <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">amounts</span><span class="p">[</span><span class="s2">"Difference USD bn"</span><span class="p">],</span>
-        <span class="s2">"Accelerated receipts USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Case"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"On schedule"</span><span class="p">,</span> <span class="s2">"Early collection"</span><span class="p">,</span> <span class="s2">"Timing not supplied"</span><span class="p">],</span>
+            <span class="s2">"Rebuilt FCF USD bn"</span><span class="p">:</span> <span class="n">amounts</span><span class="p">[</span><span class="s2">"Rebuilt FCF USD bn"</span><span class="p">],</span>
+            <span class="s2">"Difference USD bn"</span><span class="p">:</span> <span class="n">amounts</span><span class="p">[</span><span class="s2">"Difference USD bn"</span><span class="p">],</span>
+            <span class="s2">"Accelerated receipts USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Original schedule FCF USD bn"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">rows</span><span class="p">[</span><span class="s2">"Rebuilt FCF USD bn"</span><span class="p">]</span> <span class="o">-</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Accelerated receipts USD bn"</span><span class="p">]</span>
     <span class="p">)</span>
@@ -437,7 +490,9 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"this ledger uses USD"</span><span class="p">)</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Fiscal start"</span><span class="p">])</span>
     <span class="n">through</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"Through"</span><span class="p">])</span>
-    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">months</span><span class="o">=</span><span class="n">months</span><span class="p">)</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">months</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">start</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">DateOffset</span><span class="p">(</span><span class="n">months</span><span class="o">=</span><span class="n">months</span><span class="p">)</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">months</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+    <span class="p">]</span>
     <span class="k">if</span> <span class="n">through</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">!=</span> <span class="n">expected</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need six- and nine-month ends from the same fiscal start"</span><span class="p">)</span>
 
@@ -452,32 +507,51 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">quarter_fixture</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"YTD"</span><span class="p">,</span> <span class="s2">"Fiscal start"</span><span class="p">:</span> <span class="s2">"2026-01-01"</span><span class="p">,</span> <span class="s2">"Scope"</span><span class="p">:</span> <span class="s2">"Synthetic consolidated"</span><span class="p">,</span>
-        <span class="s2">"Currency"</span><span class="p">:</span> <span class="s2">"USD"</span><span class="p">,</span> <span class="s2">"Through"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-06-30"</span><span class="p">,</span> <span class="s2">"2026-09-30"</span><span class="p">],</span>
-        <span class="s2">"Operating cash USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="mf">24.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">],</span> <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">16.0</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"YTD"</span><span class="p">,</span>
+            <span class="s2">"Fiscal start"</span><span class="p">:</span> <span class="s2">"2026-01-01"</span><span class="p">,</span>
+            <span class="s2">"Scope"</span><span class="p">:</span> <span class="s2">"Synthetic consolidated"</span><span class="p">,</span>
+            <span class="s2">"Currency"</span><span class="p">:</span> <span class="s2">"USD"</span><span class="p">,</span>
+            <span class="s2">"Through"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2026-06-30"</span><span class="p">,</span> <span class="s2">"2026-09-30"</span><span class="p">],</span>
+            <span class="s2">"Operating cash USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="mf">24.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">],</span>
+            <span class="s2">"Signed capex USD bn"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">16.0</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">quarter_case</span><span class="p">():</span>
     <span class="n">full</span> <span class="o">=</span> <span class="n">quarter_fixture</span><span class="p">()</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">missing</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"Signed capex USD bn"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span>
-        <span class="n">standalone_q3</span><span class="p">(</span><span class="n">full</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Input</span><span class="o">=</span><span class="s2">"Complete"</span><span class="p">),</span>
-        <span class="n">standalone_q3</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Input</span><span class="o">=</span><span class="s2">"H1 capex missing"</span><span class="p">),</span>
-    <span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[[</span><span class="s2">"Input"</span><span class="p">,</span> <span class="s2">"Period"</span><span class="p">,</span> <span class="s2">"Operating cash USD bn"</span><span class="p">,</span> <span class="s2">"Signed capex USD bn"</span><span class="p">,</span> <span class="s2">"FCF USD bn"</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">standalone_q3</span><span class="p">(</span><span class="n">full</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Input</span><span class="o">=</span><span class="s2">"Complete"</span><span class="p">),</span>
+            <span class="n">standalone_q3</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Input</span><span class="o">=</span><span class="s2">"H1 capex missing"</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)[[</span><span class="s2">"Input"</span><span class="p">,</span> <span class="s2">"Period"</span><span class="p">,</span> <span class="s2">"Operating cash USD bn"</span><span class="p">,</span> <span class="s2">"Signed capex USD bn"</span><span class="p">,</span> <span class="s2">"FCF USD bn"</span><span class="p">]]</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--collection-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: identical FCF statements, different collection timing."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">collection_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                                          <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: identical FCF statements, different collection timing."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">collection_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--quarter-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: separate cumulative cash-flow totals from standalone Q3."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">quarter_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                                       <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: separate cumulative cash-flow totals from standalone Q3."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">quarter_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Flip the capex sign in one row, first keeping reported FCF fixed, then editing it to agree. Which flags change?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

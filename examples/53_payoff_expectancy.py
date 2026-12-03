@@ -35,8 +35,8 @@ this sample. These are fixed-notional arithmetic contributions, not compounded a
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -79,17 +79,30 @@ def fee_case(round_trip_bp=4):
     gross = pd.Series([12, 12, -10, 0, 0, 0, 0, 0, 0, 0])
     executed = pd.Series([True] * 4 + [False] * 6)
     fees = executed.astype(int) * round_trip_bp
-    ledger = pd.DataFrame({"Executed": executed, "Gross bp": gross,
-                           "Fee bp": fees, "Net bp": gross - fees})
+    ledger = pd.DataFrame(
+        {
+            "Executed": executed,
+            "Gross bp": gross,
+            "Fee bp": fees,
+            "Net bp": gross - fees,
+        }
+    )
     rows = []
     for basis in ("Gross", "Net"):
         moves = ledger[f"{basis} bp"]
         wins = int(moves.gt(0).sum())
         losses = int(moves.lt(0).sum())
         rows.append((basis, wins, losses, moves.sum(), moves.mean()))
-    summary = pd.DataFrame(rows, columns=[
-        "Basis", "Nonflat wins", "Nonflat losses", "Total bp", "Mean per opportunity bp",
-    ])
+    summary = pd.DataFrame(
+        rows,
+        columns=[
+            "Basis",
+            "Nonflat wins",
+            "Nonflat losses",
+            "Total bp",
+            "Mean per opportunity bp",
+        ],
+    )
     return ledger, summary, gross.sum() / executed.sum()
 
 

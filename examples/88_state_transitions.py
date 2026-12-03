@@ -28,9 +28,9 @@ transition; only pairs within the evaluation segment are counted. These are
 observed return rows, not inferred missing exchange sessions.
 """
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -60,7 +60,9 @@ def explore(frame):
     r = q.returns(frame)["SPY"]
     vol = pd.DataFrame({20: r.rolling(20).std(), 5: r.rolling(5).std()}).dropna()
     if len(vol) < CALIBRATION_DAYS + 2:
-        raise ValueError("need 40 calibration estimates and two later estimates on common dates")
+        raise ValueError(
+            "need 40 calibration estimates and two later estimates on common dates"
+        )
     calibration, later = vol.iloc[:CALIBRATION_DAYS], vol.iloc[CALIBRATION_DAYS:]
     threshold = calibration.median()
     n20, high20, low20 = transitions(later[20], threshold[20])

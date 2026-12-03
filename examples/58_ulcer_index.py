@@ -25,8 +25,8 @@ has index 0 and no conditional depth estimate. Fractions count observed marks, n
 time.
 """
 
-import numpy as np
 import lab
+import numpy as np
 import quant_input as q
 
 CAPABILITY = (

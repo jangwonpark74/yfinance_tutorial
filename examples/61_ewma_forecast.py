@@ -53,9 +53,9 @@ to compare both starts on the same information sets.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = ("yf.download + ewma forecast", "Forecast next-session risk with EWMA", 3)
@@ -66,7 +66,12 @@ def fetch():
 
 
 def forecast_variance(returns, decay):
-    return returns.pow(2).ewm(alpha=1 - decay, adjust=False, min_periods=20).mean().shift(1)
+    return (
+        returns.pow(2)
+        .ewm(alpha=1 - decay, adjust=False, min_periods=20)
+        .mean()
+        .shift(1)
+    )
 
 
 def explore(frame):
@@ -101,17 +106,32 @@ def seed_case():
             if k > 20:
                 initialized = decay * initialized + (1 - decay) * squares.iloc[k - 1]
             if k in (20, 40):
-                rows.append((decay, k, k + 1, 100 * np.sqrt(usual.iloc[k]),
-                             100 * np.sqrt(initialized)))
-    return pd.DataFrame(rows, columns=[
-        "Decay", "Observed returns", "Forecast for return #", "First-square seed vol %",
-        "20-return mean-square seed vol %",
-    ])
+                rows.append(
+                    (
+                        decay,
+                        k,
+                        k + 1,
+                        100 * np.sqrt(usual.iloc[k]),
+                        100 * np.sqrt(initialized),
+                    )
+                )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Decay",
+            "Observed returns",
+            "Forecast for return #",
+            "First-square seed vol %",
+            "20-return mean-square seed vol %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--seed-case"]:
-        print("Original synthetic data: a 10% first return, then 1% before each forecast.")
+        print(
+            "Original synthetic data: a 10% first return, then 1% before each forecast."
+        )
         print(seed_case().to_string(index=False, float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)

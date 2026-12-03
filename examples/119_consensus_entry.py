@@ -29,14 +29,14 @@ or a risk-matched comparison; no outcomes are used to decide which tickets to se
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
 from sklearn.tree import DecisionTreeRegressor
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Model veto", "AAPL dated trade ledger", 3)
 TERMS = {
@@ -78,19 +78,23 @@ def veto_case():
         (("Common win", 100.3), ("Missed gain", 100.6), ("Avoided loss", 99.8))
     ):
         orders = (weaker[i] > tr.HURDLE, mean[i] > tr.HURDLE)
-        day = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [close]})
+        day = pd.DataFrame(
+            {"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [close]}
+        )
         veto, average = (tr.account(day, [order]).iloc[0] for order in orders)
-        rows.append({
-            "Case": name,
-            "Linear bp": linear[i],
-            "Tree bp": tree[i],
-            "Minimum bp": weaker[i],
-            "Average bp": mean[i],
-            "Veto shares": int(veto["Shares"]),
-            "Average shares": int(average["Shares"]),
-            "Veto net USD": veto["Net USD"],
-            "Average net USD": average["Net USD"],
-        })
+        rows.append(
+            {
+                "Case": name,
+                "Linear bp": linear[i],
+                "Tree bp": tree[i],
+                "Minimum bp": weaker[i],
+                "Average bp": mean[i],
+                "Veto shares": int(veto["Shares"]),
+                "Average shares": int(average["Shares"]),
+                "Veto net USD": veto["Net USD"],
+                "Average net USD": average["Net USD"],
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -102,6 +106,8 @@ if __name__ == "__main__":
         for rule in ("Veto", "Average"):
             count = table[f"{rule} shares"].gt(0).sum()
             net = table[f"{rule} net USD"]
-            print(f"{rule}: {net.gt(0).sum()}/{count} wins, total net USD {net.sum():.2f}")
+            print(
+                f"{rule}: {net.gt(0).sum()}/{count} wins, total net USD {net.sum():.2f}"
+            )
     else:
         lab.run(__file__, fetch, explore)

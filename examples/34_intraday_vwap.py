@@ -66,9 +66,9 @@ to check the difference between the last observed proxy and the closing proxy.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ('history(interval="15m")', "Session-reset VWAP proxy", 2)
 
@@ -87,21 +87,27 @@ def explore(frame):
     if starts.isna().any() or starts.duplicated().any():
         raise ValueError("need one identified bar per observed instant")
     frame = frame.set_index(starts).sort_index()
-    frame['Bar start'] = frame.index.map(lambda t: t.isoformat())
+    frame["Bar start"] = frame.index.map(lambda t: t.isoformat())
     session = frame.index.normalize()
     elapsed = frame.index - (session + pd.Timedelta(hours=9, minutes=30))
     interval = pd.Timedelta(minutes=15)
     slots = elapsed // interval  # 09:30 is slot zero; 15:45 is the last possible start
     if ((elapsed % interval != pd.Timedelta(0)) | (slots < 0) | (slots >= 26)).any():
-        raise ValueError('expected a regular-session 15-minute SPY bar start')
-    frame['Missing intervals'] = slots - frame.groupby(session).cumcount()
+        raise ValueError("expected a regular-session 15-minute SPY bar start")
+    frame["Missing intervals"] = slots - frame.groupby(session).cumcount()
     prices = lab.usable_prices(frame[["High", "Low", "Close"]])
-    price = prices.mean(axis=1, skipna=False).where(prices.Close.between(prices.Low, prices.High))
-    volume = lab.whole_counts(frame['Volume'])
-    notional = (price * volume).where(volume.ne(0), 0.)  # no shares means no traded value
+    price = prices.mean(axis=1, skipna=False).where(
+        prices.Close.between(prices.Low, prices.High)
+    )
+    volume = lab.whole_counts(frame["Volume"])
+    notional = (price * volume).where(
+        volume.ne(0), 0.0
+    )  # no shares means no traded value
     value = notional.groupby(session).cumsum(skipna=False)
     cumulative = volume.groupby(session).cumsum(skipna=False)
-    frame["VWAP proxy"] = value / cumulative.where((cumulative > 0) & frame['Missing intervals'].eq(0))
+    frame["VWAP proxy"] = value / cumulative.where(
+        (cumulative > 0) & frame["Missing intervals"].eq(0)
+    )
     edges = ~session.duplicated(keep="first") | ~session.duplicated(keep="last")
     return frame.loc[edges].reset_index(drop=True)
 
@@ -114,28 +120,55 @@ def trade_case():
         ("Volume at high", pd.Series([1, 1, 97, 1])),
         ("Volume at low", pd.Series([1, 97, 1, 1])),
     ):
-        bar = pd.DataFrame({
-            "Bar start": ["2025-01-06T09:30:00-05:00"],
-            "Open": [prices.iloc[0]], "High": [prices.max()], "Low": [prices.min()],
-            "Close": [prices.iloc[-1]], "Volume": [quantities.sum()],
-        })
+        bar = pd.DataFrame(
+            {
+                "Bar start": ["2025-01-06T09:30:00-05:00"],
+                "Open": [prices.iloc[0]],
+                "High": [prices.max()],
+                "Low": [prices.min()],
+                "Close": [prices.iloc[-1]],
+                "Volume": [quantities.sum()],
+            }
+        )
         proxy = explore(bar).at[0, "VWAP proxy"]
         trade_vwap = (prices * quantities).sum() / quantities.sum()
-        rows.append((label, *bar.loc[0, ["Open", "High", "Low", "Close", "Volume"]],
-                     proxy, trade_vwap, 100 - trade_vwap))
-    return pd.DataFrame(rows, columns=[
-        "Tape", "Open", "High", "Low", "Close", "Volume", "Bar VWAP proxy",
-        "Trade VWAP", "$100 fill minus trade VWAP",
-    ])
+        rows.append(
+            (
+                label,
+                *bar.loc[0, ["Open", "High", "Low", "Close", "Volume"]],
+                proxy,
+                trade_vwap,
+                100 - trade_vwap,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Tape",
+            "Open",
+            "High",
+            "Low",
+            "Close",
+            "Volume",
+            "Bar VWAP proxy",
+            "Trade VWAP",
+            "$100 fill minus trade VWAP",
+        ],
+    )
 
 
 def availability_case():
     """Replay completed synthetic bars using explicit receipt times."""
-    bars = pd.DataFrame({
-        "Bar start": ["2025-01-06T09:30:00-05:00", "2025-01-06T09:45:00-05:00"],
-        "Arrived at": ["2025-01-06T09:45:05-05:00", "2025-01-06T10:00:06-05:00"],
-        "High": [101, 111], "Low": [99, 109], "Close": [100, 110], "Volume": [100, 300],
-    })
+    bars = pd.DataFrame(
+        {
+            "Bar start": ["2025-01-06T09:30:00-05:00", "2025-01-06T09:45:00-05:00"],
+            "Arrived at": ["2025-01-06T09:45:05-05:00", "2025-01-06T10:00:06-05:00"],
+            "High": [101, 111],
+            "Low": [99, 109],
+            "Close": [100, 110],
+            "Volume": [100, 300],
+        }
+    )
     starts = lab.exchange_times(bars["Bar start"], "America/New_York")
     arrivals = lab.exchange_times(bars["Arrived at"], "America/New_York")
     completed = starts + pd.Timedelta(minutes=15)
@@ -143,18 +176,28 @@ def availability_case():
         raise ValueError("completed bars cannot arrive before the interval ends")
 
     def last_proxy(selection):
-        return (explore(bars.loc[selection])["VWAP proxy"].iloc[-1]
-                if selection.any() else float("nan"))
+        return (
+            explore(bars.loc[selection])["VWAP proxy"].iloc[-1]
+            if selection.any()
+            else float("nan")
+        )
 
     rows = []
     for clock in ["09:45:03", "09:45:05", "10:00:03", "10:00:06"]:
         decision = pd.Timestamp(f"2025-01-06T{clock}-05:00")
         ready = arrivals.le(decision)
-        rows.append((clock, ready.sum(), last_proxy(ready), last_proxy(starts.le(decision))))
-    return pd.DataFrame(rows, columns=[
-        "Decision time ET", "Completed bars received", "Available VWAP proxy",
-        "Bar-start proxy (look-ahead)",
-    ])
+        rows.append(
+            (clock, ready.sum(), last_proxy(ready), last_proxy(starts.le(decision)))
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Decision time ET",
+            "Completed bars received",
+            "Available VWAP proxy",
+            "Bar-start proxy (look-ahead)",
+        ],
+    )
 
 
 def closing_proxy(frame, close_at):
@@ -184,26 +227,47 @@ def closing_proxy(frame, close_at):
 def closing_case():
     """Keep the completed bars fixed and vary only the fictional close."""
     starts = pd.date_range("2025-01-06T09:30:00-05:00", periods=14, freq="15min")
-    bars = pd.DataFrame({"Bar start": starts, "High": 101, "Low": 99,
-                         "Close": 100, "Volume": 100})
+    bars = pd.DataFrame(
+        {"Bar start": starts, "High": 101, "Low": 99, "Close": 100, "Volume": 100}
+    )
     last_proxy = explore(bars)["VWAP proxy"].iloc[-1]
-    return pd.DataFrame([
-        (clock, len(bars), last_proxy, closing_proxy(bars, f"2025-01-06T{clock}:00-05:00"))
-        for clock in ("13:00", "16:00")
-    ], columns=["Declared close ET", "Completed bars", "Last observed proxy",
-                "Closing bar proxy"])
+    return pd.DataFrame(
+        [
+            (
+                clock,
+                len(bars),
+                last_proxy,
+                closing_proxy(bars, f"2025-01-06T{clock}:00-05:00"),
+            )
+            for clock in ("13:00", "16:00")
+        ],
+        columns=[
+            "Declared close ET",
+            "Completed bars",
+            "Last observed proxy",
+            "Closing bar proxy",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--trade-case"]:
         print(trade_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     elif sys.argv[1:] == ["--availability-case"]:
-        print("Original synthetic data: completed 15-minute bars with explicit arrival times.")
-        print(availability_case().to_string(index=False, na_rep="Withheld",
-                                            float_format="{:.2f}".format))
+        print(
+            "Original synthetic data: completed 15-minute bars with explicit arrival times."
+        )
+        print(
+            availability_case().to_string(
+                index=False, na_rep="Withheld", float_format="{:.2f}".format
+            )
+        )
     elif sys.argv[1:] == ["--closing-case"]:
         print("Original synthetic bars; two alternative session schedules.")
-        print(closing_case().to_string(index=False, na_rep="Withheld",
-                                       float_format="{:.2f}".format))
+        print(
+            closing_case().to_string(
+                index=False, na_rep="Withheld", float_format="{:.2f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

@@ -44,8 +44,8 @@ were constructed, not estimated as evidence of a tradable signal.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -75,7 +75,9 @@ def correlation_profile(r, lags):
                 "Lag": lag,
                 "Pairs": len(pairs),
                 "Correlation": paired_correlation(current, prior),
-                "Absolute return correlation": paired_correlation(current.abs(), prior.abs()),
+                "Absolute return correlation": paired_correlation(
+                    current.abs(), prior.abs()
+                ),
             }
         )
     return pd.DataFrame(rows)
@@ -99,7 +101,13 @@ def sign_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--sign-case"]:
-        print("Original synthetic data: same absolute returns and signed distribution, different sign order.")
-        print(sign_case().to_string(index=False, float_format=lambda value: f"{value:+.3f}"))
+        print(
+            "Original synthetic data: same absolute returns and signed distribution, different sign order."
+        )
+        print(
+            sign_case().to_string(
+                index=False, float_format=lambda value: f"{value:+.3f}"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

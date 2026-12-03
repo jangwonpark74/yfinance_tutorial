@@ -44,9 +44,9 @@ For \(x_t=r_t-\bar r\), the code uses the same denominator \(n\) at every lag:
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -89,17 +89,25 @@ def explore(frame):
 
 def ordering_case():
     """Hold the distribution and sample length fixed; change the order."""
-    moves = pd.DataFrame({
-        "Gains then losses": [.01] * 6 + [-.01] * 6,
-        "Alternating signs": [.01, -.01] * 6,
-    })
+    moves = pd.DataFrame(
+        {
+            "Gains then losses": [0.01] * 6 + [-0.01] * 6,
+            "Alternating signs": [0.01, -0.01] * 6,
+        }
+    )
     mean = moves.mean()
     centered = moves - mean
-    return pd.DataFrame({
-        "Mean bp": 1e4 * mean,
-        "IID SE bp": mean_se(centered, 0),
-        "HAC 1-lag SE bp": mean_se(centered, 1),
-    }).rename_axis("Synthetic path").reset_index()
+    return (
+        pd.DataFrame(
+            {
+                "Mean bp": 1e4 * mean,
+                "IID SE bp": mean_se(centered, 0),
+                "HAC 1-lag SE bp": mean_se(centered, 1),
+            }
+        )
+        .rename_axis("Synthetic path")
+        .reset_index()
+    )
 
 
 if __name__ == "__main__":

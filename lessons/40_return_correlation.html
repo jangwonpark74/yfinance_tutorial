@@ -227,12 +227,19 @@
 80
 81
 82
-83</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+83
+84
+85
+86
+87
+88
+89
+90</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + corr"</span><span class="p">,</span> <span class="s2">"Pairwise correlations with counts"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 
@@ -281,11 +288,14 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">incoherent_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Return the synthetic tape, valid pair estimates, and implied risk diagnostics."""</span>
     <span class="n">moves</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span> <span class="o">/</span> <span class="mi">128</span>
-    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="o">*</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
-        <span class="o">*</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
-        <span class="o">*</span><span class="p">((</span><span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">])</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="o">*</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
+            <span class="o">*</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
+            <span class="o">*</span><span class="p">((</span><span class="kc">None</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">moves</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span>
+    <span class="p">)</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="n">pairwise_correlations</span><span class="p">(</span><span class="n">tape</span><span class="p">)</span>
     <span class="n">assets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tape</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="n">matrix</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">assets</span><span class="p">)),</span> <span class="n">index</span><span class="o">=</span><span class="n">assets</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">assets</span><span class="p">)</span>
@@ -296,7 +306,9 @@
     <span class="n">audit</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"Common return rows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">tape</span><span class="o">.</span><span class="n">dropna</span><span class="p">()),</span>
         <span class="s2">"Smallest eigenvalue"</span><span class="p">:</span> <span class="n">eigenvalues</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-        <span class="s2">"Implied variance (unit variance inputs)"</span><span class="p">:</span> <span class="n">exposures</span> <span class="o">@</span> <span class="n">matrix</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">@</span> <span class="n">exposures</span><span class="p">,</span>
+        <span class="s2">"Implied variance (unit variance inputs)"</span><span class="p">:</span> <span class="n">exposures</span>
+        <span class="o">@</span> <span class="n">matrix</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="o">@</span> <span class="n">exposures</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="k">return</span> <span class="n">tape</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">audit</span>
 
@@ -307,7 +319,9 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Common return rows: </span><span class="si">{</span><span class="n">audit</span><span class="p">[</span><span class="s1">'Common return rows'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Smallest eigenvalue: </span><span class="si">{</span><span class="n">audit</span><span class="p">[</span><span class="s1">'Smallest eigenvalue'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Implied variance (unit variance inputs): </span><span class="si">{</span><span class="n">audit</span><span class="p">[</span><span class="s1">'Implied variance (unit variance inputs)'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Implied variance (unit variance inputs): </span><span class="si">{</span><span class="n">audit</span><span class="p">[</span><span class="s1">'Implied variance (unit variance inputs)'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case. Each pair has the same number of observations. Why still refuse this assembled correlation matrix as a risk input?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

@@ -33,9 +33,9 @@ second stays in cash: today's price and channels alone do not tell you the state
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -65,17 +65,19 @@ def explore(frame):
     event.loc[entry_break] = "Entry-channel break"
     event.loc[exit_break] = "Exit-channel break"
     return (
-        pd.DataFrame({
-            "Decision": state,
-            "Held for interval": held,
-            "Close": p,
-            "Prior entry high": hi,
-            "Prior exit low": lo,
-            "Close event": event,
-            "One-shot held": one_shot,
-            "Continued exposure missed": held.gt(one_shot),
-            "Held decision close": p.index.to_series().shift(2),
-        })
+        pd.DataFrame(
+            {
+                "Decision": state,
+                "Held for interval": held,
+                "Close": p,
+                "Prior entry high": hi,
+                "Prior exit low": lo,
+                "Close event": event,
+                "One-shot held": one_shot,
+                "Continued exposure missed": held.gt(one_shot),
+                "Held decision close": p.index.to_series().shift(2),
+            }
+        )
         .tail(30)
         .reset_index()
     )
@@ -84,22 +86,26 @@ def explore(frame):
 def memory_case():
     """Compare two different histories with identical final prices and channels."""
     shared_prices = [110] + [109, 110] * 11 + [109.50]
-    dates = pd.bdate_range("2025-01-02", periods=20 + len(shared_prices)).strftime("%Y-%m-%d")
+    dates = pd.bdate_range("2025-01-02", periods=20 + len(shared_prices)).strftime(
+        "%Y-%m-%d"
+    )
     rows = []
     for first_close in (100, 120):
         prices = [first_close] + [100] * 19 + shared_prices
         ledger = explore(pd.DataFrame({"Date": dates, "SPY": prices}))
         at_break = ledger.loc[ledger["Date"].eq(dates[20])].iloc[0]
         last = ledger.iloc[-1]
-        rows.append({
-            "Initial ceiling": at_break["Prior entry high"],
-            "Broke out at 110": at_break["Close event"] == "Entry-channel break",
-            "Final close": last["Close"],
-            "Final entry ceiling": last["Prior entry high"],
-            "Final exit floor": last["Prior exit low"],
-            "Final close event": last["Close event"],
-            "Final decision": "Invested" if last["Decision"] else "Cash",
-        })
+        rows.append(
+            {
+                "Initial ceiling": at_break["Prior entry high"],
+                "Broke out at 110": at_break["Close event"] == "Entry-channel break",
+                "Final close": last["Close"],
+                "Final entry ceiling": last["Prior entry high"],
+                "Final exit floor": last["Prior exit low"],
+                "Final close event": last["Close event"],
+                "Final decision": "Invested" if last["Decision"] else "Cash",
+            }
+        )
     return pd.DataFrame(rows)
 
 

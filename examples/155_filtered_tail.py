@@ -34,33 +34,46 @@ replay's 5%. Raw history gives 4% VaR and 4.667% ES. At 1% forecast volatility, 
 cutoff at 2%. VaR falls to 2% while ES rises to 6%. Doubling only the forecast volatility
 raises them to 4% and 12% without changing tail weights.
 """
+
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-
-import lab
 import quant_input as q
 import tail_risk as risk
 
-CAPABILITY = ('yf.download + filtered historical simulation', 'Dated raw and volatility-scaled VaR/ES forecasts', 3)
+CAPABILITY = (
+    "yf.download + filtered historical simulation",
+    "Dated raw and volatility-scaled VaR/ES forecasts",
+    3,
+)
 
 
 def fetch():
-    return q.adjusted('SPY', 'TLT')
+    return q.adjusted("SPY", "TLT")
 
 
 def scale_case():
     """Hold the historical tape fixed and distinguish ranking from scaling."""
-    losses = np.array([5., 4., 1., 0., -1.])
-    prior = np.array([2.5, .5, 1., 1., 1.])
+    losses = np.array([5.0, 4.0, 1.0, 0.0, -1.0])
+    prior = np.array([2.5, 0.5, 1.0, 1.0, 1.0])
     rows = []
-    for model, scenarios in [('Raw', losses), ('Filtered at 1%', risk.scale_scenarios(losses, prior, 1.)),
-                              ('Filtered at 2%', risk.scale_scenarios(losses, prior, 2.))]:
-        var, es, weights = risk.empirical_tail(scenarios, alpha=.30)
-        rows.append({'Model': model, 'VaR %': var, 'ES %': es,
-                     '5% historical loss tail share %': 100 * weights[0],
-                     '4% historical loss tail share %': 100 * weights[1]})
+    for model, scenarios in [
+        ("Raw", losses),
+        ("Filtered at 1%", risk.scale_scenarios(losses, prior, 1.0)),
+        ("Filtered at 2%", risk.scale_scenarios(losses, prior, 2.0)),
+    ]:
+        var, es, weights = risk.empirical_tail(scenarios, alpha=0.30)
+        rows.append(
+            {
+                "Model": model,
+                "VaR %": var,
+                "ES %": es,
+                "5% historical loss tail share %": 100 * weights[0],
+                "4% historical loss tail share %": 100 * weights[1],
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -68,9 +81,11 @@ def explore(frame, *, expected_sessions=None):
     return risk.forecasts(frame, expected_sessions=expected_sessions)
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--scale-case']:
-        print('Original synthetic teaching data | illustrative 30% tail (1.5 scenario-days)')
-        print(scale_case().to_string(index=False, float_format='{:.3f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--scale-case"]:
+        print(
+            "Original synthetic teaching data | illustrative 30% tail (1.5 scenario-days)"
+        )
+        print(scale_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

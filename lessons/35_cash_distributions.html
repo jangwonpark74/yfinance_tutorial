@@ -134,7 +134,9 @@
 15
 16
 17
-18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+18
+19
+20</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">daily</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">quarter</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">daily</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">to_period</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span>
     <span class="n">raw</span> <span class="o">=</span> <span class="n">daily</span><span class="p">[</span><span class="s2">"Dividends"</span><span class="p">]</span>
@@ -149,7 +151,9 @@
             <span class="s2">"Missing dividend fields"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
             <span class="s2">"Invalid dividend fields"</span><span class="p">:</span> <span class="n">invalid</span><span class="p">,</span>
             <span class="s2">"Positive events"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
@@ -305,11 +309,45 @@
 101
 102
 103
-104</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"history(actions=True)"</span><span class="p">,</span> <span class="s2">"Quarterly distributions per share"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -336,7 +374,9 @@
             <span class="s2">"Missing dividend fields"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
             <span class="s2">"Invalid dividend fields"</span><span class="p">:</span> <span class="n">invalid</span><span class="p">,</span>
             <span class="s2">"Positive events"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">((</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)),</span>
+            <span class="s2">"Cash / share USD"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">missing</span> <span class="o">+</span> <span class="n">invalid</span><span class="p">)</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="p">),</span>
         <span class="p">}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 
@@ -349,15 +389,29 @@
 
     <span class="n">quarter</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">schedule</span><span class="p">)</span><span class="o">.</span><span class="n">to_period</span><span class="p">(</span><span class="s2">"Q"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
     <span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">absent</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="o">~</span><span class="n">schedule</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]),</span> <span class="n">index</span><span class="o">=</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">absent</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="o">~</span><span class="n">schedule</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]),</span> <span class="n">index</span><span class="o">=</span><span class="n">quarter</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">frame</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="n">totals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">expected</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-            <span class="s2">"Bars with data"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span> <span class="s2">"Invalid dividend fields"</span><span class="p">,</span>
-            <span class="s2">"Positive events"</span><span class="p">,</span> <span class="s2">"Cash / share USD"</span><span class="p">,</span>
-        <span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">totals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="n">index</span><span class="o">=</span><span class="n">expected</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+                <span class="s2">"Bars with data"</span><span class="p">,</span>
+                <span class="s2">"Missing dividend fields"</span><span class="p">,</span>
+                <span class="s2">"Invalid dividend fields"</span><span class="p">,</span>
+                <span class="s2">"Positive events"</span><span class="p">,</span>
+                <span class="s2">"Cash / share USD"</span><span class="p">,</span>
+            <span class="p">],</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">totals</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">expected</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Bars with data"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span> <span class="s2">"Invalid dividend fields"</span><span class="p">,</span> <span class="s2">"Positive events"</span><span class="p">]</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"Bars with data"</span><span class="p">,</span>
+        <span class="s2">"Missing dividend fields"</span><span class="p">,</span>
+        <span class="s2">"Invalid dividend fields"</span><span class="p">,</span>
+        <span class="s2">"Positive events"</span><span class="p">,</span>
+    <span class="p">]</span>
     <span class="n">totals</span><span class="p">[</span><span class="n">counts</span><span class="p">]</span> <span class="o">=</span> <span class="n">totals</span><span class="p">[</span><span class="n">counts</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
     <span class="n">totals</span><span class="p">[</span><span class="s2">"Expected sessions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span>
     <span class="n">totals</span><span class="p">[</span><span class="s2">"Missing session bars"</span><span class="p">]</span> <span class="o">=</span> <span class="n">absent</span>
@@ -370,34 +424,49 @@
     <span class="n">dates</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"2025-03-26"</span><span class="p">,</span> <span class="s2">"2025-03-27"</span><span class="p">,</span> <span class="s2">"2025-03-28"</span><span class="p">]</span>
     <span class="n">bars</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"Dividends"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">,</span> <span class="mi">0</span><span class="p">]})</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="n">bars</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span>
-        <span class="n">explore</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Supplied bars only"</span><span class="p">),</span>
-        <span class="n">audit_sessions</span><span class="p">(</span><span class="n">missing</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: missing bar"</span><span class="p">),</span>
-        <span class="n">audit_sessions</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: zero reported"</span><span class="p">),</span>
-    <span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[[</span><span class="s2">"View"</span><span class="p">,</span> <span class="s2">"Positive events"</span><span class="p">,</span> <span class="s2">"Missing dividend fields"</span><span class="p">,</span>
-                           <span class="s2">"Missing session bars"</span><span class="p">,</span> <span class="s2">"Cash / share USD"</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">explore</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Supplied bars only"</span><span class="p">),</span>
+            <span class="n">audit_sessions</span><span class="p">(</span><span class="n">missing</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: missing bar"</span><span class="p">),</span>
+            <span class="n">audit_sessions</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">dates</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">View</span><span class="o">=</span><span class="s2">"Schedule: zero reported"</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)[</span>
+        <span class="p">[</span>
+            <span class="s2">"View"</span><span class="p">,</span>
+            <span class="s2">"Positive events"</span><span class="p">,</span>
+            <span class="s2">"Missing dividend fields"</span><span class="p">,</span>
+            <span class="s2">"Missing session bars"</span><span class="p">,</span>
+            <span class="s2">"Cash / share USD"</span><span class="p">,</span>
+        <span class="p">]</span>
+    <span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">timing_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""</span>
-    <span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"2025-03-28"</span><span class="p">,</span> <span class="s2">"2025-04-03"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"2025-04-14"</span><span class="p">,</span> <span class="s2">"2025-05-09"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"2025-06-27"</span><span class="p">,</span> <span class="s2">"2025-07-03"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ex date"</span><span class="p">,</span> <span class="s2">"Paid date"</span><span class="p">,</span> <span class="s2">"Amount cents"</span><span class="p">])</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span><span class="s2">"2025-03-28"</span><span class="p">,</span> <span class="s2">"2025-04-03"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"2025-04-14"</span><span class="p">,</span> <span class="s2">"2025-05-09"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"2025-06-27"</span><span class="p">,</span> <span class="s2">"2025-07-03"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Ex date"</span><span class="p">,</span> <span class="s2">"Paid date"</span><span class="p">,</span> <span class="s2">"Amount cents"</span><span class="p">],</span>
+    <span class="p">)</span>
     <span class="n">ex</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">PeriodIndex</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="s2">"Ex date"</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
     <span class="n">pay</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">PeriodIndex</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="s2">"Paid date"</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
     <span class="n">quarters</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">period_range</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">pay</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"Q"</span><span class="p">)</span>
     <span class="n">earned</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="s2">"Amount cents"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">ex</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">quarters</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">paid</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="s2">"Amount cents"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pay</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">quarters</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">ending</span> <span class="o">=</span> <span class="p">(</span><span class="n">earned</span> <span class="o">-</span> <span class="n">paid</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Quarter"</span><span class="p">:</span> <span class="n">quarters</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span>
-        <span class="s2">"Opening receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
-        <span class="s2">"Ex-date accrual cents"</span><span class="p">:</span> <span class="n">earned</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
-        <span class="s2">"Cash received cents"</span><span class="p">:</span> <span class="n">paid</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
-        <span class="s2">"Closing receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Quarter"</span><span class="p">:</span> <span class="n">quarters</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span>
+            <span class="s2">"Opening receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+            <span class="s2">"Ex-date accrual cents"</span><span class="p">:</span> <span class="n">earned</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+            <span class="s2">"Cash received cents"</span><span class="p">:</span> <span class="n">paid</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+            <span class="s2">"Closing receivable cents"</span><span class="p">:</span> <span class="n">ending</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
@@ -405,8 +474,11 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">timing_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--coverage-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic bars and an independently declared toy schedule."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">coverage_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"—"</span><span class="p">,</span>
-                                        <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">coverage_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"—"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the optional --case. Which quarter earns each distribution, and which receives it as cash? Reconcile the change in dividend receivables.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

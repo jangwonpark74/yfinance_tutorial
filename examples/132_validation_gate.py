@@ -36,9 +36,9 @@ profitability. Report fill counts along with equity when evaluating a threshold.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import trade_replay as tr
 
 CAPABILITY = ("yf.download + Validation gate", "SPY dated trade ledger", 3)
@@ -60,8 +60,17 @@ def validation_audit(validation, probabilities):
     for gate in GATES:
         signals = probabilities > gate
         account = tr.account(validation, signals)
-        rows.append((gate, signals.sum(), account.Shares.gt(0).sum(), account["Equity USD"].iloc[-1]))
-    audit = pd.DataFrame(rows, columns=["Gate", "Accepted signals", "Fills", "Ending equity USD"])
+        rows.append(
+            (
+                gate,
+                signals.sum(),
+                account.Shares.gt(0).sum(),
+                account["Equity USD"].iloc[-1],
+            )
+        )
+    audit = pd.DataFrame(
+        rows, columns=["Gate", "Accepted signals", "Fills", "Ending equity USD"]
+    )
     first_best = int(np.argmax(audit["Ending equity USD"].to_numpy()))
     audit["Selected"] = audit.index == first_best
     return audit
@@ -82,15 +91,20 @@ def explore(frame):
 
 def gate_tie_case():
     """Demonstrate a zero-fill validation tie on original teaching data."""
-    validation = pd.DataFrame({"Signal close USD": [100] * 3, "Open USD": [103] * 3,
-                               "Close USD": [104] * 3})
+    validation = pd.DataFrame(
+        {"Signal close USD": [100] * 3, "Open USD": [103] * 3, "Close USD": [104] * 3}
+    )
     audit = validation_audit(validation, np.array([0.50, 0.54, 0.58]))
     # Separate holdout illustration: this quote never enters the selection function.
-    holdout = pd.DataFrame({"Signal close USD": [100], "Open USD": [100], "Close USD": [99]})
+    holdout = pd.DataFrame(
+        {"Signal close USD": [100], "Open USD": [100], "Close USD": [99]}
+    )
     audit["Illustrative holdout shares"] = [
         tr.account(holdout, [0.50 > gate]).Shares.iloc[0] for gate in audit.Gate
     ]
-    return audit.rename(columns={"Gate": "Gate %"}).assign(**{"Gate %": 100 * audit.Gate})
+    return audit.rename(columns={"Gate": "Gate %"}).assign(
+        **{"Gate %": 100 * audit.Gate}
+    )
 
 
 if __name__ == "__main__":

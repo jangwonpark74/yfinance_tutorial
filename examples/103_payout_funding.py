@@ -76,14 +76,13 @@ example, not diluted EPS or guidance for determining effective dates of
 actual corporate actions. The reference is AASB 133 paragraphs 19–21.
 """
 
-from datetime import date
 import sys
+from datetime import date
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-
-import lab
 
 CAPABILITY = (
     "get_cash_flow + payout bridge",
@@ -126,6 +125,7 @@ def explore(frame):
 def share_count_bridge(frame):
     """Keep the cash and share ledgers separate. Amounts and shares are in millions."""
     result = frame.copy()
+
     def usable(name, *, minimum_included=True):
         value = numeric_amount(result[name]).astype(float)
         valid = value.ge(0) if minimum_included else value.gt(0)
@@ -133,72 +133,110 @@ def share_count_bridge(frame):
 
     issue_cash, buy_cash = (usable(name) for name in ("Issue USD m", "Buyback USD m"))
     issue_price, buy_price = (
-        usable(name, minimum_included=False) for name in ("Issue USD/share", "Buyback USD/share")
+        usable(name, minimum_included=False)
+        for name in ("Issue USD/share", "Buyback USD/share")
     )
     issued = (issue_cash / issue_price).mask(issue_cash.eq(0), 0.0)
     repurchased = (buy_cash / buy_price).mask(buy_cash.eq(0), 0.0)
     change = issued - repurchased
     ending = usable("Begin shares m") + change
-    return result.assign(**{
-        "Net cash buyback USD m": buy_cash - issue_cash,
-        "Issued shares m": issued,
-        "Repurchased shares m": repurchased,
-        "Share change m": change,
-        "End shares m": ending.where(ending.ge(0) & np.isfinite(ending)),
-    })
+    return result.assign(
+        **{
+            "Net cash buyback USD m": buy_cash - issue_cash,
+            "Issued shares m": issued,
+            "Repurchased shares m": repurchased,
+            "Share change m": change,
+            "End shares m": ending.where(ending.ge(0) & np.isfinite(ending)),
+        }
+    )
 
 
 def share_count_case():
-    return share_count_bridge(pd.DataFrame({
-        "Case": ["Lower issue price", "Same price", "Higher issue price"],
-        "Begin shares m": [100.0] * 3,
-        "Issue USD m": [100.0] * 3,
-        "Buyback USD m": [100.0] * 3,
-        "Issue USD/share": [20.0, 25.0, 40.0],
-        "Buyback USD/share": [25.0] * 3,
-    }))
+    return share_count_bridge(
+        pd.DataFrame(
+            {
+                "Case": ["Lower issue price", "Same price", "Higher issue price"],
+                "Begin shares m": [100.0] * 3,
+                "Issue USD m": [100.0] * 3,
+                "Buyback USD m": [100.0] * 3,
+                "Issue USD/share": [20.0, 25.0, 40.0],
+                "Buyback USD/share": [25.0] * 3,
+            }
+        )
+    )
 
 
 def zero_cash_case():
-    return share_count_bridge(pd.DataFrame({
-        "Case": ["No issuance", "Missing issue price", "Missing issue amount"],
-        "Begin shares m": [100.0] * 3,
-        "Issue USD m": [0.0, 100.0, None],
-        "Buyback USD m": [100.0] * 3,
-        "Issue USD/share": [None] * 3,
-        "Buyback USD/share": [25.0] * 3,
-    }))[["Case", "Net cash buyback USD m", "Issued shares m", "Repurchased shares m", "End shares m"]]
+    return share_count_bridge(
+        pd.DataFrame(
+            {
+                "Case": ["No issuance", "Missing issue price", "Missing issue amount"],
+                "Begin shares m": [100.0] * 3,
+                "Issue USD m": [0.0, 100.0, None],
+                "Buyback USD m": [100.0] * 3,
+                "Issue USD/share": [None] * 3,
+                "Buyback USD/share": [25.0] * 3,
+            }
+        )
+    )[
+        [
+            "Case",
+            "Net cash buyback USD m",
+            "Issued shares m",
+            "Repurchased shares m",
+            "End shares m",
+        ]
+    ]
 
 
 def repurchase_value_case():
     """Use the cash-only share bridge, with unchanged earnings and operating value."""
     cash, start_shares, start_equity, earnings = 100.0, 100.0, 2500.0, 200.0
-    rows = share_count_bridge(pd.DataFrame({
-        "Case": ["Below intrinsic value", "At intrinsic value", "Above intrinsic value"],
-        "Begin shares m": start_shares,
-        "Issue USD m": 0.0,
-        "Issue USD/share": None,
-        "Buyback USD m": cash,
-        "Buyback USD/share": [20.0, 25.0, 40.0],
-    }))
+    rows = share_count_bridge(
+        pd.DataFrame(
+            {
+                "Case": [
+                    "Below intrinsic value",
+                    "At intrinsic value",
+                    "Above intrinsic value",
+                ],
+                "Begin shares m": start_shares,
+                "Issue USD m": 0.0,
+                "Issue USD/share": None,
+                "Buyback USD m": cash,
+                "Buyback USD/share": [20.0, 25.0, 40.0],
+            }
+        )
+    )
     rows["Starting EPS USD"] = earnings / start_shares
     rows["Post-buyback EPS USD"] = earnings / rows["End shares m"]
     rows["Starting value USD/share"] = start_equity / start_shares
     rows["Post-buyback value USD/share"] = (start_equity - cash) / rows["End shares m"]
-    return rows[[
-        "Case", "Buyback USD/share", "End shares m", "Starting EPS USD",
-        "Post-buyback EPS USD", "Starting value USD/share", "Post-buyback value USD/share",
-    ]]
+    return rows[
+        [
+            "Case",
+            "Buyback USD/share",
+            "End shares m",
+            "Starting EPS USD",
+            "Post-buyback EPS USD",
+            "Starting value USD/share",
+            "Post-buyback value USD/share",
+        ]
+    ]
 
 
 def share_segments(start, end, opening_shares, changes):
     """Segment calendar-day outstanding shares on [start, end)."""
     changes = sorted(changes)
     dates = [effective for effective, _ in changes]
-    if not start < end or len(set(dates)) != len(dates) or any(
-        not start <= day < end for day in dates
+    if (
+        not start < end
+        or len(set(dates)) != len(dates)
+        or any(not start <= day < end for day in dates)
     ):
-        raise ValueError("need distinct effective dates within a positive reporting period")
+        raise ValueError(
+            "need distinct effective dates within a positive reporting period"
+        )
     records, cursor, outstanding = [], start, opening_shares
     for effective, change in [*changes, (end, 0)]:
         if not np.isfinite(outstanding) or outstanding <= 0:
@@ -207,9 +245,16 @@ def share_segments(start, end, opening_shares, changes):
             days = (effective - cursor).days
             records.append((cursor, effective, days, outstanding, days * outstanding))
         cursor, outstanding = effective, outstanding + change
-    return pd.DataFrame(records, columns=[
-        "From inclusive", "Through exclusive", "Days", "Shares m", "Share-days m",
-    ])
+    return pd.DataFrame(
+        records,
+        columns=[
+            "From inclusive",
+            "Through exclusive",
+            "Days",
+            "Shares m",
+            "Share-days m",
+        ],
+    )
 
 
 def eps_timing_case():
@@ -227,25 +272,40 @@ def eps_timing_case():
         average = share_days / path["Days"].sum()
         ending = path["Shares m"].iloc[-1]
         rows.append((case, share_days, ending, average, 200 / average, 200 / ending))
-    return pd.concat(segments, ignore_index=True), pd.DataFrame(rows, columns=[
-        "Case", "Share-days m", "Ending shares m", "Weighted shares m",
-        "Basic EPS USD", "Ending-share EPS proxy USD",
-    ])
+    return pd.concat(segments, ignore_index=True), pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Share-days m",
+            "Ending shares m",
+            "Weighted shares m",
+            "Basic EPS USD",
+            "Ending-share EPS proxy USD",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--share-count-case"]:
         print("Original synthetic teaching data | one share class, before fees")
-        print(share_count_case().to_string(index=False, float_format=lambda v: f"{v:.2f}"))
+        print(
+            share_count_case().to_string(index=False, float_format=lambda v: f"{v:.2f}")
+        )
     elif sys.argv[1:] == ["--zero-cash-case"]:
         print("Original synthetic teaching data | cash transactions only")
         print(zero_cash_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--repurchase-value-case"]:
-        print("Original synthetic data: 100 million USD spent; no change to operating earnings.")
-        print(repurchase_value_case().to_string(index=False, float_format="{:.2f}".format))
+        print(
+            "Original synthetic data: 100 million USD spent; no change to operating earnings."
+        )
+        print(
+            repurchase_value_case().to_string(index=False, float_format="{:.2f}".format)
+        )
     elif sys.argv[1:] == ["--eps-timing-case"]:
         segments, summary = eps_timing_case()
-        print("Original synthetic data: 200 million USD earnings; one ordinary share class.")
+        print(
+            "Original synthetic data: 200 million USD earnings; one ordinary share class."
+        )
         print(segments.to_string(index=False))
         print()
         print(summary.to_string(index=False, float_format="{:.6f}".format))

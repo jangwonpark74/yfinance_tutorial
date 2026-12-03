@@ -132,10 +132,14 @@
 23
 24
 25
-26</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+26
+27
+28</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least one observed session on each side of the boundary"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need at least one observed session on each side of the boundary"</span>
+        <span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
     <span class="n">boundary</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -343,11 +347,25 @@
 123
 124
 125
-126</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135
+136
+137
+138
+139
+140</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -364,7 +382,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least one observed session on each side of the boundary"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need at least one observed session on each side of the boundary"</span>
+        <span class="p">)</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span>
     <span class="n">boundary</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
@@ -398,7 +418,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">ohlc</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">max</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span> <span class="n">ordered_prices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">ordered_prices</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="nb">max</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span>
+        <span class="nb">min</span><span class="p">(</span><span class="n">ordered_prices</span><span class="p">),</span>
+        <span class="n">ordered_prices</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">valid_price</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
@@ -416,7 +441,10 @@
 <span class="sd">    validation. Reject invalid prices needed to determine the label.</span>
 <span class="sd">    Returns the label and one-based resolving bar, if any.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">valid_price</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span> <span class="ow">and</span> <span class="n">valid_price</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">)</span> <span class="ow">or</span> <span class="n">deadline</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="p">(</span><span class="n">valid_price</span><span class="p">(</span><span class="n">stop</span><span class="p">)</span> <span class="ow">and</span> <span class="n">valid_price</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">target</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">deadline</span> <span class="o">&lt;</span> <span class="mi">1</span>
+    <span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered barriers and a positive bar deadline"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">bar</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">bars</span><span class="p">[:</span><span class="n">deadline</span><span class="p">],</span> <span class="mi">1</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">ordered</span><span class="p">:</span>
@@ -430,8 +458,10 @@
                     <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">number</span>
             <span class="k">continue</span>
         <span class="n">opened</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">closed</span> <span class="o">=</span> <span class="n">bar</span>
-        <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">valid_price</span><span class="p">,</span> <span class="n">bar</span><span class="p">))</span>
-                <span class="ow">or</span> <span class="ow">not</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="nb">min</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">max</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">valid_price</span><span class="p">,</span> <span class="n">bar</span><span class="p">))</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">low</span> <span class="o">&lt;=</span> <span class="nb">min</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">max</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">closed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">high</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bar </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: need complete, consistent OHLC"</span><span class="p">)</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">crossing</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -457,7 +487,9 @@
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Case | First bar O/H/L/C | Bar-only label | Ordered label"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">cases</span><span class="p">:</span>
         <span class="n">bars</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">ohlc</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="n">first_touch</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">first_touch</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">first_touch</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">first_touch</span><span class="p">(</span>
+            <span class="n">path</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">ordered</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
         <span class="n">bar_label</span><span class="p">,</span> <span class="n">tape_label</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">label</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> at bar </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">labels</span>
         <span class="p">)</span>

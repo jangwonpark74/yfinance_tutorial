@@ -34,9 +34,9 @@ rescaling the numbers or reporting a concentration above 100%.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("funds_data.top_holdings", "Cumulative disclosed weight", 2)
 
@@ -68,9 +68,12 @@ def explore(frame):
 
 
 def missing_case():
-    rows = pd.DataFrame({
-        "Ticker": ["A", "B", "C"], "Holding Percent": [0.08, 0.05, None],
-    })
+    rows = pd.DataFrame(
+        {
+            "Ticker": ["A", "B", "C"],
+            "Holding Percent": [0.08, 0.05, None],
+        }
+    )
     return explore(rows)
 
 

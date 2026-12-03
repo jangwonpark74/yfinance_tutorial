@@ -303,11 +303,39 @@
 81
 82
 83
-84</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_balance_sheet"</span><span class="p">,</span> <span class="s2">"Working capital &amp; current ratio"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -340,15 +368,23 @@
     <span class="n">prior_dates</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">day</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">04d</span><span class="si">}{</span><span class="n">day</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">balances</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
     <span class="n">prior</span> <span class="o">=</span> <span class="n">balances</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">prior_dates</span><span class="p">)</span><span class="o">.</span><span class="n">set_axis</span><span class="p">(</span><span class="n">balances</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">comparable</span> <span class="o">=</span> <span class="n">balances</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">prior</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">asset_effect</span> <span class="o">=</span> <span class="p">((</span><span class="n">balances</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">]</span> <span class="o">-</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">comparable</span><span class="p">)</span>
-    <span class="n">liability_effect</span> <span class="o">=</span> <span class="p">((</span><span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span> <span class="o">-</span> <span class="n">balances</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">comparable</span><span class="p">)</span>
-    <span class="n">prior_ratio</span> <span class="o">=</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">]</span> <span class="o">/</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Assets effect USD bn"</span><span class="p">:</span> <span class="n">asset_effect</span><span class="p">,</span>
-        <span class="s2">"Liabilities effect USD bn"</span><span class="p">:</span> <span class="n">liability_effect</span><span class="p">,</span>
-        <span class="s2">"Working capital change USD bn"</span><span class="p">:</span> <span class="n">asset_effect</span> <span class="o">+</span> <span class="n">liability_effect</span><span class="p">,</span>
-        <span class="s2">"Current ratio change"</span><span class="p">:</span> <span class="n">current_ratio</span> <span class="o">-</span> <span class="n">prior_ratio</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">asset_effect</span> <span class="o">=</span> <span class="p">((</span><span class="n">balances</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">]</span> <span class="o">-</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+        <span class="n">comparable</span>
+    <span class="p">)</span>
+    <span class="n">liability_effect</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span> <span class="o">-</span> <span class="n">balances</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e9</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">comparable</span><span class="p">)</span>
+    <span class="n">prior_ratio</span> <span class="o">=</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentAssets"</span><span class="p">]</span> <span class="o">/</span> <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+        <span class="n">prior</span><span class="p">[</span><span class="s2">"CurrentLiabilities"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Assets effect USD bn"</span><span class="p">:</span> <span class="n">asset_effect</span><span class="p">,</span>
+            <span class="s2">"Liabilities effect USD bn"</span><span class="p">:</span> <span class="n">liability_effect</span><span class="p">,</span>
+            <span class="s2">"Working capital change USD bn"</span><span class="p">:</span> <span class="n">asset_effect</span> <span class="o">+</span> <span class="n">liability_effect</span><span class="p">,</span>
+            <span class="s2">"Current ratio change"</span><span class="p">:</span> <span class="n">current_ratio</span> <span class="o">-</span> <span class="n">prior_ratio</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">timing_case</span><span class="p">():</span>
@@ -366,17 +402,37 @@
             <span class="n">shortfall</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">balance</span><span class="p">)</span>
             <span class="n">peak_shortfall</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">peak_shortfall</span><span class="p">,</span> <span class="n">shortfall</span><span class="p">)</span>
             <span class="n">ledger</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">receipts</span><span class="p">,</span> <span class="n">due</span><span class="p">,</span> <span class="n">balance</span><span class="p">,</span> <span class="n">shortfall</span><span class="p">))</span>
-        <span class="n">snapshots</span><span class="o">.</span><span class="n">append</span><span class="p">((</span>
-            <span class="n">name</span><span class="p">,</span> <span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span> <span class="o">-</span> <span class="n">liabilities</span><span class="p">,</span> <span class="p">(</span><span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span><span class="p">)</span> <span class="o">/</span> <span class="n">liabilities</span><span class="p">,</span>
-            <span class="n">peak_shortfall</span><span class="p">,</span> <span class="n">balance</span><span class="p">,</span>
-        <span class="p">))</span>
+        <span class="n">snapshots</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span> <span class="o">-</span> <span class="n">liabilities</span><span class="p">,</span>
+                <span class="p">(</span><span class="n">cash</span> <span class="o">+</span> <span class="n">receivables</span><span class="p">)</span> <span class="o">/</span> <span class="n">liabilities</span><span class="p">,</span>
+                <span class="n">peak_shortfall</span><span class="p">,</span>
+                <span class="n">balance</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">snapshots</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-            <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Working capital $"</span><span class="p">,</span> <span class="s2">"Current ratio"</span><span class="p">,</span> <span class="s2">"Peak funding gap $"</span><span class="p">,</span> <span class="s2">"Day 30 cash $"</span><span class="p">,</span>
-        <span class="p">]),</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-            <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Day"</span><span class="p">,</span> <span class="s2">"Received $"</span><span class="p">,</span> <span class="s2">"Due $"</span><span class="p">,</span> <span class="s2">"Before financing $"</span><span class="p">,</span> <span class="s2">"Funding gap $"</span><span class="p">,</span>
-        <span class="p">]),</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="n">snapshots</span><span class="p">,</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+                <span class="s2">"Case"</span><span class="p">,</span>
+                <span class="s2">"Working capital $"</span><span class="p">,</span>
+                <span class="s2">"Current ratio"</span><span class="p">,</span>
+                <span class="s2">"Peak funding gap $"</span><span class="p">,</span>
+                <span class="s2">"Day 30 cash $"</span><span class="p">,</span>
+            <span class="p">],</span>
+        <span class="p">),</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="n">ledger</span><span class="p">,</span>
+            <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+                <span class="s2">"Case"</span><span class="p">,</span>
+                <span class="s2">"Day"</span><span class="p">,</span>
+                <span class="s2">"Received $"</span><span class="p">,</span>
+                <span class="s2">"Due $"</span><span class="p">,</span>
+                <span class="s2">"Before financing $"</span><span class="p">,</span>
+                <span class="s2">"Funding gap $"</span><span class="p">,</span>
+            <span class="p">],</span>
+        <span class="p">),</span>
     <span class="p">)</span>
 
 

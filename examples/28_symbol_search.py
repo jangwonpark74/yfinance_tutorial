@@ -19,9 +19,9 @@ want. Check the symbol and exchange before attaching a price to the company's ea
 search rank is no substitute for that match.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.Search", "Listing identity candidates", 1)
 

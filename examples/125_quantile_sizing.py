@@ -30,11 +30,11 @@ is a sizing input, not a stop order or a bound on realized losses.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import GradientBoostingRegressor
-import lab
 import trade_replay as tr
+from sklearn.ensemble import GradientBoostingRegressor
 
 CAPABILITY = ("yf.download + Conditional quantile", "SPY dated trade ledger", 3)
 TERMS = {
@@ -72,25 +72,30 @@ def risk_budget_case():
     fraction = float(risk_fraction(lower))
     rows = []
     for name, close in (("At forecast", 98.0), ("Larger shock", 95.0)):
-        prices = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0],
-                               "Close USD": [close]})
+        prices = pd.DataFrame(
+            {"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [close]}
+        )
         account = tr.account(prices, [fraction]).iloc[0]
         loss = -account["Net USD"]
-        rows.append({
-            "Scenario": name,
-            SCORE: lower,
-            "Allocation %": 100 * fraction,
-            "Shares": int(account["Shares"]),
-            "Loss budget USD": loss_budget,
-            "Net loss USD": loss,
-            "Above budget": "Yes" if loss > loss_budget else "No",
-        })
+        rows.append(
+            {
+                "Scenario": name,
+                SCORE: lower,
+                "Allocation %": 100 * fraction,
+                "Shares": int(account["Shares"]),
+                "Loss budget USD": loss_budget,
+                "Net loss USD": loss,
+                "Above budget": "Yes" if loss > loss_budget else "No",
+            }
+        )
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--risk-budget-case"]:
         print("Original synthetic teaching data | same size before both outcomes")
-        print(risk_budget_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+        print(
+            risk_budget_case().to_string(index=False, float_format=lambda v: f"{v:.3f}")
+        )
     else:
         lab.run(__file__, fetch, explore)

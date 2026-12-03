@@ -40,9 +40,8 @@ decile separately within each regime.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -94,17 +93,34 @@ def regime_case():
     def tally(label, marks):
         count_a, count_b = marks.sum()
         observed = (marks.A & marks.B).sum()
-        return (label, len(marks), count_a, count_b, observed, count_a * count_b / len(marks))
+        return (
+            label,
+            len(marks),
+            count_a,
+            count_b,
+            observed,
+            count_a * count_b / len(marks),
+        )
 
     rows = [tally("Pooled", low)]
     by_regime = [tally(label, marks) for label, marks in low.groupby(regime, sort=True)]
     rows += by_regime
     rows.append(("Sum by regime", *map(sum, zip(*(row[1:] for row in by_regime)))))
-    report = pd.DataFrame(rows, columns=[
-        "Scope", "Sessions", "A tail days", "B tail days", "Joint days", "Independent joint days",
-    ])
+    report = pd.DataFrame(
+        rows,
+        columns=[
+            "Scope",
+            "Sessions",
+            "A tail days",
+            "B tail days",
+            "Joint days",
+            "Independent joint days",
+        ],
+    )
     reference = report["Independent joint days"]
-    report["Joint vs independent"] = report["Joint days"] / reference.where(reference > 0)
+    report["Joint vs independent"] = report["Joint days"] / reference.where(
+        reference > 0
+    )
     return report
 
 

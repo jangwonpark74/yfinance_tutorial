@@ -23,10 +23,10 @@ loss: this lab leaves the ratio blank, but the dollar gap is still meaningful at
 totals alone don't identify the cause of the gap.
 """
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("income_stmt + cash_flow", "Fiscal cash conversion", 2)
 
@@ -34,7 +34,11 @@ CAPABILITY = ("income_stmt + cash_flow", "Fiscal cash conversion", 2)
 def fetch():
     stock = yf.Ticker("MSFT")
     net = lab.check(stock.get_income_stmt(freq="yearly")).reindex(["NetIncome"]).iloc[0]
-    cash = lab.check(stock.get_cash_flow(freq="yearly")).reindex(["OperatingCashFlow"]).iloc[0]
+    cash = (
+        lab.check(stock.get_cash_flow(freq="yearly"))
+        .reindex(["OperatingCashFlow"])
+        .iloc[0]
+    )
     return lab.dated(pd.concat([net, cash], axis=1).sort_index()).rename(
         columns={"Date": "Fiscal end"}
     )
@@ -49,15 +53,19 @@ def explore(frame):
     status = status.mask(earnings.isna(), "Earnings unavailable")
     status = status.mask(cash.isna(), "Operating cash unavailable")
     status = status.mask(cash.isna() & earnings.isna(), "Both statements unavailable")
-    return data.index.to_frame(name="Fiscal end").assign(
-        **{
-            "Net income USD bn": earnings / 1e9,
-            "Operating cash USD bn": cash / 1e9,
-            "Cash / earnings": cash / earnings.where(earnings > 0),
-            "Cash minus earnings USD bn": (cash - earnings) / 1e9,
-            "Ratio status": status,
-        }
-    ).reset_index(drop=True)
+    return (
+        data.index.to_frame(name="Fiscal end")
+        .assign(
+            **{
+                "Net income USD bn": earnings / 1e9,
+                "Operating cash USD bn": cash / 1e9,
+                "Cash / earnings": cash / earnings.where(earnings > 0),
+                "Cash minus earnings USD bn": (cash - earnings) / 1e9,
+                "Ratio status": status,
+            }
+        )
+        .reset_index(drop=True)
+    )
 
 
 if __name__ == "__main__":

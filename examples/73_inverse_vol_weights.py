@@ -43,9 +43,9 @@ a rule for grouping funds on sample correlation alone.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -92,7 +92,8 @@ def duplicate_case():
     names = ["A", "A copy", "B"]
     full = pd.DataFrame(
         0.01 * np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]),
-        index=names, columns=names,
+        index=names,
+        columns=names,
     )
     original = full.loc[["A", "B"], ["A", "B"]]
 
@@ -106,18 +107,32 @@ def duplicate_case():
         ("Copy added, fixed A group", full, pd.Series([0.25, 0.25, 0.50], index=names)),
     ):
         group = [name for name in ("A", "A copy") if name in weights.index]
-        rows.append((
-            label, len(weights), 100 * weights.loc[group].sum(),
-            risk_share(cov, weights).loc[group].sum(), 100 * np.sqrt(weights @ cov @ weights),
-        ))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Tickers", "A group capital %", "A group variance share %", "Portfolio vol %",
-    ])
+        rows.append(
+            (
+                label,
+                len(weights),
+                100 * weights.loc[group].sum(),
+                risk_share(cov, weights).loc[group].sum(),
+                100 * np.sqrt(weights @ cov @ weights),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Tickers",
+            "A group capital %",
+            "A group variance share %",
+            "Portfolio vol %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--duplicate-case"]:
-        print("Original synthetic data: B is uncorrelated with A, and A copy exactly duplicates A.")
+        print(
+            "Original synthetic data: B is uncorrelated with A, and A copy exactly duplicates A."
+        )
         print(duplicate_case().to_string(index=False, float_format="{:.6f}".format))
     else:
         lab.run(__file__, fetch, explore)

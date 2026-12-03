@@ -45,9 +45,9 @@ Ratios (2002), DOI 10.2469/faj.v58.n4.2453, for the stationary-return horizon co
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -77,12 +77,14 @@ def explore(frame):
     r = np.log1p(q.returns(frame))
     base, base_blocks = variance_ratio(r, offset=0)
     shifted, shifted_blocks = variance_ratio(r, offset=1)
-    return q.by_asset({
-        "Variance ratio": base,
-        "Complete blocks": base_blocks,
-        "Shifted variance ratio": shifted,
-        "Shifted complete blocks": shifted_blocks,
-    })
+    return q.by_asset(
+        {
+            "Variance ratio": base,
+            "Complete blocks": base_blocks,
+            "Shifted variance ratio": shifted,
+            "Shifted complete blocks": shifted_blocks,
+        }
+    )
 
 
 def sharpe_case():
@@ -96,16 +98,40 @@ def sharpe_case():
         ("Lower monthly ratio, independent", 0.8, 0.5),
     ):
         lag_one = 2 * stay - 1
-        multiplier = months + 2 * sum((months - k) * lag_one**k for k in range(1, months))
+        multiplier = months + 2 * sum(
+            (months - k) * lag_one**k for k in range(1, months)
+        )
         horizon_sd = monthly_sd_pct * np.sqrt(multiplier)
         monthly_ratio = mean / monthly_sd_pct
-        rows.append((name, mean, monthly_sd_pct, monthly_ratio, lag_one, multiplier, months * mean,
-                     horizon_sd, monthly_ratio * np.sqrt(months), months * mean / horizon_sd))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Monthly excess mean %", "Monthly SD %", "Monthly Sharpe", "Lag-one correlation",
-        "Variance multiplier", "12-month sum mean %", "12-month sum SD %",
-        "Square-root-of-12 shortcut", "12-month sum ratio",
-    ])
+        rows.append(
+            (
+                name,
+                mean,
+                monthly_sd_pct,
+                monthly_ratio,
+                lag_one,
+                multiplier,
+                months * mean,
+                horizon_sd,
+                monthly_ratio * np.sqrt(months),
+                months * mean / horizon_sd,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Monthly excess mean %",
+            "Monthly SD %",
+            "Monthly Sharpe",
+            "Lag-one correlation",
+            "Variance multiplier",
+            "12-month sum mean %",
+            "12-month sum SD %",
+            "Square-root-of-12 shortcut",
+            "12-month sum ratio",
+        ],
+    )
 
 
 if __name__ == "__main__":

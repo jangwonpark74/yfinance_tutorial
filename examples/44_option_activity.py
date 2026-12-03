@@ -45,9 +45,9 @@ a way to reconstruct flows from a yfinance snapshot.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 from chain_input import near_strikes
 
 CAPABILITY = ("option_chain + aggregation", "Volume vs open interest", 2)
@@ -66,8 +66,12 @@ def explore(frame):
     if not set(KEY).issubset(frame.columns):
         raise ValueError("need expiry, side and strike to identify each contract")
     strike = pd.to_numeric(frame["strike"], errors="coerce")
-    valid = (lab.valid_session_dates(frame["Expiry"]) & frame["Side"].isin(["call", "put"])
-             & strike.gt(0) & strike.lt(float("inf")))
+    valid = (
+        lab.valid_session_dates(frame["Expiry"])
+        & frame["Side"].isin(["call", "put"])
+        & strike.gt(0)
+        & strike.lt(float("inf"))
+    )
     if not valid.fillna(False).all():
         raise ValueError("invalid expiry, side or strike; cannot identify contract")
     normalized_keys = frame[KEY].assign(strike=strike)
@@ -104,11 +108,29 @@ def interest_case():
     for label, both_open in [("Fewest both-open", least), ("Most both-open", most)]:
         both_close = both_open - change
         mixed = volume - both_open - both_close
-        rows.append((label, both_open, both_close, mixed,
-                     both_open + both_close + mixed, before, before + both_open - both_close))
-    return pd.DataFrame(rows, columns=[
-        "Scenario", "Both open", "Both close", "Mixed", "Volume", "Start OI", "End OI",
-    ])
+        rows.append(
+            (
+                label,
+                both_open,
+                both_close,
+                mixed,
+                both_open + both_close + mixed,
+                before,
+                before + both_open - both_close,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Scenario",
+            "Both open",
+            "Both close",
+            "Mixed",
+            "Volume",
+            "Start OI",
+            "End OI",
+        ],
+    )
 
 
 if __name__ == "__main__":

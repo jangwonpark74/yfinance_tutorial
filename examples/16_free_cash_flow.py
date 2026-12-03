@@ -70,10 +70,10 @@ https://standards.aasb.gov.au/node/3205
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_cash_flow", "FCF reconstruction & residual", 2)
 
@@ -103,34 +103,44 @@ def explore(frame):
     capex_status = pd.Series("Outflow or zero", index=data.index)
     capex_status = capex_status.mask(capex.gt(0), "Review positive capex")
     capex_status = capex_status.mask(capex.isna(), "Unavailable")
-    return data.index.to_frame(name="Fiscal end").assign(
-        **{
-            "Signed capex USD bn": capex / 1e9,
-            "Rebuilt FCF USD bn": rebuilt / 1e9,
-            "Reported FCF USD bn": reported / 1e9,
-            "Difference USD bn": delta / 1e9,
-            "Capex burden %": 100 * (-capex).where(capex.le(0)) / cash.where(cash.gt(0)),
-            "Residual status": residual_status,
-            "Capex sign status": capex_status,
-        }
-    ).reset_index(drop=True)
+    return (
+        data.index.to_frame(name="Fiscal end")
+        .assign(
+            **{
+                "Signed capex USD bn": capex / 1e9,
+                "Rebuilt FCF USD bn": rebuilt / 1e9,
+                "Reported FCF USD bn": reported / 1e9,
+                "Difference USD bn": delta / 1e9,
+                "Capex burden %": 100
+                * (-capex).where(capex.le(0))
+                / cash.where(cash.gt(0)),
+                "Residual status": residual_status,
+                "Capex sign status": capex_status,
+            }
+        )
+        .reset_index(drop=True)
+    )
 
 
 def collection_case():
     """Use the same headline statement and vary only the disclosed timing evidence."""
-    statement = pd.DataFrame({
-        "Fiscal end": ["2026-12-31"],
-        "OperatingCashFlow": [12_000_000_000],
-        "CapitalExpenditure": [-5_000_000_000],
-        "FreeCashFlow": [7_000_000_000],
-    })
+    statement = pd.DataFrame(
+        {
+            "Fiscal end": ["2026-12-31"],
+            "OperatingCashFlow": [12_000_000_000],
+            "CapitalExpenditure": [-5_000_000_000],
+            "FreeCashFlow": [7_000_000_000],
+        }
+    )
     amounts = explore(statement).iloc[0]
-    rows = pd.DataFrame({
-        "Case": ["On schedule", "Early collection", "Timing not supplied"],
-        "Rebuilt FCF USD bn": amounts["Rebuilt FCF USD bn"],
-        "Difference USD bn": amounts["Difference USD bn"],
-        "Accelerated receipts USD bn": [0, 4, None],
-    })
+    rows = pd.DataFrame(
+        {
+            "Case": ["On schedule", "Early collection", "Timing not supplied"],
+            "Rebuilt FCF USD bn": amounts["Rebuilt FCF USD bn"],
+            "Difference USD bn": amounts["Difference USD bn"],
+            "Accelerated receipts USD bn": [0, 4, None],
+        }
+    )
     rows["Original schedule FCF USD bn"] = (
         rows["Rebuilt FCF USD bn"] - rows["Accelerated receipts USD bn"]
     )
@@ -149,7 +159,9 @@ def standalone_q3(ytd):
         raise ValueError("this ledger uses USD")
     start = pd.Timestamp(data.at[0, "Fiscal start"])
     through = pd.to_datetime(data["Through"])
-    expected = [start + pd.DateOffset(months=months) - pd.Timedelta(days=1) for months in (6, 9)]
+    expected = [
+        start + pd.DateOffset(months=months) - pd.Timedelta(days=1) for months in (6, 9)
+    ]
     if through.tolist() != expected:
         raise ValueError("need six- and nine-month ends from the same fiscal start")
 
@@ -164,31 +176,50 @@ def standalone_q3(ytd):
 
 
 def quarter_fixture():
-    return pd.DataFrame({
-        "Basis": "YTD", "Fiscal start": "2026-01-01", "Scope": "Synthetic consolidated",
-        "Currency": "USD", "Through": ["2026-06-30", "2026-09-30"],
-        "Operating cash USD bn": [24.0, 30.0], "Signed capex USD bn": [-8.0, -16.0],
-    })
+    return pd.DataFrame(
+        {
+            "Basis": "YTD",
+            "Fiscal start": "2026-01-01",
+            "Scope": "Synthetic consolidated",
+            "Currency": "USD",
+            "Through": ["2026-06-30", "2026-09-30"],
+            "Operating cash USD bn": [24.0, 30.0],
+            "Signed capex USD bn": [-8.0, -16.0],
+        }
+    )
 
 
 def quarter_case():
     full = quarter_fixture()
     missing = full.copy()
     missing.loc[0, "Signed capex USD bn"] = np.nan
-    return pd.concat([
-        standalone_q3(full).assign(Input="Complete"),
-        standalone_q3(missing).assign(Input="H1 capex missing"),
-    ], ignore_index=True)[["Input", "Period", "Operating cash USD bn", "Signed capex USD bn", "FCF USD bn"]]
+    return pd.concat(
+        [
+            standalone_q3(full).assign(Input="Complete"),
+            standalone_q3(missing).assign(Input="H1 capex missing"),
+        ],
+        ignore_index=True,
+    )[["Input", "Period", "Operating cash USD bn", "Signed capex USD bn", "FCF USD bn"]]
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--collection-case"]:
-        print("Original synthetic data: identical FCF statements, different collection timing.")
-        print(collection_case().to_string(index=False, float_format=lambda x: f"{x:.2f}",
-                                          na_rep="Withheld"))
+        print(
+            "Original synthetic data: identical FCF statements, different collection timing."
+        )
+        print(
+            collection_case().to_string(
+                index=False, float_format=lambda x: f"{x:.2f}", na_rep="Withheld"
+            )
+        )
     elif sys.argv[1:] == ["--quarter-case"]:
-        print("Original synthetic data: separate cumulative cash-flow totals from standalone Q3.")
-        print(quarter_case().to_string(index=False, float_format=lambda x: f"{x:.2f}",
-                                       na_rep="Withheld"))
+        print(
+            "Original synthetic data: separate cumulative cash-flow totals from standalone Q3."
+        )
+        print(
+            quarter_case().to_string(
+                index=False, float_format=lambda x: f"{x:.2f}", na_rep="Withheld"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

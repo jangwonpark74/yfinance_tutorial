@@ -108,7 +108,8 @@
 10
 11
 12
-13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+13
+14</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">supplied</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">CLOCKS</span><span class="p">)</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">supplied</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">supplied</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">CLOCKS</span><span class="p">):</span>
@@ -118,8 +119,9 @@
     <span class="n">diff</span> <span class="o">=</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">]</span> <span class="o">-</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">]</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="n">epsActual</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">],</span> <span class="n">epsEstimate</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">],</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"EPS surprise"</span><span class="p">:</span> <span class="n">diff</span><span class="p">,</span> <span class="s2">"Surprise %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">diff</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">base</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)}</span>
+        <span class="n">epsActual</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">],</span>
+        <span class="n">epsEstimate</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">],</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"EPS surprise"</span><span class="p">:</span> <span class="n">diff</span><span class="p">,</span> <span class="s2">"Surprise %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">diff</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">base</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)},</span>
     <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:21:55+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -254,12 +256,29 @@
 86
 87
 88
-89</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Real</span>
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Real</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_earnings_history"</span><span class="p">,</span> <span class="s2">"EPS surprise in dollars and percent"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">CLOCKS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Consensus observed"</span><span class="p">,</span> <span class="s2">"Consensus available"</span><span class="p">,</span> <span class="s2">"Decision time"</span><span class="p">,</span> <span class="s2">"Release time"</span><span class="p">)</span>
@@ -275,35 +294,45 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">finite_eps</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
-    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">usable_eps</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Keep finite EPS and represent a missing column or invalid cell as unknown."""</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">,</span> <span class="s2">"epsEstimate"</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">fields</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">series</span><span class="p">:</span> <span class="n">series</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">finite_eps</span><span class="p">)))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fields</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">series</span><span class="p">:</span> <span class="n">series</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">finite_eps</span><span class="p">)))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+        <span class="nb">float</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">select_vintages</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Match each retrospective outcome to an estimate knowable before release."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Quarter"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected ISO quarter-end dates"</span><span class="p">)</span>
-    <span class="n">clocks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">lab</span><span class="o">.</span><span class="n">exchange_times</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"UTC"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CLOCKS</span><span class="p">})</span>
+    <span class="n">clocks</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">lab</span><span class="o">.</span><span class="n">exchange_times</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"UTC"</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CLOCKS</span><span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">clocks</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"all four archive clocks are required"</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">clocks</span><span class="p">[</span><span class="s2">"Consensus observed"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">clocks</span><span class="p">[</span><span class="s2">"Consensus available"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"consensus cannot be available before it was observed"</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">clocks</span><span class="p">[</span><span class="s2">"Decision time"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">clocks</span><span class="p">[</span><span class="s2">"Release time"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"decision must precede the release"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">clocks</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Quarter</span><span class="o">=</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Quarter"</span><span class="p">])</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span>
-        <span class="p">[</span><span class="s2">"Quarter"</span><span class="p">,</span> <span class="s2">"Consensus observed"</span><span class="p">,</span> <span class="s2">"Consensus available"</span><span class="p">]</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">clocks</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">Quarter</span><span class="o">=</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Quarter"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"Quarter"</span><span class="p">,</span> <span class="s2">"Consensus observed"</span><span class="p">,</span> <span class="s2">"Consensus available"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">any</span><span class="p">()</span>
+    <span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"duplicate consensus vintage"</span><span class="p">)</span>
     <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="n">usable_eps</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">quarter</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Quarter"</span><span class="p">):</span>
         <span class="n">timing</span> <span class="o">=</span> <span class="n">clocks</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">timing</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Decision time"</span><span class="p">,</span> <span class="s2">"Release time"</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">timing</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Decision time"</span><span class="p">,</span> <span class="s2">"Release time"</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">quarter</span><span class="si">}</span><span class="s2">: conflicting decision or release times"</span><span class="p">)</span>
         <span class="n">outcomes</span> <span class="o">=</span> <span class="n">group</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
@@ -312,7 +341,13 @@
         <span class="n">eligible</span> <span class="o">=</span> <span class="n">timing</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">timing</span><span class="p">[</span><span class="s2">"Consensus available"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">timing</span><span class="p">[</span><span class="s2">"Decision time"</span><span class="p">]]</span>
         <span class="n">selected</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">eligible</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-            <span class="n">selected</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"epsEstimate"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s2">"Consensus observed"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"Consensus available"</span><span class="p">:</span> <span class="kc">None</span><span class="p">})</span>
+            <span class="n">selected</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"epsEstimate"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+                    <span class="s2">"Consensus observed"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="s2">"Consensus available"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
             <span class="n">selected</span><span class="p">[</span><span class="s2">"Vintage status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"No consensus available by decision"</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">order</span> <span class="o">=</span> <span class="n">eligible</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Consensus observed"</span><span class="p">,</span> <span class="s2">"Consensus available"</span><span class="p">])</span>
@@ -336,8 +371,9 @@
     <span class="n">diff</span> <span class="o">=</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">]</span> <span class="o">-</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">]</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">]</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="n">epsActual</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">],</span> <span class="n">epsEstimate</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">],</span>
-        <span class="o">**</span><span class="p">{</span><span class="s2">"EPS surprise"</span><span class="p">:</span> <span class="n">diff</span><span class="p">,</span> <span class="s2">"Surprise %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">diff</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">base</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)}</span>
+        <span class="n">epsActual</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsActual"</span><span class="p">],</span>
+        <span class="n">epsEstimate</span><span class="o">=</span><span class="n">eps</span><span class="p">[</span><span class="s2">"epsEstimate"</span><span class="p">],</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"EPS surprise"</span><span class="p">:</span> <span class="n">diff</span><span class="p">,</span> <span class="s2">"Surprise %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">diff</span> <span class="o">/</span> <span class="n">base</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">base</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)},</span>
     <span class="p">)</span>
 
 

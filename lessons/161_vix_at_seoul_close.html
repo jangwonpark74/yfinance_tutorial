@@ -292,10 +292,32 @@
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
-4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">START</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">END</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-    <span class="n">us</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">captured_window</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)),</span> <span class="s1">'Close'</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)[</span><span class="s1">'Close'</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">us</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span></code></pre></div>
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">START</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">END</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span>
+    <span class="p">)</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">vol</span><span class="o">.</span><span class="n">captured_window</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)),</span> <span class="s2">"Close"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)[</span><span class="s2">"Close"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">us</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span></code></pre></div>
 <details><summary>Preview the input to <code>explore()</code> · 65 rows × 3 columns</summary>
 <p>These are the first 3 rows of the <a class="" href="../samples/161_vix_at_seoul_close.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
@@ -355,35 +377,97 @@
 27
 28
 29
-30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_us_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s1">'VKOSPI'</span><span class="p">,</span> <span class="s1">'^VIX'</span><span class="p">,</span> <span class="n">allow_empty</span><span class="o">=</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">,))</span>
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_us_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">"VKOSPI"</span><span class="p">,</span> <span class="s2">"^VIX"</span><span class="p">,</span> <span class="n">allow_empty</span><span class="o">=</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">,))</span>
     <span class="n">p</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">kr</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'VKOSPI pts'</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Seoul date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">us</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s1">'^VIX'</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'Last VIX pts'</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'US close date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span><span class="n">kr</span><span class="p">,</span> <span class="n">us</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s1">'Seoul date'</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s1">'US close date'</span><span class="p">,</span>
-                         <span class="n">direction</span><span class="o">=</span><span class="s1">'backward'</span><span class="p">,</span> <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">age</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'Seoul date'</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Age days'</span><span class="p">]</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'Int64'</span><span class="p">)</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'VKOSPI pts'</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'Last VIX pts'</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">)</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Status'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">age</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s1">'no prior VIX'</span><span class="p">,</span> <span class="s1">'stale VIX'</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="s1">'paired'</span><span class="p">)</span>
+    <span class="n">kr</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"VKOSPI"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"VKOSPI pts"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Seoul date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"^VIX"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Last VIX pts"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"US close date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
+        <span class="n">kr</span><span class="p">,</span>
+        <span class="n">us</span><span class="p">,</span>
+        <span class="n">left_on</span><span class="o">=</span><span class="s2">"Seoul date"</span><span class="p">,</span>
+        <span class="n">right_on</span><span class="o">=</span><span class="s2">"US close date"</span><span class="p">,</span>
+        <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span>
+        <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Seoul date"</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Age days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"VKOSPI pts"</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"Last VIX pts"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">age</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"no prior VIX"</span><span class="p">,</span> <span class="s2">"stale VIX"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="s2">"paired"</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">expected_us_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">dates</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Date'</span><span class="p">:</span> <span class="n">expected_us_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
-        <span class="n">scheduled</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Expected US session'</span><span class="p">)</span>
+        <span class="n">dates</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">expected_us_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">scheduled</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Expected US session"</span><span class="p">)</span>
         <span class="c1"># Ignore US quotes after the last Seoul comparison; they cannot enter a strict join.</span>
-        <span class="n">in_scope</span> <span class="o">=</span> <span class="n">us</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">us</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">scheduled</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                          <span class="o">&amp;</span> <span class="n">us</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">kr</span><span class="p">[</span><span class="s1">'Seoul date'</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="s1">'US close date'</span><span class="p">]</span>
+        <span class="n">in_scope</span> <span class="o">=</span> <span class="n">us</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="n">us</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">scheduled</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="o">&amp;</span> <span class="n">us</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">kr</span><span class="p">[</span><span class="s2">"Seoul date"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+            <span class="s2">"US close date"</span><span class="p">,</span>
+        <span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">in_scope</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">scheduled</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'observed VIX close outside supplied US session calendar'</span><span class="p">)</span>
-        <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span><span class="n">tape</span><span class="p">,</span> <span class="n">scheduled</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">left_on</span><span class="o">=</span><span class="s1">'Seoul date'</span><span class="p">,</span>
-                             <span class="n">right_on</span><span class="o">=</span><span class="s1">'Expected US session'</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s1">'backward'</span><span class="p">,</span>
-                             <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">expected</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'Expected US session'</span><span class="p">]</span>
-        <span class="n">unmatched</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">expected</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">])</span>
-        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">unmatched</span><span class="p">,</span> <span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">,</span> <span class="s1">'Status'</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s1">'missing scheduled VIX'</span><span class="p">]</span>
-        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expected</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">,</span> <span class="s1">'Status'</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s1">'no prior scheduled VIX'</span><span class="p">]</span>
-        <span class="n">tape</span><span class="p">[</span><span class="s1">'Expected US session'</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y-%m-</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Seoul date'</span><span class="p">,</span> <span class="s1">'US close date'</span><span class="p">):</span>
-        <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y-%m-</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observed VIX close outside supplied US session calendar"</span><span class="p">)</span>
+        <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
+            <span class="n">tape</span><span class="p">,</span>
+            <span class="n">scheduled</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+            <span class="n">left_on</span><span class="o">=</span><span class="s2">"Seoul date"</span><span class="p">,</span>
+            <span class="n">right_on</span><span class="o">=</span><span class="s2">"Expected US session"</span><span class="p">,</span>
+            <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span>
+            <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"Expected US session"</span><span class="p">]</span>
+        <span class="n">unmatched</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">expected</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">])</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">unmatched</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s2">"missing scheduled VIX"</span><span class="p">]</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expected</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="s2">"no prior scheduled VIX"</span><span class="p">,</span>
+        <span class="p">]</span>
+        <span class="n">tape</span><span class="p">[</span><span class="s2">"Expected US session"</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Seoul date"</span><span class="p">,</span> <span class="s2">"US close date"</span><span class="p">):</span>
+        <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">tape</span></code></pre></div><p><b>Coverage of this replay (63 rows):</b> paired: 62; no prior VIX: 1. A missing comparison is not zero.</p><p><a class="" href="../examples/volatility_input.py">Inspect source identifiers, dates and input checks</a></p><p>Method and data definitions: <a class="" href="https://kred.dev/en/series/KRVKOSPI">[25] KRED, published V-KOSPI 200 series (KRVKOSPI)</a> · <a class="" href="https://cdn.cboe.com/resources/indices/governance/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf">[24] Cboe, Cboe Volatility Index Methodology</a>.</p></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED KRED + YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T23:31:43+00:00</time>. First 6 of 63 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
@@ -508,56 +592,146 @@
 48
 49
 50
-51</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">volatility_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vol</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">volatility_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vol</span>
-
 <span class="n">DATA_PROVIDER</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">KRED_YAHOO</span>
-<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'Ticker.history + backward as-of join'</span><span class="p">,</span> <span class="s1">'VKOSPI minus the VIX close available in Seoul'</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Ticker.history + backward as-of join"</span><span class="p">,</span>
+    <span class="s2">"VKOSPI minus the VIX close available in Seoul"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
-    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">START</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">END</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-    <span class="n">us</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">captured_window</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)),</span> <span class="s1">'Close'</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)[</span><span class="s1">'Close'</span><span class="p">]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">us</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">START</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">vol</span><span class="o">.</span><span class="n">END</span><span class="p">,</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span>
+    <span class="p">)</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">vol</span><span class="o">.</span><span class="n">captured_window</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)),</span> <span class="s2">"Close"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)[</span><span class="s2">"Close"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">vol</span><span class="o">.</span><span class="n">vkospi</span><span class="p">(),</span> <span class="n">us</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_us_sessions</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s1">'VKOSPI'</span><span class="p">,</span> <span class="s1">'^VIX'</span><span class="p">,</span> <span class="n">allow_empty</span><span class="o">=</span><span class="p">(</span><span class="s1">'^VIX'</span><span class="p">,))</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">vol</span><span class="o">.</span><span class="n">levels</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="s2">"VKOSPI"</span><span class="p">,</span> <span class="s2">"^VIX"</span><span class="p">,</span> <span class="n">allow_empty</span><span class="o">=</span><span class="p">(</span><span class="s2">"^VIX"</span><span class="p">,))</span>
     <span class="n">p</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
-    <span class="n">kr</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s1">'VKOSPI'</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'VKOSPI pts'</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'Seoul date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">us</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s1">'^VIX'</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'Last VIX pts'</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s1">'US close date'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span><span class="n">kr</span><span class="p">,</span> <span class="n">us</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s1">'Seoul date'</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s1">'US close date'</span><span class="p">,</span>
-                         <span class="n">direction</span><span class="o">=</span><span class="s1">'backward'</span><span class="p">,</span> <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">age</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'Seoul date'</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Age days'</span><span class="p">]</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'Int64'</span><span class="p">)</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'VKOSPI pts'</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'Last VIX pts'</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">)</span>
-    <span class="n">tape</span><span class="p">[</span><span class="s1">'Status'</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">([</span><span class="n">age</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s1">'no prior VIX'</span><span class="p">,</span> <span class="s1">'stale VIX'</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="s1">'paired'</span><span class="p">)</span>
+    <span class="n">kr</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"VKOSPI"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"VKOSPI pts"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Seoul date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">p</span><span class="p">[</span><span class="s2">"^VIX"</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"Last VIX pts"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"US close date"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
+        <span class="n">kr</span><span class="p">,</span>
+        <span class="n">us</span><span class="p">,</span>
+        <span class="n">left_on</span><span class="o">=</span><span class="s2">"Seoul date"</span><span class="p">,</span>
+        <span class="n">right_on</span><span class="o">=</span><span class="s2">"US close date"</span><span class="p">,</span>
+        <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span>
+        <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">age</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"Seoul date"</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Age days"</span><span class="p">]</span> <span class="o">=</span> <span class="n">age</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"VKOSPI pts"</span><span class="p">]</span> <span class="o">-</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"Last VIX pts"</span><span class="p">])</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">tape</span><span class="p">[</span><span class="s2">"Status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">age</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="n">age</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"no prior VIX"</span><span class="p">,</span> <span class="s2">"stale VIX"</span><span class="p">],</span> <span class="n">default</span><span class="o">=</span><span class="s2">"paired"</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">expected_us_sessions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">dates</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'Date'</span><span class="p">:</span> <span class="n">expected_us_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
-        <span class="n">scheduled</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'Expected US session'</span><span class="p">)</span>
+        <span class="n">dates</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">expected_us_sessions</span><span class="p">}))</span><span class="o">.</span><span class="n">index</span>
+        <span class="n">scheduled</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Expected US session"</span><span class="p">)</span>
         <span class="c1"># Ignore US quotes after the last Seoul comparison; they cannot enter a strict join.</span>
-        <span class="n">in_scope</span> <span class="o">=</span> <span class="n">us</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">us</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">scheduled</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-                          <span class="o">&amp;</span> <span class="n">us</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">kr</span><span class="p">[</span><span class="s1">'Seoul date'</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="s1">'US close date'</span><span class="p">]</span>
+        <span class="n">in_scope</span> <span class="o">=</span> <span class="n">us</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+            <span class="n">us</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">]</span><span class="o">.</span><span class="n">ge</span><span class="p">(</span><span class="n">scheduled</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="o">&amp;</span> <span class="n">us</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">kr</span><span class="p">[</span><span class="s2">"Seoul date"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+            <span class="s2">"US close date"</span><span class="p">,</span>
+        <span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">in_scope</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">scheduled</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'observed VIX close outside supplied US session calendar'</span><span class="p">)</span>
-        <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span><span class="n">tape</span><span class="p">,</span> <span class="n">scheduled</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">left_on</span><span class="o">=</span><span class="s1">'Seoul date'</span><span class="p">,</span>
-                             <span class="n">right_on</span><span class="o">=</span><span class="s1">'Expected US session'</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s1">'backward'</span><span class="p">,</span>
-                             <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">expected</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="s1">'Expected US session'</span><span class="p">]</span>
-        <span class="n">unmatched</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">expected</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s1">'US close date'</span><span class="p">])</span>
-        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">unmatched</span><span class="p">,</span> <span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">,</span> <span class="s1">'Status'</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s1">'missing scheduled VIX'</span><span class="p">]</span>
-        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expected</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="p">[</span><span class="s1">'Gap pts'</span><span class="p">,</span> <span class="s1">'Status'</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s1">'no prior scheduled VIX'</span><span class="p">]</span>
-        <span class="n">tape</span><span class="p">[</span><span class="s1">'Expected US session'</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y-%m-</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Seoul date'</span><span class="p">,</span> <span class="s1">'US close date'</span><span class="p">):</span>
-        <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y-%m-</span><span class="si">%d</span><span class="s1">'</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"observed VIX close outside supplied US session calendar"</span><span class="p">)</span>
+        <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
+            <span class="n">tape</span><span class="p">,</span>
+            <span class="n">scheduled</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+            <span class="n">left_on</span><span class="o">=</span><span class="s2">"Seoul date"</span><span class="p">,</span>
+            <span class="n">right_on</span><span class="o">=</span><span class="s2">"Expected US session"</span><span class="p">,</span>
+            <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span>
+            <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"Expected US session"</span><span class="p">]</span>
+        <span class="n">unmatched</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">expected</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="n">tape</span><span class="p">[</span><span class="s2">"US close date"</span><span class="p">])</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">unmatched</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="s2">"missing scheduled VIX"</span><span class="p">]</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">expected</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="p">[</span><span class="s2">"Gap pts"</span><span class="p">,</span> <span class="s2">"Status"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="s2">"no prior scheduled VIX"</span><span class="p">,</span>
+        <span class="p">]</span>
+        <span class="n">tape</span><span class="p">[</span><span class="s2">"Expected US session"</span><span class="p">]</span> <span class="o">=</span> <span class="n">expected</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Seoul date"</span><span class="p">,</span> <span class="s2">"US close date"</span><span class="p">):</span>
+        <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="n">col</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">tape</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">DATA_PROVIDER</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Raise only the US VIX on a date traded by both markets. Can that change the comparison for the same Seoul close? Now delete a US observation before a long weekend and inspect the age. With an independent expected_us_sessions list, compare a missing US quote with a scheduled US closure.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This compares two option-implied levels on different equity baskets and at different times. The difference is not a hedge ratio, arbitrage spread or proof that one market causes the other to move.</p></section></div>

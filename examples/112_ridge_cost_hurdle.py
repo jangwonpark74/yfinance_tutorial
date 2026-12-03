@@ -33,12 +33,12 @@ close to decide.
 
 import sys
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Ridge regression", "SPY dated trade ledger", 3)
 TERMS = {
@@ -66,7 +66,9 @@ def explore(frame):
 def fee_case():
     """Hold the forecast fixed; vary the quoted fee and the scenario settlement fee."""
     forecast = 20.0
-    day = pd.DataFrame({"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [100.2]})
+    day = pd.DataFrame(
+        {"Signal close USD": [100.0], "Open USD": [100.0], "Close USD": [100.2]}
+    )
     rows = []
     for scenario, quoted, charged in (
         ("Base fees", tr.FEE_BP, tr.FEE_BP),
@@ -76,22 +78,26 @@ def fee_case():
         hurdle = tr.fee_hurdle(quoted)
         order = forecast > hurdle
         ticket = tr.account(day, [order], fee_bp=charged).iloc[0]
-        rows.append({
-            "Scenario": scenario,
-            "Quoted bp/side": quoted,
-            "Charged bp/side": charged,
-            SCORE: forecast,
-            "Hurdle bp": hurdle,
-            "Order": "Yes" if order else "No",
-            "Shares": int(ticket["Shares"]),
-            **{key: ticket[key] for key in ("Gross USD", "Costs USD", "Net USD")},
-        })
+        rows.append(
+            {
+                "Scenario": scenario,
+                "Quoted bp/side": quoted,
+                "Charged bp/side": charged,
+                SCORE: forecast,
+                "Hurdle bp": hurdle,
+                "Order": "Yes" if order else "No",
+                "Shares": int(ticket["Shares"]),
+                **{key: ticket[key] for key in ("Gross USD", "Costs USD", "Net USD")},
+            }
+        )
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--fee-case"]:
-        print("Original synthetic teaching data | same forecast and same open-to-close path")
+        print(
+            "Original synthetic teaching data | same forecast and same open-to-close path"
+        )
         print(fee_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
     else:
         lab.run(__file__, fetch, explore)

@@ -41,62 +41,87 @@ at the tie. Re-rank losses at proposed allocations instead of carrying over the 
 tail weights. Equal sharing at the cutoff gives a reproducible attribution, not a unique
 way to assign risk when scenarios tie.
 """
+
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import quant_input as q
 import tail_risk as risk
 
-CAPABILITY = ('yf.download + historical ES attribution', 'Asset contributions on common portfolio tail dates', 3)
+CAPABILITY = (
+    "yf.download + historical ES attribution",
+    "Asset contributions on common portfolio tail dates",
+    3,
+)
 
 
 def fetch():
-    return q.adjusted('SPY', 'TLT')
+    return q.adjusted("SPY", "TLT")
 
 
 def attribute(losses):
     var, es, mass = risk.empirical_tail(losses @ risk.WEIGHTS)
-    conditional = losses.T @ mass  # average signed loss per sleeve on PORTFOLIO tail days
+    conditional = (
+        losses.T @ mass
+    )  # average signed loss per sleeve on PORTFOLIO tail days
     standalone = losses.apply(lambda asset: risk.empirical_tail(asset)[1])
-    return q.by_asset({'Weight %': 100 * risk.WEIGHTS, 'Loss in portfolio tail %': conditional,
-                       'Component ES pp': risk.WEIGHTS * conditional,
-                       'Weighted standalone pp': risk.WEIGHTS * standalone,
-                       'Portfolio VaR %': var, 'Portfolio ES %': es})
+    return q.by_asset(
+        {
+            "Weight %": 100 * risk.WEIGHTS,
+            "Loss in portfolio tail %": conditional,
+            "Component ES pp": risk.WEIGHTS * conditional,
+            "Weighted standalone pp": risk.WEIGHTS * standalone,
+            "Portfolio VaR %": var,
+            "Portfolio ES %": es,
+        }
+    )
 
 
 def reweight_case():
     """Trace the same fictional scenarios across a tied portfolio loss cutoff."""
-    losses = pd.DataFrame({'SPY': [10., 0.] + [0.] * 18,
-                           'TLT': [0., 15.] + [0.] * 18})
+    losses = pd.DataFrame(
+        {"SPY": [10.0, 0.0] + [0.0] * 18, "TLT": [0.0, 15.0] + [0.0] * 18}
+    )
     base = risk.WEIGHTS
     rows = []
-    for name, shift in [('More TLT', -0.01), ('Baseline', 0.), ('More SPY', 0.01)]:
-        weights = base + pd.Series({'SPY': shift, 'TLT': -shift})
+    for name, shift in [("More TLT", -0.01), ("Baseline", 0.0), ("More SPY", 0.01)]:
+        weights = base + pd.Series({"SPY": shift, "TLT": -shift})
         portfolio = losses @ weights
         _, es, mass = risk.empirical_tail(portfolio)
         contributions = weights * (losses.T @ mass)
-        rows.append({'Allocation': name, 'SPY weight %': 100 * weights.SPY,
-                     'SPY-only tail weight %': 100 * mass[0],
-                     'TLT-only tail weight %': 100 * mass[1],
-                     'SPY component pp': contributions.SPY, 'TLT component pp': contributions.TLT,
-                     'Portfolio ES %': es})
+        rows.append(
+            {
+                "Allocation": name,
+                "SPY weight %": 100 * weights.SPY,
+                "SPY-only tail weight %": 100 * mass[0],
+                "TLT-only tail weight %": 100 * mass[1],
+                "SPY component pp": contributions.SPY,
+                "TLT component pp": contributions.TLT,
+                "Portfolio ES %": es,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def explore(frame, *, expected_sessions=None):
     losses = risk.asset_losses(frame, expected_sessions=expected_sessions)
     first = risk.evaluation_dates(losses.index)[0]
-    history = losses.iloc[first - risk.WINDOW:first]
-    return attribute(history).assign(**{'Window start': history.index[0], 'As of': history.index[-1],
-                                        'Outcome date': losses.index[first], 'Scenarios': len(history),
-                                        'Tail mass (days)': len(history) * risk.ALPHA})
+    history = losses.iloc[first - risk.WINDOW : first]
+    return attribute(history).assign(
+        **{
+            "Window start": history.index[0],
+            "As of": history.index[-1],
+            "Outcome date": losses.index[first],
+            "Scenarios": len(history),
+            "Tail mass (days)": len(history) * risk.ALPHA,
+        }
+    )
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--reweight-case']:
-        print('Original synthetic teaching data | equal scenarios, same 5% tail mass')
-        print(reweight_case().to_string(index=False, float_format='{:.2f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--reweight-case"]:
+        print("Original synthetic teaching data | equal scenarios, same 5% tail mass")
+        print(reweight_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

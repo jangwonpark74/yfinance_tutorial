@@ -1,11 +1,10 @@
 """Feature dates, outcome dates and time-ordered splits for the financial ML labs."""
 
 import pandas as pd
+import quant_input as q
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
-import quant_input as q
 
 FEATURES = ["SPY 1d %", "SPY 5d %", "SPY 20d vol %", "TLT 5d %"]
 TARGET = "Next SPY %"

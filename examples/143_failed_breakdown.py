@@ -36,9 +36,8 @@ makes use of the following open to decide whether the prior close qualified.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -74,21 +73,44 @@ def reclaim_case():
         ("Reclaims, fills", 98, 100, 101),
         ("Reclaims, gaps above", 98, 100, 103),
     ):
-        bars = pd.DataFrame({
-            "Date": dates, "Ticker": "DEMO", "Open": [101] * 11 + [opening],
-            "High": [104] * 12, "Low": [100] * 10 + [low, 100],
-            "Close": [101] * 10 + [close, 102], "Adj Close": [101] * 10 + [close, 102],
-            "Volume": 1000,
-        })
+        bars = pd.DataFrame(
+            {
+                "Date": dates,
+                "Ticker": "DEMO",
+                "Open": [101] * 11 + [opening],
+                "High": [104] * 12,
+                "Low": [100] * 10 + [low, 100],
+                "Close": [101] * 10 + [close, 102],
+                "Adj Close": [101] * 10 + [close, 102],
+                "Volume": 1000,
+            }
+        )
         ticket = explore(bars).iloc[-1]
-        rows.append({"Case": case, **ticket[["Prior floor USD", SCORE, "Reclaim USD", "Rule state",
-                                            "Limit USD", "Open USD", "Requested", "Shares"]].to_dict()})
+        rows.append(
+            {
+                "Case": case,
+                **ticket[
+                    [
+                        "Prior floor USD",
+                        SCORE,
+                        "Reclaim USD",
+                        "Rule state",
+                        "Limit USD",
+                        "Open USD",
+                        "Requested",
+                        "Shares",
+                    ]
+                ].to_dict(),
+            }
+        )
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--reclaim-case"]:
-        print("Original synthetic teaching data | prior floor fixed; independent accounts")
+        print(
+            "Original synthetic teaching data | prior floor fixed; independent accounts"
+        )
         print(reclaim_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

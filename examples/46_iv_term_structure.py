@@ -56,9 +56,9 @@ time scaling to a Cboe volatility index, not a single option.
 import sys
 from itertools import combinations
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 from chain_input import iv_percentages, near_strikes, numeric_field
 
 CAPABILITY = ("option_chain × expirations", "Listed near-spot IV term structure", 2)
@@ -66,17 +66,28 @@ CAPABILITY = ("option_chain × expirations", "Listed near-spot IV term structure
 
 def choose_expiries(days):
     """Assign the 7- and 30-day targets to strictly increasing positive maturities."""
-    future = sorted((expiry for expiry, d in days.items() if d > 0),
-                    key=lambda expiry: (days[expiry], expiry))
-    pairs = [(short, long) for short, long in combinations(future, 2)
-             if days[short] < days[long]]
+    future = sorted(
+        (expiry for expiry, d in days.items() if d > 0),
+        key=lambda expiry: (days[expiry], expiry),
+    )
+    pairs = [
+        (short, long)
+        for short, long in combinations(future, 2)
+        if days[short] < days[long]
+    ]
     if not pairs:
         raise ValueError("need two distinct future maturities")
 
     def objective(pair):
         short, long = pair
         short_error = abs(days[short] - 7)
-        return short_error + abs(days[long] - 30), short_error, days[short], days[long], pair
+        return (
+            short_error + abs(days[long] - 30),
+            short_error,
+            days[short],
+            days[long],
+            pair,
+        )
 
     return min(pairs, key=objective)
 
@@ -99,9 +110,15 @@ def validate_maturities(frame):
     maturities = frame[["Expiry", "Days", "Target"]].drop_duplicates().copy()
     days = lab.whole_counts(maturities["Days"])
     targets = lab.whole_counts(maturities["Target"])
-    if (maturities.empty or not lab.valid_session_dates(maturities["Expiry"]).all()
-            or not days.gt(0).all() or not targets.isin([7, 30]).all()):
-        raise ValueError("need real expiry dates, positive whole days and 7/30-day targets")
+    if (
+        maturities.empty
+        or not lab.valid_session_dates(maturities["Expiry"]).all()
+        or not days.gt(0).all()
+        or not targets.isin([7, 30]).all()
+    ):
+        raise ValueError(
+            "need real expiry dates, positive whole days and 7/30-day targets"
+        )
     maturities["Target"] = targets
     maturities = maturities.sort_values("Expiry")
     if not maturities["Expiry"].is_unique or not maturities["Target"].is_unique:
@@ -109,8 +126,10 @@ def validate_maturities(frame):
     if not maturities["Target"].is_monotonic_increasing:
         raise ValueError("the short target must expire before the long target")
     expiries = pd.to_datetime(maturities["Expiry"], format="%Y-%m-%d")
-    references = [expiry.toordinal() - int(day)
-                  for expiry, day in zip(expiries, days.loc[maturities.index], strict=True)]
+    references = [
+        expiry.toordinal() - int(day)
+        for expiry, day in zip(expiries, days.loc[maturities.index], strict=True)
+    ]
     if min(references) <= 0 or len(set(references)) != 1:
         raise ValueError("maturities must share a calendar reference date")
 
@@ -132,17 +151,34 @@ def explore(frame):
         calls = calls.loc[calls["strike"].notna()]
         if calls.empty:
             raise ValueError(f"no eligible listed call strike for {expiry}")
-        ordered = calls.assign(distance=(calls["strike"] - spot).abs()).sort_values(["distance", "strike"])
+        ordered = calls.assign(distance=(calls["strike"] - spot).abs()).sort_values(
+            ["distance", "strike"]
+        )
         selected = ordered.loc[ordered["strike"].eq(ordered["strike"].iloc[0])]
         if len(selected) != 1:
             raise ValueError(f"duplicate call at the chosen strike for {expiry}")
         chosen.append(selected)
     calls = pd.concat(chosen, ignore_index=True)
     calls["Strike vs spot %"] = 100 * (calls["strike"] / calls["Spot"] - 1)
-    calls["Call IV %"], calls["Screened IV %"] = iv_percentages(calls["impliedVolatility"])
-    return calls[
-        ["Target", "Days", "Expiry", "Spot", "strike", "Strike vs spot %", "Call IV %", "Screened IV %"]
-    ].sort_values(["Days", "Expiry"]).reset_index(drop=True)
+    calls["Call IV %"], calls["Screened IV %"] = iv_percentages(
+        calls["impliedVolatility"]
+    )
+    return (
+        calls[
+            [
+                "Target",
+                "Days",
+                "Expiry",
+                "Spot",
+                "strike",
+                "Strike vs spot %",
+                "Call IV %",
+                "Screened IV %",
+            ]
+        ]
+        .sort_values(["Days", "Expiry"])
+        .reset_index(drop=True)
+    )
 
 
 def horizon_case():
@@ -150,12 +186,14 @@ def horizon_case():
     days = pd.Series([7, 30])
     iv = pd.Series([0.30, 0.20])
     variance = iv.pow(2) * days / 365
-    return pd.DataFrame({
-        "Calendar days": days,
-        "Annualized IV %": 100 * iv,
-        "Cumulative variance (decimal squared)": variance,
-        "Horizon move scale %": 100 * variance.pow(0.5),
-    })
+    return pd.DataFrame(
+        {
+            "Calendar days": days,
+            "Annualized IV %": 100 * iv,
+            "Cumulative variance (decimal squared)": variance,
+            "Horizon move scale %": 100 * variance.pow(0.5),
+        }
+    )
 
 
 if __name__ == "__main__":

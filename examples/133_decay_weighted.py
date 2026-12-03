@@ -47,12 +47,12 @@ experimental control, not a recommendation to change the default model.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Ridge
-import lab
 import trade_replay as tr
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = ("yf.download + Exponential forgetting", "AAPL dated trade ledger", 3)
 TERMS = {
@@ -75,7 +75,9 @@ def decay_weights(count, half_life):
 
 def weighted_forecast(inputs, outcomes, features, weights, *, alpha):
     scale = StandardScaler().fit(inputs, sample_weight=weights)
-    model = Ridge(alpha=alpha).fit(scale.transform(inputs), outcomes, sample_weight=weights)
+    model = Ridge(alpha=alpha).fit(
+        scale.transform(inputs), outcomes, sample_weight=weights
+    )
     return model.predict(scale.transform(features))
 
 
@@ -97,10 +99,14 @@ def weight_scale_case():
         ("Quarter weights and alpha", 0.25, ALPHA * 0.25),
     ):
         weights = np.full(len(inputs), weight)
-        bp, = weighted_forecast(inputs, outcomes, query, weights, alpha=alpha)
+        (bp,) = weighted_forecast(inputs, outcomes, query, weights, alpha=alpha)
         total = weights.sum()
         rows.append((case, total, alpha, alpha / total, bp, bp > tr.HURDLE))
-    return pd.DataFrame(rows, columns=["Case", "Total weight", "Alpha", "Alpha per weight", SCORE, "Order"])
+    return pd.DataFrame(
+        rows,
+        columns=["Case", "Total weight", "Alpha", "Alpha per weight", SCORE, "Order"],
+    )
+
 
 def explore(frame):
     return tr.replay(frame, decide, SCORE, refit=63)
@@ -108,7 +114,9 @@ def explore(frame):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--weight-scale-case"]:
-        print(f"Original synthetic teaching data | unchanged relative weights | hurdle {tr.HURDLE:.3f} bp")
+        print(
+            f"Original synthetic teaching data | unchanged relative weights | hurdle {tr.HURDLE:.3f} bp"
+        )
         print(weight_scale_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

@@ -37,8 +37,8 @@ computing any returns. The saved replay without a calendar checks observed
 rows only; it cannot verify that a whole session is present.
 """
 
-import numpy as np
 import lab
+import numpy as np
 import quant_input as q
 
 CAPABILITY = (

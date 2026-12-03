@@ -429,11 +429,32 @@
 89
 90
 91
-92</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -478,12 +499,14 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">sector_fixture</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Invented point-in-time membership and scores, with matched forward labels."""</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Asset"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A1"</span><span class="p">,</span> <span class="s2">"A2"</span><span class="p">,</span> <span class="s2">"A3"</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">,</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"B3"</span><span class="p">],</span>
-        <span class="s2">"Sector"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Sector A"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Sector B"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
-        <span class="s2">"Score"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
-        <span class="s2">"Forward %"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Asset"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A1"</span><span class="p">,</span> <span class="s2">"A2"</span><span class="p">,</span> <span class="s2">"A3"</span><span class="p">,</span> <span class="s2">"B1"</span><span class="p">,</span> <span class="s2">"B2"</span><span class="p">,</span> <span class="s2">"B3"</span><span class="p">],</span>
+            <span class="s2">"Sector"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Sector A"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"Sector B"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="s2">"Score"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+            <span class="s2">"Forward %"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">sector_audit</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
@@ -504,21 +527,40 @@
             <span class="n">status</span> <span class="o">=</span> <span class="s2">"Reported"</span>
         <span class="n">spread</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">score</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">spread</span> <span class="o">=</span> <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">max</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">min</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s2">"Scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span> <span class="s2">"Paired names"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="s2">"Rank IC"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span>
-                <span class="s2">"Top less bottom pp"</span><span class="p">:</span> <span class="n">spread</span><span class="p">,</span> <span class="s2">"IC status"</span><span class="p">:</span> <span class="n">status</span><span class="p">}</span>
+            <span class="n">spread</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">max</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+                <span class="o">-</span> <span class="n">forward</span><span class="p">[</span><span class="n">score</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">score</span><span class="o">.</span><span class="n">min</span><span class="p">())]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"Scope"</span><span class="p">:</span> <span class="n">scope</span><span class="p">,</span>
+            <span class="s2">"Paired names"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span>
+            <span class="s2">"Rank IC"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span>
+            <span class="s2">"Top less bottom pp"</span><span class="p">:</span> <span class="n">spread</span><span class="p">,</span>
+            <span class="s2">"IC status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+        <span class="p">}</span>
 
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="n">measure</span><span class="p">(</span><span class="s2">"Pooled"</span><span class="p">,</span> <span class="n">frame</span><span class="p">),</span>
-        <span class="o">*</span><span class="p">(</span><span class="n">measure</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Sector"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
-    <span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">measure</span><span class="p">(</span><span class="s2">"Pooled"</span><span class="p">,</span> <span class="n">frame</span><span class="p">),</span>
+            <span class="o">*</span><span class="p">(</span>
+                <span class="n">measure</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">frame</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"Sector"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">),</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--sector-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Frozen labels and scores: 2025-03-03 close; entry 2025-03-04; exit 2025-03-11."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">sector_audit</span><span class="p">(</span><span class="n">sector_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Frozen labels and scores: 2025-03-03 close; entry 2025-03-04; exit 2025-03-11."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">sector_audit</span><span class="p">(</span><span class="n">sector_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the valid forward ranking with an intentionally early-start label. Can using the signal close flip the IC sign?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

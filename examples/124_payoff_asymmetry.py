@@ -43,13 +43,13 @@ realized fills or evidence that the payoff averages are stable.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Payoff asymmetry", "AAPL dated trade ledger", 3)
 TERMS = {
@@ -70,7 +70,9 @@ def expected_gross_bp(up_probability, up_mean_bp, nonup_mean_bp):
 def decide(train, features):
     outcomes = train[tr.Y]
     if not np.isfinite(outcomes.to_numpy(dtype=float, na_value=np.nan)).all():
-        raise ValueError("payoff fit needs finite training returns before sign labeling")
+        raise ValueError(
+            "payoff fit needs finite training returns before sign labeling"
+        )
     up = outcomes.gt(0)
     if up.nunique() != 2:
         raise ValueError("payoff fit needs both up and non-up training outcomes")
@@ -91,14 +93,28 @@ def payoff_case():
     for name, up_mean in (("Original gain", 40), ("Half gain", 20)):
         gross = expected_gross_bp(p, up_mean, nonup_mean)
         cutoff = (tr.HURDLE - nonup_mean) / (up_mean - nonup_mean)
-        rows.append((name, 100 * p, up_mean, nonup_mean, 100 * cutoff, gross, gross > tr.HURDLE))
-    return pd.DataFrame(rows, columns=["Case", "Up probability %", "Mean up bp", "Mean non-up bp",
-                                      "Break-even probability %", "Expected gross bp", "Order"])
+        rows.append(
+            (name, 100 * p, up_mean, nonup_mean, 100 * cutoff, gross, gross > tr.HURDLE)
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Up probability %",
+            "Mean up bp",
+            "Mean non-up bp",
+            "Break-even probability %",
+            "Expected gross bp",
+            "Order",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--payoff-case"]:
-        print(f"Original synthetic teaching data | strict gross hurdle {tr.HURDLE:.3f} bp")
+        print(
+            f"Original synthetic teaching data | strict gross hurdle {tr.HURDLE:.3f} bp"
+        )
         print(payoff_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

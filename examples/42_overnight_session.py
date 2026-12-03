@@ -47,11 +47,15 @@ https://www.investor.gov/introduction-investing/general-resources/news-alerts/al
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
-CAPABILITY = ("history + return decomposition", "Dated close-to-open and session legs", 2)
+CAPABILITY = (
+    "history + return decomposition",
+    "Dated close-to-open and session legs",
+    2,
+)
 
 
 def fetch():
@@ -67,7 +71,9 @@ def explore(frame, expected_sessions=None):
     result = frame[["Date"]].assign(
         **{
             "From close date": frame["Date"].shift(),
-            "Calendar days": pd.to_datetime(frame["Date"]).diff().dt.days.astype("Int64"),
+            "Calendar days": pd.to_datetime(frame["Date"])
+            .diff()
+            .dt.days.astype("Int64"),
             "Close to open %": (gap - 1) * 100,
             "Session %": (session - 1) * 100,
             "Compounded %": (gap * session - 1) * 100,
@@ -81,7 +87,9 @@ def explore(frame, expected_sessions=None):
             raise ValueError("observed bar lies outside the supplied session schedule")
         skipped = positions.diff().sub(1).astype("Int64")
         result["Skipped scheduled sessions"] = skipped
-        result["Overnight on consecutive sessions %"] = result["Close to open %"].where(skipped.eq(0))
+        result["Overnight on consecutive sessions %"] = result["Close to open %"].where(
+            skipped.eq(0)
+        )
     return result.tail(6)
 
 
@@ -130,18 +138,30 @@ def stop_case():
     rows = []
     for name, limit in (("Stop-market", None), ("Stop-limit", 9_700)):
         trigger, fills, remaining, realized, unrealized = replay_stop(
-            tape, shares=shares, cost=cost, stop=stop, limit=limit, close=close,
+            tape,
+            shares=shares,
+            cost=cost,
+            stop=stop,
+            limit=limit,
+            close=close,
         )
-        rows.append({
-            "Order": name,
-            "Trigger": f"{trigger[0]} @ ${trigger[1] / 100:.2f}",
-            "Fills": ", ".join(f"{time} @ ${price / 100:.2f}" for time, price, _ in fills) or "None",
-            "Sold": shares - remaining,
-            "Held": remaining,
-            "Realized $": realized / 100,
-            "Unrealized $": unrealized / 100,
-        })
-    print(f"Illustrative P&L at the stop: ${(stop - cost) * shares / 100:,.2f} (not a loss cap)")
+        rows.append(
+            {
+                "Order": name,
+                "Trigger": f"{trigger[0]} @ ${trigger[1] / 100:.2f}",
+                "Fills": ", ".join(
+                    f"{time} @ ${price / 100:.2f}" for time, price, _ in fills
+                )
+                or "None",
+                "Sold": shares - remaining,
+                "Held": remaining,
+                "Realized $": realized / 100,
+                "Unrealized $": unrealized / 100,
+            }
+        )
+    print(
+        f"Illustrative P&L at the stop: ${(stop - cost) * shares / 100:,.2f} (not a loss cap)"
+    )
     print(f"Opening mark: ${(tape[0][2] - cost) * shares / 100:,.2f} (not a fill)")
     print(pd.DataFrame(rows).to_string(index=False, float_format=lambda x: f"{x:.2f}"))
 

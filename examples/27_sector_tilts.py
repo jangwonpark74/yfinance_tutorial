@@ -56,9 +56,9 @@ https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-repo
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("funds_data.sector_weightings", "Sector tilts in percentage points", 2)
 
@@ -75,17 +75,21 @@ def explore(frame):
     weights = frame.reindex(columns=["SPY", "QQQ"])
     spy = numeric_weights(weights["SPY"])
     qqq = numeric_weights(weights["QQQ"])
-    rows = frame.drop(columns=["SPY", "QQQ"], errors="ignore").assign(**{
-        "SPY %": spy * 100,
-        "QQQ %": qqq * 100,
-        "Tilt pp": (qqq - spy) * 100,
-    })
+    rows = frame.drop(columns=["SPY", "QQQ"], errors="ignore").assign(
+        **{
+            "SPY %": spy * 100,
+            "QQQ %": qqq * 100,
+            "Tilt pp": (qqq - spy) * 100,
+        }
+    )
     return rows.sort_values("Tilt pp", ascending=False)
 
 
 def numeric_weights(raw):
     """Keep only usable long-only fund weights in fractional units."""
-    fractions = pd.to_numeric(raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce").astype(float)
+    fractions = pd.to_numeric(
+        raw.mask(raw.map(pd.api.types.is_bool)), errors="coerce"
+    ).astype(float)
     return fractions.where(fractions.between(0, 1))
 
 
@@ -99,14 +103,18 @@ def allocation_case():
         fund, benchmark = fund_weights @ returns, benchmark_weights @ returns
         tilts = fund_weights - benchmark_weights
         effects = tilts * (returns - benchmark)
-        rows.append({
-            "Case": name, "Tech tilt pp": 100 * tilts["Technology"],
-            "Fund %": 100 * fund, "Benchmark %": 100 * benchmark,
-            "Tech allocation pp": 100 * effects["Technology"],
-            "Other allocation pp": 100 * effects["Other"],
-            "Total allocation pp": 100 * effects.sum(),
-            "Active return pp": 100 * (fund - benchmark),
-        })
+        rows.append(
+            {
+                "Case": name,
+                "Tech tilt pp": 100 * tilts["Technology"],
+                "Fund %": 100 * fund,
+                "Benchmark %": 100 * benchmark,
+                "Tech allocation pp": 100 * effects["Technology"],
+                "Other allocation pp": 100 * effects["Other"],
+                "Total allocation pp": 100 * effects.sum(),
+                "Active return pp": 100 * (fund - benchmark),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -122,14 +130,16 @@ def reporting_case():
     fund = contributions.sum(axis=1)
     benchmark = sector_returns @ benchmark_weights
     effects = sector_returns.sub(benchmark, axis=0) * (fund_weights - benchmark_weights)
-    rows = pd.DataFrame({
-        "Fund %": fund * 100,
-        "Benchmark %": benchmark * 100,
-        "Tech absolute contribution pp": contributions["Technology"] * 100,
-        "Tech allocation pp": effects["Technology"] * 100,
-        "Other allocation pp": effects["Other"] * 100,
-        "Active return pp": (fund - benchmark) * 100,
-    }).reset_index()
+    rows = pd.DataFrame(
+        {
+            "Fund %": fund * 100,
+            "Benchmark %": benchmark * 100,
+            "Tech absolute contribution pp": contributions["Technology"] * 100,
+            "Tech allocation pp": effects["Technology"] * 100,
+            "Other allocation pp": effects["Other"] * 100,
+            "Active return pp": (fund - benchmark) * 100,
+        }
+    ).reset_index()
     fund_end = 100 * (1 + fund).prod()
     benchmark_end = 100 * (1 + benchmark).prod()
     return rows, fund_end, benchmark_end

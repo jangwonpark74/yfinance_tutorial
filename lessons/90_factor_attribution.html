@@ -141,10 +141,14 @@
 15
 16
 17
-18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+18
+19
+20</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">factors</span> <span class="o">=</span> <span class="n">r</span><span class="p">[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">]]</span>
-    <span class="n">alternative</span> <span class="o">=</span> <span class="n">factors</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">SPY</span><span class="o">=</span><span class="n">factors</span><span class="o">.</span><span class="n">SPY</span> <span class="o">-</span> <span class="n">factors</span><span class="o">.</span><span class="n">TLT</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="s2">"SPY minus TLT"</span><span class="p">})</span>
+    <span class="n">alternative</span> <span class="o">=</span> <span class="n">factors</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">SPY</span><span class="o">=</span><span class="n">factors</span><span class="o">.</span><span class="n">SPY</span> <span class="o">-</span> <span class="n">factors</span><span class="o">.</span><span class="n">TLT</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="s2">"SPY minus TLT"</span><span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">coef</span><span class="p">,</span> <span class="n">parts</span><span class="p">,</span> <span class="n">predicted</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span><span class="p">)</span>
     <span class="n">alt_coef</span><span class="p">,</span> <span class="n">alt_parts</span><span class="p">,</span> <span class="n">alt_predicted</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">alternative</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
@@ -297,11 +301,22 @@
 76
 77
 78
-79</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -323,7 +338,9 @@
         <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">factors</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
         <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">response</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
     <span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need finite factor and response returns on the same unique dates"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need finite factor and response returns on the same unique dates"</span>
+        <span class="p">)</span>
     <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">factors</span><span class="p">)),</span> <span class="n">factors</span><span class="p">])</span>
     <span class="n">coef</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">rank</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">lstsq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">response</span><span class="p">,</span> <span class="n">rcond</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">rank</span> <span class="o">&lt;</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
@@ -334,7 +351,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">factors</span> <span class="o">=</span> <span class="n">r</span><span class="p">[[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">]]</span>
-    <span class="n">alternative</span> <span class="o">=</span> <span class="n">factors</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">SPY</span><span class="o">=</span><span class="n">factors</span><span class="o">.</span><span class="n">SPY</span> <span class="o">-</span> <span class="n">factors</span><span class="o">.</span><span class="n">TLT</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="s2">"SPY minus TLT"</span><span class="p">})</span>
+    <span class="n">alternative</span> <span class="o">=</span> <span class="n">factors</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">SPY</span><span class="o">=</span><span class="n">factors</span><span class="o">.</span><span class="n">SPY</span> <span class="o">-</span> <span class="n">factors</span><span class="o">.</span><span class="n">TLT</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"SPY"</span><span class="p">:</span> <span class="s2">"SPY minus TLT"</span><span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">coef</span><span class="p">,</span> <span class="n">parts</span><span class="p">,</span> <span class="n">predicted</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span><span class="p">)</span>
     <span class="n">alt_coef</span><span class="p">,</span> <span class="n">alt_parts</span><span class="p">,</span> <span class="n">alt_predicted</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">alternative</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
@@ -353,18 +372,23 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">compounding_case</span><span class="p">():</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-03-03"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-    <span class="n">factors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"A"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">16</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
-        <span class="s2">"B"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">32</span><span class="p">,</span>
-        <span class="s2">"C"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
-    <span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
+    <span class="n">factors</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"A"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">16</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
+            <span class="s2">"B"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">32</span><span class="p">,</span>
+            <span class="s2">"C"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">64</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.20</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">dates</span><span class="p">)</span>
     <span class="n">coefficients</span><span class="p">,</span> <span class="n">parts</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">fit_factors</span><span class="p">(</span><span class="n">factors</span><span class="p">,</span> <span class="n">response</span><span class="p">)</span>
-    <span class="n">attribution</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Term"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Intercept"</span><span class="p">,</span> <span class="o">*</span><span class="n">factors</span><span class="o">.</span><span class="n">columns</span><span class="p">],</span>
-        <span class="s2">"Coefficient"</span><span class="p">:</span> <span class="n">coefficients</span><span class="p">,</span>
-        <span class="s2">"Mean contribution bp"</span><span class="p">:</span> <span class="n">parts</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="n">attribution</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Term"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Intercept"</span><span class="p">,</span> <span class="o">*</span><span class="n">factors</span><span class="o">.</span><span class="n">columns</span><span class="p">],</span>
+            <span class="s2">"Coefficient"</span><span class="p">:</span> <span class="n">coefficients</span><span class="p">,</span>
+            <span class="s2">"Mean contribution bp"</span><span class="p">:</span> <span class="n">parts</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">attribution</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mf">1e4</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">response</span><span class="p">)</span><span class="o">.</span><span class="n">prod</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
 
@@ -373,7 +397,9 @@
         <span class="n">attribution</span><span class="p">,</span> <span class="n">mean_bp</span><span class="p">,</span> <span class="n">cumulative_pct</span> <span class="o">=</span> <span class="n">compounding_case</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data: eight sessions, no trading costs."</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">attribution</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.6f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Arithmetic mean: </span><span class="si">{</span><span class="n">mean_bp</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> bp/session; cumulative return: </span><span class="si">{</span><span class="n">cumulative_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Arithmetic mean: </span><span class="si">{</span><span class="n">mean_bp</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> bp/session; cumulative return: </span><span class="si">{</span><span class="n">cumulative_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%"</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace SPY with SPY minus TLT while retaining TLT. Which attributions change even though the fitted returns do not?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

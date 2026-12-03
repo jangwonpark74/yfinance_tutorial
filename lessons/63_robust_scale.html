@@ -139,22 +139,26 @@
 13
 14
 15
-16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+16
+17
+18</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
     <span class="n">sample</span><span class="p">,</span> <span class="n">mad</span> <span class="o">=</span> <span class="n">scales</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
     <span class="n">stressed</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">stressed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.15</span>
     <span class="n">stress_sample</span><span class="p">,</span> <span class="n">stress_mad</span> <span class="o">=</span> <span class="n">scales</span><span class="p">(</span><span class="n">stressed</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span>
-        <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
-        <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
-        <span class="s2">"Stress sample vol %"</span><span class="p">:</span> <span class="n">stress_sample</span><span class="p">,</span>
-        <span class="s2">"Stress MAD vol %"</span><span class="p">:</span> <span class="n">stress_mad</span><span class="p">,</span>
-        <span class="s2">"Sample change pp"</span><span class="p">:</span> <span class="n">stress_sample</span> <span class="o">-</span> <span class="n">sample</span><span class="p">,</span>
-        <span class="s2">"MAD change pp"</span><span class="p">:</span> <span class="n">stress_mad</span> <span class="o">-</span> <span class="n">mad</span><span class="p">,</span>
-        <span class="s2">"Replaced return end"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span>
-    <span class="p">})</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
+            <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
+            <span class="s2">"Stress sample vol %"</span><span class="p">:</span> <span class="n">stress_sample</span><span class="p">,</span>
+            <span class="s2">"Stress MAD vol %"</span><span class="p">:</span> <span class="n">stress_mad</span><span class="p">,</span>
+            <span class="s2">"Sample change pp"</span><span class="p">:</span> <span class="n">stress_sample</span> <span class="o">-</span> <span class="n">sample</span><span class="p">,</span>
+            <span class="s2">"MAD change pp"</span><span class="p">:</span> <span class="n">stress_mad</span> <span class="o">-</span> <span class="n">mad</span><span class="p">,</span>
+            <span class="s2">"Replaced return end"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -281,11 +285,23 @@
 59
 60
 61
-62</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -311,36 +327,48 @@
     <span class="n">stressed</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">stressed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.15</span>
     <span class="n">stress_sample</span><span class="p">,</span> <span class="n">stress_mad</span> <span class="o">=</span> <span class="n">scales</span><span class="p">(</span><span class="n">stressed</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span>
-        <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
-        <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
-        <span class="s2">"Stress sample vol %"</span><span class="p">:</span> <span class="n">stress_sample</span><span class="p">,</span>
-        <span class="s2">"Stress MAD vol %"</span><span class="p">:</span> <span class="n">stress_mad</span><span class="p">,</span>
-        <span class="s2">"Sample change pp"</span><span class="p">:</span> <span class="n">stress_sample</span> <span class="o">-</span> <span class="n">sample</span><span class="p">,</span>
-        <span class="s2">"MAD change pp"</span><span class="p">:</span> <span class="n">stress_mad</span> <span class="o">-</span> <span class="n">mad</span><span class="p">,</span>
-        <span class="s2">"Replaced return end"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-        <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
+            <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
+            <span class="s2">"Stress sample vol %"</span><span class="p">:</span> <span class="n">stress_sample</span><span class="p">,</span>
+            <span class="s2">"Stress MAD vol %"</span><span class="p">:</span> <span class="n">stress_mad</span><span class="p">,</span>
+            <span class="s2">"Sample change pp"</span><span class="p">:</span> <span class="n">stress_sample</span> <span class="o">-</span> <span class="n">sample</span><span class="p">,</span>
+            <span class="s2">"MAD change pp"</span><span class="p">:</span> <span class="n">stress_mad</span> <span class="o">-</span> <span class="n">mad</span><span class="p">,</span>
+            <span class="s2">"Replaced return end"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">tail_case</span><span class="p">():</span>
-    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Base"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.02</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
-        <span class="s2">"Deeper loss"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Base"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.02</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
+            <span class="s2">"Deeper loss"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.15</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">sample</span><span class="p">,</span> <span class="n">mad</span> <span class="o">=</span> <span class="n">scales</span><span class="p">(</span><span class="n">returns</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span>
-        <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
-        <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
-        <span class="s2">"Worst session return %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
-        <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Sample vol %"</span><span class="p">:</span> <span class="n">sample</span><span class="p">,</span>
+            <span class="s2">"MAD vol %"</span><span class="p">:</span> <span class="n">mad</span><span class="p">,</span>
+            <span class="s2">"Worst session return %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">returns</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+            <span class="s2">"Observations"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">returns</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--tail-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: seven returns with only the deepest loss changed."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">tail_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: seven returns with only the deepest loss changed."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">tail_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Replace the last return with a hypothetical 15% loss and compare how both estimates change.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

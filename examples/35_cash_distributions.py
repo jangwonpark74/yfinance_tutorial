@@ -42,9 +42,9 @@ window from an independent source; the exercise does not infer one from prices.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("history(actions=True)", "Quarterly distributions per share", 2)
 
@@ -71,7 +71,9 @@ def explore(frame):
             "Missing dividend fields": missing,
             "Invalid dividend fields": invalid,
             "Positive events": values.apply(lambda x: x.gt(0).sum()),
-            "Cash / share USD": values.sum(min_count=1).where((missing + invalid).eq(0)),
+            "Cash / share USD": values.sum(min_count=1).where(
+                (missing + invalid).eq(0)
+            ),
         }
     ).reset_index()
 
@@ -84,15 +86,29 @@ def audit_sessions(frame, sessions):
 
     quarter = pd.DatetimeIndex(schedule).to_period("Q").astype(str)
     expected = pd.Series(1, index=quarter).groupby(level=0).sum()
-    absent = pd.Series(~schedule.isin(frame["Date"]), index=quarter).groupby(level=0).sum()
+    absent = (
+        pd.Series(~schedule.isin(frame["Date"]), index=quarter).groupby(level=0).sum()
+    )
     if frame.empty:
-        totals = pd.DataFrame(index=expected.index, columns=[
-            "Bars with data", "Missing dividend fields", "Invalid dividend fields",
-            "Positive events", "Cash / share USD",
-        ], dtype=float)
+        totals = pd.DataFrame(
+            index=expected.index,
+            columns=[
+                "Bars with data",
+                "Missing dividend fields",
+                "Invalid dividend fields",
+                "Positive events",
+                "Cash / share USD",
+            ],
+            dtype=float,
+        )
     else:
         totals = explore(frame).set_index("Quarter").reindex(expected.index)
-    counts = ["Bars with data", "Missing dividend fields", "Invalid dividend fields", "Positive events"]
+    counts = [
+        "Bars with data",
+        "Missing dividend fields",
+        "Invalid dividend fields",
+        "Positive events",
+    ]
     totals[counts] = totals[counts].fillna(0).astype(int)
     totals["Expected sessions"] = expected
     totals["Missing session bars"] = absent
@@ -105,34 +121,49 @@ def coverage_case():
     dates = ["2025-03-26", "2025-03-27", "2025-03-28"]
     bars = pd.DataFrame({"Date": dates, "Dividends": [0, 0.50, 0]})
     missing = bars.iloc[:2]
-    return pd.concat([
-        explore(missing).assign(View="Supplied bars only"),
-        audit_sessions(missing, dates).assign(View="Schedule: missing bar"),
-        audit_sessions(bars, dates).assign(View="Schedule: zero reported"),
-    ], ignore_index=True)[["View", "Positive events", "Missing dividend fields",
-                           "Missing session bars", "Cash / share USD"]]
+    return pd.concat(
+        [
+            explore(missing).assign(View="Supplied bars only"),
+            audit_sessions(missing, dates).assign(View="Schedule: missing bar"),
+            audit_sessions(bars, dates).assign(View="Schedule: zero reported"),
+        ],
+        ignore_index=True,
+    )[
+        [
+            "View",
+            "Positive events",
+            "Missing dividend fields",
+            "Missing session bars",
+            "Cash / share USD",
+        ]
+    ]
 
 
 def timing_case():
     """Reconcile one eligible share in exact cents across a synthetic ex/payment timeline."""
-    events = pd.DataFrame([
-        ("2025-03-28", "2025-04-03", 60),
-        ("2025-04-14", "2025-05-09", 20),
-        ("2025-06-27", "2025-07-03", 20),
-    ], columns=["Ex date", "Paid date", "Amount cents"])
+    events = pd.DataFrame(
+        [
+            ("2025-03-28", "2025-04-03", 60),
+            ("2025-04-14", "2025-05-09", 20),
+            ("2025-06-27", "2025-07-03", 20),
+        ],
+        columns=["Ex date", "Paid date", "Amount cents"],
+    )
     ex = pd.PeriodIndex(events["Ex date"], freq="Q")
     pay = pd.PeriodIndex(events["Paid date"], freq="Q")
     quarters = pd.period_range(ex.min(), pay.max(), freq="Q")
     earned = events["Amount cents"].groupby(ex).sum().reindex(quarters, fill_value=0)
     paid = events["Amount cents"].groupby(pay).sum().reindex(quarters, fill_value=0)
     ending = (earned - paid).cumsum()
-    return pd.DataFrame({
-        "Quarter": quarters.astype(str),
-        "Opening receivable cents": ending.shift(fill_value=0).to_numpy(),
-        "Ex-date accrual cents": earned.to_numpy(),
-        "Cash received cents": paid.to_numpy(),
-        "Closing receivable cents": ending.to_numpy(),
-    })
+    return pd.DataFrame(
+        {
+            "Quarter": quarters.astype(str),
+            "Opening receivable cents": ending.shift(fill_value=0).to_numpy(),
+            "Ex-date accrual cents": earned.to_numpy(),
+            "Cash received cents": paid.to_numpy(),
+            "Closing receivable cents": ending.to_numpy(),
+        }
+    )
 
 
 if __name__ == "__main__":
@@ -140,7 +171,10 @@ if __name__ == "__main__":
         print(timing_case().to_string(index=False))
     elif sys.argv[1:] == ["--coverage-case"]:
         print("Original synthetic bars and an independently declared toy schedule.")
-        print(coverage_case().to_string(index=False, na_rep="—",
-                                        float_format="{:.2f}".format))
+        print(
+            coverage_case().to_string(
+                index=False, na_rep="—", float_format="{:.2f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

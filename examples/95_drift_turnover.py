@@ -52,9 +52,9 @@ a positive cash draw is net buying, not a fee.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -75,7 +75,9 @@ def explore(frame):
     trades = q.account(r, targets, trade_legs=True).loc[dates] * 100
     bought, sold = trades["Bought"], trades["Sold"]
     cash_draw = bought - sold
-    cash_draw = cash_draw.mask(cash_draw.abs() < 1e-12, 0)  # Suppress floating-point dust.
+    cash_draw = cash_draw.mask(
+        cash_draw.abs() < 1e-12, 0
+    )  # Suppress floating-point dust.
     return (
         pd.DataFrame(
             {
@@ -97,7 +99,10 @@ def explore(frame):
 
 def execution_case(sell_capacity=15.0, buy_capacity=6.0):
     """Fictional single rebalance in units per 100 of pre-trade NAV, with no costs."""
-    if not np.isfinite([sell_capacity, buy_capacity]).all() or min(sell_capacity, buy_capacity) < 0:
+    if (
+        not np.isfinite([sell_capacity, buy_capacity]).all()
+        or min(sell_capacity, buy_capacity) < 0
+    ):
         raise ValueError("fill capacity must be finite and nonnegative")
 
     opening_a, opening_b, opening_cash = 60.0, 40.0, 0.0
@@ -126,11 +131,13 @@ def execution_case(sell_capacity=15.0, buy_capacity=6.0):
             "Cash-inclusive change %": (gross + abs(cash_change)) / 2,
         }
 
-    return pd.DataFrame([
-        stage("Desired", desired_sale, desired_buy),
-        stage("Submitted", submitted_sale, submitted_buy),
-        stage("Filled", filled_sale, filled_buy),
-    ])
+    return pd.DataFrame(
+        [
+            stage("Desired", desired_sale, desired_buy),
+            stage("Submitted", submitted_sale, submitted_buy),
+            stage("Filled", filled_sale, filled_buy),
+        ]
+    )
 
 
 def overnight_case():
@@ -142,10 +149,19 @@ def overnight_case():
         wealth = before.sum()
         target = wealth / 2
         sold, bought = before["A"] - target, target - before["B"]
-        rows.append({"Rebalance": clock, "A before USD": before["A"], "B before USD": before["B"],
-                     "Pre-trade NAV USD": wealth, "Target each USD": target, "Sold USD": sold,
-                     "Bought USD": bought, "Gross traded USD": sold + bought,
-                     "Gross traded %": 100 * (sold + bought) / wealth})
+        rows.append(
+            {
+                "Rebalance": clock,
+                "A before USD": before["A"],
+                "B before USD": before["B"],
+                "Pre-trade NAV USD": wealth,
+                "Target each USD": target,
+                "Sold USD": sold,
+                "Bought USD": bought,
+                "Gross traded USD": sold + bought,
+                "Gross traded %": 100 * (sold + bought) / wealth,
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -154,7 +170,9 @@ if __name__ == "__main__":
         print("Synthetic execution case: sold first; remaining orders canceled.")
         print(execution_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--overnight-case"]:
-        print("Original synthetic data: the same target before and after overnight drift.")
+        print(
+            "Original synthetic data: the same target before and after overnight drift."
+        )
         print(overnight_case().to_string(index=False, float_format="{:.2f}".format))
     else:
         lab.run(__file__, fetch, explore)

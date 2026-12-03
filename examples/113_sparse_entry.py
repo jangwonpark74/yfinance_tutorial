@@ -34,12 +34,12 @@ economic verdict.
 
 import sys
 
+import lab
 import pandas as pd
+import trade_replay as tr
+from sklearn.linear_model import Lasso
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import Lasso
-import lab
-import trade_replay as tr
 
 CAPABILITY = ("yf.download + Lasso", "AAPL dated trade ledger", 3)
 TERMS = {
@@ -81,21 +81,25 @@ def duplicate_case():
             fitted_reference = fitted
         beta = dict(zip(columns, model.named_steps["lasso"].coef_, strict=True))
         agree, diverge = model.predict(query[columns])
-        rows.append({
-            "Column order": ", ".join(columns),
-            "A slope bp": beta["A"],
-            "B slope bp": beta["B"],
-            "Max training forecast gap bp": abs(fitted - fitted_reference).max(),
-            "Agree forecast bp": agree,
-            "Disagree forecast bp": diverge,
-            "Order on disagreement": "Yes" if diverge > tr.HURDLE else "No",
-        })
+        rows.append(
+            {
+                "Column order": ", ".join(columns),
+                "A slope bp": beta["A"],
+                "B slope bp": beta["B"],
+                "Max training forecast gap bp": abs(fitted - fitted_reference).max(),
+                "Agree forecast bp": agree,
+                "Disagree forecast bp": diverge,
+                "Order on disagreement": "Yes" if diverge > tr.HURDLE else "No",
+            }
+        )
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--duplicate-case"]:
         print(f"Original synthetic teaching data | fee hurdle {tr.HURDLE:.3f} bp")
-        print(duplicate_case().to_string(index=False, float_format=lambda v: f"{v:.3f}"))
+        print(
+            duplicate_case().to_string(index=False, float_format=lambda v: f"{v:.3f}")
+        )
     else:
         lab.run(__file__, fetch, explore)

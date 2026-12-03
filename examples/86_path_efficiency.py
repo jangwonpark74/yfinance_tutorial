@@ -26,8 +26,8 @@ price after either a single direct move or repeated reversals. The metric also
 ignores ordering if the same steps are rearranged; it is not a drawdown measure.
 """
 
-import numpy as np
 import lab
+import numpy as np
 import quant_input as q
 
 CAPABILITY = (
@@ -44,7 +44,7 @@ def fetch():
 def explore(frame):
     r = np.log1p(q.returns(frame)).tail(63)
     if len(r) < 63:
-        raise ValueError('path efficiency needs 63 returns (64 observed closes)')
+        raise ValueError("path efficiency needs 63 returns (64 observed closes)")
     up = r.clip(lower=0).sum()
     down = -r.clip(upper=0).sum()
     distance = up + down

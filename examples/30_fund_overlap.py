@@ -37,9 +37,9 @@ a summary, not a security. If either side supplies no usable weight at all,
 stop instead of interpreting a failed disclosure as a zero-match result.
 """
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("funds_data.top_holdings", "Disclosed common weight", 2)
 
@@ -58,7 +58,9 @@ def explore(frame):
     symbols = frame["Symbol"]
     named = symbols.map(lambda s: isinstance(s, str) and bool(s) and s == s.strip())
     if not named.all() or symbols.duplicated().any():
-        raise ValueError("need a unique symbol without blanks or surrounding spaces for each holding")
+        raise ValueError(
+            "need a unique symbol without blanks or surrounding spaces for each holding"
+        )
     raw = frame[["SPY", "QQQ"]]
     weights = raw.apply(pd.to_numeric, errors="coerce")
     valid_weight = weights.notna() & weights.ge(0) & weights.le(1)
@@ -85,13 +87,19 @@ def explore(frame):
     upper = min(100, lower + 100 * (match_spy + match_qqq + match_unknown))
     if shared.empty:
         # Keep the fund-level result without inventing a ticker or per-name overlap.
-        shared = shared.reindex([0]).assign(**{"Row type": "Summary: no jointly disclosed holdings"})
+        shared = shared.reindex([0]).assign(
+            **{"Row type": "Summary: no jointly disclosed holdings"}
+        )
     else:
         shared = shared.assign(**{"Row type": "Shared holding"})
-    return shared.assign(**{"SPY disclosed %": 100 * disclosed["SPY"],
-                            "QQQ disclosed %": 100 * disclosed["QQQ"],
-                            "Documented overlap %": lower,
-                            "Conditional max overlap %": upper})
+    return shared.assign(
+        **{
+            "SPY disclosed %": 100 * disclosed["SPY"],
+            "QQQ disclosed %": 100 * disclosed["QQQ"],
+            "Documented overlap %": lower,
+            "Conditional max overlap %": upper,
+        }
+    )
 
 
 if __name__ == "__main__":

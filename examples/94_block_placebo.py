@@ -34,9 +34,9 @@ than the observed statistic and omit it from the count.
 
 from math import fsum
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (

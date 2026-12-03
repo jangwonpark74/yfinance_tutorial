@@ -46,9 +46,9 @@ The live response alone does not establish that every mark has the same timestam
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 from chain_input import iv_percentages, numeric_field
 
 
@@ -67,7 +67,9 @@ def fetch():
     if strikes.empty:
         raise ValueError(f"no valid call strikes for {expiries[0]}")
     nearest = (strikes - spot).abs().nsmallest(5).index
-    return calls.assign(strike=strikes).loc[nearest].assign(Expiry=expiries[0], Spot=spot)
+    return (
+        calls.assign(strike=strikes).loc[nearest].assign(Expiry=expiries[0], Spot=spot)
+    )
 
 
 def explore(frame):
@@ -83,18 +85,22 @@ def explore(frame):
 
 def intrinsic_case():
     """Audit three hypothetical marks for the same immediately exercisable call."""
-    chain = pd.DataFrame({
-        "Case": ["Mid below intrinsic", "Stale underlying", "Ask below intrinsic"],
-        "strike": 95,
-        "bid": 3,
-        "ask": [6, 6, 4],
-        "Spot": [100, 104, 100],
-        "Synchronized": [True, False, True],
-        "impliedVolatility": float("nan"),
-    })
+    chain = pd.DataFrame(
+        {
+            "Case": ["Mid below intrinsic", "Stale underlying", "Ask below intrinsic"],
+            "strike": 95,
+            "bid": 3,
+            "ask": [6, 6, 4],
+            "Spot": [100, 104, 100],
+            "Synchronized": [True, False, True],
+            "impliedVolatility": float("nan"),
+        }
+    )
     rows = explore(chain)
     rows["Marked intrinsic USD"] = (rows["Spot"] - rows["strike"]).clip(lower=0)
-    rows["Mid less marked intrinsic USD"] = rows["Mid USD"] - rows["Marked intrinsic USD"]
+    rows["Mid less marked intrinsic USD"] = (
+        rows["Mid USD"] - rows["Marked intrinsic USD"]
+    )
     rows["Ask less marked intrinsic USD"] = rows["ask"] - rows["Marked intrinsic USD"]
     comparable = rows["Synchronized"] & rows["Mid USD"].notna()
     rows["Usable ask gap USD"] = rows["Ask less marked intrinsic USD"].where(comparable)
@@ -104,7 +110,10 @@ def intrinsic_case():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--intrinsic-case"]:
         print("Original synthetic data: compare midpoint and offer to intrinsic value.")
-        print(intrinsic_case().to_string(index=False, float_format=lambda x: f"{x:.2f}",
-                                         na_rep="Withheld"))
+        print(
+            intrinsic_case().to_string(
+                index=False, float_format=lambda x: f"{x:.2f}", na_rep="Withheld"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

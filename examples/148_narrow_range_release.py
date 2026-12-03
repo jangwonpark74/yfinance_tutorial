@@ -38,9 +38,8 @@ independent fictional branches do not validate a trading edge.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -79,27 +78,59 @@ def confirmation_case():
     dates = pd.bdate_range("2025-01-06", periods=9).strftime("%Y-%m-%d")
     rows = []
     for name, close in (("Touches at close", 101), ("Confirms at close", 103)):
-        bars = pd.DataFrame({
-            "Date": dates, "Ticker": "DEMO", "Open": [100] * 8 + [105],
-            "High": [102, 102, 101, 102, 102, 102, 101, 104, 106],
-            "Low": [98, 98, 99, 98, 98, 98, 99, 99, 103],
-            "Close": [100] * 7 + [close, 104], "Adj Close": [100] * 7 + [close, 104],
-            "Volume": 1000,
-        })
+        bars = pd.DataFrame(
+            {
+                "Date": dates,
+                "Ticker": "DEMO",
+                "Open": [100] * 8 + [105],
+                "High": [102, 102, 101, 102, 102, 102, 101, 104, 106],
+                "Low": [98, 98, 99, 98, 98, 98, 99, 99, 103],
+                "Close": [100] * 7 + [close, 104],
+                "Adj Close": [100] * 7 + [close, 104],
+                "Volume": 1000,
+            }
+        )
         trade = explore(bars).iloc[-1]
-        rows.append((name, dates[-3], trade["Signal date"], trade["Trade date"],
-                     trade["Rule state"], 100 * (close / 100 - 1),
-                     100 * (trade["Open USD"] / close - 1),
-                     100 * (trade["Close USD"] / trade["Open USD"] - 1) if trade.Shares else float("nan"),
-                     trade.Shares, trade["Net USD"]))
-    return pd.DataFrame(rows, columns=["Case", "Setup date", "Confirmation date", "Trade date",
-                                      "Rule state", "Into confirmation %", "Before entry %",
-                                      "Filled gross return %", "Shares", "Net USD"])
+        rows.append(
+            (
+                name,
+                dates[-3],
+                trade["Signal date"],
+                trade["Trade date"],
+                trade["Rule state"],
+                100 * (close / 100 - 1),
+                100 * (trade["Open USD"] / close - 1),
+                (
+                    100 * (trade["Close USD"] / trade["Open USD"] - 1)
+                    if trade.Shares
+                    else float("nan")
+                ),
+                trade.Shares,
+                trade["Net USD"],
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Setup date",
+            "Confirmation date",
+            "Trade date",
+            "Rule state",
+            "Into confirmation %",
+            "Before entry %",
+            "Filled gross return %",
+            "Shares",
+            "Net USD",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--confirmation-case"]:
-        print("Original synthetic teaching data | setup, confirmation and execution are separate")
+        print(
+            "Original synthetic teaching data | setup, confirmation and execution are separate"
+        )
         print(confirmation_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

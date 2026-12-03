@@ -38,9 +38,9 @@ schedule, not payment dates inferred from Yahoo's balance sheet.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("get_balance_sheet", "Working capital & current ratio", 2)
 
@@ -73,15 +73,23 @@ def annual_bridge(balances, current_ratio):
     prior_dates = [f"{int(day[:4]) - 1:04d}{day[4:]}" for day in balances.index]
     prior = balances.reindex(prior_dates).set_axis(balances.index)
     comparable = balances.notna().all(axis=1) & prior.notna().all(axis=1)
-    asset_effect = ((balances["CurrentAssets"] - prior["CurrentAssets"]) / 1e9).where(comparable)
-    liability_effect = ((prior["CurrentLiabilities"] - balances["CurrentLiabilities"]) / 1e9).where(comparable)
-    prior_ratio = prior["CurrentAssets"] / prior["CurrentLiabilities"].where(prior["CurrentLiabilities"] > 0)
-    return pd.DataFrame({
-        "Assets effect USD bn": asset_effect,
-        "Liabilities effect USD bn": liability_effect,
-        "Working capital change USD bn": asset_effect + liability_effect,
-        "Current ratio change": current_ratio - prior_ratio,
-    })
+    asset_effect = ((balances["CurrentAssets"] - prior["CurrentAssets"]) / 1e9).where(
+        comparable
+    )
+    liability_effect = (
+        (prior["CurrentLiabilities"] - balances["CurrentLiabilities"]) / 1e9
+    ).where(comparable)
+    prior_ratio = prior["CurrentAssets"] / prior["CurrentLiabilities"].where(
+        prior["CurrentLiabilities"] > 0
+    )
+    return pd.DataFrame(
+        {
+            "Assets effect USD bn": asset_effect,
+            "Liabilities effect USD bn": liability_effect,
+            "Working capital change USD bn": asset_effect + liability_effect,
+            "Current ratio change": current_ratio - prior_ratio,
+        }
+    )
 
 
 def timing_case():
@@ -99,17 +107,37 @@ def timing_case():
             shortfall = max(0, -balance)
             peak_shortfall = max(peak_shortfall, shortfall)
             ledger.append((name, day, receipts, due, balance, shortfall))
-        snapshots.append((
-            name, cash + receivables - liabilities, (cash + receivables) / liabilities,
-            peak_shortfall, balance,
-        ))
+        snapshots.append(
+            (
+                name,
+                cash + receivables - liabilities,
+                (cash + receivables) / liabilities,
+                peak_shortfall,
+                balance,
+            )
+        )
     return (
-        pd.DataFrame(snapshots, columns=[
-            "Case", "Working capital $", "Current ratio", "Peak funding gap $", "Day 30 cash $",
-        ]),
-        pd.DataFrame(ledger, columns=[
-            "Case", "Day", "Received $", "Due $", "Before financing $", "Funding gap $",
-        ]),
+        pd.DataFrame(
+            snapshots,
+            columns=[
+                "Case",
+                "Working capital $",
+                "Current ratio",
+                "Peak funding gap $",
+                "Day 30 cash $",
+            ],
+        ),
+        pd.DataFrame(
+            ledger,
+            columns=[
+                "Case",
+                "Day",
+                "Received $",
+                "Due $",
+                "Before financing $",
+                "Funding gap $",
+            ],
+        ),
     )
 
 

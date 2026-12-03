@@ -48,55 +48,92 @@ history. The check refuses missing or extra bars before forming labels,
 fitting, or simulating orders. It checks dates, not the prices or their
 point-in-time provenance; no calendar is fetched.
 """
-import sys
 
-import pandas as pd
-import yfinance as yf
+import sys
 
 import holding_period as hp
 import lab
+import pandas as pd
+import yfinance as yf
 
-CAPABILITY = ('yf.download + named Ticker level', 'Dated overnight and tradable-session labels', 3)
+CAPABILITY = (
+    "yf.download + named Ticker level",
+    "Dated overnight and tradable-session labels",
+    3,
+)
 
 
 def fetch():
-    raw = yf.download('SPY', start='2024-12-18', end='2025-01-09', interval='1d',
-                      auto_adjust=False, group_by='column', multi_level_index=True,
-                      threads=False, progress=False)
-    return lab.dated(lab.check(raw).xs('SPY', axis=1, level='Ticker')[hp.PRICES])
+    raw = yf.download(
+        "SPY",
+        start="2024-12-18",
+        end="2025-01-09",
+        interval="1d",
+        auto_adjust=False,
+        group_by="column",
+        multi_level_index=True,
+        threads=False,
+        progress=False,
+    )
+    return lab.dated(lab.check(raw).xs("SPY", axis=1, level="Ticker")[hp.PRICES])
 
 
 def explore(frame, *, expected_sessions=None):
-    legs = hp.panel(frame, expected_sessions=expected_sessions)[['Trade date', 'Signal close USD', 'Open USD', 'Close USD',
-                            'Adjusted overnight bp', 'Session bp', 'Next adjusted bp']].copy()
-    overnight = 1 + legs['Adjusted overnight bp'] / 10000
-    session = 1 + legs['Session bp'] / 10000
-    legs['Rebuilt bp'] = 10000 * (overnight * session - 1)
+    legs = hp.panel(frame, expected_sessions=expected_sessions)[
+        [
+            "Trade date",
+            "Signal close USD",
+            "Open USD",
+            "Close USD",
+            "Adjusted overnight bp",
+            "Session bp",
+            "Next adjusted bp",
+        ]
+    ].copy()
+    overnight = 1 + legs["Adjusted overnight bp"] / 10000
+    session = 1 + legs["Session bp"] / 10000
+    legs["Rebuilt bp"] = 10000 * (overnight * session - 1)
     return legs.reset_index()
 
 
 def basis_case():
     """Same fictional fills, two equivalent adjusted-close scales."""
-    bars = pd.DataFrame({'Date': ['2025-01-02', '2025-01-03'],
-                         'Open': [100., 102.], 'Close': [100., 100.],
-                         'Adj Close': [98., 100.]})
+    bars = pd.DataFrame(
+        {
+            "Date": ["2025-01-02", "2025-01-03"],
+            "Open": [100.0, 102.0],
+            "Close": [100.0, 100.0],
+            "Adj Close": [98.0, 100.0],
+        }
+    )
     rows = []
-    for scale in (1., .8):
-        tape = bars.assign(**{'Adj Close': bars['Adj Close'] * scale})
+    for scale in (1.0, 0.8):
+        tape = bars.assign(**{"Adj Close": bars["Adj Close"] * scale})
         leg = explore(tape).iloc[0]
-        wrong_gap = 10000 * (leg['Open USD'] / tape['Adj Close'].iloc[0] - 1)
-        rows.append({'Adjusted scale': scale,
-                     'Adjusted overnight bp': leg['Adjusted overnight bp'],
-                     'Session bp': leg['Session bp'], 'Rebuilt bp': leg['Rebuilt bp'],
-                     'Mixed-basis gap bp (wrong)': wrong_gap})
+        wrong_gap = 10000 * (leg["Open USD"] / tape["Adj Close"].iloc[0] - 1)
+        rows.append(
+            {
+                "Adjusted scale": scale,
+                "Adjusted overnight bp": leg["Adjusted overnight bp"],
+                "Session bp": leg["Session bp"],
+                "Rebuilt bp": leg["Rebuilt bp"],
+                "Mixed-basis gap bp (wrong)": wrong_gap,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def label_date_fixture():
     """Original prices on three declared consecutive sessions."""
     sessions = ["2025-01-06", "2025-01-07", "2025-01-08"]
-    frame = pd.DataFrame({"Date": sessions, "Open": [100., 101., 103.],
-                          "Close": [100., 99., 104.], "Adj Close": [100., 99., 104.]})
+    frame = pd.DataFrame(
+        {
+            "Date": sessions,
+            "Open": [100.0, 101.0, 103.0],
+            "Close": [100.0, 99.0, 104.0],
+            "Adj Close": [100.0, 99.0, 104.0],
+        }
+    )
     return frame, sessions
 
 
@@ -114,19 +151,25 @@ def label_date_case():
     else:
         raise AssertionError("strict check accepted the missing Tuesday")
     return (
-        pd.DataFrame([complete[fields], observed[fields]], index=["Complete", "Missing Tuesday"]),
+        pd.DataFrame(
+            [complete[fields], observed[fields]], index=["Complete", "Missing Tuesday"]
+        ),
         strict,
     )
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--basis-case']:
-        print('Original synthetic teaching data | same ordinary prices and economic returns')
-        print(basis_case().to_string(index=False, float_format='{:.3f}'.format))
-    elif sys.argv[1:] == ['--label-date-case']:
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--basis-case"]:
+        print(
+            "Original synthetic teaching data | same ordinary prices and economic returns"
+        )
+        print(basis_case().to_string(index=False, float_format="{:.3f}".format))
+    elif sys.argv[1:] == ["--label-date-case"]:
         report, refusal = label_date_case()
-        print('Original synthetic prices | two possible labels for the same Monday close')
-        print(report.to_string(float_format='{:.3f}'.format))
-        print(f'Strict check: {refusal}')
+        print(
+            "Original synthetic prices | two possible labels for the same Monday close"
+        )
+        print(report.to_string(float_format="{:.3f}".format))
+        print(f"Strict check: {refusal}")
     else:
         lab.run(__file__, fetch, explore)

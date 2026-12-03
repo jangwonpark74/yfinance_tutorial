@@ -3,15 +3,19 @@
 from math import isfinite
 from numbers import Real
 
+import lab
 import pandas as pd
 import yfinance as yf
-
-import lab
 
 
 def positive_amount(value):
     """Keep finite positive monetary amounts, never True or False."""
-    if not pd.api.types.is_bool(value) and isinstance(value, Real) and isfinite(value) and value > 0:
+    if (
+        not pd.api.types.is_bool(value)
+        and isinstance(value, Real)
+        and isfinite(value)
+        and value > 0
+    ):
         return value
     return float("nan")
 

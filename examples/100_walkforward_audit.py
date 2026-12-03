@@ -86,8 +86,8 @@ order could be placed after observing that close or filled there without market 
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -122,25 +122,38 @@ def rebalance_inputs(frame, *, expected_sessions=None):
         timing.append((history.index[0], history.index[-1], r.index[i - 1], r.index[i]))
     if not timing:
         raise ValueError("need at least 65 return observations")
-    schedule = pd.DataFrame(timing, columns=[
-        "Window first return end", "Window last return end", "Skipped return end", "Effective return end",
-    ]).set_index("Effective return end")
+    schedule = pd.DataFrame(
+        timing,
+        columns=[
+            "Window first return end",
+            "Window last return end",
+            "Skipped return end",
+            "Effective return end",
+        ],
+    ).set_index("Effective return end")
     allocation = pd.DataFrame(targets, index=schedule.index)
     equal = pd.DataFrame(1 / len(r.columns), index=schedule.index, columns=r.columns)
-    return schedule, r.loc[schedule.index[0]:], allocation, equal
+    return schedule, r.loc[schedule.index[0] :], allocation, equal
 
 
 def replay_books(frame, cost_bps, *, expected_sessions=None, exact_funding=False):
-    schedule, returns, inverse, equal = rebalance_inputs(frame, expected_sessions=expected_sessions)
+    schedule, returns, inverse, equal = rebalance_inputs(
+        frame, expected_sessions=expected_sessions
+    )
     for name, weights in [("Inverse volatility", inverse), ("Equal weight", equal)]:
-        book = q.account(returns, weights, cost_bps=cost_bps, exact_funding=exact_funding)
+        book = q.account(
+            returns, weights, cost_bps=cost_bps, exact_funding=exact_funding
+        )
         yield name, schedule, weights, book, (1 + book.Net).cumprod()
 
 
 def explore(frame, *, cost_bps=10, expected_sessions=None, exact_funding=False):
     rows = []
     for name, schedule, _, book, wealth in replay_books(
-        frame, cost_bps, expected_sessions=expected_sessions, exact_funding=exact_funding
+        frame,
+        cost_bps,
+        expected_sessions=expected_sessions,
+        exact_funding=exact_funding,
     ):
         notional = traded_notional(wealth, book.Traded)
         peak = wealth.cummax().clip(lower=1)
@@ -163,38 +176,57 @@ def explore(frame, *, cost_bps=10, expected_sessions=None, exact_funding=False):
     return pd.DataFrame(rows)
 
 
-def rebalance_ledger(frame, *, cost_bps=10, expected_sessions=None, exact_funding=False):
+def rebalance_ledger(
+    frame, *, cost_bps=10, expected_sessions=None, exact_funding=False
+):
     """Expose only the scheduled rebalances from the scorecard's net account."""
     ledgers = []
     for name, schedule, weights, book, wealth in replay_books(
-        frame, cost_bps, expected_sessions=expected_sessions, exact_funding=exact_funding
+        frame,
+        cost_bps,
+        expected_sessions=expected_sessions,
+        exact_funding=exact_funding,
     ):
         dates = schedule.index
         opening = (100 * wealth.shift(fill_value=1.0)).loc[dates]
         traded = book.loc[dates, "Traded"]
         notional = opening * traded
-        audit = pd.DataFrame({
-            "Opening wealth per 100": opening,
-            "Traded fraction": traded,
-            "Traded notional per 100": notional,
-            "One-way fee bp": cost_bps,
-            "Fee paid per 100": notional * cost_bps / 10_000,
-        })
+        audit = pd.DataFrame(
+            {
+                "Opening wealth per 100": opening,
+                "Traded fraction": traded,
+                "Traded notional per 100": notional,
+                "One-way fee bp": cost_bps,
+                "Fee paid per 100": notional * cost_bps / 10_000,
+            }
+        )
         labels = schedule.copy()
         labels.insert(0, "Policy", name)
         target = weights.mul(100).add_prefix("Target ").add_suffix(" %")
         ledgers.append(labels.join([target, audit]).reset_index())
-    return pd.concat(ledgers).sort_values("Effective return end", kind="stable", ignore_index=True)
+    return pd.concat(ledgers).sort_values(
+        "Effective return end", kind="stable", ignore_index=True
+    )
 
 
 def funding_audit(frame, *, cost_bps=10, expected_sessions=None):
     """Compare matched policies using identical targets, dates and fee rates."""
     reports = []
-    for label, exact in (("Turnover approximation", False), ("Cash-balanced orders", True)):
-        summary = explore(frame, cost_bps=cost_bps, expected_sessions=expected_sessions, exact_funding=exact)
+    for label, exact in (
+        ("Turnover approximation", False),
+        ("Cash-balanced orders", True),
+    ):
+        summary = explore(
+            frame,
+            cost_bps=cost_bps,
+            expected_sessions=expected_sessions,
+            exact_funding=exact,
+        )
         summary.insert(1, "Funding model", label)
         reports.append(summary)
-    return pd.concat(reports, ignore_index=True).sort_values("Policy", kind="stable", ignore_index=True)
+    return pd.concat(reports, ignore_index=True).sort_values(
+        "Policy", kind="stable", ignore_index=True
+    )
 
 
 def liquidation_case():
@@ -208,20 +240,34 @@ def liquidation_case():
     marked_wealth = 100 * (1 + marked.Net).prod()
     cash = 100 * (1 + closed.Net).prod()
     sale = marked_wealth * closed.Sold.at["Settle"]
-    return pd.DataFrame([
-        ("Marked, still invested", marked_wealth, 0.0, 0.0),
-        ("Sold at final mark", cash, sale, sale * cost_bps / 10_000),
-    ], columns=["Endpoint", "Ending wealth", "Terminal sale notional", "Terminal sale fee"])
+    return pd.DataFrame(
+        [
+            ("Marked, still invested", marked_wealth, 0.0, 0.0),
+            ("Sold at final mark", cash, sale, sale * cost_bps / 10_000),
+        ],
+        columns=[
+            "Endpoint",
+            "Ending wealth",
+            "Terminal sale notional",
+            "Terminal sale fee",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--liquidation-case"]:
         print("Original synthetic data: marked wealth versus cash after selling.")
-        print(liquidation_case().to_string(index=False, float_format=lambda x: f"{x:.5f}"))
+        print(
+            liquidation_case().to_string(index=False, float_format=lambda x: f"{x:.5f}")
+        )
     elif sys.argv[1:2] in (["--rebalance-ledger"], ["--funding-audit"]):
         flag = sys.argv.pop(1)
         if {"--live", "--record"}.intersection(sys.argv[1:]):
             sys.exit(f"{flag} is offline; use the saved sample, --practice or --input.")
-        lab.run(__file__, fetch, rebalance_ledger if flag == "--rebalance-ledger" else funding_audit)
+        lab.run(
+            __file__,
+            fetch,
+            rebalance_ledger if flag == "--rebalance-ledger" else funding_audit,
+        )
     else:
         lab.run(__file__, fetch, explore)

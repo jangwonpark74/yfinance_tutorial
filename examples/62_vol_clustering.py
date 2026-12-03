@@ -28,9 +28,8 @@ two nonconstant pairs can only produce a perfect positive or negative coefficien
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = ("yf.download + vol clustering", "Look for volatility clustering", 3)
@@ -61,10 +60,27 @@ def shock_case():
     returns = pd.Series([1, -2, 1, -1, 4, -3, 5, -4, 1, -2, 1, -1], dtype=float)
     shocked = returns.copy()
     shocked.iloc[5] = -30
-    return pd.DataFrame([
-        (name, len(tape) - 1, tape.iloc[5], lag_one(tape), lag_one(tape.abs()), lag_one(tape.pow(2)))
-        for name, tape in (("Baseline", returns), ("One replacement", shocked))
-    ], columns=["Case", "Pairs", "Changed return %", "Signed lag 1", "Magnitude lag 1", "Squared lag 1"])
+    return pd.DataFrame(
+        [
+            (
+                name,
+                len(tape) - 1,
+                tape.iloc[5],
+                lag_one(tape),
+                lag_one(tape.abs()),
+                lag_one(tape.pow(2)),
+            )
+            for name, tape in (("Baseline", returns), ("One replacement", shocked))
+        ],
+        columns=[
+            "Case",
+            "Pairs",
+            "Changed return %",
+            "Signed lag 1",
+            "Magnitude lag 1",
+            "Squared lag 1",
+        ],
+    )
 
 
 if __name__ == "__main__":

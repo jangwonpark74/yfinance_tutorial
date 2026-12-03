@@ -69,9 +69,9 @@ negative standalone variance or a short position.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -88,7 +88,12 @@ def fetch():
 def solve(s, budget):
     s = np.asarray(s, dtype=float)
     budget = np.asarray(budget, dtype=float)
-    if s.ndim != 2 or not len(s) or s.shape[0] != s.shape[1] or not np.isfinite(s).all():
+    if (
+        s.ndim != 2
+        or not len(s)
+        or s.shape[0] != s.shape[1]
+        or not np.isfinite(s).all()
+    ):
         raise ValueError("need a nonempty square finite covariance")
     scale = np.abs(s).max()
     if scale == 0:
@@ -101,8 +106,12 @@ def solve(s, budget):
     s = (scaled + scaled.T) / 2
     if np.linalg.eigvalsh(s)[0] <= 0:
         raise ValueError("need a positive definite covariance")
-    if (budget.shape != (len(s),) or not np.isfinite(budget).all()
-            or np.any(budget <= 0) or not np.isclose(budget.sum(), 1)):
+    if (
+        budget.shape != (len(s),)
+        or not np.isfinite(budget).all()
+        or np.any(budget <= 0)
+        or not np.isclose(budget.sum(), 1)
+    ):
         raise ValueError("need positive normalized budgets for each asset")
     n = len(s)
     x = np.ones(n)
@@ -155,15 +164,35 @@ def cap_case():
     cap = 0.60
     bounded_a = np.clip(free[0], 1 - cap, cap)
     rows = []
-    for name, capital in (("Uncapped budget fit", free), ("Feasible cap illustration", [bounded_a, 1 - bounded_a])):
+    for name, capital in (
+        ("Uncapped budget fit", free),
+        ("Feasible cap illustration", [bounded_a, 1 - bounded_a]),
+    ):
         capital = np.asarray(capital)
         component = capital * (cov @ capital)
         variance = component.sum()
         achieved = component / variance
-        rows.append((name, * (100 * capital), * (100 * achieved), 100 * np.sqrt(variance),
-                     np.allclose(achieved, target, rtol=0, atol=1e-8)))
-    return pd.DataFrame(rows, columns=["Case", "A capital %", "B capital %", "A risk %",
-                                      "B risk %", "Vol %", "Equal budget met"])
+        rows.append(
+            (
+                name,
+                *(100 * capital),
+                *(100 * achieved),
+                100 * np.sqrt(variance),
+                np.allclose(achieved, target, rtol=0, atol=1e-8),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "A capital %",
+            "B capital %",
+            "A risk %",
+            "B risk %",
+            "Vol %",
+            "Equal budget met",
+        ],
+    )
 
 
 def correlation_case():
@@ -178,13 +207,32 @@ def correlation_case():
         cov = np.outer(sigma, sigma) * np.array([[1.0, rho], [rho, 1.0]])
         contributions = w * (cov @ w)
         variance = contributions.sum()
-        rows.append((label, rho, *(100 * w), *contributions, variance,
-                     *(100 * contributions / variance), 100 * np.sqrt(variance)))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Correlation", "A capital %", "B capital %",
-        "A variance contribution", "B variance contribution", "Annual variance",
-        "A risk share %", "B risk share %", "Annual vol %",
-    ])
+        rows.append(
+            (
+                label,
+                rho,
+                *(100 * w),
+                *contributions,
+                variance,
+                *(100 * contributions / variance),
+                100 * np.sqrt(variance),
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Correlation",
+            "A capital %",
+            "B capital %",
+            "A variance contribution",
+            "B variance contribution",
+            "Annual variance",
+            "A risk share %",
+            "B risk share %",
+            "Annual vol %",
+        ],
+    )
 
 
 def hrp_tie_case():
@@ -207,26 +255,43 @@ def hrp_tie_case():
         return pd.Series(weights, index=order).reindex(assets)
 
     first = bisect(["A", "B", "C"])
-    cases = {"A | B, C": first, "C | B, A": bisect(["C", "B", "A"]),
-             "Equal-capital control": pd.Series(1 / 3, index=assets)}
+    cases = {
+        "A | B, C": first,
+        "C | B, A": bisect(["C", "B", "A"]),
+        "Equal-capital control": pd.Series(1 / 3, index=assets),
+    }
     rows = []
     for label, weights in cases.items():
         contributions = weights * (cov @ weights)
         variance = contributions.sum()
         shares = contributions / variance
         turnover = 0.5 * (weights - first).abs().sum()
-        rows.append([label, *(100 * weights), variance, *(100 * shares), 100 * turnover])
-    return pd.DataFrame(rows, columns=[
-        "Split", "A weight %", "B weight %", "C weight %", "Variance",
-        "A risk share %", "B risk share %", "C risk share %", "Turnover vs A split %",
-    ])
+        rows.append(
+            [label, *(100 * weights), variance, *(100 * shares), 100 * turnover]
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Split",
+            "A weight %",
+            "B weight %",
+            "C weight %",
+            "Variance",
+            "A risk share %",
+            "B risk share %",
+            "C risk share %",
+            "Turnover vs A split %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--hrp-tie-case"]:
         print(hrp_tie_case().round(6).to_string(index=False))
     elif sys.argv[1:] == ["--correlation-case"]:
-        print("Original synthetic teaching data | Annual sleeve volatilities: A 10%, B 30%")
+        print(
+            "Original synthetic teaching data | Annual sleeve volatilities: A 10%, B 30%"
+        )
         print(correlation_case().to_string(index=False, float_format="{:.6f}".format))
     elif sys.argv[1:] == ["--cap-case"]:
         print("Original synthetic teaching data | maximum capital weight is 60%")

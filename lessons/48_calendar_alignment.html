@@ -335,12 +335,64 @@
 134
 135
 136
-137</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+137
+138
+139
+140
+141
+142
+143
+144
+145
+146
+147
+148
+149
+150
+151
+152
+153
+154
+155
+156
+157
+158
+159
+160
+161
+162
+163
+164
+165
+166
+167
+168
+169
+170
+171
+172
+173
+174
+175
+176
+177
+178
+179
+180
+181
+182
+183
+184
+185
+186
+187
+188
+189</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + outer alignment"</span><span class="p">,</span> <span class="s2">"Cross-market date coverage"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 
@@ -374,31 +426,59 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">asof_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Use a declared fictional tape to contrast the timelines, not the prices."""</span>
-    <span class="n">us</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"US date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">],</span>
-        <span class="s2">"US close at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
-            <span class="s2">"2025-02-03 21:00"</span><span class="p">,</span> <span class="s2">"2025-02-04 21:00"</span><span class="p">,</span> <span class="s2">"2025-02-05 21:00"</span><span class="p">,</span>
-        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-        <span class="s2">"US usable at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
-            <span class="s2">"2025-02-03 21:02"</span><span class="p">,</span> <span class="s2">"2025-02-05 06:31"</span><span class="p">,</span> <span class="s2">"2025-02-06 06:31"</span><span class="p">,</span>
-        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-        <span class="s2">"US price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">112</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
-    <span class="p">})</span>
-    <span class="n">decisions</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Korea decision"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">([</span>
-            <span class="s2">"2025-02-04 06:30"</span><span class="p">,</span> <span class="s2">"2025-02-05 06:30"</span><span class="p">,</span> <span class="s2">"2025-02-06 06:30"</span><span class="p">,</span>
-        <span class="p">],</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-        <span class="s2">"Korea date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
-    <span class="p">})</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">decisions</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
-        <span class="n">us</span><span class="p">[[</span><span class="s2">"US date"</span><span class="p">,</span> <span class="s2">"US price"</span><span class="p">]],</span> <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea date"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="s2">"US date"</span><span class="p">,</span>
+    <span class="n">us</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"US date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">],</span>
+            <span class="s2">"US close at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="s2">"2025-02-03 21:00"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-04 21:00"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-05 21:00"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="s2">"US usable at"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="s2">"2025-02-03 21:02"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-05 06:31"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-06 06:31"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="s2">"US price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">101</span><span class="p">,</span> <span class="mi">112</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span>
+        <span class="p">}</span>
     <span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"US price"</span><span class="p">:</span> <span class="s2">"Same-date price"</span><span class="p">})</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"US date"</span><span class="p">)</span>
+    <span class="n">decisions</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Korea decision"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="s2">"2025-02-04 06:30"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-05 06:30"</span><span class="p">,</span>
+                    <span class="s2">"2025-02-06 06:30"</span><span class="p">,</span>
+                <span class="p">],</span>
+                <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="s2">"Korea date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">decisions</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+        <span class="n">us</span><span class="p">[[</span><span class="s2">"US date"</span><span class="p">,</span> <span class="s2">"US price"</span><span class="p">]],</span>
+        <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+        <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea date"</span><span class="p">,</span>
+        <span class="n">right_on</span><span class="o">=</span><span class="s2">"US date"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"US price"</span><span class="p">:</span> <span class="s2">"Same-date price"</span><span class="p">})</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="s2">"US date"</span>
+    <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">last_known</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">merge_asof</span><span class="p">(</span>
-            <span class="n">decisions</span><span class="p">,</span> <span class="n">us</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea decision"</span><span class="p">,</span> <span class="n">right_on</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
-            <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span> <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">decisions</span><span class="p">,</span>
+            <span class="n">us</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">key</span><span class="p">),</span>
+            <span class="n">left_on</span><span class="o">=</span><span class="s2">"Korea decision"</span><span class="p">,</span>
+            <span class="n">right_on</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
+            <span class="n">direction</span><span class="o">=</span><span class="s2">"backward"</span><span class="p">,</span>
+            <span class="n">allow_exact_matches</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="n">closes</span><span class="p">,</span> <span class="n">available</span> <span class="o">=</span> <span class="n">last_known</span><span class="p">(</span><span class="s2">"US close at"</span><span class="p">),</span> <span class="n">last_known</span><span class="p">(</span><span class="s2">"US usable at"</span><span class="p">)</span>
@@ -409,26 +489,37 @@
             <span class="s2">"Usable close date"</span><span class="p">:</span> <span class="n">available</span><span class="p">[</span><span class="s2">"US date"</span><span class="p">],</span>
             <span class="s2">"Age since close h"</span><span class="p">:</span> <span class="p">(</span>
                 <span class="n">available</span><span class="p">[</span><span class="s2">"Korea decision"</span><span class="p">]</span> <span class="o">-</span> <span class="n">available</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">]</span>
-            <span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+            <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"Korea date"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">replay_versions</span><span class="p">(</span><span class="n">tape</span><span class="p">,</span> <span class="n">decisions</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One instrument: latest close, then latest visible version of that close."""</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">utc</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
         <span class="n">stamp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">stamp</span><span class="p">)</span> <span class="ow">or</span> <span class="n">stamp</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"close, availability and decision require explicit time offsets"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"close, availability and decision require explicit time offsets"</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">stamp</span><span class="o">.</span><span class="n">tz_convert</span><span class="p">(</span><span class="s2">"UTC"</span><span class="p">)</span>
 
-    <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Korea decision"</span><span class="p">,</span> <span class="s2">"Selected close at"</span><span class="p">,</span> <span class="s2">"Version usable at"</span><span class="p">,</span>
-              <span class="s2">"As-of price"</span><span class="p">,</span> <span class="s2">"Last arrival price"</span><span class="p">]</span>
+    <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"Korea decision"</span><span class="p">,</span>
+        <span class="s2">"Selected close at"</span><span class="p">,</span>
+        <span class="s2">"Version usable at"</span><span class="p">,</span>
+        <span class="s2">"As-of price"</span><span class="p">,</span>
+        <span class="s2">"Last arrival price"</span><span class="p">,</span>
+    <span class="p">]</span>
     <span class="n">cutoffs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">utc</span><span class="p">,</span> <span class="n">decisions</span><span class="p">))</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">cutoffs</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">fields</span><span class="p">)</span>
     <span class="n">arrivals</span> <span class="o">=</span> <span class="n">tape</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">utc</span><span class="p">)</span>
-    <span class="n">versions</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"US usable at"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">arrivals</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">cutoffs</span><span class="p">))]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">versions</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">tape</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"US usable at"</span><span class="p">:</span> <span class="n">arrivals</span><span class="p">})</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">arrivals</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">cutoffs</span><span class="p">))]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="p">)</span>
     <span class="n">versions</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">versions</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">utc</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">versions</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">]</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">versions</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a close cannot be usable before it occurs"</span><span class="p">)</span>
@@ -437,7 +528,9 @@
     <span class="n">price</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">versions</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">price</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">price</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need positive finite close prices"</span><span class="p">)</span>
-    <span class="n">versions</span> <span class="o">=</span> <span class="n">versions</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"US price"</span><span class="p">:</span> <span class="n">price</span><span class="p">})</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"US close at"</span><span class="p">,</span> <span class="s2">"US usable at"</span><span class="p">])</span>
+    <span class="n">versions</span> <span class="o">=</span> <span class="n">versions</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="s2">"US price"</span><span class="p">:</span> <span class="n">price</span><span class="p">})</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">"US close at"</span><span class="p">,</span> <span class="s2">"US usable at"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">decision</span> <span class="ow">in</span> <span class="n">cutoffs</span><span class="p">:</span>
         <span class="n">visible</span> <span class="o">=</span> <span class="n">versions</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">versions</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">]</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">decision</span><span class="p">)]</span>
@@ -447,8 +540,15 @@
         <span class="n">chosen</span> <span class="o">=</span> <span class="n">visible</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="c1"># Only a diagnostic comparator; the last arrival may revise an older close.</span>
         <span class="n">last</span> <span class="o">=</span> <span class="n">visible</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">visible</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">visible</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())]</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">decision</span><span class="p">,</span> <span class="n">chosen</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">],</span> <span class="n">chosen</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">],</span> <span class="n">chosen</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">],</span>
-                     <span class="n">last</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">last</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">decision</span><span class="p">,</span>
+                <span class="n">chosen</span><span class="p">[</span><span class="s2">"US close at"</span><span class="p">],</span>
+                <span class="n">chosen</span><span class="p">[</span><span class="s2">"US usable at"</span><span class="p">],</span>
+                <span class="n">chosen</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">],</span>
+                <span class="n">last</span><span class="p">[</span><span class="s2">"US price"</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">last</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">fields</span><span class="p">)</span>
 
 
@@ -469,7 +569,11 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">asof_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--revision-case"</span><span class="p">]:</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | all timestamps UTC"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">replay_versions</span><span class="p">(</span><span class="o">*</span><span class="n">revision_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">replay_versions</span><span class="p">(</span><span class="o">*</span><span class="n">revision_fixture</span><span class="p">())</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare with an inner join. Which dates disappear and what information about coverage disappears with them? Run --asof-case to compare same-date, close-time and data-availability joins. Run --revision-case to replay delayed corrections.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

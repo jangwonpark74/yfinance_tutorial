@@ -51,19 +51,23 @@ $500 of loss. The sale after expiry and the expiry payoff are different
 events. Do not use the later sale price to decide which option was
 exercised. The case assigns no probability to either branch.
 """
+
 import sys
 
+import lab
 import numpy as np
+import option_desk as desk
 import pandas as pd
 
-import lab
-import option_desk as desk
-
-CAPABILITY = ('option_chain + four quoted legs', 'Iron condor credit, unequal wing losses and break-evens', 2)
+CAPABILITY = (
+    "option_chain + four quoted legs",
+    "Iron condor credit, unequal wing losses and break-evens",
+    2,
+)
 
 
 def fetch():
-    return desk.capture(targets=(.96, .98, 1.02, 1.04))
+    return desk.capture(targets=(0.96, 0.98, 1.02, 1.04))
 
 
 def expiry_pnl(end, lp, sp, sc, lc, credit):
@@ -74,74 +78,129 @@ def expiry_pnl(end, lp, sp, sc, lc, credit):
 
 def wing_case():
     """Hold fictional strike widths fixed and vary only the net package credit."""
-    lp, sp, sc, lc = 95., 98., 102., 104.
-    end = np.array([90., 100., 110.])
+    lp, sp, sc, lc = 95.0, 98.0, 102.0, 104.0
+    end = np.array([90.0, 100.0, 110.0])
     rows = []
-    for credit in (1.10, 2., 2.40):
+    for credit in (1.10, 2.0, 2.40):
         put_tail, center, call_tail = expiry_pnl(end, lp, sp, sc, lc, credit)
         call_width = lc - sc
         if credit < call_width:
-            upper = f'{sc + credit:.2f}'
+            upper = f"{sc + credit:.2f}"
         elif credit == call_width:
-            upper = f'At or above {lc:.2f}'
+            upper = f"At or above {lc:.2f}"
         else:
-            upper = 'None'
-        rows.append({'Net credit/share': credit, 'Put tail P/L USD': put_tail,
-                     'Center P/L USD': center, 'Call tail P/L USD': call_tail,
-                     'Lower break-even USD': sp - credit, 'Upper zero P/L': upper})
+            upper = "None"
+        rows.append(
+            {
+                "Net credit/share": credit,
+                "Put tail P/L USD": put_tail,
+                "Center P/L USD": center,
+                "Call tail P/L USD": call_tail,
+                "Lower break-even USD": sp - credit,
+                "Upper zero P/L": upper,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def pin_case():
     """Compare assumed expiry branches, then account for a later stock sale."""
-    lp, sp, sc, lc = 95., 98., 102., 104.
-    credit_usd, reference, later_sale = 112.40, 98., 90.
+    lp, sp, sc, lc = 95.0, 98.0, 102.0, 104.0
+    credit_usd, reference, later_sale = 112.40, 98.0, 90.0
     assigned_shares = desk.SHARES
-    ledger = pd.DataFrame([
-        ("No assignment", "Net entry credit", 0, credit_usd),
-        ("No assignment", "All legs expire", 0, 0.),
-        ("Short put assigned", "Net entry credit", 0, credit_usd),
-        ("Short put assigned", "Buy shares at short strike", assigned_shares, -sp * assigned_shares),
-        ("Short put assigned", "Later sale; no put remains", -assigned_shares, later_sale * assigned_shares),
-    ], columns=["Path", "Event", "Share change", "Economic cash flow USD"])
+    ledger = pd.DataFrame(
+        [
+            ("No assignment", "Net entry credit", 0, credit_usd),
+            ("No assignment", "All legs expire", 0, 0.0),
+            ("Short put assigned", "Net entry credit", 0, credit_usd),
+            (
+                "Short put assigned",
+                "Buy shares at short strike",
+                assigned_shares,
+                -sp * assigned_shares,
+            ),
+            (
+                "Short put assigned",
+                "Later sale; no put remains",
+                -assigned_shares,
+                later_sale * assigned_shares,
+            ),
+        ],
+        columns=["Path", "Event", "Share change", "Economic cash flow USD"],
+    )
     groups = ledger.groupby("Path", sort=False)
     ledger["Shares after event"] = groups["Share change"].cumsum()
     ledger["Cumulative flow USD"] = groups["Economic cash flow USD"].cumsum()
-    intact = pd.DataFrame({
-        "Hypothetical expiry spot USD": [reference, later_sale],
-        "Intact package P/L USD": expiry_pnl(np.array([reference, later_sale]), lp, sp, sc, lc,
-                                               credit_usd / desk.SHARES),
-    })
+    intact = pd.DataFrame(
+        {
+            "Hypothetical expiry spot USD": [reference, later_sale],
+            "Intact package P/L USD": expiry_pnl(
+                np.array([reference, later_sale]),
+                lp,
+                sp,
+                sc,
+                lc,
+                credit_usd / desk.SHARES,
+            ),
+        }
+    )
     return ledger, intact
 
 
 def explore(frame):
     chain = desk.book(frame)
-    lp, sp, sc, lc = [chain.strike(r) for r in (.96, .98, 1.02, 1.04)]
+    lp, sp, sc, lc = [chain.strike(r) for r in (0.96, 0.98, 1.02, 1.04)]
     if not lp < sp < chain.spot < sc < lc:
-        raise ValueError('need four distinct, ordered OTM strikes; do not substitute a different structure')
-    long_put, short_put = chain.leg('put', lp), chain.leg('put', sp)
-    short_call, long_call = chain.leg('call', sc), chain.leg('call', lc)
+        raise ValueError(
+            "need four distinct, ordered OTM strikes; do not substitute a different structure"
+        )
+    long_put, short_put = chain.leg("put", lp), chain.leg("put", sp)
+    short_call, long_call = chain.leg("call", sc), chain.leg("call", lc)
     fees = 4 * desk.FEE
-    credit = short_put.bid + short_call.bid - long_put.ask - long_call.ask - fees / desk.SHARES
+    credit = (
+        short_put.bid
+        + short_call.bid
+        - long_put.ask
+        - long_call.ask
+        - fees / desk.SHARES
+    )
     if not 0 < credit < min(sp - lp, lc - sc):
-        raise ValueError('no two-break-even condor: net credit must be positive and smaller than each wing')
+        raise ValueError(
+            "no two-break-even condor: net credit must be positive and smaller than each wing"
+        )
     end = desk.settlements(chain.spot, lp, sp - credit, sp, sc, sc + credit, lc)
-    return pd.DataFrame({'Scenario spot USD': end, 'Condor P/L USD': expiry_pnl(end, lp, sp, sc, lc, credit),
-                         'Net credit/share': credit, 'Max gain USD': desk.SHARES * credit,
-                         'Max loss USD': desk.SHARES * (max(sp - lp, lc - sc) - credit),
-                         'Lower break-even USD': sp - credit, 'Upper break-even USD': sc + credit,
-                         'Long put K': lp, 'Short put K': sp, 'Short call K': sc, 'Long call K': lc,
-                         'Entry fees USD': fees, 'Spot USD': chain.spot, 'Chain date': chain.date, 'Expiry': chain.expiry})
+    return pd.DataFrame(
+        {
+            "Scenario spot USD": end,
+            "Condor P/L USD": expiry_pnl(end, lp, sp, sc, lc, credit),
+            "Net credit/share": credit,
+            "Max gain USD": desk.SHARES * credit,
+            "Max loss USD": desk.SHARES * (max(sp - lp, lc - sc) - credit),
+            "Lower break-even USD": sp - credit,
+            "Upper break-even USD": sc + credit,
+            "Long put K": lp,
+            "Short put K": sp,
+            "Short call K": sc,
+            "Long call K": lc,
+            "Entry fees USD": fees,
+            "Spot USD": chain.spot,
+            "Chain date": chain.date,
+            "Expiry": chain.expiry,
+        }
+    )
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--wing-case']:
-        print('Original synthetic teaching data | same strikes, hypothetical net credits')
-        print(wing_case().to_string(index=False, float_format='{:.2f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--wing-case"]:
+        print(
+            "Original synthetic teaching data | same strikes, hypothetical net credits"
+        )
+        print(wing_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--pin-case"]:
         ledger, intact = pin_case()
-        print("Original synthetic prices | reference close $98 | after-hours mark $96.50")
+        print(
+            "Original synthetic prices | reference close $98 | after-hours mark $96.50"
+        )
         print(ledger.to_string(index=False, float_format="{:.2f}".format))
         print()
         print(intact.to_string(index=False, float_format="{:.2f}".format))

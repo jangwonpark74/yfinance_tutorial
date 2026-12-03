@@ -271,7 +271,9 @@
 27
 28
 29
-30</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+30
+31
+32</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">hi</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
     <span class="n">lo</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
@@ -287,17 +289,19 @@
     <span class="n">event</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">entry_break</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Entry-channel break"</span>
     <span class="n">event</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">exit_break</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Exit-channel break"</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-            <span class="s2">"Decision"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span>
-            <span class="s2">"Held for interval"</span><span class="p">:</span> <span class="n">held</span><span class="p">,</span>
-            <span class="s2">"Close"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
-            <span class="s2">"Prior entry high"</span><span class="p">:</span> <span class="n">hi</span><span class="p">,</span>
-            <span class="s2">"Prior exit low"</span><span class="p">:</span> <span class="n">lo</span><span class="p">,</span>
-            <span class="s2">"Close event"</span><span class="p">:</span> <span class="n">event</span><span class="p">,</span>
-            <span class="s2">"One-shot held"</span><span class="p">:</span> <span class="n">one_shot</span><span class="p">,</span>
-            <span class="s2">"Continued exposure missed"</span><span class="p">:</span> <span class="n">held</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">one_shot</span><span class="p">),</span>
-            <span class="s2">"Held decision close"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-        <span class="p">})</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Decision"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span>
+                <span class="s2">"Held for interval"</span><span class="p">:</span> <span class="n">held</span><span class="p">,</span>
+                <span class="s2">"Close"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
+                <span class="s2">"Prior entry high"</span><span class="p">:</span> <span class="n">hi</span><span class="p">,</span>
+                <span class="s2">"Prior exit low"</span><span class="p">:</span> <span class="n">lo</span><span class="p">,</span>
+                <span class="s2">"Close event"</span><span class="p">:</span> <span class="n">event</span><span class="p">,</span>
+                <span class="s2">"One-shot held"</span><span class="p">:</span> <span class="n">one_shot</span><span class="p">,</span>
+                <span class="s2">"Continued exposure missed"</span><span class="p">:</span> <span class="n">held</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">one_shot</span><span class="p">),</span>
+                <span class="s2">"Held decision close"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
         <span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="p">)</span></code></pre></div></section>
@@ -472,11 +476,17 @@
 75
 76
 77
-78</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+78
+79
+80
+81
+82
+83
+84</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -506,17 +516,19 @@
     <span class="n">event</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">entry_break</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Entry-channel break"</span>
     <span class="n">event</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">exit_break</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Exit-channel break"</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-            <span class="s2">"Decision"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span>
-            <span class="s2">"Held for interval"</span><span class="p">:</span> <span class="n">held</span><span class="p">,</span>
-            <span class="s2">"Close"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
-            <span class="s2">"Prior entry high"</span><span class="p">:</span> <span class="n">hi</span><span class="p">,</span>
-            <span class="s2">"Prior exit low"</span><span class="p">:</span> <span class="n">lo</span><span class="p">,</span>
-            <span class="s2">"Close event"</span><span class="p">:</span> <span class="n">event</span><span class="p">,</span>
-            <span class="s2">"One-shot held"</span><span class="p">:</span> <span class="n">one_shot</span><span class="p">,</span>
-            <span class="s2">"Continued exposure missed"</span><span class="p">:</span> <span class="n">held</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">one_shot</span><span class="p">),</span>
-            <span class="s2">"Held decision close"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-        <span class="p">})</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Decision"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span>
+                <span class="s2">"Held for interval"</span><span class="p">:</span> <span class="n">held</span><span class="p">,</span>
+                <span class="s2">"Close"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span>
+                <span class="s2">"Prior entry high"</span><span class="p">:</span> <span class="n">hi</span><span class="p">,</span>
+                <span class="s2">"Prior exit low"</span><span class="p">:</span> <span class="n">lo</span><span class="p">,</span>
+                <span class="s2">"Close event"</span><span class="p">:</span> <span class="n">event</span><span class="p">,</span>
+                <span class="s2">"One-shot held"</span><span class="p">:</span> <span class="n">one_shot</span><span class="p">,</span>
+                <span class="s2">"Continued exposure missed"</span><span class="p">:</span> <span class="n">held</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">one_shot</span><span class="p">),</span>
+                <span class="s2">"Held decision close"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_series</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
         <span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="p">)</span>
@@ -525,22 +537,26 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">memory_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Compare two different histories with identical final prices and channels."""</span>
     <span class="n">shared_prices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">110</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">109</span><span class="p">,</span> <span class="mi">110</span><span class="p">]</span> <span class="o">*</span> <span class="mi">11</span> <span class="o">+</span> <span class="p">[</span><span class="mf">109.50</span><span class="p">]</span>
-    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-02"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">20</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">shared_prices</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-02"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">20</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">shared_prices</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span>
+        <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span>
+    <span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">first_close</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">120</span><span class="p">):</span>
         <span class="n">prices</span> <span class="o">=</span> <span class="p">[</span><span class="n">first_close</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">100</span><span class="p">]</span> <span class="o">*</span> <span class="mi">19</span> <span class="o">+</span> <span class="n">shared_prices</span>
         <span class="n">ledger</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">:</span> <span class="n">prices</span><span class="p">}))</span>
         <span class="n">at_break</span> <span class="o">=</span> <span class="n">ledger</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ledger</span><span class="p">[</span><span class="s2">"Date"</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">dates</span><span class="p">[</span><span class="mi">20</span><span class="p">])]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">last</span> <span class="o">=</span> <span class="n">ledger</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-            <span class="s2">"Initial ceiling"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
-            <span class="s2">"Broke out at 110"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Entry-channel break"</span><span class="p">,</span>
-            <span class="s2">"Final close"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">],</span>
-            <span class="s2">"Final entry ceiling"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
-            <span class="s2">"Final exit floor"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior exit low"</span><span class="p">],</span>
-            <span class="s2">"Final close event"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">],</span>
-            <span class="s2">"Final decision"</span><span class="p">:</span> <span class="s2">"Invested"</span> <span class="k">if</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Decision"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"Cash"</span><span class="p">,</span>
-        <span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Initial ceiling"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
+                <span class="s2">"Broke out at 110"</span><span class="p">:</span> <span class="n">at_break</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Entry-channel break"</span><span class="p">,</span>
+                <span class="s2">"Final close"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">],</span>
+                <span class="s2">"Final entry ceiling"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior entry high"</span><span class="p">],</span>
+                <span class="s2">"Final exit floor"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Prior exit low"</span><span class="p">],</span>
+                <span class="s2">"Final close event"</span><span class="p">:</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Close event"</span><span class="p">],</span>
+                <span class="s2">"Final decision"</span><span class="p">:</span> <span class="s2">"Invested"</span> <span class="k">if</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Decision"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"Cash"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 

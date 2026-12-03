@@ -343,12 +343,20 @@
 100
 101
 102
-103</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -419,9 +427,17 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">canary_fixture</span><span class="p">():</span>
     <span class="c1"># Fix today's level at 100 and back out exact historic levels.</span>
     <span class="n">months</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"2024-11"</span><span class="p">,</span> <span class="s2">"2024-09"</span><span class="p">,</span> <span class="s2">"2024-06"</span><span class="p">,</span> <span class="s2">"2023-12"</span><span class="p">)</span>
-    <span class="n">ratios</span> <span class="o">=</span> <span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">975</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+    <span class="n">ratios</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Fraction</span><span class="p">(</span><span class="mi">975</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
+        <span class="n">Fraction</span><span class="p">(</span><span class="mi">101</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+        <span class="n">Fraction</span><span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+        <span class="n">Fraction</span><span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"A"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"2024-12"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">r</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)}},</span>
+        <span class="s2">"A"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"2024-12"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">r</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)},</span>
+        <span class="p">},</span>
         <span class="s2">"B"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"2024-12"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="n">Fraction</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">101</span><span class="p">))},</span>
     <span class="p">}</span>
 
@@ -433,7 +449,9 @@
     <span class="nb">print</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">months</span><span class="p">))</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"Canary | 12:4:2:1 net % | Raw gross sum (cutoff 19) | 40/30/20/10 net %"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">gross</span><span class="p">,</span> <span class="n">alt</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">alt</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">score</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">% | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">gross</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">alt</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">%"</span>
+        <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"12:4:2:1: </span><span class="si">{</span><span class="n">original</span><span class="si">}</span><span class="s2"> | 40/30/20/10: </span><span class="si">{</span><span class="n">alternate</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">flat</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Flat"</span><span class="p">:</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="mi">100</span><span class="p">)}</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flat case: </span><span class="si">{</span><span class="n">canary_gate</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span><span class="w"> </span><span class="s1">'2024-12'</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2"> (exact zero)"</span><span class="p">)</span>

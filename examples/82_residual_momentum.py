@@ -45,9 +45,9 @@ case; a positive residual in real data does not identify why the model missed.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -81,7 +81,9 @@ def score_window(train, score):
     for window in (train, score):
         dates = window.index
         if dates.hasnans or not dates.is_unique or not dates.is_monotonic_increasing:
-            raise ValueError("need unique dates in chronological order within each window")
+            raise ValueError(
+                "need unique dates in chronological order within each window"
+            )
     if train.index[-1] >= score.index[0]:
         raise ValueError("calibration must end before the first scoring return")
     alpha, beta = fit_market(train)
@@ -89,7 +91,9 @@ def score_window(train, score):
     same_window = float("nan")
     if market_var(score) > 0:
         invalid_alpha, invalid_beta = fit_market(score)
-        same_window = 100 * (score.QQQ - (invalid_alpha + invalid_beta * score.SPY)).cumsum()
+        same_window = (
+            100 * (score.QQQ - (invalid_alpha + invalid_beta * score.SPY)).cumsum()
+        )
     return pd.DataFrame(
         {
             "Raw sum pp": 100 * score.QQQ.cumsum(),
@@ -113,17 +117,25 @@ def beta_shift_case():
     intercept, old_beta, new_beta = 0.0005, 1.2, 1.8
     earlier = np.tile([-0.01, 0.01], 63)
     later = np.tile([0.0, 0.01, 0.02], 7)
-    train = pd.DataFrame({"SPY": earlier, "QQQ": intercept + old_beta * earlier}, index=dates[:126])
-    score = pd.DataFrame({"SPY": later, "QQQ": intercept + new_beta * later}, index=dates[126:])
+    train = pd.DataFrame(
+        {"SPY": earlier, "QQQ": intercept + old_beta * earlier}, index=dates[:126]
+    )
+    score = pd.DataFrame(
+        {"SPY": later, "QQQ": intercept + new_beta * later}, index=dates[126:]
+    )
     last = score_window(train, score).iloc[-1]
-    return pd.DataFrame([{
-        "Frozen beta": last["Frozen beta"],
-        "True score beta": new_beta,
-        "Frozen intercept bp": last["Frozen intercept bp"],
-        "True score intercept bp": 1e4 * intercept,
-        "Frozen residual sum pp": last["Residual sum pp"],
-        "Invalid same-window sum pp": last["Invalid same-window sum pp"],
-    }])
+    return pd.DataFrame(
+        [
+            {
+                "Frozen beta": last["Frozen beta"],
+                "True score beta": new_beta,
+                "Frozen intercept bp": last["Frozen intercept bp"],
+                "True score intercept bp": 1e4 * intercept,
+                "Frozen residual sum pp": last["Residual sum pp"],
+                "Invalid same-window sum pp": last["Invalid same-window sum pp"],
+            }
+        ]
+    )
 
 
 if __name__ == "__main__":

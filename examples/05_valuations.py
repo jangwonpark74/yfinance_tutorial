@@ -43,10 +43,10 @@ is a fictional label rule, not a definition of Yahoo's Forward P/E or of an NTM 
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -67,22 +67,30 @@ def multiple_bridge(frame):
         frame[name].where(np.isfinite(frame[name]) & frame[name].gt(0))
         for name in ("Old price", "New price", "Old EPS", "New EPS")
     )
-    return frame[["Case"]].assign(**{
-        "Start P/E": p0 / e0,
-        "Price-only P/E": p1 / e0,
-        "EPS-only P/E": p0 / e1,
-        "End P/E": p1 / e1,
-        "Price move %": 100 * (p1 / p0 - 1),
-        "P/E move %": 100 * ((p1 / p0) / (e1 / e0) - 1),
-    })
+    return frame[["Case"]].assign(
+        **{
+            "Start P/E": p0 / e0,
+            "Price-only P/E": p1 / e0,
+            "EPS-only P/E": p0 / e1,
+            "End P/E": p1 / e1,
+            "Price move %": 100 * (p1 / p0 - 1),
+            "P/E move %": 100 * ((p1 / p0) / (e1 / e0) - 1),
+        }
+    )
 
 
 def multiple_case():
-    return multiple_bridge(pd.DataFrame({
-        "Case": ["Higher EPS", "Zero EPS", "Negative EPS"],
-        "Old price": [120, 120, 120], "New price": [132, 132, 132],
-        "Old EPS": [6, 6, 6], "New EPS": [8, 0, -2],
-    }))
+    return multiple_bridge(
+        pd.DataFrame(
+            {
+                "Case": ["Higher EPS", "Zero EPS", "Negative EPS"],
+                "Old price": [120, 120, 120],
+                "New price": [132, 132, 132],
+                "Old EPS": [6, 6, 6],
+                "New EPS": [8, 0, -2],
+            }
+        )
+    )
 
 
 def instant(value):
@@ -97,14 +105,18 @@ def fiscal_roll(prices, cutoffs, reports, forecasts):
     old, new = map(instant, cutoffs)
     if old >= new or not all(np.isfinite(p) and p > 0 for p in prices):
         raise ValueError("need ordered cutoffs and positive prices")
-    released = {fy: instant(ts) if ts is not None else None for fy, ts in reports.items()}
+    released = {
+        fy: instant(ts) if ts is not None else None for fy, ts in reports.items()
+    }
     tape = forecasts.assign(Available=forecasts.Available.map(instant))
     if tape.duplicated(["Fiscal end", "Available"]).any():
         raise ValueError("need unique releases within each fiscal period")
 
     def period(ts):
-        return min((fy for fy, stamp in released.items() if stamp is None or stamp > ts),
-                   default=None)
+        return min(
+            (fy for fy, stamp in released.items() if stamp is None or stamp > ts),
+            default=None,
+        )
 
     def known(fy, ts):
         rows = tape.loc[tape["Fiscal end"].eq(fy) & tape.Available.le(ts)]
@@ -115,47 +127,75 @@ def fiscal_roll(prices, cutoffs, reports, forecasts):
 
     old_fy, new_fy = period(old), period(new)
     p0, p1 = prices
-    old_eps, new_eps, overlap = known(old_fy, old), known(new_fy, new), known(new_fy, old)
+    old_eps, new_eps, overlap = (
+        known(old_fy, old),
+        known(new_fy, new),
+        known(new_fy, old),
+    )
     rolling_old, rolling_new = p0 / old_eps, p1 / new_eps
-    out = {"Earlier fiscal end": old_fy, "Later fiscal end": new_fy,
-           "Earlier rolling P/E": rolling_old, "Later rolling P/E": rolling_new}
-    bridge = ("Earlier fixed P/E", "Later fixed P/E", "Price effect", "Fiscal roll", "Revision")
+    out = {
+        "Earlier fiscal end": old_fy,
+        "Later fiscal end": new_fy,
+        "Earlier rolling P/E": rolling_old,
+        "Later rolling P/E": rolling_new,
+    }
+    bridge = (
+        "Earlier fixed P/E",
+        "Later fixed P/E",
+        "Price effect",
+        "Fiscal roll",
+        "Revision",
+    )
     if any(pd.isna(value) for value in (old_eps, new_eps, overlap)):
         out.update(dict.fromkeys(bridge, np.nan))
         return out
 
     at_old_period, at_new_period = p1 / old_eps, p1 / overlap
-    out.update({
-        "Earlier fixed P/E": p0 / overlap,
-        "Later fixed P/E": rolling_new,
-        "Price effect": at_old_period - rolling_old,
-        "Fiscal roll": at_new_period - at_old_period,
-        "Revision": rolling_new - at_new_period,
-    })
+    out.update(
+        {
+            "Earlier fixed P/E": p0 / overlap,
+            "Later fixed P/E": rolling_new,
+            "Price effect": at_old_period - rolling_old,
+            "Fiscal roll": at_new_period - at_old_period,
+            "Revision": rolling_new - at_new_period,
+        }
+    )
     return out
 
 
 def fiscal_fixture():
     past = "2031-01-10T12:00:00Z"
     return (
-        (100.0, 110.0), ("2031-02-01T12:00:00Z", "2031-03-01T12:00:00Z"),
+        (100.0, 110.0),
+        ("2031-02-01T12:00:00Z", "2031-03-01T12:00:00Z"),
         {"2030-12-31": "2031-02-15T12:00:00Z", "2031-12-31": None},
-        pd.DataFrame({
-            "Fiscal end": ["2030-12-31", "2031-12-31", "2031-12-31"],
-            "Available": [past, past, "2031-02-20T12:00:00Z"], "EPS": [5.0, 8.0, 8.8],
-        }),
+        pd.DataFrame(
+            {
+                "Fiscal end": ["2030-12-31", "2031-12-31", "2031-12-31"],
+                "Available": [past, past, "2031-02-20T12:00:00Z"],
+                "EPS": [5.0, 8.0, 8.8],
+            }
+        ),
     )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--multiple-case"]:
         print("Original synthetic teaching data | same forward EPS basis")
-        print(multiple_case().to_string(index=False, na_rep="Withheld",
-                                       float_format=lambda v: f"{v:.2f}"))
+        print(
+            multiple_case().to_string(
+                index=False, na_rep="Withheld", float_format=lambda v: f"{v:.2f}"
+            )
+        )
     elif sys.argv[1:] == ["--fiscal-roll-case"]:
-        print("Original synthetic teaching data | earliest fiscal year not yet reported")
+        print(
+            "Original synthetic teaching data | earliest fiscal year not yet reported"
+        )
         for name, value in fiscal_roll(*fiscal_fixture()).items():
-            print(f"{name}: {value:.2f}" if isinstance(value, (float, np.floating))
-                  else f"{name}: {value}")
+            print(
+                f"{name}: {value:.2f}"
+                if isinstance(value, (float, np.floating))
+                else f"{name}: {value}"
+            )
     else:
         lab.run(__file__, fetch, explore)

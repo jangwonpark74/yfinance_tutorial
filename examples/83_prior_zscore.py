@@ -33,8 +33,8 @@ leaves its score blank; during warm-up, the comparison is also blank so the scor
 the same warm-up.
 """
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (

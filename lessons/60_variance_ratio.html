@@ -133,16 +133,20 @@
 7
 8
 9
-10</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+10
+11
+12</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">base</span><span class="p">,</span> <span class="n">base_blocks</span> <span class="o">=</span> <span class="n">variance_ratio</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">shifted</span><span class="p">,</span> <span class="n">shifted_blocks</span> <span class="o">=</span> <span class="n">variance_ratio</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span>
-        <span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">base</span><span class="p">,</span>
-        <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="n">base_blocks</span><span class="p">,</span>
-        <span class="s2">"Shifted variance ratio"</span><span class="p">:</span> <span class="n">shifted</span><span class="p">,</span>
-        <span class="s2">"Shifted complete blocks"</span><span class="p">:</span> <span class="n">shifted_blocks</span><span class="p">,</span>
-    <span class="p">})</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">base</span><span class="p">,</span>
+            <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="n">base_blocks</span><span class="p">,</span>
+            <span class="s2">"Shifted variance ratio"</span><span class="p">:</span> <span class="n">shifted</span><span class="p">,</span>
+            <span class="s2">"Shifted complete blocks"</span><span class="p">:</span> <span class="n">shifted_blocks</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -257,11 +261,37 @@
 67
 68
 69
-70</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -291,12 +321,14 @@
     <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">))</span>
     <span class="n">base</span><span class="p">,</span> <span class="n">base_blocks</span> <span class="o">=</span> <span class="n">variance_ratio</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">shifted</span><span class="p">,</span> <span class="n">shifted_blocks</span> <span class="o">=</span> <span class="n">variance_ratio</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">({</span>
-        <span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">base</span><span class="p">,</span>
-        <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="n">base_blocks</span><span class="p">,</span>
-        <span class="s2">"Shifted variance ratio"</span><span class="p">:</span> <span class="n">shifted</span><span class="p">,</span>
-        <span class="s2">"Shifted complete blocks"</span><span class="p">:</span> <span class="n">shifted_blocks</span><span class="p">,</span>
-    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Variance ratio"</span><span class="p">:</span> <span class="n">base</span><span class="p">,</span>
+            <span class="s2">"Complete blocks"</span><span class="p">:</span> <span class="n">base_blocks</span><span class="p">,</span>
+            <span class="s2">"Shifted variance ratio"</span><span class="p">:</span> <span class="n">shifted</span><span class="p">,</span>
+            <span class="s2">"Shifted complete blocks"</span><span class="p">:</span> <span class="n">shifted_blocks</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">sharpe_case</span><span class="p">():</span>
@@ -310,16 +342,40 @@
         <span class="p">(</span><span class="s2">"Lower monthly ratio, independent"</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>
     <span class="p">):</span>
         <span class="n">lag_one</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">stay</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">multiplier</span> <span class="o">=</span> <span class="n">months</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">((</span><span class="n">months</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span> <span class="o">*</span> <span class="n">lag_one</span><span class="o">**</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">months</span><span class="p">))</span>
+        <span class="n">multiplier</span> <span class="o">=</span> <span class="n">months</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">months</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span> <span class="o">*</span> <span class="n">lag_one</span><span class="o">**</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">months</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">horizon_sd</span> <span class="o">=</span> <span class="n">monthly_sd_pct</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">multiplier</span><span class="p">)</span>
         <span class="n">monthly_ratio</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">/</span> <span class="n">monthly_sd_pct</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">monthly_sd_pct</span><span class="p">,</span> <span class="n">monthly_ratio</span><span class="p">,</span> <span class="n">lag_one</span><span class="p">,</span> <span class="n">multiplier</span><span class="p">,</span> <span class="n">months</span> <span class="o">*</span> <span class="n">mean</span><span class="p">,</span>
-                     <span class="n">horizon_sd</span><span class="p">,</span> <span class="n">monthly_ratio</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">months</span><span class="p">),</span> <span class="n">months</span> <span class="o">*</span> <span class="n">mean</span> <span class="o">/</span> <span class="n">horizon_sd</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
-        <span class="s2">"Case"</span><span class="p">,</span> <span class="s2">"Monthly excess mean %"</span><span class="p">,</span> <span class="s2">"Monthly SD %"</span><span class="p">,</span> <span class="s2">"Monthly Sharpe"</span><span class="p">,</span> <span class="s2">"Lag-one correlation"</span><span class="p">,</span>
-        <span class="s2">"Variance multiplier"</span><span class="p">,</span> <span class="s2">"12-month sum mean %"</span><span class="p">,</span> <span class="s2">"12-month sum SD %"</span><span class="p">,</span>
-        <span class="s2">"Square-root-of-12 shortcut"</span><span class="p">,</span> <span class="s2">"12-month sum ratio"</span><span class="p">,</span>
-    <span class="p">])</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">name</span><span class="p">,</span>
+                <span class="n">mean</span><span class="p">,</span>
+                <span class="n">monthly_sd_pct</span><span class="p">,</span>
+                <span class="n">monthly_ratio</span><span class="p">,</span>
+                <span class="n">lag_one</span><span class="p">,</span>
+                <span class="n">multiplier</span><span class="p">,</span>
+                <span class="n">months</span> <span class="o">*</span> <span class="n">mean</span><span class="p">,</span>
+                <span class="n">horizon_sd</span><span class="p">,</span>
+                <span class="n">monthly_ratio</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">months</span><span class="p">),</span>
+                <span class="n">months</span> <span class="o">*</span> <span class="n">mean</span> <span class="o">/</span> <span class="n">horizon_sd</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Monthly excess mean %"</span><span class="p">,</span>
+            <span class="s2">"Monthly SD %"</span><span class="p">,</span>
+            <span class="s2">"Monthly Sharpe"</span><span class="p">,</span>
+            <span class="s2">"Lag-one correlation"</span><span class="p">,</span>
+            <span class="s2">"Variance multiplier"</span><span class="p">,</span>
+            <span class="s2">"12-month sum mean %"</span><span class="p">,</span>
+            <span class="s2">"12-month sum SD %"</span><span class="p">,</span>
+            <span class="s2">"Square-root-of-12 shortcut"</span><span class="p">,</span>
+            <span class="s2">"12-month sum ratio"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

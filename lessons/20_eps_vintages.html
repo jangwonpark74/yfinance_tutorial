@@ -256,12 +256,52 @@
 92
 93
 94
-95</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132
+133
+134
+135</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_eps_trend"</span><span class="p">,</span> <span class="s2">"GAAP EPS vintage changes"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
@@ -300,10 +340,16 @@
     <span class="n">ready</span> <span class="o">=</span> <span class="n">ready</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ready</span><span class="p">[</span><span class="s2">"Available"</span><span class="p">]</span><span class="o">.</span><span class="n">le</span><span class="p">(</span><span class="n">cutoff</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">ready</span><span class="o">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s2">"ID"</span><span class="p">,</span> <span class="s2">"Available"</span><span class="p">])</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need unique releases for each contributor"</span><span class="p">)</span>
-    <span class="n">quote</span> <span class="o">=</span> <span class="n">ready</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Available"</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"ID"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"ID"</span><span class="p">)[</span><span class="s2">"EPS"</span><span class="p">]</span>
+    <span class="n">quote</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">ready</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Available"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"ID"</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="s2">"last"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"ID"</span><span class="p">)[</span><span class="s2">"EPS"</span><span class="p">]</span>
+    <span class="p">)</span>
     <span class="n">missing</span> <span class="o">=</span> <span class="n">roster</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">quote</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no estimate by the cutoff for: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">missing</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"no estimate by the cutoff for: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">missing</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
     <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">quote</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">finite</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"each roster needs visible finite EPS"</span><span class="p">)</span>
@@ -314,41 +360,75 @@
     <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">aware</span><span class="p">(</span><span class="n">first_cutoff</span><span class="p">),</span> <span class="n">aware</span><span class="p">(</span><span class="n">second_cutoff</span><span class="p">)</span>
     <span class="n">key</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">earlier</span><span class="p">[</span><span class="n">EPS_KEY</span><span class="p">],</span> <span class="n">later</span><span class="p">[</span><span class="n">EPS_KEY</span><span class="p">]])</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">second</span> <span class="o">&lt;=</span> <span class="n">first</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">key</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need ordered cutoffs and one common issuer, fiscal period, EPS basis and currency"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need ordered cutoffs and one common issuer, fiscal period, EPS basis and currency"</span>
+        <span class="p">)</span>
     <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="n">eligible_eps</span><span class="p">(</span><span class="n">earlier</span><span class="p">,</span> <span class="n">first</span><span class="p">),</span> <span class="n">eligible_eps</span><span class="p">(</span><span class="n">later</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span>
     <span class="n">matched</span> <span class="o">=</span> <span class="n">old</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">new</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
     <span class="n">old_mean</span><span class="p">,</span> <span class="n">new_mean</span> <span class="o">=</span> <span class="n">old</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">new</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">bridge</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Earlier N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">old</span><span class="p">),</span> <span class="s2">"Later N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">new</span><span class="p">),</span> <span class="s2">"Matched N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">matched</span><span class="p">),</span>
-              <span class="s2">"Earlier mean"</span><span class="p">:</span> <span class="n">old_mean</span><span class="p">,</span> <span class="s2">"Later mean"</span><span class="p">:</span> <span class="n">new_mean</span><span class="p">,</span> <span class="s2">"Headline change"</span><span class="p">:</span> <span class="n">new_mean</span> <span class="o">-</span> <span class="n">old_mean</span><span class="p">}</span>
+    <span class="n">bridge</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Earlier N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">old</span><span class="p">),</span>
+        <span class="s2">"Later N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">new</span><span class="p">),</span>
+        <span class="s2">"Matched N"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">matched</span><span class="p">),</span>
+        <span class="s2">"Earlier mean"</span><span class="p">:</span> <span class="n">old_mean</span><span class="p">,</span>
+        <span class="s2">"Later mean"</span><span class="p">:</span> <span class="n">new_mean</span><span class="p">,</span>
+        <span class="s2">"Headline change"</span><span class="p">:</span> <span class="n">new_mean</span> <span class="o">-</span> <span class="n">old_mean</span><span class="p">,</span>
+    <span class="p">}</span>
     <span class="k">if</span> <span class="n">matched</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">bridge</span><span class="p">,</span> <span class="n">Exit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Revision</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Entry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                    <span class="o">**</span><span class="p">{</span><span class="s2">"Earlier matched mean"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"Later matched mean"</span><span class="p">:</span> <span class="kc">None</span><span class="p">})</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+            <span class="n">bridge</span><span class="p">,</span>
+            <span class="n">Exit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">Revision</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">Entry</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="o">**</span><span class="p">{</span><span class="s2">"Earlier matched mean"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"Later matched mean"</span><span class="p">:</span> <span class="kc">None</span><span class="p">},</span>
+        <span class="p">)</span>
     <span class="n">old_matched</span><span class="p">,</span> <span class="n">new_matched</span> <span class="o">=</span> <span class="n">old</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">matched</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">new</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">matched</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">bridge</span><span class="p">,</span> <span class="n">Exit</span><span class="o">=</span><span class="n">old_matched</span> <span class="o">-</span> <span class="n">old_mean</span><span class="p">,</span>
-                <span class="n">Revision</span><span class="o">=</span><span class="n">new_matched</span> <span class="o">-</span> <span class="n">old_matched</span><span class="p">,</span> <span class="n">Entry</span><span class="o">=</span><span class="n">new_mean</span> <span class="o">-</span> <span class="n">new_matched</span><span class="p">,</span>
-                <span class="o">**</span><span class="p">{</span><span class="s2">"Earlier matched mean"</span><span class="p">:</span> <span class="n">old_matched</span><span class="p">,</span> <span class="s2">"Later matched mean"</span><span class="p">:</span> <span class="n">new_matched</span><span class="p">})</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">bridge</span><span class="p">,</span>
+        <span class="n">Exit</span><span class="o">=</span><span class="n">old_matched</span> <span class="o">-</span> <span class="n">old_mean</span><span class="p">,</span>
+        <span class="n">Revision</span><span class="o">=</span><span class="n">new_matched</span> <span class="o">-</span> <span class="n">old_matched</span><span class="p">,</span>
+        <span class="n">Entry</span><span class="o">=</span><span class="n">new_mean</span> <span class="o">-</span> <span class="n">new_matched</span><span class="p">,</span>
+        <span class="o">**</span><span class="p">{</span><span class="s2">"Earlier matched mean"</span><span class="p">:</span> <span class="n">old_matched</span><span class="p">,</span> <span class="s2">"Later matched mean"</span><span class="p">:</span> <span class="n">new_matched</span><span class="p">},</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">contributor_fixture</span><span class="p">():</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">roster</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">times</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"ID"</span><span class="p">:</span> <span class="n">ids</span><span class="p">,</span> <span class="s2">"EPS"</span><span class="p">:</span> <span class="n">estimates</span><span class="p">,</span> <span class="s2">"Available"</span><span class="p">:</span> <span class="n">times</span><span class="p">,</span>
-                             <span class="s2">"Issuer"</span><span class="p">:</span> <span class="s2">"Fictional A"</span><span class="p">,</span> <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="s2">"2026-06-30"</span><span class="p">,</span>
-                             <span class="s2">"EPS basis"</span><span class="p">:</span> <span class="s2">"GAAP diluted per share"</span><span class="p">,</span> <span class="s2">"Currency"</span><span class="p">:</span> <span class="s2">"USD"</span><span class="p">})</span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"ID"</span><span class="p">:</span> <span class="n">ids</span><span class="p">,</span>
+                <span class="s2">"EPS"</span><span class="p">:</span> <span class="n">estimates</span><span class="p">,</span>
+                <span class="s2">"Available"</span><span class="p">:</span> <span class="n">times</span><span class="p">,</span>
+                <span class="s2">"Issuer"</span><span class="p">:</span> <span class="s2">"Fictional A"</span><span class="p">,</span>
+                <span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="s2">"2026-06-30"</span><span class="p">,</span>
+                <span class="s2">"EPS basis"</span><span class="p">:</span> <span class="s2">"GAAP diluted per share"</span><span class="p">,</span>
+                <span class="s2">"Currency"</span><span class="p">:</span> <span class="s2">"USD"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+
     <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="s2">"2026-04-15T12:00:00Z"</span><span class="p">,</span> <span class="s2">"2026-05-15T12:00:00Z"</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="n">roster</span><span class="p">([</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">],</span> <span class="n">first</span><span class="p">),</span>
-        <span class="n">roster</span><span class="p">([</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">,</span> <span class="mf">9.4</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">],</span>
-               <span class="p">[</span><span class="n">second</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="s2">"2026-05-15T12:00:01Z"</span><span class="p">]),</span>
-        <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span>
+        <span class="n">roster</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">],</span>
+            <span class="p">[</span><span class="mf">1.8</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">,</span> <span class="mf">9.4</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">],</span>
+            <span class="p">[</span><span class="n">second</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="s2">"2026-05-15T12:00:01Z"</span><span class="p">],</span>
+        <span class="p">),</span>
+        <span class="n">first</span><span class="p">,</span>
+        <span class="n">second</span><span class="p">,</span>
     <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--contributor-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic teaching data | fixed fiscal quarter, GAAP diluted EPS in USD"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">contributor_bridge</span><span class="p">(</span><span class="o">*</span><span class="n">contributor_fixture</span><span class="p">())])</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
-            <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic teaching data | fixed fiscal quarter, GAAP diluted EPS in USD"</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">contributor_bridge</span><span class="p">(</span><span class="o">*</span><span class="n">contributor_fixture</span><span class="p">())])</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span>
+                <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Compare the current-quarter and next-year rows. Are both estimates moving in the same direction?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>

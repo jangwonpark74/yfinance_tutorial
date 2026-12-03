@@ -44,10 +44,10 @@ and reconcile the known subtotal, strict total and mixed-date reference.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-import lab
 
 CAPABILITY = ("yf.download", "KRW close observations", 3)
 
@@ -74,9 +74,12 @@ def listing_panel(frame):
 
 
 def explore(frame):
-    return listing_panel(frame).reset_index().melt(
-        id_vars="Date", var_name="Yahoo symbol", value_name="Close KRW"
-    ).sort_values(["Date", "Yahoo symbol"], ascending=[False, True])
+    return (
+        listing_panel(frame)
+        .reset_index()
+        .melt(id_vars="Date", var_name="Yahoo symbol", value_name="Close KRW")
+        .sort_values(["Date", "Yahoo symbol"], ascending=[False, True])
+    )
 
 
 def closing_snapshot(frame, holdings, session):
@@ -85,7 +88,9 @@ def closing_snapshot(frame, holdings, session):
         raise ValueError("session must be an ISO YYYY-MM-DD date")
     if not holdings.index.is_unique:
         raise ValueError("need one position quantity per Yahoo symbol")
-    holdings = pd.to_numeric(holdings.mask(holdings.map(pd.api.types.is_bool)), errors="coerce")
+    holdings = pd.to_numeric(
+        holdings.mask(holdings.map(pd.api.types.is_bool)), errors="coerce"
+    )
     if not np.isfinite(holdings.to_numpy(dtype=float, na_value=np.nan)).all():
         raise ValueError("need a finite position quantity per Yahoo symbol")
     held = holdings.ne(0)
@@ -94,41 +99,56 @@ def closing_snapshot(frame, holdings, session):
     usable = lab.usable_prices(eligible)
     current = usable.reindex([session]).iloc[0]
     last_dates = usable.apply(pd.Series.last_valid_index)
-    last_close = usable.apply(lambda column: column.dropna().iloc[-1]
-                              if column.notna().any() else float("nan"))
-    rows = pd.DataFrame({
-        "Units held": holdings,
-        "Close on requested session KRW": current,
-        "Same-session value KRW": (holdings * current).where(held, 0),
-        "Last valid session": last_dates,
-        "Last valid close KRW": last_close,
-        "Last-mark value KRW": (holdings * last_close).where(held, 0),
-    }).rename_axis("Yahoo symbol")
+    last_close = usable.apply(
+        lambda column: (
+            column.dropna().iloc[-1] if column.notna().any() else float("nan")
+        )
+    )
+    rows = pd.DataFrame(
+        {
+            "Units held": holdings,
+            "Close on requested session KRW": current,
+            "Same-session value KRW": (holdings * current).where(held, 0),
+            "Last valid session": last_dates,
+            "Last valid close KRW": last_close,
+            "Last-mark value KRW": (holdings * last_close).where(held, 0),
+        }
+    ).rename_axis("Yahoo symbol")
     values = rows.loc[held, "Same-session value KRW"]
     count = len(values)
-    totals = pd.Series({
-        "Listings with same-session marks": values.count(),
-        "Listings held": count,
-        "Known same-session subtotal KRW": values.sum(min_count=min(1, count)),
-        "Same-session portfolio value KRW": values.sum(min_count=count),
-        "Mixed-date last-mark reference KRW": rows.loc[held, "Last-mark value KRW"].sum(min_count=count),
-    })
+    totals = pd.Series(
+        {
+            "Listings with same-session marks": values.count(),
+            "Listings held": count,
+            "Known same-session subtotal KRW": values.sum(min_count=min(1, count)),
+            "Same-session portfolio value KRW": values.sum(min_count=count),
+            "Mixed-date last-mark reference KRW": rows.loc[
+                held, "Last-mark value KRW"
+            ].sum(min_count=count),
+        }
+    )
     return rows, totals
 
 
 def mark_case():
     """Fictional prices and holdings; familiar symbols only for labeling."""
-    frame = pd.DataFrame({
-        "Date": ["2025-02-11", "2025-02-12", "2025-02-13"],
-        "005930.KS": [98_000, 100_000, 110_000],
-        "069500.KS": [40_000, None, 42_000],
-    })
-    return closing_snapshot(frame, pd.Series({"005930.KS": 2, "069500.KS": 3}), "2025-02-12")
+    frame = pd.DataFrame(
+        {
+            "Date": ["2025-02-11", "2025-02-12", "2025-02-13"],
+            "005930.KS": [98_000, 100_000, 110_000],
+            "069500.KS": [40_000, None, 42_000],
+        }
+    )
+    return closing_snapshot(
+        frame, pd.Series({"005930.KS": 2, "069500.KS": 3}), "2025-02-12"
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--mark-case"]:
-        print("Original synthetic data: KRW marks for the requested 2025-02-12 session.")
+        print(
+            "Original synthetic data: KRW marks for the requested 2025-02-12 session."
+        )
         marks, totals = mark_case()
         print(marks.to_string(float_format="{:,.0f}".format, na_rep="Withheld"))
         print()

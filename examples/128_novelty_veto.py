@@ -38,11 +38,11 @@ Neither veto count measures the direction or size of subsequent returns.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import IsolationForest
-import lab
 import trade_replay as tr
+from sklearn.ensemble import IsolationForest
 
 CAPABILITY = ("yf.download + Isolation forest", "NVDA dated trade ledger", 3)
 TERMS = {
@@ -79,9 +79,14 @@ def shift_case():
     by_quota = np.ones(len(later), dtype=bool)
     by_quota[later.argmin()] = False
     return pd.DataFrame(
-        {"Session": np.arange(1, len(later) + 1), "Training score": training,
-         "Training admitted": admit(training), "Later score": later,
-         "Frozen cutoff admitted": admit(later), "Retrospective quota admitted": by_quota}
+        {
+            "Session": np.arange(1, len(later) + 1),
+            "Training score": training,
+            "Training admitted": admit(training),
+            "Later score": later,
+            "Frozen cutoff admitted": admit(later),
+            "Retrospective quota admitted": by_quota,
+        }
     )
 
 
@@ -93,7 +98,10 @@ if __name__ == "__main__":
         for label, column in (
             ("Training", "Training admitted"),
             ("Later with frozen cutoff", "Frozen cutoff admitted"),
-            ("Later with retrospective quota (not tradable)", "Retrospective quota admitted"),
+            (
+                "Later with retrospective quota (not tradable)",
+                "Retrospective quota admitted",
+            ),
         ):
             print(f"{label}: {(~result[column]).sum()}/{len(result)} vetoed")
     else:

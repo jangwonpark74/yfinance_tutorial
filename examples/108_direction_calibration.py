@@ -45,10 +45,9 @@ invented tape, not evidence that zero bin gaps imply a model will generalize.
 
 import sys
 
-import pandas as pd
-
 import lab
 import ml_input as ml
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -70,10 +69,18 @@ def explore(frame):
 
 def reliability(prob, observed):
     """Audit fixed bins using one finite forecast and one binary outcome per date."""
-    if (prob.empty or prob.index.nlevels != 1 or prob.index.hasnans
-            or not prob.index.is_unique or not prob.index.equals(observed.index)
-            or not prob.between(0, 1).fillna(False).all() or not observed.isin([0, 1]).all()):
-        raise ValueError("need matching dated probabilities in [0, 1] and binary outcomes")
+    if (
+        prob.empty
+        or prob.index.nlevels != 1
+        or prob.index.hasnans
+        or not prob.index.is_unique
+        or not prob.index.equals(observed.index)
+        or not prob.between(0, 1).fillna(False).all()
+        or not observed.isin([0, 1]).all()
+    ):
+        raise ValueError(
+            "need matching dated probabilities in [0, 1] and binary outcomes"
+        )
     observed = observed.astype(float)
     bands = pd.cut(
         prob,
@@ -82,13 +89,19 @@ def reliability(prob, observed):
         include_lowest=True,
     )
     audit = pd.DataFrame(
-        {"Band": bands, "Mean forecast %": 100 * prob, "Observed up %": 100 * observed,
-         "Mean Brier loss": (prob - observed).pow(2)}
+        {
+            "Band": bands,
+            "Mean forecast %": 100 * prob,
+            "Observed up %": 100 * observed,
+            "Mean Brier loss": (prob - observed).pow(2),
+        }
     )
     groups = audit.groupby("Band", observed=False)
     means = groups.mean()
     means["Days"] = groups.size()
-    means["Forecast less observed pp"] = means["Mean forecast %"] - means["Observed up %"]
+    means["Forecast less observed pp"] = (
+        means["Mean forecast %"] - means["Observed up %"]
+    )
     means["Overall Brier contribution"] = (
         means["Mean Brier loss"].fillna(0) * means["Days"] / len(audit)
     )
@@ -100,15 +113,35 @@ def resolution_case():
     outcomes = pd.Series([0, 0, 0, 1, 1, 1, 1, 0])
     rate = outcomes.mean()
     rows = []
-    for name, values in (("Constant 50%", [0.50] * 8), ("Separated 25% / 75%", [0.25] * 4 + [0.75] * 4)):
+    for name, values in (
+        ("Constant 50%", [0.50] * 8),
+        ("Separated 25% / 75%", [0.25] * 4 + [0.75] * 4),
+    ):
         forecasts = pd.Series(values, index=outcomes.index)
         table = reliability(forecasts, outcomes)
         occupied = table.loc[table.Days.gt(0)]
-        separation = ((occupied["Observed up %"] / 100 - rate).pow(2) * occupied.Days).sum() / len(outcomes)
-        rows.append((name, len(occupied), occupied["Forecast less observed pp"].abs().max(),
-                     table["Overall Brier contribution"].sum(), separation))
-    return pd.DataFrame(rows, columns=["Forecast", "Occupied bands", "Largest calibration gap pp",
-                                      "Brier loss", "Grouped resolution"])
+        separation = (
+            (occupied["Observed up %"] / 100 - rate).pow(2) * occupied.Days
+        ).sum() / len(outcomes)
+        rows.append(
+            (
+                name,
+                len(occupied),
+                occupied["Forecast less observed pp"].abs().max(),
+                table["Overall Brier contribution"].sum(),
+                separation,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Forecast",
+            "Occupied bands",
+            "Largest calibration gap pp",
+            "Brier loss",
+            "Grouped resolution",
+        ],
+    )
 
 
 if __name__ == "__main__":

@@ -36,9 +36,8 @@ not realized trade returns.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -78,14 +77,32 @@ def horizon_case():
         prices = pd.Series([100] * 42 + [middle] * 21 + [latest])
         signal = decide(pd.DataFrame({"Adj Close": prices})).iloc[-1]
         early = 100 * (middle / 100 - 1)
-        rows.append((name, early, signal[SCORE], signal["63-session return %"], signal["Rule state"]))
-    return pd.DataFrame(rows, columns=["Case", "Earlier 42-session return %", SCORE,
-                                      "63-session return %", "Rule state"])
+        rows.append(
+            (
+                name,
+                early,
+                signal[SCORE],
+                signal["63-session return %"],
+                signal["Rule state"],
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Earlier 42-session return %",
+            SCORE,
+            "63-session return %",
+            "Rule state",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--horizon-case"]:
-        print("Original synthetic teaching data | overlapping versus disjoint horizon returns")
+        print(
+            "Original synthetic teaching data | overlapping versus disjoint horizon returns"
+        )
         print(horizon_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

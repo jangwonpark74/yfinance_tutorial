@@ -125,10 +125,16 @@
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
-4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">listing_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span>
-        <span class="n">id_vars</span><span class="o">=</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"Yahoo symbol"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"Close KRW"</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Yahoo symbol"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span></code></pre></div></section>
+4
+5
+6
+7</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">listing_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"Yahoo symbol"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"Close KRW"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Yahoo symbol"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+    <span class="p">)</span></code></pre></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:22:58+00:00</time>. First 6 of 10 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
@@ -266,12 +272,32 @@
 90
 91
 92
-93</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download"</span><span class="p">,</span> <span class="s2">"KRW close observations"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 
@@ -298,9 +324,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">listing_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">melt</span><span class="p">(</span>
-        <span class="n">id_vars</span><span class="o">=</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"Yahoo symbol"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"Close KRW"</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Yahoo symbol"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">listing_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">melt</span><span class="p">(</span><span class="n">id_vars</span><span class="o">=</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"Yahoo symbol"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"Close KRW"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"Date"</span><span class="p">,</span> <span class="s2">"Yahoo symbol"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">closing_snapshot</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">holdings</span><span class="p">,</span> <span class="n">session</span><span class="p">):</span>
@@ -309,7 +338,9 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"session must be an ISO YYYY-MM-DD date"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">holdings</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need one position quantity per Yahoo symbol"</span><span class="p">)</span>
-    <span class="n">holdings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">holdings</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">holdings</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool</span><span class="p">)),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span><span class="p">)</span>
+    <span class="n">holdings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span>
+        <span class="n">holdings</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">holdings</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">api</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">is_bool</span><span class="p">)),</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"coerce"</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">holdings</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a finite position quantity per Yahoo symbol"</span><span class="p">)</span>
     <span class="n">held</span> <span class="o">=</span> <span class="n">holdings</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -318,41 +349,56 @@
     <span class="n">usable</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">eligible</span><span class="p">)</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">usable</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="n">session</span><span class="p">])</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">last_dates</span> <span class="o">=</span> <span class="n">usable</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="o">.</span><span class="n">last_valid_index</span><span class="p">)</span>
-    <span class="n">last_close</span> <span class="o">=</span> <span class="n">usable</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">column</span><span class="p">:</span> <span class="n">column</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-                              <span class="k">if</span> <span class="n">column</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Units held"</span><span class="p">:</span> <span class="n">holdings</span><span class="p">,</span>
-        <span class="s2">"Close on requested session KRW"</span><span class="p">:</span> <span class="n">current</span><span class="p">,</span>
-        <span class="s2">"Same-session value KRW"</span><span class="p">:</span> <span class="p">(</span><span class="n">holdings</span> <span class="o">*</span> <span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-        <span class="s2">"Last valid session"</span><span class="p">:</span> <span class="n">last_dates</span><span class="p">,</span>
-        <span class="s2">"Last valid close KRW"</span><span class="p">:</span> <span class="n">last_close</span><span class="p">,</span>
-        <span class="s2">"Last-mark value KRW"</span><span class="p">:</span> <span class="p">(</span><span class="n">holdings</span> <span class="o">*</span> <span class="n">last_close</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-    <span class="p">})</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Yahoo symbol"</span><span class="p">)</span>
+    <span class="n">last_close</span> <span class="o">=</span> <span class="n">usable</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">column</span><span class="p">:</span> <span class="p">(</span>
+            <span class="n">column</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">column</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Units held"</span><span class="p">:</span> <span class="n">holdings</span><span class="p">,</span>
+            <span class="s2">"Close on requested session KRW"</span><span class="p">:</span> <span class="n">current</span><span class="p">,</span>
+            <span class="s2">"Same-session value KRW"</span><span class="p">:</span> <span class="p">(</span><span class="n">holdings</span> <span class="o">*</span> <span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="s2">"Last valid session"</span><span class="p">:</span> <span class="n">last_dates</span><span class="p">,</span>
+            <span class="s2">"Last valid close KRW"</span><span class="p">:</span> <span class="n">last_close</span><span class="p">,</span>
+            <span class="s2">"Last-mark value KRW"</span><span class="p">:</span> <span class="p">(</span><span class="n">holdings</span> <span class="o">*</span> <span class="n">last_close</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">held</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Yahoo symbol"</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">held</span><span class="p">,</span> <span class="s2">"Same-session value KRW"</span><span class="p">]</span>
     <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-    <span class="n">totals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
-        <span class="s2">"Listings with same-session marks"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
-        <span class="s2">"Listings held"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
-        <span class="s2">"Known same-session subtotal KRW"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">count</span><span class="p">)),</span>
-        <span class="s2">"Same-session portfolio value KRW"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="n">count</span><span class="p">),</span>
-        <span class="s2">"Mixed-date last-mark reference KRW"</span><span class="p">:</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">held</span><span class="p">,</span> <span class="s2">"Last-mark value KRW"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="n">count</span><span class="p">),</span>
-    <span class="p">})</span>
+    <span class="n">totals</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Listings with same-session marks"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
+            <span class="s2">"Listings held"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
+            <span class="s2">"Known same-session subtotal KRW"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">count</span><span class="p">)),</span>
+            <span class="s2">"Same-session portfolio value KRW"</span><span class="p">:</span> <span class="n">values</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="n">count</span><span class="p">),</span>
+            <span class="s2">"Mixed-date last-mark reference KRW"</span><span class="p">:</span> <span class="n">rows</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+                <span class="n">held</span><span class="p">,</span> <span class="s2">"Last-mark value KRW"</span>
+            <span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">min_count</span><span class="o">=</span><span class="n">count</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">totals</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">mark_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Fictional prices and holdings; familiar symbols only for labeling."""</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-11"</span><span class="p">,</span> <span class="s2">"2025-02-12"</span><span class="p">,</span> <span class="s2">"2025-02-13"</span><span class="p">],</span>
-        <span class="s2">"005930.KS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">98_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">,</span> <span class="mi">110_000</span><span class="p">],</span>
-        <span class="s2">"069500.KS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">40_000</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">42_000</span><span class="p">],</span>
-    <span class="p">})</span>
-    <span class="k">return</span> <span class="n">closing_snapshot</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"005930.KS"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"069500.KS"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}),</span> <span class="s2">"2025-02-12"</span><span class="p">)</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-11"</span><span class="p">,</span> <span class="s2">"2025-02-12"</span><span class="p">,</span> <span class="s2">"2025-02-13"</span><span class="p">],</span>
+            <span class="s2">"005930.KS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">98_000</span><span class="p">,</span> <span class="mi">100_000</span><span class="p">,</span> <span class="mi">110_000</span><span class="p">],</span>
+            <span class="s2">"069500.KS"</span><span class="p">:</span> <span class="p">[</span><span class="mi">40_000</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">42_000</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">closing_snapshot</span><span class="p">(</span>
+        <span class="n">frame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="s2">"005930.KS"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"069500.KS"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}),</span> <span class="s2">"2025-02-12"</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--mark-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: KRW marks for the requested 2025-02-12 session."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: KRW marks for the requested 2025-02-12 session."</span>
+        <span class="p">)</span>
         <span class="n">marks</span><span class="p">,</span> <span class="n">totals</span> <span class="o">=</span> <span class="n">mark_case</span><span class="p">()</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">marks</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:,.0f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">,</span> <span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">))</span>
         <span class="nb">print</span><span class="p">()</span>

@@ -28,9 +28,9 @@ same observed mean but leave the interval blank. In particular, wrapping a block
 the length of the entire sample only rotates the tape and leaves its mean unchanged.
 """
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (

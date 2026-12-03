@@ -46,14 +46,13 @@ the stated decimal values before taking the whole-share floor; rounding
 the loss or adding a tolerance can admit a ticket that exceeds its limit.
 """
 
-from fractions import Fraction
 import sys
+from fractions import Fraction
 
+import lab
 import numpy as np
 import pandas as pd
 import yfinance as yf
-
-import lab
 
 CAPABILITY = (
     "history + true range + sizing",
@@ -76,7 +75,9 @@ def ticket_size(entry, assumed_exit, cash, budget, fee):
     entry, assumed_exit, cash, budget, fee = map(
         lambda value: Fraction(str(value)), (entry, assumed_exit, cash, budget, fee)
     )
-    if not (entry > 0 and assumed_exit >= 0 and cash >= 0 and budget >= 0 and 0 <= fee < 1):
+    if not (
+        entry > 0 and assumed_exit >= 0 and cash >= 0 and budget >= 0 and 0 <= fee < 1
+    ):
         raise ValueError("need valid prices, nonnegative limits and a fee below 100%")
     cost = entry * (1 + fee)
     loss = cost - assumed_exit * (1 - fee)
@@ -135,14 +136,26 @@ def gap_budget_case():
     entry, cash, budget, fee = 100.0, 10_000, 50, 0.001
     cost = entry * (1 + fee)
     rows = []
-    for policy, assumed in (("Size at planned stop", 96), ("Size at stressed exit", 94)):
+    for policy, assumed in (
+        ("Size at planned stop", 96),
+        ("Size at stressed exit", 94),
+    ):
         shares = ticket_size(entry, assumed, cash, budget, fee)
         losses = [shares * (cost - fill * (1 - fee)) for fill in (96, 94, 90)]
         rows.append((policy, assumed, shares, shares * cost, budget, *losses))
-    return pd.DataFrame(rows, columns=[
-        "Policy", "Sizing exit USD", "Shares", "Entry cash USD", "Budget USD",
-        "Loss at 96 USD", "Loss at 94 USD", "Loss at 90 USD",
-    ])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Policy",
+            "Sizing exit USD",
+            "Shares",
+            "Entry cash USD",
+            "Budget USD",
+            "Loss at 96 USD",
+            "Loss at 94 USD",
+            "Loss at 90 USD",
+        ],
+    )
 
 
 if __name__ == "__main__":

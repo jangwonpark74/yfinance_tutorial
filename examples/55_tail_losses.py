@@ -40,9 +40,8 @@ evidence that 40 days is enough to estimate future tail risk.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import quant_input as q
 from tail_risk import ALPHA, empirical_tail
 
@@ -61,14 +60,18 @@ def explore(frame):
     loss = -100 * q.returns(frame)
     cut = loss.quantile(1 - ALPHA)
     tail = loss.where(loss.ge(cut))
-    estimates = {asset: empirical_tail(series, alpha=ALPHA) for asset, series in loss.items()}
+    estimates = {
+        asset: empirical_tail(series, alpha=ALPHA) for asset, series in loss.items()
+    }
     exact_mass = ALPHA * len(loss)
     return q.by_asset(
         {
             "VaR 95 %": cut,
             "Tail mean %": tail.mean(),
             "Tail days": tail.count(),
-            "Exact ES 5% tail %": {asset: estimate[1] for asset, estimate in estimates.items()},
+            "Exact ES 5% tail %": {
+                asset: estimate[1] for asset, estimate in estimates.items()
+            },
             "Exact tail mass (days)": {asset: exact_mass for asset in estimates},
         }
     )
@@ -81,15 +84,24 @@ def sample_size_case():
         losses = [12.0, 4.0] + [0.0] * (n - 2)
         _, es, weights = empirical_tail(losses)
         rows.append((n, ALPHA * n, losses[0], losses[1], 100 * weights[0], es))
-    return pd.DataFrame(rows, columns=[
-        "Observations", "Tail mass (days)", "Worst loss %", "Second-worst loss %",
-        "Worst day share of ES weight %", "Exact ES %",
-    ])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Observations",
+            "Tail mass (days)",
+            "Worst loss %",
+            "Second-worst loss %",
+            "Worst day share of ES weight %",
+            "Exact ES %",
+        ],
+    )
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--sample-size-case"]:
         print("Original synthetic data: two fixed extreme losses and more flat days.")
-        print(sample_size_case().to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+        print(
+            sample_size_case().to_string(index=False, float_format=lambda x: f"{x:.2f}")
+        )
     else:
         lab.run(__file__, fetch, explore)

@@ -32,9 +32,9 @@ the aggregation error and are not evidence of a realizable rebalancing premium.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -79,6 +79,10 @@ def portfolio_log_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--case"]:
-        print(portfolio_log_case().to_string(index=False, float_format=lambda x: f"{x:.6f}"))
+        print(
+            portfolio_log_case().to_string(
+                index=False, float_format=lambda x: f"{x:.6f}"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

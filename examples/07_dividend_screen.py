@@ -38,9 +38,9 @@ estimate nor a historical point-in-time screen.
 
 import sys
 
+import lab
 import pandas as pd
 import yfinance as yf
-import lab
 
 
 def fetch():
@@ -60,11 +60,13 @@ def explore(frame):
 
 
 def ranking_case():
-    rows = pd.DataFrame({
-        "Symbol": list("ABCDEFG"),
-        "Price USD": [100, None, 20, 50, 50, 10, 10],
-        "Trailing cash USD": [1, 1, 0.2, 1.5, 1, 0.6, None],
-    })
+    rows = pd.DataFrame(
+        {
+            "Symbol": list("ABCDEFG"),
+            "Price USD": [100, None, 20, 50, 50, 10, 10],
+            "Trailing cash USD": [1, 1, 0.2, 1.5, 1, 0.6, None],
+        }
+    )
     cash, price = rows["Trailing cash USD"], rows["Price USD"]
     eligible = cash.gt(0)
     rows["Cash filter"] = eligible.map({True: "Pass", False: "Does not pass"})
@@ -74,14 +76,21 @@ def ranking_case():
     ranked = rows.dropna(subset=["Trailing yield %"]).sort_values(
         ["Trailing yield %", "Symbol"], ascending=[False, True]
     )
-    rows["Yield order"] = pd.Series(range(1, len(ranked) + 1), index=ranked.index, dtype="Int64")
+    rows["Yield order"] = pd.Series(
+        range(1, len(ranked) + 1), index=ranked.index, dtype="Int64"
+    )
     return rows
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--ranking-case"]:
-        print("Original synthetic data: compare a mock five-match page with the full fixture.")
-        print(ranking_case().to_string(index=False, float_format=lambda value: f"{value:.2f}",
-                                       na_rep="Unknown"))
+        print(
+            "Original synthetic data: compare a mock five-match page with the full fixture."
+        )
+        print(
+            ranking_case().to_string(
+                index=False, float_format=lambda value: f"{value:.2f}", na_rep="Unknown"
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

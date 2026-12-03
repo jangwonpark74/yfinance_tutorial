@@ -50,14 +50,13 @@ receive the intended weight before judging an apparent change in forecasts.
 
 import sys
 
-import numpy as np
-import pandas as pd
-from sklearn.neighbors import NearestNeighbors
-from sklearn.preprocessing import StandardScaler
-
 import lab
 import ml_input as ml
+import numpy as np
+import pandas as pd
 import quant_input as q
+from sklearn.neighbors import NearestNeighbors
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = (
     "yf.download + nearest neighbors",
@@ -75,7 +74,9 @@ def nearest(train, test, features):
     reference = scaler.transform(train[features])
     query = scaler.transform(test[features].iloc[:1])
     # Rank the full training list so a tie at the fifth place has a fixed rule.
-    distances, positions = NearestNeighbors(n_neighbors=len(train)).fit(reference).kneighbors(query)
+    distances, positions = (
+        NearestNeighbors(n_neighbors=len(train)).fit(reference).kneighbors(query)
+    )
     distance, position = distances[0], positions[0]
     order = np.lexsort((train.index.to_numpy()[position], distance))[:5]
     return train.iloc[position[order]], distance[order]
@@ -100,7 +101,9 @@ def explore(frame):
                 "Stock-only outcome date": stocks["Outcome date"].to_numpy(),
                 "Stock-only next SPY %": stocks[ml.TARGET].to_numpy(),
                 "Stock-only forecast %": stocks[ml.TARGET].mean(),
-                "Shared neighbor dates": len(neighbors.index.intersection(stocks.index)),
+                "Shared neighbor dates": len(
+                    neighbors.index.intersection(stocks.index)
+                ),
             }
         )
     )
@@ -108,28 +111,44 @@ def explore(frame):
 
 def duplicate_case():
     """Hold dates and labels fixed while counting one synthetic feature twice."""
-    train = pd.DataFrame({
-        "x": [-0.3, -0.1, 0.1, 0.3, 1, 0, 1.2, 3],
-        "z": [-0.3, -0.1, 0.1, 0.3, 0, 1.2, 3, 1],
-        ml.TARGET: [-0.4, 0.4, -0.2, 0.2, 2.5, -2.5, 8.0, -8.0],
-        "Outcome date": pd.bdate_range("2025-01-07", periods=8).strftime("%Y-%m-%d"),
-    }, index=pd.bdate_range("2025-01-06", periods=8).strftime("%Y-%m-%d"))
+    train = pd.DataFrame(
+        {
+            "x": [-0.3, -0.1, 0.1, 0.3, 1, 0, 1.2, 3],
+            "z": [-0.3, -0.1, 0.1, 0.3, 0, 1.2, 3, 1],
+            ml.TARGET: [-0.4, 0.4, -0.2, 0.2, 2.5, -2.5, 8.0, -8.0],
+            "Outcome date": pd.bdate_range("2025-01-07", periods=8).strftime(
+                "%Y-%m-%d"
+            ),
+        },
+        index=pd.bdate_range("2025-01-06", periods=8).strftime("%Y-%m-%d"),
+    )
     query = pd.DataFrame({"x": [0.0], "z": [0.0]}, index=["2025-01-17"])
     train["x copy"] = train["x"]
     query["x copy"] = query["x"]
     cases = []
-    for label, fields in [("Two features", ["x", "z"]),
-                          ("Copy x", ["x", "z", "x copy"])]:
+    for label, fields in [
+        ("Two features", ["x", "z"]),
+        ("Copy x", ["x", "z", "x copy"]),
+    ]:
         selected, distances = nearest(train, query, fields)
-        cases.append(selected[[ml.TARGET, "Outcome date"]].rename_axis("Neighbor date")
-                     .reset_index().assign(Case=label, Distance=distances,
-                                           **{"Forecast %": selected[ml.TARGET].mean()}))
+        cases.append(
+            selected[[ml.TARGET, "Outcome date"]]
+            .rename_axis("Neighbor date")
+            .reset_index()
+            .assign(
+                Case=label,
+                Distance=distances,
+                **{"Forecast %": selected[ml.TARGET].mean()},
+            )
+        )
     return pd.concat(cases, ignore_index=True)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--duplicate-case"]:
-        print("Original synthetic data: same dates, labels and query; one duplicated feature.")
+        print(
+            "Original synthetic data: same dates, labels and query; one duplicated feature."
+        )
         print(duplicate_case().to_string(index=False, float_format="{:.4f}".format))
     else:
         lab.run(__file__, fetch, explore)

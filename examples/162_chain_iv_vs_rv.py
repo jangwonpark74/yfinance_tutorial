@@ -42,40 +42,51 @@ report a partial straddle debit.
 
 For a separate what-if, assume the trailing annual rate persists. A linear move scale in dollars is \(S_0\frac{\mathrm{RV}}{100}\sqrt{\frac{d}{365}}\). Set the hypothetical expiry price one such move above or below spot, flooring the downside price at zero. Price the straddle from its terminal distance to the strike, not to spot. This uses an annualized trading-session estimate on a calendar-time scale; it is an approximation, not an exchange-calendar count, a probability band or an expected profit.
 """
-import numpy as np
-import pandas as pd
 
 import lab
+import numpy as np
 import option_desk as desk
+import pandas as pd
 
-CAPABILITY = ('option_chain + Ticker.history', 'ATM implied vs trailing realized volatility', 2)
+CAPABILITY = (
+    "option_chain + Ticker.history",
+    "ATM implied vs trailing realized volatility",
+    2,
+)
 
 
 def fetch():
-    return desk.capture(targets=(1.,), history=True)
+    return desk.capture(targets=(1.0,), history=True)
 
 
 def explore(frame, *, expected_sessions=None):
     chain = desk.book(frame)
-    strike = chain.strike(1.)
-    pair = chain.rows.loc[chain.rows.strike.eq(strike)].set_index('Side').reindex(['call', 'put'])
-    sides = pair['IV %']
+    strike = chain.strike(1.0)
+    pair = (
+        chain.rows.loc[chain.rows.strike.eq(strike)]
+        .set_index("Side")
+        .reindex(["call", "put"])
+    )
+    sides = pair["IV %"]
     iv = sides.mean(skipna=False)
     debit = desk.SHARES * pair.ask.sum(min_count=2) + 2 * desk.FEE
     days = (pd.Timestamp(chain.expiry) - pd.Timestamp(chain.date)).days
-    close_rows = frame.loc[frame.Side.eq('close')].reindex(columns=['Date', 'Close'])
+    close_rows = frame.loc[frame.Side.eq("close")].reindex(columns=["Date", "Close"])
     if expected_sessions is not None and close_rows.empty:
-        prior = pd.Series(index=pd.Index([], dtype=str, name='Date'), dtype=float)
+        prior = pd.Series(index=pd.Index([], dtype=str, name="Date"), dtype=float)
     else:
-        closes = lab.daily_panel(close_rows)['Close']
-        prior = lab.usable_prices(pd.to_numeric(closes.loc[closes.index < chain.spot_date],
-                                               errors='coerce'))
+        closes = lab.daily_panel(close_rows)["Close"]
+        prior = lab.usable_prices(
+            pd.to_numeric(closes.loc[closes.index < chain.spot_date], errors="coerce")
+        )
     if expected_sessions is not None:
-        expected = lab.daily_panel(pd.DataFrame({'Date': expected_sessions})).index
+        expected = lab.daily_panel(pd.DataFrame({"Date": expected_sessions})).index
         if (expected >= chain.spot_date).any():
-            raise ValueError('expected sessions must precede the spot session')
+            raise ValueError("expected sessions must precede the spot session")
         if len(prior.index[prior.index >= expected[0]].difference(expected)):
-            raise ValueError('unexpected observed close within the supplied schedule span')
+            raise ValueError(
+                "unexpected observed close within the supplied schedule span"
+            )
         prior = prior.reindex(expected)
     result = []
     for n in (10, 20):
@@ -84,23 +95,49 @@ def explore(frame, *, expected_sessions=None):
         count = returns.count()
         rv = 100 * np.sqrt(252) * returns.std(ddof=1) if count == n else np.nan
         move = chain.spot * rv / 100 * np.sqrt(days / 365)
-        down, up = np.maximum(0., chain.spot - move), chain.spot + move
+        down, up = np.maximum(0.0, chain.spot - move), chain.spot + move
         gap = iv - rv
-        status = ('no paired IV' if pd.isna(iv) else 'incomplete RV' if pd.isna(rv) else
-                  'IV above trail' if gap > 0 else 'IV below trail' if gap < 0 else 'equal')
-        result.append({'RV window': n, 'ATM IV %': iv, 'Trailing RV %': rv, 'IV minus RV pp': gap,
-                       'Variance gap pt²': iv**2 - rv**2, 'Comparison': status, 'RV move USD': move,
-                       'Down case P/L USD': desk.SHARES * abs(down - strike) - debit,
-                       'Up case P/L USD': desk.SHARES * abs(up - strike) - debit, 'Straddle debit USD': debit,
-                       'Usable returns': count,
-                       'RV through': window.index[-1] if len(window) else None, 'Spot session': chain.spot_date,
-                       'Chain date': chain.date, 'Expiry': chain.expiry,
-                       'Days to expiry': days, 'Spot USD': chain.spot,
-                       'Strike USD': strike, 'Call IV %': sides['call'], 'Put IV %': sides['put']})
+        status = (
+            "no paired IV"
+            if pd.isna(iv)
+            else (
+                "incomplete RV"
+                if pd.isna(rv)
+                else (
+                    "IV above trail"
+                    if gap > 0
+                    else "IV below trail" if gap < 0 else "equal"
+                )
+            )
+        )
+        result.append(
+            {
+                "RV window": n,
+                "ATM IV %": iv,
+                "Trailing RV %": rv,
+                "IV minus RV pp": gap,
+                "Variance gap pt²": iv**2 - rv**2,
+                "Comparison": status,
+                "RV move USD": move,
+                "Down case P/L USD": desk.SHARES * abs(down - strike) - debit,
+                "Up case P/L USD": desk.SHARES * abs(up - strike) - debit,
+                "Straddle debit USD": debit,
+                "Usable returns": count,
+                "RV through": window.index[-1] if len(window) else None,
+                "Spot session": chain.spot_date,
+                "Chain date": chain.date,
+                "Expiry": chain.expiry,
+                "Days to expiry": days,
+                "Spot USD": chain.spot,
+                "Strike USD": strike,
+                "Call IV %": sides["call"],
+                "Put IV %": sides["put"],
+            }
+        )
         if expected_sessions is not None:
-            result[-1]['Unavailable scheduled closes'] = int(window.isna().sum())
+            result[-1]["Unavailable scheduled closes"] = int(window.isna().sum())
     return pd.DataFrame(result)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     lab.run(__file__, fetch, explore)

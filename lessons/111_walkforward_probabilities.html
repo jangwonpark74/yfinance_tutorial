@@ -173,9 +173,9 @@
                 <span class="s2">"Training up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">base</span><span class="p">,</span>
                 <span class="s2">"Model Brier"</span><span class="p">:</span> <span class="n">loss</span><span class="p">,</span>
                 <span class="s2">"Baseline Brier"</span><span class="p">:</span> <span class="n">reference</span><span class="p">,</span>
-                <span class="s2">"Skill %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">loss</span> <span class="o">/</span> <span class="n">reference</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span>
-                <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+                <span class="s2">"Skill %"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">loss</span> <span class="o">/</span> <span class="n">reference</span><span class="p">)</span> <span class="k">if</span> <span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
@@ -416,11 +416,9 @@
 69
 70
 71
-72
-73</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+72</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ml_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ml</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -458,9 +456,9 @@
                 <span class="s2">"Training up %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">base</span><span class="p">,</span>
                 <span class="s2">"Model Brier"</span><span class="p">:</span> <span class="n">loss</span><span class="p">,</span>
                 <span class="s2">"Baseline Brier"</span><span class="p">:</span> <span class="n">reference</span><span class="p">,</span>
-                <span class="s2">"Skill %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">loss</span> <span class="o">/</span> <span class="n">reference</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span>
-                <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+                <span class="s2">"Skill %"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">loss</span> <span class="o">/</span> <span class="n">reference</span><span class="p">)</span> <span class="k">if</span> <span class="n">reference</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>

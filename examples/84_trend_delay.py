@@ -47,8 +47,8 @@ computed from the official closing price can fill at that price.
 
 import sys
 
-import pandas as pd
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = (
@@ -67,16 +67,20 @@ def delay_ledger(p, lookback):
     ma = p.rolling(lookback).mean()
     signal = p.gt(ma).where(ma.notna()).astype(float)
     close_dates = p.index.to_series()
-    out = pd.DataFrame({
-        "Asset return %": 100 * r,
-        "Idealized exposure": signal.shift(1),
-        "Delayed exposure": signal.shift(2),
-        "Idealized signal close": close_dates.shift(1),
-        "Delayed signal close": close_dates.shift(2),
-        "Execution reference close": close_dates.shift(1),
-    }).dropna()
+    out = pd.DataFrame(
+        {
+            "Asset return %": 100 * r,
+            "Idealized exposure": signal.shift(1),
+            "Delayed exposure": signal.shift(2),
+            "Idealized signal close": close_dates.shift(1),
+            "Delayed signal close": close_dates.shift(2),
+            "Execution reference close": close_dates.shift(1),
+        }
+    ).dropna()
     if out.empty:
-        raise ValueError(f"need observations after the {lookback}-session warm-up and two-close delay")
+        raise ValueError(
+            f"need observations after the {lookback}-session warm-up and two-close delay"
+        )
     held_now = r.loc[out.index] * out["Idealized exposure"]
     held_later = r.loc[out.index] * out["Delayed exposure"]
     out["Idealized"] = 100 * (1 + held_now).cumprod()
@@ -95,8 +99,18 @@ def explore(frame):
 def delay_case():
     prices = pd.Series(
         [100, 100, 100, 110, 121, 99, 90],
-        index=pd.Index(["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08",
-                        "2026-01-09", "2026-01-12", "2026-01-13"], name="Date"),
+        index=pd.Index(
+            [
+                "2026-01-05",
+                "2026-01-06",
+                "2026-01-07",
+                "2026-01-08",
+                "2026-01-09",
+                "2026-01-12",
+                "2026-01-13",
+            ],
+            name="Date",
+        ),
     )
     return delay_ledger(prices, 3).reset_index()
 

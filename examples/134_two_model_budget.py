@@ -42,11 +42,11 @@ or risk-adjusted performance.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
-import lab
 import trade_replay as tr
+from sklearn.ensemble import RandomForestRegressor
 
 CAPABILITY = ("yf.download + Two-stage sizing", "NVDA dated trade ledger", 3)
 TERMS = {
@@ -80,24 +80,31 @@ def explore(frame):
 
 def sizing_case():
     """Compare two funded books on one original synthetic signal and price tape."""
-    days = pd.DataFrame({"Signal close USD": [100] * 4, "Open USD": [100, 100, 103, 100],
-                         "Close USD": [97, 105, 104, 109]})
+    days = pd.DataFrame(
+        {
+            "Signal close USD": [100] * 4,
+            "Open USD": [100, 100, 103, 100],
+            "Close USD": [97, 105, 104, 109],
+        }
+    )
     probability = np.array([0.60, 0.60, 0.60, 0.50])
     move_bp = np.array([200, 400, 200, 100])
     accepted = probability > 0.50
     weight = size_fraction(probability, move_bp)
     sized = tr.account(days, weight)
     full = tr.account(days, accepted)
-    return pd.DataFrame({
-        "Session": np.arange(1, len(days) + 1),
-        "Probability %": 100 * probability,
-        "Accepted": accepted,
-        "Sized allocation %": 100 * weight,
-        "Sized shares": sized.Shares,
-        "Full shares": full.Shares,
-        "Sized net USD": sized["Net USD"],
-        "Full net USD": full["Net USD"],
-    })
+    return pd.DataFrame(
+        {
+            "Session": np.arange(1, len(days) + 1),
+            "Probability %": 100 * probability,
+            "Accepted": accepted,
+            "Sized allocation %": 100 * weight,
+            "Sized shares": sized.Shares,
+            "Full shares": full.Shares,
+            "Sized net USD": sized["Net USD"],
+            "Full net USD": full["Net USD"],
+        }
+    )
 
 
 if __name__ == "__main__":

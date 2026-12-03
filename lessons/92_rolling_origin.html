@@ -154,12 +154,16 @@
 30
 31
 32
-33</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+33
+34
+35</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
     <span class="n">pred</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">expanding</span><span class="p">(</span><span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">pred</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
     <span class="k">if</span> <span class="n">dates</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 126 warm-up returns and at least one later scored return"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need 126 warm-up returns and at least one later scored return"</span>
+        <span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">pooled_n</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">pooled_model</span> <span class="o">=</span> <span class="n">pooled_zero</span> <span class="o">=</span> <span class="mf">0.0</span>
@@ -345,11 +349,24 @@
 69
 70
 71
-72</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -368,7 +385,9 @@
     <span class="n">pred</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">expanding</span><span class="p">(</span><span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">pred</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
     <span class="k">if</span> <span class="n">dates</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 126 warm-up returns and at least one later scored return"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"need 126 warm-up returns and at least one later scored return"</span>
+        <span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">pooled_n</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">pooled_model</span> <span class="o">=</span> <span class="n">pooled_zero</span> <span class="o">=</span> <span class="mf">0.0</span>
@@ -400,15 +419,26 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">weighting_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Apply the same forecast rules; change only the unit used to average errors."""</span>
-    <span class="n">returns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">.01</span><span class="p">]</span> <span class="o">*</span> <span class="mi">126</span> <span class="o">+</span> <span class="p">[</span><span class="mf">.006</span><span class="p">]</span> <span class="o">*</span> <span class="mi">63</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mf">.10</span><span class="p">])</span>
+    <span class="n">returns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.01</span><span class="p">]</span> <span class="o">*</span> <span class="mi">126</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.006</span><span class="p">]</span> <span class="o">*</span> <span class="mi">63</span> <span class="o">+</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.10</span><span class="p">])</span>
     <span class="n">prices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mf">100.0</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cumprod</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">returns</span><span class="p">)]</span>
     <span class="n">dates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">bdate_range</span><span class="p">(</span><span class="s2">"2025-01-06"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">folds</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"Date"</span><span class="p">:</span> <span class="n">dates</span><span class="p">,</span> <span class="s2">"SPY"</span><span class="p">:</span> <span class="n">prices</span><span class="p">}))</span>
     <span class="n">last</span> <span class="o">=</span> <span class="n">folds</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"Each of 64 days"</span><span class="p">,</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Pooled expanding MAE bp"</span><span class="p">],</span> <span class="n">last</span><span class="p">[</span><span class="s2">"Pooled zero MAE bp"</span><span class="p">]),</span>
-        <span class="p">(</span><span class="s2">"Each of 2 folds"</span><span class="p">,</span> <span class="n">folds</span><span class="p">[</span><span class="s2">"Expanding MAE bp"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">folds</span><span class="p">[</span><span class="s2">"Zero MAE bp"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
-    <span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Equal weight given to"</span><span class="p">,</span> <span class="s2">"Expanding MAE bp"</span><span class="p">,</span> <span class="s2">"Zero MAE bp"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span>
+                <span class="s2">"Each of 64 days"</span><span class="p">,</span>
+                <span class="n">last</span><span class="p">[</span><span class="s2">"Pooled expanding MAE bp"</span><span class="p">],</span>
+                <span class="n">last</span><span class="p">[</span><span class="s2">"Pooled zero MAE bp"</span><span class="p">],</span>
+            <span class="p">),</span>
+            <span class="p">(</span>
+                <span class="s2">"Each of 2 folds"</span><span class="p">,</span>
+                <span class="n">folds</span><span class="p">[</span><span class="s2">"Expanding MAE bp"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+                <span class="n">folds</span><span class="p">[</span><span class="s2">"Zero MAE bp"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Equal weight given to"</span><span class="p">,</span> <span class="s2">"Expanding MAE bp"</span><span class="p">,</span> <span class="s2">"Zero MAE bp"</span><span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>

@@ -229,12 +229,16 @@ return or Wednesday’s?</p>
 50
 51
 52
-53</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+53
+54
+55
+56
+57
+58</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
-
 
 <span class="n">SYMBOLS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">]</span>
 
@@ -261,11 +265,13 @@ return or Wednesday’s?</p>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">alignment_case</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Contrast return-first processing with a premature complete-price join."""</span>
-    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
-        <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
-        <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mf">115.50</span><span class="p">],</span>
-        <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">121</span><span class="p">,</span> <span class="mf">133.10</span><span class="p">],</span>
-    <span class="p">})</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Date"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"2025-02-03"</span><span class="p">,</span> <span class="s2">"2025-02-04"</span><span class="p">,</span> <span class="s2">"2025-02-05"</span><span class="p">,</span> <span class="s2">"2025-02-06"</span><span class="p">],</span>
+            <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mi">105</span><span class="p">,</span> <span class="mf">115.50</span><span class="p">],</span>
+            <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">121</span><span class="p">,</span> <span class="mf">133.10</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
     <span class="n">returns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A change %"</span><span class="p">,</span> <span class="s2">"B change %"</span><span class="p">]</span>
     <span class="n">proper</span> <span class="o">=</span> <span class="n">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">)[</span><span class="n">returns</span><span class="p">]</span>
     <span class="n">proper</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"A session %"</span><span class="p">,</span> <span class="s2">"B session %"</span><span class="p">]</span>
@@ -278,8 +284,12 @@ return or Wednesday’s?</p>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--alignment-case"</span><span class="p">]:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: four scheduled sessions, B is missing on Tuesday."</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">alignment_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: four scheduled sessions, B is missing on Tuesday."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">alignment_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">na_rep</span><span class="o">=</span><span class="s2">"Withheld"</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the offline --alignment-case. Find the missing Tuesday price for fund B.

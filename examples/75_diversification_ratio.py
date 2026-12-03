@@ -43,9 +43,9 @@ uncorrelated example.
 
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
-import lab
 import quant_input as q
 
 CAPABILITY = (
@@ -82,7 +82,9 @@ def allocation_audit(cov, first_weights, annual_percent):
 
 def explore(frame):
     r = q.returns(frame)[["SPY", "TLT"]]
-    return allocation_audit(r.cov().to_numpy(), (0, 0.25, 0.5, 0.75, 1), 100 * np.sqrt(252))
+    return allocation_audit(
+        r.cov().to_numpy(), (0, 0.25, 0.5, 0.75, 1), 100 * np.sqrt(252)
+    )
 
 
 def objective_case():
@@ -90,9 +92,11 @@ def objective_case():
     sd = np.array([0.10, 0.30])
     covariance = np.diag(sd**2)
     mix_weights = [(1 / s)[0] / (1 / s).sum() for s in (sd, sd**2)]
-    rows = allocation_audit(covariance, mix_weights, 100).loc[
-        :, ["SPY weight %", "Diversification ratio", "Vol %"]
-    ].rename(columns={"SPY weight %": "A capital %"})
+    rows = (
+        allocation_audit(covariance, mix_weights, 100)
+        .loc[:, ["SPY weight %", "Diversification ratio", "Vol %"]]
+        .rename(columns={"SPY weight %": "A capital %"})
+    )
     rows.insert(0, "Objective", ["Maximum diversification ratio", "Minimum variance"])
     rows.insert(2, "B capital %", 100 - rows["A capital %"])
     return rows
@@ -100,7 +104,9 @@ def objective_case():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--objective-case"]:
-        print("Original synthetic data: annual sleeve volatilities 10% and 30%, zero correlation.")
+        print(
+            "Original synthetic data: annual sleeve volatilities 10% and 30%, zero correlation."
+        )
         print(objective_case().to_string(index=False, float_format="{:.6f}".format))
     else:
         lab.run(__file__, fetch, explore)

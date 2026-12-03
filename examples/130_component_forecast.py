@@ -38,14 +38,14 @@ QQQ replay or that the synthetic orders are fills.
 import sys
 from itertools import product
 
+import lab
 import numpy as np
 import pandas as pd
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+import trade_replay as tr
 from sklearn.decomposition import PCA
 from sklearn.linear_model import Ridge
-import lab
-import trade_replay as tr
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 CAPABILITY = (
     "yf.download + Principal component regression",
@@ -64,7 +64,9 @@ def fetch():
 
 
 def fit_components(train, components):
-    model = make_pipeline(StandardScaler(), PCA(n_components=components), Ridge(alpha=25))
+    model = make_pipeline(
+        StandardScaler(), PCA(n_components=components), Ridge(alpha=25)
+    )
     return model.fit(train[tr.X], train[tr.Y])
 
 
@@ -79,6 +81,7 @@ def explore(frame):
 
 def variance_case():
     """Isolate low-variance signal with two held-out synthetic rows."""
+
     def paired_inputs(shared, differences):
         # Each pair moves together except for a small opposite shift.
         paired = np.stack((shared + differences, shared - differences), axis=-1)
@@ -90,26 +93,35 @@ def variance_case():
     train[tr.Y] = 60 * grid[:, 3]
 
     # Shared moves are identical, and these rows did not occur in training.
-    candidates = paired_inputs(np.full((2, 3), 0.5), np.array([[-0.25, 0, 0], [0.25, 0, 0]]))
+    candidates = paired_inputs(
+        np.full((2, 3), 0.5), np.array([[-0.25, 0, 0], [0.25, 0, 0]])
+    )
     outcomes = np.array([-60.0, 60.0])
     reports = []
     for count in (3, 6):
         model = fit_components(train, count)
         forecasts = model.predict(candidates)
-        reports.append(pd.DataFrame({
-            "Components": count,
-            "Training variance kept %": 100 * model.named_steps["pca"].explained_variance_ratio_.sum(),
-            "Fictional return bp": outcomes,
-            SCORE: forecasts,
-            "Absolute error bp": np.abs(outcomes - forecasts),
-            "Order": forecasts > tr.HURDLE,
-        }))
+        reports.append(
+            pd.DataFrame(
+                {
+                    "Components": count,
+                    "Training variance kept %": 100
+                    * model.named_steps["pca"].explained_variance_ratio_.sum(),
+                    "Fictional return bp": outcomes,
+                    SCORE: forecasts,
+                    "Absolute error bp": np.abs(outcomes - forecasts),
+                    "Order": forecasts > tr.HURDLE,
+                }
+            )
+        )
     return pd.concat(reports, ignore_index=True)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--variance-case"]:
-        print(f"Original synthetic teaching data | 64 training rows | hurdle {tr.HURDLE:.3f} bp")
+        print(
+            f"Original synthetic teaching data | 64 training rows | hurdle {tr.HURDLE:.3f} bp"
+        )
         print(variance_case().to_string(index=False, float_format="{:.3f}".format))
     else:
         lab.run(__file__, fetch, explore)

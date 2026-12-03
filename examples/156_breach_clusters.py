@@ -68,33 +68,39 @@ Fractional cutoff weights define the ES average. They are not fractional or
 random hits in this backtest; the published diagnostic still uses strict hits
 and the stated 5% reference.
 """
+
 import sys
 from math import comb
 
+import lab
 import numpy as np
 import pandas as pd
-
-import lab
 import quant_input as q
 import tail_risk as risk
 
-CAPABILITY = ('yf.download + VaR hit transitions', 'Coverage, four transition counts and clustering diagnostics', 3)
+CAPABILITY = (
+    "yf.download + VaR hit transitions",
+    "Coverage, four transition counts and clustering diagnostics",
+    3,
+)
 
 
 def fetch():
-    return q.adjusted('SPY', 'TLT')
+    return q.adjusted("SPY", "TLT")
 
 
 def bernoulli_ll(quiet, hits, probability=None):
     """If no probability is supplied, evaluate the fitted Bernoulli likelihood."""
     p = hits / (quiet + hits) if probability is None else probability
-    return (quiet * np.log1p(-p) if quiet else 0.) + (hits * np.log(p) if hits else 0.)
+    return (quiet * np.log1p(-p) if quiet else 0.0) + (
+        hits * np.log(p) if hits else 0.0
+    )
 
 
 def diagnostics(hits):
     h = np.asarray(hits)
     if h.ndim != 1 or len(h) < 2 or not np.isin(h, [0, 1]).all():
-        raise ValueError('need at least two ordered binary breach indicators')
+        raise ValueError("need at least two ordered binary breach indicators")
     h = h.astype(int)
     n, k = len(h), h.sum()
     coverage = 2 * (bernoulli_ll(n - k, k) - bernoulli_ll(n - k, k, risk.ALPHA))
@@ -105,11 +111,20 @@ def diagnostics(hits):
         pooled = bernoulli_ll(n00 + n10, n01 + n11)  # first day has no predecessor
         two_rates = bernoulli_ll(n00, n01) + bernoulli_ll(n10, n11)
         independence = 2 * (two_rates - pooled)
-    return {'Sessions': n, 'Hits': k, 'Expected hits': risk.ALPHA * n, 'Hit rate %': 100 * k / n,
-            'n00': n00, 'n01': n01, 'n10': n10, 'n11': n11,
-            'Hit after quiet %': 100 * n01 / quiet if quiet else np.nan,
-            'Hit after hit %': 100 * n11 / hit if hit else np.nan,
-            'Coverage LR': coverage, 'Independence LR': independence}
+    return {
+        "Sessions": n,
+        "Hits": k,
+        "Expected hits": risk.ALPHA * n,
+        "Hit rate %": 100 * k / n,
+        "n00": n00,
+        "n01": n01,
+        "n10": n10,
+        "n11": n11,
+        "Hit after quiet %": 100 * n01 / quiet if quiet else np.nan,
+        "Hit after hit %": 100 * n11 / hit if hit else np.nan,
+        "Coverage LR": coverage,
+        "Independence LR": independence,
+    }
 
 
 def adjacency_counts(sessions, hits):
@@ -127,32 +142,58 @@ def adjacency_counts(sessions, hits):
 def adjacency_case():
     """Compare two original hit tapes at the same coverage."""
     rows = []
-    for pattern, tape in (("Spaced", [0, 0, 1, 0, 0] * 4),
-                          ("Bunched", [0] * 6 + [1] * 4 + [0] * 10)):
+    for pattern, tape in (
+        ("Spaced", [0, 0, 1, 0, 0] * 4),
+        ("Bunched", [0] * 6 + [1] * 4 + [0] * 10),
+    ):
         stats = diagnostics(tape)
         a = stats["n11"]
         counts = adjacency_counts(stats["Sessions"], stats["Hits"])
         total = sum(counts.values())
-        rows.append((pattern, stats["Sessions"], stats["Hits"], a, counts.get(a, 0), total,
-                     100 * counts.get(a, 0) / total,
-                     100 * sum(n for pairs, n in counts.items() if pairs >= a) / total))
-    return pd.DataFrame(rows, columns=["Pattern", "Sessions", "Hits", "Adjacent pairs",
-                                       "Placements at count", "Total placements",
-                                       "Exact count %", "At least this many %"])
+        rows.append(
+            (
+                pattern,
+                stats["Sessions"],
+                stats["Hits"],
+                a,
+                counts.get(a, 0),
+                total,
+                100 * counts.get(a, 0) / total,
+                100 * sum(n for pairs, n in counts.items() if pairs >= a) / total,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Pattern",
+            "Sessions",
+            "Hits",
+            "Adjacent pairs",
+            "Placements at count",
+            "Total placements",
+            "Exact count %",
+            "At least this many %",
+        ],
+    )
 
 
 def cutoff_case():
     """Compare strict hits and tail probability on a known discrete distribution."""
-    losses = np.array([8., 6., 6.] + [0.] * 37)
+    losses = np.array([8.0, 6.0, 6.0] + [0.0] * 37)
     var, es, weights = risk.empirical_tail(losses)
     tied = losses == var
-    return pd.DataFrame([{
-        "VaR %": var, "ES %": es,
-        "Strict hit %": 100 * (losses > var).mean(),
-        "Inclusive hit %": 100 * (losses >= var).mean(),
-        "Tail probability from ties %": 100 * risk.ALPHA * weights[tied].sum(),
-        "Total tail probability %": 100 * risk.ALPHA * weights.sum(),
-    }])
+    return pd.DataFrame(
+        [
+            {
+                "VaR %": var,
+                "ES %": es,
+                "Strict hit %": 100 * (losses > var).mean(),
+                "Inclusive hit %": 100 * (losses >= var).mean(),
+                "Tail probability from ties %": 100 * risk.ALPHA * weights[tied].sum(),
+                "Total tail probability %": 100 * risk.ALPHA * weights.sum(),
+            }
+        ]
+    )
 
 
 def missing_session_prices():
@@ -170,37 +211,55 @@ def missing_session_case():
     checked = risk.forecasts(complete, expected_sessions=schedule)
     unchecked = risk.forecasts(gapped)
     rows = []
-    for label, tape in (("Complete calendar", checked), ("Wednesday omitted", unchecked)):
+    for label, tape in (
+        ("Complete calendar", checked),
+        ("Wednesday omitted", unchecked),
+    ):
         for model in ("Raw", "Filtered"):
             hits = tape["Loss %"].gt(tape[f"{model} VaR %"])
             thursday = tape.loc[tape["Outcome date"].eq("2024-01-04")].iloc[0]
-            rows.append({
-                "Input": label, "Model": model, "Hit tape": "".join(hits.astype(int).astype(str)),
-                "Adjacent pairs": diagnostics(hits)["n11"],
-                "Thursday forecast as of": thursday["As of"], "Thursday loss %": thursday["Loss %"],
-            })
+            rows.append(
+                {
+                    "Input": label,
+                    "Model": model,
+                    "Hit tape": "".join(hits.astype(int).astype(str)),
+                    "Adjacent pairs": diagnostics(hits)["n11"],
+                    "Thursday forecast as of": thursday["As of"],
+                    "Thursday loss %": thursday["Loss %"],
+                }
+            )
     return pd.DataFrame(rows)
 
 
 def explore(frame, *, expected_sessions=None):
     tape = risk.forecasts(frame, expected_sessions=expected_sessions)
-    return pd.DataFrame([{'Model': model, **diagnostics(tape['Loss %'] > tape[f'{model} VaR %'])}
-                         for model in ('Raw', 'Filtered')])
+    return pd.DataFrame(
+        [
+            {"Model": model, **diagnostics(tape["Loss %"] > tape[f"{model} VaR %"])}
+            for model in ("Raw", "Filtered")
+        ]
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     if sys.argv[1:] == ["--adjacency-case"]:
-        print("Original synthetic teaching data | order randomized conditional on hit count")
+        print(
+            "Original synthetic teaching data | order randomized conditional on hit count"
+        )
         print(adjacency_case().to_string(index=False, float_format="{:.3f}".format))
     elif sys.argv[1:] == ["--cutoff-case"]:
         print("Original synthetic losses | 40 equally likely outcomes")
         print(cutoff_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--missing-session-case"]:
         print("Original synthetic closes | a missing Wednesday is not a market holiday")
-        print(missing_session_case().to_string(index=False, float_format="{:.2f}".format))
+        print(
+            missing_session_case().to_string(index=False, float_format="{:.2f}".format)
+        )
         complete, schedule = missing_session_prices()
         try:
-            explore(complete.loc[complete.Date.ne("2024-01-03")], expected_sessions=schedule)
+            explore(
+                complete.loc[complete.Date.ne("2024-01-03")], expected_sessions=schedule
+            )
         except ValueError as error:
             print(f"Calendar check: {error}")
     else:

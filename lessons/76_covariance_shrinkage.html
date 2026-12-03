@@ -322,11 +322,19 @@
 98
 99
 100
-101</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+101
+102
+103
+104
+105
+106
+107
+108
+109</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
 
 <span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
@@ -364,8 +372,16 @@
             <span class="n">matrix</span> <span class="o">=</span> <span class="n">shrink_to_diagonal</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">intensity</span><span class="p">)</span>
             <span class="n">condition</span><span class="p">,</span> <span class="n">minimum</span><span class="p">,</span> <span class="n">rank</span> <span class="o">=</span> <span class="n">condition_audit</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
             <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">intensity</span><span class="p">,</span> <span class="n">minimum</span><span class="p">,</span> <span class="n">rank</span><span class="p">,</span> <span class="n">condition</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Matrix"</span><span class="p">,</span> <span class="s2">"Shrinkage %"</span><span class="p">,</span> <span class="s2">"Smallest eigenvalue"</span><span class="p">,</span>
-                                      <span class="s2">"Numerical rank"</span><span class="p">,</span> <span class="s2">"Condition number"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Matrix"</span><span class="p">,</span>
+            <span class="s2">"Shrinkage %"</span><span class="p">,</span>
+            <span class="s2">"Smallest eigenvalue"</span><span class="p">,</span>
+            <span class="s2">"Numerical rank"</span><span class="p">,</span>
+            <span class="s2">"Condition number"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">synthetic_returns</span><span class="p">():</span>

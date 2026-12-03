@@ -25,9 +25,8 @@ portfolio separately from the tilted-minus-equal end weights. The latter include
 the starting allocation difference and is not a measure of drift.
 """
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import quant_input as q
 
 CAPABILITY = ("yf.download + weight drift", "Follow buy-and-hold weight drift", 3)

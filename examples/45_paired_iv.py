@@ -33,9 +33,8 @@ A status flag is neither a strike nor an IV quote. A flagged strike cannot
 identify a contract; a flagged IV leaves only the other leg visible.
 """
 
-import pandas as pd
-import yfinance as yf
 import lab
+import yfinance as yf
 from chain_input import iv_percentages, near_strikes, numeric_field
 
 CAPABILITY = ("option_chain + pivot", "Same-strike put/call IV gap", 2)
@@ -51,22 +50,28 @@ def fetch():
 
 def explore(frame):
     strike = numeric_field(frame["strike"])
-    keys_ok = (lab.valid_session_dates(frame["Expiry"]) & strike.gt(0) & strike.lt(float("inf"))
-               & frame["Side"].isin(["call", "put"]))
+    keys_ok = (
+        lab.valid_session_dates(frame["Expiry"])
+        & strike.gt(0)
+        & strike.lt(float("inf"))
+        & frame["Side"].isin(["call", "put"])
+    )
     if not keys_ok.fillna(False).all():
         raise ValueError("invalid expiry, side or strike; cannot pair contract")
     keyed = frame.assign(strike=strike)
     if keyed.duplicated(["Expiry", "strike", "Side"]).any():
         raise ValueError("duplicate contract key after strike normalization")
-    raw = keyed.pivot(index=["Expiry", "strike"], columns="Side", values="impliedVolatility").reindex(
-        columns=["call", "put"]
-    )
+    raw = keyed.pivot(
+        index=["Expiry", "strike"], columns="Side", values="impliedVolatility"
+    ).reindex(columns=["call", "put"])
     reported, screened = iv_percentages(raw)
     pairs = reported.rename(columns={"call": "Call IV %", "put": "Put IV %"})
-    pairs["Put minus call pp"] = screened['put'] - screened['call']
-    pairs['Pair check'] = 'Above near-zero screen'
-    pairs.loc[screened.isna().any(axis=1), 'Pair check'] = 'Near-zero IV; gap withheld'
-    pairs.loc[reported.isna().any(axis=1), 'Pair check'] = 'Incomplete pair; gap withheld'
+    pairs["Put minus call pp"] = screened["put"] - screened["call"]
+    pairs["Pair check"] = "Above near-zero screen"
+    pairs.loc[screened.isna().any(axis=1), "Pair check"] = "Near-zero IV; gap withheld"
+    pairs.loc[reported.isna().any(axis=1), "Pair check"] = (
+        "Incomplete pair; gap withheld"
+    )
     return pairs.reset_index()
 
 

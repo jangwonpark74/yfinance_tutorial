@@ -51,9 +51,8 @@ all prices and fills in the case are fictional.
 
 import sys
 
-import pandas as pd
-
 import lab
+import pandas as pd
 import strategy_replay as sr
 import trade_replay as tr
 
@@ -78,23 +77,47 @@ def explore(frame, *, expected_sessions=None):
 def channel_case():
     """Vary only the fictional close against the same high and prior history."""
     rows = []
-    for case, close in (("Closes below", 99), ("Closes at ceiling", 100), ("Closes above", 103)):
+    for case, close in (
+        ("Closes below", 99),
+        ("Closes at ceiling", 100),
+        ("Closes above", 103),
+    ):
         bars = pd.DataFrame({"High": [100] * 20 + [105], "Close": [98] * 20 + [close]})
         signal = decide(bars).iloc[-1]
         unshifted = bars.High.rolling(20).max().iloc[-1]
-        rows.append((case, bars.High.iloc[-1], close, signal["Prior ceiling USD"],
-                     unshifted, signal["Rule state"], close > unshifted))
-    return pd.DataFrame(rows, columns=["Case", "Today's high USD", "Today's close USD",
-                                      "Prior ceiling USD", "Inclusive ceiling USD",
-                                      "Prior-only rule", "Inclusive strict pass"])
+        rows.append(
+            (
+                case,
+                bars.High.iloc[-1],
+                close,
+                signal["Prior ceiling USD"],
+                unshifted,
+                signal["Rule state"],
+                close > unshifted,
+            )
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Today's high USD",
+            "Today's close USD",
+            "Prior ceiling USD",
+            "Inclusive ceiling USD",
+            "Prior-only rule",
+            "Inclusive strict pass",
+        ],
+    )
 
 
 def auction_fixture():
     """Fictional prices on a declared schedule that excludes two NYSE holidays."""
     weekdays = pd.bdate_range("2025-05-20", "2025-06-23").strftime("%Y-%m-%d")
     sessions = weekdays.drop(["2025-05-26", "2025-06-19"]).tolist()
-    bars = pd.DataFrame({"Open": 98.0, "High": 100.0, "Low": 97.0, "Close": 98.0},
-                        index=pd.Index(sessions, name="Date"))
+    bars = pd.DataFrame(
+        {"Open": 98.0, "High": 100.0, "Low": 97.0, "Close": 98.0},
+        index=pd.Index(sessions, name="Date"),
+    )
     bars.loc["2025-06-18"] = [99, 105, 97, 103]
     bars.loc["2025-06-20"] = [106, 107, 101, 102]
     bars.loc["2025-06-23"] = [104, 111, 103, 110]
@@ -119,11 +142,29 @@ def auction_case():
             rows.append((name, "2025-06-20", None, None, None, None, str(error)))
         else:
             ticket = ledger.loc[ledger["Signal date"].eq("2025-06-18")].iloc[0]
-            rows.append((name, "2025-06-20", ticket["Trade date"], ticket["Limit USD"],
-                         ticket["Shares"], ticket["Net USD"], "Replayed"))
-    return pd.DataFrame(rows, columns=[
-        "Case", "Intended date", "Replayed date", "Limit USD", "Shares", "Net USD", "Date check"
-    ])
+            rows.append(
+                (
+                    name,
+                    "2025-06-20",
+                    ticket["Trade date"],
+                    ticket["Limit USD"],
+                    ticket["Shares"],
+                    ticket["Net USD"],
+                    "Replayed",
+                )
+            )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "Case",
+            "Intended date",
+            "Replayed date",
+            "Limit USD",
+            "Shares",
+            "Net USD",
+            "Date check",
+        ],
+    )
 
 
 if __name__ == "__main__":
@@ -132,6 +173,10 @@ if __name__ == "__main__":
         print(channel_case().to_string(index=False, float_format="{:.2f}".format))
     elif sys.argv[1:] == ["--auction-case"]:
         print("Original synthetic prices | June 19 was closed; June 20 was scheduled")
-        print(auction_case().to_string(index=False, na_rep="Not replayed", float_format="{:.3f}".format))
+        print(
+            auction_case().to_string(
+                index=False, na_rep="Not replayed", float_format="{:.3f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)

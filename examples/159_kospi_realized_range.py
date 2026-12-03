@@ -42,73 +42,112 @@ was due; the next available close is the next session's close. For an audit, sup
 all exchange session dates for the analysis span, including the preceding close.
 Do not build that list from the received bars.
 """
+
 import sys
 
+import lab
 import numpy as np
 import pandas as pd
+import volatility_input as vol
 import yfinance as yf
 
-import lab
-import volatility_input as vol
-
-CAPABILITY = ('Ticker.history + Parkinson range', 'Two annualized KOSPI Composite volatility estimates', 2)
+CAPABILITY = (
+    "Ticker.history + Parkinson range",
+    "Two annualized KOSPI Composite volatility estimates",
+    2,
+)
 
 
 def fetch():
-    bars = yf.Ticker('^KS11').history(start=vol.START, end=vol.END, auto_adjust=False, timeout=15)
-    return vol.captured_window(lab.dated(lab.check(bars)), 'High', 'Low', 'Close')
+    bars = yf.Ticker("^KS11").history(
+        start=vol.START, end=vol.END, auto_adjust=False, timeout=15
+    )
+    return vol.captured_window(lab.dated(lab.check(bars)), "High", "Low", "Close")
 
 
 def explore(frame, *, expected_sessions=None):
-    p = vol.levels(frame, 'High', 'Low', 'Close')
+    p = vol.levels(frame, "High", "Low", "Close")
     if expected_sessions is not None:
-        sessions = lab.daily_panel(pd.DataFrame({'Date': expected_sessions})).index
+        sessions = lab.daily_panel(pd.DataFrame({"Date": expected_sessions})).index
         if not p.index.isin(sessions).all():
-            raise ValueError('observed bar outside the supplied session calendar')
+            raise ValueError("observed bar outside the supplied session calendar")
         p = p.reindex(sessions)
     if len(p) < 21 or ((p.High < p.Low) | (p.High < p.Close) | (p.Close < p.Low)).any():
-        raise ValueError('need at least 21 session rows and consistent reported high, low and close levels')
+        raise ValueError(
+            "need at least 21 session rows and consistent reported high, low and close levels"
+        )
     close_r = np.log(p.Close).diff()
     range_var = np.log(p.High / p.Low).pow(2) / (4 * np.log(2))
-    estimates = pd.DataFrame({'Close vol %': 100 * np.sqrt(252) * close_r.rolling(20).std(ddof=1),
-                              'Range vol %': 100 * np.sqrt(252 * range_var.rolling(20).mean())})
-    estimates['Close minus range pp'] = estimates['Close vol %'] - estimates['Range vol %']
+    estimates = pd.DataFrame(
+        {
+            "Close vol %": 100 * np.sqrt(252) * close_r.rolling(20).std(ddof=1),
+            "Range vol %": 100 * np.sqrt(252 * range_var.rolling(20).mean()),
+        }
+    )
+    estimates["Close minus range pp"] = (
+        estimates["Close vol %"] - estimates["Range vol %"]
+    )
     return estimates.iloc[20:].reset_index()
 
 
 def path_case():
     """Two fictional tapes with variation visible to different measurements."""
-    dates = pd.bdate_range('2024-06-03', periods=21).strftime('%Y-%m-%d')
-    jumping_close = np.resize([100., 101.], len(dates))
+    dates = pd.bdate_range("2024-06-03", periods=21).strftime("%Y-%m-%d")
+    jumping_close = np.resize([100.0, 101.0], len(dates))
     tapes = [
-        ('Between-session jumps', pd.DataFrame({'Date': dates, 'Close': jumping_close,
-                                                'High': jumping_close, 'Low': jumping_close})),
-        ('Intraday swings', pd.DataFrame({'Date': dates, 'Close': 100., 'High': 100.5, 'Low': 99.5})),
+        (
+            "Between-session jumps",
+            pd.DataFrame(
+                {
+                    "Date": dates,
+                    "Close": jumping_close,
+                    "High": jumping_close,
+                    "Low": jumping_close,
+                }
+            ),
+        ),
+        (
+            "Intraday swings",
+            pd.DataFrame({"Date": dates, "Close": 100.0, "High": 100.5, "Low": 99.5}),
+        ),
     ]
-    return pd.concat([explore(tape).assign(Path=label) for label, tape in tapes],
-                     ignore_index=True)[['Path', 'Close vol %', 'Range vol %', 'Close minus range pp']]
+    return pd.concat(
+        [explore(tape).assign(Path=label) for label, tape in tapes], ignore_index=True
+    )[["Path", "Close vol %", "Range vol %", "Close minus range pp"]]
 
 
 def calendar_case():
     """Identical bars interpreted against two different fictional calendars."""
-    dates = pd.bdate_range('2024-06-03', periods=22).strftime('%Y-%m-%d')
-    close = np.resize([100., 101.], len(dates))
-    bars = pd.DataFrame({'Date': dates, 'High': close * 1.01,
-                         'Low': close * 0.99, 'Close': close}).drop(index=5)
-    scenarios = [('Missing scheduled bar', dates), ('Scheduled closure', dates.delete(5))]
+    dates = pd.bdate_range("2024-06-03", periods=22).strftime("%Y-%m-%d")
+    close = np.resize([100.0, 101.0], len(dates))
+    bars = pd.DataFrame(
+        {"Date": dates, "High": close * 1.01, "Low": close * 0.99, "Close": close}
+    ).drop(index=5)
+    scenarios = [
+        ("Missing scheduled bar", dates),
+        ("Scheduled closure", dates.delete(5)),
+    ]
     return pd.concat(
-        [explore(bars, expected_sessions=sessions).tail(1).assign(Calendar=label)
-         for label, sessions in scenarios], ignore_index=True
-    )[['Calendar', 'Date', 'Close vol %', 'Range vol %', 'Close minus range pp']]
+        [
+            explore(bars, expected_sessions=sessions).tail(1).assign(Calendar=label)
+            for label, sessions in scenarios
+        ],
+        ignore_index=True,
+    )[["Calendar", "Date", "Close vol %", "Range vol %", "Close minus range pp"]]
 
 
-if __name__ == '__main__':
-    if sys.argv[1:] == ['--path-case']:
-        print('Original synthetic teaching data | two fictional OHLC tapes')
-        print(path_case().to_string(index=False, float_format='{:.3f}'.format))
-    elif sys.argv[1:] == ['--calendar-case']:
-        print('Original synthetic teaching data | identical bars, different fictional calendars')
-        print(calendar_case().to_string(index=False, na_rep='unavailable',
-                                        float_format='{:.3f}'.format))
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--path-case"]:
+        print("Original synthetic teaching data | two fictional OHLC tapes")
+        print(path_case().to_string(index=False, float_format="{:.3f}".format))
+    elif sys.argv[1:] == ["--calendar-case"]:
+        print(
+            "Original synthetic teaching data | identical bars, different fictional calendars"
+        )
+        print(
+            calendar_case().to_string(
+                index=False, na_rep="unavailable", float_format="{:.3f}".format
+            )
+        )
     else:
         lab.run(__file__, fetch, explore)
