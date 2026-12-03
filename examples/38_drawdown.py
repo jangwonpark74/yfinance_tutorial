@@ -27,7 +27,8 @@ it was known before the first displayed observation and uses the same price basi
 The final $125 is never used to revise earlier drawdowns. If no prior mark is available,
 describe the calculation as window-relative.
 
-A missing close does not erase a known peak. Carry the peak statistic, not the
+A true/false status flag is not a price. Treat it as a missing close,
+not as 1 or 0 dollars. A missing close does not erase a known peak. Carry the peak statistic, not the
 price: there is no drawdown observation for that date. A missing close could
 also hide a higher peak. Subsequent drawdowns use the visible path and can
 understate the depth of a drawdown on the full path.
@@ -51,7 +52,9 @@ def fetch():
 
 def drawdown_table(frame, opening_peak=None):
     rows = lab.daily_panel(frame).reset_index()
-    price = lab.usable_prices(rows["Adj Close"]).astype(float)
+    marks = rows["Adj Close"]
+    numeric = pd.to_numeric(marks.mask(marks.map(pd.api.types.is_bool)), errors="coerce")
+    price = lab.usable_prices(numeric).astype(float)
     # Carry the observed high, never an assumed current close.
     peak = price.cummax().ffill()
     if opening_peak is not None:

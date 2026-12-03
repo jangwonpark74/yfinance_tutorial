@@ -39,6 +39,10 @@ Initialize from the earliest trusted mark and keep reporting dates separate from
 the history used to establish peak and age. An older peak not present in either
 view remains unknown. Do not use prices after the reporting cutoff to establish
 whether an open spell recovered.
+A status flag is not a close. A true flag converted to 1 USD would show a
+fictitious 99% drawdown below a 100 USD peak. This complete-panel example
+rejects an invalid mark before measuring a spell. A genuine 1 USD price
+would still count.
 """
 
 import sys

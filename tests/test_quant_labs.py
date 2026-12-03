@@ -1081,6 +1081,22 @@ class QuantLabs(unittest.TestCase):
         self.assertGreater(mixed["Residual vol %"], 0)
         self.assertTrue(pd.isna(mixed["Variance removed %"]))
 
+    def test_underwater_duration_does_not_count_status_flags_as_prices(self):
+        mod = load(next(EXAMPLES.glob("57_*.py")))
+        bars = pd.DataFrame({
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
+            "SPY": [100, 95, True, 98],
+        })
+        for flag in (True, np.bool_(True), pd.NA, "bad"):
+            bars.at[2, "SPY"] = flag
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "complete finite positive"):
+                mod.explore(bars)
+        bars.at[2, "SPY"] = "96"
+        self.assertEqual(mod.explore(bars).at[0, "Current spell"], 3)
+        self.assertAlmostEqual(mod.explore(bars).at[0, "Current trough %"], -5)
+        bars.at[2, "SPY"] = 1
+        self.assertAlmostEqual(mod.explore(bars).at[0, "Current trough %"], -99)
+
     def test_underwater_duration_separates_open_age_and_completed_recovery(self):
         from examples.practice_data import practice_frame
 

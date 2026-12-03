@@ -564,6 +564,19 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(rows[twenty].first_valid_index(), "2025-02-18")
         self.assertEqual(rows.at["2025-02-18", twenty], 0)
 
+    def test_drawdown_flag_withholds_mark_without_erasing_peak(self):
+        mod = load(next(EXAMPLES.glob("38_*.py")))
+        bars = pd.DataFrame({
+            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
+            "Adj Close": [100, 95, True, 98],
+        })
+        out = mod.drawdown_table(bars)
+        self.assertTrue(pd.isna(out.at[2, "Drawdown %"]))
+        self.assertEqual(out["Running peak"].tolist(), [100] * 4)
+        self.assertAlmostEqual(out.at[3, "Drawdown %"], -2)
+        bars.at[2, "Adj Close"] = 1
+        self.assertAlmostEqual(mod.drawdown_table(bars).at[2, "Drawdown %"], -99)
+
     def test_drawdown_carries_only_a_known_past_peak_and_preserves_missing_marks(self):
         run = lesson(38)
         result = run.peak_case()
