@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Which sleeve creates tracking risk? · yfinance Field Guide</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 184 / 220</span><a class="" href="../index.html#track-181">Evaluate an ETF manager against policy</a></div>
+<h1>Which sleeve creates tracking risk?</h1><p class="lede">Does the equity sleeve add tracking risk or offset deviations made by bonds?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + tracking variance</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Variance contribution</h2><table aria-label="Output preview"><thead><tr><th scope="col">Sleeve</th>
+<th scope="col">Variance contribution</th></tr></thead><tbody><tr><th scope="row">Equity</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>1,249.018</span></div></td></tr><tr><th scope="row">Treasury</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:14.859%"><i class="positive"></i></span><span>185.592</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>2 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Which sleeve creates tracking risk?"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A sleeve can be volatile without causing the account to diverge from policy.</p><p><strong>How to read this example.</strong> Attribute the variation of the difference rather than the variation of the asset alone.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Dividing a sleeve contribution by zero total tracking variance produces no meaningful share.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Active return adds across sleeves. Covariance with that sum therefore allocates its variance exactly, including the cross term. A volatile sleeve can have a negative contribution if it offsets another sleeve’s active moves.</p><p>If equity and bonds contribute +2 and −2 points on one date and reverse the next, both fluctuate but total active return is zero. Adding their standalone variances would invent tracking risk.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Tracking variance</dt><dd>Sample variance of aligned manager-minus-benchmark returns in basis points, measured in bp squared.</dd><dt>Policy benchmark</dt><dd>The frictionless daily reset to 60% SPY and 40% IEF used as the comparison book.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 184</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Which sleeve creates tracking risk?</h3><p>Attribute the variation of the difference rather than the variation of the asset alone.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Which sleeve creates tracking risk?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Which sleeve creates tracking risk?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNTYuNjI0NzcxIDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDMuMDAwMjQgCkwgNTYuNjI0NzcxIDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDU2LjYyNDc3MSAxNDQuOTk4OTc5IApMIDU2LjYyNDc3MSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDU2LjYyNDc3MSAxNDQuOTk4OTc5IApMIDU2LjYyNDc3MSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1kNTQ2ODliNWJjIiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWQ1NDY4OWI1YmMiIHg9IjU2LjYyNDc3MSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjU2LjYyNDc3MSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNTYuNjI0NzcxIDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDExMi4zMTQyMzMgMTQ0Ljk5ODk3OSAKTCAxMTIuMzE0MjMzIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AyMDM1ZTJjZjUxKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZDU0Njg5YjViYyIgeD0iMTEyLjMxNDIzMyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjExMi4zMTQyMzMiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDExMi4zMTQyMzMgMTYwLjM1NjQwMSkiPjIwMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF82Ij4KICAgICAgPHBhdGggZD0iTSAxNjguMDAzNjk0IDE0NC45OTg5NzkgCkwgMTY4LjAwMzY5NCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWQ1NDY4OWI1YmMiIHg9IjE2OC4wMDM2OTQiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxNjguMDAzNjk0IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxNjguMDAzNjk0IDE2MC4zNTY0MDEpIj40MDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjIzLjY5MzE1NiAxNDQuOTk4OTc5IApMIDIyMy42OTMxNTYgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDIwMzVlMmNmNTEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kNTQ2ODliNWJjIiB4PSIyMjMuNjkzMTU2IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjIzLjY5MzE1NiIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjIzLjY5MzE1NiAxNjAuMzU2NDAxKSI+NjAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPHBhdGggZD0iTSAyNzkuMzgyNjE4IDE0NC45OTg5NzkgCkwgMjc5LjM4MjYxOCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kNTQ2ODliNWJjIiB4PSIyNzkuMzgyNjE4IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjc5LjM4MjYxOCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjc5LjM4MjYxOCAxNjAuMzU2NDAxKSI+ODAwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPHBhdGggZD0iTSAzMzUuMDcyMDc5IDE0NC45OTg5NzkgCkwgMzM1LjA3MjA3OSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21kNTQ2ODliNWJjIiB4PSIzMzUuMDcyMDc5IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzM1LjA3MjA3OSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzM1LjA3MjA3OSAxNjAuMzU2NDAxKSI+MTAwMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMzkwLjc2MTU0MSAxNDQuOTk4OTc5IApMIDM5MC43NjE1NDEgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDIwMzVlMmNmNTEpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE1Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZDU0Njg5YjViYyIgeD0iMzkwLjc2MTU0MSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM5MC43NjE1NDEiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM5MC43NjE1NDEgMTYwLjM1NjQwMSkiPjEyMDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InRleHRfOCI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjIzOS4yMTIyNjYiIHk9IjE3NC41OTc0MTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIzOS4yMTIyNjYgMTc0LjU5NzQxNikiPlNxdWFyZWQgYmFzaXMgcG9pbnRzIHBlciBpbnRlcnZhbDwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzIiPgogICAgPGcgaWQ9Inl0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMTYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtYmVhYjA1NjA0MSIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYmVhYjA1NjA0MSIgeD0iNTYuNjI0NzcxIiB5PSIzNC41MjUwMzIiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0OS42MjQ3NzEiIHk9IjM4LjcwNDE3MyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDkuNjI0NzcxIDM4LjcwNDE3MykiPkVxdWl0eTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfMiI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWJlYWIwNTYwNDEiIHg9IjU2LjYyNDc3MSIgeT0iMTEzLjQ3NDE4NyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0OS42MjQ3NzEiIHk9IjExNy42NTI4OTgiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQ5LjYyNDc3MSAxMTcuNjUyODk4KSI+VHJlYXN1cnk8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8zIj4KICAgIDxwYXRoIGQ9Ik0gNTYuNjI0NzcxIDkuNDU0NzI4IApMIDQwNC40MTA0NzUgOS40NTQ3MjggCkwgNDA0LjQxMDQ3NSA1OS41OTUzMzYgCkwgNTYuNjI0NzcxIDU5LjU5NTMzNiAKegoiIGNsaXAtcGF0aD0idXJsKCNwMjAzNWUyY2Y1MSkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNTYuNjI0NzcxIDg4LjQwMzg4MyAKTCAxMDguMzAyMzYgODguNDAzODgzIApMIDEwOC4zMDIzNiAxMzguNTQ0NDkxIApMIDU2LjYyNDc3MSAxMzguNTQ0NDkxIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3AyMDM1ZTJjZjUxKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzUiPgogICAgPHBhdGggZD0iTSA1Ni42MjQ3NzEgMTQ0Ljk5ODk3OSAKTCA1Ni42MjQ3NzEgMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF82Ij4KICAgIDxwYXRoIGQ9Ik0gNTYuNjI0NzcxIDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDIwMzVlMmNmNTEiPgogICA8cmVjdCB4PSI1Ni42MjQ3NzEiIHk9IjMuMDAwMjQiIHdpZHRoPSIzNjUuMTc0OTg5IiBoZWlnaHQ9IjE0MS45OTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 2 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Which sleeve creates tracking risk?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Sleeve</th>
+      <th>Variance contribution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Equity</td>
+      <td>1,249.018</td>
+    </tr>
+    <tr>
+      <td>Treasury</td>
+      <td>185.592</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>Use ETF Adj Close for SPY, IEF, QQQ and TLT. Return observations share the same dates; none is forward-filled.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>184_tracking_variance.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">FUNDS</span><span class="p">)</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 64 rows × 5 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/184_tracking_variance.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>IEF</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-10-01</td>
+      <td>555.794</td>
+      <td>90.583</td>
+      <td>476.448</td>
+      <td>89.766</td>
+    </tr>
+    <tr>
+      <td>2024-10-02</td>
+      <td>556.028</td>
+      <td>90.325</td>
+      <td>477.121</td>
+      <td>89.010</td>
+    </tr>
+    <tr>
+      <td>2024-10-03</td>
+      <td>555.012</td>
+      <td>89.864</td>
+      <td>476.765</td>
+      <td>88.171</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Form equity and bond active contributions using each book’s own weights. Take each contribution’s sample covariance with total active return.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>184_tracking_variance.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sample covariance needs at least two observed returns"</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.7</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.3</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">TLT</span> <span class="o">-</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Sleeve"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Equity"</span><span class="p">,</span> <span class="s2">"Treasury"</span><span class="p">],</span>
+            <span class="s2">"Variance contribution"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">f</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">)],</span>
+            <span class="s2">"Total tracking variance"</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">var</span><span class="p">(),</span>
+            <span class="s2">"Intervals"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div><details><summary>Trace the Yahoo fields and shared calculations</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>institutional_desk.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">capture</span><span class="p">(</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One completed quarter. No fill across absent fields or market holidays."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2024-10-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"Close"</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">CURVE</span> <span class="k">else</span> <span class="s2">"Adj Close"</span><span class="p">,</span> <span class="n">s</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">}</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">series</span><span class="p">))</span>
+    <span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">symbols</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">panel</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">FUNDS</span><span class="p">)</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">manager</span> <span class="o">=</span> <span class="mf">0.70</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">+</span> <span class="mf">0.30</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">TLT</span>
+    <span class="n">policy</span> <span class="o">=</span> <span class="mf">0.60</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span> <span class="o">+</span> <span class="mf">0.40</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span>
+    <span class="k">return</span> <span class="n">r</span><span class="p">,</span> <span class="n">manager</span><span class="p">,</span> <span class="n">policy</span></code></pre></div><a class="" href="../examples/institutional_desk.py">Read the pricing, benchmark and cash-flow functions</a></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-12-03T14:15:18+00:00</time>. First 2 of 2 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Sleeve</th>
+      <th>Variance contribution</th>
+      <th>Total tracking variance</th>
+      <th>Intervals</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Equity</td>
+      <td>1,249.018</td>
+      <td>1,434.610</td>
+      <td>63</td>
+    </tr>
+    <tr>
+      <td>Treasury</td>
+      <td>185.592</td>
+      <td>1,434.610</td>
+      <td>63</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> The Equity sleeve contributes 1,249.018 to total sample tracking variance of 1,434.610 squared basis points.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/184_tracking_variance.py">184_tracking_variance.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>184_tracking_variance.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">institutional_desk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">d</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"yf.download + tracking variance"</span><span class="p">,</span> <span class="s2">"Variance contribution"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">FUNDS</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">sleeves</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sample covariance needs at least two observed returns"</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.7</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">QQQ</span> <span class="o">-</span> <span class="mf">0.6</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">SPY</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="mi">10000</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.3</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">TLT</span> <span class="o">-</span> <span class="mf">0.4</span> <span class="o">*</span> <span class="n">r</span><span class="o">.</span><span class="n">IEF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Sleeve"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Equity"</span><span class="p">,</span> <span class="s2">"Treasury"</span><span class="p">],</span>
+            <span class="s2">"Variance contribution"</span><span class="p">:</span> <span class="p">[</span><span class="n">e</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">f</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">a</span><span class="p">)],</span>
+            <span class="s2">"Total tracking variance"</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">var</span><span class="p">(),</span>
+            <span class="s2">"Intervals"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Make the two active streams exact opposites. What happens to total tracking variance?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Contributions are in squared basis points per observed interval, not annualized tracking-error percentages. A short sample is noisy.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/183_active_payoff.html">← Can a frequent winner lose on average?</a><a class="" href="../lessons/185_active_wealth.html">Next: Reconcile active returns to a dollar gap →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
