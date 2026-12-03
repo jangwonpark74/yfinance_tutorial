@@ -142,6 +142,30 @@ orders as well as this week's fills, which is why the flagged counts need
 not match the static order-size screen. This fill policy is a hypothetical
 funding scenario, not an estimate of auction depth or real capacity.
 
+### Does one extra session change the model ranking?
+
+Run `python examples/sector_timing.py --output output/sector_timing`.
+Keep every signal, forecast and target weight fixed. Move **both** the entry
+and exit closes zero, one or two sessions later on the saved calendar. This
+keeps the 51 holding periods, their lengths and their order. Use the same
+shifted dates for equal weight and start each path from cash. Reprice adjusted
+holding returns and charge fees on the exact cash-funded traded notional.
+The final NAV is marked before liquidation.
+
+| Extra sessions | Equal weight | Ridge | Stumps |
+| ---: | ---: | ---: | ---: |
+| 0 | 13.49% | 18.38% | **19.31%** |
+| 1 | 14.10% | **21.92%** | 20.74% |
+| 2 | 12.98% | 18.15% | **22.45%** |
+
+These are net returns at 5 bp per dollar bought or sold. Stumps leads Ridge
+at zero and two extra sessions, but Ridge leads at one. The weekly export
+shows both original and shifted dates; the zero-delay check must reproduce the
+saved holding returns exactly. Compare each method with its same-date
+benchmark, not the benchmark from the original clock. This is a retrospective
+timing sensitivity, not evidence that delaying orders improves execution.
+It does not model auction liquidity or combine the delay with the fill cap.
+
 ## Audit it yourself
 
 The same five CSVs appear in `output/ml_research/` after a run and [beside the static lesson](../assets/ml_research/). All carry the capture time; it is not the market, signal or training date.
