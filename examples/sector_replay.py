@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import lab
 import pandas as pd
@@ -47,10 +47,14 @@ def validate_panel(frame):
     if set(frame.Ticker) != set(SECTORS):
         raise ValueError("need exactly one instrument per registered sector")
     # Use the original SPY replay's observed market dates, not weekdays or a filled grid.
-    spy = json.loads((lab.ROOT / "samples/112_ridge_cost_hurdle.json").read_text())
-    reference = pd.Index(
-        pd.DataFrame(spy["rows"], columns=spy["columns"]).Date
-    ).sort_values()
+    spy, _, mode = lab.unpack_sample(
+        (lab.ROOT / "samples/112_ridge_cost_hurdle.json").read_bytes(),
+        "112_ridge_cost_hurdle",
+        lab.YAHOO,
+    )
+    if mode == lab.PROVIDER:
+        raise ValueError("sector comparison needs a historical SPY reference")
+    reference = pd.Index(spy.Date).sort_values()
     for ticker, bars in frame.groupby("Ticker"):
         if not tr.checked_bars(bars).index.equals(reference):
             raise ValueError(
@@ -59,14 +63,35 @@ def validate_panel(frame):
 
 
 def load_panel():
-    data = json.loads(SNAPSHOT.read_text())
+    data = json.loads(SNAPSHOT.read_text(), object_pairs_hook=lab.unique_fields)
+    stamp = data.get("captured_utc")
+    try:
+        instant = datetime.fromisoformat(stamp) if isinstance(stamp, str) else None
+    except ValueError:
+        instant = None
+    if (
+        data.get("provider") != lab.YAHOO
+        or "scenario" in data
+        or data.get("yfinance_version") != yf.__version__
+        or instant is None
+        or instant.utcoffset() != timedelta(0)
+        or data.get("start_inclusive") != "2022-01-01"
+        or data.get("end_exclusive") != "2026-01-01"
+        or data.get("auto_adjust") is not False
+        or data.get("currency") != "USD"
+        or data.get("columns") != ["Date", *tr.FIELDS, "Ticker"]
+        or not isinstance(data.get("rows"), list)
+    ):
+        raise ValueError(
+            "sector snapshot needs the recorded Yahoo source, UTC time, USD price basis and columns"
+        )
     if data["sectors"] != SECTORS:
         raise ValueError(
             "snapshot sector identities differ from the comparison universe"
         )
     frame = pd.DataFrame(data["rows"], columns=data["columns"])
     validate_panel(frame)
-    return frame, data["captured_utc"]
+    return frame, stamp
 
 
 def record_panel():

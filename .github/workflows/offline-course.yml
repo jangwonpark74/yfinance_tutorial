@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   offline-course:
-    name: Rebuild and test (Python 3.12)
+    name: Rebuild and test (Python 3.14)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -23,7 +23,7 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       LOKY_MAX_CPU_COUNT: '2'
-      UV_PYTHON: '3.12'
+      UV_PYTHON: '3.14'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,3 +40,9 @@ jobs:
         run: uv run --offline --no-sync make check
       - name: Check that generated guide text is committed
         run: uv run --offline --no-sync make check-published-guide
+      - name: Build student ZIP
+        run: uv run --offline --no-sync make student-edition
+      - name: Verify student ZIP
+        run: uv run --offline --no-sync python student_edition/verify.py output/quant-research-student.zip
+      - name: Smoke fresh student runtime
+        run: uv run --offline --no-sync python student_edition/smoke.py output/quant-research-student.zip --python 3.14 --offline-install

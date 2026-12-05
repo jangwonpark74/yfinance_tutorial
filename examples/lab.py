@@ -112,16 +112,15 @@ def exchange_times(values, zone, *, match_session=False):
     return local
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate JSON field; each sample field must occur only once")
+    return fields
+
+
 def unpack_sample(raw, lesson, provider):
     """Read the labelled input, not a transcript. Keep null cells; never pad ragged rows."""
-
-    def unique_fields(pairs):
-        fields = dict(pairs)
-        if len(fields) != len(pairs):
-            raise ValueError(
-                "duplicate JSON field; each sample field must occur only once"
-            )
-        return fields
 
     def finite_number(text):
         number = float(text)

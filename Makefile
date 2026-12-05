@@ -22,7 +22,7 @@ student-edition:
 ml-research:
 	$(PYTHON) examples/ml_research.py
 test:
-	$(PYTHON) -m unittest discover -s tests -v
+	PYTHONPATH=$(CURDIR):$(CURDIR)/examples $(PYTHON) -m unittest discover -s tests -v
 check: guide
 	$(MAKE) test
 

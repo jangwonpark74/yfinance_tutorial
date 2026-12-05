@@ -1,6 +1,7 @@
 import shlex
 import subprocess
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,50 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MakeRun(unittest.TestCase):
+    def test_ci_verifies_and_smokes_the_same_built_student_zip(self):
+        workflow = (ROOT / ".github/workflows/offline-course.yml").read_text()
+        commands = (
+            "run: uv run --offline --no-sync make student-edition",
+            "run: uv run --offline --no-sync python student_edition/verify.py output/quant-research-student.zip",
+            "run: uv run --offline --no-sync python student_edition/smoke.py output/quant-research-student.zip --python 3.14 --offline-install",
+        )
+        self.assertTrue(all(command in workflow for command in commands))
+        self.assertEqual(
+            [workflow.index(command) for command in commands],
+            sorted(workflow.index(command) for command in commands),
+        )
+
+    def test_test_target_sets_project_import_path(self):
+        result = subprocess.run(
+            ["make", "-n", "test"], cwd=ROOT, capture_output=True, text=True, check=True
+        )
+        self.assertIn(f"PYTHONPATH={ROOT}:{ROOT / 'examples'}", result.stdout)
+
+    def test_release_python_matches_lock_ci_and_setup_copy(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        lock = tomllib.loads((ROOT / "uv.lock").read_text())
+        self.assertEqual(project["project"]["requires-python"], ">=3.14,<3.15")
+        self.assertEqual(lock["requires-python"], "==3.14.*")
+        workflow = (ROOT / ".github/workflows/offline-course.yml").read_text()
+        self.assertIn("UV_PYTHON: '3.14'", workflow)
+        self.assertIn("Rebuild and test (Python 3.14)", workflow)
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("--python 3.14", readme)
+        for path in (
+            "README.md",
+            "docs/student-edition-review.md",
+            "build_site.py",
+            "index.html",
+        ):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                self.assertIn("Python 3.14", text)
+                self.assertNotIn("Python 3.11–3.14", text)
+        self.assertIn(
+            "current 220-lab edition",
+            (ROOT / "docs/student-edition-review.md").read_text(),
+        )
+
     def test_run_replays_all_examples_in_numeric_order(self):
         result = subprocess.run(
             ["make", "run", f"PYTHON={shlex.quote(sys.executable)}"],

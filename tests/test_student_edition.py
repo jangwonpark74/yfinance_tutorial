@@ -3014,9 +3014,48 @@ class StudentEdition(unittest.TestCase):
         self.assertEqual(set(tickets.Control), {"HALT", "MATCH"})
         for frame in (trials, weeks, later, tickets):
             self.assertTrue(frame.Scenario.eq(SCENARIO).all())
+        self.assertEqual(
+            {path.name for path in folder.iterdir()},
+            {
+                "trials.csv",
+                "development_weeks.csv",
+                "later_ledger.csv",
+                "tickets.csv",
+                "decision_memo.md",
+            },
+        )
+        memo = (folder / "decision_memo.md").read_text(encoding="utf-8")
+        winner = trials.loc[trials.Selected].iloc[0]
+        first_week = weeks.loc[weeks.Lab.eq(winner.Lab)].iloc[0]
+        first_fill = later.loc[later.Shares.gt(0)].iloc[0]
+        for phrase in (
+            f"Selected Lab {winner.Lab}",
+            f"{winner['Holm p']:.3f}",
+            first_week["Week start"],
+            first_week["Week end"],
+            first_fill["Signal date"],
+            first_fill["Trade date"],
+            f"Requested {first_fill.Requested}",
+            f"Shares {first_fill.Shares}",
+            f"${first_fill['Costs USD']:,.2f}",
+            f"${first_fill['Net USD']:,.2f}",
+            f"${first_fill['Equity USD']:,.2f}",
+            f"${later['Equity USD'].iloc[-1]:,.2f}",
+            f"${later['Daily entry USD'].iloc[-1]:,.2f}",
+            f"${later['Cash USD'].iloc[-1]:,.2f}",
+        ):
+            self.assertIn(phrase, memo)
+        for name in ("trials", "development_weeks", "later_ledger", "tickets"):
+            self.assertIn(f"[{name}.csv]({name}.csv)", memo)
+        for _, case in tickets.loc[tickets.Control.eq("HALT")].iterrows():
+            self.assertIn(case.Case, memo)
+            self.assertIn(f"share difference {int(case['Share difference']):+d}", memo)
+            self.assertIn(
+                f"cash difference {case['Cash difference USD']:+.2f} USD", memo
+            )
+        self.assertIn("no live-trading approval", memo)
         # A published answer must match the packaged calculation, not just the checkout.
         page = (self.unpacked / "student_edition/trading_path.html").read_text()
-        winner = trials.loc[trials.Selected].iloc[0]
         for phrase in (
             f"Lab {winner.Lab} wins {winner.Wins} of {winner.Wins + winner.Losses} weeks",
             f"raw p is {winner['Raw p']:.3f}",
