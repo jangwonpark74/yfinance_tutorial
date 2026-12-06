@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Measure the long–short yield spread · yfinance Field Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare long and short Treasury yield spreads · yfinance Quant Research Labs</title>
 <link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Field Guide</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
 <main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab 167 / 220</span><a class="" href="../index.html#track-166">Read a Treasury yield curve</a></div>
-<h1>Measure the long–short yield spread</h1><p class="lede">Does lending for thirty years offer a higher quoted yield than lending for five?</p>
+<div class="lab-context"><span>Lab 167 / 220</span><a class="" href="../index.html#stage-institutional">Rates and institutional decisions</a><a class="" href="../index.html#track-166">Treasury yields and curve shocks</a></div>
+<h1>Compare long and short Treasury yield spreads</h1><p class="lede">Does lending for thirty years offer a higher quoted yield than lending for five?</p>
 <div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
 <p class="lab-api"><span>Python API</span> <code>yf.download + term spread</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
 <h2>30Y minus 5Y bp</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
@@ -13,7 +13,7 @@
 <div class="sample-foot"><span>First 3 of 64 rows</span><a class="" href="#result">Read result →</a></div></div></div>
 <div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
 <summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
-<article class="lab-content" aria-label="Measure the long–short yield spread"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<article class="lab-content" aria-label="Compare long and short Treasury yield spreads"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>A dealer can change both quotes without changing the long-end yield pickup.</p><p><strong>How to read this example.</strong> Look at both endpoints before calling a higher long yield a steeper curve.</p>
 <p class="cross-check"><strong>Financial cross-check.</strong> An inverted spread can become less negative without turning positive.</p></section>
 <section id="theory"><h2>How the example works</h2><p>The slope here is an endpoint spread, not a regression slope per year of maturity. A positive spread means the long quote exceeds the short quote. Either endpoint can move without the other.</p><p>Five years at 4.00% and thirty at 4.50% give +50 bp. If both rise by 25 bp, discounting changes at both ends while the spread stays +50 bp.</p></section>
@@ -485,5 +485,5 @@
     <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Add 0.25 percentage points to all three maturities on one date. Which output is unchanged?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
 <section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The spread is neither a forecast of short rates nor the expected excess return of a long Treasury.</p></section></div>
-<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/166_yield_changes.html">← Read a Treasury yield move</a><a class="" href="../lessons/168_curve_belly.html">Next: Is the ten-year point off the line? →</a></nav></article></div></div>
-<script src="../assets/lab.js" defer></script></main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/166_yield_changes.html">← Translate Treasury yield changes into basis points</a><a class="" href="../lessons/168_curve_belly.html">Next: Measure a ten-year yield’s curve-belly residual →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

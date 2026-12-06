@@ -180,9 +180,9 @@ def shell(title, body, prefix="", home=False, extra_css=""):
     if extra_css:
         theme += f'<link rel="stylesheet" href="{prefix}{escape(extra_css)}">'
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · Quant Research Field Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · {guide.COURSE_NAME}</title>
 <link rel="stylesheet" href="{prefix}assets/course.css"><link rel="stylesheet" href="{prefix}assets/lab.css">{theme}</head>
-<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Course"><a class="brand" href="{prefix}index.html">Quant Research Field Guide</a>
+<body><a class="skip" href="#main">Skip to content</a><header><nav aria-label="Course"><a class="brand" href="{prefix}index.html">{guide.COURSE_NAME}</a>
 <a href="{prefix}student_edition/workbook.html">Mastery workbook</a></nav></header><main id="main">{body}</main>
 <footer>Student edition · Original synthetic data · {SCENARIO} · {guide.ref(1)}</footer></body></html>"""
 
@@ -207,12 +207,12 @@ def start_page(course):
     return shell(
         "Start here",
         f"""<div class="guide-home"><div class="guide-intro"><div class="intro-copy">
-<p class="guide-label">Student edition · Python and yfinance</p><h1>Quant research<br><em>field guide.</em></h1>
+<p class="guide-label">Student edition · Python and yfinance</p><h1>yfinance quant<br><em>research labs.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
 <a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
-<nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><ol>{route}</ol></nav>
+<nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab IDs stay fixed for Python files and sample inputs; the reading order and lesson navigation follow the stages below.</p><ol>{route}</ol></nav>
 {case_directory()}
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
 <label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
@@ -282,8 +282,7 @@ def lesson_page(lab, course):
             notes = guide.READINGS[stem]
         explanation = notes.explore
         worked = guide.worked_reading(lab, notes)
-    previous = course[lab.number - 2] if lab.number > 1 else None
-    following = course[lab.number] if lab.number < len(course) else None
+    previous, following = guide.lesson_neighbors(lab, course)
     back = (
         guide.link("../" + previous.url, "← Previous lab")
         if previous

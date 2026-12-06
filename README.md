@@ -1,6 +1,6 @@
-# yfinance Field Guide
+# yfinance Quant Research Labs
 
-A local, executable course with **220 labs** for yfinance **1.8.0**. New here? [Read your first price bar](lessons/01_first_bars.html), then [change one input and check the result](student_edition/workbook.html#input-experiment). If you already work with market data, [choose labs by goal](index.html#shortlist), [compare SPY option IV with trailing RV](lessons/162_chain_iv_vs_rv.html), [study VIX and Korean volatility](lessons/158_vix_implied_move.html), or browse the [complete lesson index](index.html#course). The guide and [capability map](capabilities.html) open from disk without a server or API key.
+A local, executable course with **220 labs** for yfinance **1.8.0**. New here? [Read your first price bar](lessons/01_first_bars.html), then [change one input and check the result](student_edition/workbook.html#input-experiment). If you already work with market data, [choose labs by goal](index.html#shortlist), [compare SPY option IV with trailing RV](lessons/162_chain_iv_vs_rv.html), [study VIX and Korean volatility](lessons/158_vix_implied_move.html), or browse the [complete lesson index](index.html#course). The labs and [capability map](capabilities.html) open from disk without a server or API key.
 
 Equations are authored in LaTeX and compiled to native MathML for both HTML editions, with no external scripts or fonts. See [authoring equations](docs/equation-authoring.md) for syntax and rebuilding.
 
@@ -139,45 +139,20 @@ Finish with **What this result cannot establish**. For example, [Lab 104’s lim
 
 The Python panels highlight the runnable source and keep line numbers outside the code. Reading the static guide requires no server or charting package. `uv sync --locked` installs the runtime and the build tools for `make guide`, `make check` and `make student-edition`. If you use pip instead, follow the [manual setup](index.html#pip-setup): the runtime packages suffice for replay, but building either the HTML or the student ZIP also requires Matplotlib and Pygments.
 
-| Track | Lessons |
-|---|---|
-| **01–04 · Price foundations** | Read OHLCV; understand dividends and adjusted close; align several tickers; build Friday-ended weekly bars. |
-| **05–08 · Research tools** | Read valuation history; scope a sector by region; build a dividend screen; inspect exchange sessions. |
-| **09–12 · Applied workflows** | Compare EPS methodologies; inspect watchlist events; interpret a call chain; export an auditable price watchlist. |
-| **[13–18 · Financial statements](lessons/13_revenue_growth.html)** | Revenue growth, margin bridges, liquidity, signed capex and free cash flow, diluted shares, and cash conversion. |
-| **[19–24 · Analyst expectations](lessons/19_sales_estimates.html)** | Sales dispersion, estimate vintages, revision breadth, earnings surprises, rating mix, and target ranges. |
-| **[25–30 · Funds and discovery](lessons/25_asset_mix.html)** | Read fund allocation, holding concentration and sector tilts; resolve tickers; compare industry peers and fund overlap. |
-| **[31–36 · Markets, currencies and sessions](lessons/31_korean_listings.html)** | Korean stock and ETF prices, FX translation, stock splits, intraday VWAP, distribution ledgers, and rebased series. |
-| **[37–42 · Return and risk measurement](lessons/37_realized_volatility.html)** | Historical volatility, drawdown, true range, correlation with sample counts, benchmark beta, and overnight/session return attribution. |
-| **[43–46 · Option-chain research](lessons/43_option_spreads.html)** | Relative spreads, volume vs open interest, matched-strike put/call IV, and listed-expiry term structure. |
-| **[47–50 · Data quality and capstone](lessons/47_bar_audit.html)** | Audit OHLCV, align different market calendars, build a lagged volume baseline, and [export a coverage-gated ETF scorecard](lessons/50_research_scorecard.html). |
-| **[51–60 · Return distributions and path risk](lessons/51_log_compounding.html)** | Reconcile log and simple returns, measure growth drag, payoff expectancy, downside deviation, expected shortfall, drawdown duration, and variance scaling. |
-| **[61–70 · Risk estimation and inference](lessons/61_ewma_forecast.html)** | EWMA forecasts, robust scale, bipower variation, HAC standard errors, circular block bootstrap, tail co-exceedance, and holdout hedge diagnostics. |
-| **[71–80 · Portfolio construction and attribution](lessons/71_weight_drift.html)** | Follow weight drift, reconcile Euler risk contributions, shrink covariance, interpret PCA, solve minimum-variance and equal-risk allocations, and attribute a historical stress day. |
-| **[81–90 · Signals and factor research](lessons/81_skip_month.html)** | Skip-month and residual momentum, prior-only z-scores, execution delays, breakouts, rank IC, state transitions, event studies, and multi-factor attribution. |
-| **[91–100 · Validation and execution](lessons/91_forecast_holdout.html)** | Rolling-origin errors, label purging, block placebos, turnover, cost sensitivity, volatility targeting, VaR exceptions, frozen model selection, and the [walk-forward allocation audit](lessons/100_walkforward_audit.html). |
-| **[101–105 · Equity research desk](index.html#track-101)** | Study one MSFT thesis from five angles: [peer valuation](lessons/101_peer_valuation.html), [bear/base/bull prices](lessons/102_price_scenarios.html), [dividends and buybacks](lessons/103_payout_funding.html), [earnings-night reactions](lessons/104_earnings_reaction.html), and [cash-limited paper sizing](lessons/105_paper_trade_ticket.html). |
-| **[106–111 · Financial machine learning](index.html#track-106)** | Find [nearest neighbors](lessons/106_market_neighbors.html), [predict returns with ridge](lessons/107_ridge_returns.html), [check probability calibration](lessons/108_direction_calibration.html), [forecast move sizes with a forest](lessons/109_forest_move_size.html), [cluster market states](lessons/110_frozen_market_states.html), and [audit an expanding-window classifier](lessons/111_walkforward_probabilities.html). |
-| **[112–119 · Entry rules](index.html#track-112)** | Translate return estimates, neighbor votes and model agreement into pre-sized opening orders; inspect the trade that a second model vetoes. |
-| **[120–127 · Probability and sizing](index.html#track-120)** | Compare calibrated win probability with payoff size; use conditional quantiles, residuals or losses among neighbors to decide how much cash to risk. |
-| **[128–135 · Regimes, refits and costs](index.html#track-128)** | Veto unusual sessions, freeze a state policy, refresh models without future labels, select a gate in validation, then [replay identical allocations at two fee levels](lessons/135_execution_stress.html). |
-| **[136–145 · Mean reversion](index.html#track-136)** | Prior-window z-score, simple RSI(2), three down closes, lower-band re-entry, weak range close, half-gap recovery, volume-weighted discount, failed breakdown, uptrend pullback and high-volume selloff. |
-| **[146–150 · Trend and regime strategies](index.html#track-146)** | Prior-channel breakout, bullish EMA crossover, narrow-range release, dual-horizon momentum and a [reversion/breakout regime switch](lessons/150_regime_switch.html). |
-| **[151–153 · From prices to a fair trading-model comparison](index.html#track-151)** | Build a label from SPY price fields, follow a fixed signal into a costed account, then change the ridge training label without changing the order convention. |
-| **[154–157 · Risk desk: explain and test a portfolio loss limit](index.html#track-154)** | Reconcile component expected shortfall, forecast with filtered historical simulation, diagnose breach clustering and score competing VaR/ES pairs with uncertainty. |
-| **[158–161 · VIX, VKOSPI and realized Korean equity risk](index.html#track-158)** | Convert a VIX level to a 30-day move scale, compare close- and range-based estimates for the KOSPI Composite, test a VKOSPI quote on the KOSPI 200 and align US and Korean closing marks. |
-| **[162–165 · Option strategy desk](index.html#track-162)** | Compare a listed SPY ATM IV with earlier 10- and 20-return RV. Price straddle, iron-condor and collar tickets using bid/ask sides and entry fees. Each saved input is a separate capture, not a chain history; every expiry P/L is a scenario. |
-| **[166–170 · Treasury curve](index.html#track-166)** | Read rate units before interpreting a slope, a belly residual or a parallel shock. |
-| **[171–175 · Bond pricing](index.html#track-171)** | Price fixed payments, put a dollar value on one basis point, and test duration against full repricing. |
-| **[176–180 · Liability hedging](index.html#track-176)** | Match the value and duration of two promises, then break the hedge with a twist. |
-| **[181–185 · Manager evaluation](index.html#track-181)** | Compare an ETF mandate with policy in percentage points, relative growth, tracking risk and dollars. |
-| **[186–190 · Performance attribution](index.html#track-186)** | Separate allocation, selection and interaction; link the daily effects to a terminal wealth difference. |
-| **[191–195 · Spending policy](index.html#track-191)** | Distinguish asset performance from the checks it can support. Stress timing, return order, cash runway and cuts. |
-| **[196–200 · Funding committee](index.html#track-196)** | Reserve the near payment, solve the distant hurdle and write a stressed funding memo. |
-| **[201–205 · Portfolio inputs](index.html#track-201)** | From adjusted prices to expected returns, covariance and the two-fund opportunity set. |
-| **[206–210 · Efficient portfolios](index.html#track-206)** | Expand the feasible set, draw the frontier, set a return floor, and compare utility and Sharpe objectives. |
-| **[211–215 · Cash and pricing](index.html#track-211)** | Separate fund choice from sizing; test caps, implied risk premia and CAPM beta. |
-| **[216–220 · Estimation and holdout](index.html#track-216)** | Shrink the means, quantify uncertainty and test frozen weights against equal weight after fees. |
+The [lesson index](index.html#course) and [capability map](capabilities.html#capability-graph) now group **all 220 lessons** by the skill they teach, rather than by the order in which they were originally authored. This is a suggested reading path, not 220 prerequisites. Lab IDs stay fixed for scripts, samples, CSV ledgers and links; the reader-facing titles and Previous/Next navigation follow this path. `make run` still replays every script in numeric ID order. The editable title and hierarchy registry is [curriculum.py](curriculum.py).
+
+| Learning stage | Start with | Continue toward |
+|---|---|---|
+| [Market data and timing](index.html#stage-data) | [01 · Inspect an OHLCV bar](lessons/01_first_bars.html) | [08 · Exchange hours](lessons/08_exchange_sessions.html), [47 · Bar checks](lessons/47_bar_audit.html), [50 · Coverage-gated scorecard](lessons/50_research_scorecard.html) |
+| [Companies, funds and research](index.html#stage-research) | [05 · Valuation snapshots](lessons/05_valuations.html) | [13 · Financial statements](lessons/13_revenue_growth.html), [25 · Fund composition](lessons/25_asset_mix.html), [101 · Equity thesis](lessons/101_peer_valuation.html) |
+| [Returns, uncertainty and risk](index.html#stage-risk) | [37 · Realized volatility](lessons/37_realized_volatility.html) | [55 · Tail loss](lessons/55_tail_losses.html), [154 · Portfolio ES](lessons/154_tail_contributions.html), [158 · VIX](lessons/158_vix_implied_move.html) |
+| [Portfolio design and holdout](index.html#stage-portfolio) | [201 · Portfolio return](lessons/201_weighted_returns.html) | [71 · Weight drift](lessons/71_weight_drift.html), [207 · Frontier](lessons/207_efficient_frontier.html), [220 · Holdout](lessons/220_portfolio_holdout.html) |
+| [Signals, validation and execution](index.html#stage-inference) | [81 · Signal research](lessons/81_skip_month.html) | [93 · Purging](lessons/93_purged_labels.html), [151 · Tradeable labels](lessons/151_execution_labels.html), [152 · Funded tickets](lessons/152_trend_tickets.html), [107 · ML baseline](lessons/107_ridge_returns.html), [153 · Forecast target comparison](lessons/153_forecast_target_audit.html) |
+| [Trading methods as electives](index.html#stage-strategies) | [112 · ML order](lessons/112_ridge_cost_hurdle.html) | [136 · Reversion rule](lessons/136_mean_reversion_zscore.html), [150 · Regime switch](lessons/150_regime_switch.html) |
+| [Options: quotes to payoff](index.html#stage-options) | [11 · Option-chain quality](lessons/11_option_chain.html) | [43 · Spread](lessons/43_option_spreads.html), [162 · IV vs RV](lessons/162_chain_iv_vs_rv.html), [165 · Collar](lessons/165_protective_collar.html) |
+| [Rates and institutional decisions](index.html#stage-institutional) | [166 · Treasury quotes](lessons/166_yield_changes.html) | [176 · Liabilities](lessons/176_liability_strip.html), [186 · Attribution](lessons/186_allocation_effect.html), [200 · Funding memo](lessons/200_committee_stress.html) |
+
+The 24 ML and 15 fixed-rule replays are **comparative electives**, not a ranked strategy contest or independent evidence of alpha. Study [151–152](index.html#track-151), then [153](lessons/153_forecast_target_audit.html), before treating any of their order outcomes as a forecast test. Source-file names and docstrings retain their original IDs and exercise introductions for reproducible replay; the revised teaching titles are visible in both editions and the generated review.
 
 **Run the connected case study offline:**
 

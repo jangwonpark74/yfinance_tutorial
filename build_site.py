@@ -1,4 +1,4 @@
-"""Build the local field guide from executable lessons and their recorded inputs. No network."""
+"""Build yfinance Quant Research Labs from saved inputs. No network."""
 
 from __future__ import annotations
 
@@ -17,6 +17,15 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
+from curriculum import (
+    STAGE_OF,
+    STAGES,
+    TITLES,
+    TRACK_LABS,
+    TRACK_OF,
+    TRACKS,
+    ordered_course,
+)
 from equation_markup import markdown as math_markdown
 from equation_markup import mathml
 from equation_markup import prose as math_prose
@@ -161,45 +170,6 @@ META = [
     ("Ticker.option_chain", "Call quotes & IV", 2),
     ("yf.download + to_csv", "Dated watchlist CSV", 3),
 ]
-TRACKS = {
-    1: "Price foundations",
-    5: "Research tools",
-    9: "Applied workflows",
-    13: "Financial statements",
-    19: "Analyst expectations",
-    25: "Funds and discovery",
-    31: "Markets, currencies and sessions",
-    37: "Return and risk measurement",
-    43: "Option-chain research",
-    47: "Data quality and capstone",
-    51: "Return distributions and path risk",
-    61: "Risk estimation and inference",
-    71: "Portfolio construction and attribution",
-    81: "Signals and factor research",
-    91: "Validation, execution and walk-forward research",
-    101: "Equity research desk: from thesis to paper trade",
-    106: "Financial machine learning with stock and bond prices",
-    112: "ML trading: return forecasts and entry rules",
-    120: "ML trading: probabilities, payoff and downside sizing",
-    128: "ML trading: regimes, refits and execution stress",
-    136: "Trading strategies: ten ways to test mean reversion",
-    146: "Trading strategies: trend, breakouts and regime switching",
-    151: "From Yahoo prices to a fair trading-model comparison",
-    154: "Risk desk: explain and test a portfolio loss limit",
-    158: "Volatility indices: VIX, VKOSPI and realized Korean equity risk",
-    162: "Option strategy desk: IV, RV and expiration payoffs",
-    166: "Read a Treasury yield curve",
-    171: "Price a bond and measure its rate risk",
-    176: "Fund and hedge two promised payments",
-    181: "Evaluate an ETF manager against policy",
-    186: "Attribute and link active returns",
-    191: "Pay spending from a volatile account",
-    196: "Funding committee: reserves, hurdles and stress",
-    201: "Build a portfolio from adjusted ETF returns",
-    206: "Find efficient portfolios on a weight grid",
-    211: "Connect cash, constraints and asset pricing",
-    216: "Challenge portfolio estimates out of sample",
-}
 
 
 def track_links():
@@ -266,7 +236,7 @@ class Lesson:
 
     @property
     def track(self):
-        return TRACKS[max(n for n in TRACKS if n <= self.number)]
+        return TRACKS[TRACK_OF[self.number]]
 
 
 def load_course(*, practice=False):
@@ -284,7 +254,7 @@ def load_course(*, practice=False):
             raise ValueError(
                 f"{p.name}: missing Theory section in the lesson docstring"
             )
-        title, question, steps, exercise, caution = intro.split("\n\n")
+        _, question, steps, exercise, caution = intro.split("\n\n")
         if practice:
             from examples.practice_data import PROVIDER, SCENARIO, practice_frame
 
@@ -306,7 +276,7 @@ def load_course(*, practice=False):
                 api,
                 output,
                 source,
-                title,
+                TITLES[n],
                 question,
                 steps,
                 exercise,
@@ -326,16 +296,19 @@ def load_course(*, practice=False):
     return course
 
 
+COURSE_NAME = "yfinance Quant Research Labs"
+
+
 def shell(title, body, local="", extra_css=""):
     stylesheet = (
         f'<link rel="stylesheet" href="{escape(extra_css)}">' if extra_css else ""
     )
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · yfinance Field Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · {COURSE_NAME}</title>
 <link rel="stylesheet" href="{local}assets/course.css"><link rel="stylesheet" href="{local}assets/lab.css">{stylesheet}</head><body><a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Global"><a class="brand" href="{local}index.html"><b>yf</b> Field Guide</a>
+<header><nav aria-label="Global"><a class="brand" href="{local}index.html"><b>yf</b> Quant Research Labs</a>
 <div>{link(local+'index.html#course','Lessons')} {link(local+'capabilities.html','Capability map')}</div></nav></header>
-<main id="main">{body}</main><footer><span>Field Guide / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. {ref(1)}</span></footer></body></html>"""
+<main id="main">{body}</main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. {ref(1)}</span></footer></body></html>"""
 
 
 def table(rows, label):
@@ -457,14 +430,15 @@ def sample_panel(lab, source, key, field, cells, shown):
 
 
 def lab_layout(lab, course, content, sections):
-    track_start = max(start for start in TRACKS if start <= lab.number)
+    track_start = TRACK_OF[lab.number]
     track = link(f"../index.html#track-{track_start:02d}", lab.track)
+    stage = STAGE_OF[lab.number]
     items = "".join(
         f'<li>{link("#" + anchor, label)}</li>' for anchor, label in sections
     )
     preview = result_preview(lab, lab.source_mode)
     return f"""<div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{track}</div>
+<div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{link('../index.html#stage-' + stage.slug, stage.name)}{track}</div>
 <h1>{escape(lab.title)}</h1><p class="lede">{math_prose(lab.question)}</p>
 <div class="lab-actions">{link('#visual', 'View visualization', 'button')}</div>
 <p class="lab-api"><span>Python API</span> <code>{escape(lab.api)}</code></p></div>{preview}</div>
@@ -472,6 +446,16 @@ def lab_layout(lab, course, content, sections):
 <summary>On this page</summary><ul>{items}</ul></details></nav>
 <article class="lab-content" aria-label="{escape(lab.title)}">{content}</article></div></div>
 <script src="../assets/lab.js" defer></script>"""
+
+
+def lesson_neighbors(lab, course):
+    """Follow the same editorial path in both editions without renumbering labs."""
+    path = ordered_course(course)
+    position = next(i for i, item in enumerate(path) if item.number == lab.number)
+    return (
+        path[position - 1] if position else None,
+        path[position + 1] if position + 1 < len(path) else None,
+    )
 
 
 def worked_reading(lab, notes):
@@ -707,20 +691,24 @@ def financial_review(course):
         "**Independent replay review:** Reversing the input file must not reverse a return; a missing intraday bar is not zero volume; a numeric ID is not an analyst rating. See the [review findings and reproducible challenges](plans/financial-lab-enhancements.md#independent-review-of-the-161-lab-edition). Try the [worked missing-price experiment](../student_edition/workbook.html#input-experiment) without modifying the reference.",
         "**Limits of the review:** Recomputing these outputs checks the examples, not the vendor. Revised adjusted prices, current analyst snapshots and bar-based simulated fills are not independent evidence of a tradable edge.",
     ]
-    for lab in course:
-        if lab.number in TRACKS:
-            sections.append(f"## {lab.track}")
-        field, check = CHECKS[lab.path.stem]
-        value = display_value(lab.result[field].iloc[0])
-        sections.extend(
-            [
-                f"### {lab.number:02d}. {lab.title}",
-                lab.question,
-                f"**Saved evidence:** `{field}` = **{value}** (row 1 of {len(lab.result):,}; captured {lab.captured}). [Lesson](../{lab.url}) · [Calculation](../examples/{lab.path.name})",
-                f"**Financial cross-check:** {check}",
-                f"**Limit:** {lab.caution}",
-            ]
-        )
+    by_number = {lab.number: lab for lab in ordered_course(course)}
+    for stage in STAGES:
+        sections.append(f"## {stage.name}")
+        for start in stage.tracks:
+            sections.append(f"### {TRACKS[start]}")
+            for number in TRACK_LABS[start]:
+                lab = by_number[number]
+                field, check = CHECKS[lab.path.stem]
+                value = display_value(lab.result[field].iloc[0])
+                sections.extend(
+                    [
+                        f"#### {lab.number:02d}. {lab.title}",
+                        lab.question,
+                        f"**Saved evidence:** `{field}` = **{value}** (row 1 of {len(lab.result):,}; captured {lab.captured}). [Lesson](../{lab.url}) · [Calculation](../examples/{lab.path.name})",
+                        f"**Financial cross-check:** {check}",
+                        f"**Limit:** {lab.caution}",
+                    ]
+                )
     return math_markdown("\n\n".join(sections)) + "\n"
 
 
@@ -1054,14 +1042,15 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
                 f"Only now calculate skill: {skill}. "
                 "A short final fold should not have the same influence as a full one.</p></details>"
             )
+    before, after = lesson_neighbors(lab, course)
     previous = (
-        link("../" + course[lab.number - 2].url, "← " + course[lab.number - 2].title)
-        if lab.number > 1
+        link("../" + before.url, "← " + before.title)
+        if before
         else link("../index.html", "← Start here")
     )
     nxt = (
-        link("../" + course[lab.number].url, "Next: " + course[lab.number].title + " →")
-        if lab.number < len(course)
+        link("../" + after.url, "Next: " + after.title + " →")
+        if after
         else link("../capabilities.html", "Explore the capability map →")
     )
     sections = [("financial-meaning", "Financial meaning"), ("theory", "Theory")]
@@ -1111,42 +1100,6 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 {caution_section(lab)}</div>
 <p>Reference: {ref(lab.source)} · {ref(27) if lab.number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>"""
     return shell(lab.title, lab_layout(lab, course, body, sections), "../")
-
-
-# Each stage begins at a track boundary. Track names and lesson links come from the course.
-STAGES = [
-    (1, "Foundations", "Read price bars, compare returns and export a watchlist."),
-    (
-        13,
-        "Market research",
-        "Use financial statements, analyst estimates and market prices to build a research scorecard.",
-    ),
-    (
-        51,
-        "Quantitative methods",
-        "Measure risk, construct portfolios and validate signals over time.",
-    ),
-    (
-        101,
-        "Equity & ML research",
-        "Write an equity thesis, then test forecasts against a baseline.",
-    ),
-    (
-        136,
-        "Strategy & risk testing",
-        "Test executable trading forecasts, then ask whether a portfolio loss limit covers the next session’s risk.",
-    ),
-    (
-        166,
-        "Institutional portfolio desk",
-        "Read a yield curve, price future payments, explain manager performance and stress a spending plan.",
-    ),
-    (
-        201,
-        "Modern portfolio theory",
-        "Construct a feasible frontier from ETF prices, add cash and test frozen allocations against equal weight.",
-    ),
-]
 
 
 def shortlist(course):
@@ -1298,28 +1251,33 @@ def price_bar_figure(lab):
 def course_directory(course):
     route = []
     directory = []
-    for i, (start, name, outcome) in enumerate(STAGES, 1):
-        end = STAGES[i][0] - 1 if i < len(STAGES) else len(course)
-        lab_range = f"{start:02d}–{end:02d}"
+    by_number = {lab.number: lab for lab in ordered_course(course)}
+    legacy_stages = (1, 13, 51, 101, 136, 166, 201)
+    for i, stage in enumerate(STAGES, 1):
+        count = sum(len(TRACK_LABS[start]) for start in stage.tracks)
+        aliases = "".join(
+            f'<span id="stage-{number}"></span>'
+            for number in legacy_stages
+            if STAGE_OF[number] == stage
+        )
         route.append(
-            f"""<li><a href="#stage-{start}"><span class="route-number">{i:02d}</span>
-<strong>{escape(name)}</strong><span class="route-range">Labs {lab_range} <b aria-hidden="true">↘</b></span></a></li>"""
+            f"""<li><a href="#stage-{stage.slug}"><span class="route-number">{i:02d}</span>
+<strong>{escape(stage.name)}</strong><span class="route-range">{count} labs <b aria-hidden="true">↘</b></span></a></li>"""
         )
         tracks = []
-        for track_start, track in TRACKS.items():
-            if not start <= track_start <= end:
-                continue
-            labs = [lab for lab in course if lab.track == track]
+        for track_start in stage.tracks:
+            track = TRACKS[track_start]
+            labs = [by_number[n] for n in TRACK_LABS[track_start]]
             rows = "".join(f"""<li><a class="lab-row" href="{lab.url}">
 <span class="lab-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong><small>{math_prose(lab.question)}</small></span>
 <code>{escape(lab.api)}</code></a></li>""" for lab in labs)
             tracks.append(
                 f"""<details class="lab-track" id="track-{track_start:02d}"{' open' if track_start == 1 else ''}>
-<summary><span>{escape(track)}</span><small>Labs {track_start:02d}–{labs[-1].number:02d}</small></summary><ol>{rows}</ol></details>"""
+<summary><span>{escape(track)}</span><small>{len(labs)} labs</small></summary><ol>{rows}</ol></details>"""
             )
         directory.append(
-            f"""<section class="stage" id="stage-{start}"><div class="stage-intro"><p class="guide-label">Stage {i:02d} / Labs {lab_range}</p>
-<h3>{escape(name)}</h3><p>{escape(outcome)}</p></div><div>{''.join(tracks)}</div></section>"""
+            f"""<section class="stage" id="stage-{stage.slug}"><div class="stage-intro">{aliases}<p class="guide-label">Stage {i:02d} / {count} labs</p>
+<h3>{escape(stage.name)}</h3><p>{escape(stage.outcome)}</p></div><div>{''.join(tracks)}</div></section>"""
         )
 
     return "".join(route), "".join(directory)
@@ -1336,13 +1294,13 @@ def home(course):
         )
 
     body = f"""<div class="guide-home">
-<div class="guide-intro"><div class="intro-copy"><p class="guide-label">Python tutorial <span>/</span> yfinance 1.8.0</p>
-<h1>The yfinance<br><em>field guide.</em></h1><p class="intro-description">Read your first price bar. Follow the data through Python, from a single trading session to a strategy you can test.</p>
+<div class="guide-intro"><div class="intro-copy"><p class="guide-label">Python research course <span>/</span> yfinance 1.8.0</p>
+<h1>yfinance quant<br><em>research labs.</em></h1><p class="intro-description">Read your first price bar. Follow the data through Python, from a single trading session to a strategy you can test.</p>
 <div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
 <dl class="guide-stats"><div><dt>learning stages</dt><dd>{len(STAGES)}</dd></div><div><dt>topic tracks</dt><dd>{len(TRACKS)}</dd></div><div><dt>hands-on labs</dt><dd>{len(course)}</dd></div></dl></div>
 {price_bar_figure(first)}</div>{shortlist(course)}
 <p>{link("docs/institutional-desk.md", "Institutional desk worksheet: reconcile a hedge, manager attribution and funding stress (Labs 166–200)")}</p>
-<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed.</p><ol>{route}</ol></nav>
+<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed. Lab IDs stay fixed for scripts, saved inputs and links; the order here and the Next/Previous links follow the learning path, not ID order.</p><ol>{route}</ol></nav>
 <section id="course" class="directory"><div class="directory-head"><div><p class="guide-label">Curriculum</p><h2>Lesson index</h2></div>
 <div class="lab-search" hidden><label for="lab-query">Find a lab</label><input id="lab-query" type="search" placeholder="Search by number, topic or API" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section>
@@ -1367,21 +1325,17 @@ def capability_graph(course):
     """Render the curriculum as an offline stage → track → lab tree."""
     # Safari can suppress the list role when CSS hides markers outside navigation.
     # https://bugs.webkit.org/show_bug.cgi?id=259487
-    tracks = {name: [] for name in TRACKS.values()}
-    for lab in course:
-        tracks[lab.track].append(lab)
+    by_number = {lab.number: lab for lab in ordered_course(course)}
 
     def tag(count, noun):
         return f'{count} {noun}{"s" if count != 1 else ""}'
 
     stages = []
-    for i, (start, name, outcome) in enumerate(STAGES, 1):
-        end = STAGES[i][0] - 1 if i < len(STAGES) else len(course)
+    for i, stage in enumerate(STAGES, 1):
         branches = []
-        for num, title in TRACKS.items():
-            if not start <= num <= end:
-                continue
-            labs = tracks[title]
+        for num in stage.tracks:
+            title = TRACKS[num]
+            labs = [by_number[number] for number in TRACK_LABS[num]]
             leaves = "".join(
                 f'<li><a class="cap-leaf" href="{escape(lab.url)}">'
                 f'<span class="cap-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong>'
@@ -1394,9 +1348,9 @@ def capability_graph(course):
 <ul class="cap-labs" role="list">{leaves}</ul></details></li>"""
             )
         stages.append(f"""<li><details class="cap-stage"{' open' if i == 1 else ''}>
-<summary><span><span class="cap-id">Stage {i:02d}</span><strong>{escape(name)}</strong></span>
-<small>{tag(len(branches), 'track')} · {tag(end - start + 1, 'lab')}</small></summary>
-<p class="cap-outcome">{escape(outcome)}</p><ul class="cap-tracks" role="list">{''.join(branches)}</ul>
+<summary><span><span class="cap-id">Stage {i:02d}</span><strong>{escape(stage.name)}</strong></span>
+<small>{tag(len(branches), 'track')} · {tag(sum(len(TRACK_LABS[start]) for start in stage.tracks), 'lab')}</small></summary>
+<p class="cap-outcome">{escape(stage.outcome)}</p><ul class="cap-tracks" role="list">{''.join(branches)}</ul>
 </details></li>""")
 
     return f"""<section class="cap-graph" id="capability-graph" aria-labelledby="cap-graph-title">
@@ -1404,15 +1358,15 @@ def capability_graph(course):
 <p>Open a stage, then a track. Each lab node shows what it uses and what it produces.
 Lines show how the course is organized, not prerequisites.</p>
 <p>{link('#capability-table', 'Skip to the full table ↓')}</p>
-<div class="cap-tree"><p class="cap-root"><strong>yfinance Field Guide</strong>
-<small>{tag(len(STAGES), 'stage')} · {tag(len(tracks), 'track')} · {tag(len(course), 'lab')}</small></p>
+<div class="cap-tree"><p class="cap-root"><strong>{COURSE_NAME}</strong>
+<small>{tag(len(STAGES), 'stage')} · {tag(len(TRACKS), 'track')} · {tag(len(course), 'lab')}</small></p>
 <ul class="cap-stages" role="list">{''.join(stages)}</ul></div></section>"""
 
 
 def capability_table(course):
     rows = "".join(
         f'<tr id="track-{lab.number:02d}"><th scope="row">{link(lab.url, f"{lab.number:02d} · {lab.title}")}</th><td><code>{escape(lab.api)}</code></td><td>{escape(lab.output)}</td></tr>'
-        for lab in course
+        for lab in ordered_course(course)
     )
     return f"""<section id="capability-table"><h2>All capabilities</h2>{track_links()}
 <div class="scroll" role="region" aria-label="Capabilities table, scroll horizontally" tabindex="0"><table><thead><tr><th scope="col">Task & lesson</th><th scope="col">Python entry point</th><th scope="col">Output</th></tr></thead><tbody>{rows}</tbody></table></div></section>"""

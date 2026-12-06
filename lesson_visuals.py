@@ -1,4 +1,4 @@
-"""Static, sample-backed visual explanations for the yfinance field guide."""
+"""Static, sample-backed visual explanations for the yfinance research labs."""
 
 from __future__ import annotations
 

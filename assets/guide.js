@@ -40,13 +40,14 @@ function filterLabs() {
 
 function revealSection() {
   const target = document.getElementById(location.hash.slice(1));
-  if (!target || !target.matches('.stage, .lab-track')) return;
+  const section = target?.closest('.stage, .lab-track');
+  if (!section) return;
   if (field.value) {
     field.value = '';
     filterLabs();
   }
-  if (target.matches('.lab-track')) target.open = true;
-  target.scrollIntoView();
+  if (section.matches('.lab-track')) section.open = true;
+  section.scrollIntoView();
 }
 
 field.closest('.lab-search').hidden = false;

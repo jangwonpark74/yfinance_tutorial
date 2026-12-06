@@ -1,4 +1,4 @@
-/* The printed field-guide palette applies to the course index. */
+/* The printed course palette applies to the research-lab index. */
 :root {
   --ink: #182f29;
   --accent: #196047;
@@ -80,16 +80,16 @@ main { padding-top: clamp(2rem, 4vw, 3.75rem); }
 .goal-grid > div { border: 1px solid var(--rule); border-radius: var(--panel-radius); padding: 1rem; background: var(--surface); }
 .goal-grid h3 { font-size: 1.1rem; }
 .goal-grid p { margin-top: .6rem; }
-.route ol { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0; list-style: none; margin-top: 1.4rem; }
+.route ol { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; list-style: none; margin-top: 1.4rem; row-gap: 1.2rem; }
 .route li { position: relative; }
 .route li::before { position: absolute; content: ''; top: .95rem; width: 100%; border-top: 1px solid #91a397; }
-.route li:last-child::before { width: 65%; border-top-style: dashed; }
-.route a { display: grid; position: relative; justify-items: start; gap: .45rem; padding-right: .8rem; color: var(--ink); text-decoration: none; height: 100%; align-content: start; }
+.route li:nth-child(4n)::before, .route li:last-child::before { width: 65%; border-top-style: dashed; }
+.route ol a { display: grid; position: relative; justify-items: start; gap: .45rem; padding-right: .8rem; color: var(--ink); text-decoration: none; height: 100%; align-content: start; }
 .route-number { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--accent); background: var(--paper); color: var(--accent); font: 650 .8rem var(--mono); }
 .route li:first-child .route-number { background: var(--chart); color: var(--lime); }
-.route a:hover .route-number, .route a:focus-visible .route-number { background: var(--lime); color: var(--ink); }
+.route ol a:hover .route-number, .route ol a:focus-visible .route-number { background: var(--lime); color: var(--ink); }
 .route strong { font-size: 1rem; letter-spacing: -.03em; line-height: 1.35; }
-.route a:hover strong, .lab-row:hover strong { text-decoration: underline; }
+.route ol a:hover strong, .lab-row:hover strong { text-decoration: underline; }
 .route-range { color: var(--muted); font-size: .65rem; }
 .route-range b { color: var(--accent); }
 .guide-home :is(section,details):target { scroll-margin-top: 1rem; }
@@ -139,8 +139,8 @@ main { padding-top: clamp(2rem, 4vw, 3.75rem); }
   .guide-stats { gap: 1.4rem; }
   .guide-stats div + div { padding-left: 1.4rem; }
   .route ol { display: block; }
-  .route a { grid-template-columns: 2rem 1fr auto; align-items: center; padding: .35rem 0; gap: .8rem; }
-  .route li::before { width: 1px; top: 1rem; bottom: -1rem; left: 1rem; border-left: 1px solid #91a397; }
+  .route ol a { grid-template-columns: 2rem 1fr auto; align-items: center; padding: .35rem 0; gap: .8rem; }
+  .route li::before, .route li:nth-child(4n)::before { width: 1px; top: 1rem; bottom: -1rem; left: 1rem; border-top: 0; border-left: 1px solid #91a397; }
   .route li:last-child::before { display: none; }
   .route strong { font-size: 1rem; }
   .directory-head { align-items: start; flex-direction: column; }
@@ -151,7 +151,7 @@ main { padding-top: clamp(2rem, 4vw, 3.75rem); }
 }
 @media (max-width: 380px) {
   header nav { align-content: center; justify-content: start; }
-  .guide-stats, .route a { gap: .6rem; }
+  .guide-stats, .route ol a { gap: .6rem; }
   .guide-stats div + div { padding-left: .7rem; }
   .lab-track summary { gap: .4rem; }
   .bar-plot { font-size: .6rem; }

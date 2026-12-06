@@ -21,6 +21,7 @@ import pandas as pd
 from practice_data import PROVIDER, SCENARIO, practice_frame
 from test_course import ROOT, Links
 
+from curriculum import STAGES, TRACKS, learning_order
 from student_edition import build, capstone, verify
 
 
@@ -301,22 +302,29 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Every lab in this edition uses original synthetic data.", graph)
         self.assertIn('href="assets/capability-graph.css"', graph)
         self.assertNotIn("<script", graph)
+        self.assertEqual((len(STAGES), len(TRACKS)), (8, 40))
         # Preserve each hierarchy level when the graph CSS suppresses native markers.
         for markup in (graph, (ROOT / "capabilities.html").read_text()):
-            for group, count in (("stages", 1), ("tracks", 7), ("labs", 37)):
+            for group, count in (
+                ("stages", 1),
+                ("tracks", len(STAGES)),
+                ("labs", len(TRACKS)),
+            ):
                 with self.subTest(group=group):
                     self.assertEqual(
                         markup.count(f'<ul class="cap-{group}" role="list">'), count
                     )
                     self.assertEqual(markup.count(f'<ul class="cap-{group}"'), count)
-        self.assertEqual(graph.count('<details class="cap-stage"'), 7)
-        self.assertEqual(graph.count('<details class="cap-track"'), 37)
+        self.assertEqual(graph.count('<details class="cap-stage"'), len(STAGES))
+        self.assertEqual(graph.count('<details class="cap-track"'), len(TRACKS))
+        by_number = {
+            int(Path(name).stem.split("_")[0]): name
+            for name in self.names
+            if name.startswith("lessons/")
+        }
         self.assertEqual(
             re.findall(r'<a class="cap-leaf" href="([^"]+)">', graph),
-            sorted(
-                (n for n in self.names if n.startswith("lessons/")),
-                key=lambda name: int(Path(name).stem.split("_")[0]),
-            ),
+            [by_number[number] for number in learning_order()],
         )
         self.assertIn(
             'href="capabilities.html"', (self.unpacked / "index.html").read_text()
