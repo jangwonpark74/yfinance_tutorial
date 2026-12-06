@@ -14,6 +14,7 @@ sys.path[:0] = [
     str(HERE.parent),
     str(EXAMPLES),
 ]  # numbered scripts also use sibling imports
+from examples.lab_ids import new_id  # noqa: E402
 from examples.practice_data import (  # noqa: E402 - direct ZIP execution
     PROVIDER,
     SCENARIO,
@@ -23,9 +24,9 @@ from examples.trade_replay import START_USD, account  # noqa: E402
 
 # Fixed before either period is scored. Numeric order also breaks ties in selection.
 RULES = {
-    136: "136_mean_reversion_zscore.py",
-    137: "137_rsi2_reversal.py",
-    138: "138_three_down_closes.py",
+    new_id(136): "162_mean_reversion_zscore.py",
+    new_id(137): "163_rsi2_reversal.py",
+    new_id(138): "164_three_down_closes.py",
 }
 DEV_SIGNAL, DEV_LAST = "2025-01-03", "2025-06-27"
 LATER_SIGNAL, LATER_LAST = "2025-07-01", "2025-12-31"
@@ -253,7 +254,7 @@ def render_memo(trials, weeks, later, tickets):
 
 
 if __name__ == "__main__":
-    trials, weeks, later = strategy_drill(practice_frame(136))
+    trials, weeks, later = strategy_drill(practice_frame(new_id(136)))
     tickets = execution_drill()
     memo = render_memo(trials, weeks, later, tickets)
     out = Path("output/desk_practicum")

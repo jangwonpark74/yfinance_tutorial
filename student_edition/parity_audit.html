@@ -21,7 +21,7 @@
 <p>The <a href="parity_audit.py">offline script</a> uses only Python’s standard library. Copy the tape, then change a current quote’s availability to one second after the cutoff and replay with <code>--input path/to/your-copy.json</code>. It should withhold that comparison. Changing only the midpoint is not an adequate quote test: inspect the two sides and their timestamps.</p>
 </section>
 <section><h2>3. Keep the conclusion narrow</h2>
-<p><strong>Production boundary.</strong> A disjoint range warrants investigation. This tape does not model trade size, fees, leg risk, forward credit or available funding; it is not an executable arbitrage or an order. The contract labels above are assumptions of the case. Do not apply European parity uncritically to American-style contracts, and do not substitute last trade times for option quote times. <a href="../lessons/43_option_spreads.html">Lab 43</a> shows a yfinance quote-quality check.</p>
+<p><strong>Production boundary.</strong> A disjoint range warrants investigation. This tape does not model trade size, fees, leg risk, forward credit or available funding; it is not an executable arbitrage or an order. The contract labels above are assumptions of the case. Do not apply European parity uncritically to American-style contracts, and do not substitute last trade times for option quote times. <a href="../lessons/178_option_spreads.html">Lab 178</a> shows a yfinance quote-quality check.</p>
 </section>
 </main><footer>Student edition · Original synthetic teaching data</footer></body>
 </html>

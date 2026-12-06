@@ -1,6 +1,8 @@
-"""Reader-facing curriculum; numbered files and saved-sample IDs remain stable."""
+"""Reader-facing curriculum in sequential learning-order lab numbers."""
 
 from dataclasses import dataclass
+
+from examples.lab_ids import new_id
 
 
 @dataclass(frozen=True)
@@ -11,8 +13,8 @@ class Stage:
     tracks: tuple[int, ...]
 
 
-# These are editorial reading orders, not changes to the stable lab IDs or replay order.
-STAGES = (
+# Preserve the earlier track definitions only as an auditable migration input.
+_ORIGINAL_STAGES = (
     Stage(
         "data",
         "Market data and timing",
@@ -63,8 +65,8 @@ STAGES = (
     ),
 )
 
-# A track can gather nonconsecutive IDs. Its key retains the old track anchor.
-TRACK_SPEC = {
+# The original topic groupings determine the sequence of the new contiguous IDs.
+_ORIGINAL_TRACK_SPEC = {
     1: ("Price bars, return bases and corporate actions", (1, 2, 3, 4, 33, 35, 36, 42)),
     8: ("Exchange-local trading hours", (8,)),
     31: ("Identifiers, currencies and market calendars", (28, 31, 32, 34, 48)),
@@ -106,6 +108,25 @@ TRACK_SPEC = {
     191: ("Spending and sequence risk", tuple(range(191, 196))),
     196: ("Funding-committee stress decision", tuple(range(196, 201))),
 }
+
+
+def _track_start(original_anchor):
+    return new_id(_ORIGINAL_TRACK_SPEC[original_anchor][1][0])
+
+
+STAGES = tuple(
+    Stage(
+        stage.slug,
+        stage.name,
+        stage.outcome,
+        tuple(_track_start(start) for start in stage.tracks),
+    )
+    for stage in _ORIGINAL_STAGES
+)
+TRACK_SPEC = {
+    _track_start(start): (name, tuple(new_id(number) for number in labs))
+    for start, (name, labs) in _ORIGINAL_TRACK_SPEC.items()
+}
 TRACKS = {start: TRACK_SPEC[start][0] for stage in STAGES for start in stage.tracks}
 TRACK_LABS = {start: TRACK_SPEC[start][1] for start in TRACKS}
 TRACK_OF = {number: start for start, labs in TRACK_LABS.items() for number in labs}
@@ -140,8 +161,7 @@ def ordered_course(course):
     return [by_number[number] for number in order]
 
 
-# All 220 titles are editorial headings, not script names or historical sample IDs.
-# Keep the observable skill and its measurement basis in each heading.
+# Keep the observable skill and its measurement basis in each title.
 TITLES = dict(
     enumerate(
         (
@@ -369,3 +389,4 @@ TITLES = dict(
         1,
     )
 )
+TITLES = {new_id(original): title for original, title in TITLES.items()}

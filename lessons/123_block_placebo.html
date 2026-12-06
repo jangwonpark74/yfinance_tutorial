@@ -1,0 +1,293 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Challenge active timing with a block-sign placebo · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 123 / 220</span><a class="" href="../index.html#stage-inference">Signals, validation and execution</a><a class="" href="../index.html#track-120">Research holdouts and falsification</a></div>
+<h1>Challenge active timing with a block-sign placebo</h1><p class="lede">Could the sign of the measured active mean be fragile across market blocks?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + block placebo</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Compare active timing returns with a block sign placebo</h2><table aria-label="Output preview"><thead><tr><th scope="col">Statistic</th>
+<th scope="col">Blocks</th></tr></thead><tbody><tr><th scope="row">Placebo 2.5%</th><td><div class="sample-value"><span>45</span></div></td></tr><tr><th scope="row">Observed</th><td><div class="sample-value"><span>45</span></div></td></tr><tr><th scope="row">Placebo 97.5%</th><td><div class="sample-value"><span>45</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>3 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Challenge active timing with a block-sign placebo"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A strategy may appear to beat a simple half-invested alternative because a few whole market spells favored it. The comparison here asks what that advantage would look like if those blocks could just as plausibly have helped the other side.</p><p><strong>How to read this example.</strong> The rearranged advantages form a reference for judging the observed one. They are not alternative trades anyone actually made. If the result looks ordinary under this exercise, a positive historical average alone is weak evidence of a repeatable advantage.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Read the placebo probability under the stated block-sign null. The result is not the probability the rule has no skill, and it does not correct for other rules tried before choosing this one.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Did moving between cash and the market help relative to always keeping half the account invested? Subtract 0.5 from the invested fraction, then multiply by the market return. Being fully invested on an up day helps relative to half exposure; being in cash on the same day hurts.</p><p>Add those differences within ten-day blocks. The placebo test asks what totals we&#x27;d see if each block&#x27;s advantage could just as plausibly have had the opposite sign. Flipping a whole block keeps the size and internal pattern of its moves together. The two-sided p-value counts results at least as extreme in either direction under that symmetry assumption. It is not the chance of a future trading loss.</p><p>For two positive block totals of 4% and 6%, the four signed totals are +10%, +2%, −2% and −10%. Two of the four are just as extreme as the observed +10%, so the exact two-sided probability is 50% under independent, equally likely block signs. The script samples sign assignments instead of enumerating them and adds one to both the exceedance count and draw count. Compute the observed and simulated totals from the same block sums, before converting to mean basis points. Otherwise roundoff from two different summation paths can make even the all-positive assignment appear smaller than the observed statistic and omit it from the count.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Active return</dt><dd>Strategy return minus a reference exposure’s return. Here the comparison is with half exposure, so active return measures the timing difference relative to that benchmark.</dd><dt>Block sign placebo / null</dt><dd>A reference experiment randomly flips signs of entire return-block sums. Its null assumes an approximate conditional sign symmetry; it is not arbitrary randomization of individual market days.</dd><dt>Two-sided p-value</dt><dd>The fraction of placebo statistics at least as extreme in absolute size as observed, with a finite-simulation correction. It is not the probability that the trading rule is false or will lose money.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 123</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Compare active timing returns with a block sign placebo</h3><p>Compare the observed value with the simulated endpoints. These are placebo statistics, not projected returns.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Compare active timing returns with a block sign placebo, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Compare active timing returns with a block sign placebo. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMTA1LjQwMTAyMSAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAzLjAwMDI0IApMIDEwNS40MDEwMjEgMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xIj4KICAgIDxwYXRoIGQ9Ik0gMjYxLjIzNDk5NiAxNDQuOTk4OTc5IApMIDI2MS4yMzQ5OTYgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGEzNmFiYWRmZTcpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjNjU3ZTc3OyBzdHJva2Utd2lkdGg6IDAuOTsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMSI+CiAgICA8ZyBpZD0ieHRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yIj4KICAgICAgPHBhdGggZD0iTSAxMzkuMTk4NTcxIDE0NC45OTg5NzkgCkwgMTM5LjE5ODU3MSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwYTM2YWJhZGZlNykiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im1iM2M4OTU4YmQ4IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWIzYzg5NThiZDgiIHg9IjEzOS4xOTg1NzEiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxMzkuMTk4NTcxIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxMzkuMTk4NTcxIDE2MC4zNTY0MDEpIj7iiJIzPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDE3OS44NzczNzkgMTQ0Ljk5ODk3OSAKTCAxNzkuODc3Mzc5IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BhMzZhYmFkZmU3KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYjNjODk1OGJkOCIgeD0iMTc5Ljg3NzM3OSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE3OS44NzczNzkiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE3OS44NzczNzkgMTYwLjM1NjQwMSkiPuKIkjI8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfNiI+CiAgICAgIDxwYXRoIGQ9Ik0gMjIwLjU1NjE4OCAxNDQuOTk4OTc5IApMIDIyMC41NTYxODggMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGEzNmFiYWRmZTcpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21iM2M4OTU4YmQ4IiB4PSIyMjAuNTU2MTg4IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjIwLjU1NjE4OCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjIwLjU1NjE4OCAxNjAuMzU2NDAxKSI+4oiSMTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF84Ij4KICAgICAgPHBhdGggZD0iTSAyNjEuMjM0OTk2IDE0NC45OTg5NzkgCkwgMjYxLjIzNDk5NiAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwYTM2YWJhZGZlNykiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWIzYzg5NThiZDgiIHg9IjI2MS4yMzQ5OTYiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNjEuMjM0OTk2IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNjEuMjM0OTk2IDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPHBhdGggZD0iTSAzMDEuOTEzODA1IDE0NC45OTg5NzkgCkwgMzAxLjkxMzgwNSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwYTM2YWJhZGZlNykiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21iM2M4OTU4YmQ4IiB4PSIzMDEuOTEzODA1IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzAxLjkxMzgwNSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzAxLjkxMzgwNSAxNjAuMzU2NDAxKSI+MTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNiI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMiI+CiAgICAgIDxwYXRoIGQ9Ik0gMzQyLjU5MjYxMyAxNDQuOTk4OTc5IApMIDM0Mi41OTI2MTMgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGEzNmFiYWRmZTcpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzEzIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYjNjODk1OGJkOCIgeD0iMzQyLjU5MjYxMyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF82Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM0Mi41OTI2MTMiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM0Mi41OTI2MTMgMTYwLjM1NjQwMSkiPjI8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8cGF0aCBkPSJNIDM4My4yNzE0MjEgMTQ0Ljk5ODk3OSAKTCAzODMuMjcxNDIxIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BhMzZhYmFkZmU3KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWIzYzg5NThiZDgiIHg9IjM4My4yNzE0MjEiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzODMuMjcxNDIxIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzODMuMjcxNDIxIDE2MC4zNTY0MDEpIj4zPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIyNjMuNjAwMzkxIiB5PSIxNzQuNTk3NDE2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNjMuNjAwMzkxIDE3NC41OTc0MTYpIj5NZWFuIGRhaWx5IGFjdGl2ZSByZXR1cm4gwrcgYnA8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzE2Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibWM5OGNjMzY5MjkiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWM5OGNjMzY5MjkiIHg9IjEwNS40MDEwMjEiIHk9IjI1LjAxMTA0NiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF85Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9Ijk4LjQwMTAyMSIgeT0iMjkuMTkwMTg3IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA5OC40MDEwMjEgMjkuMTkwMTg3KSI+UGxhY2VibyAyLjUlPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYzk4Y2MzNjkyOSIgeD0iMTA1LjQwMTAyMSIgeT0iNzMuOTk5NjA5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEwIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9Ijk4LjQwMTAyMSIgeT0iNzguMTc4NzUiIHRyYW5zZm9ybT0icm90YXRlKC0wIDk4LjQwMTAyMSA3OC4xNzg3NSkiPk9ic2VydmVkPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYzk4Y2MzNjkyOSIgeD0iMTA1LjQwMTAyMSIgeT0iMTIyLjk4ODE3MiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI5OC40MDEwMjEiIHk9IjEyNy4xNjczMTMiIHRyYW5zZm9ybT0icm90YXRlKC0wIDk4LjQwMTAyMSAxMjcuMTY3MzEzKSI+UGxhY2VibyA5Ny41JTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF8xMiI+CiAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTBweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMyYTQ5M2YiIHg9IjEwLjU5ODY3NyIgeT0iNzMuOTk5NjA5IiB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMTAuNTk4Njc3IDczLjk5OTYwOSkiPlN0YXRpc3RpYzwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDI2MS4yMzQ5OTYgOS40NTQ3MjggCkwgMTE5Ljc4Mjc4MiA5LjQ1NDcyOCAKTCAxMTkuNzgyNzgyIDQwLjU2NzM2NSAKTCAyNjEuMjM0OTk2IDQwLjU2NzM2NSAKegoiIGNsaXAtcGF0aD0idXJsKCNwYTM2YWJhZGZlNykiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gMjYxLjIzNDk5NiA1OC40NDMyOTEgCkwgMzIwLjcyOTMwNyA1OC40NDMyOTEgCkwgMzIwLjcyOTMwNyA4OS41NTU5MjggCkwgMjYxLjIzNDk5NiA4OS41NTU5MjggCnoKIiBjbGlwLXBhdGg9InVybCgjcGEzNmFiYWRmZTcpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNSI+CiAgICA8cGF0aCBkPSJNIDI2MS4yMzQ5OTYgMTA3LjQzMTg1NCAKTCA0MDcuNDE3OTk5IDEwNy40MzE4NTQgCkwgNDA3LjQxNzk5OSAxMzguNTQ0NDkxIApMIDI2MS4yMzQ5OTYgMTM4LjU0NDQ5MSAKegoiIGNsaXAtcGF0aD0idXJsKCNwYTM2YWJhZGZlNykiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF82Ij4KICAgIDxwYXRoIGQ9Ik0gMTA1LjQwMTAyMSAxNDQuOTk4OTc5IApMIDEwNS40MDEwMjEgMy4wMDAyNCAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF83Ij4KICAgIDxwYXRoIGQ9Ik0gMTA1LjQwMTAyMSAxNDQuOTk4OTc5IApMIDQyMS43OTk3NiAxNDQuOTk4OTc5IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9IlBhdGhDb2xsZWN0aW9uXzEiLz4KICA8L2c+CiA8L2c+CiA8ZGVmcz4KICA8Y2xpcFBhdGggaWQ9InBhMzZhYmFkZmU3Ij4KICAgPHJlY3QgeD0iMTA1LjQwMTAyMSIgeT0iMy4wMDAyNCIgd2lkdGg9IjMxNi4zOTg3MzkiIGhlaWdodD0iMTQxLjk5ODczOSIvPgogIDwvY2xpcFBhdGg+CiA8L2RlZnM+Cjwvc3ZnPgo="></div></div>
+<details><summary>Inspect visual data · 3 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Compare active timing returns with a block sign placebo"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Statistic</th>
+      <th>Mean bp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Placebo 2.5%</td>
+      <td>-3.477</td>
+    </tr>
+    <tr>
+      <td>Observed</td>
+      <td>1.463</td>
+    </tr>
+    <tr>
+      <td>Placebo 97.5%</td>
+      <td>3.594</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>123_block_placebo.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 2 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/123_block_placebo.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Flipping a whole ten-session block preserves its internal structure. The two-sided comparison uses absolute mean differences and a plus-one finite-simulation correction. The null assumes block signs can be exchanged; it is not a generic test of all forms of predictability.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>123_block_placebo.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">ma</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">held</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">ma</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ma</span><span class="o">.</span><span class="n">notna</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="p">((</span><span class="n">held</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">10</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">//</span> <span class="n">k</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least two complete post-warmup placebo blocks"</span><span class="p">)</span>
+    <span class="n">sums</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))</span> <span class="o">//</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">94</span><span class="p">)</span>
+    <span class="n">signs</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sums</span><span class="p">)))</span>
+    <span class="n">simulated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">fsum</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">sums</span><span class="p">)</span> <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="n">signs</span><span class="p">])</span>
+    <span class="n">observed_total</span> <span class="o">=</span> <span class="n">fsum</span><span class="p">(</span><span class="n">sums</span><span class="p">)</span>
+    <span class="n">extreme</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">simulated</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">observed_total</span><span class="p">))</span>
+    <span class="n">pval</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">extreme</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">simulated</span><span class="p">))</span>
+    <span class="n">null</span> <span class="o">=</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">simulated</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">observed_total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Statistic"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Placebo 2.5%"</span><span class="p">,</span> <span class="s2">"Observed"</span><span class="p">,</span> <span class="s2">"Placebo 97.5%"</span><span class="p">],</span>
+            <span class="s2">"Mean bp"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">null</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">),</span> <span class="n">observed</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">null</span><span class="p">,</span> <span class="mf">0.975</span><span class="p">)],</span>
+            <span class="s2">"Two-sided p"</span><span class="p">:</span> <span class="n">pval</span><span class="p">,</span>
+            <span class="s2">"Blocks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">sums</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 3 of 3 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Statistic</th>
+      <th>Mean bp</th>
+      <th>Two-sided p</th>
+      <th>Blocks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Placebo 2.5%</td>
+      <td>-3.477</td>
+      <td>0.420</td>
+      <td>45</td>
+    </tr>
+    <tr>
+      <td>Observed</td>
+      <td>1.463</td>
+      <td>0.420</td>
+      <td>45</td>
+    </tr>
+    <tr>
+      <td>Placebo 97.5%</td>
+      <td>3.594</td>
+      <td>0.420</td>
+      <td>45</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> The Observed value is 1.463 bp; the block sign experiment uses 45 blocks.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/123_block_placebo.py">123_block_placebo.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>123_block_placebo.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + block placebo"</span><span class="p">,</span>
+    <span class="s2">"Compare active timing returns with a block sign placebo"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">prices</span><span class="p">(</span><span class="n">frame</span><span class="p">)[</span><span class="s2">"SPY"</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">pct_change</span><span class="p">(</span><span class="n">fill_method</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="n">ma</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">held</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">ma</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ma</span><span class="o">.</span><span class="n">notna</span><span class="p">())</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="p">((</span><span class="n">held</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">r</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">10</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">//</span> <span class="n">k</span> <span class="o">*</span> <span class="n">k</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need at least two complete post-warmup placebo blocks"</span><span class="p">)</span>
+    <span class="n">sums</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))</span> <span class="o">//</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">94</span><span class="p">)</span>
+    <span class="n">signs</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sums</span><span class="p">)))</span>
+    <span class="n">simulated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">fsum</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">sums</span><span class="p">)</span> <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="n">signs</span><span class="p">])</span>
+    <span class="n">observed_total</span> <span class="o">=</span> <span class="n">fsum</span><span class="p">(</span><span class="n">sums</span><span class="p">)</span>
+    <span class="n">extreme</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">simulated</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">observed_total</span><span class="p">))</span>
+    <span class="n">pval</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">extreme</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">simulated</span><span class="p">))</span>
+    <span class="n">null</span> <span class="o">=</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">simulated</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="mf">1e4</span> <span class="o">*</span> <span class="n">observed_total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Statistic"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Placebo 2.5%"</span><span class="p">,</span> <span class="s2">"Observed"</span><span class="p">,</span> <span class="s2">"Placebo 97.5%"</span><span class="p">],</span>
+            <span class="s2">"Mean bp"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">null</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">),</span> <span class="n">observed</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">null</span><span class="p">,</span> <span class="mf">0.975</span><span class="p">)],</span>
+            <span class="s2">"Two-sided p"</span><span class="p">:</span> <span class="n">pval</span><span class="p">,</span>
+            <span class="s2">"Blocks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">sums</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>With two positive block totals, list the four possible sign assignments. Which tie the observed magnitude? Then try longer blocks.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The null is conditional and approximate. Selecting the rule after viewing the result invalidates the nominal interpretation.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/122_purged_labels.html">← Purge training labels crossing the test boundary</a><a class="" href="../lessons/124_frozen_selection.html">Next: Freeze a lookback before reading holdout returns →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

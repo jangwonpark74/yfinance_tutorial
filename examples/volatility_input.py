@@ -1,4 +1,4 @@
-"""Fixed summer-2024 market inputs for Labs 158–161; no requests on replay."""
+"""Fixed summer-2024 market inputs for Labs 76–79; no requests on replay."""
 
 import ast
 import json

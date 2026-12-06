@@ -24,7 +24,13 @@ def python_files(root):
         ],
         cwd=root,
     )
-    return sorted({Path(item.decode()) for item in listed.split(b"\0") if item})
+    return sorted(
+        {
+            Path(item.decode())
+            for item in listed.split(b"\0")
+            if item and (root / item.decode()).is_file()
+        }
+    )
 
 
 def file_digest(path):

@@ -7,12 +7,12 @@ import unittest
 import pandas as pd
 from test_course import ROOT
 
-lesson = importlib.import_module("99_frozen_selection")
+lesson = importlib.import_module("124_frozen_selection")
 
 
 class FrozenSelectionCalendar(unittest.TestCase):
     def test_missing_date_switches_the_frozen_winner_without_a_calendar(self):
-        sample = json.loads((ROOT / "samples/99_frozen_selection.json").read_text())
+        sample = json.loads((ROOT / "samples/124_frozen_selection.json").read_text())
         frame = pd.DataFrame(sample["rows"], columns=sample["columns"])
         expected = frame.Date.tolist()
         full = lesson.explore(frame)

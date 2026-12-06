@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
-from test_course import EXAMPLES, load
+from test_course import load, original_example
 
 
 def run(n, frame):
-    (path,) = EXAMPLES.glob(f"{n}_*.py")
+    path = original_example(n)
     return load(path).explore(frame)
 
 
@@ -221,13 +221,13 @@ class InstitutionalDesk(unittest.TestCase):
         from examples import institutional_desk as desk
         from examples.practice_data import practice_frame
 
-        tape = practice_frame(190)
+        tape = practice_frame(210)
         counts, totals = desk.linked_report(run(190, tape))
         self.assertEqual(counts["Return intervals"], len(tape) - 1)
         self.assertAlmostEqual(
             totals["Linked gap pp"].iat[0], run(185, tape)["Wealth gap USD"].iat[-1]
         )
-        ledger = run(194, practice_frame(194))
+        ledger = run(194, practice_frame(214))
         for length in (8, len(ledger)):
             counts, preview = desk.runway_report(ledger.iloc[:length])
             self.assertEqual(

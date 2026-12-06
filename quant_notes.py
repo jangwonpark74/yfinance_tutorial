@@ -1,32 +1,34 @@
 """Walkthrough and chart metadata for the advanced half of the course."""
 
+from examples.lab_ids import new_id
+
 QUANT_READINGS = {
-    "106_market_neighbors": (
+    "131_market_neighbors": (
         "Read the four features as a description of the market at one close: one-day and five-day SPY returns, trailing daily volatility, and a five-day TLT return. `StandardScaler.fit` learns means and scales from the earlier rows only. In that coordinate system a one-standard-deviation difference contributes equally on each axis. `kneighbors` ranks earlier rows by distance without consulting their outcomes. Only after selection do we look up and average their following returns.",
         "For the {Query date} query, the {Neighbor date} analogue lies {Distance} standardized Euclidean units away. Its next SPY return was {Next SPY %}%. The five-neighbor mean forecast was {Forecast %}%; the query’s own next return was {Query realized %}%. A small distance measures resemblance, not certainty.",
         1,
     ),
-    "107_ridge_returns": (
+    "132_ridge_returns": (
         "Ridge fits a weighted sum of the features plus an intercept. It trades squared training error against a penalty on large weights; scaling first keeps percentage ranges from deciding which feature gets penalized most. `fit` sees training rows only. On test dates all three forecasts face the same outcomes. MAE is the typical absolute miss in percentage points; RMSE gives larger misses extra weight.",
         "From the first test close on {First test close} to the last outcome on {Last outcome}, {Forecast} had MAE {MAE pp} pp and RMSE {RMSE pp} pp over {Test N} forecasts. Compare each error with the same column in the zero and training-mean rows. A tiny advantage in one period is not evidence of a lasting edge.",
         3,
     ),
-    "108_direction_calibration": (
+    "133_direction_calibration": (
         "The logistic model turns a weighted sum of standardized inputs into a number between zero and one. `predict_proba` is used instead of a yes/no prediction: 51% and 90% should not count as equally confident. `pd.cut` collects probabilities into fixed, right-closed bins (45% is in the first, 55% in the second). The mean of the observed 0/1 labels gives the actual fraction of up days in each bin. Empty bins retain a count of zero and no estimated rate.",
         "In the {Band} band, {Days} forecasts averaged {Mean forecast %}% probability of an up day; {Observed up %}% of the outcomes were up. Read the count before judging the gap: a few observations can make a reliability estimate swing sharply.",
         2,
     ),
-    "109_forest_move_size": (
+    "134_forest_move_size": (
         "A regression tree repeatedly splits feature space into groups and predicts their average training target. The forest averages trees fitted on bootstrap samples; shallow depth and a minimum leaf size limit how specifically it can fit old days. Training on absolute returns means a large drop and a large rise have the same target. The competitor also updates its trailing average at each forecast close, but never sees the following move.",
         "Over {Test N} test days the {Forecast} predicted a mean move of {Mean predicted %}% versus {Mean observed %}% observed. Its bias was {Bias pp} pp and its MAE was {MAE pp} pp. Positive and negative misses cancel in bias; they do not cancel in MAE.",
         2,
     ),
-    "110_frozen_market_states": (
+    "135_frozen_market_states": (
         "K-means alternates between assigning each training point to the nearest center and moving each center to the mean of its assigned points. It never uses tomorrow’s return. The numerical cluster IDs are arbitrary, so `inverse_transform` recovers the centers in financial units and the training centers determine the names: use stock volatility, or bond momentum when volatility ties. `predict` assigns held-out days without moving either center. Next-day return is only used to describe those assignments afterward.",
         "The {State} was centered on {Center daily vol %}% trailing daily SPY volatility and {Center TLT 5d %}% five-session bond return. It received {Train N} training and {Test N} test days. The next absolute SPY move averaged {Next absolute move %}% on those test days; an unoccupied state has no such average.",
         1,
     ),
-    "111_walkforward_probabilities": (
+    "136_walkforward_probabilities": (
         "When a new block begins, discard any training row whose outcome date reaches the block’s first feature date. Refit both the scaler and the classifier, then freeze them while the next block’s features arrive. The reference probability is the up frequency in that same training set. A Brier loss is the average squared difference between probability and the 0/1 outcome. Dividing the model’s loss by the baseline’s loss before subtracting from one makes negative skill an explicit result, not a failed run.",
         "In fold {Fold}, the last training outcome was {Last training outcome}, before the {First test close} test start. Over {Test N} predictions the model scored {Model Brier}, versus {Baseline Brier} for the frozen historical frequency. Skill was {Skill %}%; positive favors the model, negative favors the baseline.",
         1,
@@ -202,7 +204,7 @@ QUANT_READINGS = {
         "%}% versus raw {Raw vol %}%.",
         2,
     ),
-    "71_weight_drift": (
+    "84_weight_drift": (
         "Equal initial dollars imply different unit counts, not equal shares. After rebasing, "
         "each sleeve’s value changes only with its own total-return proxy. Normalizing by the "
         "row total produces portfolio weights that still sum to one. The tilted run puts twice "
@@ -210,7 +212,7 @@ QUANT_READINGS = {
         "{Asset} drifts {Drift pp} pp from an equal start and {Tilted drift pp} pp from the tilted start.",
         1,
     ),
-    "72_rebalance_paths": (
+    "85_rebalance_paths": (
         "The order of averaging and compounding is the experiment: average first for "
         "constant weights, compound first for drift. Both start at 100 and use identical "
         "asset observations. Value each return difference at buy-and-hold opening wealth, then "
@@ -219,7 +221,7 @@ QUANT_READINGS = {
         "from allocation and {Cumulative compounding effect} from compounding earlier differences.",
         4,
     ),
-    "73_inverse_vol_weights": (
+    "86_inverse_vol_weights": (
         "Inversion gives larger preliminary allocations to lower standalone risks. "
         "Normalization makes the weights investable as a fully funded illustrative mix. "
         "This equalizes weight times standalone volatility, not covariance-based risk "
@@ -228,7 +230,7 @@ QUANT_READINGS = {
         "in the inverse-vol mix, but contributes {Inverse-vol risk share %}% of fitted portfolio risk.",
         1,
     ),
-    "74_euler_risk": (
+    "87_euler_risk": (
         "The covariance matrix times the weight vector gives covariance with the portfolio. "
         "Dividing by portfolio volatility yields marginal volatility; multiplying by the asset "
         "weight gives its Euler component. Signed components sum to total volatility.",
@@ -237,7 +239,7 @@ QUANT_READINGS = {
         "{Funded shift exact pp} pp; the first-order estimate is {Funded shift estimate pp} pp.",
         1,
     ),
-    "75_diversification_ratio": (
+    "88_diversification_ratio": (
         "The numerator treats every risk as if it moved together. The denominator uses "
         "the actual off-diagonal covariance. A single-asset endpoint provides a check: "
         "its ratio should be one for a nonconstant return series. Under +1 correlation, "
@@ -246,7 +248,7 @@ QUANT_READINGS = {
         "when only correlation changes.",
         3,
     ),
-    "76_covariance_shrinkage": (
+    "89_covariance_shrinkage": (
         "The diagonal target preserves each asset variance while attenuating "
         "off-diagonal terms. Tiny eigenvalues make inversion sensitive to small errors. "
         "The mixing fractions are fixed teaching choices, not Ledoit–Wolf estimates. In the "
@@ -257,7 +259,7 @@ QUANT_READINGS = {
         "number}.",
         2,
     ),
-    "77_pca_concentration": (
+    "90_pca_concentration": (
         "Use the same close-to-close returns in both fits. Correlation PCA standardizes each asset; "
         "covariance PCA keeps the original volatility scales. Rank eigenvalues from largest "
         "to smallest and normalize by their respective sums. The PC1 leads use absolute "
@@ -266,7 +268,7 @@ QUANT_READINGS = {
         "{Covariance explained %}% of unscaled variance. These percentages have different denominators.",
         1,
     ),
-    "78_min_variance": (
+    "91_min_variance": (
         "Substitute bond weight one minus stock weight into portfolio variance. Setting its "
         "derivative to zero gives (bond variance minus covariance) divided by the variance of "
         "the return difference. With one free dimension, clipping gives the exact constrained "
@@ -275,7 +277,7 @@ QUANT_READINGS = {
         "{Vol vs long only pp} pp versus the long-only minimum.",
         4,
     ),
-    "79_equal_risk_budget": (
+    "92_equal_risk_budget": (
         "Holding other coordinates fixed reduces the first-order condition to a quadratic "
         "in one positive weight. Cycle until each unnormalized component \\(x_i(\\Sigma x)_i\\) matches "
         "its budget, then normalize capital. Relative risk shares are invariant to that "
@@ -285,7 +287,7 @@ QUANT_READINGS = {
         "({Capital change pp} pp) to reach a {Tilted budget %}% tilted risk budget.",
         1,
     ),
-    "80_stress_attribution": (
+    "93_stress_attribution": (
         "Summing each asset’s individual worst observation would generally combine "
         "incompatible dates. Multiplying contemporaneous returns by opening weights "
         "reconciles the components exactly with the selected portfolio loss.",
@@ -293,7 +295,7 @@ QUANT_READINGS = {
         "return of {Portfolio return %}%.",
         1,
     ),
-    "81_skip_month": (
+    "110_skip_month": (
         "Count intervals, not rows: 253 prices span 252 observations. Both measures use the same "
         "base, but the skipped measure ends at t−21. Ranking is cross-sectional on a single date; "
         "it is not a backtest. Multiply the skip and latest-period growth factors to recover the full score.",
@@ -301,7 +303,7 @@ QUANT_READINGS = {
         "{Latest 21 intervals %}% move is excluded.",
         1,
     ),
-    "82_residual_momentum": (
+    "111_residual_momentum": (
         "The market response is frozen before scoring. The residual for each score date is "
         "actual QQQ return minus intercept minus beta times that day’s SPY return. Adding "
         "residuals measures cumulative unexpected return in arithmetic points, not "
@@ -311,7 +313,7 @@ QUANT_READINGS = {
         "{Residual sum pp} points.",
         5,
     ),
-    "83_prior_zscore": (
+    "112_prior_zscore": (
         "Shifting before rolling prevents an outlier from enlarging the scale used to score "
         "itself. Subtracting the prior mean and dividing by the prior standard deviation "
         "produces a unitless surprise rather than a return percentage.",
@@ -319,7 +321,7 @@ QUANT_READINGS = {
         "{Prior reference end}; its self-included score is {Self-included z score}.",
         1,
     ),
-    "84_trend_delay": (
+    "113_trend_delay": (
         "One shift uses the decision close as the assumed fill; two shifts allow a full interval "
         "before the first earned return. Dropping warm-up jointly gives both curves identical "
         "evaluation dates. The first plotted point already includes its first earned return. "
@@ -328,7 +330,7 @@ QUANT_READINGS = {
         "convention reaches {Delayed}.",
         1,
     ),
-    "85_breakout_state": (
+    "114_breakout_state": (
         "The channel excludes today’s close, so a strict break is possible. Forward-fill the "
         "decision event, not a missing price: no new event means the last state persists. The "
         "held exposure lags the decision to avoid same-close fills. The one-shot control uses "
@@ -337,7 +339,7 @@ QUANT_READINGS = {
         "ended is {Held for interval}.",
         1,
     ),
-    "86_path_efficiency": (
+    "115_path_efficiency": (
         "The triangle inequality bounds the ratio between zero and one. Monotone paths reach "
         "one; a round trip can have near-zero efficiency despite a large travelled distance. "
         "Upward and downward distance add to total travel; twice the smaller distance cancels.",
@@ -345,7 +347,7 @@ QUANT_READINGS = {
         "{Canceled log distance %} canceled. Path efficiency is {Efficiency}.",
         1,
     ),
-    "87_rank_ic": (
+    "116_rank_ic": (
         "Pearson correlation of average ranks is Spearman correlation. Rows are dates and the "
         "cross-section contains four ETFs. The future label begins at the next close; it is for "
         "evaluation, never for computing the rank. The invalid label takes one extra interval "
@@ -353,7 +355,7 @@ QUANT_READINGS = {
         "At {Signal date}, rank IC is {Rank IC}, scored from {Entry} through {Exit}.",
         1,
     ),
-    "88_state_transitions": (
+    "117_state_transitions": (
         "The threshold is learned before counting later transitions. Divide each row by "
         "the number of departures from its own prior state, not by all observations. The "
         "resulting probabilities describe classified states, not hidden Markov model "
@@ -362,7 +364,7 @@ QUANT_READINGS = {
         "at 20 observations versus {5-observation next high %}% at five.",
         1,
     ),
-    "89_event_study": (
+    "118_event_study": (
         "The trigger compares the observed close with a threshold fixed before that move. "
         "Entering at the next close separates signal from outcome. Advancing the next eligible "
         "event date prevents two rows from claiming the same forward interval. Reconcile completed "
@@ -371,7 +373,7 @@ QUANT_READINGS = {
         "{Forward %}%.",
         1,
     ),
-    "90_factor_attribution": (
+    "119_factor_attribution": (
         "Multiplying each fitted coefficient by its own regressor mean yields a daily "
         "mean-return contribution. The intercept multiplies one. With an intercept, the "
         "in-sample residual mean is zero, so the contributions reconcile to QQQ’s mean up "
@@ -380,7 +382,7 @@ QUANT_READINGS = {
         "{Alternate term} contributes {Alternate contribution bp} bp.",
         1,
     ),
-    "91_forecast_holdout": (
+    "120_forecast_holdout": (
         "Both model coefficients and the reference mean stay frozen on the test set. "
         "Relative R² can be negative: that means squared errors exceed the benchmark’s, not "
         "that the calculation is broken. The fitted outcome mean of the evaluation split "
@@ -389,7 +391,7 @@ QUANT_READINGS = {
         "for the baseline.",
         1,
     ),
-    "92_rolling_origin": (
+    "121_rolling_origin": (
         "Forecasts update within each test fold as outcomes become known. A fold groups "
         "errors for reporting; it does not freeze the model for 63 sessions. Include the "
         "partial final fold and weight each pooled error by its number of predictions.",
@@ -398,7 +400,7 @@ QUANT_READINGS = {
         "{Pooled expanding MAE bp} bp pooled expanding-mean error.",
         1,
     ),
-    "93_purged_labels": (
+    "122_purged_labels": (
         "Sorting by feature date alone is insufficient when a label spans multiple sessions. "
         "Here the training outcome must be known strictly before the first validation signal. "
         "Separate labels purged at or beyond the boundary from pre-test signals whose "
@@ -408,7 +410,7 @@ QUANT_READINGS = {
         "without an observed label.",
         3,
     ),
-    "94_block_placebo": (
+    "123_block_placebo": (
         "Flipping a whole ten-session block preserves its internal structure. The two-sided "
         "comparison uses absolute mean differences and a plus-one finite-simulation "
         "correction. The null assumes block signs can be exchanged; it is not a generic test "
@@ -417,7 +419,7 @@ QUANT_READINGS = {
         "blocks.",
         2,
     ),
-    "95_drift_turnover": (
+    "126_drift_turnover": (
         "`q.account()` starts in cash. Between orders each weight grows with its asset and is "
         "divided by gross portfolio growth. A constant target therefore requires corrective "
         "trades even when successive target vectors are identical. Both methods include the "
@@ -431,7 +433,7 @@ QUANT_READINGS = {
         "is {Net cash draw %}%.",
         2,
     ),
-    "96_cost_sensitivity": (
+    "127_cost_sensitivity": (
         "The input fee is one-way: a purchase and a sale are each charged. Deduct "
         "proportional fees before applying the period return, then compound net factors. "
         "Fees paid use the net opening balance each session. The return those fees would "
@@ -442,7 +444,7 @@ QUANT_READINGS = {
         "{Foregone P&L per 100} in foregone investment P&L, per 100 starting units.",
         3,
     ),
-    "97_capped_vol_target": (
+    "128_capped_vol_target": (
         "Exposure equals target volatility divided by estimated asset volatility, capped "
         "at 100%. Two shifts place a full close between the risk estimate and earned "
         "return. The mean sizing estimate averages the volatility forecast after scaling "
@@ -453,7 +455,7 @@ QUANT_READINGS = {
         "annualized volatility, against {Mean sizing estimate %}% mean sizing-time volatility.",
         2,
     ),
-    "98_var_exceptions": (
+    "71_var_exceptions": (
         "Shift losses before computing the rolling quantile so an exception cannot raise its "
         "own threshold. The denominator counts forecasts, not the whole price history; "
         "calibration means an approximate 5% breach frequency, not exactly five per hundred. "
@@ -464,7 +466,7 @@ QUANT_READINGS = {
         "{Breaches after breach} also end with a breach.",
         1,
     ),
-    "99_frozen_selection": (
+    "124_frozen_selection": (
         "The common warm-up keeps the longest lookback from receiving a different training "
         "period. Select by compounded training wealth through the fixed calendar cutoff, "
         "using the shorter lookback for exact ties. Appending observations must not move the cutoff. "
@@ -474,7 +476,7 @@ QUANT_READINGS = {
         "rule return is {Rule return %}%.",
         2,
     ),
-    "100_walkforward_audit": (
+    "129_walkforward_audit": (
         "At return row i the training slice ends at \\(i-2\\): 63 known returns, then one "
         "observation left out before the earned interval. Targets are sparse; between "
         "trades the shared accountant lets weights drift. Both books start in cash, pay "
@@ -948,3 +950,5 @@ QUANT_VIEWS = {
         "date.",
     ),
 }
+
+QUANT_VIEWS = {new_id(original): spec for original, spec in QUANT_VIEWS.items()}

@@ -2,16 +2,16 @@
 
 A desk holds 60% SPY and 40% TLT. It already sets a one-session loss limit from recent history. A colleague proposes adjusting old shocks for today’s volatility. **Your assignment is to decide whether the extra step earns its place.** The desk is asking about risk forecasts, not whether to buy either fund.
 
-Start with [Lab 154](../lessons/154_tail_contributions.html), or review [historical expected shortfall](../lessons/55_tail_losses.html) and [VaR exceptions](../lessons/98_var_exceptions.html) first. Run these from the project root after installing the locked environment:
+Start with [Lab 72](../lessons/72_tail_contributions.html), or review [historical expected shortfall](../lessons/55_tail_losses.html) and [VaR exceptions](../lessons/71_var_exceptions.html) first. Run these from the project root after installing the locked environment:
 
 ```sh
-.venv/bin/python examples/154_tail_contributions.py
-.venv/bin/python examples/155_filtered_tail.py --csv output/tail_risk/155_filtered_tail.csv
-.venv/bin/python examples/156_breach_clusters.py
-.venv/bin/python examples/157_joint_tail_score.py
+.venv/bin/python examples/72_tail_contributions.py
+.venv/bin/python examples/73_filtered_tail.py --csv output/tail_risk/73_filtered_tail.csv
+.venv/bin/python examples/74_breach_clusters.py
+.venv/bin/python examples/75_joint_tail_score.py
 ```
 
-The four shipped inputs copy the paired adjusted closes from [Lab 95’s saved Yahoo capture](../samples/95_drift_turnover.json): 502 observed dates in 2023–2024, yfinance 1.8.0, collected `2026-11-27T15:50:59+00:00`. Each lab can be re-recorded separately. Compare the capture stamps before reconciling exports. `--practice` uses an independently generated classroom panel; its numbers need not match this memo.
+The four shipped inputs copy the paired adjusted closes from [Lab 126’s saved Yahoo capture](../samples/126_drift_turnover.json): 502 observed dates in 2023–2024, yfinance 1.8.0, collected `2026-11-27T15:50:59+00:00`. Each lab can be re-recorded separately. Compare the capture stamps before reconciling exports. `--practice` uses an independently generated classroom panel; its numbers need not match this memo.
 
 ## 154 · Find the loss before attributing it
 
@@ -33,7 +33,7 @@ $$
 
 ## 155 · Give an old shock today’s scale
 
-[Lab 155: forecast tape](../lessons/155_filtered_tail.html). **Predict first:** an old 3% loss occurred when ex-ante daily volatility was 1.5%. If tomorrow’s volatility forecast is 0.5%, should that scenario now be smaller or larger? It was a two-volatility-unit shock; the filtered loss is **1%**, not 3%.
+[Lab 73: forecast tape](../lessons/73_filtered_tail.html). **Predict first:** an old 3% loss occurred when ex-ante daily volatility was 1.5%. If tomorrow’s volatility forecast is 0.5%, should that scenario now be smaller or larger? It was a two-volatility-unit shock; the filtered loss is **1%**, not 3%.
 
 Hull and White adjust historical shocks for changes in volatility.[2] Here we filter the **portfolio loss**, not each risk factor. With a zero daily mean assumption, seed variance from the first 20 squared losses and update only after observing the next loss:
 
@@ -47,11 +47,11 @@ At close $t$, $\sigma_s$ was the scale **before** the old loss $L_s$; $\sigma_{t
 **Audit one date.** On February 12, 2024 the raw and filtered VaRs were 1.151% and 0.978%. The next close produced a 1.512% portfolio loss: the first raw breach of the year. That same loss was below raw ES (1.585%) but above filtered ES (1.343%). This one day illustrates the distinction; it does not rank the models. Change only the February 13 close: the forecasts **for** February 13 must stay fixed, although later forecasts can change.
 
 
-**Separate ranking from scaling.** Run `.venv/bin/python examples/155_filtered_tail.py --scale-case`. This synthetic exercise uses a 30% tail over five sessions, so the cutoff contributes half a scenario. Dividing each raw loss by its own prior volatility can change which loss determines the cutoff. In this case, 1% forecast volatility gives 2% VaR (down from 4%) and 6% ES (up from 4.667%). Changing only the common forecast volatility to 2% doubles both filtered metrics without changing which losses enter the tail or their weights.
+**Separate ranking from scaling.** Run `.venv/bin/python examples/73_filtered_tail.py --scale-case`. This synthetic exercise uses a 30% tail over five sessions, so the cutoff contributes half a scenario. Dividing each raw loss by its own prior volatility can change which loss determines the cutoff. In this case, 1% forecast volatility gives 2% VaR (down from 4%) and 6% ES (up from 4.667%). Changing only the common forecast volatility to 2% doubles both filtered metrics without changing which losses enter the tail or their weights.
 
 ## 156 · Separate frequency from clustering
 
-[Lab 156: breach transitions](../lessons/156_breach_clusters.html). Write $H_t=1$ if $L_t>v_t$ and zero otherwise, where $v_t$ was issued before $L_t$. Equality is not a breach here. Kupiec’s coverage diagnostic asks whether the overall hit frequency fits the target; Christoffersen’s independence diagnostic also asks whether one hit changes the odds of the next.[3][4]
+[Lab 74: breach transitions](../lessons/74_breach_clusters.html). Write $H_t=1$ if $L_t>v_t$ and zero otherwise, where $v_t$ was issued before $L_t$. Equality is not a breach here. Kupiec’s coverage diagnostic asks whether the overall hit frequency fits the target; Christoffersen’s independence diagnostic also asks whether one hit changes the odds of the next.[3][4]
 
 With $N$ forecasts, $k$ hits and $\hat p=k/N$, the coverage likelihood ratio is
 
@@ -65,15 +65,15 @@ A zero-count term contributes zero. For independence, count transitions $n_{ij}$
 
 **How ordinary is zero?** Conditional on $k>0$ hits in $N$ sessions and uniformly random hit placements, $r$ hit runs imply $k-r$ adjacent pairs. There are $\binom{k-1}{r-1}$ choices of positive run lengths and $\binom{N-k+1}{r}$ choices of quiet-day gaps to host the runs. Divide their product by $\binom{N}{k}$. No adjacency has probability $\binom{N-k+1}{k}/\binom{N}{k}$, about 52.19% for the 13-hit raw result and 46.68% for the 14-hit filtered result. This comparison assumes exchangeable hit positions and does not assess coverage or loss size.
 
-Try `python examples/156_breach_clusters.py --adjacency-case`. In the two four-hit, 20-session examples, exact probabilities of zero and three adjacent pairs are 49.12% and 0.35%. The one-sided probability of at least the observed number of pairs is 100% at zero and 0.35% at three. Keep this clustering reference distinct from the likelihood diagnostics above.
+Try `python examples/74_breach_clusters.py --adjacency-case`. In the two four-hit, 20-session examples, exact probabilities of zero and three adjacent pairs are 49.12% and 0.35%. The one-sided probability of at least the observed number of pairs is 100% at zero and 0.35% at three. Keep this clustering reference distinct from the likelihood diagnostics above.
 
-**Check the calendar before counting pairs.** Run `.venv/bin/python examples/156_breach_clusters.py --missing-session-case`. Both models breach on Tuesday and Thursday, with a quiet Wednesday between them. Drop Wednesday and both models appear to have an adjacent pair. Thursday's 5% loss now spans two sessions and its forecast is dated Tuesday. On a new replay, pass an independent, exchange-appropriate list of expected dates as `expected_sessions` to any of the four labs' `explore` functions. Include the full input span, including warm-up closes, and exclude exchange holidays. A missing or unexpected session raises an error before calculating losses. Do not make the schedule from the bars you are trying to check. The default CLI uses observed rows without this calendar check.
+**Check the calendar before counting pairs.** Run `.venv/bin/python examples/74_breach_clusters.py --missing-session-case`. Both models breach on Tuesday and Thursday, with a quiet Wednesday between them. Drop Wednesday and both models appear to have an adjacent pair. Thursday's 5% loss now spans two sessions and its forecast is dated Tuesday. On a new replay, pass an independent, exchange-appropriate list of expected dates as `expected_sessions` to any of the four labs' `explore` functions. Include the full input span, including warm-up closes, and exclude exchange holidays. A missing or unexpected session raises an error before calculating losses. Do not make the schedule from the bars you are trying to check. The default CLI uses observed rows without this calendar check.
 
 **Why “nominal” matters.** For 125 past losses our raw VaR is the seventh largest. If all 126 losses, including the next one, were exchangeable and had no ties, the next loss would have a uniform rank. It would exceed this estimated limit in seven ranks out of 126 (5.556%), not exactly 5%. The LR here tests the desk’s stated 5% target. Do not confuse that target with an exact finite-sample property of an estimated quantile, or apply the rank argument unchanged to the filtered model.
 
 ## 157 · Score the promise about severity
 
-[Lab 157: compare the forecasts](../lessons/157_joint_tail_score.html). **Predict first:** two models issue the same VaR, but one forecasts twice as much ES. They will have identical breach counts. How will you tell which model better anticipated the losses beyond the limit?
+[Lab 75: compare the forecasts](../lessons/75_joint_tail_score.html). **Predict first:** two models issue the same VaR, but one forecasts twice as much ES. They will have identical breach counts. How will you tell which model better anticipated the losses beyond the limit?
 
 Use the loss-positive form of Patton, Ziegel and Chen’s FZ0 score (equation 6).[5] Let $L$ be the realized loss, $v$ the forecast VaR and $e$ the forecast ES; all three are in percentage points, $e\ge v$, $e>0$. Lower average score is better. The logarithm uses $e$ in units of one percentage point.
 
@@ -85,7 +85,7 @@ The first term charges for the part of a breach above the limit. A large ES make
 
 **Decision on the saved data.** Over the same 252 dates the raw score averaged **0.353** versus **0.422** for filtered history. The filtered-minus-raw difference was **+0.069**. A 95% percentile interval from 2,000 resamples of paired five-session circular blocks was **[−0.021, +0.179]**. Raw history scored better *in this replay*, but the interval includes zero: there is no clear case here for replacing it with the filter. Resampling the paired daily differences keeps the realized market shock common to both forecasts. It does not refit models or protect against regimes absent from the sample.
 
-**Explain an apparent lead.** Run `.venv/bin/python examples/157_joint_tail_score.py --attribution-case`. For each category, divide the sum of paired differences by all 20 dates, not just that category's count. Model B wins on the 19 dates when neither breaches; the single shared breach still reverses the full-sample ranking. An empty category has zero contribution and an undefined group mean. The grouping is retrospective, so keep all dates in the score and don't use a quiet-date-only mean to choose the model.
+**Explain an apparent lead.** Run `.venv/bin/python examples/75_joint_tail_score.py --attribution-case`. For each category, divide the sum of paired differences by all 20 dates, not just that category's count. Model B wins on the 19 dates when neither breaches; the single shared breach still reverses the full-sample ranking. An empty category has zero contribution and an undefined group mean. The grouping is retrospective, so keep all dates in the score and don't use a quiet-date-only mean to choose the model.
 
 **Your memo:** cite one date, reconcile one component or transition count, and distinguish which model looked better from whether you have enough evidence to switch. Specify an untouched future window and a decision criterion *before* trying new portfolio weights, decay rates or tail levels. These papers motivate the methods, not this particular 60/40 book, horizon or parameter choice. Later-retrieved adjusted closes are not an as-traded archive, and these exercises do not establish regulatory compliance.
 

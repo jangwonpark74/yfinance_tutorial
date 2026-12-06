@@ -11,7 +11,7 @@ from student_edition import desk_practicum as desk
 class DeskMemo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.trials, cls.weeks, cls.later = desk.strategy_drill(practice_frame(136))
+        cls.trials, cls.weeks, cls.later = desk.strategy_drill(practice_frame(162))
         cls.tickets = desk.execution_drill()
 
     def test_memo_reconciles_a_search_week_trade_and_later_account(self):

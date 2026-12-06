@@ -18,6 +18,7 @@ from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
+from lab_ids import new_id
 from practice_data import PROVIDER, SCENARIO, practice_frame
 from test_course import ROOT, Links
 
@@ -206,6 +207,7 @@ class StudentEdition(unittest.TestCase):
                 "examples/" + name + ".py"
                 for name in (
                     "lab",
+                    "lab_ids",
                     "practice_data",
                     "quant_input",
                     "ml_input",
@@ -404,7 +406,7 @@ class StudentEdition(unittest.TestCase):
         self,
     ):
         case = subprocess.run(
-            [sys.executable, "examples/32_fx_translation.py", "--dividend-fx-case"],
+            [sys.executable, "examples/12_fx_translation.py", "--dividend-fx-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -423,7 +425,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_dividend_timing_reconciles_across_quarters_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/35_cash_distributions.py", "--case"],
+            [sys.executable, "examples/06_cash_distributions.py", "--case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -459,7 +461,7 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "margins.csv"
             subprocess.run(
-                [sys.executable, "examples/14_profit_margins.py", "--csv", str(export)],
+                [sys.executable, "examples/25_profit_margins.py", "--csv", str(export)],
                 cwd=self.unpacked,
                 check=True,
                 capture_output=True,
@@ -480,7 +482,7 @@ class StudentEdition(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    "examples/80_stress_attribution.py",
+                    "examples/93_stress_attribution.py",
                     "--csv",
                     str(export),
                 ],
@@ -525,7 +527,7 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "overlap.csv"
             subprocess.run(
-                [sys.executable, "examples/30_fund_overlap.py", "--csv", str(export)],
+                [sys.executable, "examples/40_fund_overlap.py", "--csv", str(export)],
                 cwd=self.unpacked,
                 check=True,
                 capture_output=True,
@@ -538,7 +540,7 @@ class StudentEdition(unittest.TestCase):
         self.assertAlmostEqual(rows["Conditional max overlap %"].iloc[0], 80)
 
     def test_disjoint_fund_overlap_exports_a_summary_from_edited_student_input(self):
-        relative = Path("samples/30_fund_overlap.json")
+        relative = Path("samples/40_fund_overlap.json")
         tape = json.loads((self.unpacked / relative).read_text())
         tape["rows"] = [["X", 0.60, None], ["Z", None, 0.70]]
         with TemporaryDirectory() as folder:
@@ -549,7 +551,7 @@ class StudentEdition(unittest.TestCase):
             proc = subprocess.run(
                 [
                     sys.executable,
-                    "examples/30_fund_overlap.py",
+                    "examples/40_fund_overlap.py",
                     "--input",
                     str(edited),
                     "--csv",
@@ -599,7 +601,7 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "targets.csv"
             subprocess.run(
-                [sys.executable, "examples/24_target_range.py", "--csv", str(export)],
+                [sys.executable, "examples/35_target_range.py", "--csv", str(export)],
                 cwd=self.unpacked,
                 check=True,
                 capture_output=True,
@@ -639,7 +641,7 @@ class StudentEdition(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    "examples/19_sales_estimates.py",
+                    "examples/30_sales_estimates.py",
                     "--csv",
                     str(export),
                 ],
@@ -657,7 +659,7 @@ class StudentEdition(unittest.TestCase):
     def test_paired_iv_normalizes_strike_and_rejects_aliased_duplicate_in_extracted_course(
         self,
     ):
-        data = json.loads((self.unpacked / "samples/45_paired_iv.json").read_text())
+        data = json.loads((self.unpacked / "samples/180_paired_iv.json").read_text())
         strike = data["columns"].index("strike")
         first = data["rows"][0]
         exact = float(first[strike])
@@ -665,7 +667,7 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             edited, export = Path(folder) / "mixed.json", Path(folder) / "paired.csv"
             edited.write_text(json.dumps(data))
-            cmd = [sys.executable, "examples/45_paired_iv.py", "--input", str(edited)]
+            cmd = [sys.executable, "examples/180_paired_iv.py", "--input", str(edited)]
             subprocess.run(
                 [*cmd, "--csv", str(export)],
                 cwd=self.unpacked,
@@ -688,7 +690,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_option_interest_case_has_identical_snapshots_in_extracted_course(self):
         run = subprocess.run(
-            [sys.executable, "examples/44_option_activity.py", "--interest-case"],
+            [sys.executable, "examples/179_option_activity.py", "--interest-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -699,7 +701,7 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(run.stdout, r"Most both-open\s+25\s+15\s+0\s+40\s+100\s+110")
 
     def test_option_aggregation_rejects_duplicate_contract_in_extracted_course(self):
-        original = self.unpacked / "samples/44_option_activity.json"
+        original = self.unpacked / "samples/179_option_activity.json"
         modified = json.loads(original.read_text())
         modified["rows"].append(modified["rows"][0])
         with TemporaryDirectory() as folder:
@@ -708,7 +710,7 @@ class StudentEdition(unittest.TestCase):
             proc = subprocess.run(
                 [
                     sys.executable,
-                    "examples/44_option_activity.py",
+                    "examples/179_option_activity.py",
                     "--input",
                     str(edited),
                 ],
@@ -721,7 +723,7 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("duplicate contract key", proc.stderr)
 
     def test_variance_case_detects_an_absent_observation_in_extracted_course(self):
-        original = self.unpacked / "samples/160_vkospi_forward_variance.json"
+        original = self.unpacked / "samples/78_vkospi_forward_variance.json"
         modified = json.loads(original.read_text())
         date_col, record_col = (
             modified["columns"].index(name) for name in ("Date", "Record")
@@ -737,7 +739,7 @@ class StudentEdition(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    "examples/160_vkospi_forward_variance.py",
+                    "examples/78_vkospi_forward_variance.py",
                     "--input",
                     str(edited),
                     "--csv",
@@ -762,7 +764,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_quote_depth_case_reports_partial_fill_in_extracted_course(self):
         run = subprocess.run(
-            [sys.executable, "examples/43_option_spreads.py", "--depth-case"],
+            [sys.executable, "examples/178_option_spreads.py", "--depth-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -785,7 +787,12 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "spreads.csv"
             subprocess.run(
-                [sys.executable, "examples/43_option_spreads.py", "--csv", str(export)],
+                [
+                    sys.executable,
+                    "examples/178_option_spreads.py",
+                    "--csv",
+                    str(export),
+                ],
                 cwd=self.unpacked,
                 check=True,
                 capture_output=True,
@@ -804,7 +811,7 @@ class StudentEdition(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    "examples/22_earnings_surprises.py",
+                    "examples/33_earnings_surprises.py",
                     "--csv",
                     str(export),
                 ],
@@ -821,7 +828,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_ridge_duplicate_feature_changes_shrinkage_in_extracted_course(self):
         run = subprocess.run(
-            [sys.executable, "examples/107_ridge_returns.py", "--duplicate-case"],
+            [sys.executable, "examples/132_ridge_returns.py", "--duplicate-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -843,7 +850,7 @@ class StudentEdition(unittest.TestCase):
         with TemporaryDirectory() as folder:
             export = Path(folder) / "ridge.csv"
             subprocess.run(
-                [sys.executable, "examples/107_ridge_returns.py", "--csv", str(export)],
+                [sys.executable, "examples/132_ridge_returns.py", "--csv", str(export)],
                 cwd=self.unpacked,
                 check=True,
                 capture_output=True,
@@ -858,14 +865,14 @@ class StudentEdition(unittest.TestCase):
         self.assertEqual(
             set(baselines["Paired comparison"]), {"Inconclusive (includes zero)"}
         )
-        lesson = (self.unpacked / "lessons/107_ridge_returns.html").read_text()
+        lesson = (self.unpacked / "lessons/132_ridge_returns.html").read_text()
         self.assertIn("circular block-bootstrap interval", lesson)
 
     def test_calibration_resolution_case_in_extracted_course(self):
         case = subprocess.run(
             [
                 sys.executable,
-                "examples/108_direction_calibration.py",
+                "examples/133_direction_calibration.py",
                 "--resolution-case",
             ],
             cwd=self.unpacked,
@@ -883,7 +890,7 @@ class StudentEdition(unittest.TestCase):
         case = subprocess.run(
             [
                 sys.executable,
-                "examples/153_forecast_target_audit.py",
+                "examples/137_forecast_target_audit.py",
                 "--decision-case",
             ],
             cwd=self.unpacked,
@@ -902,7 +909,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_attribution_reweight_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/154_tail_contributions.py", "--reweight-case"],
+            [sys.executable, "examples/72_tail_contributions.py", "--reweight-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -921,7 +928,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_filtered_tail_scale_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/155_filtered_tail.py", "--scale-case"],
+            [sys.executable, "examples/73_filtered_tail.py", "--scale-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -939,7 +946,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_condor_upper_tail_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/164_credit_iron_condor.py", "--wing-case"],
+            [sys.executable, "examples/184_credit_iron_condor.py", "--wing-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -959,7 +966,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_joint_tail_score_attribution_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/157_joint_tail_score.py", "--attribution-case"],
+            [sys.executable, "examples/75_joint_tail_score.py", "--attribution-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -973,7 +980,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_kospi_range_path_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/159_kospi_realized_range.py", "--path-case"],
+            [sys.executable, "examples/77_kospi_realized_range.py", "--path-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -987,7 +994,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_adjusted_price_basis_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/151_execution_labels.py", "--basis-case"],
+            [sys.executable, "examples/125_execution_labels.py", "--basis-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1003,7 +1010,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_conditional_breach_adjacency_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/156_breach_clusters.py", "--adjacency-case"],
+            [sys.executable, "examples/74_breach_clusters.py", "--adjacency-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1018,7 +1025,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_daily_entry_and_cash_benchmark_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/152_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(152)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--benchmark-case"],
             cwd=self.unpacked,
@@ -1036,7 +1043,7 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"Cash\s+0\s+0\s+0\s+10000\.000\s+0\.000")
 
     def test_branch_account_counterfactual_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/150_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(150)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--branch-case"],
             cwd=self.unpacked,
@@ -1051,7 +1058,7 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Replay less subtraction USD: 100.950", case.stdout)
 
     def test_shifted_channel_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/146_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(146)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--channel-case"],
             cwd=self.unpacked,
@@ -1069,7 +1076,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_nested_momentum_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/149_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(149)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--horizon-case"],
             cwd=self.unpacked,
@@ -1092,7 +1099,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_narrow_range_confirmation_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/148_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(148)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--confirmation-case"],
             cwd=self.unpacked,
@@ -1110,7 +1117,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_matched_trend_filter_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/144_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(144)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--trend-filter-case"],
             cwd=self.unpacked,
@@ -1129,7 +1136,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_failed_breakdown_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/143_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(143)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--reclaim-case"],
             cwd=self.unpacked,
@@ -1150,7 +1157,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_validation_gate_tie_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/132_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(132)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--gate-tie-case"],
             cwd=self.unpacked,
@@ -1164,7 +1171,7 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"56\.00\s+1\s+0\s+10000\.00\s+False\s+0")
 
     def test_overlapping_streak_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/138_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(138)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--streak-case"],
             cwd=self.unpacked,
@@ -1181,11 +1188,11 @@ class StudentEdition(unittest.TestCase):
             case.stdout,
             r"2025-01-13\s+2025-01-14\s+3\.000\s+Enter\s+\d+\s+\d+\.\d+\s+Cash\s+0\s+0\.000",
         )
-        (page,) = (self.unpacked / "lessons").glob("138_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(138)}_*.html")
         self.assertIn("first-only", page.read_text())
 
     def test_matched_gate_sizing_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/134_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(134)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--sizing-case"],
             cwd=self.unpacked,
@@ -1197,11 +1204,11 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"1\s+60\.000\s+True\s+50\.000\s+48\s+97")
         self.assertRegex(case.stdout, r"3\s+60\.000\s+True\s+50\.000\s+0\s+0")
         self.assertRegex(case.stdout, r"4\s+50\.000\s+False\s+0\.000\s+0\s+0")
-        (page,) = (self.unpacked / "lessons").glob("134_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(134)}_*.html")
         self.assertIn("<mfrac>", page.read_text())
 
     def test_weighted_ridge_scale_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/133_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(133)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--weight-scale-case"],
             cwd=self.unpacked,
@@ -1221,11 +1228,11 @@ class StudentEdition(unittest.TestCase):
             case.stdout,
             r"Quarter weights and alpha\s+1\.000\s+6\.250\s+6\.250\s+13\.793\s+True",
         )
-        (page,) = (self.unpacked / "lessons").glob("133_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(133)}_*.html")
         self.assertIn("<mfrac>", page.read_text())
 
     def test_rolling_replay_calendar_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/131_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(131)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--calendar-case"],
             cwd=self.unpacked,
@@ -1240,7 +1247,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_state_payoff_sensitivity_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/129_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(129)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--state-case"],
             cwd=self.unpacked,
@@ -1252,11 +1259,11 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"All observations\s+4\s+15\.000\s+True")
         self.assertRegex(case.stdout, r"Omit session 1\s+3\s+23\.333\s+True")
         self.assertRegex(case.stdout, r"Omit session 4\s+3\s+-10\.000\s+False")
-        (page,) = (self.unpacked / "lessons").glob("129_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(129)}_*.html")
         self.assertIn("<mfrac>", page.read_text())
 
     def test_isolation_shift_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/128_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(128)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--shift-case"],
             cwd=self.unpacked,
@@ -1270,11 +1277,11 @@ class StudentEdition(unittest.TestCase):
         self.assertIn(
             "Later with retrospective quota (not tradable): 1/10 vetoed", case.stdout
         )
-        (page,) = (self.unpacked / "lessons").glob("128_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(128)}_*.html")
         self.assertIn("<mtable>", page.read_text())
 
     def test_residual_quantile_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/126_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(126)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--buffer-case"],
             cwd=self.unpacked,
@@ -1285,12 +1292,12 @@ class StudentEdition(unittest.TestCase):
         )
         self.assertRegex(case.stdout, r"90\.000\s+12\s+15\s+50\s+-35\s+100\.000")
         self.assertRegex(case.stdout, r"95\.000\s+12\s+15\s+90\s+-75\s+88\.230")
-        (page,) = (self.unpacked / "lessons").glob("126_*.html")
+        (page,) = (self.unpacked / "lessons").glob(f"{new_id(126)}_*.html")
         self.assertIn("<mfrac>", page.read_text())
 
     def test_payoff_break_even_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/124_payoff_asymmetry.py", "--payoff-case"],
+            [sys.executable, "examples/150_payoff_asymmetry.py", "--payoff-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1305,12 +1312,12 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(
             case.stdout, r"Half gain\s+75\.000\s+20\s+-60\s+87\.506\s+0\.000\s+False"
         )
-        page = (self.unpacked / "lessons/124_payoff_asymmetry.html").read_text()
+        page = (self.unpacked / "lessons/150_payoff_asymmetry.html").read_text()
         self.assertIn("<mfrac>", page)
 
     def test_margin_ranking_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/123_calibrated_margin.py", "--ranking-case"],
+            [sys.executable, "examples/149_calibrated_margin.py", "--ranking-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1327,12 +1334,12 @@ class StudentEdition(unittest.TestCase):
             case.stdout,
             r"Rescaled, equivalent cutoff\s+30\.0000\s+0\.6667\s+0\.2607\s+4, 5, 6",
         )
-        page = (self.unpacked / "lessons/123_calibrated_margin.html").read_text()
+        page = (self.unpacked / "lessons/149_calibrated_margin.html").read_text()
         self.assertIn("<mfrac>", page)
         self.assertIn("strictly increasing", page)
 
     def test_boosting_stage_case_in_extracted_course(self):
-        (file,) = self.unpacked.glob("examples/118_*.py")
+        (file,) = self.unpacked.glob(f"examples/{new_id(118)}_*.py")
         case = subprocess.run(
             [sys.executable, str(file), "--stage-case"],
             cwd=self.unpacked,
@@ -1346,7 +1353,7 @@ class StudentEdition(unittest.TestCase):
         self.assertRegex(case.stdout, r"60\s+3\.345\s+10\.655\s+False\s+True")
 
     def test_earnings_case_withholds_gap_if_scheduled_bar_is_absent(self):
-        original = self.unpacked / "samples/104_earnings_reaction.json"
+        original = self.unpacked / "samples/44_earnings_reaction.json"
         modified = json.loads(original.read_text())
         day_column = modified["columns"].index("Date")
         modified["rows"] = [
@@ -1358,7 +1365,7 @@ class StudentEdition(unittest.TestCase):
             proc = subprocess.run(
                 [
                     sys.executable,
-                    "examples/104_earnings_reaction.py",
+                    "examples/44_earnings_reaction.py",
                     "--input",
                     str(edited),
                 ],
@@ -1373,7 +1380,7 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("2025-12-01", proc.stdout)
 
     def test_earnings_case_withholds_gap_on_equal_release_and_close_timestamps(self):
-        original = self.unpacked / "samples/104_earnings_reaction.json"
+        original = self.unpacked / "samples/44_earnings_reaction.json"
         edited = json.loads(original.read_text())
         day = edited["columns"].index("Date")
         event = edited["columns"].index("Event time")
@@ -1386,7 +1393,7 @@ class StudentEdition(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    "examples/104_earnings_reaction.py",
+                    "examples/44_earnings_reaction.py",
                     "--input",
                     str(data),
                     "--csv",
@@ -1587,7 +1594,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_buyback_share_count_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/103_payout_funding.py", "--share-count-case"],
+            [sys.executable, "examples/43_payout_funding.py", "--share-count-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1604,7 +1611,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_zero_cash_share_bridge_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/103_payout_funding.py", "--zero-cash-case"],
+            [sys.executable, "examples/43_payout_funding.py", "--zero-cash-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1619,7 +1626,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_contributor_eps_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/20_eps_vintages.py", "--contributor-case"],
+            [sys.executable, "examples/31_eps_vintages.py", "--contributor-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1634,7 +1641,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_fiscal_roll_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/05_valuations.py", "--fiscal-roll-case"],
+            [sys.executable, "examples/19_valuations.py", "--fiscal-roll-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1649,7 +1656,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_multiple_bridge_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/05_valuations.py", "--multiple-case"],
+            [sys.executable, "examples/19_valuations.py", "--multiple-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1681,7 +1688,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_quantile_risk_budget_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/125_quantile_sizing.py", "--risk-budget-case"],
+            [sys.executable, "examples/151_quantile_sizing.py", "--risk-budget-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1694,7 +1701,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_bayes_duplicate_evidence_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/121_bayes_evidence.py", "--evidence-case"],
+            [sys.executable, "examples/147_bayes_evidence.py", "--evidence-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1709,7 +1716,7 @@ class StudentEdition(unittest.TestCase):
         result = subprocess.run(
             [
                 sys.executable,
-                "examples/50_research_scorecard.py",
+                "examples/18_research_scorecard.py",
                 "--matched-window-case",
             ],
             cwd=self.unpacked,
@@ -1735,7 +1742,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_probability_budget_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/120_logistic_budget.py", "--budget-case"],
+            [sys.executable, "examples/146_logistic_budget.py", "--budget-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1751,7 +1758,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_model_veto_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/119_consensus_entry.py", "--veto-case"],
+            [sys.executable, "examples/145_consensus_entry.py", "--veto-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1764,7 +1771,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_fee_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/112_ridge_cost_hurdle.py", "--fee-case"],
+            [sys.executable, "examples/138_ridge_cost_hurdle.py", "--fee-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1778,7 +1785,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_weighted_vote_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/116_neighbor_vote.py", "--vote-case"],
+            [sys.executable, "examples/142_neighbor_vote.py", "--vote-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1791,7 +1798,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_canary_gate_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/81_skip_month.py", "--canary-case"],
+            [sys.executable, "examples/110_skip_month.py", "--canary-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1805,7 +1812,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_leaf_order_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/115_tree_leaf.py", "--leaf-case"],
+            [sys.executable, "examples/141_tree_leaf.py", "--leaf-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1823,7 +1830,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_lasso_duplicate_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/113_sparse_entry.py", "--duplicate-case"],
+            [sys.executable, "examples/139_sparse_entry.py", "--duplicate-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1840,7 +1847,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_robust_outlier_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/114_robust_entry.py", "--outlier-case"],
+            [sys.executable, "examples/140_robust_entry.py", "--outlier-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1855,7 +1862,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_first_touch_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/93_purged_labels.py", "--first-touch-case"],
+            [sys.executable, "examples/122_purged_labels.py", "--first-touch-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -1883,7 +1890,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_sector_ic_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/87_rank_ic.py", "--sector-case"],
+            [sys.executable, "examples/116_rank_ic.py", "--sector-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2052,7 +2059,7 @@ class StudentEdition(unittest.TestCase):
         subprocess.run(
             [
                 sys.executable,
-                "examples/99_frozen_selection.py",
+                "examples/124_frozen_selection.py",
                 "--csv",
                 "selection.csv",
             ],
@@ -2092,7 +2099,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_minimum_variance_cap_reconciles_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/78_min_variance.py", "--csv", "min-risk.csv"],
+            [sys.executable, "examples/91_min_variance.py", "--csv", "min-risk.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2110,7 +2117,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_rebalancing_wealth_gap_reconciles_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/72_rebalance_paths.py", "--csv", "mix.csv"],
+            [sys.executable, "examples/85_rebalance_paths.py", "--csv", "mix.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2130,7 +2137,7 @@ class StudentEdition(unittest.TestCase):
         subprocess.run(
             [
                 sys.executable,
-                "examples/73_inverse_vol_weights.py",
+                "examples/86_inverse_vol_weights.py",
                 "--csv",
                 "inv-vol.csv",
             ],
@@ -2166,7 +2173,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_bar_audit_stays_explicit_about_observed_moves_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/47_bar_audit.py", "--csv", "bars.csv"],
+            [sys.executable, "examples/15_bar_audit.py", "--csv", "bars.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2188,7 +2195,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_revenue_growth_discloses_the_exact_base_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/13_revenue_growth.py", "--csv", "growth.csv"],
+            [sys.executable, "examples/24_revenue_growth.py", "--csv", "growth.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2209,7 +2216,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_iv_term_comparison_keeps_listed_horizons_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/46_iv_term_structure.py", "--csv", "term.csv"],
+            [sys.executable, "examples/181_iv_term_structure.py", "--csv", "term.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2227,7 +2234,7 @@ class StudentEdition(unittest.TestCase):
         subprocess.run(
             [
                 sys.executable,
-                "examples/18_cash_conversion.py",
+                "examples/29_cash_conversion.py",
                 "--csv",
                 "conversion.csv",
             ],
@@ -2248,7 +2255,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_dilution_denominators_reconcile_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/17_share_dilution.py", "--csv", "dilution.csv"],
+            [sys.executable, "examples/28_share_dilution.py", "--csv", "dilution.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2265,7 +2272,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_fcf_bridge_preserves_residual_and_sign_audits_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/16_free_cash_flow.py", "--csv", "fcf.csv"],
+            [sys.executable, "examples/27_free_cash_flow.py", "--csv", "fcf.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2279,7 +2286,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_sector_contribution_and_relative_return_report_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/27_sector_tilts.py", "--reporting-case"],
+            [sys.executable, "examples/38_sector_tilts.py", "--reporting-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2299,7 +2306,7 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Relative wealth: -0.0820%", case.stdout)
 
     def test_sector_tilt_can_help_or_hurt_in_extracted_course(self):
-        (lab,) = (self.unpacked / "examples").glob("27_*.py")
+        (lab,) = (self.unpacked / "examples").glob("38_*.py")
         case = subprocess.run(
             [sys.executable, str(lab), "--allocation-case"],
             cwd=self.unpacked,
@@ -2318,7 +2325,7 @@ class StudentEdition(unittest.TestCase):
         )
 
     def test_lookthrough_uses_equity_sleeve_denominator_in_extracted_course(self):
-        (lab,) = (self.unpacked / "examples").glob("25_*.py")
+        (lab,) = (self.unpacked / "examples").glob("36_*.py")
         case = subprocess.run(
             [sys.executable, str(lab), "--lookthrough-case"],
             cwd=self.unpacked,
@@ -2335,7 +2342,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_missing_holding_weight_withholds_ranking_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/26_holdings_concentration.py", "--missing-case"],
+            [sys.executable, "examples/37_holdings_concentration.py", "--missing-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2348,7 +2355,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_current_ratio_does_not_detect_funding_gap_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/15_liquidity.py", "--timing-case"],
+            [sys.executable, "examples/26_liquidity.py", "--timing-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2362,7 +2369,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_working_capital_bridge_reconciles_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/15_liquidity.py", "--csv", "capital.csv"],
+            [sys.executable, "examples/26_liquidity.py", "--csv", "capital.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2379,7 +2386,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_split_audit_shows_the_wrong_return_only_on_split_rows(self):
         case = subprocess.run(
-            [sys.executable, "examples/33_split_events.py", "--case"],
+            [sys.executable, "examples/05_split_events.py", "--case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2395,7 +2402,7 @@ class StudentEdition(unittest.TestCase):
             r"Restated, real loss\s+100\s+50\s+2\s+2\s+2\s+200\s+100\s+-50\.0\s+-50\.0",
         )
         subprocess.run(
-            [sys.executable, "examples/33_split_events.py", "--csv", "split.csv"],
+            [sys.executable, "examples/05_split_events.py", "--csv", "split.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2413,7 +2420,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_euler_risk_reconciles_funded_shifts_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/74_euler_risk.py", "--csv", "euler.csv"],
+            [sys.executable, "examples/87_euler_risk.py", "--csv", "euler.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2434,7 +2441,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_missing_close_withholds_realized_volatility_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/37_realized_volatility.py", "--gap-case"],
+            [sys.executable, "examples/46_realized_volatility.py", "--gap-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2447,7 +2454,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_carried_peak_changes_early_drawdown_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/38_drawdown.py", "--peak-case"],
+            [sys.executable, "examples/47_drawdown.py", "--peak-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2461,7 +2468,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_gap_requires_consecutive_scheduled_sessions_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/42_overnight_session.py", "--schedule-case"],
+            [sys.executable, "examples/08_overnight_session.py", "--schedule-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2479,7 +2486,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_revision_window_roll_does_not_identify_arrivals_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/21_revision_breadth.py", "--roll-case"],
+            [sys.executable, "examples/32_revision_breadth.py", "--roll-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2497,7 +2504,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_cross_market_join_requires_input_availability_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/48_calendar_alignment.py", "--asof-case"],
+            [sys.executable, "examples/14_calendar_alignment.py", "--asof-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2519,7 +2526,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_cross_market_corrections_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/48_calendar_alignment.py", "--revision-case"],
+            [sys.executable, "examples/14_calendar_alignment.py", "--revision-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2554,7 +2561,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_shrinkage_rank_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/76_covariance_shrinkage.py", "--rank-case"],
+            [sys.executable, "examples/89_covariance_shrinkage.py", "--rank-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2568,7 +2575,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_risk_budget_cap_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/79_equal_risk_budget.py", "--cap-case"],
+            [sys.executable, "examples/92_equal_risk_budget.py", "--cap-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2586,7 +2593,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_residual_momentum_beta_shift_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/82_residual_momentum.py", "--beta-shift-case"],
+            [sys.executable, "examples/111_residual_momentum.py", "--beta-shift-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2598,7 +2605,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_selloff_completion_case_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/89_event_study.py", "--completion-case"],
+            [sys.executable, "examples/118_event_study.py", "--completion-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2611,7 +2618,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_volatility_target_zero_fallbacks_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/97_capped_vol_target.py", "--zero-case"],
+            [sys.executable, "examples/128_capped_vol_target.py", "--zero-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2628,7 +2635,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_opening_stop_trigger_is_not_a_fill_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/42_overnight_session.py", "--stop-case"],
+            [sys.executable, "examples/08_overnight_session.py", "--stop-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2665,7 +2672,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_matching_bars_hide_trade_vwap_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/34_intraday_vwap.py", "--trade-case"],
+            [sys.executable, "examples/13_intraday_vwap.py", "--trade-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2683,7 +2690,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_atr_window_expires_before_the_wilder_shock_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/39_true_range.py", "--atr-case"],
+            [sys.executable, "examples/48_true_range.py", "--atr-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2725,7 +2732,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_pairwise_correlation_can_imply_negative_variance_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/40_return_correlation.py", "--case"],
+            [sys.executable, "examples/49_return_correlation.py", "--case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2739,7 +2746,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_swapping_regression_directions_changes_beta_in_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/41_benchmark_beta.py", "--case"],
+            [sys.executable, "examples/50_benchmark_beta.py", "--case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2774,7 +2781,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_cost_sensitivity_reconciles_terminal_drag_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/96_cost_sensitivity.py", "--csv", "fees.csv"],
+            [sys.executable, "examples/127_cost_sensitivity.py", "--csv", "fees.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2788,7 +2795,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_rolling_origin_keeps_partial_fold_in_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/92_rolling_origin.py", "--csv", "folds.csv"],
+            [sys.executable, "examples/121_rolling_origin.py", "--csv", "folds.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2808,7 +2815,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_purged_label_audit_reconciles_in_the_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/93_purged_labels.py", "--csv", "labels.csv"],
+            [sys.executable, "examples/122_purged_labels.py", "--csv", "labels.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2828,7 +2835,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_var_transition_pairs_reconcile_in_the_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/98_var_exceptions.py", "--case"],
+            [sys.executable, "examples/71_var_exceptions.py", "--case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2842,7 +2849,7 @@ class StudentEdition(unittest.TestCase):
             case.stdout, r"Includes scored loss\s+2\s+127\s+126\s+50\.0\s+50\.0\s+False"
         )
         subprocess.run(
-            [sys.executable, "examples/98_var_exceptions.py", "--csv", "var.csv"],
+            [sys.executable, "examples/71_var_exceptions.py", "--csv", "var.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2866,7 +2873,12 @@ class StudentEdition(unittest.TestCase):
         self,
     ):
         subprocess.run(
-            [sys.executable, "examples/97_capped_vol_target.py", "--csv", "sizing.csv"],
+            [
+                sys.executable,
+                "examples/128_capped_vol_target.py",
+                "--csv",
+                "sizing.csv",
+            ],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2885,7 +2897,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_turnover_legs_reconcile_in_the_extracted_course(self):
         subprocess.run(
-            [sys.executable, "examples/95_drift_turnover.py", "--csv", "turnover.csv"],
+            [sys.executable, "examples/126_drift_turnover.py", "--csv", "turnover.csv"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2911,7 +2923,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_size_impact_case_runs_from_the_extracted_course(self):
         result = subprocess.run(
-            [sys.executable, "examples/135_execution_stress.py", "--impact-case"],
+            [sys.executable, "examples/161_execution_stress.py", "--impact-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -2931,7 +2943,7 @@ class StudentEdition(unittest.TestCase):
 
     def test_turnover_execution_case_runs_from_the_extracted_course(self):
         case = subprocess.run(
-            [sys.executable, "examples/95_drift_turnover.py", "--execution-case"],
+            [sys.executable, "examples/126_drift_turnover.py", "--execution-case"],
             cwd=self.unpacked,
             check=True,
             capture_output=True,
@@ -3130,7 +3142,7 @@ class StudentEdition(unittest.TestCase):
                 self.unpacked / command[command.index("--csv") + 1]
             ).set_index("Ticker")
 
-        sample = self.unpacked / "samples/50_research_scorecard.json"
+        sample = self.unpacked / "samples/18_research_scorecard.json"
         original = sample.read_bytes()
         before = replay(baseline)
         self.assertTrue(before["Source mode"].eq(PROVIDER).all())

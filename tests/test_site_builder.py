@@ -4,6 +4,8 @@ import unittest
 from html import escape, unescape
 from pathlib import Path
 
+from lab_ids import new_id
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -68,12 +70,13 @@ class SiteBuilder(unittest.TestCase):
             }
         )
         lab = SimpleNamespace(
-            number=163,
+            number=new_id(163),
+            original_number=163,
             result=result,
             theory="Separate fictional illustration.",
             source_mode="Saved Yahoo sample",
         )
-        figure = lesson_visual(lab, VIEWS[163], Mock(return_value=""))
+        figure = lesson_visual(lab, VIEWS[new_id(163)], Mock(return_value=""))
         theory = sample_theory_note(lab)
         for value in ("$728.00", "$728.32", "$3,175.30", "$696.247", "$759.753"):
             self.assertIn(value, theory)
@@ -98,7 +101,7 @@ class SiteBuilder(unittest.TestCase):
         self.assertNotIn("$728.00", theory_section(lab))
         lab.source_mode = "Original synthetic teaching data"
         self.assertNotIn(
-            "$728.00", lesson_visual(lab, VIEWS[163], Mock(return_value=""))
+            "$728.00", lesson_visual(lab, VIEWS[new_id(163)], Mock(return_value=""))
         )
 
     def test_dividend_worked_case_renders_as_html(self):
@@ -152,7 +155,7 @@ class SiteBuilder(unittest.TestCase):
 
         from test_course import load
 
-        lab = load(ROOT / "examples" / "15_liquidity.py")
+        lab = load(ROOT / "examples" / "26_liquidity.py")
         lines = inspect.getsource(lab.explore)
         self.assertLess(
             lines.index("assets - liabilities"), lines.index("annual_bridge(")
@@ -162,7 +165,7 @@ class SiteBuilder(unittest.TestCase):
             lines.index("annual_bridge("),
         )
         self.assertNotIn("prior_dates", lines)
-        page = (ROOT / "lessons" / "15_liquidity.html").read_text()
+        page = (ROOT / "lessons" / "26_liquidity.html").read_text()
         section = page.split('id="walkthrough"', 1)[1].split("</section>", 1)[0]
         self.assertIn("Start with one balance sheet", section)
         self.assertIn("<code>annual_bridge()</code>", section)
@@ -206,7 +209,9 @@ class SiteBuilder(unittest.TestCase):
             node.feed(route)
             self.assertGreater(len(node.targets), 1)
             self.assertEqual(len(set(node.targets)), len(node.targets))
-            self.assertEqual(int(Path(node.targets[-1]).stem.split("_")[0]), last)
+            self.assertEqual(
+                int(Path(node.targets[-1]).stem.split("_")[0]), new_id(last)
+            )
 
     def test_review_matches_every_executable_lesson_and_output_field(self):
         import build_site
@@ -243,7 +248,7 @@ class SiteBuilder(unittest.TestCase):
         }
         for number, metadata in expected.items():
             with self.subTest(lesson=number):
-                lesson = course[number - 1]
+                lesson = course[new_id(number) - 1]
                 self.assertEqual((lesson.api, lesson.output, lesson.source), metadata)
 
     def test_each_walkthrough_shows_real_code_before_interpreting_the_replay(self):
@@ -335,7 +340,9 @@ class SiteBuilder(unittest.TestCase):
                 "QQQ": [100, 110, None, 120, 126],
             }
         )
-        points = visual_data(SimpleNamespace(sample=sample, result=None), VIEWS[41])
+        points = visual_data(
+            SimpleNamespace(sample=sample, result=None), VIEWS[new_id(41)]
+        )
         self.assertEqual(points["Date"].tolist(), ["2025-01-07", "2025-01-10"])
         self.assertAlmostEqual(points.iloc[-1]["QQQ return %"], 5.0)
 
@@ -354,7 +361,8 @@ class SiteBuilder(unittest.TestCase):
         mod = lesson(147)
         assert mod.__file__ is not None
         lab = SimpleNamespace(
-            number=147,
+            number=new_id(147),
+            original_number=147,
             path=Path(mod.__file__),
             result=mod.explore(bars),
             decision_code=True,
@@ -406,7 +414,9 @@ class SiteBuilder(unittest.TestCase):
 
         def labels():
             page = lesson_visual(
-                SimpleNamespace(number=50, result=frame), VIEWS[50], table
+                SimpleNamespace(number=new_id(50), result=frame),
+                VIEWS[new_id(50)],
+                table,
             )
             image = re.search(r'data:image/svg\+xml;base64,([^" ]+)', page)
             assert image is not None, "Expected an embedded SVG chart"
@@ -427,7 +437,7 @@ class SiteBuilder(unittest.TestCase):
         from build_site import result_preview
 
         lab = SimpleNamespace(
-            path=Path("50_research_scorecard.py"),
+            path=Path("18_research_scorecard.py"),
             output="Excess return",
             result=pd.DataFrame(
                 {

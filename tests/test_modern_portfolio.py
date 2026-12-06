@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
-from test_course import EXAMPLES, load
+from test_course import load, original_example
 
 
 def lesson(n):
-    (path,) = EXAMPLES.glob(f"{n}_*.py")
+    path = original_example(n)
     return load(path)
 
 

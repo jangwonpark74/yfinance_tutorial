@@ -1,4 +1,4 @@
-"""Lab 107 research extension: a pooled cross-sectional sector forecasting experiment.
+"""Lab 132 research extension: a pooled cross-sectional sector forecasting experiment.
 
 Models are fitted offline to the course's saved sector bars.
 See docs/ml-sector-research.md for the estimand, papers and design choices.

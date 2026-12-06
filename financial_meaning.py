@@ -4,223 +4,223 @@ Each pair gives economic context, then an interpretation with its limits.
 """
 
 FINANCIAL_MEANING = {
-    "201_weighted_returns": (
+    "80_weighted_returns": (
         "A $300 bond share does not make a portfolio safer than a $100 bond share. What matters here is the fraction of the account exposed to each return.",
         "Read the contributions across a single date: their signed sum is the change in the whole account.",
     ),
-    "202_mean_vs_growth": (
+    "81_mean_vs_growth": (
         "A spending plan and a one-period optimizer need not ask the same question about a return history.",
         "Use arithmetic means for the mean–variance trade-off and compounded growth to describe the path of a dollar.",
     ),
-    "203_covariance_bridge": (
+    "82_covariance_bridge": (
         "A hedge works through its relationship with the rest of the account.",
         "Pairs that offset one another can reduce total variance even if both assets have positive individual variances.",
     ),
-    "204_correlation_worlds": (
+    "83_correlation_worlds": (
         "An apparent hedge can weaken without either ETF becoming more volatile on its own.",
         "Changing only co-movement isolates the part of portfolio risk that standalone risk reports miss.",
     ),
-    "205_two_fund_locus": (
+    "94_two_fund_locus": (
         "Replacing a little equity with bonds can initially lower risk. Past a certain point, adding still more bonds can raise it.",
         "Trace the whole path rather than assuming the bond-only endpoint is always the safest.",
     ),
-    "206_expand_feasible_set": (
+    "95_expand_feasible_set": (
         "Permission to hold an asset is different from a mandate to buy it.",
         "The risk comparison measures the value of the option to use gold, not a forecast of gold returns.",
     ),
-    "207_efficient_frontier": (
+    "96_efficient_frontier": (
         "An investor need not decide how much risk to take before ruling out plainly inferior combinations.",
         "Every point shown survives the comparison, but choosing among them still requires an investor preference.",
     ),
-    "208_return_floor": (
+    "97_return_floor": (
         "A required return can be too ambitious for the available assets.",
         "Count the eligible mixes before interpreting the lowest risk; no solution is a valid finding.",
     ),
-    "209_variance_utility": (
+    "98_variance_utility": (
         "Two savers can agree on the data and disagree about how costly a volatile year would be.",
         "The preferred book maximizes a score. It need not have either the largest mean or the smallest variance.",
     ),
-    "210_tangency_rate": (
+    "99_tangency_rate": (
         "A cash alternative sets the hurdle a risky investment must clear.",
         "Compare the return above that hurdle per unit of estimated volatility, not the largest raw mean.",
     ),
-    "211_capital_allocation_line": (
+    "100_capital_allocation_line": (
         "Holding cash changes the size of exposure without changing what the risky fund owns.",
         "Total return has a cash intercept, while risky volatility starts at zero.",
     ),
-    "212_two_fund_separation": (
+    "101_two_fund_separation": (
         "Designing the risky sleeve and deciding how much of the client account to put in it are separate decisions.",
         "Look inside the risky sleeve before concluding that clients hold different investment strategies.",
     ),
-    "213_weight_cap": (
+    "102_weight_cap": (
         "An investor can prefer a concentration limit even when it gives up some estimated reward per unit of risk.",
         "Compare the same objective before and after the rule. The loss of flexibility is distinct from its potential governance benefit.",
     ),
-    "214_implied_premia": (
+    "103_implied_premia": (
         "A policy portfolio embeds a view about which risks deserve compensation.",
         "Reverse optimization makes that view visible without claiming that the sample average is the true premium.",
     ),
-    "215_security_market_line": (
+    "104_security_market_line": (
         "A market-sensitive risk and a standalone risk are not the same exposure.",
         "Read the model gap only relative to the chosen SPY proxy and the stated cash assumption.",
     ),
-    "216_mean_shrinkage": (
+    "105_mean_shrinkage": (
         "An apparently superior ETF may get too much capital because its estimated mean is noisy.",
         "Shrinking the means tests how much the allocation relies on believing their differences.",
     ),
-    "217_premium_uncertainty": (
+    "106_premium_uncertainty": (
         "The return number with the most decimal places may still be the least certain input.",
         "Compare the estimated premium with uncertainty about its mean, not with the size of a typical daily move.",
     ),
-    "218_estimation_window": (
+    "107_estimation_window": (
         "Two identical mandates can hold different assets if their researchers choose different lookbacks.",
         "A large shift calls for investigating estimate stability before treating small weight differences as precise.",
     ),
-    "219_frozen_risk": (
+    "108_frozen_risk": (
         "The easiest period in which to look low risk is the one used to select the weights.",
         "The later sample can overturn the fitted risk ranking without any arithmetic error.",
     ),
-    "220_portfolio_holdout": (
+    "109_portfolio_holdout": (
         "A simple benchmark can be a serious competitor once both accounts have to fund their trades.",
         "The net dollar difference is a historical comparison. It does not tell you which rule will win the next holdout.",
     ),
-    "166_yield_changes": (
+    "186_yield_changes": (
         "A rates blotter and a performance report answer different questions.",
         "Keep the move in basis points until you have specified the cash flows it reprices.",
     ),
-    "167_curve_slope": (
+    "187_curve_slope": (
         "A dealer can change both quotes without changing the long-end yield pickup.",
         "Look at both endpoints before calling a higher long yield a steeper curve.",
     ),
-    "168_curve_belly": (
+    "188_curve_belly": (
         "A relative-value screen needs a comparison maturity as well as two wings.",
         "Weight by distance in years; a ten-year bond is much closer to five than to thirty.",
     ),
-    "169_curve_twist": (
+    "189_curve_twist": (
         "A fixed-income briefing should distinguish direction from shape.",
         "Read the short and long columns before calling a steepening a selloff.",
     ),
-    "170_parallel_residual": (
+    "190_parallel_residual": (
         "A single rate shock is convenient for a risk meeting, but it can hide a large local move.",
         "Compare the common shift with the biggest residual, not the sum of signed residuals.",
     ),
-    "171_discount_dollar": (
+    "191_discount_dollar": (
         "The face amount tells a treasurer what will be paid, not what it costs to fund today.",
         "Keep the modeled zero-coupon price separate from the observed index quote.",
     ),
-    "172_coupon_par": (
+    "192_coupon_par": (
         "Investors buy a stream of dollars rather than a coupon percentage.",
         "Compare the discounted coupon stream with redemption before interpreting a premium.",
     ),
-    "173_duration_dv01": (
+    "193_duration_dv01": (
         "A hedge order needs dollars of rate sensitivity rather than just years to maturity.",
         "Compare the local estimate with the cash loss on an actual model reprice.",
     ),
-    "174_convexity_error": (
+    "194_convexity_error": (
         "A large stress is a test of the approximation as well as the position.",
         "Judge the estimates by their signed errors against the fully repriced bond.",
     ),
-    "175_bond_carry": (
+    "195_bond_carry": (
         "A holder can collect income and still see the bond mark decline.",
         "Add the coupon and price components before comparing the total with the starting yield.",
     ),
-    "176_liability_strip": (
+    "196_liability_strip": (
         "A sponsor owes dollars at two different dates.",
         "Discounting the sum at an average maturity would value a different promise.",
     ),
-    "177_funded_status": (
+    "197_funded_status": (
         "An investment team and an actuary can both explain a change in funding.",
         "Here assets never move, so all variation in coverage comes from the liability mark.",
     ),
-    "178_surplus_dv01": (
+    "198_surplus_dv01": (
         "Surplus has rate exposure on both sides of the balance sheet.",
         "A rate move that hurts the asset position can help the plan if its debt loses more value.",
     ),
-    "179_barbell_match": (
+    "199_barbell_match": (
         "One asset can match today’s liability value without matching its slope.",
         "Two distinct maturity exposures can meet both conditions, but still leave other risks.",
     ),
-    "180_key_rate_twist": (
+    "200_key_rate_twist": (
         "A committee should challenge even a perfectly balanced duration report.",
         "Choose a stress the hedge was not designed to match and keep its original holdings fixed.",
     ),
-    "181_active_return": (
+    "201_active_return": (
         "A manager can beat policy and disappoint the client in dollars.",
         "Read the manager and benchmark returns before interpreting their difference.",
     ),
-    "182_market_capture": (
+    "202_market_capture": (
         "A defensive manager can participate in rallies and selloffs by very different amounts.",
         "Small groups or a denominator close to zero make capture hard to interpret.",
     ),
-    "183_active_payoff": (
+    "203_active_payoff": (
         "A scorecard that pays for win rate alone ignores the cost of infrequent misses.",
         "Read the contributions of all wins and losses on the same denominator.",
     ),
-    "184_tracking_variance": (
+    "204_tracking_variance": (
         "A sleeve can be volatile without causing the account to diverge from policy.",
         "Attribute the variation of the difference rather than the variation of the asset alone.",
     ),
-    "185_active_wealth": (
+    "205_active_wealth": (
         "The sponsor ultimately spends dollars, not isolated performance points.",
         "A zero-active-return day can change the size of an existing dollar lead.",
     ),
-    "186_allocation_effect": (
+    "206_allocation_effect": (
         "An overweight has a funding source as well as a destination.",
         "The relevant equity move is its advantage over the Treasury sleeve it displaces.",
     ),
-    "187_selection_effect": (
+    "207_selection_effect": (
         "A fair fund-choice comparison first fixes how much capital each role receives.",
         "Compare the substitutions within equity and Treasury before combining them.",
     ),
-    "188_interaction_effect": (
+    "208_interaction_effect": (
         "Tilting toward a substitute changes the amount exposed to its relative result.",
         "Compare the signs of the weight difference and the return difference in each sleeve.",
     ),
-    "189_attribution_bridge": (
+    "209_attribution_bridge": (
         "Two competent reporting desks can use different labels for the same performance.",
         "Check the nonoverlapping effects against the observed total before comparing manager narratives.",
     ),
-    "190_linked_attribution": (
+    "210_linked_attribution": (
         "The sponsor needs one attribution for the whole reporting window.",
         "Earlier decisions should carry the wealth base and subsequent market growth that affected their terminal value.",
     ),
-    "191_draw_timing": (
+    "211_draw_timing": (
         "The same distribution instruction has a different market exposure depending on its settlement convention.",
         "Compare funded dollars after each check, not just the size of the checks.",
     ),
-    "192_sequence_risk": (
+    "212_sequence_risk": (
         "Spending can turn an early drawdown into a permanent loss of units.",
         "Hold cash requests fixed when reversing returns so the experiment changes only their sequence.",
     ),
-    "193_variable_spending": (
+    "213_variable_spending": (
         "An apparently resilient spending account may have passed the loss on to its beneficiaries.",
         "Read the payment columns before celebrating a larger terminal balance.",
     ),
-    "194_cash_runway": (
+    "214_cash_runway": (
         "A cash bucket buys time before equity must be liquidated.",
         "Read the first forced-sale row alongside the last positive reserve balance.",
     ),
-    "195_spending_guardrail": (
+    "215_spending_guardrail": (
         "A budget authorized before the close cannot depend on the closing mark.",
         "Trace one loss through today’s payment and the following interval’s smaller authorization.",
     ),
-    "196_reserve_first": (
+    "216_reserve_first": (
         "Cash committed to a near liability cannot also finance the growth portfolio.",
         "Reserve cost is what a full match would take. Only the amount actually invested plus the risk budget must add back to the original $100.",
     ),
-    "197_funding_hurdle": (
+    "217_funding_hurdle": (
         "A funding gap can be expressed as a required return, but that does not make the return achievable.",
         "Compare the hurdle with the rate proxy before proposing more risk.",
     ),
-    "198_surplus_bridge": (
+    "218_surplus_bridge": (
         "A sponsor can lose ground even in a profitable investment quarter.",
         "Read the asset and liability changes with the same sign convention and in the same currency.",
     ),
-    "199_funding_buffer": (
+    "219_funding_buffer": (
         "Full funding is a different mandate from maintaining a cushion.",
         "Compute the dollar gap against the specified target, not an arbitrary percentage of assets.",
     ),
-    "200_committee_stress": (
+    "220_committee_stress": (
         "A useful committee memo says which promise is at risk, under which shock and by how much.",
         "Separate the stressed coverage verdict from any forecast about the probability of that event.",
     ),
@@ -259,7 +259,7 @@ FINANCIAL_MEANING = {
         "holiday week had fewer opportunities to trade, even if interest in the stock was "
         "unchanged.",
     ),
-    "05_valuations": (
+    "19_valuations": (
         "Buying a share means buying a claim on part of a business. The price-to-earnings ratio "
         "asks how much the market charges today for a dollar of annual profit per share. This "
         "gives you a common unit: for example, a $120 share with $6 in annual earnings per "
@@ -268,7 +268,7 @@ FINANCIAL_MEANING = {
         "earnings are higher than past earnings, assuming both are positive. That is an "
         "expectation, not a discount you can lock in: profit estimates can be cut.",
     ),
-    "06_regional_sector": (
+    "20_regional_sector": (
         "A sector list answers “Which companies am I comparing?” before it answers “Which company "
         "is attractive?” A UK technology company competes in a different group from a US "
         "technology company, even when the industry labels sound alike.",
@@ -276,7 +276,7 @@ FINANCIAL_MEANING = {
         "sector measure. It does not mean the company has the best products or growth prospects. "
         "Changing the region changes the comparison group and the meaning of the weight.",
     ),
-    "07_dividend_screen": (
+    "21_dividend_screen": (
         "An investor looking for cash income might first remove companies with no recent "
         "dividend. That makes a long research list manageable, but the screen asks only whether a "
         "payment occurred, not whether the income is large or dependable.",
@@ -285,7 +285,7 @@ FINANCIAL_MEANING = {
         "before drawing an income conclusion. The first results are matches, not a ranking of the "
         "best yields.",
     ),
-    "08_exchange_sessions": (
+    "09_exchange_sessions": (
         "The time on a clock matters when you compare prices or plan an order. A regular closing "
         "price ends the exchange’s main trading session; a quote from later in the evening can "
         "come from a thinner market with different prices.",
@@ -293,7 +293,7 @@ FINANCIAL_MEANING = {
         "volume simply because there were fewer trading hours. A published schedule tells you "
         "when trading was scheduled, not whether your order would have filled.",
     ),
-    "09_eps_basis": (
+    "22_eps_basis": (
         "Earnings per share is the portion of a company’s profit attributed to one share. "
         "Standard accounting earnings include items that analysts may leave out when estimating "
         "ongoing earnings. Two forecasts for the same quarter can therefore disagree without "
@@ -303,7 +303,7 @@ FINANCIAL_MEANING = {
         "the more accurate figure, and it should not be compared to a later result prepared on a "
         "different basis.",
     ),
-    "10_watchlist_events": (
+    "23_watchlist_events": (
         "A company can release earnings between one day’s close and the next day’s open. Someone "
         "holding the shares overnight may see a different price before there is a chance to "
         "react. A watchlist calendar helps identify when that risk deserves attention.",
@@ -312,7 +312,7 @@ FINANCIAL_MEANING = {
         "A count of available fields measures information coverage, not the importance of the "
         "events.",
     ),
-    "11_option_chain": (
+    "177_option_chain": (
         "A call option gives its buyer the right, but not the obligation, to buy at a stated "
         "price by expiration. Two calls on the same fund can have different prices because their "
         "purchase prices, called strikes, differ. This lab looks near the fund’s quoted price to "
@@ -321,7 +321,7 @@ FINANCIAL_MEANING = {
         "a reference between them, not a price someone has agreed to give you. A missing or "
         "contradictory quote is a reason to withhold that reference.",
     ),
-    "12_watchlist": (
+    "17_watchlist": (
         "A watchlist can look complete even when its prices come from different days. Comparing "
         "today’s stock move with a price left over from yesterday can make a quiet-looking "
         "investment appear to be holding up in a falling market.",
@@ -329,7 +329,7 @@ FINANCIAL_MEANING = {
         "collected is not the time every instrument traded. A stale or missing price means “we "
         "cannot compare this move yet,” not “the investor broke even.”",
     ),
-    "13_revenue_growth": (
+    "24_revenue_growth": (
         "Revenue is the money a business records from selling goods or services, before paying "
         "its expenses. Rising revenue can suggest stronger demand, higher prices or an "
         "acquisition. It does not by itself say what shareholders kept.",
@@ -337,7 +337,7 @@ FINANCIAL_MEANING = {
         "large growth rate on a small starting business can add fewer dollars than modest growth "
         "on a large one. To see whether growth helped profits, compare margins next.",
     ),
-    "14_profit_margins": (
+    "25_profit_margins": (
         "Think of one dollar paid by a customer. Some pays for making or delivering the product. "
         "More goes toward running the business, such as sales staff and research. Gross and "
         "operating margins show how much of that same dollar remains at two different points.",
@@ -345,7 +345,7 @@ FINANCIAL_MEANING = {
         "those stages rather than blaming production costs. The gap is a difference in shares of "
         "revenue. It is not a cash balance, and neither margin tells you when customers paid.",
     ),
-    "15_liquidity": (
+    "26_liquidity": (
         "A profitable company can still have bills due before customers pay. Current assets and "
         "current liabilities compare resources expected in the near term with obligations due "
         "soon. Their difference describes a dollar cushion; their ratio describes the cushion "
@@ -354,7 +354,7 @@ FINANCIAL_MEANING = {
         "same time. Also ask what those assets consist of: cash can pay a supplier now, while "
         "inventory must usually be sold first.",
     ),
-    "16_free_cash_flow": (
+    "27_free_cash_flow": (
         "Cash collected by running a business is not all available to distribute to shareholders. "
         "Replacing machines or building data centers uses some of it. Free cash flow estimates "
         "what remains after that investment, before deciding whether to repay debt, buy back "
@@ -364,7 +364,7 @@ FINANCIAL_MEANING = {
         "mismatch with the reported total is a reason to check definitions rather than force the "
         "numbers to agree.",
     ),
-    "17_share_dilution": (
+    "28_share_dilution": (
         "A share is a slice of a business. If employees or other holders can convert awards or "
         "securities into more shares, the same company profit may be spread over more slices. "
         "Diluted earnings per share considers that possibility.",
@@ -372,7 +372,7 @@ FINANCIAL_MEANING = {
         "extra shares included in the earnings calculation, not necessarily shares issued that "
         "year. An annual average is also different from the number outstanding on the last day.",
     ),
-    "18_cash_conversion": (
+    "29_cash_conversion": (
         "Recording a sale and receiving its cash are different events. A company can report "
         "profit while waiting for customers to pay, or collect cash for work it has not finished. "
         "That is why investors compare earnings with cash from operations.",
@@ -380,7 +380,7 @@ FINANCIAL_MEANING = {
         "accounting profit in that period. It does not make every sale high quality: collecting "
         "old invoices or postponing supplier payments can temporarily lift the ratio.",
     ),
-    "19_sales_estimates": (
+    "30_sales_estimates": (
         "Analysts may agree that sales will grow and still disagree sharply about how much. A "
         "wide gap between low and high estimates means that relying on the average alone could "
         "hide very different business outcomes.",
@@ -388,7 +388,7 @@ FINANCIAL_MEANING = {
         "Extreme estimates from a handful of people do not have the same meaning as a large "
         "survey. The range describes submitted opinions, not guaranteed bounds on revenue.",
     ),
-    "20_eps_vintages": (
+    "31_eps_vintages": (
         "An investor hears “earnings are expected to rise,” but that can mean two things: next "
         "year may be better than this year, or analysts have raised their estimate for the very "
         "same year. This lab isolates the second question.",
@@ -397,7 +397,7 @@ FINANCIAL_MEANING = {
         "expected profit per share, not profit already earned or a prediction that the share "
         "price will follow.",
     ),
-    "21_revision_breadth": (
+    "32_revision_breadth": (
         "A consensus forecast can climb because one analyst made a large upgrade or because many "
         "analysts made small upgrades. Revision breadth gives each change a vote and asks how "
         "widely the change in outlook is shared.",
@@ -405,7 +405,7 @@ FINANCIAL_MEANING = {
         "unanimous among revisers, but it is thin evidence. No revisions is different from an "
         "equal number of upgrades and downgrades: only the latter shows opposing opinions.",
     ),
-    "22_earnings_surprises": (
+    "33_earnings_surprises": (
         "Markets often react to the difference between what was expected and what happened, not "
         "just to whether a company made money. Reporting a smaller loss than analysts forecast "
         "can be an earnings beat even though the business remains unprofitable.",
@@ -414,7 +414,7 @@ FINANCIAL_MEANING = {
         "sensitive. A beat describes the report relative to expectations, not the direction of "
         "the next price move.",
     ),
-    "23_rating_mix": (
+    "34_rating_mix": (
         "Recommendations summarize analysts’ opinions, not the dollars they invested. Two "
         "companies might each have one “buy,” but that means something different if one has two "
         "analysts covering it and the other has twenty.",
@@ -423,7 +423,7 @@ FINANCIAL_MEANING = {
         "Analysts can share assumptions, and a rating can remain in place while its supporting "
         "forecast grows old.",
     ),
-    "24_target_range": (
+    "35_target_range": (
         "A price target is an analyst’s estimate of what a share might be worth, not an offer to "
         "buy it from you. Comparing low, middle and high targets with the same current quote "
         "shows how differently analysts value the business.",
@@ -431,7 +431,7 @@ FINANCIAL_MEANING = {
         "is an optimistic case, not the expected return; the middle target is not a guaranteed "
         "floor. A wide range is a prompt to inspect the assumptions behind it.",
     ),
-    "25_asset_mix": (
+    "36_asset_mix": (
         "A fund’s name describes its aim, not exactly what it owned on a particular date. Even an "
         "equity fund may hold cash for redemptions or for small timing differences between "
         "receiving money and buying shares.",
@@ -439,7 +439,7 @@ FINANCIAL_MEANING = {
         "exactly to the whole, do not silently stretch them to fit. A small cash holding is not "
         "proof the manager expects a crash.",
     ),
-    "26_holdings_concentration": (
+    "37_holdings_concentration": (
         "A fund can hold many names while relying heavily on a few large companies. If one large "
         "holding drops, its effect on the fund can outweigh price changes in many small holdings. "
         "Counting names alone hides that concentration.",
@@ -447,7 +447,7 @@ FINANCIAL_MEANING = {
         "represent. Do not treat the displayed list as the entire portfolio: the other holdings "
         "still have weight even when they do not appear in this table.",
     ),
-    "27_sector_tilts": (
+    "38_sector_tilts": (
         "Owning two stock funds need not mean owning the same mix of businesses. If QQQ allocates "
         "more to technology than SPY, a technology selloff can affect the two differently even "
         "when many of their company names overlap.",
@@ -455,7 +455,7 @@ FINANCIAL_MEANING = {
         "than in SPY. It is a difference between two portfolio weights, not a forecast that the "
         "sector will outperform. An undisclosed weight is not necessarily zero.",
     ),
-    "28_symbol_search": (
+    "10_symbol_search": (
         "A company name is not a unique investment. A search may return its home-market shares, a "
         "foreign-listed receipt or an unrelated instrument. Choosing the wrong listing can change "
         "the trading currency, hours and price series you study.",
@@ -463,7 +463,7 @@ FINANCIAL_MEANING = {
         "investment you meant. The first search result reflects the provider’s ranking; it does "
         "not establish that two symbols are interchangeable claims on the same number of shares.",
     ),
-    "29_industry_peers": (
+    "39_industry_peers": (
         "An industry benchmark can be dominated by a handful of giants. A semiconductor firm may "
         "have important technology yet carry much less weight than the largest producer. Industry "
         "performance can therefore differ from the experience of the typical member.",
@@ -471,7 +471,7 @@ FINANCIAL_MEANING = {
         "that measure does not mean the firm sells half as many chips, earns half as much profit, "
         "or has half the investment risk.",
     ),
-    "30_fund_overlap": (
+    "40_fund_overlap": (
         "Buying a second fund does not necessarily add a different investment. If both funds hold "
         "the same large company, part of each invested dollar depends on the same business. That "
         "shared exposure is easy to miss when fund names differ.",
@@ -479,7 +479,7 @@ FINANCIAL_MEANING = {
         "those common portions across the disclosed holdings. This is a documented minimum: names "
         "outside the published top lists can increase the true overlap.",
     ),
-    "31_korean_listings": (
+    "11_korean_listings": (
         "A Korean stock price and a Korean fund price are quoted in won per share, but they buy "
         "different claims. One may represent ownership of a single company; the other can "
         "represent a basket. A lower unit price does not make the basket cheaper in a valuation "
@@ -488,7 +488,7 @@ FINANCIAL_MEANING = {
         "part of the identifier. Comparing only the displayed numbers can quietly turn a "
         "comparison of two investments into a comparison of arbitrary share sizes.",
     ),
-    "32_fx_translation": (
+    "12_fx_translation": (
         "A dollar-based investor in Korean shares has two sources of change: the share price in "
         "won and the value of each won in dollars. Even if the company’s local price stays flat, "
         "the investment’s dollar value can move.",
@@ -496,7 +496,7 @@ FINANCIAL_MEANING = {
         "of won buys fewer dollars. Matching the date labels makes the conversion informative, "
         "but the equity and currency prices need not be simultaneous tradable quotes.",
     ),
-    "33_split_events": (
+    "05_split_events": (
         "A stock split is like cutting the same cake into more slices. A shareholder receives "
         "more shares, each representing a smaller part of the company; the split alone does not "
         "create a windfall or wipe out wealth.",
@@ -504,7 +504,7 @@ FINANCIAL_MEANING = {
         "earlier prices in today’s share units, even in its ordinary close column. Applying the "
         "split again would manufacture a jump that shareholders never experienced.",
     ),
-    "34_intraday_vwap": (
+    "13_intraday_vwap": (
         "Someone buying shares throughout a session wants a reference that gives busy periods "
         "more importance than quiet periods. A volume-weighted average does that. A single last "
         "trade might be far from where most of the day’s activity occurred.",
@@ -513,7 +513,7 @@ FINANCIAL_MEANING = {
         "morning. Trading below the average describes a relative price; it does not prove the "
         "investment was profitable.",
     ),
-    "35_cash_distributions": (
+    "06_cash_distributions": (
         "An investor studying fund income needs to distinguish recorded distributions from price "
         "gains. This ledger groups distributions by their ex-dividend dates, when a new buyer "
         "loses entitlement to the payment, rather than when cash arrives in the account.",
@@ -522,7 +522,7 @@ FINANCIAL_MEANING = {
         "cannot be detected here. Without a purchase price the total is not a yield, and "
         "without price changes it is not the investor’s total return.",
     ),
-    "36_common_base": (
+    "07_common_base": (
         "Two funds can start at very different share prices even if the same dollar investment in "
         "each grows equally fast. Starting both lines at the same reference level removes that "
         "distraction and lets you follow relative growth.",
@@ -530,7 +530,7 @@ FINANCIAL_MEANING = {
         "a more expensive share today. Changing the starting date can change the comparison. A "
         "gap in one series is missing evidence, not a day of zero growth.",
     ),
-    "37_realized_volatility": (
+    "46_realized_volatility": (
         "Two funds can finish with similar gains while one gave its owner a much bumpier ride. "
         "Volatility measures the size of typical fluctuations around the average return, counting "
         "good surprises as well as bad ones.",
@@ -538,7 +538,7 @@ FINANCIAL_MEANING = {
         "days. The annualized number puts them on a common scale. It is not a prediction of the "
         "amount the investor will lose over the next year.",
     ),
-    "38_drawdown": (
+    "47_drawdown": (
         "Someone who bought at a recent peak may still be losing money while a longer-standing "
         "shareholder is ahead. Drawdown asks the first investor’s question: how far below the "
         "best level reached so far was the fund on a particular day?",
@@ -546,7 +546,7 @@ FINANCIAL_MEANING = {
         "yesterday or from the start of the report. Reaching the old high ends that drawdown. A "
         "sample starting after a historic peak can understate the longer experience.",
     ),
-    "39_true_range": (
+    "48_true_range": (
         "A fund can open far below yesterday’s closing price and barely move for the rest of the "
         "day. Its high-to-low range looks small, but the person who held it overnight experienced "
         "a large price change.",
@@ -554,7 +554,7 @@ FINANCIAL_MEANING = {
         "ignored. A larger average range means prices have been travelling farther in dollars per "
         "share. It says nothing about whether the next move will be up or down.",
     ),
-    "40_return_correlation": (
+    "49_return_correlation": (
         "Diversification depends partly on whether investments move together, not just on how "
         "many you own. A Treasury fund and a stock fund can each fluctuate, yet their combination "
         "can be steadier if their bad days do not regularly coincide.",
@@ -562,7 +562,7 @@ FINANCIAL_MEANING = {
         "their averages; negative means they tended to move oppositely. It does not say how large "
         "either move was. Check how many shared days support the estimate before relying on it.",
     ),
-    "41_benchmark_beta": (
+    "50_benchmark_beta": (
         "An investor holding QQQ may want to know how much of its day-to-day movement usually "
         "accompanies a broad US stock-market move. Beta describes the size of that historical "
         "relationship, whereas correlation mainly describes how closely the moves line up.",
@@ -570,7 +570,7 @@ FINANCIAL_MEANING = {
         "does not mean QQQ rose on every rising-market day or earned a higher total return. News "
         "specific to its holdings can move it independently.",
     ),
-    "42_overnight_session": (
+    "08_overnight_session": (
         "Holding a fund from one close to the next includes two different bets: what happens "
         "while the exchange is closed and what happens after it reopens. A trader who buys at the "
         "open cannot earn a jump that already happened overnight.",
@@ -578,7 +578,7 @@ FINANCIAL_MEANING = {
         "than one session break. The daytime leg starts at the stated open either way; it "
         "does not include anything that happened before that price.",
     ),
-    "43_option_spreads": (
+    "178_option_spreads": (
         "An option buyer can lose money immediately without any change in the underlying stock: "
         "buying at the ask and selling back at the bid crosses the spread. The same few cents "
         "matter much more on a low-priced contract than on an expensive one.",
@@ -586,7 +586,7 @@ FINANCIAL_MEANING = {
         "warns that entering and leaving could consume a meaningful part of a gain. A midpoint on "
         "the screen is not a promise that either order would fill there.",
     ),
-    "44_option_activity": (
+    "179_option_activity": (
         "Option volume counts contracts traded today. Open interest counts outstanding contracts "
         "at the reporting point. A contract position can change hands repeatedly, much as a used "
         "share can be traded many times without the company issuing new shares.",
@@ -594,7 +594,7 @@ FINANCIAL_MEANING = {
         "position, and active calls do not automatically signal optimism: each transaction has "
         "both a buyer and a seller, with motives this table cannot reveal.",
     ),
-    "45_paired_iv": (
+    "180_paired_iv": (
         "Option prices contain a market price for uncertainty. Implied volatility translates a "
         "quoted option price into the amount of variability a pricing model would need to explain "
         "it. A call and a put can display different readings even on the same underlying share.",
@@ -602,7 +602,7 @@ FINANCIAL_MEANING = {
         "points, not dollars of option profit. Stale quotes and pricing assumptions can create an "
         "apparent difference; it is not automatically a trade available at those prices.",
     ),
-    "46_iv_term_structure": (
+    "181_iv_term_structure": (
         "Uncertainty can have a calendar. A nearby event may matter greatly to a one-week option "
         "and less to an annualized reading over a longer interval. Comparing maturities asks when "
         "uncertainty is being priced, not which direction the stock will move.",
@@ -610,7 +610,7 @@ FINANCIAL_MEANING = {
         "higher short-term annualized volatility does not by itself mean a larger total price "
         "move over the short contract’s life. The two contracts cover different lengths of time.",
     ),
-    "47_bar_audit": (
+    "15_bar_audit": (
         "One bad price can look like a crash, a spectacular gain or an attractive trading "
         "opportunity. A data check should come before any financial story: a reported close above "
         "the day’s high, for example, is inconsistent with a normal summary of that session.",
@@ -618,7 +618,7 @@ FINANCIAL_MEANING = {
         "zero or delete an inconvenient loss. Passing these checks establishes basic consistency; "
         "it cannot prove that every recorded price was correct.",
     ),
-    "48_calendar_alignment": (
+    "14_calendar_alignment": (
         "A US holiday need not be a Korean holiday. One market can react to news while the other "
         "is closed. Repeating the old price simply to fill a table would make the closed market "
         "look as though investors traded it at an unchanged price.",
@@ -626,7 +626,7 @@ FINANCIAL_MEANING = {
         "calendar dates do not mean the exchanges closed at the same instant. That matters "
         "particularly when asking which market reacted first to news.",
     ),
-    "49_lagged_volume": (
+    "16_lagged_volume": (
         "A high share count means little without a reference: yesterday’s busiest fund might "
         "normally trade even more. Comparing today with a typical recent day asks whether "
         "participation was unusual for this instrument.",
@@ -634,7 +634,7 @@ FINANCIAL_MEANING = {
         "hurdle. Heavy trading means many shares changed hands, not that there were more buyers "
         "than sellers or that the price must rise.",
     ),
-    "50_research_scorecard": (
+    "18_research_scorecard": (
         "A scorecard should put funds on the same starting line. A strong return over a different "
         "set of dates is not a fair comparison, and an asset with missing prices can look "
         "artificially calm if the missing moves are counted as zeros.",
@@ -812,7 +812,7 @@ FINANCIAL_MEANING = {
         "mean higher profit, protection against every loss, or a costless hedge a broker would "
         "supply.",
     ),
-    "71_weight_drift": (
+    "84_weight_drift": (
         "Splitting your money equally at purchase does not keep it equally split. When one fund "
         "outgrows the others, its holding becomes a bigger part of your wealth without you buying "
         "another share. Your future exposure has changed even though your trades have not.",
@@ -820,7 +820,7 @@ FINANCIAL_MEANING = {
         "can rise even when that fund loses money if the others lose more. The weight is a share "
         "of the portfolio, not the fund’s own return.",
     ),
-    "72_rebalance_paths": (
+    "85_rebalance_paths": (
         "Two savers can buy the same four funds in equal amounts and end up with different "
         "balances. One leaves the holdings alone. The other repeatedly sells a little of what has "
         "grown and buys what has fallen behind to restore equal shares.",
@@ -829,7 +829,7 @@ FINANCIAL_MEANING = {
         "Repeated trading also has costs in a real account; a gross comparison does not settle "
         "which policy is better.",
     ),
-    "73_inverse_vol_weights": (
+    "86_inverse_vol_weights": (
         "Equal dollars can buy very unequal exposure to price swings. A volatile fund may "
         "dominate the ride even if it receives the same starting dollars as a quiet one. An "
         "inverse-volatility allocation gives a smaller dollar share to the asset that has moved "
@@ -838,7 +838,7 @@ FINANCIAL_MEANING = {
         "return or guaranteed safety. The rule also does not ask whether two funds tend to fall "
         "together. That relationship matters to the risk of holding both.",
     ),
-    "74_euler_risk": (
+    "87_euler_risk": (
         "Ask which holding made the whole portfolio bumpier, not simply which holding was "
         "bumpiest on its own. A volatile investment can soften portfolio swings if it often moves "
         "against the others. A calmer investment may add risk if it moves with everything else.",
@@ -846,7 +846,7 @@ FINANCIAL_MEANING = {
         "whole portfolio. The contributions add up to portfolio volatility under this "
         "calculation. They do not divide up investment profits or losses on one particular day.",
     ),
-    "75_diversification_ratio": (
+    "88_diversification_ratio": (
         "If stocks and bonds do not move in lockstep, holding both can soften their combined "
         "swings. This ratio compares the risk you might expect by adding their standalone risks "
         "with the smaller or equal risk actually estimated for the mix.",
@@ -854,7 +854,7 @@ FINANCIAL_MEANING = {
         "assets offset more of one another’s movement. It does not tell you the expected return "
         "or guarantee bonds will cushion the next stock-market fall.",
     ),
-    "76_covariance_shrinkage": (
+    "89_covariance_shrinkage": (
         "Historical relationships between funds are estimates. When two funds have moved almost "
         "identically, a small revision to their measured relationship can lead to a large change "
         "in a portfolio calculation. Precise-looking weights can rest on surprisingly fragile "
@@ -864,7 +864,7 @@ FINANCIAL_MEANING = {
         "errors. That improvement does not prove that the revised relationships are the true "
         "ones.",
     ),
-    "77_pca_concentration": (
+    "90_pca_concentration": (
         "Four fund names do not necessarily give an investor four independent bets. If several "
         "funds rise and fall together, a single shared pattern can explain much of their "
         "movement. This lab counts patterns rather than counting ticker symbols.",
@@ -872,7 +872,7 @@ FINANCIAL_MEANING = {
         "without scaling can reflect one unusually volatile fund, not tighter co-movement. "
         "Neither method identifies the economic cause of a pattern.",
     ),
-    "78_min_variance": (
+    "91_min_variance": (
         "Suppose your only goal is the steadiest historical combination of stocks and bonds, and "
         "you cannot borrow or sell short. Sometimes the best fit for that narrow goal uses only "
         "one of the two assets. That is a meaningful outcome, not necessarily a software error.",
@@ -880,7 +880,7 @@ FINANCIAL_MEANING = {
         "the asset was unnecessary for minimizing this sample’s volatility under these "
         "constraints. It does not mean the asset is worthless or that profit was maximized.",
     ),
-    "79_equal_risk_budget": (
+    "92_equal_risk_budget": (
         "Equal-risk investing starts with a different idea of fairness: let each holding account "
         "for a similar share of portfolio swings, even if they receive very different dollar "
         "amounts. Both the asset’s own variability and its relationship to other holdings matter.",
@@ -888,7 +888,7 @@ FINANCIAL_MEANING = {
         "more money to contribute similar risk. Equal risk shares are not equal expected gains, "
         "and the balance can change when markets start moving together differently.",
     ),
-    "80_stress_attribution": (
+    "93_stress_attribution": (
         "After a bad portfolio day, looking up each fund’s worst loss of the year gives the wrong "
         "explanation: those losses may have happened on different days. The question is which "
         "holdings actually hurt or helped when the combined portfolio was at its worst.",
@@ -896,7 +896,7 @@ FINANCIAL_MEANING = {
         "holding cushioned the loss; a negative one deepened it. Their sum explains the portfolio "
         "move on that date, not which holding is permanently a good hedge.",
     ),
-    "81_skip_month": (
+    "110_skip_month": (
         "A fund could lead over the past year mainly because it surged in the last few weeks. "
         "Another could have a longer record of strength despite a recent wobble. Leaving out the "
         "most recent month asks whether the ranking depends on that final burst.",
@@ -904,7 +904,7 @@ FINANCIAL_MEANING = {
         "you something about when performance occurred. It does not show that the recent move was "
         "a mistake, or that ignoring it will improve the next investment.",
     ),
-    "82_residual_momentum": (
+    "111_residual_momentum": (
         "If the broad market rallied, some of QQQ’s gain might have been ordinary for a fund that "
         "usually moves with it. An investor looking for unusual strength wants to separate that "
         "familiar market response from what was left over.",
@@ -912,7 +912,7 @@ FINANCIAL_MEANING = {
         "remainder means QQQ did better than that model expected, not necessarily that it rose in "
         "absolute terms. An omitted influence can also explain the remainder.",
     ),
-    "83_prior_zscore": (
+    "112_prior_zscore": (
         "A move that feels dramatic in a quiet market may be routine during a turbulent one. This "
         "reading puts today’s return on a scale set by the previous twenty returns, so the same "
         "percentage move can tell a different story at different times.",
@@ -920,7 +920,7 @@ FINANCIAL_MEANING = {
         "means far away relative to recent variation. It is a description of surprise, not a "
         "countdown to a rebound. The day being assessed must not set its own reference level.",
     ),
-    "84_trend_delay": (
+    "113_trend_delay": (
         "A trading idea can appear to work if it earns a price change that was already over when "
         "its signal became known. You cannot wait to learn the final closing price and then "
         "quietly assume you already owned the fund during the move that produced it.",
@@ -928,7 +928,7 @@ FINANCIAL_MEANING = {
         "sharply, execution timing is central to the story. Even the delayed illustration is not "
         "evidence of a real order filled at the assumed price.",
     ),
-    "85_breakout_state": (
+    "114_breakout_state": (
         "Buying after a new high is an entry decision. It does not answer whether someone who "
         "bought yesterday should sell today. A strategy with a separate exit level needs a "
         "memory: already invested and waiting to enter are financially different states.",
@@ -936,7 +936,7 @@ FINANCIAL_MEANING = {
         "even though there is no new buy signal. Treating every quiet day as a sale invents extra "
         "trades; this lab tracks states, not actual broker fills.",
     ),
-    "86_path_efficiency": (
+    "115_path_efficiency": (
         "Two investments can finish equally far from their starting prices after very different "
         "journeys. One can travel almost straight there, while the other repeatedly retraces its "
         "steps. Path efficiency compares the net distance with the total distance travelled.",
@@ -944,7 +944,7 @@ FINANCIAL_MEANING = {
         "very efficient as well. Use the direction of the underlying return alongside the ratio "
         "before describing the path as favorable to a shareholder.",
     ),
-    "87_rank_ic": (
+    "116_rank_ic": (
         "A stock picker might be better at ordering choices than at predicting exact returns. If "
         "funds ranked strongest today also tend to rank strongest later, the ordering could carry "
         "information even when the size of future gains is unknown.",
@@ -952,7 +952,7 @@ FINANCIAL_MEANING = {
         "Getting the winner right when every fund falls is still a relative success and an "
         "absolute loss. A few funds per comparison also give a noisy score.",
     ),
-    "88_state_transitions": (
+    "117_state_transitions": (
         "Traders sometimes call markets quiet or turbulent to decide how much exposure they can "
         "tolerate. Such a label is useful only if it has a clear meaning and some tendency to "
         "last. Here the dividing line comes from an earlier period rather than hindsight.",
@@ -960,7 +960,7 @@ FINANCIAL_MEANING = {
         "landed. Frequent high-to-high transitions describe persistence of large swings in this "
         "sample. They say nothing about whether the following price change will be positive.",
     ),
-    "89_event_study": (
+    "118_event_study": (
         "After a sharp selloff, it is tempting to point to the rally that followed as proof that "
         "buying dips works. During a prolonged decline, several signals may all lead into the "
         "very same rebound. Counting each as independent evidence would exaggerate the case.",
@@ -968,7 +968,7 @@ FINANCIAL_MEANING = {
         "the average. The non-overlapping windows avoid counting the same recovery repeatedly. "
         "They cannot prove that the initial fall caused what happened next.",
     ),
-    "90_factor_attribution": (
+    "119_factor_attribution": (
         "A fund’s performance can reflect broad movements in stocks, bonds or gold rather than a "
         "story unique to its holdings. Comparing all three influences together asks what portion "
         "of the average return can be associated with each, given the others.",
@@ -976,7 +976,7 @@ FINANCIAL_MEANING = {
         "automatically investing skill. The funds used as stand-ins are imperfect, and historical "
         "associations do not show what caused a given day’s return.",
     ),
-    "91_forecast_holdout": (
+    "120_forecast_holdout": (
         "A forecast should have to beat a simple alternative. If yesterday’s return is useful for "
         "predicting tomorrow, a rule using it should do better on later data than a plain "
         "estimate based on earlier average returns. Looking clever on the data used to build it "
@@ -985,7 +985,7 @@ FINANCIAL_MEANING = {
         "measure. It does not automatically mean a tradable profit, because the test scores "
         "predictions rather than buying shares and paying costs.",
     ),
-    "92_rolling_origin": (
+    "121_rolling_origin": (
         "An investor learns about markets in sequence. A forecast that worked in one quiet "
         "stretch may fail in a selloff. Testing on one block at a time lets you see whether a "
         "reassuring overall average hides a run of poor forecasts.",
@@ -994,7 +994,7 @@ FINANCIAL_MEANING = {
         "updates before every forecast using earlier observations, including within a block. "
         "The blocks group the scores; they do not freeze the forecasts.",
     ),
-    "93_purged_labels": (
+    "122_purged_labels": (
         "Imagine making a training card on Monday that says what happened over the following "
         "week. The date on the front says Monday, but the answer on the back is not known until "
         "later. Using it for a Wednesday practice test would give the model information from the "
@@ -1003,7 +1003,7 @@ FINANCIAL_MEANING = {
         "training cards whose answers overlap the test keeps that information out. Fewer usable "
         "examples can be more honest than a larger, contaminated training set.",
     ),
-    "94_block_placebo": (
+    "123_block_placebo": (
         "A strategy may appear to beat a simple half-invested alternative because a few whole "
         "market spells favored it. The comparison here asks what that advantage would look like "
         "if those blocks could just as plausibly have helped the other side.",
@@ -1012,7 +1012,7 @@ FINANCIAL_MEANING = {
         "exercise, a positive historical average alone is weak evidence of a repeatable "
         "advantage.",
     ),
-    "95_drift_turnover": (
+    "126_drift_turnover": (
         "Even a portfolio manager who never changes the target mix has work to do. When stocks "
         "outgrow bonds, returning to the original mix means selling part of the larger holding "
         "and buying the smaller one. A constant target is not a no-trade policy.",
@@ -1020,7 +1020,7 @@ FINANCIAL_MEANING = {
         "moved. The difference determines the trading needed. Comparing today’s target only with "
         "last month’s target would miss those trades and understate costs.",
     ),
-    "96_cost_sensitivity": (
+    "127_cost_sensitivity": (
         "A strategy earns its gross result from price changes, but the investor keeps what "
         "remains after paying to trade. When holdings are repeatedly brought back to target, even "
         "small costs on each exchange of assets can build up.",
@@ -1028,7 +1028,7 @@ FINANCIAL_MEANING = {
         "portfolio every day. Compare ending balances while keeping the underlying rule fixed. "
         "The assumed cost levels are scenarios, not quotes from a broker.",
     ),
-    "97_capped_vol_target": (
+    "128_capped_vol_target": (
         "A risk target is a speed limit for exposure, not a promised outcome. After large swings "
         "the rule holds less of the fund; after quiet periods it can hold more, but it never "
         "invests more than the available capital in this example.",
@@ -1037,7 +1037,7 @@ FINANCIAL_MEANING = {
         "periods. Missing the target does not necessarily mean the rule was calculated "
         "incorrectly.",
     ),
-    "98_var_exceptions": (
+    "71_var_exceptions": (
         "A risk forecast can be checked against what happened next. Before each day, this lab "
         "draws a loss threshold using only earlier observations. A worse loss is called an "
         "exception: it tests how often the forecast left the investor outside its stated range.",
@@ -1045,7 +1045,7 @@ FINANCIAL_MEANING = {
         "supposed to prevent every breach. Counting breaches alone also misses severity: barely "
         "crossing the line and suffering a much deeper loss each count once.",
     ),
-    "99_frozen_selection": (
+    "124_frozen_selection": (
         "Choosing the most successful rule after looking at the whole price chart is like grading "
         "an exam with the answer key open. The selection itself uses information. A fairer "
         "question is what happened after the choice was fixed and the answer was still unknown.",
@@ -1053,7 +1053,7 @@ FINANCIAL_MEANING = {
         "winning training rule disappoints later, that is a useful result. Choosing a different "
         "winner after inspecting the test would turn the test into another training round.",
     ),
-    "100_walkforward_audit": (
+    "129_walkforward_audit": (
         "To judge a portfolio rule, compare it with an alternative that faced the same market "
         "days, trading opportunities and costs. Otherwise an apparent advantage may come from "
         "starting earlier, taking different fees or using a price the investor could not yet "
@@ -1063,7 +1063,7 @@ FINANCIAL_MEANING = {
         "replay is evidence about these dates and assumptions, not a guarantee the allocation "
         "rule will beat equal weights again.",
     ),
-    "101_peer_valuation": (
+    "41_peer_valuation": (
         "Saying that one share costs more than another tells you little about which business is "
         "more expensive. The companies can divide ownership into different numbers of shares. A "
         "more meaningful comparison asks what buyers pay for one dollar of each company’s "
@@ -1072,7 +1072,7 @@ FINANCIAL_MEANING = {
         "for the same estimated earnings dollar. It could reflect expected growth or lower risk, "
         "or simply optimistic pricing; it does not by itself prove the shares are overpriced.",
     ),
-    "102_price_scenarios": (
+    "42_price_scenarios": (
         "A shareholder can be right that a company’s profits will grow and still lose money. "
         "There are two moving parts: how much the company earns per share, and how much other "
         "investors will pay for each dollar it earns.",
@@ -1080,7 +1080,7 @@ FINANCIAL_MEANING = {
         "while lowering the price paid per earnings dollar isolates a change in valuation. The "
         "earnings needed to justify today’s price gives you a concrete assumption to question.",
     ),
-    "103_payout_funding": (
+    "43_payout_funding": (
         "Dividends send cash to shareholders; buybacks use company cash to purchase shares. Both "
         "compete for the money left after maintaining or expanding the business. A payout can "
         "continue temporarily even if operations do not fully pay for it that year.",
@@ -1088,7 +1088,7 @@ FINANCIAL_MEANING = {
         "negative, those payouts exceeded that year’s free cash flow. That raises a funding "
         "question; it does not establish insolvency or prove that a dividend cut is imminent.",
     ),
-    "104_earnings_reaction": (
+    "44_earnings_reaction": (
         "A company can beat the published earnings estimate and still open lower. Investors may "
         "already have expected the beat, disliked the outlook, or seen the whole market fall. The "
         "earnings result and the shareholder’s overnight price change are separate observations.",
@@ -1097,7 +1097,7 @@ FINANCIAL_MEANING = {
         "isolate the announcement’s exact effect, and a closing-time signal cannot earn an "
         "earlier move.",
     ),
-    "105_paper_trade_ticket": (
+    "45_paper_trade_ticket": (
         "Choosing how many shares to buy is different from deciding whether a company looks "
         "promising. An investor can afford an order and still face too much loss if the trade "
         "goes wrong. This paper ticket considers both available cash and a planned loss budget.",
@@ -1105,7 +1105,7 @@ FINANCIAL_MEANING = {
         "plan to exit, not insurance at an exact price. A smaller position reduces the dollar "
         "risk but cannot make the assumed execution price certain.",
     ),
-    "106_market_neighbors": (
+    "131_market_neighbors": (
         "Before trusting a forecast that says “markets like this usually rose,” ask what happened "
         "across the individual examples. Similar stock and bond conditions can precede both gains "
         "and losses. Averaging those outcomes can hide how different the experiences were.",
@@ -1113,7 +1113,7 @@ FINANCIAL_MEANING = {
         "“Nearest” means closest on the selected measurements, not the same news, economy or "
         "market participants. The spread of outcomes matters as much as their average.",
     ),
-    "107_ridge_returns": (
+    "132_ridge_returns": (
         "It is easy to produce a precise-looking number for tomorrow’s return. The harder "
         "question is whether information about stocks and bonds improves it enough to beat "
         "guessing no change. This model limits how strongly it can react to any one historical "
@@ -1122,7 +1122,7 @@ FINANCIAL_MEANING = {
         "later dates. A smaller miss is a forecasting improvement by that measure. It does not "
         "say the predicted moves were large enough to cover trading costs.",
     ),
-    "108_direction_calibration": (
+    "133_direction_calibration": (
         "A forecast of an up day is a statement of uncertainty, not a promise. If a model "
         "routinely assigns a particular chance of a rise, days given similar chances should rise "
         "roughly that often over many observations. That agreement is called calibration.",
@@ -1130,7 +1130,7 @@ FINANCIAL_MEANING = {
         "check the group’s size. A good match in a tiny group is weak evidence. Even a "
         "well-calibrated chance of rising says nothing about how large the losses might be.",
     ),
-    "109_forest_move_size": (
+    "134_forest_move_size": (
         "An investor deciding how much risk to carry may care more about a large move than about "
         "which direction it takes. A sharp rise and an equally sharp fall count alike in this "
         "lesson because the target is movement size, not the change in wealth from owning shares.",
@@ -1138,7 +1138,7 @@ FINANCIAL_MEANING = {
         "forecast can inform a risk discussion. It cannot tell the investor whether a long "
         "position would have earned money on the session being predicted.",
     ),
-    "110_frozen_market_states": (
+    "135_frozen_market_states": (
         "Calling a market “calm” or “turbulent” can be useful shorthand, but the label must mean "
         "the same thing when a new day arrives. This method groups earlier observations by stock "
         "volatility and bond momentum, then keeps those group definitions fixed.",
@@ -1147,7 +1147,7 @@ FINANCIAL_MEANING = {
         "rallies. The two labels describe similarities in measurements, not two proven economic "
         "regimes.",
     ),
-    "111_walkforward_probabilities": (
+    "136_walkforward_probabilities": (
         "A market that rises frequently already gives a forecaster an easy starting guess: use "
         "the fraction of earlier days that rose. A more elaborate model should earn its "
         "complexity by assigning better probabilities on days it has not yet seen.",
@@ -1156,7 +1156,7 @@ FINANCIAL_MEANING = {
         "observations. Beating the baseline in one short block need not improve the overall "
         "score.",
     ),
-    "112_ridge_cost_hurdle": (
+    "138_ridge_cost_hurdle": (
         "Predicting a small rise and making money from it are different things. An investor pays "
         "to enter and again to exit. A forecast can point in the right direction yet imply a move "
         "too small to justify placing an order.",
@@ -1165,7 +1165,7 @@ FINANCIAL_MEANING = {
         "later open-to-close move. Only that later move and the assumed fills determine the "
         "simulated profit.",
     ),
-    "113_sparse_entry": (
+    "139_sparse_entry": (
         "Several indicators may describe much the same Apple price move. Giving all of them a "
         "vote can make ordinary noise look like strong evidence. This model is allowed to ignore "
         "some indicators rather than building an entry on every available number.",
@@ -1174,7 +1174,7 @@ FINANCIAL_MEANING = {
         "the resulting entries by their later net outcomes, not by how short the list of inputs "
         "looks.",
     ),
-    "114_robust_entry": (
+    "140_robust_entry": (
         "An exceptional NVIDIA session can pull a forecast toward an event that ordinary days "
         "rarely resemble. This model lets unusual misses influence the fit less. It asks whether "
         "a forecast aimed at more typical conditions makes better entry decisions.",
@@ -1182,7 +1182,7 @@ FINANCIAL_MEANING = {
         "historical observation, but the account cannot downweight a real dollar loss after the "
         "fact. Large moves still count in full if the replay held shares that day.",
     ),
-    "115_tree_leaf": (
+    "141_tree_leaf": (
         "Imagine sorting past IWM sessions with a few yes-or-no questions about their market "
         "conditions. A new session lands in one of those groups. Its forecast is the average "
         "outcome that followed earlier sessions in that group, not a personalized prediction for "
@@ -1191,7 +1191,7 @@ FINANCIAL_MEANING = {
         "losses. The market need not repeat the group average, and the price of a share helps "
         "determine how many whole shares the account can request.",
     ),
-    "116_neighbor_vote": (
+    "142_neighbor_vote": (
         "A simple question for Nasdaq exposure is how often earlier sessions with similar "
         "conditions earned enough to cover costs. This method gives more influence to close "
         "matches than to distant ones. A high vote is evidence from the chosen comparisons, not "
@@ -1200,7 +1200,7 @@ FINANCIAL_MEANING = {
         "QQQ. Several similar days may come from the same market episode, so a crowd of agreeing "
         "neighbors need not be independent confirmation.",
     ),
-    "117_random_splits": (
+    "143_random_splits": (
         "A single decision tree can turn a small change in an indicator into a very different "
         "forecast for Microsoft. Averaging many trees with different dividing lines makes the "
         "result less dependent on one arbitrary split. That is the economic reason for consulting "
@@ -1209,7 +1209,7 @@ FINANCIAL_MEANING = {
         "buy. Averaging can reduce instability, but all the trees learned from the same history. "
         "They can still make the same mistake when conditions change.",
     ),
-    "118_boosted_residuals": (
+    "144_boosted_residuals": (
         "Suppose a first estimate routinely understates moves on volatile days. A second, small "
         "correction might help, followed by another for errors that remain. Boosting builds a "
         "forecast this way instead of asking one large set of rules to explain everything at "
@@ -1218,7 +1218,7 @@ FINANCIAL_MEANING = {
         "to buy more after a loss. Compare the final forecast with the cost hurdle. Fitting past "
         "mistakes ever more closely can also teach the model patterns that do not recur.",
     ),
-    "119_consensus_entry": (
+    "145_consensus_entry": (
         "Two models can disagree about whether Apple offers enough potential reward for the cost "
         "of trading. Here either one can veto the purchase. The practical effect is selective "
         "participation: the account may avoid some losses, but it may also sit out some gains.",
@@ -1226,7 +1226,7 @@ FINANCIAL_MEANING = {
         "a strong opinion from the other model does not trigger an order. Fewer trades or lower "
         "fees alone do not show that the remaining entries were better chosen.",
     ),
-    "120_logistic_budget": (
+    "146_logistic_budget": (
         "A trading decision need not be an all-or-nothing bet. A Microsoft signal just above "
         "neutral can set aside only part of the available cash, while a stronger one can allow a "
         "larger position. This separates confidence in the forecast from dollars actually put at "
@@ -1236,7 +1236,7 @@ FINANCIAL_MEANING = {
         "Whole-share sizing and a price gap can leave more cash unused than the chosen fraction "
         "suggests.",
     ),
-    "121_bayes_evidence": (
+    "147_bayes_evidence": (
         "Nasdaq momentum, volatility and volume may each resemble conditions seen before "
         "profitable sessions. Combining those clues can raise an estimated chance of covering "
         "costs. The danger is counting the same piece of market news several times through "
@@ -1246,7 +1246,7 @@ FINANCIAL_MEANING = {
         "Check what the simulated trades actually earned after costs rather than treating "
         "confidence as profit.",
     ),
-    "122_covariance_boundary": (
+    "148_covariance_boundary": (
         "Two indicators that usually rise together should not always count as two separate "
         "reasons to buy. This classifier compares today with earlier winning and nonwinning "
         "small-cap sessions while allowing for the way indicators tend to move together.",
@@ -1254,7 +1254,7 @@ FINANCIAL_MEANING = {
         "under the model’s assumptions. It does not say how much the trade will make. The same "
         "probability can be followed by a small gain or a much larger loss.",
     ),
-    "123_calibrated_margin": (
+    "149_calibrated_margin": (
         "A model can rank one NVIDIA day as more promising than another without knowing whether "
         "either has a good chance of success. Turning that ranking into a probability needs a "
         "separate check against what actually happened on earlier dates not used to learn the "
@@ -1263,7 +1263,7 @@ FINANCIAL_MEANING = {
         "estimate based on that separate check. If the market changes, even a carefully "
         "calibrated probability can become unreliable.",
     ),
-    "124_payoff_asymmetry": (
+    "150_payoff_asymmetry": (
         "Imagine ten trades: eight earn $1 each and two lose $5 each. You were right eight "
         "times, yet you lost $2 before fees. The size of the gains and losses matters just as "
         "much as how often each occurs.",
@@ -1272,7 +1272,7 @@ FINANCIAL_MEANING = {
         "loss is much larger than the historical average loss, the forecast can be too "
         "optimistic.",
     ),
-    "125_quantile_sizing": (
+    "151_quantile_sizing": (
         "Two SPY sessions can offer similar upside but very different downside. To choose a "
         "position size, this lab asks what a relatively bad outcome looked like under similar "
         "conditions. More estimated downside means fewer dollars committed under the same account "
@@ -1282,7 +1282,7 @@ FINANCIAL_MEANING = {
         "a position can reduce exposure, but a sharp selloff can still take the account past "
         "its intended loss budget.",
     ),
-    "126_residual_buffer": (
+    "152_residual_buffer": (
         "A forecast of a small Nasdaq gain may be less useful than knowing how badly such "
         "forecasts have missed. Look at cases where the model was too optimistic, then leave room "
         "for a similar miss before deciding how much of the account to expose.",
@@ -1290,7 +1290,7 @@ FINANCIAL_MEANING = {
         "not a guaranteed minimum return or a stop order. If future misses are worse than those "
         "in the calibration period, the buffer can prove too small.",
     ),
-    "127_neighbor_tail": (
+    "153_neighbor_tail": (
         "To size a Microsoft position, a cautious investor might ask a different question from "
         "“What usually happened?”: “Among days like this one, how bad were the bad outcomes?” "
         "This method focuses on a handful of the worst historical comparisons.",
@@ -1299,7 +1299,7 @@ FINANCIAL_MEANING = {
         "reflect one selloff, making the estimate less dependable than the neighbor count "
         "suggests.",
     ),
-    "128_novelty_veto": (
+    "154_novelty_veto": (
         "Sometimes the issue is not whether the forecast is bullish, but whether today resembles "
         "anything the model has seen. This NVIDIA rule stays out when the combination of inputs "
         "looks unusually unfamiliar. Cash is an explicit decision rather than a missing "
@@ -1308,7 +1308,7 @@ FINANCIAL_MEANING = {
         "unusual is not another way to say bearish. A filter that avoids unfamiliar conditions "
         "can miss a sharp rally just as easily as it can avoid a loss.",
     ),
-    "129_state_policy": (
+    "155_state_policy": (
         "A small-cap fund can trade quietly on normal volume or swing widely amid heavy activity. "
         "This rule groups similar settings, then asks whether owning the next session "
         "historically paid enough to cover costs in each group. The group alone is not a buy "
@@ -1317,7 +1317,7 @@ FINANCIAL_MEANING = {
         "clears costs, holding cash throughout is a valid result. Avoiding the losses of a "
         "trading benchmark can look good without the account earning a dollar.",
     ),
-    "130_component_forecast": (
+    "156_component_forecast": (
         "Many market indicators can move together because they describe the same underlying "
         "change. This model compresses them into a few broad patterns before forecasting QQQ. The "
         "idea is to avoid treating six related readings as six separate sources of useful "
@@ -1327,7 +1327,7 @@ FINANCIAL_MEANING = {
         "helped by looking at later entries and net outcomes, not just how well they summarized "
         "the past.",
     ),
-    "131_rolling_refresh": (
+    "157_rolling_refresh": (
         "A rule learned in an old market can grow stale. This Microsoft classifier refreshes "
         "after a fixed number of sessions and lets older observations expire. Updating less often "
         "gives a steadier rule; updating more often may make it respond to temporary noise.",
@@ -1335,7 +1335,7 @@ FINANCIAL_MEANING = {
         "probabilities can change because new market inputs arrive even though the model has not "
         "been refitted. A fresh score is not the same thing as a newly trained rule.",
     ),
-    "132_validation_gate": (
+    "158_validation_gate": (
         "Even a model that estimates probabilities reasonably well needs a decision about when to "
         "spend money. A stricter entry threshold can save costs but pass up gains. Choosing that "
         "threshold by looking at the final trading year would give the rule an unfair advantage.",
@@ -1343,7 +1343,7 @@ FINANCIAL_MEANING = {
         "margin means the later forecast exceeded the chosen threshold; it is not a predicted "
         "return. Doing best among a few earlier choices still leaves room for luck.",
     ),
-    "133_decay_weighted": (
+    "159_decay_weighted": (
         "Yesterday’s market may be more relevant to Apple than a market several years ago, but "
         "erasing old observations entirely also discards useful history. This forecast fades "
         "their influence gradually. The weighting affects what the model learns, not how much an "
@@ -1353,7 +1353,7 @@ FINANCIAL_MEANING = {
         "decisions actually helped after costs rather than assuming quicker adaptation is always "
         "better.",
     ),
-    "134_two_model_budget": (
+    "160_two_model_budget": (
         "“Is the trade worth considering?” and “How much can I afford to expose?” are different "
         "questions. One model decides whether to buy NVIDIA shares. Another estimates how "
         "large a typical move might be so that a more volatile session receives a smaller budget.",
@@ -1361,7 +1361,7 @@ FINANCIAL_MEANING = {
         "direction forecast turned bearish. The sizing estimate counts up and down moves alike. "
         "It does not measure the worst loss the position could suffer.",
     ),
-    "135_execution_stress": (
+    "161_execution_stress": (
         "A backtest can look appealing until small execution charges accumulate. This lab keeps "
         "SPY entry decisions fixed and charges more for each purchase and sale. That isolates a "
         "question an investor can use: does the result depend on unusually cheap trading?",
@@ -1369,7 +1369,7 @@ FINANCIAL_MEANING = {
         "less cash for later trades and may reduce the number of whole shares bought. Both "
         "balances are simulations on observed prices, not broker statements.",
     ),
-    "136_mean_reversion_zscore": (
+    "162_mean_reversion_zscore": (
         "Mean reversion is the idea that a price unusually far below its recent norm might move "
         "back toward it. Think of a temporary wave of selling. The hard part is distinguishing "
         "that wave from news that the fund’s holdings really are worth less.",
@@ -1378,7 +1378,7 @@ FINANCIAL_MEANING = {
         "rebound. The signal forms at the close; only the next session’s move after a simulated "
         "entry counts.",
     ),
-    "137_rsi2_reversal": (
+    "163_rsi2_reversal": (
         "Two recent sessions dominated by losses can suggest short-lived selling pressure. This "
         "quick version of the relative strength index asks what share of recent price movement "
         "was upward. It compares SPY with its own changes, not with another fund.",
@@ -1386,7 +1386,7 @@ FINANCIAL_MEANING = {
         "relative to the profits of the companies inside SPY. A flat two-day period is different "
         "from two losing days: when nothing moved, there is no direction to measure.",
     ),
-    "138_three_down_closes": (
+    "164_three_down_closes": (
         "After three down closes, a buyer might suspect sellers are tiring. But three small "
         "declines and three severe declines both count as a streak of three. This rule "
         "deliberately tests the sequence of losses rather than their size.",
@@ -1394,7 +1394,7 @@ FINANCIAL_MEANING = {
         "streak is a reason to test a bounce, not a reason the market must reverse. Independent "
         "coin tosses do not become more favorable after a run of tails, either.",
     ),
-    "139_lower_band_reentry": (
+    "165_lower_band_reentry": (
         "Some dip buyers prefer to see selling ease before they enter. This rule waits for SPY to "
         "return inside a lower price band after closing below it. Waiting can avoid buying during "
         "part of a decline, but it can also give up the first part of a recovery.",
@@ -1402,7 +1402,7 @@ FINANCIAL_MEANING = {
         "back inside partly because the boundary fell. A re-entry is an observed change of "
         "position relative to the band, not proof that buyers have taken control.",
     ),
-    "140_weak_range_close": (
+    "166_weak_range_close": (
         "A fund can close up from yesterday and still finish near the bottom of today’s trading "
         "range. The first observation says owners gained overnight and through the day combined; "
         "the second says the finishing price was weak relative to prices available that session.",
@@ -1410,7 +1410,7 @@ FINANCIAL_MEANING = {
         "The rule tests whether a weak finish is followed by a bounce. If high and low coincide "
         "there is no range to locate the close within, so no trade is justified by this measure.",
     ),
-    "141_gap_recovery": (
+    "167_gap_recovery": (
         "A large overnight drop followed by a recovery during trading suggests that buyers "
         "absorbed at least some selling. The lesson asks whether that recovery continues into the "
         "following session. It does not pretend that the later investor bought at the already "
@@ -1420,7 +1420,7 @@ FINANCIAL_MEANING = {
         "dividend payments or lasting news, so the pattern alone does not identify why the price "
         "fell.",
     ),
-    "142_volume_weighted_anchor": (
+    "168_volume_weighted_anchor": (
         "Imagine choosing a reference price that gives more weight to days when many shares "
         "traded. A close below that reference may look like a discount relative to recent "
         "activity. It does not establish that the fund is inexpensive relative to its assets or "
@@ -1429,7 +1429,7 @@ FINANCIAL_MEANING = {
         "represented by its closing price. This is not the average price actually paid by all "
         "buyers. A high-volume day with important new information can move the reference itself.",
     ),
-    "143_failed_breakdown": (
+    "169_failed_breakdown": (
         "If a fund trades below a level where earlier selloffs stopped but regains it before the "
         "close, sellers did not hold that ground. A buyer might treat that as a different "
         "situation from a fund that breaks the same level and stays below it.",
@@ -1437,7 +1437,7 @@ FINANCIAL_MEANING = {
         "close recovered it. The simulated entry is on the next session, not a bargain purchase "
         "at the floor. What looked like a failed breakdown can still resume tomorrow.",
     ),
-    "144_uptrend_pullback": (
+    "170_uptrend_pullback": (
         "A short decline in a long rise can mean something different from a short decline in an "
         "extended slump. This rule buys weakness only while SPY remains above its long-term "
         "average. It is testing whether context helps distinguish a pullback from a persistent "
@@ -1446,7 +1446,7 @@ FINANCIAL_MEANING = {
         "pullback alone is insufficient. The long average is deliberately slow, so it may still "
         "signal an uptrend after conditions have started to deteriorate.",
     ),
-    "145_volume_flush": (
+    "171_volume_flush": (
         "A sharp fall on heavy volume might be a final rush of selling, or it might be many "
         "investors reacting rationally to bad news. Both stories can produce the same price and "
         "volume record. This lab tests the bounce hypothesis without claiming to know sellers’ "
@@ -1455,7 +1455,7 @@ FINANCIAL_MEANING = {
         "nor a down day alone qualifies. Heavy volume tells you many shares changed hands, not "
         "that more shares were sold than bought: every completed sale also had a buyer.",
     ),
-    "146_channel_breakout": (
+    "172_channel_breakout": (
         "Instead of assuming a sharp move will reverse, a breakout buyer asks whether strength "
         "will continue. A close above every high in the earlier window means buying interest "
         "carried the price beyond a previously observed ceiling. The ceiling is a reference, not "
@@ -1464,7 +1464,7 @@ FINANCIAL_MEANING = {
         "the test impossible for a valid price bar. Even a genuine breakout may reverse, and a "
         "trader entering tomorrow cannot earn the move that established today’s signal.",
     ),
-    "147_ema_cross_event": (
+    "173_ema_cross_event": (
         "A short average reacts more quickly to new prices than a long average. When the short "
         "one overtakes the long one, recent strength has changed their relative order. This rule "
         "tests that moment of change, not the entire period in which prices remain strong.",
@@ -1472,7 +1472,7 @@ FINANCIAL_MEANING = {
         "its ticket: yesterday’s was zero or negative and today’s is positive. The account can earn "
         "only the next session’s open-to-close move, less fees, and only if the opening order fills.",
     ),
-    "148_narrow_range_release": (
+    "174_narrow_range_release": (
         "A quiet day can tempt traders to expect a large move, but quietness alone does not "
         "indicate direction. This rule waits for a later close above that quiet day’s high before "
         "it considers buying. Waiting distinguishes a confirmed upward move from a guess about "
@@ -1481,7 +1481,7 @@ FINANCIAL_MEANING = {
         "next day when the order can fill. The profit from a rise on the confirmation day was not "
         "available to someone who needed its closing price as evidence.",
     ),
-    "149_dual_horizon_momentum": (
+    "175_dual_horizon_momentum": (
         "A strong recent month can be just a bounce inside a weak quarter. Requiring gains over "
         "two horizons tests for more persistent strength. The two measurements share some of the "
         "same days, so agreement is not two independent pieces of evidence.",
@@ -1489,7 +1489,7 @@ FINANCIAL_MEANING = {
         "the close and pays again if it re-enters. Even if the closing-price trend is strong, "
         "overnight gains are missed and repeated costs can erase the daytime gains.",
     ),
-    "150_regime_switch": (
+    "176_regime_switch": (
         "A dip buyer and a breakout buyer can interpret the same sharp price move in opposite "
         "ways. This strategy first uses the direction of a long-term average to choose which "
         "question to ask: buy new strength in a rising regime, or look for an unusually deep dip "
@@ -1499,63 +1499,63 @@ FINANCIAL_MEANING = {
         "cannot be averaged as if they had the same units. Compare each branch’s actual "
         "contribution to simulated net profit instead.",
     ),
-    "151_execution_labels": (
+    "125_execution_labels": (
         "Suppose a fund jumps overnight, then falls from the open to the close. Yesterday’s shareholder and this morning’s buyer can honestly report opposite returns. Before forecasting a return, specify which of those people the model is supposed to help.",
         "Use the adjusted series to compare ownership across dates. Use the ordinary open and close to measure a same-session trade before fees. Multiplying the overnight and session factors should recover the adjusted holding return; it does not turn the overnight gain into money the opening buyer received.",
     ),
-    "152_trend_tickets": (
+    "130_trend_tickets": (
         "A positive week is observable after the fifth price change. It does not entitle a trend follower to that week’s profit. The first question is what happens to the money put at risk in the following session.",
         "Follow one signal through requested shares, filled shares and closing cash. Compare the ending balance with doing nothing and with entering every session. Losing less than a busy trader is different from making money.",
     ),
-    "153_forecast_target_audit": (
+    "137_forecast_target_audit": (
         "Changing both the market and the model makes it hard to tell why two backtests differ. Here the same ridge regression answers two questions about SPY: where does the fund finish relative to yesterday’s close, and where does it finish relative to today’s open?",
         "The opening buyer can capture only the second move. Compare both forecasts against that move on all evaluation dates, not just fills. Then compare the accounts: a small error on many days can matter less to profit than a large miss on one day the forecast actually triggered a trade.",
     ),
-    "154_tail_contributions": (
+    "72_tail_contributions": (
         "Putting 40 cents of each dollar into bonds does not mean bonds account for 40 cents of every bad-day loss. To find out what hurt this portfolio, first identify its bad days. Only then look at what each holding did on those dates.",
         "The component column is in percentage points of portfolio value. Its two entries add to the average loss in the portfolio tail. The standalone column asks a different question: how bad was each holding when that holding itself was in trouble? Those days need not coincide.",
     ),
-    "155_filtered_tail": (
+    "73_filtered_tail": (
         "A one-percent loss in a quiet market may be more unusual than a two-percent loss in a turbulent one. Yesterday’s percentages and yesterday’s surprises are two different libraries of scenarios. Which should set tomorrow’s risk limit?",
         "The raw model reuses actual percentage losses. The filtered model replays surprises in units of forecast volatility. Compare the two limits on the same outcome date. A limit can change even when no new worst observation enters the window.",
     ),
-    "156_breach_clusters": (
+    "74_breach_clusters": (
         "Four limit breaches spread through a quarter give a desk time to recover. Four in one week put pressure on liquidity precisely when a risk limit should be useful. Counting four in each case misses the difference.",
         "Compare how often a breach follows a quiet day with how often it follows another breach. Read the denominators in the transition table: no observed consecutive breaches is different from having no prior breach on which to condition.",
     ),
-    "157_joint_tail_score": (
+    "75_joint_tail_score": (
         "Two desks can set the same loss limit but reserve very different amounts for the days it breaks. Counting breaches gives them identical marks. A joint score also asks what each desk forecast about the severity of the loss.",
         "Lower average FZ0 is better. A negative paired difference favors the filtered forecast, not the portfolio’s return. If plausible mean differences lie on both sides of zero, the sample does not settle which forecast to adopt.",
     ),
-    "158_vix_implied_move": (
+    "76_vix_implied_move": (
         "If a headline says VIX is up, it tells you that the size of S&P 500 fluctuations priced by options has changed. It does not tell you whether to subtract that number from the stock index. An options desk first asks: how big a move, over what period, and in what units?",
         "Read the 30-day percentage as a scale and the last column as that scale expressed in S&P 500 points. The same VIX reading implies more points at a higher stock-index level. Neither column is a promised maximum loss.",
     ),
-    "159_kospi_realized_range": (
+    "77_kospi_realized_range": (
         "A Seoul investor can finish the day where they started after a large intraday swing. The opposite is possible too: a market can open far below yesterday’s close and then barely trade outside its opening level. A single volatility number can hide either experience.",
         "Compare the two annualized percentages on the same date. A positive gap means the close-based estimate was larger; it does not prove that overnight news caused the whole difference. This is the broad KOSPI Composite, not a measurement of what KOSPI 200 options cost.",
     ),
-    "160_vkospi_forward_variance": (
+    "78_vkospi_forward_variance": (
         "An investor buying protection pays a price set before the coming month has happened. To judge how much movement was priced, keep the Korean option-market quote from that date and watch what the matching KOSPI 200 cash index actually does afterward.",
         "A positive variance gap means the option-implied variance exceeded this later close-based proxy; a negative gap means the path was rougher than the quote implied. A market can return to its starting level after large swings. The gap is not the profit on an option trade.",
     ),
-    "161_vix_at_seoul_close": (
+    "79_vix_at_seoul_close": (
         "Suppose you write the Seoul closing note. You can compare the locally published VKOSPI with a US VIX close already on record. You cannot quote the US closing mark that will arrive while Korea sleeps, even if a spreadsheet puts it on the same row.",
         "Read the Korean date, US source date and age together. A positive gap means Korean options priced higher annualized volatility than that earlier US mark. It is a comparison of two countries’ index options, not a simultaneous quote or a tradeable price difference.",
     ),
-    "162_chain_iv_vs_rv": (
+    "182_chain_iv_vs_rv": (
         "Is protection expensive, or has the market simply had a quiet fortnight? You can change the answer by changing the slice of past prices without changing the price of either option. Start with the same underlying and write down which dates each measure sees.",
         "A positive gap means the option-implied annualized volatility exceeds measured trailing volatility. The two dollar cases ask what one long straddle would earn if SPY finished one illustrative RV-sized move up or down. Neither case is a forecast. The option debit comes from asks, not from subtracting volatility percentages.",
     ),
-    "163_long_straddle": (
+    "183_long_straddle": (
         "Being right that a market will move is not enough when you buy both directions. The winning option has to make back the premium on the losing option as well as its own. The question is how far SPY finishes from the strike, not how exciting the journey was.",
         "Read the bottom of the V as the entire debit at risk on one call and one put. The two zero crossings are terminal share prices in dollars; the vertical scale is dollar P/L for the complete position, including entry fees.",
     ),
-    "164_credit_iron_condor": (
+    "184_credit_iron_condor": (
         "A trader sells a range but does not want an uncapped obligation if the market jumps. Buying a more distant option on either side sets a limit on the expiry loss. It also consumes part of the premium that made the sale attractive.",
         "The center plateau is the credit the trader keeps if SPY finishes between the short strikes. Read both tails: on an uneven strike grid one can lose more than the other. A bounded loss is not the same thing as a likely profit.",
     ),
-    "165_protective_collar": (
+    "185_protective_collar": (
         "Someone who owns shares can pay cash for a put or sell away some possible gains to help cover its price. The choice is easiest to see in the same rally and selloff, starting with the same 100 shares in each case.",
         "Read the difference between the three dollar outcomes at one expiry price. The put alone preserves the rally after its cost. The collar reduces that cost but stops gaining above the call strike. A difference in the two legs’ IVs is not the dollar cost of the hedge.",
     ),

@@ -1,0 +1,33 @@
+{
+  "captured_utc": "2026-11-27T15:11:41+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "22_eps_basis",
+  "columns": [
+    "Period",
+    "gaap",
+    "normalized"
+  ],
+  "rows": [
+    [
+      "0q",
+      2.39514,
+      2.49111
+    ],
+    [
+      "+1q",
+      2.30108,
+      2.37833
+    ],
+    [
+      "0y",
+      12.79857,
+      9.6025
+    ],
+    [
+      "+1y",
+      10.67043,
+      10.92608
+    ]
+  ]
+}

@@ -1,0 +1,574 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Write MSFT price scenarios with explicit EPS assumptions · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 42 / 220</span><a class="" href="../index.html#stage-research">Companies, funds and research</a><a class="" href="../index.html#track-41">Equity thesis and paper ticket</a></div>
+<h1>Write MSFT price scenarios with explicit EPS assumptions</h1><p class="lede">Separate two ways a valuation thesis can fail: earnings disappoint, or investors pay less for each dollar of earnings.</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>get_earnings_estimate + scenario P/E</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Bear/base/bull valuation and break-even EPS</h2><table aria-label="Output preview"><thead><tr><th scope="col">Case</th>
+<th scope="col">Break-even EPS USD</th></tr></thead><tbody><tr><th scope="row">Bear</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>24.496</span></div></td></tr><tr><th scope="row">Base</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:80.000%"><i class="positive"></i></span><span>19.597</span></div></td></tr><tr><th scope="row">Bull</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:66.667%"><i class="positive"></i></span><span>16.331</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>3 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Write MSFT price scenarios with explicit EPS assumptions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A shareholder can be right that a company’s profits will grow and still lose money. There are two moving parts: how much the company earns per share, and how much other investors will pay for each dollar it earns.</p><p><strong>How to read this example.</strong> Read each scenario as an “if,” not a prediction. Keeping the earnings estimate fixed while lowering the price paid per earnings dollar isolates a change in valuation. The earnings needed to justify today’s price gives you a concrete assumption to question.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Divide the observed price by the assumed multiple. Ask whether that required earnings figure is plausible before calling a scenario cheap; the price gap is not a probability-weighted expected return.</p></section>
+<section id="theory"><h2>How the example works</h2><p>A scenario price answers a conditional question: if the company earned this much per share, and investors paid this much for each earnings dollar, what would a share cost? At a $100 market price and an assumed multiple of 25, it takes $4 of earnings per share to justify that price. At $5 the same multiple gives $125, a 25% price gain before dividends. The bull case changes both assumptions together. It tells you what combination would produce that outcome, not how likely the outcome is.</p><p>Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple effect changes only P/E, and the interaction is the change in EPS times the change in P/E. For a 4 USD base EPS, moving to 5 USD and 30× lifts scenario value from 100 to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the interaction. The terms are measured against the base scenario, not the market close. Without usable base earnings there is no bridge; valid joint scenario prices can still be reported independently.</p><p>Check the ordering before naming the cases. Among usable positive estimates, the reported low, average and high must be in ascending order; equal values are allowed. For instance, a field labeled low containing $10 and a field labeled high containing $2 would give a $200 “bear” value and a $60 “bull” value under the assumed multiples. Reject that inconsistent input rather than sorting or relabeling the source fields. An unavailable estimate stays blank in the calculations; it does not invalidate the other cases or excuse reversed endpoints. A status flag is not a dollar amount. If the close is a flag, reject the comparison instead of calculating gaps from a fictitious price.</p><p>The snapshot labels are part of the calculation. A current-year EPS may be numerically plausible but cannot be called next-year EPS. Pairing a non-USD EPS with a USD close makes the price-gap comparison meaningless. Reject a different ticker, a missing or incompatible horizon or basis, or an invalid price date. Valid labels document the intended inputs; they do not establish when consensus was first available or make the snapshot point-in-time evidence.</p><p>Run python examples/42_price_scenarios.py --joint-case for a separate fictional valuation. EPS is either 4 or 6 USD with equal probability, and the multiple is either 20 or 30, also with equal probability. Pair low with low and high with high to get a weighted mean price of 130 USD; pair them oppositely to get 120 USD; make all four pairs equally likely to get 125 USD. The average EPS and multiple never change. If <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math> is EPS and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> the multiple, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>E</mi><mi>M</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>E</mi><mo stretchy="false">]</mo><mi>&#x1D53C;</mi><mo stretchy="false">[</mo><mi>M</mi><mo stretchy="false">]</mo><mo>&#x0002B;</mo><mo>Cov</mo><mo stretchy="false">&#x00028;</mo><mi>E</mi><mo>&#x0002C;</mo><mi>M</mi><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">\mathbb{E}[EM]=\mathbb{E}[E]\mathbb{E}[M]+\operatorname{Cov}(E,M)</annotation></semantics></math>. The product of the means is 125 USD in every row, and the covariance adds 5 USD, subtracts 5 USD, or adds nothing, respectively.</p><p>Relative to an invented 125 USD close, the weighted chances of a price strictly below the close are 50%, 100%, and 75% respectively. These are consequences of the joint probabilities stipulated for this exercise, not estimates of an actual stock’s downside odds. The default MSFT comparison remains an unweighted sensitivity.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Bear / base / bull case</dt><dd>Three labelled combinations of EPS estimates and assumed valuation multiples. They are scenarios rather than assigned probabilities or forecasts guaranteed by the data provider.</dd><dt>Implied price</dt><dd><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow><mo>&#x000D7;</mo><msub><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">E</mi></mrow><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub></mrow><annotation encoding="application/x-tex">\mathrm{EPS}\times\mathrm{PE}_{\mathrm{assumed}}</annotation></semantics></math>. For example, 10 USD of EPS at an assumed 25× multiple gives 250 USD per share; the multiple is an analyst assumption, not a disclosed fact.</dd><dt>Break-even EPS</dt><dd>Reference close divided by assumed P/E. It is the earnings level that supports that reference price under the multiple, rather than the EPS needed for the company to avoid an accounting loss.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 42</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>What do the assumptions imply relative to the observed close?</h3><p>The zero line is the observed close. Moving from bear to bull changes both the assumed P/E and the EPS input; these are not confidence intervals.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="What do the assumptions imply relative to the observed close?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="What do the assumptions imply relative to the observed close?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMzYuNzg2OTU5IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDMuMDAwMjQgCkwgMzYuNzg2OTU5IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDg5LjQ4NzEyOCAxNDQuOTk4OTc5IApMIDg5LjQ4NzEyOCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZWNiZTNiYTcxMikiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDg5LjQ4NzEyOCAxNDQuOTk4OTc5IApMIDg5LjQ4NzEyOCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZWNiZTNiYTcxMikiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im03ZWQzZjFlZWY4IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTdlZDNmMWVlZjgiIHg9Ijg5LjQ4NzEyOCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9Ijg5LjQ4NzEyOCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgODkuNDg3MTI4IDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDE0My40OTY5NTUgMTQ0Ljk5ODk3OSAKTCAxNDMuNDk2OTU1IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlY2JlM2JhNzEyKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2VkM2YxZWVmOCIgeD0iMTQzLjQ5Njk1NSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE0My40OTY5NTUiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE0My40OTY5NTUgMTYwLjM1NjQwMSkiPjEwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzYiPgogICAgICA8cGF0aCBkPSJNIDE5Ny41MDY3ODEgMTQ0Ljk5ODk3OSAKTCAxOTcuNTA2NzgxIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlY2JlM2JhNzEyKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF83Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2VkM2YxZWVmOCIgeD0iMTk3LjUwNjc4MSIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8zIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE5Ny41MDY3ODEiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDE5Ny41MDY3ODEgMTYwLjM1NjQwMSkiPjIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzgiPgogICAgICA8cGF0aCBkPSJNIDI1MS41MTY2MDcgMTQ0Ljk5ODk3OSAKTCAyNTEuNTE2NjA3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlY2JlM2JhNzEyKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF85Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2VkM2YxZWVmOCIgeD0iMjUxLjUxNjYwNyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF80Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI1MS41MTY2MDciIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI1MS41MTY2MDcgMTYwLjM1NjQwMSkiPjMwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPHBhdGggZD0iTSAzMDUuNTI2NDM0IDE0NC45OTg5NzkgCkwgMzA1LjUyNjQzNCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZWNiZTNiYTcxMikiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTEiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZWQzZjFlZWY4IiB4PSIzMDUuNTI2NDM0IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzA1LjUyNjQzNCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzA1LjUyNjQzNCAxNjAuMzU2NDAxKSI+NDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzYiPgogICAgIDxnIGlkPSJsaW5lMmRfMTIiPgogICAgICA8cGF0aCBkPSJNIDM1OS41MzYyNiAxNDQuOTk4OTc5IApMIDM1OS41MzYyNiAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwZWNiZTNiYTcxMikiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZWQzZjFlZWY4IiB4PSIzNTkuNTM2MjYiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzNTkuNTM2MjYiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM1OS41MzYyNiAxNjAuMzU2NDAxKSI+NTA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8cGF0aCBkPSJNIDQxMy41NDYwODcgMTQ0Ljk5ODk3OSAKTCA0MTMuNTQ2MDg3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BlY2JlM2JhNzEyKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTdlZDNmMWVlZjgiIHg9IjQxMy41NDYwODciIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSI0MTMuNTQ2MDg3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0MTMuNTQ2MDg3IDE2MC4zNTY0MDEpIj42MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF84Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjI5LjI5MzM1OSIgeT0iMTc0LjU5NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjI5LjI5MzM1OSAxNzQuNTk3NDE2KSI+SW1wbGllZCBwcmljZSB2ZXJzdXMgY2xvc2UgwrcgJTwvdGV4dD4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzIiPgogICAgPGcgaWQ9Inl0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMTYiPgogICAgICA8ZGVmcz4KICAgICAgIDxwYXRoIGlkPSJtZWM0N2M1NTY1MyIgZD0iTSAwIDAgCkwgLTMuNSAwIAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZWM0N2M1NTY1MyIgeD0iMzYuNzg2OTU5IiB5PSIyNS4wMTEwNDYiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfOSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIyOS43ODY5NTkiIHk9IjI5LjE4OTc1NyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjkuNzg2OTU5IDI5LjE4OTc1NykiPkJlYXI8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21lYzQ3YzU1NjUzIiB4PSIzNi43ODY5NTkiIHk9IjczLjk5OTYwOSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSIyOS43ODY5NTkiIHk9Ijc4LjE3ODMyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyOS43ODY5NTkgNzguMTc4MzIpIj5CYXNlPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtZWM0N2M1NTY1MyIgeD0iMzYuNzg2OTU5IiB5PSIxMjIuOTg4MTcyIiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzExIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjI5Ljc4Njk1OSIgeT0iMTI3LjE2NzMxMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjkuNzg2OTU5IDEyNy4xNjczMTMpIj5CdWxsPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMyI+CiAgICA8cGF0aCBkPSJNIDg5LjQ4NzEyOCA5LjQ1NDcyOCAKTCA1NC4yODc1NDEgOS40NTQ3MjggCkwgNTQuMjg3NTQxIDQwLjU2NzM2NSAKTCA4OS40ODcxMjggNDAuNTY3MzY1IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BlY2JlM2JhNzEyKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzQiPgogICAgPHBhdGggZD0iTSA4OS40ODcxMjggNTguNDQzMjkxIApMIDIxNy4xMDY2MTYgNTguNDQzMjkxIApMIDIxNy4xMDY2MTYgODkuNTU1OTI4IApMIDg5LjQ4NzEyOCA4OS41NTU5MjggCnoKIiBjbGlwLXBhdGg9InVybCgjcGVjYmUzYmE3MTIpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNSI+CiAgICA8cGF0aCBkPSJNIDg5LjQ4NzEyOCAxMDcuNDMxODU0IApMIDQwNC4yOTkxNzggMTA3LjQzMTg1NCAKTCA0MDQuMjk5MTc4IDEzOC41NDQ0OTEgCkwgODkuNDg3MTI4IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcGVjYmUzYmE3MTIpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDM2Ljc4Njk1OSAxNDQuOTk4OTc5IApMIDM2Ljc4Njk1OSAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzciPgogICAgPHBhdGggZD0iTSAzNi43ODY5NTkgMTQ0Ljk5ODk3OSAKTCA0MjEuNzk5NzYgMTQ0Ljk5ODk3OSAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJQYXRoQ29sbGVjdGlvbl8xIi8+CiAgPC9nPgogPC9nPgogPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSJwZWNiZTNiYTcxMiI+CiAgIDxyZWN0IHg9IjM2Ljc4Njk1OSIgeT0iMy4wMDAyNCIgd2lkdGg9IjM4NS4wMTI4MDEiIGhlaWdodD0iMTQxLjk5ODczOSIvPgogIDwvY2xpcFBhdGg+CiA8L2RlZnM+Cjwvc3ZnPgo="></div></div>
+<details><summary>Inspect visual data · 3 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="What do the assumptions imply relative to the observed close?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Case</th>
+      <th>Price gap %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bear</td>
+      <td>-6.517</td>
+    </tr>
+    <tr>
+      <td>Base</td>
+      <td>23.629</td>
+    </tr>
+    <tr>
+      <td>Bull</td>
+      <td>58.288</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>The low, average and high come from one MSFT estimate table for the same fiscal horizon and reporting basis. They are not three prices and they are not probability bounds. The ordinary close supplies the common comparison price.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>42_price_scenarios.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">snapshot</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)])</span></code></pre></div><details><summary>How the close and EPS snapshot are matched</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>equity_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">snapshot</span><span class="p">(</span><span class="n">symbol</span><span class="p">):</span>
+    <span class="n">stock</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="n">symbol</span><span class="p">)</span>
+    <span class="c1"># Exclude today's session, even if it has already closed, to avoid partial bars.</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="s2">"America/New_York"</span><span class="p">)</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span>
+        <span class="n">stock</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+            <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">14</span><span class="p">))</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+            <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span>
+            <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">stock</span><span class="o">.</span><span class="n">get_earnings_estimate</span><span class="p">(</span><span class="n">methodology</span><span class="o">=</span><span class="s2">"normalized"</span><span class="p">))</span>
+    <span class="n">fy</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"+1y"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">stock</span><span class="o">.</span><span class="n">get_history_metadata</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"currency"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"USD"</span>
+        <span class="ow">or</span> <span class="n">fy</span><span class="p">[</span><span class="s2">"currency"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"USD"</span>
+        <span class="ow">or</span> <span class="n">fy</span><span class="p">[</span><span class="s2">"methodology"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"normalized"</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected USD prices and USD normalized EPS"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"Ticker"</span><span class="p">:</span> <span class="n">symbol</span><span class="p">,</span>
+        <span class="s2">"Session"</span><span class="p">:</span> <span class="n">bars</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">date</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="s2">"Close"</span><span class="p">:</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"Horizon"</span><span class="p">:</span> <span class="s2">"+1y"</span><span class="p">,</span>
+        <span class="s2">"Basis"</span><span class="p">:</span> <span class="s2">"normalized USD"</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">fy</span><span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">])</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span>
+    <span class="p">}</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 1 rows × 8 columns</summary>
+<p>These are the first 1 rows of the <a class="" href="../samples/42_price_scenarios.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Ticker</th>
+      <th>Session</th>
+      <th>Close</th>
+      <th>Horizon</th>
+      <th>Basis</th>
+      <th>low</th>
+      <th>avg</th>
+      <th>high</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MSFT</td>
+      <td>2026-11-25</td>
+      <td>489.930</td>
+      <td>+1y</td>
+      <td>normalized USD</td>
+      <td>22.900</td>
+      <td>24.228</td>
+      <td>25.850</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Follow the Base pass through the loop: take the mean EPS and multiply by the assumed 25 times earnings to get an implied price. Reverse the equation with <code>close / multiple</code> to find the EPS that merely justifies the close. If earnings are absent or negative, a positive P/E valuation is not meaningful; the code leaves it blank.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>42_price_scenarios.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly one MSFT valuation snapshot"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need MSFT, FY+1 horizon and normalized USD basis"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a valid price session in YYYY-MM-DD format"</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">close</span> <span class="o">=</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
+    <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
+    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">known_eps</span> <span class="o">=</span> <span class="p">[</span><span class="n">eps</span> <span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="n">eps_by_field</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">known_eps</span> <span class="o">!=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known_eps</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"usable EPS must satisfy low &lt;= average &lt;= high"</span><span class="p">)</span>
+    <span class="n">base_eps</span> <span class="o">=</span> <span class="n">eps_by_field</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">]</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">multiple</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"Bear"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="n">base_multiple</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Bull"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+    <span class="p">]:</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
+        <span class="n">clean_eps</span> <span class="o">=</span> <span class="n">eps_by_field</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
+        <span class="n">implied</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">*</span> <span class="n">multiple</span>
+        <span class="n">eps_change</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">-</span> <span class="n">base_eps</span>
+        <span class="n">multiple_change</span> <span class="o">=</span> <span class="n">multiple</span> <span class="o">-</span> <span class="n">base_multiple</span>
+        <span class="n">cases</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"Session"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">],</span>
+                <span class="s2">"Close USD"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span>
+                <span class="s2">"FY+1 EPS USD"</span><span class="p">:</span> <span class="n">eps</span><span class="p">,</span>
+                <span class="s2">"Assumed P/E"</span><span class="p">:</span> <span class="n">multiple</span><span class="p">,</span>
+                <span class="s2">"Break-even EPS USD"</span><span class="p">:</span> <span class="n">close</span> <span class="o">/</span> <span class="n">multiple</span><span class="p">,</span>
+                <span class="s2">"Implied USD"</span><span class="p">:</span> <span class="n">implied</span><span class="p">,</span>
+                <span class="s2">"Price gap %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">implied</span> <span class="o">/</span> <span class="n">close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"EPS effect USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+                <span class="s2">"Multiple effect USD"</span><span class="p">:</span> <span class="n">multiple_change</span> <span class="o">*</span> <span class="n">base_eps</span><span class="p">,</span>
+                <span class="s2">"Interaction USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">multiple_change</span><span class="p">,</span>
+                <span class="s2">"Change from base USD"</span><span class="p">:</span> <span class="n">implied</span> <span class="o">-</span> <span class="n">base_eps</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T16:06:46+00:00</time>. First 3 of 3 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Case</th>
+      <th>Session</th>
+      <th>Close USD</th>
+      <th>FY+1 EPS USD</th>
+      <th>Assumed P/E</th>
+      <th>Break-even EPS USD</th>
+      <th>Implied USD</th>
+      <th>Price gap %</th>
+      <th>EPS effect USD</th>
+      <th>Multiple effect USD</th>
+      <th>Interaction USD</th>
+      <th>Change from base USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bear</td>
+      <td>2026-11-25</td>
+      <td>489.930</td>
+      <td>22.900</td>
+      <td>20</td>
+      <td>24.496</td>
+      <td>458.000</td>
+      <td>-6.517</td>
+      <td>-33.195</td>
+      <td>-121.139</td>
+      <td>6.639</td>
+      <td>-147.695</td>
+    </tr>
+    <tr>
+      <td>Base</td>
+      <td>2026-11-25</td>
+      <td>489.930</td>
+      <td>24.228</td>
+      <td>25</td>
+      <td>19.597</td>
+      <td>605.695</td>
+      <td>23.629</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>Bull</td>
+      <td>2026-11-25</td>
+      <td>489.930</td>
+      <td>25.850</td>
+      <td>30</td>
+      <td>16.331</td>
+      <td>775.500</td>
+      <td>58.288</td>
+      <td>40.555</td>
+      <td>121.139</td>
+      <td>8.111</td>
+      <td>169.805</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 2.</b> The Base case needs $19.597 in earnings per share at 25 times just to support $489.930. Applying that multiple to $24.228 implies $605.695, a 23.629% difference. Monitor both inputs: even if the EPS estimate holds up, a lower multiple can erase the apparent upside.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/42_price_scenarios.py">42_price_scenarios.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>42_price_scenarios.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125
+126
+127
+128
+129
+130
+131
+132</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">equity_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">positive_amount</span><span class="p">,</span> <span class="n">snapshot</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"get_earnings_estimate + scenario P/E"</span><span class="p">,</span>
+    <span class="s2">"Bear/base/bull valuation and break-even EPS"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">snapshot</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need exactly one MSFT valuation snapshot"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">expected</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Ticker"</span><span class="p">,</span> <span class="s2">"MSFT"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Horizon"</span><span class="p">,</span> <span class="s2">"+1y"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Basis"</span><span class="p">,</span> <span class="s2">"normalized USD"</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">[</span><span class="n">field</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need MSFT, FY+1 horizon and normalized USD basis"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"Session"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">frame</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lab</span><span class="o">.</span><span class="n">valid_session_dates</span><span class="p">(</span><span class="n">frame</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a valid price session in YYYY-MM-DD format"</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">close</span> <span class="o">=</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"Close"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">close</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a positive MSFT close"</span><span class="p">)</span>
+    <span class="n">base_multiple</span> <span class="o">=</span> <span class="mi">25</span>
+    <span class="n">eps_by_field</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">field</span><span class="p">:</span> <span class="n">positive_amount</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">known_eps</span> <span class="o">=</span> <span class="p">[</span><span class="n">eps</span> <span class="k">for</span> <span class="n">eps</span> <span class="ow">in</span> <span class="n">eps_by_field</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">eps</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">known_eps</span> <span class="o">!=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">known_eps</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"usable EPS must satisfy low &lt;= average &lt;= high"</span><span class="p">)</span>
+    <span class="n">base_eps</span> <span class="o">=</span> <span class="n">eps_by_field</span><span class="p">[</span><span class="s2">"avg"</span><span class="p">]</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">multiple</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"Bear"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Base"</span><span class="p">,</span> <span class="s2">"avg"</span><span class="p">,</span> <span class="n">base_multiple</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Bull"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+    <span class="p">]:</span>
+        <span class="n">eps</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
+        <span class="n">clean_eps</span> <span class="o">=</span> <span class="n">eps_by_field</span><span class="p">[</span><span class="n">field</span><span class="p">]</span>
+        <span class="n">implied</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">*</span> <span class="n">multiple</span>
+        <span class="n">eps_change</span> <span class="o">=</span> <span class="n">clean_eps</span> <span class="o">-</span> <span class="n">base_eps</span>
+        <span class="n">multiple_change</span> <span class="o">=</span> <span class="n">multiple</span> <span class="o">-</span> <span class="n">base_multiple</span>
+        <span class="n">cases</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Case"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"Session"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"Session"</span><span class="p">],</span>
+                <span class="s2">"Close USD"</span><span class="p">:</span> <span class="n">close</span><span class="p">,</span>
+                <span class="s2">"FY+1 EPS USD"</span><span class="p">:</span> <span class="n">eps</span><span class="p">,</span>
+                <span class="s2">"Assumed P/E"</span><span class="p">:</span> <span class="n">multiple</span><span class="p">,</span>
+                <span class="s2">"Break-even EPS USD"</span><span class="p">:</span> <span class="n">close</span> <span class="o">/</span> <span class="n">multiple</span><span class="p">,</span>
+                <span class="s2">"Implied USD"</span><span class="p">:</span> <span class="n">implied</span><span class="p">,</span>
+                <span class="s2">"Price gap %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">implied</span> <span class="o">/</span> <span class="n">close</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="s2">"EPS effect USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+                <span class="s2">"Multiple effect USD"</span><span class="p">:</span> <span class="n">multiple_change</span> <span class="o">*</span> <span class="n">base_eps</span><span class="p">,</span>
+                <span class="s2">"Interaction USD"</span><span class="p">:</span> <span class="n">eps_change</span> <span class="o">*</span> <span class="n">multiple_change</span><span class="p">,</span>
+                <span class="s2">"Change from base USD"</span><span class="p">:</span> <span class="n">implied</span> <span class="o">-</span> <span class="n">base_eps</span> <span class="o">*</span> <span class="n">base_multiple</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">cases</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">joint_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Change the joint state probabilities while holding both marginals fixed."""</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="mi">125</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"EPS USD"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span>
+            <span class="s2">"P/E"</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
+            <span class="s2">"Move together"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
+            <span class="s2">"Move oppositely"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"Independent"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"EPS USD"</span><span class="p">]</span>
+    <span class="n">multiple</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="s2">"P/E"</span><span class="p">]</span>
+    <span class="n">implied</span> <span class="o">=</span> <span class="n">eps</span> <span class="o">*</span> <span class="n">multiple</span>
+    <span class="n">states</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Implied USD"</span><span class="p">,</span> <span class="n">implied</span><span class="p">)</span>
+
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Move together"</span><span class="p">,</span> <span class="s2">"Move oppositely"</span><span class="p">,</span> <span class="s2">"Independent"</span><span class="p">):</span>
+        <span class="n">weight</span> <span class="o">=</span> <span class="n">states</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>
+        <span class="n">mean_eps</span><span class="p">,</span> <span class="n">mean_multiple</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">eps</span><span class="p">,</span> <span class="n">weight</span> <span class="o">@</span> <span class="n">multiple</span>
+        <span class="n">product</span> <span class="o">=</span> <span class="n">mean_eps</span> <span class="o">*</span> <span class="n">mean_multiple</span>
+        <span class="n">covariance</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">@</span> <span class="p">((</span><span class="n">eps</span> <span class="o">-</span> <span class="n">mean_eps</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">multiple</span> <span class="o">-</span> <span class="n">mean_multiple</span><span class="p">))</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">mean_eps</span><span class="p">,</span>
+                <span class="n">mean_multiple</span><span class="p">,</span>
+                <span class="n">product</span><span class="p">,</span>
+                <span class="n">covariance</span><span class="p">,</span>
+                <span class="n">weight</span> <span class="o">@</span> <span class="n">implied</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">weight</span><span class="p">[</span><span class="n">implied</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">price</span><span class="p">)]</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Pairing"</span><span class="p">,</span>
+            <span class="s2">"Mean EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Mean P/E"</span><span class="p">,</span>
+            <span class="s2">"Product of means USD"</span><span class="p">,</span>
+            <span class="s2">"Covariance USD"</span><span class="p">,</span>
+            <span class="s2">"Weighted price USD"</span><span class="p">,</span>
+            <span class="s2">"Below close %"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">states</span><span class="p">,</span> <span class="n">summary</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--joint-case"</span><span class="p">]:</span>
+        <span class="n">states</span><span class="p">,</span> <span class="n">summary</span> <span class="o">=</span> <span class="n">joint_case</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: given joint probabilities; reference close 125 USD."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">states</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Reconcile each scenario&#x27;s distance from base into an EPS effect, a multiple effect,
+and their interaction. Why do the two isolated changes not always add up?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>The multiples are teaching assumptions, not analyst targets. The cases have no assigned probabilities or holding period; price gaps exclude dividends and costs and are not expected returns.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/41_peer_valuation.html">← Compare MSFT valuation with two peers</a><a class="" href="../lessons/43_payout_funding.html">Next: Test whether cash flow covers payouts and repurchases →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

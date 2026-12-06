@@ -48,8 +48,8 @@ def validate_panel(frame):
         raise ValueError("need exactly one instrument per registered sector")
     # Use the original SPY replay's observed market dates, not weekdays or a filled grid.
     spy, _, mode = lab.unpack_sample(
-        (lab.ROOT / "samples/112_ridge_cost_hurdle.json").read_bytes(),
-        "112_ridge_cost_hurdle",
+        (lab.ROOT / "samples/138_ridge_cost_hurdle.json").read_bytes(),
+        "138_ridge_cost_hurdle",
         lab.YAHOO,
     )
     if mode == lab.PROVIDER:

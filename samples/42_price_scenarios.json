@@ -1,0 +1,28 @@
+{
+  "captured_utc": "2026-11-27T16:06:46+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "42_price_scenarios",
+  "columns": [
+    "Ticker",
+    "Session",
+    "Close",
+    "Horizon",
+    "Basis",
+    "low",
+    "avg",
+    "high"
+  ],
+  "rows": [
+    [
+      "MSFT",
+      "2026-11-25",
+      489.92999267578125,
+      "+1y",
+      "normalized USD",
+      22.9,
+      24.22781,
+      25.85
+    ]
+  ]
+}

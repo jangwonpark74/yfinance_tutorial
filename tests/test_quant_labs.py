@@ -5,13 +5,12 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
-
-from test_course import EXAMPLES, load
 import quant_input as q
+from test_course import EXAMPLES, load, original_example
 
 
 def lesson(n):
-    return load(next(EXAMPLES.glob(f"{n}_*.py")))
+    return load(original_example(n))
 
 
 def panel(values):
@@ -25,18 +24,23 @@ class QuantLabs(unittest.TestCase):
         lab = lesson(50)
         marks, eligible = lab.window_case()
         coverage, standalone, matched = lab.window_audit(marks, eligible, 2020)
-        self.assertEqual(coverage, {"Strategy": (2019, 2020), "Benchmark": (2022, 2022)})
+        self.assertEqual(
+            coverage, {"Strategy": (2019, 2020), "Benchmark": (2022, 2022)}
+        )
         self.assertAlmostEqual(standalone["Strategy"]["total %"]["Strategy"], 52.7696)
         self.assertGreater(standalone["Strategy"]["CAGR %"]["Strategy"], 8)
-        self.assertEqual((matched["base"], matched["first return through"], matched["through"]),
-                         (2022, 2023, 2024))
+        self.assertEqual(
+            (matched["base"], matched["first return through"], matched["through"]),
+            (2022, 2023, 2024),
+        )
         np.testing.assert_allclose(matched["rebased"].iloc[0], [100, 100])
         np.testing.assert_allclose(matched["total %"], [6.09, 16.64])
         np.testing.assert_allclose(matched["CAGR %"], [3, 8])
         marks.loc[2020, "Strategy"] = 10
         self.assertEqual(lab.window_audit(marks, eligible, 2023)[0], coverage)
-        pd.testing.assert_frame_equal(lab.window_audit(marks, eligible, 2020)[2]["rebased"],
-                                      matched["rebased"])
+        pd.testing.assert_frame_equal(
+            lab.window_audit(marks, eligible, 2020)[2]["rebased"], matched["rebased"]
+        )
         self.assertIsNone(lab.window_audit(marks, eligible, 2024)[2])
         self.assertIsNone(lab.window_audit(marks.drop(index=2023), eligible, 2020)[2])
 
@@ -53,10 +57,16 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "whole calendar years"):
             run.window_audit(marks, {**eligible, "Strategy": 2020.5}, 2020)
         with self.assertRaisesRegex(ValueError, "one valuation per year"):
-            run.window_audit(marks.set_axis([2019, 2020, 2021, 2022, 2023, 2023.0]), eligible, 2020)
-        normalized = run.window_audit(marks.set_axis(marks.index.astype(float)), eligible, 2020)[2]
+            run.window_audit(
+                marks.set_axis([2019, 2020, 2021, 2022, 2023, 2023.0]), eligible, 2020
+            )
+        normalized = run.window_audit(
+            marks.set_axis(marks.index.astype(float)), eligible, 2020
+        )[2]
         regular = run.window_audit(marks, eligible, 2020)[2]
-        pd.testing.assert_frame_equal(normalized["rebased"], regular["rebased"], check_exact=True)
+        pd.testing.assert_frame_equal(
+            normalized["rebased"], regular["rebased"], check_exact=True
+        )
 
     def test_selloff_requires_an_actual_loss_even_with_a_positive_threshold(self):
         moves = [0.01] * 60 + [0.005, 0.0, -0.02] + [0.01] * 6
@@ -75,9 +85,15 @@ class QuantLabs(unittest.TestCase):
         rising = [0.01] * 60 + [0.005, 0.0, 0.005] + [0.01] * 6
         no_selloff["SPY"] = 100 * np.r_[1, np.cumprod(1 + np.array(rising))]
         audit = run(no_selloff).iloc[0]
-        self.assertEqual(audit[["Completed triggers", "Retained after spacing", "Incomplete triggers"]].tolist(),
-                         [0, 0, 0])
-        self.assertTrue(audit[["Event", "Entry", "Exit", "Trigger %", "Forward %"]].isna().all())
+        self.assertEqual(
+            audit[
+                ["Completed triggers", "Retained after spacing", "Incomplete triggers"]
+            ].tolist(),
+            [0, 0, 0],
+        )
+        self.assertTrue(
+            audit[["Event", "Entry", "Exit", "Trigger %", "Forward %"]].isna().all()
+        )
         pending = run(frame.iloc[:64]).iloc[0]
         self.assertEqual(pending["Completed triggers"], 0)
         self.assertEqual(pending["Incomplete triggers"], 1)
@@ -94,9 +110,13 @@ class QuantLabs(unittest.TestCase):
         tape = lab.canary_fixture()
         result = lab.canary_gate(tape, "2024-12")
         months, rows, original, alternate = result
-        self.assertEqual(months, ["2024-12", "2024-11", "2024-09", "2024-06", "2023-12"])
+        self.assertEqual(
+            months, ["2024-12", "2024-11", "2024-09", "2024-06", "2023-12"]
+        )
         self.assertEqual((original, alternate), ("Defensive", "Offensive"))
-        self.assertEqual(rows[0], ("A", Fraction(-17, 1900), Fraction(1883, 100), Fraction(1, 500)))
+        self.assertEqual(
+            rows[0], ("A", Fraction(-17, 1900), Fraction(1883, 100), Fraction(1, 500))
+        )
         self.assertTrue(all((r[1] > 0) == (r[2] > 19) for r in rows))
         tape["A"]["2025-01"] = 10000
         self.assertEqual(lab.canary_gate(tape, "2024-12"), result)
@@ -115,8 +135,9 @@ class QuantLabs(unittest.TestCase):
         for tape, expected in ((a, "target first"), (b, "stop first")):
             bars = tuple(map(lab.ohlc, (tape, follow)))
             self.assertEqual(lab.first_touch(bars, 98, 102, 2), ("ambiguous", 1))
-            self.assertEqual(lab.first_touch((tape, follow), 98, 102, 2, ordered=True),
-                             (expected, 1))
+            self.assertEqual(
+                lab.first_touch((tape, follow), 98, 102, 2, ordered=True), (expected, 1)
+            )
         quiet = (100, 101, 99, 100)
         self.assertEqual(lab.first_touch((quiet,), 98, 102, 2), ("pending", None))
         self.assertEqual(lab.first_touch((quiet, quiet), 98, 102, 2), ("expired", 2))
@@ -129,29 +150,38 @@ class QuantLabs(unittest.TestCase):
     def test_first_touch_cannot_infer_no_crossing_from_missing_prices(self):
         run = lesson(93).first_touch
         quiet = (100, 101, 99, 100)
-        for incomplete in ((100, np.nan, 99, 100), (100, pd.NA, 97, 100),
-                           (100, 101, 99, 102)):
+        for incomplete in (
+            (100, np.nan, 99, 100),
+            (100, pd.NA, 97, 100),
+            (100, 101, 99, 102),
+        ):
             with self.subTest(incomplete=incomplete):
-                with self.assertRaisesRegex(ValueError, "bar 1: need complete, consistent OHLC"):
+                with self.assertRaisesRegex(
+                    ValueError, "bar 1: need complete, consistent OHLC"
+                ):
                     run((incomplete,), 98, 102, 1)
                 self.assertEqual(run((quiet, incomplete), 98, 102, 1), ("expired", 1))
                 with self.assertRaisesRegex(ValueError, "bar 2:"):
                     run((quiet, incomplete), 98, 102, 2)
 
         hit = (100, 102, 99, 100)
-        self.assertEqual(run((hit, (100, np.nan, 99, 100)), 98, 102, 2),
-                         ("target first", 1))
+        self.assertEqual(
+            run((hit, (100, np.nan, 99, 100)), 98, 102, 2), ("target first", 1)
+        )
         with self.assertRaisesRegex(ValueError, "bar 1: invalid ordered price"):
             run(((100, np.nan, 103),), 98, 102, 1, ordered=True)
         with self.assertRaisesRegex(ValueError, "bar 1: no ordered observations"):
             run(((),), 98, 102, 1, ordered=True)
-        self.assertEqual(run(((100, 103, np.nan),), 98, 102, 1, ordered=True),
-                         ("target first", 1))
+        self.assertEqual(
+            run(((100, 103, np.nan),), 98, 102, 1, ordered=True), ("target first", 1)
+        )
 
-    def test_shock_cannot_change_prior_zscore_baseline_but_changes_self_included_scale(self):
-        prior = np.tile([1/16, -1/16], 10)
+    def test_shock_cannot_change_prior_zscore_baseline_but_changes_self_included_scale(
+        self,
+    ):
+        prior = np.tile([1 / 16, -1 / 16], 10)
         cases = []
-        for move in (-1/16, -1/2):
+        for move in (-1 / 16, -1 / 2):
             prices = 100 * np.r_[1, np.cumprod(1 + np.r_[prior, move])]
             frame = panel({"SPY": prices})
             rows = lesson(83).explore(frame.iloc[::-1])
@@ -164,9 +194,11 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(shock["Prior reference end"], frame.iloc[-2]["Date"])
         self.assertAlmostEqual(shock["Prior mean %"], 0)
         self.assertAlmostEqual(shock["Z score"], -8 * np.sqrt(19 / 20))
-        inclusive = np.r_[prior[1:], -1/2]
-        self.assertAlmostEqual(shock["Self-included z score"],
-                               (-1/2 - inclusive.mean()) / inclusive.std(ddof=1))
+        inclusive = np.r_[prior[1:], -1 / 2]
+        self.assertAlmostEqual(
+            shock["Self-included z score"],
+            (-1 / 2 - inclusive.mean()) / inclusive.std(ddof=1),
+        )
         self.assertLess(abs(shock["Self-included z score"]), abs(shock["Z score"]))
 
         flat = panel({"SPY": [100.0] * 21 + [50.0]})
@@ -175,7 +207,9 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(last["Z score"]))
         self.assertAlmostEqual(last["Self-included z score"], -19 / np.sqrt(20))
 
-    def test_forecast_holdout_keeps_training_benchmark_when_centered_r2_is_undefined(self):
+    def test_forecast_holdout_keeps_training_benchmark_when_centered_r2_is_undefined(
+        self,
+    ):
         prices = [100, 125] * 5 + [125 * 2.0**i for i in range(1, 9)]
         sample = panel({"SPY": prices})
         rows = lesson(91).explore(sample.iloc[::-1]).set_index("Split")
@@ -188,7 +222,9 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(holdout["Baseline RMSE bp"], 9750)
         self.assertLess(holdout["Relative R2"], 0)
         self.assertTrue(pd.isna(holdout["Hindsight-centered R2"]))
-        self.assertAlmostEqual(rows.at["Train", "Relative R2"], rows.at["Train", "Hindsight-centered R2"])
+        self.assertAlmostEqual(
+            rows.at["Train", "Relative R2"], rows.at["Train", "Hindsight-centered R2"]
+        )
 
     def test_forecast_holdout_does_not_turn_mean_roundoff_into_explained_variance(self):
         run = lesson(91).explore
@@ -219,25 +255,36 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(past_only["In-fit leverage"]))
         self.assertAlmostEqual(hindsight["Actual minus prediction bp"], 600 / 251)
         self.assertAlmostEqual(hindsight["In-fit leverage"], 245 / 251)
-        self.assertAlmostEqual(hindsight["Deletion error bp"], past_only["Actual minus prediction bp"])
+        self.assertAlmostEqual(
+            hindsight["Deletion error bp"], past_only["Actual minus prediction bp"]
+        )
 
     def test_factor_attribution_changes_with_basis_but_fitted_returns_do_not(self):
-        market = np.array([1, 1, 1, 1, -1, -1, -1, -1]) / 32 + 1/64
-        bonds = np.array([1, 1, -1, -1] * 2) / 32 + 1/128
+        market = np.array([1, 1, 1, 1, -1, -1, -1, -1]) / 32 + 1 / 64
+        bonds = np.array([1, 1, -1, -1] * 2) / 32 + 1 / 128
         gold = np.array([1, -1] * 4) / 64
-        asset = 1/128 + 1.25 * market + 0.75 * bonds - 0.5 * gold
-        frame = panel({ticker: 100 * np.r_[1, np.cumprod(1 + moves)]
-                       for ticker, moves in zip(("SPY", "TLT", "GLD", "QQQ"),
-                                                (market, bonds, gold, asset))})
+        asset = 1 / 128 + 1.25 * market + 0.75 * bonds - 0.5 * gold
+        frame = panel(
+            {
+                ticker: 100 * np.r_[1, np.cumprod(1 + moves)]
+                for ticker, moves in zip(
+                    ("SPY", "TLT", "GLD", "QQQ"), (market, bonds, gold, asset)
+                )
+            }
+        )
         run = lesson(90).explore
         rows = run(frame.iloc[::-1]).set_index("Term")
-        np.testing.assert_allclose(rows["Coefficient"], [1/128, 1.25, 0.75, -0.5])
-        np.testing.assert_allclose(rows["Alternate coefficient"], [1/128, 1.25, 2.0, -0.5])
+        np.testing.assert_allclose(rows["Coefficient"], [1 / 128, 1.25, 0.75, -0.5])
+        np.testing.assert_allclose(
+            rows["Alternate coefficient"], [1 / 128, 1.25, 2.0, -0.5]
+        )
         self.assertEqual(rows.at["SPY", "Alternate term"], "SPY minus TLT")
         for name in ("Mean contribution bp", "Alternate contribution bp"):
             self.assertAlmostEqual(rows[name].sum(), 10000 * asset.mean())
-        self.assertNotAlmostEqual(rows.at["TLT", "Mean contribution bp"],
-                                  rows.at["TLT", "Alternate contribution bp"])
+        self.assertNotAlmostEqual(
+            rows.at["TLT", "Mean contribution bp"],
+            rows.at["TLT", "Alternate contribution bp"],
+        )
         self.assertAlmostEqual(rows["Max fitted difference bp"].max(), 0, places=9)
         with self.assertRaisesRegex(ValueError, "rank deficient"):
             run(frame.assign(GLD=frame.SPY))
@@ -294,7 +341,9 @@ class QuantLabs(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "every frozen asset"):
                     module.sector_audit(data)
 
-    def test_event_audit_distinguishes_spacing_exclusions_from_unfinished_outcomes(self):
+    def test_event_audit_distinguishes_spacing_exclusions_from_unfinished_outcomes(
+        self,
+    ):
         moves = np.zeros(79)
         moves[np.array([61, 62, 63, 67, 75]) - 1] = -0.125
         sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
@@ -303,15 +352,27 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows["Event"].tolist(), sample.iloc[[61, 67]].Date.tolist())
         self.assertEqual(rows["Entry"].tolist(), sample.iloc[[62, 68]].Date.tolist())
         self.assertEqual(rows["Exit"].tolist(), sample.iloc[[67, 73]].Date.tolist())
-        self.assertEqual(rows.iloc[0][["Completed triggers", "Retained after spacing",
-                                       "Excluded by spacing", "Incomplete triggers"]].tolist(),
-                         [4, 2, 2, 1])
+        self.assertEqual(
+            rows.iloc[0][
+                [
+                    "Completed triggers",
+                    "Retained after spacing",
+                    "Excluded by spacing",
+                    "Incomplete triggers",
+                ]
+            ].tolist(),
+            [4, 2, 2, 1],
+        )
         self.assertAlmostEqual(rows.iloc[0]["Forward %"], 100 * (0.875**2 - 1))
         extended = run(panel({"SPY": sample.SPY.tolist() + [sample.SPY.iloc[-1]] * 2}))
-        self.assertEqual(extended["Event"].tolist(), sample.iloc[[61, 67, 75]].Date.tolist())
+        self.assertEqual(
+            extended["Event"].tolist(), sample.iloc[[61, 67, 75]].Date.tolist()
+        )
         self.assertEqual(extended.iloc[-1]["Incomplete triggers"], 0)
 
-    def test_volatility_state_window_comparison_freezes_calibration_and_matches_dates(self):
+    def test_volatility_state_window_comparison_freezes_calibration_and_matches_dates(
+        self,
+    ):
         moves = np.array([0.0625, -0.0625] * 30 + [0.125, -0.125, 0.0, 0.0])
         sample = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
         run = lesson(88).explore
@@ -333,35 +394,51 @@ class QuantLabs(unittest.TestCase):
         levels = [110, 120, 130, 140]
         jumps = [1.8, 1.4, 1.1, 0.9]
         forward = [0.6, 0.7, 0.8, 0.9]
-        sample = panel({name: [100] * 21 + [level] + [level * gap] * 5 + [level * gap * end]
-                        for name, level, gap, end in zip("ABCD", levels, jumps, forward)})
+        sample = panel(
+            {
+                name: [100] * 21 + [level] + [level * gap] * 5 + [level * gap * end]
+                for name, level, gap, end in zip("ABCD", levels, jumps, forward)
+            }
+        )
         run = lesson(87).explore
         row = run(sample.iloc[::-1]).iloc[0]
-        self.assertEqual(row[["Signal date", "Entry", "Exit"]].tolist(),
-                         sample.iloc[[21, 22, 27]].Date.tolist())
+        self.assertEqual(
+            row[["Signal date", "Entry", "Exit"]].tolist(),
+            sample.iloc[[21, 22, 27]].Date.tolist(),
+        )
         self.assertEqual(row["Paired assets"], 4)
         self.assertAlmostEqual(row["Median forward %"], -25)
         self.assertAlmostEqual(row["Rank IC"], 1)
         self.assertAlmostEqual(row["Invalid early-start IC"], -1)
-        self.assertTrue(pd.isna(run(sample.assign(A=100, B=100, C=100, D=100)).iloc[0]["Rank IC"]))
+        self.assertTrue(
+            pd.isna(run(sample.assign(A=100, B=100, C=100, D=100)).iloc[0]["Rank IC"])
+        )
 
     def test_path_efficiency_reconciles_equal_endpoints_and_sign_reversal(self):
         from examples.practice_data import practice_frame
 
-        rows = lesson(86).explore(practice_frame(86).iloc[::-1]).set_index("Asset")
-        direct, choppy, reversed_path = [rows.loc[k] for k in ("Direct", "Choppy", "Reversed choppy")]
+        rows = lesson(86).explore(practice_frame(115).iloc[::-1]).set_index("Asset")
+        direct, choppy, reversed_path = [
+            rows.loc[k] for k in ("Direct", "Choppy", "Reversed choppy")
+        ]
         self.assertAlmostEqual(direct["Signed log move %"], choppy["Signed log move %"])
         self.assertAlmostEqual(direct["Efficiency"], 1)
         self.assertAlmostEqual(choppy["Efficiency"], 1 / 63)
         self.assertAlmostEqual(reversed_path["Efficiency"], choppy["Efficiency"])
-        self.assertAlmostEqual(reversed_path["Signed log move %"], -choppy["Signed log move %"])
-        self.assertAlmostEqual(reversed_path["Up log distance %"], choppy["Down log distance %"])
-        self.assertAlmostEqual(choppy["Canceled log distance %"], 2 * choppy["Down log distance %"])
+        self.assertAlmostEqual(
+            reversed_path["Signed log move %"], -choppy["Signed log move %"]
+        )
+        self.assertAlmostEqual(
+            reversed_path["Up log distance %"], choppy["Down log distance %"]
+        )
+        self.assertAlmostEqual(
+            choppy["Canceled log distance %"], 2 * choppy["Down log distance %"]
+        )
 
     def test_breakout_memory_survives_the_entry_flag_and_keeps_the_same_delay(self):
         from examples.practice_data import practice_frame
 
-        frame = practice_frame(85)
+        frame = practice_frame(114)
         rows = lesson(85).explore(frame.iloc[::-1])
         self.assertEqual(rows.at[20, "Prior entry high"], 100)
         self.assertEqual(rows.at[20, "Close event"], "Entry-channel break")
@@ -409,21 +486,31 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(first["Idealized signal close"], sample.iloc[50]["Date"])
         self.assertEqual(first["Delayed signal close"], sample.iloc[49]["Date"])
         self.assertEqual(first["Execution reference close"], sample.iloc[50]["Date"])
-        self.assertEqual(first[["Idealized exposure", "Delayed exposure"]].tolist(), [1, 0])
+        self.assertEqual(
+            first[["Idealized exposure", "Delayed exposure"]].tolist(), [1, 0]
+        )
         self.assertAlmostEqual(first["Idealized less delayed pp"], 10)
         self.assertAlmostEqual(first["Idealized"], 110)
         self.assertEqual(first["Delayed"], 100)
         exit_day = rows.loc[sample.iloc[53]["Date"]]
-        self.assertEqual(exit_day[["Idealized exposure", "Delayed exposure"]].tolist(), [0, 1])
-        self.assertAlmostEqual(exit_day["Idealized less delayed pp"], 100 * (1 - 90 / 99))
+        self.assertEqual(
+            exit_day[["Idealized exposure", "Delayed exposure"]].tolist(), [0, 1]
+        )
+        self.assertAlmostEqual(
+            exit_day["Idealized less delayed pp"], 100 * (1 - 90 / 99)
+        )
         self.assertEqual(rows.index.tolist(), sample.iloc[[51, 53, 54]].Date.tolist())
 
     def test_residual_momentum_requires_benchmark_variation(self):
         lab = lesson(82)
-        train = pd.DataFrame({"SPY": -1 / 3, "QQQ": np.arange(126) / 1000},
-                             index=pd.RangeIndex(126, name="Date"))
-        score = pd.DataFrame({"SPY": -1 / 3, "QQQ": np.arange(21) / 1000},
-                             index=pd.RangeIndex(126, 147, name="Date"))
+        train = pd.DataFrame(
+            {"SPY": -1 / 3, "QQQ": np.arange(126) / 1000},
+            index=pd.RangeIndex(126, name="Date"),
+        )
+        score = pd.DataFrame(
+            {"SPY": -1 / 3, "QQQ": np.arange(21) / 1000},
+            index=pd.RangeIndex(126, 147, name="Date"),
+        )
         with self.assertRaisesRegex(ValueError, "varied calibration"):
             lab.score_window(train, score)
         train["SPY"] = np.tile([-0.01, 0.01], 63)
@@ -432,7 +519,9 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(np.isfinite(visible["Residual sum pp"]).all())
         case = lab.beta_shift_case().iloc[0]
         self.assertAlmostEqual(case["Frozen beta"], 1.2)
-        self.assertAlmostEqual(case["Frozen intercept bp"], case["True score intercept bp"])
+        self.assertAlmostEqual(
+            case["Frozen intercept bp"], case["True score intercept bp"]
+        )
         self.assertAlmostEqual(case["Frozen residual sum pp"], 12.6)
         self.assertAlmostEqual(case["Invalid same-window sum pp"], 0)
 
@@ -445,7 +534,7 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(len(run(train, score)), 21)
         for offset in (124, 125):
             with self.assertRaisesRegex(ValueError, "before the first scoring return"):
-                run(train, tape.iloc[offset:offset+21])
+                run(train, tape.iloc[offset : offset + 21])
         with self.assertRaisesRegex(ValueError, "chronological order"):
             run(train, score.iloc[::-1])
         with self.assertRaisesRegex(ValueError, "exactly 21"):
@@ -455,8 +544,12 @@ class QuantLabs(unittest.TestCase):
         market = np.array([0.0625, -0.0625] * 74)[:147]
         asset = 1 / 128 + 1.5 * market
         asset[126:] += 1 / 32
-        sample = panel({name: 100 * np.r_[1, np.cumprod(1 + moves)]
-                        for name, moves in {"SPY": market, "QQQ": asset}.items()})
+        sample = panel(
+            {
+                name: 100 * np.r_[1, np.cumprod(1 + moves)]
+                for name, moves in {"SPY": market, "QQQ": asset}.items()
+            }
+        )
         run = lesson(82).explore
         rows = run(sample.iloc[::-1])
         self.assertEqual(len(rows), 21)
@@ -469,35 +562,56 @@ class QuantLabs(unittest.TestCase):
         changed.loc[147, "QQQ"] *= 1.25
         edited_rows = run(changed)
         pd.testing.assert_series_equal(rows["Frozen beta"], edited_rows["Frozen beta"])
-        pd.testing.assert_series_equal(rows["Residual sum pp"].iloc[:-1],
-                                       edited_rows["Residual sum pp"].iloc[:-1])
+        pd.testing.assert_series_equal(
+            rows["Residual sum pp"].iloc[:-1], edited_rows["Residual sum pp"].iloc[:-1]
+        )
 
-    def test_skip_month_rank_change_uses_the_same_base_and_compounds_excluded_returns(self):
-        sample = panel({"A": [100] * 231 + [120] * 21 + [108],
-                        "B": [100] * 231 + [110] * 21 + [121],
-                        "Tie B": [200] * 231 + [220] * 21 + [242]})
+    def test_skip_month_rank_change_uses_the_same_base_and_compounds_excluded_returns(
+        self,
+    ):
+        sample = panel(
+            {
+                "A": [100] * 231 + [120] * 21 + [108],
+                "B": [100] * 231 + [110] * 21 + [121],
+                "Tie B": [200] * 231 + [220] * 21 + [242],
+            }
+        )
         run = lesson(81).explore
         rows = run(sample.iloc[::-1]).set_index("Asset")
         a = rows.loc["A"]
-        self.assertEqual(a[["Start close", "Skip through", "As of"]].tolist(),
-                         sample.iloc[[0, 231, 252]].Date.tolist())
+        self.assertEqual(
+            a[["Start close", "Skip through", "As of"]].tolist(),
+            sample.iloc[[0, 231, 252]].Date.tolist(),
+        )
         self.assertAlmostEqual(a["Full year %"], 8)
         self.assertAlmostEqual(a["Skip month %"], 20)
         self.assertAlmostEqual(a["Latest 21 intervals %"], -10)
-        self.assertEqual(a[["Full rank", "Skip rank", "Rank improvement from skip"]].tolist(), [3, 1, 2])
+        self.assertEqual(
+            a[["Full rank", "Skip rank", "Rank improvement from skip"]].tolist(),
+            [3, 1, 2],
+        )
         self.assertEqual(rows.at["B", "Full rank"], 1.5)
         self.assertEqual(rows.at["Tie B", "Skip rank"], 2.5)
-        np.testing.assert_allclose(1 + rows["Full year %"] / 100,
-                                   (1 + rows["Skip month %"] / 100) * (1 + rows["Latest 21 intervals %"] / 100))
-        changed = run(sample.assign(A=sample.A.mask(sample.index >= 232, 150))).set_index("Asset")
+        np.testing.assert_allclose(
+            1 + rows["Full year %"] / 100,
+            (1 + rows["Skip month %"] / 100)
+            * (1 + rows["Latest 21 intervals %"] / 100),
+        )
+        changed = run(
+            sample.assign(A=sample.A.mask(sample.index >= 232, 150))
+        ).set_index("Asset")
         pd.testing.assert_series_equal(rows["Skip rank"], changed["Skip rank"])
         self.assertEqual(changed.at["A", "Full rank"], 1)
 
     def test_diversification_stress_changes_only_cross_asset_correlation(self):
         a = np.array([0.0625, 0.0625, -0.0625, -0.0625])
         b = np.array([0.0625, -0.0625, 0.0625, -0.0625])
-        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + moves)]
-                       for name, moves in {"SPY": a, "TLT": b}.items()})
+        frame = panel(
+            {
+                name: 100 * np.r_[1, np.cumprod(1 + moves)]
+                for name, moves in {"SPY": a, "TLT": b}.items()
+            }
+        )
         run = lesson(75).explore
         rows = run(frame.iloc[::-1]).set_index("SPY weight %")
         mid = rows.loc[50]
@@ -505,7 +619,9 @@ class QuantLabs(unittest.TestCase):
         standalone = 100 * np.sqrt(252) * a.std(ddof=1)
         self.assertAlmostEqual(mid["Vol %"], standalone / np.sqrt(2))
         self.assertAlmostEqual(mid["Vol at +1 correlation %"], standalone)
-        self.assertAlmostEqual(mid["Vol increase pp"], standalone * (1 - 1 / np.sqrt(2)))
+        self.assertAlmostEqual(
+            mid["Vol increase pp"], standalone * (1 - 1 / np.sqrt(2))
+        )
         self.assertEqual(mid["Ratio at +1 correlation"], 1)
         np.testing.assert_allclose(rows.loc[[0, 100], "Vol increase pp"], 0, atol=1e-12)
         flat = run(frame.assign(SPY=100.0, TLT=100.0))
@@ -526,7 +642,9 @@ class QuantLabs(unittest.TestCase):
             self.assertAlmostEqual(rows[name].sum(), 100)
         for name in ("Drift pp", "Tilted drift pp", "Tilt vs equal at end pp"):
             self.assertAlmostEqual(rows[name].sum(), 0)
-        pd.testing.assert_frame_equal(run(frame.assign(TLT=frame.TLT * 20)).set_index("Asset"), rows)
+        pd.testing.assert_frame_equal(
+            run(frame.assign(TLT=frame.TLT * 20)).set_index("Asset"), rows
+        )
 
     def test_bootstrap_withholds_large_blocks_without_removing_observed_mean(self):
         moves = np.array([0.0625, -0.0625] * 10)
@@ -546,8 +664,13 @@ class QuantLabs(unittest.TestCase):
 
     def test_second_moment_distinguishes_down_day_size_and_frequency(self):
         moves = np.array([0.0625, 0.0625, -0.125, 0])
-        sample = panel({"Mixed": 100 * np.r_[1, np.cumprod(1 + moves)],
-                        "Only up": [100, 101, 102, 103, 104], "Flat": 100.0})
+        sample = panel(
+            {
+                "Mixed": 100 * np.r_[1, np.cumprod(1 + moves)],
+                "Only up": [100, 101, 102, 103, 104],
+                "Flat": 100.0,
+            }
+        )
         rows = lesson(64).explore(sample.iloc[::-1]).set_index("Asset")
         mixed = rows.loc["Mixed"]
         self.assertAlmostEqual(mixed["Down days %"], 25)
@@ -556,8 +679,8 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(mixed["Down share %"], 200 / 3)
         self.assertAlmostEqual(mixed["Down share vs frequency pp"], 200 / 3 - 25)
         self.assertAlmostEqual(mixed["Down day RMS %"], 12.5)
-        down = mixed["Down days %"] * mixed["Down day RMS %"]**2
-        up = mixed["Up days %"] * mixed["Up day RMS %"]**2
+        down = mixed["Down days %"] * mixed["Down day RMS %"] ** 2
+        up = mixed["Up days %"] * mixed["Up day RMS %"] ** 2
         self.assertAlmostEqual(mixed["Down share %"], 100 * down / (down + up))
         self.assertEqual(rows.at["Only up", "Down share %"], 0)
         self.assertTrue(pd.isna(rows.at["Only up", "Down day RMS %"]))
@@ -566,7 +689,9 @@ class QuantLabs(unittest.TestCase):
 
     def test_robust_scale_stress_replaces_one_return_without_adding_days(self):
         moves = np.array([-0.0625, 0.0625, 0, 0, 0, 0.0625, -0.0625])
-        sample = panel({"Variable": 100 * np.r_[1, np.cumprod(1 + moves)], "Flat": 100.0})
+        sample = panel(
+            {"Variable": 100 * np.r_[1, np.cumprod(1 + moves)], "Flat": 100.0}
+        )
         rows = lesson(63).explore(sample.iloc[::-1]).set_index("Asset")
         row = rows.loc["Variable"]
         self.assertEqual(row["Observations"], len(moves))
@@ -585,9 +710,14 @@ class QuantLabs(unittest.TestCase):
         rows = lesson(84).delay_case()
         self.assertEqual(rows["Idealized exposure"].tolist(), [1, 1, 0])
         self.assertEqual(rows["Delayed exposure"].tolist(), [0, 1, 1])
-        self.assertEqual(list(zip(rows["Date"], rows["Execution reference close"])),
-                         [("2026-01-09", "2026-01-08"), ("2026-01-12", "2026-01-09"),
-                          ("2026-01-13", "2026-01-12")])
+        self.assertEqual(
+            list(zip(rows["Date"], rows["Execution reference close"])),
+            [
+                ("2026-01-09", "2026-01-08"),
+                ("2026-01-12", "2026-01-09"),
+                ("2026-01-13", "2026-01-12"),
+            ],
+        )
         np.testing.assert_allclose(rows["Idealized less delayed pp"], [10, 0, 100 / 11])
         self.assertAlmostEqual(rows.at[2, "Idealized"], 90)
         self.assertAlmostEqual(rows.at[2, "Delayed"], 9000 / 121)
@@ -605,10 +735,14 @@ class QuantLabs(unittest.TestCase):
 
     def test_multi_interval_selloff_can_cross_disjoint_block_boundary(self):
         rows = lesson(56).boundary_case()
-        self.assertEqual(list(zip(rows["Start close"], rows["End close"])),
-                         [(i, i + 5) for i in range(6)])
+        self.assertEqual(
+            list(zip(rows["Start close"], rows["End close"])),
+            [(i, i + 5) for i in range(6)],
+        )
         col = "Five-interval return %"
-        np.testing.assert_allclose(rows.loc[rows["Disjoint from close 0"], col], [-19, -10])
+        np.testing.assert_allclose(
+            rows.loc[rows["Disjoint from close 0"], col], [-19, -10]
+        )
         worst = rows.loc[np.isclose(rows[col], rows[col].min())]
         self.assertEqual(worst["Start close"].tolist(), [1, 2, 3])
         np.testing.assert_allclose(worst[col], 100 * (0.9**3 - 1))
@@ -618,7 +752,9 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows["As of"].tolist(), ["2026-01-12"] * 2)
         self.assertEqual(rows["Current spell"].tolist(), [0, 5])
         self.assertEqual(rows["Longest recovered spell"].tolist(), [1, 0])
-        self.assertEqual(rows.at["Window only", "Longest recovered spell end"], "2026-01-12")
+        self.assertEqual(
+            rows.at["Window only", "Longest recovered spell end"], "2026-01-12"
+        )
         full = rows.loc["Including prior marks"]
         self.assertTrue(pd.isna(full["Longest recovered spell end"]))
         self.assertEqual(full["Current peak date"], "2026-01-05")
@@ -641,15 +777,16 @@ class QuantLabs(unittest.TestCase):
         scale = np.sqrt(252)
         np.testing.assert_allclose(rows["MAD vol %"], 1.4826 * scale)
         self.assertAlmostEqual(rows.at["Base", "Sample vol %"], scale * np.sqrt(2))
-        self.assertAlmostEqual(rows.at["Deeper loss", "Sample vol %"], scale * np.sqrt(1462 / 42))
+        self.assertAlmostEqual(
+            rows.at["Deeper loss", "Sample vol %"], scale * np.sqrt(1462 / 42)
+        )
 
     def test_hac_same_return_distribution_can_widen_or_narrow_uncertainty(self):
         rows = lesson(66).ordering_case()
         np.testing.assert_allclose(rows["Mean bp"], [0, 0], atol=1e-12)
         np.testing.assert_allclose(rows["IID SE bp"], [100 / np.sqrt(12)] * 2)
         # The 11 adjacent products sum to 9 or -11 in units of a squared 1% move.
-        np.testing.assert_allclose(rows["HAC 1-lag SE bp"],
-                                   100 * np.sqrt([21, 1]) / 12)
+        np.testing.assert_allclose(rows["HAC 1-lag SE bp"], 100 * np.sqrt([21, 1]) / 12)
 
     def test_hac_bandwidth_changes_uncertainty_without_changing_the_mean(self):
         moves = np.array([0.0625, -0.0625] * 6)
@@ -675,12 +812,16 @@ class QuantLabs(unittest.TestCase):
         sample = practice_frame(65)
         rows = lesson(65).explore(sample.iloc[::-1]).set_index("Asset")
         separate, clustered = rows.loc["Separate moves"], rows.loc["Adjacent moves"]
-        self.assertAlmostEqual(separate["Quadratic"], 3 * np.log(2)**2)
+        self.assertAlmostEqual(separate["Quadratic"], 3 * np.log(2) ** 2)
         self.assertAlmostEqual(clustered["Quadratic"], separate["Quadratic"])
         self.assertEqual(separate["Bipower"], 0)
         self.assertEqual(separate["Positive gap share %"], 100)
-        self.assertAlmostEqual(clustered["Bipower"] / clustered["Quadratic"], 7 * np.pi / 18)
-        self.assertAlmostEqual(clustered["Signed gap share %"], 100 * (1 - 7 * np.pi / 18))
+        self.assertAlmostEqual(
+            clustered["Bipower"] / clustered["Quadratic"], 7 * np.pi / 18
+        )
+        self.assertAlmostEqual(
+            clustered["Signed gap share %"], 100 * (1 - 7 * np.pi / 18)
+        )
         self.assertEqual(clustered["Positive gap share %"], 0)
         self.assertEqual(clustered["Adjacent pairs"], 6)
         self.assertTrue(pd.isna(rows.loc["Flat", "Signed gap share %"]))
@@ -696,11 +837,15 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(complete["Bipower"], 0)
         self.assertEqual(complete["Signed gap share %"], 100)
         self.assertAlmostEqual(observed["Signed gap share %"], 100 * (1 - np.pi / 2))
-        self.assertEqual((complete["Adjacent pairs"], observed["Adjacent pairs"]), (2, 1))
+        self.assertEqual(
+            (complete["Adjacent pairs"], observed["Adjacent pairs"]), (2, 1)
+        )
         with self.assertRaisesRegex(ValueError, "1 missing: 2024-01-03"):
             run(missing, expected_sessions=dates)
 
-    def test_square_root_impact_changes_net_edge_without_changing_fill_assumptions(self):
+    def test_square_root_impact_changes_net_edge_without_changing_fill_assumptions(
+        self,
+    ):
         rows = lesson(135).size_impact_case().set_index("Case")
         np.testing.assert_allclose(rows["Order USD"], [10000, 22500, 40000])
         np.testing.assert_allclose(rows["Impact bp"], [10, 15, 20])
@@ -715,23 +860,31 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows["Pairs"].tolist(), [3, 3, 0, 6])
         np.testing.assert_allclose(rows.loc[["Down", "Up", "All"], "Beta"], [1, 1, -2])
         np.testing.assert_allclose(rows.loc[["Down", "Up"], "QQQ mean %"], [5, -5])
-        np.testing.assert_allclose(rows.loc[["Down", "Up"], "Mean return ratio"], [-2.5, -2.5])
+        np.testing.assert_allclose(
+            rows.loc[["Down", "Up"], "Mean return ratio"], [-2.5, -2.5]
+        )
 
     def test_downside_deviation_uses_one_complete_session_sample(self):
         run = lesson(54).downside_stats
-        frame = pd.DataFrame({"A": [-.02, .03, 0.], "B": [-.02, .03, 0.]})
+        frame = pd.DataFrame({"A": [-0.02, 0.03, 0.0], "B": [-0.02, 0.03, 0.0]})
         for bad in (np.nan, pd.NA, np.inf):
             invalid = frame.astype("Float64")
             invalid.at[2, "A"] = bad
-            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "complete finite return panel"):
+            with (
+                self.subTest(bad=bad),
+                self.assertRaisesRegex(ValueError, "complete finite return panel"),
+            ):
                 run(invalid, 0)
         _, down, ratio = run(frame, 0)
-        np.testing.assert_allclose(down, [.02 * np.sqrt(252 / 3)] * 2)
+        np.testing.assert_allclose(down, [0.02 * np.sqrt(252 / 3)] * 2)
         self.assertEqual(ratio.iloc[0], ratio.iloc[1])
         for hurdle in (-1, -1.01, np.nan, np.inf):
-            with self.subTest(hurdle=hurdle), self.assertRaisesRegex(ValueError, "annual hurdle"):
+            with (
+                self.subTest(hurdle=hurdle),
+                self.assertRaisesRegex(ValueError, "annual hurdle"),
+            ):
                 run(frame, hurdle)
-        self.assertLess(run(frame, -.05)[0], 0)
+        self.assertLess(run(frame, -0.05)[0], 0)
 
     def test_downside_deviation_retains_shortfall_frequency_in_denominator(self):
         rows = load(next(EXAMPLES.glob("54_*.py"))).frequency_case()
@@ -740,17 +893,22 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Shortfall-only RMS %"], [4, 3])
         np.testing.assert_allclose(rows["All-session downside %"], np.sqrt([2, 4.5]))
         np.testing.assert_allclose(rows["Worst session %"], [-4, -3])
-        np.testing.assert_allclose(rows["Annualized Sortino (zero target)"],
-                                   np.sqrt(252 / np.array([2, 4.5])))
+        np.testing.assert_allclose(
+            rows["Annualized Sortino (zero target)"], np.sqrt(252 / np.array([2, 4.5]))
+        )
 
     def test_ewma_warmup_does_not_eliminate_seed_dependence(self):
         rows = load(next(EXAMPLES.glob("61_*.py"))).seed_case()
         self.assertEqual(rows["Observed returns"].tolist(), [20, 40, 20, 40])
         self.assertEqual(rows["Forecast for return #"].tolist(), [21, 41, 21, 41])
-        np.testing.assert_allclose(rows["First-square seed vol %"],
-                                   [5.61727179, 3.14067371, 8.27296983, 6.78416072])
-        np.testing.assert_allclose(rows["20-return mean-square seed vol %"],
-                                   [2.43926218, 1.56077734, 2.43926218, 2.07476733])
+        np.testing.assert_allclose(
+            rows["First-square seed vol %"],
+            [5.61727179, 3.14067371, 8.27296983, 6.78416072],
+        )
+        np.testing.assert_allclose(
+            rows["20-return mean-square seed vol %"],
+            [2.43926218, 1.56077734, 2.43926218, 2.07476733],
+        )
 
     def test_ewma_decay_comparison_uses_only_returns_before_the_forecast_date(self):
         moves = np.array([0.0] * 20 + [0.25, 0.0, 0.0])
@@ -762,13 +920,18 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(shock["Absolute move %"], 25)
         self.assertEqual(shock["Forecast daily %"], 0)
         self.assertEqual(shock["Slow forecast daily %"], 0)
-        for name, decay in (("Forecast daily %", 0.94), ("Slow forecast daily %", 0.98)):
+        for name, decay in (
+            ("Forecast daily %", 0.94),
+            ("Slow forecast daily %", 0.98),
+        ):
             expected = 25 * np.sqrt(1 - decay)
             self.assertAlmostEqual(rows.iloc[1][name], expected)
             self.assertAlmostEqual(rows.iloc[2][name], expected * np.sqrt(decay))
         self.assertEqual(rows.iloc[1]["Last input date"], frame.iloc[21]["Date"])
 
-    def test_monthly_sharpe_shortcut_misranks_persistent_process_by_exact_path_moments(self):
+    def test_monthly_sharpe_shortcut_misranks_persistent_process_by_exact_path_moments(
+        self,
+    ):
         from fractions import Fraction
         from itertools import product
 
@@ -778,7 +941,7 @@ class QuantLabs(unittest.TestCase):
             total_weight = first_moment = second_moment = 0
             for path in product((-1, 1), repeat=12):
                 stays = sum(a == b for a, b in zip(path, path[1:]))
-                weight = stay_numerator**stays * (4 - stay_numerator)**(11 - stays)
+                weight = stay_numerator**stays * (4 - stay_numerator) ** (11 - stays)
                 outcome = sum(path)
                 total_weight += weight
                 first_moment += weight * outcome
@@ -787,12 +950,19 @@ class QuantLabs(unittest.TestCase):
             self.assertEqual(first_moment, 0)
             variance = Fraction(second_moment, denominator)
             self.assertEqual(rows.at[name, "Variance multiplier"], float(variance))
-            self.assertAlmostEqual(rows.at[name, "12-month sum ratio"], 6 / np.sqrt(float(variance)))
+            self.assertAlmostEqual(
+                rows.at[name, "12-month sum ratio"], 6 / np.sqrt(float(variance))
+            )
         self.assertEqual(rows["Monthly Sharpe"].tolist(), [0.5, 0.5, 0.4])
         persistent, control = "Persistent", "Lower monthly ratio, independent"
-        self.assertGreater(rows.at[persistent, "Square-root-of-12 shortcut"],
-                           rows.at[control, "Square-root-of-12 shortcut"])
-        self.assertLess(rows.at[persistent, "12-month sum ratio"], rows.at[control, "12-month sum ratio"])
+        self.assertGreater(
+            rows.at[persistent, "Square-root-of-12 shortcut"],
+            rows.at[control, "Square-root-of-12 shortcut"],
+        )
+        self.assertLess(
+            rows.at[persistent, "12-month sum ratio"],
+            rows.at[control, "12-month sum ratio"],
+        )
 
     def test_variance_ratio_uses_distinct_complete_dates_for_each_anchor(self):
         powers = np.array([1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1, 6], dtype=float)
@@ -800,7 +970,10 @@ class QuantLabs(unittest.TestCase):
         sample = panel({"Series": prices, "Flat": 100.0})
         run = lesson(60).explore
         rows = run(sample.iloc[::-1]).set_index("Asset")
-        self.assertEqual(rows.loc["Series", ["Complete blocks", "Shifted complete blocks"]].tolist(), [2, 2])
+        self.assertEqual(
+            rows.loc["Series", ["Complete blocks", "Shifted complete blocks"]].tolist(),
+            [2, 2],
+        )
         self.assertAlmostEqual(rows.at["Series", "Variance ratio"], 3.6)
         self.assertAlmostEqual(rows.at["Series", "Shifted variance ratio"], 0)
         self.assertTrue(pd.isna(rows.at["Flat", "Variance ratio"]))
@@ -814,22 +987,32 @@ class QuantLabs(unittest.TestCase):
         prices = 2.0 ** np.arange(32)
         sample = panel({"Constant growth": prices})
         rows = lesson(60).explore(sample)
-        self.assertEqual(rows.loc[0, ["Complete blocks", "Shifted complete blocks"]].tolist(), [6, 6])
-        self.assertTrue(rows[["Variance ratio", "Shifted variance ratio"]].isna().all().all())
+        self.assertEqual(
+            rows.loc[0, ["Complete blocks", "Shifted complete blocks"]].tolist(), [6, 6]
+        )
+        self.assertTrue(
+            rows[["Variance ratio", "Shifted variance ratio"]].isna().all().all()
+        )
 
-    def test_serial_dependence_separates_direction_and_magnitude_on_matching_pairs(self):
+    def test_serial_dependence_separates_direction_and_magnitude_on_matching_pairs(
+        self,
+    ):
         moves = np.array([0.0625, -0.0625] * 3 + [0.25, -0.25] * 3)
         frame = panel({"SPY": 100 * np.r_[1, np.cumprod(1 + moves)]})
         run = lesson(59).explore
         rows = run(frame.iloc[::-1]).set_index("Lag")
         self.assertEqual(rows["Pairs"].tolist(), [11, 10, 7, 2])
-        self.assertAlmostEqual(rows.at[1, "Correlation"], np.corrcoef(moves[1:], moves[:-1])[0, 1])
+        self.assertAlmostEqual(
+            rows.at[1, "Correlation"], np.corrcoef(moves[1:], moves[:-1])[0, 1]
+        )
         self.assertLess(rows.at[1, "Correlation"], 0)
         self.assertAlmostEqual(rows.at[1, "Absolute return correlation"], 5 / 6)
         self.assertTrue(pd.isna(rows.at[10, "Correlation"]))
         self.assertTrue(pd.isna(rows.at[10, "Absolute return correlation"]))
         flat = run(frame.assign(SPY=100.0))
-        self.assertTrue(flat[["Correlation", "Absolute return correlation"]].isna().all().all())
+        self.assertTrue(
+            flat[["Correlation", "Absolute return correlation"]].isna().all().all()
+        )
 
     def test_disjoint_five_interval_blocks_can_split_a_rolling_loss(self):
         sample = panel({"Asset": [100, 100, 100, 100, 100, 80, 64, 64, 64, 64, 64]})
@@ -853,14 +1036,24 @@ class QuantLabs(unittest.TestCase):
     def test_turnover_base_and_order_size_change_after_overnight_drift(self):
         case = lesson(95).overnight_case().set_index("Rebalance")
         close, opened = case.loc["Previous close"], case.loc["Next open"]
-        self.assertEqual((close["Sold USD"], close["Bought USD"], close["Gross traded %"]),
-                         (10, 10, 20))
-        self.assertEqual((opened["Pre-trade NAV USD"], opened["Target each USD"]), (106, 53))
-        self.assertEqual((opened["Sold USD"], opened["Bought USD"], opened["Gross traded USD"]),
-                         (13, 13, 26))
+        self.assertEqual(
+            (close["Sold USD"], close["Bought USD"], close["Gross traded %"]),
+            (10, 10, 20),
+        )
+        self.assertEqual(
+            (opened["Pre-trade NAV USD"], opened["Target each USD"]), (106, 53)
+        )
+        self.assertEqual(
+            (opened["Sold USD"], opened["Bought USD"], opened["Gross traded USD"]),
+            (13, 13, 26),
+        )
         self.assertAlmostEqual(opened["Gross traded %"], 100 * 26 / 106)
-        np.testing.assert_allclose(case["A before USD"] - case["Sold USD"], case["Target each USD"])
-        np.testing.assert_allclose(case["B before USD"] + case["Bought USD"], case["Target each USD"])
+        np.testing.assert_allclose(
+            case["A before USD"] - case["Sold USD"], case["Target each USD"]
+        )
+        np.testing.assert_allclose(
+            case["B before USD"] + case["Bought USD"], case["Target each USD"]
+        )
 
     def test_turnover_cap_applies_to_orders_but_only_fills_change_holdings(self):
         run = lesson(95).execution_case
@@ -868,9 +1061,20 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(choices.loc["Desired", "Half-gross risky %"], 20)
         self.assertEqual(choices.loc["Submitted", "Half-gross risky %"], 15)
         filled = choices.loc["Filled"]
-        self.assertEqual(filled[["A weight %", "B weight %", "Cash %"]].tolist(), [45, 46, 9])
-        self.assertEqual(filled[["Gross traded %", "Half-gross risky %", "Matched %",
-                                 "Cash-inclusive change %"]].tolist(), [21, 10.5, 6, 15])
+        self.assertEqual(
+            filled[["A weight %", "B weight %", "Cash %"]].tolist(), [45, 46, 9]
+        )
+        self.assertEqual(
+            filled[
+                [
+                    "Gross traded %",
+                    "Half-gross risky %",
+                    "Matched %",
+                    "Cash-inclusive change %",
+                ]
+            ].tolist(),
+            [21, 10.5, 6, 15],
+        )
         self.assertEqual(choices.at["Submitted", "Bought %"] - filled["Bought %"], 9)
         for cap_sell, cap_buy in [(15, 15), (4, 15)]:
             replay = run(cap_sell, cap_buy).set_index("Stage")
@@ -879,28 +1083,46 @@ class QuantLabs(unittest.TestCase):
             self.assertEqual(replay.at["Filled", "Cash %"], 0)
 
     def test_sortino_positive_hurdle_changes_both_terms_without_dropping_sessions(self):
-        rows = lesson(54).explore(panel({"Flat": [100, 100, 100],
-                                         "Mixed": [100, 90, 90],
-                                         "Above": [100, 102, 104]})).set_index("Asset")
-        daily = 1.05**(1 / 252) - 1
+        rows = (
+            lesson(54)
+            .explore(
+                panel(
+                    {
+                        "Flat": [100, 100, 100],
+                        "Mixed": [100, 90, 90],
+                        "Above": [100, 102, 104],
+                    }
+                )
+            )
+            .set_index("Asset")
+        )
+        daily = 1.05 ** (1 / 252) - 1
         self.assertAlmostEqual(rows.at["Flat", "5% hurdle daily bp"], 1e4 * daily)
         self.assertEqual(rows.at["Flat", "Downside %"], 0)
         self.assertTrue(pd.isna(rows.at["Flat", "Sortino (zero target)"]))
-        self.assertAlmostEqual(rows.at["Flat", "Downside at 5% hurdle %"], 100 * np.sqrt(252) * daily)
+        self.assertAlmostEqual(
+            rows.at["Flat", "Downside at 5% hurdle %"], 100 * np.sqrt(252) * daily
+        )
         self.assertAlmostEqual(rows.at["Flat", "Sortino (5% hurdle)"], -np.sqrt(252))
-        shortfall = np.sqrt(252 * (((-0.10 - daily)**2 + daily**2) / 2))
-        self.assertAlmostEqual(rows.at["Mixed", "Downside at 5% hurdle %"], 100 * shortfall)
-        self.assertAlmostEqual(rows.at["Mixed", "Sortino (5% hurdle)"], 252 * (-0.05 - daily) / shortfall)
+        shortfall = np.sqrt(252 * (((-0.10 - daily) ** 2 + daily**2) / 2))
+        self.assertAlmostEqual(
+            rows.at["Mixed", "Downside at 5% hurdle %"], 100 * shortfall
+        )
+        self.assertAlmostEqual(
+            rows.at["Mixed", "Sortino (5% hurdle)"], 252 * (-0.05 - daily) / shortfall
+        )
         self.assertEqual(rows.at["Above", "Downside at 5% hurdle %"], 0)
         self.assertTrue(pd.isna(rows.at["Above", "Sortino (5% hurdle)"]))
 
     def test_payoff_break_even_compares_hit_rates_on_the_same_nonflat_basis(self):
         moves = [0.0625, 0.0, 0.0625, 0.0625, -0.25]
-        frame = panel({
-            "Mixed": 100 * np.r_[1, np.cumprod(1 + np.array(moves))],
-            "Only wins": [100, 101, 102, 103, 104, 105],
-            "Flat": [100] * 6,
-        })
+        frame = panel(
+            {
+                "Mixed": 100 * np.r_[1, np.cumprod(1 + np.array(moves))],
+                "Only wins": [100, 101, 102, 103, 104, 105],
+                "Flat": [100] * 6,
+            }
+        )
         rows = lesson(53).explore(frame).set_index("Asset")
         row = rows.loc["Mixed"]
         self.assertAlmostEqual(row["Win days %"], 60)
@@ -909,30 +1131,50 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(row["Break-even nonflat win %"], 80)
         self.assertAlmostEqual(row["Hit vs break-even pp"], -5)
         self.assertAlmostEqual(row["Mean bp"], -125)
-        self.assertAlmostEqual(row["Mean bp"], row["Win contribution bp"] + row["Loss contribution bp"])
-        self.assertTrue(rows.loc[["Only wins", "Flat"], "Break-even nonflat win %"].isna().all())
+        self.assertAlmostEqual(
+            row["Mean bp"], row["Win contribution bp"] + row["Loss contribution bp"]
+        )
+        self.assertTrue(
+            rows.loc[["Only wins", "Flat"], "Break-even nonflat win %"].isna().all()
+        )
         self.assertTrue(pd.isna(rows.at["Flat", "Nonflat win %"]))
 
-    def test_risk_budget_tilt_changes_fitted_shares_and_not_proportionally_capital(self):
+    def test_risk_budget_tilt_changes_fitted_shares_and_not_proportionally_capital(
+        self,
+    ):
         low = [0.0625, 0.0625, -0.0625, -0.0625]
         high = [0.125, -0.125, 0.125, -0.125]
-        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
-                       for name, moves in {"Low": low, "High": high}.items()})
+        frame = panel(
+            {
+                name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
+                for name, moves in {"Low": low, "High": high}.items()
+            }
+        )
         result = lesson(79).explore(frame)
         np.testing.assert_allclose(result["Risk share %"], [50, 50])
-        np.testing.assert_allclose(result["Tilted budget %"], [200/3, 100/3])
-        np.testing.assert_allclose(result["Tilted risk share %"], result["Tilted budget %"])
-        self.assertAlmostEqual(result.at[0, "Capital %"], 200/3)
+        np.testing.assert_allclose(result["Tilted budget %"], [200 / 3, 100 / 3])
+        np.testing.assert_allclose(
+            result["Tilted risk share %"], result["Tilted budget %"]
+        )
+        self.assertAlmostEqual(result.at[0, "Capital %"], 200 / 3)
         expected = 100 * (2 * np.sqrt(2)) / (1 + 2 * np.sqrt(2))
         self.assertAlmostEqual(result.at[0, "Tilted capital %"], expected)
         self.assertAlmostEqual(result["Capital change pp"].sum(), 0)
         with self.assertRaisesRegex(ValueError, "positive normalized budgets"):
-            lesson(79).solve(np.eye(2), np.array([0., 1.]))
+            lesson(79).solve(np.eye(2), np.array([0.0, 1.0]))
 
     def test_second_order_growth_gap_tracks_small_moves_but_misses_large_moves(self):
         run = lesson(52).explore
-        rows = run(panel({"Steady": [100, 100, 100], "Small": [100, 101, 99.99],
-                          "Large": [100, 150, 75], "Positive mean": [100, 130, 117]}))
+        rows = run(
+            panel(
+                {
+                    "Steady": [100, 100, 100],
+                    "Small": [100, 101, 99.99],
+                    "Large": [100, 150, 75],
+                    "Positive mean": [100, 130, 117],
+                }
+            )
+        )
         rows = rows.set_index("Asset")
         self.assertAlmostEqual(rows.at["Steady", "Gap bp"], 0)
         self.assertAlmostEqual(rows.at["Steady", "Second-order gap bp"], 0)
@@ -941,30 +1183,49 @@ class QuantLabs(unittest.TestCase):
         exact_large = 10000 * (1 - np.sqrt(0.75))
         self.assertAlmostEqual(rows.at["Large", "Gap bp"], exact_large)
         self.assertAlmostEqual(rows.at["Large", "Second-order gap bp"], 1250)
-        self.assertAlmostEqual(rows.at["Large", "Exact minus approximate bp"], exact_large - 1250)
-        self.assertAlmostEqual(rows.at["Positive mean", "Second-order gap bp"], 200 / 1.1)
+        self.assertAlmostEqual(
+            rows.at["Large", "Exact minus approximate bp"], exact_large - 1250
+        )
+        self.assertAlmostEqual(
+            rows.at["Positive mean", "Second-order gap bp"], 200 / 1.1
+        )
 
     def test_covariance_shrinkage_condition_and_later_risk_can_disagree(self):
         lab = lesson(76)
         training, later_a, later_b = lab.synthetic_returns()
-        np.testing.assert_allclose(np.cov(training, rowvar=False), [[1, 0.95], [0.95, 1.21]])
+        np.testing.assert_allclose(
+            np.cov(training, rowvar=False), [[1, 0.95], [0.95, 1.21]]
+        )
         result = lab.frozen_weight_check(training, later_a, later_b)
         self.assertEqual(result["Shrinkage %"].tolist(), [0, 50])
-        np.testing.assert_allclose(result["Synthetic A weight %"], [100 * 26 / 31, 100 * 7 / 12])
-        np.testing.assert_allclose(result["Synthetic train condition"], [13.811, 2.573], atol=0.001)
-        np.testing.assert_allclose(result["Later path 1 daily vol %"], [0.899, 1.017], atol=0.001)
-        np.testing.assert_allclose(result["Later path 2 daily vol %"], [1.685, 1.239], atol=0.001)
+        np.testing.assert_allclose(
+            result["Synthetic A weight %"], [100 * 26 / 31, 100 * 7 / 12]
+        )
+        np.testing.assert_allclose(
+            result["Synthetic train condition"], [13.811, 2.573], atol=0.001
+        )
+        np.testing.assert_allclose(
+            result["Later path 1 daily vol %"], [0.899, 1.017], atol=0.001
+        )
+        np.testing.assert_allclose(
+            result["Later path 2 daily vol %"], [1.685, 1.239], atol=0.001
+        )
         changed = lab.frozen_weight_check(training, 3 * later_a, later_b)
-        pd.testing.assert_frame_equal(result.drop(columns="Later path 1 daily vol %"),
-                                      changed.drop(columns="Later path 1 daily vol %"))
-        np.testing.assert_allclose(changed["Later path 1 daily vol %"],
-                                   3 * result["Later path 1 daily vol %"])
+        pd.testing.assert_frame_equal(
+            result.drop(columns="Later path 1 daily vol %"),
+            changed.drop(columns="Later path 1 daily vol %"),
+        )
+        np.testing.assert_allclose(
+            changed["Later path 1 daily vol %"], 3 * result["Later path 1 daily vol %"]
+        )
 
     def test_shrinkage_cannot_restore_a_constant_assets_variance(self):
         lab = lesson(76)
         case = lab.rank_case()
         self.assertEqual(case["Numerical rank"].tolist(), [1, 2, 2, 1, 1, 1])
-        np.testing.assert_allclose(case["Condition number"], [np.nan, 3, 1, np.nan, np.nan, np.nan])
+        np.testing.assert_allclose(
+            case["Condition number"], [np.nan, 3, 1, np.nan, np.nan, np.nan]
+        )
         np.testing.assert_allclose(case["Smallest eigenvalue"], [0, 0.5, 1, 0, 0, 0])
         for unit in (1e-22, 1, 1e22):
             near_singular = unit * np.diag([1.0, 1e-17])
@@ -974,16 +1235,25 @@ class QuantLabs(unittest.TestCase):
             condition, _, rank = lab.condition_audit(unit * np.diag([1.0, 0.5]))
             self.assertAlmostEqual(condition, 2)
             self.assertEqual(rank, 2)
-        frame = pd.DataFrame({"Date": ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"],
-                              "Varying": [8, 10, 9, 13], "Constant returns": [27, 18, 12, 8]})
+        frame = pd.DataFrame(
+            {
+                "Date": ["2025-01-02", "2025-01-03", "2025-01-06", "2025-01-07"],
+                "Varying": [8, 10, 9, 13],
+                "Constant returns": [27, 18, 12, 8],
+            }
+        )
         self.assertTrue(lab.explore(frame)["Condition number"].isna().all())
 
     def test_pca_uses_the_same_observations_to_show_scale_effects(self):
         # Exact binary fractions give orthogonal returns and a 4:1 variance ratio.
         low = [0.0625, 0.0625, -0.0625, -0.0625]
         high = [0.125, -0.125, 0.125, -0.125]
-        frame = panel({name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
-                       for name, moves in {"Low": low, "High": high}.items()})
+        frame = panel(
+            {
+                name: 100 * np.r_[1, np.cumprod(1 + np.array(moves))]
+                for name, moves in {"Low": low, "High": high}.items()
+            }
+        )
         run = lesson(77).explore
         rows = run(frame.iloc[::-1]).set_index("Component")
         np.testing.assert_allclose(rows["Explained %"], [50, 50])
@@ -1004,10 +1274,12 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nonconstant"):
             lesson(77).explore(frame.assign(B=100.0))
 
-    def test_stress_attribution_uses_previous_close_weights_before_selecting_the_worst_day(self):
+    def test_stress_attribution_uses_previous_close_weights_before_selecting_the_worst_day(
+        self,
+    ):
         from examples.practice_data import practice_frame
 
-        frame = practice_frame(80)
+        frame = practice_frame(93)
         run = lesson(80).explore
         result = run(frame.iloc[::-1]).set_index("Asset")
         spy = result.loc["SPY"]
@@ -1016,21 +1288,28 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(spy["Equal-weight worst date"], "2024-06-05")
         self.assertAlmostEqual(spy["Cash weight %"], 20)
         self.assertAlmostEqual(spy["Contribution pp"], -6)
-        self.assertAlmostEqual(result["Contribution pp"].sum(), spy["Portfolio return %"])
+        self.assertAlmostEqual(
+            result["Contribution pp"].sum(), spy["Portfolio return %"]
+        )
         frame.loc[1, "Weight SPY"] = 0
-        self.assertAlmostEqual(run(frame).set_index("Asset").at["SPY", "Contribution pp"], -6)
+        self.assertAlmostEqual(
+            run(frame).set_index("Asset").at["SPY", "Contribution pp"], -6
+        )
 
     def test_stress_attribution_rejects_missing_and_overallocated_start_weights(self):
         from examples.practice_data import practice_frame
 
-        frame = practice_frame(80)
+        frame = practice_frame(93)
         run = lesson(80).explore
         with self.assertRaisesRegex(ValueError, "weight column for every asset"):
             run(frame.drop(columns="Weight SPY"))
         for weight in (None, 1.1, -0.1):
             changed = frame.copy()
             changed.loc[0, "Weight SPY"] = weight
-            with self.subTest(weight=weight), self.assertRaisesRegex(ValueError, "start weights"):
+            with (
+                self.subTest(weight=weight),
+                self.assertRaisesRegex(ValueError, "start weights"),
+            ):
                 run(changed)
 
     def test_frozen_hedge_can_amplify_variance_after_a_beta_reversal(self):
@@ -1048,7 +1327,9 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(held["Variance removed %"], -300)
         frame.loc[frame.index[-1], "QQQ"] *= 0.9
         changed = run(frame).set_index("Period")
-        pd.testing.assert_series_equal(changed.loc["Calibration"], rows.loc["Calibration"])
+        pd.testing.assert_series_equal(
+            changed.loc["Calibration"], rows.loc["Calibration"]
+        )
         self.assertEqual(changed.at["Holdout", "Beta used"], held["Beta used"])
 
     def test_hedge_diagnostic_keeps_undefined_beta_and_ratios_blank(self):
@@ -1083,13 +1364,18 @@ class QuantLabs(unittest.TestCase):
 
     def test_underwater_duration_does_not_count_status_flags_as_prices(self):
         mod = load(next(EXAMPLES.glob("57_*.py")))
-        bars = pd.DataFrame({
-            "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
-            "SPY": [100, 95, True, 98],
-        })
+        bars = pd.DataFrame(
+            {
+                "Date": ["2025-01-06", "2025-01-07", "2025-01-08", "2025-01-09"],
+                "SPY": [100, 95, True, 98],
+            }
+        )
         for flag in (True, np.bool_(True), pd.NA, "bad"):
             bars.at[2, "SPY"] = flag
-            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "complete finite positive"):
+            with (
+                self.subTest(flag=flag),
+                self.assertRaisesRegex(ValueError, "complete finite positive"),
+            ):
                 mod.explore(bars)
         bars.at[2, "SPY"] = "96"
         self.assertEqual(mod.explore(bars).at[0, "Current spell"], 3)
@@ -1102,8 +1388,14 @@ class QuantLabs(unittest.TestCase):
 
         rows = lesson(57).explore(practice_frame(57).iloc[::-1]).set_index("Asset")
         spy = rows.loc["SPY"]
-        self.assertEqual((spy["Longest spell"], spy["Current spell"], spy["Longest recovered spell"]),
-                         (2, 2, 1))
+        self.assertEqual(
+            (
+                spy["Longest spell"],
+                spy["Current spell"],
+                spy["Longest recovered spell"],
+            ),
+            (2, 2, 1),
+        )
         self.assertEqual(spy["Longest recovered spell end"], "2024-06-05")
         self.assertEqual(spy["Current status"], "Open at sample end")
         self.assertEqual(spy["Current peak date"], "2024-06-06")
@@ -1130,33 +1422,43 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(rows.at["SPY", "Tail days"], 3)
         self.assertEqual(rows.at["SPY", "Exact tail mass (days)"], 1.5)
         self.assertAlmostEqual(rows.at["SPY", "Tail mean %"], (12.5 + 6.25 + 6.25) / 3)
-        self.assertAlmostEqual(rows.at["SPY", "Exact ES 5% tail %"], (12.5 + 0.5 * 6.25) / 1.5)
+        self.assertAlmostEqual(
+            rows.at["SPY", "Exact ES 5% tail %"], (12.5 + 0.5 * 6.25) / 1.5
+        )
         self.assertEqual(rows.at["TLT", "Tail days"], 30)
         self.assertEqual(rows.at["TLT", "Exact ES 5% tail %"], 0)
 
     def test_path_efficiency_requires_all_63_intervals(self):
-        f = panel({'SPY': 100 + np.arange(64), 'Flat': [20.] * 64})
+        f = panel({"SPY": 100 + np.arange(64), "Flat": [20.0] * 64})
         with self.assertRaises(ValueError):
             lesson(86).explore(f.iloc[1:])
-        ratios = lesson(86).explore(f).set_index('Asset')['Efficiency']
-        self.assertAlmostEqual(ratios.SPY, 1.)
+        ratios = lesson(86).explore(f).set_index("Asset")["Efficiency"]
+        self.assertAlmostEqual(ratios.SPY, 1.0)
         self.assertTrue(pd.isna(ratios.Flat))
 
     def test_frozen_selection_keeps_holdout_rows_out_when_history_grows(self):
         calculator = lesson(99)
         dates = pd.bdate_range("2023-01-02", periods=420)
-        price = 100 + np.linspace(0, 20, len(dates)) + 5 * np.sin(np.arange(len(dates)) / 7)
+        price = (
+            100 + np.linspace(0, 20, len(dates)) + 5 * np.sin(np.arange(len(dates)) / 7)
+        )
         frame = pd.DataFrame({"Date": dates.strftime("%Y-%m-%d"), "SPY": price})
         initial = calculator.explore(frame.iloc[:410]).set_index("Period")
         appended = frame.copy()
         first_test = appended.Date.gt(calculator.SELECTION_END).idxmax()
         appended.loc[first_test, "SPY"] *= 1.5
         revised = calculator.explore(appended).set_index("Period")
-        pd.testing.assert_series_equal(initial.loc["Selection"], revised.loc["Selection"])
+        pd.testing.assert_series_equal(
+            initial.loc["Selection"], revised.loc["Selection"]
+        )
         self.assertLessEqual(revised.at["Selection", "End"], calculator.SELECTION_END)
-        self.assertGreater(revised.at["Untouched test", "Start"], calculator.SELECTION_END)
-        self.assertEqual(revised.at["Untouched test", "Observations"],
-                         initial.at["Untouched test", "Observations"] + 10)
+        self.assertGreater(
+            revised.at["Untouched test", "Start"], calculator.SELECTION_END
+        )
+        self.assertEqual(
+            revised.at["Untouched test", "Observations"],
+            initial.at["Untouched test", "Observations"] + 10,
+        )
         with self.assertRaisesRegex(ValueError, "fixed cutoff"):
             calculator.explore(frame.loc[frame.Date.le(calculator.SELECTION_END)])
         flat = calculator.explore(frame.assign(SPY=100.0)).set_index("Period")
@@ -1164,21 +1466,32 @@ class QuantLabs(unittest.TestCase):
 
     def test_frozen_selection_breaks_exact_round_trip_ties_by_shortest_lookback(self):
         calculator = lesson(99)
-        holidays = pd.to_datetime(["2024-02-19", "2024-03-29", "2024-05-27", "2024-06-19"])
+        holidays = pd.to_datetime(
+            ["2024-02-19", "2024-03-29", "2024-05-27", "2024-06-19"]
+        )
         dates = pd.bdate_range("2024-01-30", "2024-07-01").difference(holidays)
-        closes = [130.] * 50 + [60.] * 32 + [110.] * 18 + [85., 85., 85., 88., 85., 75.]
+        closes = (
+            [130.0] * 50
+            + [60.0] * 32
+            + [110.0] * 18
+            + [85.0, 85.0, 85.0, 88.0, 85.0, 75.0]
+        )
         frame = pd.DataFrame({"Date": dates.strftime("%Y-%m-%d"), "SPY": closes})
         tied = calculator.explore(frame).set_index("Period")
         self.assertEqual(tied.at["Selection", "Lookback"], 20)
-        self.assertEqual(tied.at["Selection", "Rule return %"], 0.)
+        self.assertEqual(tied.at["Selection", "Rule return %"], 0.0)
         self.assertEqual(tied.at["Untouched test", "Start"], "2024-07-01")
-        self.assertEqual(tied.at["Untouched test", "Rule return %"], 0.)
+        self.assertEqual(tied.at["Untouched test", "Rule return %"], 0.0)
 
         frame.loc[frame.Date.eq("2024-06-28"), "SPY"] = 85.01
         genuine_win = calculator.explore(frame).set_index("Period")
         self.assertEqual(genuine_win.at["Selection", "Lookback"], 50)
-        self.assertAlmostEqual(genuine_win.at["Selection", "Rule return %"], 100 * (85.01 / 85 - 1))
-        self.assertAlmostEqual(genuine_win.at["Untouched test", "Rule return %"], 100 * (75 / 85.01 - 1))
+        self.assertAlmostEqual(
+            genuine_win.at["Selection", "Rule return %"], 100 * (85.01 / 85 - 1)
+        )
+        self.assertAlmostEqual(
+            genuine_win.at["Untouched test", "Rule return %"], 100 * (75 / 85.01 - 1)
+        )
 
     def test_terminal_fee_drag_can_be_smaller_than_cash_fees_on_losing_path(self):
         rows = lesson(96).terminal_case()
@@ -1186,7 +1499,9 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Net ending wealth"], [118.8, 79.2])
         np.testing.assert_allclose(rows["Cash fees"], [1, 1])
         np.testing.assert_allclose(rows["Foregone P&L"], [0.2, -0.2])
-        np.testing.assert_allclose(rows["Terminal gap"], rows["Cash fees"] + rows["Foregone P&L"])
+        np.testing.assert_allclose(
+            rows["Terminal gap"], rows["Cash fees"] + rows["Foregone P&L"]
+        )
 
     def test_same_var_coverage_can_hide_a_larger_breach(self):
         rows = lesson(98).severity_case()
@@ -1197,7 +1512,9 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(rows["Worst loss %"], [1.1, 5])
         np.testing.assert_allclose(rows["Largest excess pp"], [0.1, 4])
 
-    def test_var_including_current_loss_can_hide_the_breach_at_constant_window_size(self):
+    def test_var_including_current_loss_can_hide_the_breach_at_constant_window_size(
+        self,
+    ):
         run = lesson(98).cutoff_case
         rows = run().set_index("Window")
         expected = ["First history row", "Last history row", "History observations"]
@@ -1211,11 +1528,13 @@ class QuantLabs(unittest.TestCase):
 
     def test_var_transitions_distinguish_clustering_at_the_same_coverage(self):
         run = lesson(98).transitions
-        hits = pd.DataFrame({
-            "cluster": [False, False, True, True, False, False],
-            "isolated": [False, True, False, True, False, False],
-            "never": [False] * 6,
-        })
+        hits = pd.DataFrame(
+            {
+                "cluster": [False, False, True, True, False, False],
+                "isolated": [False, True, False, True, False, False],
+                "never": [False] * 6,
+            }
+        )
         valid = pd.DataFrame(True, index=hits.index, columns=hits.columns)
         result = run(hits, valid)
         self.assertEqual(hits.sum().tolist(), [2, 2, 0])
@@ -1231,45 +1550,49 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(result["Breaches after breach"].at["isolated"], 0)
 
     def test_volatility_target_has_an_estimation_window_and_a_passive_control(self):
-        f = panel({'SPY': [100.] * 25})
+        f = panel({"SPY": [100.0] * 25})
         with self.assertRaises(ValueError):
             lesson(97).explore(f.iloc[:-1])
-        out = lesson(97).explore(f).set_index('Policy')
-        self.assertEqual(out['Evaluated returns'].tolist(), [2, 2])
-        self.assertTrue(pd.isna(out.loc['Buy and hold', 'Target %']))
-        self.assertEqual(out.loc['Capped target', 'Target %'], 10)
-        self.assertEqual(out['Realized vol %'].tolist(), [0., 0.])
-        self.assertEqual(out.loc['Capped target', 'Mean sizing estimate %'], 0.)
-        self.assertEqual(out.loc['Capped target', 'Zero-estimate days'], 2)
-        self.assertEqual(out.loc['Capped target', 'Leverage-needed days'], 0)
-        self.assertTrue(pd.isna(out.loc['Buy and hold', 'Leverage-needed days']))
+        out = lesson(97).explore(f).set_index("Policy")
+        self.assertEqual(out["Evaluated returns"].tolist(), [2, 2])
+        self.assertTrue(pd.isna(out.loc["Buy and hold", "Target %"]))
+        self.assertEqual(out.loc["Capped target", "Target %"], 10)
+        self.assertEqual(out["Realized vol %"].tolist(), [0.0, 0.0])
+        self.assertEqual(out.loc["Capped target", "Mean sizing estimate %"], 0.0)
+        self.assertEqual(out.loc["Capped target", "Zero-estimate days"], 2)
+        self.assertEqual(out.loc["Capped target", "Leverage-needed days"], 0)
+        self.assertTrue(pd.isna(out.loc["Buy and hold", "Leverage-needed days"]))
 
     def test_volatility_target_rejects_a_missing_spike_on_the_declared_calendar(self):
         calculator = lesson(97)
         dates = pd.bdate_range("2025-03-03", periods=26).strftime("%Y-%m-%d")
-        closes = [100.] * len(dates)
-        closes[15], closes[-1] = 120., 90.
+        closes = [100.0] * len(dates)
+        closes[15], closes[-1] = 120.0, 90.0
         frame = pd.DataFrame({"Date": dates, "SPY": closes})
         incomplete = frame.drop(index=15)
-        complete = calculator.explore(frame, expected_sessions=dates).set_index("Policy")
+        complete = calculator.explore(frame, expected_sessions=dates).set_index(
+            "Policy"
+        )
         unchecked = calculator.explore(incomplete).set_index("Policy")
-        self.assertAlmostEqual(complete.at["Capped target", "Mean exposure %"], 10.8253175473)
+        self.assertAlmostEqual(
+            complete.at["Capped target", "Mean exposure %"], 10.8253175473
+        )
         self.assertEqual(complete.at["Capped target", "Zero-estimate days"], 0)
-        self.assertEqual(unchecked.at["Capped target", "Mean exposure %"], 100.)
+        self.assertEqual(unchecked.at["Capped target", "Mean exposure %"], 100.0)
         self.assertEqual(unchecked.at["Capped target", "Zero-estimate days"], 2)
         with self.assertRaisesRegex(ValueError, "missing: 2025-03-24"):
             calculator.explore(incomplete, expected_sessions=dates)
 
     def test_identical_nonzero_returns_use_explicit_zero_volatility_fallback(self):
         lab = lesson(97)
-        moves = pd.Series([-.02, .01, -.035, .002] + [.001] * 22 + [-.12])
+        moves = pd.Series([-0.02, 0.01, -0.035, 0.002] + [0.001] * 22 + [-0.12])
         audit = lab.sizing(moves)
         self.assertTrue(audit.loc[26, "Zero estimate"])
         self.assertFalse(audit.loc[26, "Leverage needed"])
         self.assertEqual(audit.loc[26, "Asset estimate"], 0)
         self.assertEqual(audit.loc[26, "Exposure"], 1)
         changed = moves.copy()
-        changed.iloc[-1] = .12
+        changed.iloc[-1] = 0.12
         pd.testing.assert_frame_equal(audit, lab.sizing(changed))
         case = lab.zero_case()
         self.assertEqual(case["Exposure %"].tolist(), [100, 0])
@@ -1298,8 +1621,10 @@ class QuantLabs(unittest.TestCase):
         ledger, summary, hurdle = run()
         self.assertEqual(ledger["Fee bp"].tolist(), [4, 4, 4, 4] + [0] * 6)
         self.assertEqual(ledger["Net bp"].tolist(), [8, 8, -14, -4] + [0] * 6)
-        self.assertEqual(summary[["Nonflat wins", "Nonflat losses"]].values.tolist(),
-                         [[2, 1], [2, 2]])
+        self.assertEqual(
+            summary[["Nonflat wins", "Nonflat losses"]].values.tolist(),
+            [[2, 1], [2, 2]],
+        )
         self.assertEqual(summary["Mean per opportunity bp"].tolist(), [1.4, -0.2])
         self.assertEqual(hurdle, 3.5)
         self.assertEqual(run(hurdle)[0]["Net bp"].sum(), 0)
@@ -1307,8 +1632,9 @@ class QuantLabs(unittest.TestCase):
     def test_portfolio_logs_require_aggregating_simple_returns_first(self):
         rows = lesson(51).portfolio_log_case().set_index("Method")
         np.testing.assert_allclose(rows["Ending value on 100"], [156.25, 100, 100])
-        np.testing.assert_allclose(rows["Log sum"], [2 * np.log1p(0.25), 0, 0],
-                                   atol=1e-14)
+        np.testing.assert_allclose(
+            rows["Log sum"], [2 * np.log1p(0.25), 0, 0], atol=1e-14
+        )
 
     def test_compounding_cancels_a_round_trip_without_summing_returns(self):
         f = panel({"SPY": [100, 125, 100]})
@@ -1340,11 +1666,15 @@ class QuantLabs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive definite"):
             lab.solve([[1, 1], [1, 1]], desired)
         for unit in (1e-20, 1, 1e20):
-            weights, achieved = lab.solve(unit * np.array([[1, 0.75], [0.75, 9]]), desired)
+            weights, achieved = lab.solve(
+                unit * np.array([[1, 0.75], [0.75, 9]]), desired
+            )
             np.testing.assert_allclose(weights, [0.75, 0.25])
             np.testing.assert_allclose(achieved, desired)
         case = lab.cap_case()
-        np.testing.assert_allclose(case[["A capital %", "B capital %"]], [[75, 25], [60, 40]])
+        np.testing.assert_allclose(
+            case[["A capital %", "B capital %"]], [[75, 25], [60, 40]]
+        )
         np.testing.assert_allclose(case[["A risk %", "B risk %"]], [[50, 50], [25, 75]])
         self.assertEqual(case["Equal budget met"].tolist(), [True, False])
 
@@ -1362,69 +1692,93 @@ class QuantLabs(unittest.TestCase):
         self.assertTrue(pd.isna(rows.loc[1, "PC1 leads"]))
         np.testing.assert_allclose(rows["PC1 explained %"], [40.025, 40, 40.025])
         np.testing.assert_allclose(rows["Top two explained %"], [80.025, 80, 80.025])
-        np.testing.assert_allclose(rows["PC1–PC2 gap"], [.001, 0, .001], atol=1e-12)
+        np.testing.assert_allclose(rows["PC1–PC2 gap"], [0.001, 0, 0.001], atol=1e-12)
         np.testing.assert_allclose(rows["PC2–PC3 gap"], [1.2] * 3)
         np.testing.assert_allclose(rows["Projector distance"], [0] * 3, atol=1e-12)
 
     def test_fixed_equal_risk_shares_do_not_fix_total_volatility(self):
         rows = lesson(79).correlation_case()
-        np.testing.assert_allclose(rows[["A capital %", "B capital %"]], [[75, 25], [75, 25], [50, 50]])
-        np.testing.assert_allclose(rows["Annual variance"], [.0045, .0140625, .016])
-        np.testing.assert_allclose(rows["Annual vol %"], [6.7082039325, 11.8585412256, 12.6491106407])
-        np.testing.assert_allclose(rows[["A risk share %", "B risk share %"]],
-                                   [[50, 50], [50, 50], [-12.5, 112.5]])
-        np.testing.assert_allclose(rows[["A variance contribution", "B variance contribution"]].sum(axis=1),
-                                   rows["Annual variance"])
-        self.assertAlmostEqual(rows.iloc[2]["A variance contribution"], -.002)
+        np.testing.assert_allclose(
+            rows[["A capital %", "B capital %"]], [[75, 25], [75, 25], [50, 50]]
+        )
+        np.testing.assert_allclose(rows["Annual variance"], [0.0045, 0.0140625, 0.016])
+        np.testing.assert_allclose(
+            rows["Annual vol %"], [6.7082039325, 11.8585412256, 12.6491106407]
+        )
+        np.testing.assert_allclose(
+            rows[["A risk share %", "B risk share %"]],
+            [[50, 50], [50, 50], [-12.5, 112.5]],
+        )
+        np.testing.assert_allclose(
+            rows[["A variance contribution", "B variance contribution"]].sum(axis=1),
+            rows["Annual variance"],
+        )
+        self.assertAlmostEqual(rows.iloc[2]["A variance contribution"], -0.002)
 
     def test_tied_hrp_bisections_can_change_weights_without_changing_variance(self):
         rows = lesson(79).hrp_tie_case().set_index("Split")
         weights = ["A weight %", "B weight %", "C weight %"]
         risk = ["A risk share %", "B risk share %", "C risk share %"]
-        a, c, equal = (rows.loc[label] for label in ("A | B, C", "C | B, A", "Equal-capital control"))
-        np.testing.assert_allclose(a[weights].to_numpy(dtype=float), np.array([3, 2, 2]) * 100 / 7)
-        np.testing.assert_allclose(c[weights].to_numpy(dtype=float), np.array([2, 2, 3]) * 100 / 7)
+        a, c, equal = (
+            rows.loc[label]
+            for label in ("A | B, C", "C | B, A", "Equal-capital control")
+        )
+        np.testing.assert_allclose(
+            a[weights].to_numpy(dtype=float), np.array([3, 2, 2]) * 100 / 7
+        )
+        np.testing.assert_allclose(
+            c[weights].to_numpy(dtype=float), np.array([2, 2, 3]) * 100 / 7
+        )
         np.testing.assert_allclose(rows["Variance"], [33 / 49, 33 / 49, 2 / 3])
-        np.testing.assert_allclose(a[risk].to_numpy(dtype=float), np.array([5, 3, 3]) * 100 / 11)
+        np.testing.assert_allclose(
+            a[risk].to_numpy(dtype=float), np.array([5, 3, 3]) * 100 / 11
+        )
         np.testing.assert_allclose(equal[risk].to_numpy(dtype=float), [100 / 3] * 3)
         self.assertAlmostEqual(c["Turnover vs A split %"], 100 / 7)
 
     def test_two_asset_min_variance_caps_can_bind_or_leave_the_optimum_unchanged(self):
         symbols = ["SPY", "TLT"]
-        covariance = pd.DataFrame([[.09, .02], [.02, .01]], index=symbols, columns=symbols)
+        covariance = pd.DataFrame(
+            [[0.09, 0.02], [0.02, 0.01]], index=symbols, columns=symbols
+        )
         run = lesson(78).solve
         constrained = run(covariance).set_index("Model")
         self.assertEqual(constrained.at["Long only", "SPY %"], 0)
         self.assertAlmostEqual(constrained.at["Capped long only", "SPY %"], 30)
         self.assertAlmostEqual(constrained.at["Capped long only", "TLT %"], 70)
-        self.assertEqual(constrained.at["Capped long only", "Limit clipping the optimum"], "TLT cap")
+        self.assertEqual(
+            constrained.at["Capped long only", "Limit clipping the optimum"], "TLT cap"
+        )
         self.assertGreater(constrained.at["Capped long only", "Vol vs long only pp"], 0)
-        equal = pd.DataFrame([[.01, 0], [0, .01]], index=symbols, columns=symbols)
+        equal = pd.DataFrame([[0.01, 0], [0, 0.01]], index=symbols, columns=symbols)
         interior = run(equal).set_index("Model")
         self.assertEqual(interior.at["Capped long only", "Vol vs long only pp"], 0)
         with self.assertRaisesRegex(ValueError, "cap from 50%"):
-            run(equal, cap=.49)
+            run(equal, cap=0.49)
 
     def test_two_asset_min_variance_respects_labels_and_covariance_units(self):
         symbols = ["SPY", "TLT"]
-        cov = pd.DataFrame([[.09, .02], [.02, .01]], index=symbols, columns=symbols)
+        cov = pd.DataFrame([[0.09, 0.02], [0.02, 0.01]], index=symbols, columns=symbols)
         run = lesson(78).solve
         expected = run(cov)
         for candidate in (cov.iloc[::-1, ::-1], cov.iloc[::-1], cov.iloc[:, ::-1]):
             pd.testing.assert_frame_equal(run(candidate), expected)
-        self.assertAlmostEqual(expected.loc[2, "Vol %"], 100 * np.sqrt(252 * .01))
+        self.assertAlmostEqual(expected.loc[2, "Vol %"], 100 * np.sqrt(252 * 0.01))
 
         rescaled = run(cov * 1e-18)
         np.testing.assert_allclose(rescaled["SPY %"], expected["SPY %"])
         np.testing.assert_allclose(rescaled["Vol %"] / 1e-9, expected["Vol %"])
 
         for values, reason in (
-            ([[1, .1], [.2, 1]], "symmetric"),
+            ([[1, 0.1], [0.2, 1]], "symmetric"),
             ([[1, 2], [2, 1]], "positive semidefinite"),
             ([[1, 1], [1, 1]], "curvature"),
             ([[1, np.inf], [np.inf, 1]], "finite"),
         ):
-            with self.subTest(values=values), self.assertRaisesRegex(ValueError, reason):
+            with (
+                self.subTest(values=values),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
                 run(pd.DataFrame(values, index=symbols, columns=symbols))
 
         opposite = pd.DataFrame([[1, -1], [-1, 1]], index=symbols, columns=symbols)
@@ -1447,51 +1801,71 @@ class QuantLabs(unittest.TestCase):
     def test_daily_rebalance_paths_reject_missing_rebalance_sessions(self):
         run = lesson(72).explore
         dates = ["2025-03-03", "2025-03-04", "2025-03-05", "2025-03-06"]
-        frame = pd.DataFrame({"Date": dates, "A": [100., 200., 100., 100.], "B": 100.})
+        frame = pd.DataFrame(
+            {"Date": dates, "A": [100.0, 200.0, 100.0, 100.0], "B": 100.0}
+        )
         full = run(frame, expected_sessions=dates).iloc[-1]
         self.assertEqual(full["Constant mix"], 112.5)
-        self.assertEqual(full["Buy and hold"], 100.)
+        self.assertEqual(full["Buy and hold"], 100.0)
         missing = frame.drop(index=1)
-        self.assertEqual(run(missing).iloc[-1]["Mix minus hold"], 0.)
+        self.assertEqual(run(missing).iloc[-1]["Mix minus hold"], 0.0)
         with self.assertRaisesRegex(ValueError, "missing: 2025-03-04"):
             run(missing, expected_sessions=dates)
 
     def test_inverse_vol_ticker_duplication_changes_exposure_until_group_is_fixed(self):
         rows = lesson(73).duplicate_case()
         np.testing.assert_array_equal(rows["Tickers"], [2, 3, 3])
-        np.testing.assert_allclose(rows["A group capital %"], [50, 200/3, 50])
+        np.testing.assert_allclose(rows["A group capital %"], [50, 200 / 3, 50])
         np.testing.assert_allclose(rows["A group variance share %"], [50, 80, 50])
-        np.testing.assert_allclose(rows["Portfolio vol %"], [np.sqrt(50), 10*np.sqrt(5)/3, np.sqrt(50)])
+        np.testing.assert_allclose(
+            rows["Portfolio vol %"], [np.sqrt(50), 10 * np.sqrt(5) / 3, np.sqrt(50)]
+        )
 
     def test_inverse_vol_weights_do_not_equalize_risk_in_a_correlated_basket(self):
         assets = ["A", "B", "C"]
-        covariance = pd.DataFrame(np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) * .04,
-                                  index=assets, columns=assets)
+        covariance = pd.DataFrame(
+            np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) * 0.04,
+            index=assets,
+            columns=assets,
+        )
         run = lesson(73).compare
         rows = run(covariance).set_index("Asset")
         np.testing.assert_allclose(rows["Inverse vol %"], [100 / 3] * 3)
         np.testing.assert_allclose(rows["Inverse-vol risk share %"], [40, 40, 20])
         np.testing.assert_allclose(rows["Equal-dollar risk share %"], [40, 40, 20])
-        hedge = pd.DataFrame([[.04, -.04], [-.04, .04]], index=assets[:2], columns=assets[:2])
+        hedge = pd.DataFrame(
+            [[0.04, -0.04], [-0.04, 0.04]], index=assets[:2], columns=assets[:2]
+        )
         offset = run(hedge)
         self.assertEqual(offset["Inverse vol %"].tolist(), [50, 50])
         self.assertTrue(offset["Inverse-vol risk share %"].isna().all())
 
     def test_ulcer_index_separates_drawdown_persistence_from_severity(self):
-        frame = panel({"Short": [100, 90, 100, 100], "Long": [100, 90, 90, 90],
-                       "Always peak": [100, 101, 101, 102]})
+        frame = panel(
+            {
+                "Short": [100, 90, 100, 100],
+                "Long": [100, 90, 90, 90],
+                "Always peak": [100, 101, 101, 102],
+            }
+        )
         rows = lesson(58).explore(frame).set_index("Asset")
         np.testing.assert_allclose(rows.loc[["Short", "Long"], "Max depth %"], [10, 10])
-        np.testing.assert_allclose(rows.loc[["Short", "Long"], "Underwater RMS depth %"], [10, 10])
+        np.testing.assert_allclose(
+            rows.loc[["Short", "Long"], "Underwater RMS depth %"], [10, 10]
+        )
         self.assertEqual(rows["Underwater marks"].tolist(), [1, 3, 0])
         self.assertEqual(rows["Underwater %"].tolist(), [25, 75, 0])
-        np.testing.assert_allclose(rows["Ulcer index %"], [5, 10 * np.sqrt(.75), 0])
+        np.testing.assert_allclose(rows["Ulcer index %"], [5, 10 * np.sqrt(0.75), 0])
         self.assertTrue(pd.isna(rows.at["Always peak", "Underwater RMS depth %"]))
 
     def test_tail_overlap_baseline_uses_observed_ties_not_the_nominal_decile(self):
-        returns = pd.DataFrame({"SPY": np.arange(10) / 100,
-                                "Peer": [0, 0, 0, .03, .04, .05, .06, .07, .08, .09],
-                                "Other": np.arange(9, -1, -1) / 100})
+        returns = pd.DataFrame(
+            {
+                "SPY": np.arange(10) / 100,
+                "Peer": [0, 0, 0, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09],
+                "Other": np.arange(9, -1, -1) / 100,
+            }
+        )
         rows = lesson(68).summarize(returns).set_index("Asset")
         peer = rows.loc["Peer"]
         self.assertEqual(peer["SPY tail days"], 1)
@@ -1500,7 +1874,7 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(peer["Conditional %"], 100)
         self.assertAlmostEqual(peer["Unconditional %"], 30)
         self.assertAlmostEqual(peer["Joint % of all days"], 10)
-        self.assertAlmostEqual(peer["Independent joint days"], .3)
+        self.assertAlmostEqual(peer["Independent joint days"], 0.3)
         self.assertAlmostEqual(peer["Joint vs independent"], 10 / 3)
         self.assertEqual(rows.at["Other", "Joint vs independent"], 0)
         self.assertTrue(pd.isna(rows.at["SPY", "Joint vs independent"]))
@@ -1527,7 +1901,9 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(high["Vol %"], np.sqrt(112.5))
         self.assertAlmostEqual(low["Vol %"], np.sqrt(90))
         grid = lab.allocation_audit(np.diag([0.01, 0.09]), np.linspace(0, 1, 101), 100)
-        self.assertAlmostEqual(grid.loc[grid["Diversification ratio"].idxmax(), "SPY weight %"], 75)
+        self.assertAlmostEqual(
+            grid.loc[grid["Diversification ratio"].idxmax(), "SPY weight %"], 75
+        )
         self.assertAlmostEqual(grid.loc[grid["Vol %"].idxmin(), "SPY weight %"], 90)
 
     def test_finite_funded_trade_can_reverse_local_risk_estimate(self):
@@ -1552,7 +1928,9 @@ class QuantLabs(unittest.TestCase):
         self.assertLess(good.at["A", "Funded shift exact pp"], 0)
         roundoff = cov.copy()
         roundoff.loc["A", "B"] = np.nextafter(0.01, np.inf)
-        np.testing.assert_allclose(run(roundoff, w).set_index("Asset"), good, rtol=1e-12)
+        np.testing.assert_allclose(
+            run(roundoff, w).set_index("Asset"), good, rtol=1e-12
+        )
         asymmetric = cov.copy()
         asymmetric.loc["A", "B"], asymmetric.loc["B", "A"] = 0.05, -0.03
         with self.assertRaisesRegex(ValueError, "symmetric covariance"):
@@ -1564,24 +1942,38 @@ class QuantLabs(unittest.TestCase):
 
     def test_euler_risk_reconciles_and_funded_shift_uses_both_sides(self):
         assets = ["Risk", "Hedge"]
-        cov = pd.DataFrame([[.04, -.015], [-.015, .01]], index=assets, columns=assets)
-        w = pd.Series(.5, index=assets)
+        cov = pd.DataFrame(
+            [[0.04, -0.015], [-0.015, 0.01]], index=assets, columns=assets
+        )
+        w = pd.Series(0.5, index=assets)
         rows = lesson(74).decompose(cov, w).set_index("Asset")
         self.assertAlmostEqual(rows["Risk share %"].sum(), 100)
-        self.assertAlmostEqual(rows["Vol contribution pp"].sum(), rows.at["Risk", "Portfolio vol %"])
+        self.assertAlmostEqual(
+            rows["Vol contribution pp"].sum(), rows.at["Risk", "Portfolio vol %"]
+        )
         self.assertLess(rows.at["Hedge", "Risk share %"], 0)
-        new = pd.Series([.49, .51], index=assets)
+        new = pd.Series([0.49, 0.51], index=assets)
         original = np.sqrt(w @ cov @ w)
-        self.assertAlmostEqual(rows.at["Hedge", "Funded shift exact pp"],
-                               100 * (np.sqrt(new @ cov @ new) - original))
-        self.assertAlmostEqual(rows.at["Hedge", "Funded shift estimate pp"],
-                               ((cov @ w)["Hedge"] - (cov @ w)["Risk"]) / original)
-        self.assertGreaterEqual(rows.at["Hedge", "Funded shift exact pp"],
-                                rows.at["Hedge", "Funded shift estimate pp"])
+        self.assertAlmostEqual(
+            rows.at["Hedge", "Funded shift exact pp"],
+            100 * (np.sqrt(new @ cov @ new) - original),
+        )
+        self.assertAlmostEqual(
+            rows.at["Hedge", "Funded shift estimate pp"],
+            ((cov @ w)["Hedge"] - (cov @ w)["Risk"]) / original,
+        )
+        self.assertGreaterEqual(
+            rows.at["Hedge", "Funded shift exact pp"],
+            rows.at["Hedge", "Funded shift estimate pp"],
+        )
 
     def test_downside_beta_is_not_a_ratio_of_mean_returns(self):
-        returns = pd.DataFrame({"SPY": [-.03, -.02, -.01, 0., .02, .04],
-                                "QQQ": [-.07, -.05, -.03, .01, .03, .07]})
+        returns = pd.DataFrame(
+            {
+                "SPY": [-0.03, -0.02, -0.01, 0.0, 0.02, 0.04],
+                "QQQ": [-0.07, -0.05, -0.03, 0.01, 0.03, 0.07],
+            }
+        )
         run = lesson(69).summarize
         rows = run(returns).set_index("Subset")
         self.assertEqual(rows["Pairs"].tolist(), [3, 2, 1, 6])
@@ -1590,7 +1982,7 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(rows.at["Down", "SPY daily SD %"], 1)
         self.assertTrue(pd.isna(rows.at["Up", "Beta"]))
         self.assertTrue(pd.isna(rows.at["Flat", "Mean return ratio"]))
-        returns.loc[:2, "SPY"] = -.02
+        returns.loc[:2, "SPY"] = -0.02
         constant = run(returns).set_index("Subset").loc["Down"]
         self.assertTrue(pd.isna(constant["Beta"]))
         self.assertEqual(constant["SPY daily SD %"], 0)
@@ -1611,12 +2003,18 @@ class QuantLabs(unittest.TestCase):
 
     def test_rolling_origin_fold_weighting_can_reverse_the_preferred_forecast(self):
         case = lesson(92).weighting_case().set_index("Equal weight given to")
-        first_fold = np.mean([abs((126 * 100 + k * 60) / (126 + k) - 60) for k in range(63)])
+        first_fold = np.mean(
+            [abs((126 * 100 + k * 60) / (126 + k) - 60) for k in range(63)]
+        )
         tail = 1000 + (126 * 100 + 63 * 60) / 189
-        np.testing.assert_allclose(case["Expanding MAE bp"],
-                                   [(63 * first_fold + tail) / 64, (first_fold + tail) / 2])
+        np.testing.assert_allclose(
+            case["Expanding MAE bp"],
+            [(63 * first_fold + tail) / 64, (first_fold + tail) / 2],
+        )
         np.testing.assert_allclose(case["Zero MAE bp"], [(63 * 60 + 1000) / 64, 530])
-        self.assertEqual((case["Expanding MAE bp"] < case["Zero MAE bp"]).tolist(), [True, False])
+        self.assertEqual(
+            (case["Expanding MAE bp"] < case["Zero MAE bp"]).tolist(), [True, False]
+        )
 
     def test_rolling_origin_keeps_an_uneven_tail_and_pools_predictions_not_folds(self):
         prices = np.full(191, 100.0)
@@ -1639,7 +2037,9 @@ class QuantLabs(unittest.TestCase):
         f = panel({"SPY": 100 + np.arange(200)})
         out = lesson(93).explore(f)
         self.assertEqual(out["Purged"].tolist(), [1, 5, 21, 63])
-        self.assertTrue((out["Safe count"] + out["Purged"] == out["Candidate signals"]).all())
+        self.assertTrue(
+            (out["Safe count"] + out["Purged"] == out["Candidate signals"]).all()
+        )
         self.assertEqual(out["At boundary"].tolist(), [1, 1, 1, 1])
         self.assertEqual(out["Beyond boundary"].tolist(), [0, 4, 20, 62])
         self.assertEqual(out["Unavailable label"].tolist(), [0, 0, 0, 0])
@@ -1647,12 +2047,27 @@ class QuantLabs(unittest.TestCase):
     def test_purge_audit_keeps_pretest_signals_without_a_label(self):
         f = panel({"SPY": 100 + np.arange(8)})
         rows = lesson(93).explore(f).set_index("Horizon")
-        self.assertEqual(rows.loc[5, ["Candidate signals", "Safe count", "At boundary",
-                                      "Beyond boundary", "Purged", "Unavailable label"]].tolist(),
-                         [4, 0, 0, 3, 3, 1])
+        self.assertEqual(
+            rows.loc[
+                5,
+                [
+                    "Candidate signals",
+                    "Safe count",
+                    "At boundary",
+                    "Beyond boundary",
+                    "Purged",
+                    "Unavailable label",
+                ],
+            ].tolist(),
+            [4, 0, 0, 3, 3, 1],
+        )
         self.assertEqual(rows.at[21, "Unavailable label"], 4)
-        self.assertTrue((rows["Safe count"] + rows["Purged"] + rows["Unavailable label"]
-                         == rows["Candidate signals"]).all())
+        self.assertTrue(
+            (
+                rows["Safe count"] + rows["Purged"] + rows["Unavailable label"]
+                == rows["Candidate signals"]
+            ).all()
+        )
 
     def test_stateful_book_drifts_between_trades_and_charges_both_legs(self):
         returns = pd.DataFrame(
@@ -1668,32 +2083,43 @@ class QuantLabs(unittest.TestCase):
 
     def test_exact_funding_reconciles_cash_on_inception_rotation_and_exit(self):
         dates = pd.date_range("2025-01-06", periods=4).strftime("%Y-%m-%d")
-        returns = pd.DataFrame({"A": [0., 0., 0., 0.], "B": [0., 0., 0., 0.]},
-                               index=dates)
-        targets = pd.DataFrame({"A": [1., 0., 0.], "B": [0., 1., 0.]},
-                               index=dates[[0, 1, 3]])
-        book = q.account(returns, targets, cost_bps=100, trade_legs=True, exact_funding=True)
+        returns = pd.DataFrame(
+            {"A": [0.0, 0.0, 0.0, 0.0], "B": [0.0, 0.0, 0.0, 0.0]}, index=dates
+        )
+        targets = pd.DataFrame(
+            {"A": [1.0, 0.0, 0.0], "B": [0.0, 1.0, 0.0]}, index=dates[[0, 1, 3]]
+        )
+        book = q.account(
+            returns, targets, cost_bps=100, trade_legs=True, exact_funding=True
+        )
         share = 1 / 1.01
-        rotation = .99 / 1.01
-        np.testing.assert_allclose(book.Bought, [share, rotation, 0., 0.], atol=2e-15)
-        np.testing.assert_allclose(book.Sold, [0., 1., 0., 1.], atol=2e-15)
-        np.testing.assert_allclose(1 + book.Net, [share, rotation, 1., .99], atol=2e-15)
-        np.testing.assert_allclose(-book.Net, .01 * book.Traded, atol=2e-15)
+        rotation = 0.99 / 1.01
+        np.testing.assert_allclose(book.Bought, [share, rotation, 0.0, 0.0], atol=2e-15)
+        np.testing.assert_allclose(book.Sold, [0.0, 1.0, 0.0, 1.0], atol=2e-15)
         np.testing.assert_allclose(
-            [1, 0, 0, 0] + book.Sold - book.Bought - .01 * book.Traded,
-            [0., 0., 0., .99], atol=2e-15,
+            1 + book.Net, [share, rotation, 1.0, 0.99], atol=2e-15
+        )
+        np.testing.assert_allclose(-book.Net, 0.01 * book.Traded, atol=2e-15)
+        np.testing.assert_allclose(
+            [1, 0, 0, 0] + book.Sold - book.Bought - 0.01 * book.Traded,
+            [0.0, 0.0, 0.0, 0.99],
+            atol=2e-15,
         )
         pd.testing.assert_frame_equal(
             q.account(returns, targets, trade_legs=True),
             q.account(returns, targets, trade_legs=True, exact_funding=True),
         )
 
-    def test_walkforward_funding_audit_preserves_signals_and_reconciles_actual_notional(self):
+    def test_walkforward_funding_audit_preserves_signals_and_reconciles_actual_notional(
+        self,
+    ):
         lab = lesson(100)
         from practice_data import practice_frame
 
-        frame = practice_frame(100)
-        audit = lab.funding_audit(frame, cost_bps=100).set_index(["Funding model", "Policy"])
+        frame = practice_frame(129)
+        audit = lab.funding_audit(frame, cost_bps=100).set_index(
+            ["Funding model", "Policy"]
+        )
         ordinary = audit.loc["Turnover approximation"]
         funded = audit.loc["Cash-balanced orders"]
         timing = ["From (return end)", "Through", "Rebalances", "Gross %"]
@@ -1704,7 +2130,9 @@ class QuantLabs(unittest.TestCase):
         np.testing.assert_allclose(first["Fee paid per 100"], 1 / 1.01)
         fees = ledger.groupby("Policy")["Fee paid per 100"].sum()
         pd.testing.assert_series_equal(
-            fees, funded["Fees paid per 100"], check_names=False,
+            fees,
+            funded["Fees paid per 100"],
+            check_names=False,
         )
 
     def test_walkforward_notional_uses_opening_wealth_not_only_target_turnover(self):
@@ -1714,24 +2142,34 @@ class QuantLabs(unittest.TestCase):
             returns = pd.DataFrame({"SPY": [move, 0]}, index=targets.index)
             book = q.account(returns, targets, cost_bps=100)
             self.assertAlmostEqual(book.Traded.sum(), 2.0)
-            self.assertAlmostEqual(lab.traded_notional((1 + book.Net).cumprod(), book.Traded),
-                                   expected)
+            self.assertAlmostEqual(
+                lab.traded_notional((1 + book.Net).cumprod(), book.Traded), expected
+            )
 
-        returns = np.tile([.012, -.007, .004, -.005], 25)
-        frame = panel({"SPY": 100 * (1 + returns).cumprod(),
-                       "TLT": 100 * (1 + returns / 2).cumprod()})
+        returns = np.tile([0.012, -0.007, 0.004, -0.005], 25)
+        frame = panel(
+            {
+                "SPY": 100 * (1 + returns).cumprod(),
+                "TLT": 100 * (1 + returns / 2).cumprod(),
+            }
+        )
         report = lab.explore(frame, cost_bps=25)
-        np.testing.assert_allclose(report["Fees paid per 100"],
-                                   report["Traded notional per 100"] * .0025)
+        np.testing.assert_allclose(
+            report["Fees paid per 100"], report["Traded notional per 100"] * 0.0025
+        )
         np.testing.assert_allclose(report["One-way fee bp"], [25, 25])
 
     def test_walkforward_calendar_rejects_a_missing_spike_before_resizing(self):
         module = lesson(100)
         dates = pd.bdate_range("2024-01-02", periods=88).strftime("%Y-%m-%d").tolist()
-        frame = pd.DataFrame({
-            "Date": dates, "SPY": [100., 101.] * 44, "TLT": [100., 103.] * 44,
-        })
-        frame.loc[35, "SPY"] = 125.
+        frame = pd.DataFrame(
+            {
+                "Date": dates,
+                "SPY": [100.0, 101.0] * 44,
+                "TLT": [100.0, 103.0] * 44,
+            }
+        )
+        frame.loc[35, "SPY"] = 125.0
         missing = frame.drop(index=35)
         complete = module.rebalance_ledger(frame, expected_sessions=dates)
         unchecked = module.rebalance_ledger(missing)
@@ -1739,10 +2177,12 @@ class QuantLabs(unittest.TestCase):
         self.assertEqual(unchecked.iloc[0]["Effective return end"], dates[66])
         self.assertAlmostEqual(complete.iloc[0]["Target SPY %"], 41.600806, places=5)
         self.assertAlmostEqual(unchecked.iloc[0]["Target SPY %"], 74.817574, places=5)
-        self.assertEqual(complete.iloc[1]["Target SPY %"], 50.)
-        self.assertEqual(unchecked.iloc[1]["Target SPY %"], 50.)
+        self.assertEqual(complete.iloc[1]["Target SPY %"], 50.0)
+        self.assertEqual(unchecked.iloc[1]["Target SPY %"], 50.0)
         for run in (module.explore, module.rebalance_ledger):
-            pd.testing.assert_frame_equal(run(frame), run(frame, expected_sessions=dates))
+            pd.testing.assert_frame_equal(
+                run(frame), run(frame, expected_sessions=dates)
+            )
             with self.assertRaisesRegex(ValueError, "missing: " + dates[35]):
                 run(missing, expected_sessions=dates)
             with self.assertRaisesRegex(ValueError, "unexpected: " + dates[0]):
@@ -1752,9 +2192,15 @@ class QuantLabs(unittest.TestCase):
         import lab as harness
 
         module = lesson(100)
-        ledger = harness.evaluate(module.__file__, module.fetch, module.rebalance_ledger)[0]
-        report = harness.evaluate(module.__file__, module.fetch, module.explore)[0].set_index("Policy")
-        self.assertEqual(ledger.groupby("Policy").size().to_dict(), report["Rebalances"].to_dict())
+        ledger = harness.evaluate(
+            module.__file__, module.fetch, module.rebalance_ledger
+        )[0]
+        report = harness.evaluate(module.__file__, module.fetch, module.explore)[
+            0
+        ].set_index("Policy")
+        self.assertEqual(
+            ledger.groupby("Policy").size().to_dict(), report["Rebalances"].to_dict()
+        )
         for field, total in (
             ("Traded fraction", "Sum of traded fractions"),
             ("Traded notional per 100", "Traded notional per 100"),
@@ -1762,19 +2208,38 @@ class QuantLabs(unittest.TestCase):
         ):
             sums = ledger.groupby("Policy")[field].sum()
             np.testing.assert_allclose(sums.reindex(report.index), report[total])
-        dates = ["Window first return end", "Window last return end", "Skipped return end",
-                 "Effective return end"]
+        dates = [
+            "Window first return end",
+            "Window last return end",
+            "Skipped return end",
+            "Effective return end",
+        ]
         first = ledger.iloc[:2]
-        self.assertEqual(first[dates].values.tolist(), [
-            ["2023-01-04", "2023-04-04", "2023-04-05", "2023-04-06"],
-        ] * 2)
+        self.assertEqual(
+            first[dates].values.tolist(),
+            [
+                ["2023-01-04", "2023-04-04", "2023-04-05", "2023-04-06"],
+            ]
+            * 2,
+        )
         targets = [f"Target {asset} %" for asset in ("SPY", "QQQ", "TLT", "GLD")]
-        np.testing.assert_allclose(first[targets], [
-            [27.519789, 20.698142, 24.230216, 27.551853],
-            [25, 25, 25, 25],
-        ])
-        np.testing.assert_allclose(first[["Opening wealth per 100", "Traded notional per 100",
-                                          "Fee paid per 100"]], [[100, 100, .10]] * 2)
+        np.testing.assert_allclose(
+            first[targets],
+            [
+                [27.519789, 20.698142, 24.230216, 27.551853],
+                [25, 25, 25, 25],
+            ],
+        )
+        np.testing.assert_allclose(
+            first[
+                [
+                    "Opening wealth per 100",
+                    "Traded notional per 100",
+                    "Fee paid per 100",
+                ]
+            ],
+            [[100, 100, 0.10]] * 2,
+        )
 
     def test_walkforward_liquidation_charges_current_risky_value_only(self):
         rows = lesson(100).liquidation_case().set_index("Endpoint")
@@ -1785,8 +2250,9 @@ class QuantLabs(unittest.TestCase):
         self.assertAlmostEqual(sold["Terminal sale notional"], 74.625)
         self.assertAlmostEqual(sold["Terminal sale fee"], 0.74625)
         self.assertAlmostEqual(sold["Ending wealth"], 123.62875)
-        self.assertAlmostEqual(marked["Ending wealth"] - sold["Ending wealth"],
-                               sold["Terminal sale fee"])
+        self.assertAlmostEqual(
+            marked["Ending wealth"] - sold["Ending wealth"], sold["Terminal sale fee"]
+        )
 
     def test_trade_signals_and_walkforward_weights_use_only_available_data(self):
         shock = np.tile([0.012, -0.007, 0.004, -0.005], 50)
@@ -1800,9 +2266,9 @@ class QuantLabs(unittest.TestCase):
         with patch.object(q, "account", wraps=q.account) as book:
             lab.explore(f)
             before = book.call_args_list[0].args[1].iloc[0]
-            f.loc[64:, "SPY"] *= (
-                1.25  # shock the embargo interval, just before first earned return
-            )
+            f.loc[
+                64:, "SPY"
+            ] *= 1.25  # shock the embargo interval, just before first earned return
             lab.explore(f)
             after = book.call_args_list[2].args[1].iloc[0]
         pd.testing.assert_series_equal(before, after)

@@ -29,6 +29,7 @@ FILES = (
     "assets/fonts/dm-sans-OFL.txt",
     "assets/fonts/stix-two-text-OFL.txt",
     "examples/lab.py",
+    "examples/lab_ids.py",
     "examples/practice_data.py",
     "examples/quant_input.py",
     "examples/ml_input.py",
@@ -212,7 +213,7 @@ def start_page(course):
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
 <a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
-<nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab IDs stay fixed for Python files and sample inputs; the reading order and lesson navigation follow the stages below.</p><ol>{route}</ol></nav>
+<nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab numbers follow this reading path in the Python files, sample inputs, and lesson navigation.</p><ol>{route}</ol></nav>
 {case_directory()}
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
 <label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
@@ -242,12 +243,12 @@ def lesson_page(lab, course):
         f"<dt>{escape(k)}</dt><dd>{guide.annotated(v)}</dd>" for k, v in lab.model_terms
     )
     field, question = guide.CHECKS[stem]
-    prompt = OFFLINE_EXERCISES.get(lab.number, lab.exercise)
+    prompt = OFFLINE_EXERCISES.get(lab.original_number, lab.exercise)
     live_code = guide.python_block(lab.fetch_code, lab.path.name) + guide.ref(
         lab.source
     )
     live_note = "<p>This function illustrates the data interface. The classroom replay uses the supplied synthetic JSON.</p>"
-    if 201 <= lab.number <= 220:
+    if 201 <= lab.original_number <= 220:
         live_example = (
             "<h3>Live data interface</h3>"
             + live_note

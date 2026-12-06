@@ -412,6 +412,9 @@ def _option_desk(number):
 
 def practice_frame(number):
     """Make a fresh input so a learner can mutate one observation and replay it."""
+    from lab_ids import original_id
+
+    number = original_id(number)
     if 201 <= number <= 220:
         return _panel("SPY", "TLT", "GLD")
     if 166 <= number <= 200:

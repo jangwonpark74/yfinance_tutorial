@@ -1,0 +1,44 @@
+{
+  "captured_utc": "2026-11-27T15:22:54+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "10_symbol_search",
+  "columns": [
+    "symbol",
+    "shortname",
+    "exchange",
+    "quoteType"
+  ],
+  "rows": [
+    [
+      "TM",
+      "Toyota Motor Corporation",
+      "NYQ",
+      "EQUITY"
+    ],
+    [
+      "7203.T",
+      "TOYOTA MOTOR CORP",
+      "JPX",
+      "EQUITY"
+    ],
+    [
+      "TOYOF",
+      "Toyota Motor Corp.",
+      "PNK",
+      "EQUITY"
+    ],
+    [
+      "8015.T",
+      "TOYOTA TSUSHO CORP",
+      "JPX",
+      "EQUITY"
+    ],
+    [
+      "TMH",
+      "Toyota Motor Corporation",
+      "PCX",
+      "ETF"
+    ]
+  ]
+}

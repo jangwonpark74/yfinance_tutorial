@@ -43,7 +43,7 @@ class EvidenceScope(unittest.TestCase):
         )
 
     def test_rank_ledger_keeps_the_first_anchor_as_new_outcomes_arrive(self):
-        lab = load(EXAMPLES / "87_rank_ic.py")
+        lab = load(EXAMPLES / "116_rank_ic.py")
         tape = panel(np.tile([0.01, -0.01], 100)).assign(B=100, C=101)
         early = lab.explore(tape.iloc[:40])
         full = lab.explore(tape)
@@ -51,7 +51,7 @@ class EvidenceScope(unittest.TestCase):
         pd.testing.assert_frame_equal(early, full.iloc[: len(early)])
 
     def test_event_ledger_reconciles_to_the_reported_retained_count(self):
-        lab = load(EXAMPLES / "89_event_study.py")
+        lab = load(EXAMPLES / "118_event_study.py")
         tape = panel([0.0] * 60 + ([0] * 9 + [-0.01]) * 16 + [0] * 6)
         rows = lab.explore(tape)
         self.assertGreater(rows["Retained after spacing"].iloc[0], 12)

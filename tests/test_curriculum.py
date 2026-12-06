@@ -1,4 +1,4 @@
-"""Keep the editorial learning path complete without changing stable lab identities."""
+"""Keep public lab numbers sequential in both published editions."""
 
 import ast
 import re
@@ -10,6 +10,8 @@ from test_course import ROOT
 
 class Curriculum(unittest.TestCase):
     def test_every_lab_has_a_distinct_reader_title_and_one_learning_path_slot(self):
+        from lab_ids import new_id
+
         from curriculum import STAGES, TITLES, TRACK_LABS, TRACKS, learning_order
 
         self.assertEqual(set(TITLES), set(range(1, 221)))
@@ -23,11 +25,7 @@ class Curriculum(unittest.TestCase):
         self.assertEqual(set(order), set(range(1, 221)))
         self.assertEqual(len(set(order)), 220)
         self.assertEqual(order[0], 1)
-        self.assertLess(order.index(8), order.index(5))
-        self.assertLess(order.index(47), order.index(106))
-        self.assertLess(order.index(151), order.index(112))
-        self.assertLess(order.index(201), order.index(166))
-        self.assertLess(order.index(11), order.index(163))
+        self.assertEqual(order, tuple(range(1, 221)))
         for earlier, later in (
             (47, 12),
             (12, 50),
@@ -40,7 +38,7 @@ class Curriculum(unittest.TestCase):
             (153, 112),
         ):
             with self.subTest(earlier=earlier, later=later):
-                self.assertLess(order.index(earlier), order.index(later))
+                self.assertLess(new_id(earlier), new_id(later))
         for number, title in TITLES.items():
             with self.subTest(lab=number):
                 self.assertTrue(title.strip())
@@ -87,8 +85,10 @@ class Curriculum(unittest.TestCase):
                     )
 
     def test_directory_and_capability_map_expose_all_labs_in_learning_order(self):
+        from lab_ids import new_id
+
         import build_site as guide
-        from curriculum import STAGE_OF, STAGES, TRACKS, learning_order
+        from curriculum import STAGE_OF, STAGES, TRACK_LABS, TRACKS, learning_order
         from student_edition import build as student
 
         course = guide.load_course()
@@ -99,22 +99,18 @@ class Curriculum(unittest.TestCase):
         )
         for page in (guide.home(course), student.start_page(course)):
             self.assertEqual(page.count('class="stage"'), len(STAGES))
-            self.assertIn("Lab IDs stay fixed", page)
+            self.assertIn("Lab numbers", page)
             self.assertIn(guide.COURSE_NAME, page)
             for number in (1, 13, 51, 101, 136, 166, 201):
                 with self.subTest(legacy_stage=number):
-                    stage = STAGE_OF[number]
+                    stage = STAGE_OF[new_id(number)]
                     section = page.split(f'id="stage-{stage.slug}"', 1)[1].split(
                         "</section>", 1
                     )[0]
                     self.assertEqual(page.count(f'id="stage-{number}"'), 1)
                     self.assertIn(f'id="stage-{number}"', section)
-            old_tracks = (
-                "1 5 9 13 19 25 31 37 43 47 51 61 71 81 91 101 106 112 120 "
-                "128 136 146 151 154 158 162 166 171 176 181 186 191 196 "
-                "201 206 211 216"
-            )
-            for number in map(int, old_tracks.split()):
+            for number, labs in TRACK_LABS.items():
+                self.assertEqual(number, labs[0])
                 self.assertIn(number, TRACKS)
                 self.assertEqual(page.count(f'id="track-{number:02d}"'), 1)
         for page in (guide.capabilities(course), student.capability_page(course)):

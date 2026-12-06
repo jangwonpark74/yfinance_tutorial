@@ -10,6 +10,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 
 import pandas as pd
+from lab_ids import new_id
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -22,6 +23,12 @@ def load(path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def original_example(number):
+    """Keep numerical regression cases bound to their original lesson identity."""
+    (path,) = EXAMPLES.glob(f"{new_id(number):02d}_*.py")
+    return path
 
 
 class Links(HTMLParser):
@@ -67,8 +74,8 @@ class Course(unittest.TestCase):
                     )
                 n = int(p.stem.split("_")[0])
                 expected = {
-                    160: "Saved KRED + Naver sample",
-                    161: "Saved KRED + Yahoo sample",
+                    new_id(160): "Saved KRED + Naver sample",
+                    new_id(161): "Saved KRED + Yahoo sample",
                 }
                 self.assertEqual(mode, expected.get(n, "Saved Yahoo sample"))
                 self.assertTrue(stamp.endswith("+00:00"))
@@ -95,7 +102,7 @@ class Course(unittest.TestCase):
         self.assertAlmostEqual(result.loc[1, "SPY change %"], 1)
 
     def test_lagging_and_absent_symbols_remain_visible(self):
-        mod = load(EXAMPLES / "12_watchlist.py")
+        mod = load(EXAMPLES / "17_watchlist.py")
         frame = pd.DataFrame(
             {"Date": ["2025-01-02", "2025-01-03"], "SPY": [100, 102], "QQQ": [80, None]}
         )
@@ -106,7 +113,7 @@ class Course(unittest.TestCase):
         self.assertTrue(rows.loc[["QQQ", "IWM"], "Latest change %"].isna().all())
 
     def test_no_midpoint_for_zero_bid_or_crossed_quotes(self):
-        mod = load(EXAMPLES / "11_option_chain.py")
+        mod = load(EXAMPLES / "177_option_chain.py")
         frame = pd.DataFrame(
             {
                 "strike": [100, 101, 102],
@@ -120,7 +127,7 @@ class Course(unittest.TestCase):
         self.assertEqual(rows["Mid USD"].iloc[2], 2.5)
 
     def test_option_midpoint_and_iv_ignore_status_flags_independently(self):
-        mod = load(EXAMPLES / "11_option_chain.py")
+        mod = load(EXAMPLES / "177_option_chain.py")
         tape = pd.DataFrame(
             {
                 "strike": [95, 96, 97, 98, 99],
@@ -138,7 +145,7 @@ class Course(unittest.TestCase):
         )
 
     def test_live_option_selection_rejects_flag_underlying_quote(self):
-        mod = load(EXAMPLES / "11_option_chain.py")
+        mod = load(EXAMPLES / "177_option_chain.py")
         with patch.object(mod.yf, "Ticker") as ticker:
             stock = ticker.return_value
             stock.options = ["2025-03-21"]
@@ -150,7 +157,7 @@ class Course(unittest.TestCase):
         with TemporaryDirectory() as d:
             dest = Path(d) / "watchlist.csv"
             proc = subprocess.run(
-                [sys.executable, str(EXAMPLES / "12_watchlist.py"), "--csv", str(dest)],
+                [sys.executable, str(EXAMPLES / "17_watchlist.py"), "--csv", str(dest)],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -194,7 +201,7 @@ class Course(unittest.TestCase):
             sample = json.loads((ROOT / "samples" / f"{p.stem}.json").read_text())
             self.assertIn(sample["captured_utc"], page.read_text())
             self.assertEqual(sample["lesson"], p.stem)
-            if p.stem.startswith("160_"):
+            if p.stem.startswith(f"{new_id(160):02d}_"):
                 self.assertNotIn(
                     "yfinance_version", sample
                 )  # only KRED and Naver were contacted

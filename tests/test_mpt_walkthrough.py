@@ -39,10 +39,10 @@ class VisiblePython(HTMLParser):
 class PortfolioWalkthrough(unittest.TestCase):
     def test_core_calculations_are_visible_in_both_editions(self):
         course = guide.load_course(practice=True)
-        labs = [item for item in course if 201 <= item.number <= 220]
-        self.assertEqual([lab.number for lab in labs], list(range(201, 221)))
+        labs = [item for item in course if 201 <= item.original_number <= 220]
+        self.assertEqual([lab.original_number for lab in labs], list(range(201, 221)))
         for lab in labs:
-            n = lab.number
+            n = lab.original_number
             helpers: list[Callable] = [m.returns, q.returns]
             if 205 <= n <= 213 or n in (216, 218, 219, 220):
                 helpers.append(m.grid)

@@ -1,0 +1,68 @@
+{
+  "captured_utc": "2026-11-27T15:10:51+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "19_valuations",
+  "columns": [
+    "Measure",
+    "Current",
+    "9/30/2026",
+    "6/30/2026"
+  ],
+  "rows": [
+    [
+      "Market Cap",
+      3657400816860.0,
+      3809308300000.0,
+      2770954713286.0
+    ],
+    [
+      "Enterprise Value",
+      3650306816860.0,
+      3789483300000.0,
+      2749691713286.0
+    ],
+    [
+      "Trailing P/E",
+      25.301305,
+      28.573816,
+      22.216796
+    ],
+    [
+      "Forward P/E",
+      24.0385,
+      25.9067,
+      19.1939
+    ],
+    [
+      "PEG Ratio (5yr expected)",
+      1.4334,
+      1.6657,
+      1.1499
+    ],
+    [
+      "Price/Sales",
+      10.416386,
+      11.519573,
+      8.741164
+    ],
+    [
+      "Price/Book",
+      7.647335,
+      8.610805,
+      6.687708
+    ],
+    [
+      "Enterprise Value/Revenue",
+      10.3654,
+      11.4196,
+      8.6394
+    ],
+    [
+      "Enterprise Value/EBITDA",
+      16.1077,
+      18.2609,
+      13.826
+    ]
+  ]
+}

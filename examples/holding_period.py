@@ -1,4 +1,4 @@
-"""One signal clock, two forecast targets, and a fixed benchmark for Labs 151–153."""
+"""One signal clock, two forecast targets, and a fixed benchmark for Labs 125, 130 and 137."""
 
 import lab
 import numpy as np

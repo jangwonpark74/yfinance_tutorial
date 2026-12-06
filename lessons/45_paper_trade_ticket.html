@@ -1,0 +1,484 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Size a paper order against cash and gap risk · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 45 / 220</span><a class="" href="../index.html#stage-research">Companies, funds and research</a><a class="" href="../index.html#track-41">Equity thesis and paper ticket</a></div>
+<h1>Size a paper order against cash and gap risk</h1><p class="lede">If MSFT clears its recent high next session, what size fits a hypothetical cash account, and what happens if it gaps through the stop?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>history + true range + sizing</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Conditional paper ticket and gap loss in USD</h2><table aria-label="Output preview"><thead><tr><th scope="col">Exit case</th>
+<th scope="col">Net P/L USD</th></tr></thead><tbody><tr><th scope="row">At stop</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:43.701%;--left:14.287%;--size:29.414%"><i class="negative"></i></span><span>-39.120</span></div></td></tr><tr><th scope="row">At target</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:43.701%;--left:43.701%;--size:56.299%"><i class="positive"></i></span><span>74.876</span></div></td></tr><tr><th scope="row">Gap through stop</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:43.701%;--left:0.000%;--size:43.701%"><i class="negative"></i></span><span>-58.121</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>3 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#desk-memo">Worked research note</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Size a paper order against cash and gap risk"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>Choosing how many shares to buy is different from deciding whether a company looks promising. An investor can afford an order and still face too much loss if the trade goes wrong. This paper ticket considers both available cash and a planned loss budget.</p><p><strong>How to read this example.</strong> Compare the modeled exit at the stop price with an opening gap below it. A stop is a plan to exit, not insurance at an exact price. A smaller position reduces the dollar risk but cannot make the assumed execution price certain.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare the planned stop fill with the lower gap exit using the same shares. A cash limit prevents borrowing at entry; a stop does not put a floor under the exit price or guarantee the planned loss budget.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Being able to afford a trade is not the same as being able to afford its planned loss. With a hypothetical $100 entry and a 0.1% fee, one share costs $100.10. Selling at a $96 stop after the exit fee brings back $95.904. The planned loss is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>100.10</mn><mo>&#x02212;</mo><mn>95.904</mn><mo>&#x0003D;</mo><mn>4.196</mn><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">D</mi></mrow></mrow><annotation encoding="application/x-tex">100.10-95.904=4.196\ \mathrm{USD}</annotation></semantics></math> per share. A $50 loss budget therefore permits 11 whole shares, not 12, and less if the cash account can&#x27;t fund 11.</p><p>“Planned” matters: if the market opens below the stop, the sale may bring in less than $95.904. The share count was fixed beforehand. A stop is not insurance that caps the actual loss at $50.</p><p>Require a valid high, low and close on all 21 observed bars before sizing. A missing high can hide the highest entry reference; a missing prior close can hide an overnight gap. A maximum over whatever terms remain is not the true range. Withhold the ticket rather than trading more shares on the basis of an understated range. This does not prove every scheduled session is present.</p><p>Run python examples/45_paper_trade_ticket.py --gap-budget-case. With the same 100 USD entry, 50 USD loss budget and 10 bp fee per side, sizing at the 96 USD stop permits 11 shares. An exit at 94 USD would lose 68.13 USD. Sizing for that 94 USD stress instead permits eight shares and a modeled loss of 49.55 USD. Both policies obey the same entry cash limit.</p><p>For entry <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math>, modeled exit <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math> and one-way fee <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>f</mi></mrow><annotation encoding="application/x-tex">f</annotation></semantics></math>, per-share loss is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>f</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>X</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>f</mi><mo stretchy="false">&#x00029;</mo></mrow><annotation encoding="application/x-tex">P(1+f)-X(1-f)</annotation></semantics></math>. Change the assumed exit before taking the whole-share floor, not after the order is sized. Even the eight-share ticket loses 81.52 USD if the exit is 90 USD. The stress price helps choose size; it does not set a maximum loss or predict a fill.</p><p>A ticket that uses its budget exactly still fits. For example, at a 292.22 USD entry and 267.78 USD exit with 10 bp per side, the loss is exactly 25 USD per share, so a 50 USD budget permits two shares. Use the stated decimal values before taking the whole-share floor; rounding the loss or adding a tolerance can admit a ticket that exceeds its limit.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Paper trade / trigger</dt><dd>A hypothetical order plan, not an executed trade. The entry trigger is one cent above the prior 20-session high; the lab stands aside if the opening price already exceeds that trigger.</dd><dt>Stop / gap risk</dt><dd>A planned downside exit and the risk of price moving past it before a fill. The modeled gap-through-stop case loses more than the planned stop case; a stop level does not guarantee its execution price.</dd><dt>Risk budget / cash constraint</dt><dd>The maximum modeled loss allocation and the funds available for entry. Whole-share sizing must satisfy both with assumed costs; a nominal 50 USD budget does not cap actual losses.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 45</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>How much can one gap change the paper result?</h3><p>Every bar assumes the same entry price and share count. Compare the gap loss with the stop loss and the $50 budget; none of these exits was observed.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="How much can one gap change the paper result?, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="How much can one gap change the paper result?. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gMTA2LjIxNTg2NSAxNDQuOTk4OTc5IApMIDQxOC4wNTQ0NjIgMTQ0Ljk5ODk3OSAKTCA0MTguMDU0NDYyIDMuMDAwMjQgCkwgMTA2LjIxNTg2NSAzLjAwMDI0IAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICAgPC9nPgogICA8ZyBpZD0ibGluZTJkXzEiPgogICAgPHBhdGggZD0iTSAyNDQuMjc4Nzg3IDE0NC45OTg5NzkgCkwgMjQ0LjI3ODc4NyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwODIwOGI4MTgxZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDExNi4zODU3MTYgMTQ0Ljk5ODk3OSAKTCAxMTYuMzg1NzE2IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4MjA4YjgxODFlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8zIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTRlZmY2N2E1ODciIGQ9Ik0gMCAwIApMIDAgMy41IAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNGVmZjY3YTU4NyIgeD0iMTE2LjM4NTcxNiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjExNi4zODU3MTYiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDExNi4zODU3MTYgMTYwLjM1NjQwMSkiPuKIkjYwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDE1OS4wMTY3NCAxNDQuOTk4OTc5IApMIDE1OS4wMTY3NCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwODIwOGI4MTgxZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTRlZmY2N2E1ODciIHg9IjE1OS4wMTY3NCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjE1OS4wMTY3NCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTU5LjAxNjc0IDE2MC4zNTY0MDEpIj7iiJI0MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF82Ij4KICAgICAgPHBhdGggZD0iTSAyMDEuNjQ3NzYzIDE0NC45OTg5NzkgCkwgMjAxLjY0Nzc2MyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwODIwOGI4MTgxZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTRlZmY2N2E1ODciIHg9IjIwMS42NDc3NjMiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyMDEuNjQ3NzYzIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyMDEuNjQ3NzYzIDE2MC4zNTY0MDEpIj7iiJIyMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF84Ij4KICAgICAgPHBhdGggZD0iTSAyNDQuMjc4Nzg3IDE0NC45OTg5NzkgCkwgMjQ0LjI3ODc4NyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwODIwOGI4MTgxZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTRlZmY2N2E1ODciIHg9IjI0NC4yNzg3ODciIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNDQuMjc4Nzg3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNDQuMjc4Nzg3IDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja181Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEwIj4KICAgICAgPHBhdGggZD0iTSAyODYuOTA5ODEgMTQ0Ljk5ODk3OSAKTCAyODYuOTA5ODEgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDgyMDhiODE4MWUpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNGVmZjY3YTU4NyIgeD0iMjg2LjkwOTgxIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzUiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjg2LjkwOTgxIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyODYuOTA5ODEgMTYwLjM1NjQwMSkiPjIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPHBhdGggZD0iTSAzMjkuNTQwODMzIDE0NC45OTg5NzkgCkwgMzI5LjU0MDgzMyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwODIwOGI4MTgxZSkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI200ZWZmNjdhNTg3IiB4PSIzMjkuNTQwODMzIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzI5LjU0MDgzMyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzI5LjU0MDgzMyAxNjAuMzU2NDAxKSI+NDA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8cGF0aCBkPSJNIDM3Mi4xNzE4NTcgMTQ0Ljk5ODk3OSAKTCAzNzIuMTcxODU3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4MjA4YjgxODFlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTRlZmY2N2E1ODciIHg9IjM3Mi4xNzE4NTciIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzNzIuMTcxODU3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzNzIuMTcxODU3IDE2MC4zNTY0MDEpIj42MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfOCI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNiI+CiAgICAgIDxwYXRoIGQ9Ik0gNDE0LjgwMjg4IDE0NC45OTg5NzkgCkwgNDE0LjgwMjg4IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3A4MjA4YjgxODFlKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTRlZmY2N2E1ODciIHg9IjQxNC44MDI4OCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF84Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjQxNC44MDI4OCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDE0LjgwMjg4IDE2MC4zNTY0MDEpIj44MDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF85Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjYyLjEzNTE2NCIgeT0iMTc0LjU5NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjYyLjEzNTE2NCAxNzQuNTk3NDE2KSI+SHlwb3RoZXRpY2FsIG5ldCBwcm9maXQgb3IgbG9zcyDCtyBVU0Q8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTNmMzM4MzcwZGQiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTNmMzM4MzcwZGQiIHg9IjEwNi4yMTU4NjUiIHk9IjI1LjAxMTA0NiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI5OS4yMTU4NjUiIHk9IjI5LjE4OTc1NyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgOTkuMjE1ODY1IDI5LjE4OTc1NykiPkF0IHN0b3A8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI20zZjMzODM3MGRkIiB4PSIxMDYuMjE1ODY1IiB5PSI3My45OTk2MDkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTEiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iOTkuMjE1ODY1IiB5PSI3OC4xNzgzMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgOTkuMjE1ODY1IDc4LjE3ODMyKSI+QXQgdGFyZ2V0PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18zIj4KICAgICA8ZyBpZD0ibGluZTJkXzIwIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtM2YzMzgzNzBkZCIgeD0iMTA2LjIxNTg2NSIgeT0iMTIyLjk4ODE3MiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI5OS4yMTU4NjUiIHk9IjEyNy4xNjczMTMiIHRyYW5zZm9ybT0icm90YXRlKC0wIDk5LjIxNTg2NSAxMjcuMTY3MzEzKSI+R2FwIHRocm91Z2ggc3RvcDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSAyNDQuMjc4Nzg3IDkuNDU0NzI4IApMIDE2MC44OTE5MDggOS40NTQ3MjggCkwgMTYwLjg5MTkwOCA0MC41NjczNjUgCkwgMjQ0LjI3ODc4NyA0MC41NjczNjUgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgyMDhiODE4MWUpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNCI+CiAgICA8cGF0aCBkPSJNIDI0NC4yNzg3ODcgNTguNDQzMjkxIApMIDQwMy44Nzk5ODEgNTguNDQzMjkxIApMIDQwMy44Nzk5ODEgODkuNTU1OTI4IApMIDI0NC4yNzg3ODcgODkuNTU1OTI4IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3A4MjA4YjgxODFlKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzUiPgogICAgPHBhdGggZD0iTSAyNDQuMjc4Nzg3IDEwNy40MzE4NTQgCkwgMTIwLjM5MDM0NyAxMDcuNDMxODU0IApMIDEyMC4zOTAzNDcgMTM4LjU0NDQ5MSAKTCAyNDQuMjc4Nzg3IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcDgyMDhiODE4MWUpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDEwNi4yMTU4NjUgMTQ0Ljk5ODk3OSAKTCAxMDYuMjE1ODY1IDMuMDAwMjQgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNyI+CiAgICA8cGF0aCBkPSJNIDEwNi4yMTU4NjUgMTQ0Ljk5ODk3OSAKTCA0MTguMDU0NDYyIDE0NC45OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icDgyMDhiODE4MWUiPgogICA8cmVjdCB4PSIxMDYuMjE1ODY1IiB5PSIzLjAwMDI0IiB3aWR0aD0iMzExLjgzODU5NyIgaGVpZ2h0PSIxNDEuOTk4NzM5Ii8+CiAgPC9jbGlwUGF0aD4KIDwvZGVmcz4KPC9zdmc+Cg=="></div></div>
+<details><summary>Inspect visual data · 3 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="How much can one gap change the paper result?"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Exit case</th>
+      <th>Net P/L USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>At stop</td>
+      <td>-39.120</td>
+    </tr>
+    <tr>
+      <td>At target</td>
+      <td>74.876</td>
+    </tr>
+    <tr>
+      <td>Gap through stop</td>
+      <td>-58.121</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>The daily history excludes today in New York. The oldest of the 21 bars supplies the previous close for the first measured range. Only the remaining 20 highs set the trigger. Treat the plan as a rehearsal from the last bar, not an instruction to enter at a stale price.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>45_paper_trade_ticket.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="s2">"America/New_York"</span><span class="p">)</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">60</span><span class="p">))</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">))</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 21 rows × 4 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/45_paper_trade_ticket.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>High</th>
+      <th>Low</th>
+      <th>Close</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-10-28</td>
+      <td>535.000</td>
+      <td>526.140</td>
+      <td>531.010</td>
+    </tr>
+    <tr>
+      <td>2026-10-29</td>
+      <td>541.290</td>
+      <td>519.560</td>
+      <td>530.140</td>
+    </tr>
+    <tr>
+      <td>2026-10-30</td>
+      <td>526.000</td>
+      <td>514.350</td>
+      <td>521.910</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>True range includes jumps from the previous close; the code takes a simple mean, not Wilder smoothing. Entry cost includes the buy fee, while stop proceeds are reduced by the sell fee. Divide the risk budget by that loss per share and available cash by entry cost; round both down and take the smaller number. Zero shares means pass, including when a target fill would not cover fees.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>45_paper_trade_ticket.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
+    <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">close</span> <span class="o">=</span> <span class="n">prices</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">Close</span>
+    <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prices</span><span class="p">[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="p">((</span><span class="n">low</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">low</span> <span class="o">&lt;=</span> <span class="n">close</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">close</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">))</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">21</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">finite</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">valid</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 21 valid, positive daily bars"</span><span class="p">)</span>
+    <span class="n">prev</span> <span class="o">=</span> <span class="n">close</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">true_range</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">,</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">prev</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="p">(</span><span class="n">low</span> <span class="o">-</span> <span class="n">prev</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">atr</span> <span class="o">=</span> <span class="n">true_range</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">high</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">stop</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">entry</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">entry</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">entry</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"range does not define a usable long stop"</span><span class="p">)</span>
+    <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span> <span class="o">=</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mf">0.001</span>  <span class="c1"># USD, USD, 10 bp of notional per side</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">entry</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">ticket_size</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cost</span><span class="p">:</span>
+        <span class="n">shares</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Even reaching the target would not cover the assumed costs.</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"At stop"</span><span class="p">,</span> <span class="n">stop</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"At target"</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Gap through stop"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">stop</span> <span class="o">-</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">))),</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"Exit case"</span><span class="p">:</span> <span class="n">case</span><span class="p">,</span>
+                <span class="s2">"Last bar"</span><span class="p">:</span> <span class="n">prices</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Trigger USD"</span><span class="p">:</span> <span class="n">entry</span><span class="p">,</span>
+                <span class="s2">"20-day range USD"</span><span class="p">:</span> <span class="n">atr</span><span class="p">,</span>
+                <span class="s2">"Exit USD"</span><span class="p">:</span> <span class="n">fill</span><span class="p">,</span>
+                <span class="s2">"Cash USD"</span><span class="p">:</span> <span class="n">cash</span><span class="p">,</span>
+                <span class="s2">"Risk budget USD"</span><span class="p">:</span> <span class="n">budget</span><span class="p">,</span>
+                <span class="s2">"Cost bp/side"</span><span class="p">:</span> <span class="n">fee</span> <span class="o">*</span> <span class="mi">10_000</span><span class="p">,</span>
+                <span class="s2">"Shares"</span><span class="p">:</span> <span class="n">shares</span><span class="p">,</span>
+                <span class="s2">"Net P/L USD"</span><span class="p">:</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">fill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">-</span> <span class="n">cost</span><span class="p">),</span>
+            <span class="p">}</span>
+            <span class="k">for</span> <span class="n">case</span><span class="p">,</span> <span class="n">fill</span> <span class="ow">in</span> <span class="n">cases</span>
+        <span class="p">]</span>
+    <span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T16:07:00+00:00</time>. First 3 of 3 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Exit case</th>
+      <th>Last bar</th>
+      <th>Trigger USD</th>
+      <th>20-day range USD</th>
+      <th>Exit USD</th>
+      <th>Cash USD</th>
+      <th>Risk budget USD</th>
+      <th>Cost bp/side</th>
+      <th>Shares</th>
+      <th>Net P/L USD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>At stop</td>
+      <td>2026-11-25</td>
+      <td>559.160</td>
+      <td>19.018</td>
+      <td>521.120</td>
+      <td>10000</td>
+      <td>50</td>
+      <td>10.000</td>
+      <td>1</td>
+      <td>-39.120</td>
+    </tr>
+    <tr>
+      <td>At target</td>
+      <td>2026-11-25</td>
+      <td>559.160</td>
+      <td>19.018</td>
+      <td>635.230</td>
+      <td>10000</td>
+      <td>50</td>
+      <td>10.000</td>
+      <td>1</td>
+      <td>74.876</td>
+    </tr>
+    <tr>
+      <td>Gap through stop</td>
+      <td>2026-11-25</td>
+      <td>559.160</td>
+      <td>19.018</td>
+      <td>502.100</td>
+      <td>10000</td>
+      <td>50</td>
+      <td>10.000</td>
+      <td>1</td>
+      <td>-58.121</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 3.</b> With the assumed $559.160 entry and 1 shares, the “Gap through stop” exit at $502.100 gives a modeled net P/L of $-58.121, including 10.000 bp on each side. Compare that with the $50 budget. If even this single gap is intolerable, the stop level alone cannot make the position small enough.</p></section>
+<section id="desk-memo"><p class="kicker">RESEARCH DESK / WORKED NOTE</p><h2>MSFT: what would justify paying more?</h2>
+<p><b>Thesis to test.</b> A higher multiple is easier to defend if earnings grow without consuming the cash needed for shareholder payouts. Relative cheapness alone is not the thesis.</p>
+<p><b>Valuation evidence.</b> Using the 2026-11-25 close and the captured consensus, Microsoft trades at 20.222× next-fiscal-year EPS versus 25.744× for the other two firms (<a class="" href="../lessons/41_peer_valuation.html">Lab 41</a>). At an <em>assumed</em> 25×, the break-even EPS is $19.597 (<a class="" href="../lessons/42_price_scenarios.html">Lab 42</a>). If estimates fall below that hurdle, this multiple no longer supports that case’s reference close.</p>
+<p><b>Cash check.</b> In the year ended 2026-06-30, free cash flow less dividends and gross buybacks was $18.271bn (<a class="" href="../lessons/43_payout_funding.html">Lab 43</a>). At the next release, check whether operating cash keeps pace with capital spending. If not, revisit the valuation assumption before raising the target.</p>
+<p><b>Counterargument.</b> Of 4 reported EPS beats with paired gaps in this capture, 2 opened weaker than QQQ on a relative basis (<a class="" href="../lessons/44_earnings_reaction.html">Lab 44</a>). This count is not a trade probability. Guidance, margins and the price paid before the release can matter more than the beat.</p>
+<p><b>Paper decision.</b> A fundamental case does not trigger an entry. With the 2026-11-25 setup, the modeled stop produces $-39.120 net; the gap stress produces $-58.121. If that stress is unacceptable, cut the size or pass. No fill or return is claimed.</p>
+<small>Original educational analysis from separately dated Yahoo snapshots, not a Seeking Alpha rating or a live trade call. Follow each exhibit for its input and capture time.</small></section>
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/45_paper_trade_ticket.py">45_paper_trade_ticket.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>45_paper_trade_ticket.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"history + true range + sizing"</span><span class="p">,</span>
+    <span class="s2">"Conditional paper ticket and gap loss in USD"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">end</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">tz</span><span class="o">=</span><span class="s2">"America/New_York"</span><span class="p">)</span><span class="o">.</span><span class="n">normalize</span><span class="p">()</span>
+    <span class="n">bars</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+        <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">60</span><span class="p">))</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="o">.</span><span class="n">date</span><span class="p">(),</span> <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">bars</span><span class="p">)[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ticket_size</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">assumed_exit</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Apply the same cash and loss limits at the stated exit assumption."""</span>
+    <span class="c1"># Interpret the quoted prices, fees and limits as stated decimal numbers.</span>
+    <span class="n">entry</span><span class="p">,</span> <span class="n">assumed_exit</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="n">Fraction</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)),</span> <span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">assumed_exit</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">entry</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">assumed_exit</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">cash</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">budget</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">fee</span> <span class="o">&lt;</span> <span class="mi">1</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need valid prices, nonnegative limits and a fee below 100%"</span><span class="p">)</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">entry</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">cost</span> <span class="o">-</span> <span class="n">assumed_exit</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">loss</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"sizing exit must imply a positive loss per share"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">cash</span> <span class="o">//</span> <span class="n">cost</span><span class="p">,</span> <span class="n">budget</span> <span class="o">//</span> <span class="n">loss</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">prices</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">21</span><span class="p">)</span>
+    <span class="n">high</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">close</span> <span class="o">=</span> <span class="n">prices</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">prices</span><span class="o">.</span><span class="n">Close</span>
+    <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prices</span><span class="p">[[</span><span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Close"</span><span class="p">]])</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="p">((</span><span class="n">low</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">low</span> <span class="o">&lt;=</span> <span class="n">close</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">close</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">))</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prices</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">21</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">finite</span><span class="o">.</span><span class="n">all</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">valid</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need 21 valid, positive daily bars"</span><span class="p">)</span>
+    <span class="n">prev</span> <span class="o">=</span> <span class="n">close</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">true_range</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">,</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">prev</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="p">(</span><span class="n">low</span> <span class="o">-</span> <span class="n">prev</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">atr</span> <span class="o">=</span> <span class="n">true_range</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">entry</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">high</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">stop</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">entry</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">entry</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">stop</span> <span class="o">&lt;</span> <span class="n">entry</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"range does not define a usable long stop"</span><span class="p">)</span>
+    <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span> <span class="o">=</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mf">0.001</span>  <span class="c1"># USD, USD, 10 bp of notional per side</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">entry</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">ticket_size</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">target</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">cost</span><span class="p">:</span>
+        <span class="n">shares</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Even reaching the target would not cover the assumed costs.</span>
+    <span class="n">cases</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"At stop"</span><span class="p">,</span> <span class="n">stop</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"At target"</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Gap through stop"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">stop</span> <span class="o">-</span> <span class="n">atr</span><span class="p">,</span> <span class="mi">2</span><span class="p">))),</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"Exit case"</span><span class="p">:</span> <span class="n">case</span><span class="p">,</span>
+                <span class="s2">"Last bar"</span><span class="p">:</span> <span class="n">prices</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+                <span class="s2">"Trigger USD"</span><span class="p">:</span> <span class="n">entry</span><span class="p">,</span>
+                <span class="s2">"20-day range USD"</span><span class="p">:</span> <span class="n">atr</span><span class="p">,</span>
+                <span class="s2">"Exit USD"</span><span class="p">:</span> <span class="n">fill</span><span class="p">,</span>
+                <span class="s2">"Cash USD"</span><span class="p">:</span> <span class="n">cash</span><span class="p">,</span>
+                <span class="s2">"Risk budget USD"</span><span class="p">:</span> <span class="n">budget</span><span class="p">,</span>
+                <span class="s2">"Cost bp/side"</span><span class="p">:</span> <span class="n">fee</span> <span class="o">*</span> <span class="mi">10_000</span><span class="p">,</span>
+                <span class="s2">"Shares"</span><span class="p">:</span> <span class="n">shares</span><span class="p">,</span>
+                <span class="s2">"Net P/L USD"</span><span class="p">:</span> <span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">fill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">)</span> <span class="o">-</span> <span class="n">cost</span><span class="p">),</span>
+            <span class="p">}</span>
+            <span class="k">for</span> <span class="n">case</span><span class="p">,</span> <span class="n">fill</span> <span class="ow">in</span> <span class="n">cases</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gap_budget_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Compare two sizes under the same fictional exit paths and costs."""</span>
+    <span class="n">entry</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span> <span class="o">=</span> <span class="mf">100.0</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mf">0.001</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">entry</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">fee</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">policy</span><span class="p">,</span> <span class="n">assumed</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Size at planned stop"</span><span class="p">,</span> <span class="mi">96</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Size at stressed exit"</span><span class="p">,</span> <span class="mi">94</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">shares</span> <span class="o">=</span> <span class="n">ticket_size</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">assumed</span><span class="p">,</span> <span class="n">cash</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="n">fee</span><span class="p">)</span>
+        <span class="n">losses</span> <span class="o">=</span> <span class="p">[</span><span class="n">shares</span> <span class="o">*</span> <span class="p">(</span><span class="n">cost</span> <span class="o">-</span> <span class="n">fill</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fee</span><span class="p">))</span> <span class="k">for</span> <span class="n">fill</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">94</span><span class="p">,</span> <span class="mi">90</span><span class="p">)]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">policy</span><span class="p">,</span> <span class="n">assumed</span><span class="p">,</span> <span class="n">shares</span><span class="p">,</span> <span class="n">shares</span> <span class="o">*</span> <span class="n">cost</span><span class="p">,</span> <span class="n">budget</span><span class="p">,</span> <span class="o">*</span><span class="n">losses</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Policy"</span><span class="p">,</span>
+            <span class="s2">"Sizing exit USD"</span><span class="p">,</span>
+            <span class="s2">"Shares"</span><span class="p">,</span>
+            <span class="s2">"Entry cash USD"</span><span class="p">,</span>
+            <span class="s2">"Budget USD"</span><span class="p">,</span>
+            <span class="s2">"Loss at 96 USD"</span><span class="p">,</span>
+            <span class="s2">"Loss at 94 USD"</span><span class="p">,</span>
+            <span class="s2">"Loss at 90 USD"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--gap-budget-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Original synthetic data: 100 USD entry, 10 bp per side; fills assumed."</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">gap_budget_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Change the fee or the $50 budget, one at a time. Which limit binds first? If the stressed loss exceeds your paper budget, reduce size or skip the setup.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This is a conditional next-session worksheet, not an order or a backtest. Levels assume no intervening split. The trigger may never trade, the stop is not guaranteed, and the gap scenario is not a worst-case bound.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/44_earnings_reaction.html">← Align an earnings release with the next opening gap</a><a class="" href="../lessons/46_realized_volatility.html">Next: Estimate annualized volatility from full return windows →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

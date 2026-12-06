@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
+from lab_ids import new_id
 from practice_data import PROVIDER, SCENARIO, practice_frame
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -255,7 +256,7 @@ def run(path, fetch, explore, *, provider=YAHOO, event_report=None):
         help="fetch and replace this lesson’s personal sample",
     )
     if (
-        112 <= int(Path(path).stem.split("_")[0]) <= 150
+        new_id(112) <= int(Path(path).stem.split("_")[0]) <= new_id(150)
         and (ROOT / "examples/sector_replay.py").is_file()
     ):
         mode.add_argument(

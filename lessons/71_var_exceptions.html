@@ -1,0 +1,485 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Count rolling historical VaR breaches · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 71 / 220</span><a class="" href="../index.html#stage-risk">Returns, uncertainty and risk</a><a class="" href="../index.html#track-61">Risk forecasts and backtests</a></div>
+<h1>Count rolling historical VaR breaches</h1><p class="lede">How often did losses exceed a threshold actually available before the day began?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>yf.download + var exceptions</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Backtest rolling historical VaR exceptions</h2><table aria-label="Output preview"><thead><tr><th scope="col">Asset</th>
+<th scope="col">Forecasts</th></tr></thead><tbody><tr><th scope="row">SPY</th><td><div class="sample-value"><span>375</span></div></td></tr><tr><th scope="row">QQQ</th><td><div class="sample-value"><span>375</span></div></td></tr><tr><th scope="row">TLT</th><td><div class="sample-value"><span>375</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 4 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Count rolling historical VaR breaches"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A risk forecast can be checked against what happened next. Before each day, this lab draws a loss threshold using only earlier observations. A worse loss is called an exception: it tests how often the forecast left the investor outside its stated range.</p><p><strong>How to read this example.</strong> Read the number of exceptions alongside the number of forecasts. A 95% threshold is not supposed to prevent every breach. Counting breaches alone also misses severity: barely crossing the line and suffering a much deeper loss each count once.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare overall coverage with the rate after a prior breach and the rate after a nonbreach. A plausible overall rate can hide streaks; check the pair counts before interpreting either rate.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Mark a breach only when today&#x27;s loss is strictly greater than the loss threshold you set beforehand. That threshold, value at risk (VaR), comes from the preceding 126 losses. If today&#x27;s loss could raise its own threshold, you&#x27;d be grading the forecast with the answer already in hand.</p><p>A nominal 5% breach rate is a long-run target, not a requirement that every window contain exactly 5%. A tiny miss and a catastrophic miss each count once. Frequency alone says nothing about the dollars lost beyond the threshold.</p><p>The same number of breaches can be isolated or arrive in streaks: the sequences 0,0,1,1,0,0 and 0,1,0,1,0,0 both have two breaches, but only the first has a breach immediately after another breach. Tabulate each next row by whether the prior row breached, using only pairs where both forecasts exist. A missing denominator gives an unavailable rate, not 0%. A high rate on a handful of pairs is weak evidence, not a formal independence result.</p><p>In the optional case, the prior 126 observations include seven 50% losses and 119 zero losses. Linear interpolation places the historical 95% threshold at 37.5%. The next loss is exactly 50%, so it exceeds that threshold. Replacing the oldest zero with the scored loss gives eight 50% losses and a 50% threshold; the same loss now ties its own limit. Neither window shrank, but only the first was available before the loss. The repeated losses are synthetic and chosen to make the strict equality boundary visible, not to model a plausible daily return history.</p><p><strong>Worked case: same coverage, different breach size.</strong> Run <code>--severity-case</code>. A synthetic 126-observation training tape sets a 1% threshold. Freeze it across two 20-session evaluation tapes to isolate severity. Both have one strict breach on the same final session, so both report 5% exceptions. One breach is a 1.1% loss, while the other is a 5% loss.</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>b</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">&#x0007B;</mo><msub><mi>L</mi><mi>t</mi></msub><mo>&#x0003E;</mo><msub><mi>v</mi><mi>t</mi></msub><mo stretchy="false">&#x0007D;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>e</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><msub><mi>L</mi><mi>t</mi></msub><mo>&#x02212;</mo><msub><mi>v</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">b_t=\mathbf{1}\{L_t&gt;v_t\},\qquad e_t=\max(L_t-v_t,0).</annotation></semantics></math></p><p>The excess over the threshold is 0.10 versus 4.00 percentage points, despite identical exception frequency and timing. Excess measures how far the realized loss exceeds the threshold, not how likely the breach was. It is not an expected-shortfall forecast or a calibration test. Twenty sessions and one breach do not establish calibration, and the frozen threshold here is only for the synthetic comparison; the default replay still rolls its history.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Rolling historical VaR</dt><dd>A loss quantile re-estimated from a prior window. Here the previous 126 observations set the 95th-percentile loss threshold for the next evaluated date.</dd><dt>Exception / breach</dt><dd>A realized loss strictly greater than the prior VaR forecast. Ties are not breaches under this lab’s rule; the threshold is calculated before the evaluated return.</dd><dt>Coverage versus independence</dt><dd>Coverage asks whether the breach rate is near its nominal level; independence asks whether breaches cluster. An average rate near 5% alone does not validate a 95% VaR model.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 71</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Backtest rolling historical VaR exceptions</h3><p>Compare observed breach frequency with the nominal tail probability, using the forecast count as context.</p></figcaption>
+<ul class="chart-legend" aria-label="Series"><li><i class="series-0"></i>Observed %</li><li><i class="series-1"></i>Nominal %</li></ul><div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Backtest rolling historical VaR exceptions, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Backtest rolling historical VaR exceptions. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDE4LjMwMDM4NSAxNDQuOTk4OTc5IApMIDQxOC4zMDAzODUgMy4wMDAyNCAKTCA0OS45Nzc0MjcgMy4wMDAyNCAKegoiIHN0eWxlPSJmaWxsOiAjZmZmZmZmIi8+CiAgIDwvZz4KICAgPGcgaWQ9ImxpbmUyZF8xIj4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDkuOTc3NDI3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogIzY1N2U3Nzsgc3Ryb2tlLXdpZHRoOiAwLjk7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0ibWF0cGxvdGxpYi5heGlzXzEiPgogICAgPGcgaWQ9Inh0aWNrXzEiPgogICAgIDxnIGlkPSJsaW5lMmRfMiI+CiAgICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDkuOTc3NDI3IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8zIj4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibTZkNDNhNjdiMzAiIGQ9Ik0gMCAwIApMIDAgMy41IAoiIHN0eWxlPSJzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZGVmcz4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmQ0M2E2N2IzMCIgeD0iNDkuOTc3NDI3IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNDkuOTc3NDI3IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0OS45Nzc0MjcgMTYwLjM1NjQwMSkiPjA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMTAyLjU5NDk5MyAxNDQuOTk4OTc5IApMIDEwMi41OTQ5OTMgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcGNkYTY3YTVjYjApIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzUiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI202ZDQzYTY3YjMwIiB4PSIxMDIuNTk0OTkzIiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzIiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTAyLjU5NDk5MyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTAyLjU5NDk5MyAxNjAuMzU2NDAxKSI+MTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfMyI+CiAgICAgPGcgaWQ9ImxpbmUyZF82Ij4KICAgICAgPHBhdGggZD0iTSAxNTUuMjEyNTU4IDE0NC45OTg5NzkgCkwgMTU1LjIxMjU1OCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwY2RhNjdhNWNiMCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfNyI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTZkNDNhNjdiMzAiIHg9IjE1NS4yMTI1NTgiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIxNTUuMjEyNTU4IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAxNTUuMjEyNTU4IDE2MC4zNTY0MDEpIj4yPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja180Ij4KICAgICA8ZyBpZD0ibGluZTJkXzgiPgogICAgICA8cGF0aCBkPSJNIDIwNy44MzAxMjQgMTQ0Ljk5ODk3OSAKTCAyMDcuODMwMTI0IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF85Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtNmQ0M2E2N2IzMCIgeD0iMjA3LjgzMDEyNCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF80Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjIwNy44MzAxMjQiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIwNy44MzAxMjQgMTYwLjM1NjQwMSkiPjM8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzUiPgogICAgIDxnIGlkPSJsaW5lMmRfMTAiPgogICAgICA8cGF0aCBkPSJNIDI2MC40NDc2ODkgMTQ0Ljk5ODk3OSAKTCAyNjAuNDQ3Njg5IDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTZkNDNhNjdiMzAiIHg9IjI2MC40NDc2ODkiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIyNjAuNDQ3Njg5IiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNjAuNDQ3Njg5IDE2MC4zNTY0MDEpIj40PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPHBhdGggZD0iTSAzMTMuMDY1MjU0IDE0NC45OTg5NzkgCkwgMzEzLjA2NTI1NCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwY2RhNjdhNWNiMCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI202ZDQzYTY3YjMwIiB4PSIzMTMuMDY1MjU0IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMzEzLjA2NTI1NCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzEzLjA2NTI1NCAxNjAuMzU2NDAxKSI+NTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNyI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNCI+CiAgICAgIDxwYXRoIGQ9Ik0gMzY1LjY4MjgyIDE0NC45OTg5NzkgCkwgMzY1LjY4MjgyIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTZkNDNhNjdiMzAiIHg9IjM2NS42ODI4MiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF83Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM2NS42ODI4MiIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMzY1LjY4MjgyIDE2MC4zNTY0MDEpIj42PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja184Ij4KICAgICA8ZyBpZD0ibGluZTJkXzE2Ij4KICAgICAgPHBhdGggZD0iTSA0MTguMzAwMzg1IDE0NC45OTg5NzkgCkwgNDE4LjMwMDM4NSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwY2RhNjdhNWNiMCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI202ZDQzYTY3YjMwIiB4PSI0MTguMzAwMzg1IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzgiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iNDE4LjMwMDM4NSIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDE4LjMwMDM4NSAxNjAuMzU2NDAxKSI+NzwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0idGV4dF85Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMjM0LjEzODkwNiIgeT0iMTc0LjU5NzQxNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjM0LjEzODkwNiAxNzQuNTk3NDE2KSI+T25lLWRheSBleGNlcHRpb24gZnJlcXVlbmN5IMK3ICU8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18yIj4KICAgIDxnIGlkPSJ5dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzE4Ij4KICAgICAgPGRlZnM+CiAgICAgICA8cGF0aCBpZD0ibWMxZjA0NmJmNmEiIGQ9Ik0gMCAwIApMIC0zLjUgMCAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWMxZjA0NmJmNmEiIHg9IjQ5Ljk3NzQyNyIgeT0iMjEuNDE3OTM1IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzEwIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBlbmQ7IGZpbGw6ICMzYjUxNDgiIHg9IjQyLjk3NzQyNyIgeT0iMjUuNTk2NjQ2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA0Mi45Nzc0MjcgMjUuNTk2NjQ2KSI+U1BZPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ5dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzE5Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtYzFmMDQ2YmY2YSIgeD0iNDkuOTc3NDI3IiB5PSI1Ni40NzIzODUiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTEiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNDIuOTc3NDI3IiB5PSI2MC42NTEwOTYiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQyLjk3NzQyNyA2MC42NTEwOTYpIj5RUVE8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMjAiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI21jMWYwNDZiZjZhIiB4PSI0OS45Nzc0MjciIHk9IjkxLjUyNjgzNCIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0Mi45Nzc0MjciIHk9Ijk1LjcwNTU0NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNDIuOTc3NDI3IDk1LjcwNTU0NSkiPlRMVDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieXRpY2tfNCI+CiAgICAgPGcgaWQ9ImxpbmUyZF8yMSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbWMxZjA0NmJmNmEiIHg9IjQ5Ljk3NzQyNyIgeT0iMTI2LjU4MTI4MyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI0Mi45Nzc0MjciIHk9IjEzMC43NTk5OTQiIHRyYW5zZm9ybT0icm90YXRlKC0wIDQyLjk3NzQyNyAxMzAuNzU5OTk0KSI+R0xEPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzE0Ij4KICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMHB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzJhNDkzZiIgeD0iMTAuNTk3ODk2IiB5PSI3My45OTk2MDkiIHRyYW5zZm9ybT0icm90YXRlKC05MCAxMC41OTc4OTYgNzMuOTk5NjA5KSI+QXNzZXQ8L3RleHQ+CiAgICA8L2c+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzMiPgogICAgPHBhdGggZD0iTSA0OS45Nzc0MjcgOS40NTQ3MjggCkwgMzcyLjY5ODQ5NSA5LjQ1NDcyOCAKTCAzNzIuNjk4NDk1IDIwLjU4NjI2OSAKTCA0OS45Nzc0MjcgMjAuNTg2MjY5IAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6ICMxMjY2NTM7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzQiPgogICAgPHBhdGggZD0iTSA0OS45Nzc0MjcgNDQuNTA5MTc3IApMIDQwMC43NjExOTcgNDQuNTA5MTc3IApMIDQwMC43NjExOTcgNTUuNjQwNzE4IApMIDQ5Ljk3NzQyNyA1NS42NDA3MTggCnoKIiBjbGlwLXBhdGg9InVybCgjcGNkYTY3YTVjYjApIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNSI+CiAgICA8cGF0aCBkPSJNIDQ5Ljk3NzQyNyA3OS41NjM2MjcgCkwgMzQ0LjYzNTc5NCA3OS41NjM2MjcgCkwgMzQ0LjYzNTc5NCA5MC42OTUxNjcgCkwgNDkuOTc3NDI3IDkwLjY5NTE2NyAKegoiIGNsaXAtcGF0aD0idXJsKCNwY2RhNjdhNWNiMCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF82Ij4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDExNC42MTgwNzYgCkwgMzg2LjcyOTg0NiAxMTQuNjE4MDc2IApMIDM4Ni43Mjk4NDYgMTI1Ljc0OTYxNyAKTCA0OS45Nzc0MjcgMTI1Ljc0OTYxNyAKegoiIGNsaXAtcGF0aD0idXJsKCNwY2RhNjdhNWNiMCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF83Ij4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDIyLjI0OTYwMiAKTCAzMTMuMDY1MjU0IDIyLjI0OTYwMiAKTCAzMTMuMDY1MjU0IDMzLjM4MTE0MyAKTCA0OS45Nzc0MjcgMzMuMzgxMTQzIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IHVybCgjaDNlYjIxODJlYTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF84Ij4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDU3LjMwNDA1MiAKTCAzMTMuMDY1MjU0IDU3LjMwNDA1MiAKTCAzMTMuMDY1MjU0IDY4LjQzNTU5MiAKTCA0OS45Nzc0MjcgNjguNDM1NTkyIAp6CiIgY2xpcC1wYXRoPSJ1cmwoI3BjZGE2N2E1Y2IwKSIgc3R5bGU9ImZpbGw6IHVybCgjaDNlYjIxODJlYTIpOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF85Ij4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDkyLjM1ODUwMSAKTCAzMTMuMDY1MjU0IDkyLjM1ODUwMSAKTCAzMTMuMDY1MjU0IDEwMy40OTAwNDEgCkwgNDkuOTc3NDI3IDEwMy40OTAwNDEgCnoKIiBjbGlwLXBhdGg9InVybCgjcGNkYTY3YTVjYjApIiBzdHlsZT0iZmlsbDogdXJsKCNoM2ViMjE4MmVhMik7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzEwIj4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDEyNy40MTI5NSAKTCAzMTMuMDY1MjU0IDEyNy40MTI5NSAKTCAzMTMuMDY1MjU0IDEzOC41NDQ0OTEgCkwgNDkuOTc3NDI3IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcGNkYTY3YTVjYjApIiBzdHlsZT0iZmlsbDogdXJsKCNoM2ViMjE4MmVhMik7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAwLjM1OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzExIj4KICAgIDxwYXRoIGQ9Ik0gNDkuOTc3NDI3IDE0NC45OTg5NzkgCkwgNDkuOTc3NDI3IDMuMDAwMjQgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfMTIiPgogICAgPHBhdGggZD0iTSA0OS45Nzc0MjcgMTQ0Ljk5ODk3OSAKTCA0MTguMzAwMzg1IDE0NC45OTg5NzkgCiIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2E2YjlhYzsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lam9pbjogbWl0ZXI7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgPC9nPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMSIvPgogICA8ZyBpZD0iUGF0aENvbGxlY3Rpb25fMiIvPgogIDwvZz4KIDwvZz4KIDxkZWZzPgogIDxjbGlwUGF0aCBpZD0icGNkYTY3YTVjYjAiPgogICA8cmVjdCB4PSI0OS45Nzc0MjciIHk9IjMuMDAwMjQiIHdpZHRoPSIzNjguMzIyOTU4IiBoZWlnaHQ9IjE0MS45OTg3MzkiLz4KICA8L2NsaXBQYXRoPgogPC9kZWZzPgogPGRlZnM+CiAgPHBhdHRlcm4gaWQ9ImgzZWIyMTgyZWEyIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNzIiIGhlaWdodD0iNzIiPgogICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNzMiIGhlaWdodD0iNzMiIGZpbGw9IiNiMDRkMjEiLz4KICAgPHBhdGggZD0iTSAtMzYgMzYgCkwgMzYgLTM2IApNIC0zMCA0MiAKTCA0MiAtMzAgCk0gLTI0IDQ4IApMIDQ4IC0yNCAKTSAtMTggNTQgCkwgNTQgLTE4IApNIC0xMiA2MCAKTCA2MCAtMTIgCk0gLTYgNjYgCkwgNjYgLTYgCk0gMCA3MiAKTCA3MiAwIApNIDYgNzggCkwgNzggNiAKTSAxMiA4NCAKTCA4NCAxMiAKTSAxOCA5MCAKTCA5MCAxOCAKTSAyNCA5NiAKTCA5NiAyNCAKTSAzMCAxMDIgCkwgMTAyIDMwIApNIDM2IDEwOCAKTCAxMDggMzYgCiIgc3R5bGU9ImZpbGw6ICNmZmZmZmY7IHN0cm9rZTogI2ZmZmZmZjsgc3Ryb2tlLXdpZHRoOiAxLjA7IHN0cm9rZS1saW5lY2FwOiBidXR0OyBzdHJva2UtbGluZWpvaW46IG1pdGVyIi8+CiAgPC9wYXR0ZXJuPgogPC9kZWZzPgo8L3N2Zz4K"></div></div>
+<details><summary>Inspect visual data · 4 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Backtest rolling historical VaR exceptions"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Asset</th>
+      <th>Observed %</th>
+      <th>Nominal %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPY</td>
+      <td>6.133</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>QQQ</td>
+      <td>6.667</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>TLT</td>
+      <td>5.600</td>
+      <td>5.000</td>
+    </tr>
+    <tr>
+      <td>GLD</td>
+      <td>6.400</td>
+      <td>5.000</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>q.adjusted()</code> selects adjusted closes for SPY, QQQ, TLT, GLD. This replay contains 502 observed dates from 2023-01-03 through 2024-12-31. Keep the observation dates distinct from the UTC time at which the prices were collected. The analysis rejects incomplete or nonpositive prices instead of bridging gaps.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>71_var_exceptions.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span></code></pre></div><details><summary>Inside the shared yfinance download</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>quant_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">adjusted</span><span class="p">(</span><span class="o">*</span><span class="n">symbols</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""One fixed historical window; end is exclusive. Never forward-fill quotes."""</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">download</span><span class="p">(</span>
+        <span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">),</span>
+        <span class="n">start</span><span class="o">=</span><span class="s2">"2023-01-01"</span><span class="p">,</span>
+        <span class="n">end</span><span class="o">=</span><span class="s2">"2025-01-01"</span><span class="p">,</span>
+        <span class="n">auto_adjust</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">group_by</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span>
+        <span class="n">multi_level_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">threads</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">raw</span><span class="p">)[</span><span class="s2">"Adj Close"</span><span class="p">]</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">symbols</span><span class="p">)))</span></code></pre></div></details>
+<details><summary>Preview the input to <code>explore()</code> · 502 rows × 5 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/71_var_exceptions.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>SPY</th>
+      <th>QQQ</th>
+      <th>TLT</th>
+      <th>GLD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-01-03</td>
+      <td>363.232</td>
+      <td>258.914</td>
+      <td>86.767</td>
+      <td>171.060</td>
+    </tr>
+    <tr>
+      <td>2023-01-04</td>
+      <td>366.036</td>
+      <td>260.148</td>
+      <td>87.955</td>
+      <td>172.670</td>
+    </tr>
+    <tr>
+      <td>2023-01-05</td>
+      <td>361.858</td>
+      <td>256.075</td>
+      <td>88.323</td>
+      <td>170.520</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Shift losses before computing the rolling quantile so an exception cannot raise its own threshold. The denominator counts forecasts, not the whole price history; calibration means an approximate 5% breach frequency, not exactly five per hundred. Compare next-row breach rates after a breach and after a nonbreach; read each rate with its own adjacent-pair denominator, not the full forecast count.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>71_var_exceptions.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Forecasts"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span>
+            <span class="s2">"Exceptions"</span><span class="p">:</span> <span class="n">hits</span><span class="p">,</span>
+            <span class="s2">"Observed %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hits</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="s2">"Nominal %"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:50:59+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Asset</th>
+      <th>Forecasts</th>
+      <th>Exceptions</th>
+      <th>Observed %</th>
+      <th>Nominal %</th>
+      <th>Pairs after breach</th>
+      <th>Breaches after breach</th>
+      <th>Breach after breach %</th>
+      <th>Pairs after nonbreach</th>
+      <th>Breaches after nonbreach</th>
+      <th>Breach after nonbreach %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SPY</td>
+      <td>375</td>
+      <td>23</td>
+      <td>6.133</td>
+      <td>5.000</td>
+      <td>23</td>
+      <td>3</td>
+      <td>13.043</td>
+      <td>351</td>
+      <td>20</td>
+      <td>5.698</td>
+    </tr>
+    <tr>
+      <td>QQQ</td>
+      <td>375</td>
+      <td>25</td>
+      <td>6.667</td>
+      <td>5.000</td>
+      <td>25</td>
+      <td>5</td>
+      <td>20.000</td>
+      <td>349</td>
+      <td>20</td>
+      <td>5.731</td>
+    </tr>
+    <tr>
+      <td>TLT</td>
+      <td>375</td>
+      <td>21</td>
+      <td>5.600</td>
+      <td>5.000</td>
+      <td>21</td>
+      <td>1</td>
+      <td>4.762</td>
+      <td>353</td>
+      <td>20</td>
+      <td>5.666</td>
+    </tr>
+    <tr>
+      <td>GLD</td>
+      <td>375</td>
+      <td>24</td>
+      <td>6.400</td>
+      <td>5.000</td>
+      <td>24</td>
+      <td>2</td>
+      <td>8.333</td>
+      <td>350</td>
+      <td>22</td>
+      <td>6.286</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> SPY breaches on 23 of 375 evaluated days, or 6.133%. Of 23 eligible pairs that start with a breach, 3 also end with a breach.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/71_var_exceptions.py">71_var_exceptions.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>71_var_exceptions.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121
+122
+123
+124
+125</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">quant_input</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">q</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"yf.download + var exceptions"</span><span class="p">,</span>
+    <span class="s2">"Backtest rolling historical VaR exceptions"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">adjusted</span><span class="p">(</span><span class="s2">"SPY"</span><span class="p">,</span> <span class="s2">"QQQ"</span><span class="p">,</span> <span class="s2">"TLT"</span><span class="p">,</span> <span class="s2">"GLD"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Describe adjacent observed rows with two valid forecasts; never compress gaps."""</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">valid</span> <span class="o">&amp;</span> <span class="n">valid</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">prior_hit</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">after_hit</span> <span class="o">=</span> <span class="n">pairs</span> <span class="o">&amp;</span> <span class="n">prior_hit</span>
+    <span class="n">after_clean</span> <span class="o">=</span> <span class="n">pairs</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">prior_hit</span>
+    <span class="n">n_hit</span><span class="p">,</span> <span class="n">n_clean</span> <span class="o">=</span> <span class="n">after_hit</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">after_clean</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit_hit</span><span class="p">,</span> <span class="n">clean_hit</span> <span class="o">=</span> <span class="p">(</span><span class="n">after_hit</span> <span class="o">&amp;</span> <span class="n">hit</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="p">(</span><span class="n">after_clean</span> <span class="o">&amp;</span> <span class="n">hit</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"Pairs after breach"</span><span class="p">:</span> <span class="n">n_hit</span><span class="p">,</span>
+        <span class="s2">"Breaches after breach"</span><span class="p">:</span> <span class="n">hit_hit</span><span class="p">,</span>
+        <span class="s2">"Breach after breach %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hit_hit</span> <span class="o">/</span> <span class="n">n_hit</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n_hit</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+        <span class="s2">"Pairs after nonbreach"</span><span class="p">:</span> <span class="n">n_clean</span><span class="p">,</span>
+        <span class="s2">"Breaches after nonbreach"</span><span class="p">:</span> <span class="n">clean_hit</span><span class="p">,</span>
+        <span class="s2">"Breach after nonbreach %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">clean_hit</span> <span class="o">/</span> <span class="n">n_clean</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n_clean</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Linear empirical 95th percentile of each complete, aligned 126-row window."""</span>
+    <span class="k">return</span> <span class="n">loss</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">126</span><span class="p">,</span> <span class="n">min_periods</span><span class="o">=</span><span class="mi">126</span><span class="p">)</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span><span class="o">.</span><span class="n">returns</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">loss</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span>
+    <span class="n">valid</span> <span class="o">=</span> <span class="n">threshold</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="n">loss</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">valid</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="n">hit</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Forecasts"</span><span class="p">:</span> <span class="n">counts</span><span class="p">,</span>
+            <span class="s2">"Exceptions"</span><span class="p">:</span> <span class="n">hits</span><span class="p">,</span>
+            <span class="s2">"Observed %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">hits</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="s2">"Nominal %"</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">transitions</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">valid</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cutoff_case</span><span class="p">(</span><span class="n">scored_loss</span><span class="o">=</span><span class="mf">0.5</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Hold the scored observation fixed and change only the history cutoff."""</span>
+    <span class="n">tape</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">119</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="p">[</span><span class="n">scored_loss</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">128</span><span class="p">))</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">aligned</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Prior only"</span><span class="p">,</span> <span class="n">tape</span><span class="o">.</span><span class="n">shift</span><span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">126</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Includes scored loss"</span><span class="p">,</span> <span class="n">tape</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">127</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">aligned</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">first</span><span class="p">,</span>
+                <span class="n">end</span><span class="p">,</span>
+                <span class="n">end</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">threshold</span><span class="p">,</span>
+                <span class="mi">100</span> <span class="o">*</span> <span class="n">scored_loss</span><span class="p">,</span>
+                <span class="nb">bool</span><span class="p">(</span><span class="n">scored_loss</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Window"</span><span class="p">,</span>
+            <span class="s2">"First history row"</span><span class="p">,</span>
+            <span class="s2">"Last history row"</span><span class="p">,</span>
+            <span class="s2">"History observations"</span><span class="p">,</span>
+            <span class="s2">"Threshold %"</span><span class="p">,</span>
+            <span class="s2">"Scored loss %"</span><span class="p">,</span>
+            <span class="s2">"Strict breach"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">severity_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Hold threshold, dates and breach count fixed; vary only the largest loss."""</span>
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">loss_threshold</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">0.01</span><span class="p">]</span> <span class="o">*</span> <span class="mi">126</span><span class="p">))</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">losses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Small breach"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">19</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.011</span><span class="p">],</span>
+            <span class="s2">"Large breach"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">19</span> <span class="o">+</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">breach</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">gt</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span>
+    <span class="n">worst</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">q</span><span class="o">.</span><span class="n">by_asset</span><span class="p">(</span>
+        <span class="p">{</span>
+            <span class="s2">"Evaluated sessions"</span><span class="p">:</span> <span class="n">losses</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span>
+            <span class="s2">"Exceptions"</span><span class="p">:</span> <span class="n">breach</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>
+            <span class="s2">"Exception rate %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">breach</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+            <span class="s2">"Frozen threshold %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">threshold</span><span class="p">,</span>
+            <span class="s2">"Worst loss %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">worst</span><span class="p">,</span>
+            <span class="s2">"Largest excess pp"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">worst</span> <span class="o">-</span> <span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">cutoff_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--severity-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">"Original synthetic data: same exception count and timing, different losses."</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">severity_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Run the script with `--case` to compare two 126-observation windows on the same fictional loss. Explain why the window that includes the scored loss is not prospective.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Adjacent-transition rates are descriptive, not a test of independence or loss severity. Missing calendar sessions cannot be inferred from the price panel.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html">[3] download API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/70_hedge_validation.html">← Freeze a hedge ratio and check later residual risk</a><a class="" href="../lessons/72_tail_contributions.html">Next: Attribute portfolio expected shortfall by holding →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -29,6 +29,7 @@ from curriculum import (
 from equation_markup import markdown as math_markdown
 from equation_markup import mathml
 from equation_markup import prose as math_prose
+from examples.lab_ids import new_id, original_id
 from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
 from lesson_visuals import straddle_sample_explanation, visual_section
@@ -223,6 +224,7 @@ class Lesson:
     decision_code: str = ""
     model_terms: tuple = ()
     score_name: str = ""
+    original_number: int = 0
 
     @property
     def url(self):
@@ -248,7 +250,10 @@ def load_course(*, practice=False):
         if p.stem.split("_")[0] != f"{n:02d}":
             raise ValueError(f"Expected lesson {n:02d}, found {p.name}")
         m = runpy.run_path(str(p))
-        api, output, source = META[n - 1] if n <= len(META) else m["CAPABILITY"]
+        original = original_id(n)
+        api, output, source = (
+            META[original - 1] if original <= len(META) else m["CAPABILITY"]
+        )
         intro, _, theory = m["__doc__"].strip().partition("\n\nTheory\n------\n")
         if not theory.strip():
             raise ValueError(
@@ -291,6 +296,7 @@ def load_course(*, practice=False):
                 inspect.getsource(m["decide"]).rstrip() if "decide" in m else "",
                 tuple({**m.get("TERMS", {}), **dict(TERMINOLOGY[p.stem])}.items()),
                 m.get("SCORE", ""),
+                original,
             )
         )
     return course
@@ -345,7 +351,7 @@ def theory_section(lab):
 
 
 def sample_theory_note(lab):
-    if lab.number != 163:
+    if lab.original_number != 163:
         return ""
     sample = escape(straddle_sample_explanation(lab.result))
     return (
@@ -370,7 +376,7 @@ def display_value(value):
 
 def result_preview(lab, source):
     """Use the actual replay, including idle dates and unfilled signals."""
-    if lab.path.stem == "147_ema_cross_event":
+    if lab.path.stem == "173_ema_cross_event":
         from examples.strategy_replay import crossover_evidence
 
         counts, _ = crossover_evidence(lab.result)
@@ -468,14 +474,14 @@ def worked_reading(lab, notes):
     reading = (
         f"<h3>Follow one result row</h3><p><b>Row {number}.</b> {math_prose(text)}</p>"
     )
-    if lab.number not in (190, 194):
+    if lab.original_number not in (190, 194):
         return reading
     from examples import institutional_desk as desk
 
-    if lab.number == 190:
+    if lab.original_number == 190:
         _, summary = desk.linked_report(lab.result)
         title = "Full-window attribution, percentage points"
-        explanation = "Sum each effect down its column. Their unrounded total is the manager-minus-policy wealth difference per initial $100 in Lab 185 when replayed on the same input. Do not add the gap column as a fourth effect."
+        explanation = "Sum each effect down its column. Their unrounded total is the manager-minus-policy wealth difference per initial $100 in Lab 205 when replayed on the same input. Do not add the gap column as a fourth effect."
     else:
         counts, summary = desk.runway_report(lab.result)
         title = "When the reserve runs out"
@@ -485,12 +491,14 @@ def worked_reading(lab, notes):
 
 def holding_period_detail(lab):
     """Show the code that actually defines the exercise in both editions."""
-    if lab.number not in (151, 152, 153):
+    if lab.original_number not in (151, 152, 153):
         return ""
     from examples import holding_period as hp
     from examples import trade_replay as tr
 
-    helpers = [hp.panel] if lab.number == 151 else [hp.panel, hp.test_year, hp.trend]
+    helpers = (
+        [hp.panel] if lab.original_number == 151 else [hp.panel, hp.test_year, hp.trend]
+    )
     code = f"PRICES = {hp.PRICES!r}\nFEATURES = {hp.FEATURES!r}\n\n" + "\n".join(
         inspect.getsource(f) for f in helpers
     )
@@ -499,13 +507,13 @@ def holding_period_detail(lab):
         + link("../examples/holding_period.py", "Open the shared price and timing code")
         + "</details>"
     )
-    if lab.number == 153:
+    if lab.original_number == 153:
         fit = runpy.run_path(str(lab.path))["forecasts"]
         details += (
             "<h3>Fit the same ridge model to two different targets</h3>"
             + python_block(inspect.getsource(fit), lab.path.name)
         )
-    if lab.number != 151:
+    if lab.original_number != 151:
         details += (
             "<details><summary>Inspect the opening limit, whole shares and fees</summary>"
             + python_block(inspect.getsource(tr.account), "trade_replay.py")
@@ -520,17 +528,17 @@ def holding_period_detail(lab):
 
 def tail_risk_detail(lab):
     """Let both editions trace the estimator, not just a one-line explore wrapper."""
-    if not 154 <= lab.number <= 157:
+    if not 154 <= lab.original_number <= 157:
         return ""
     from examples import quant_input as q
     from examples import tail_risk as risk
 
     lesson = runpy.run_path(str(lab.path))
-    if lab.number == 154:
+    if lab.original_number == 154:
         funcs, papers = [risk.empirical_tail, lesson["attribute"]], [19]
-    elif lab.number == 155:
+    elif lab.original_number == 155:
         funcs, papers = [risk.prior_sigma, risk.forecasts], [20]
-    elif lab.number == 156:
+    elif lab.original_number == 156:
         funcs, papers = [lesson["bernoulli_ll"], lesson["diagnostics"]], [21, 22]
     else:
         funcs, papers = [lesson["fz0"], q.paired_interval], [23]
@@ -556,10 +564,10 @@ def tail_risk_detail(lab):
 
 def volatility_detail(lab):
     references = {158: (24,), 159: (26,), 160: (25, 27), 161: (25, 24)}
-    if lab.number not in references:
+    if lab.original_number not in references:
         return ""
     coverage = ""
-    if lab.number in (160, 161):
+    if lab.original_number in (160, 161):
         counts = lab.result["Status"].value_counts()
         reasons = "; ".join(
             f"{escape(status)}: {count}" for status, count in counts.items()
@@ -573,14 +581,14 @@ def volatility_detail(lab):
             "Inspect source identifiers, dates and input checks",
         )
         + "</p><p>Method and data definitions: "
-        + " · ".join(ref(i) for i in references[lab.number])
+        + " · ".join(ref(i) for i in references[lab.original_number])
         + ".</p>"
     )
 
 
 def option_desk_detail(lab):
     papers = {162: (28, 29), 163: (29,), 164: (30,), 165: (31,)}
-    if lab.number not in papers:
+    if lab.original_number not in papers:
         return ""
     from examples import option_desk as desk
 
@@ -597,13 +605,13 @@ def option_desk_detail(lab):
             "Worksheet: reconcile a ticket and try a counterexample",
         )
         + "</p><p>Method: "
-        + " · ".join(ref(i) for i in papers[lab.number])
+        + " · ".join(ref(i) for i in papers[lab.original_number])
         + ". These references explain the comparison or the payoff, not the profitability of this SPY position.</p>"
     )
 
 
 def institutional_detail(lab):
-    if not 166 <= lab.number <= 200:
+    if not 166 <= lab.original_number <= 200:
         return ""
     from examples import institutional_desk as desk
 
@@ -625,7 +633,7 @@ def institutional_detail(lab):
 
 
 def mpt_download(lab):
-    if 201 <= lab.number <= 220 and "q.adjusted(" in lab.fetch_code:
+    if 201 <= lab.original_number <= 220 and "q.adjusted(" in lab.fetch_code:
         from examples.quant_input import adjusted
 
         return python_block(inspect.getsource(adjusted).rstrip(), "quant_input.py")
@@ -633,7 +641,7 @@ def mpt_download(lab):
 
 
 def mpt_detail(lab):
-    if not 201 <= lab.number <= 220:
+    if not 201 <= lab.original_number <= 220:
         return ""
     from examples import modern_portfolio as m
     from examples import quant_input as q
@@ -671,7 +679,7 @@ def mpt_detail(lab):
         used = [fn for fn in functions if fn.__name__ in names]
         if used:
             result += stage(title, used)
-    if lab.number == 220:
+    if lab.original_number == 220:
         result += stage(
             "Fund the fees and mark each day’s holdings", (q._funded_trade, q.account)
         )
@@ -714,7 +722,10 @@ def financial_review(course):
 
 def desk_memo(course):
     """Assemble one analyst note from the same replays as its linked exhibits."""
-    valuation, scenarios, funding, events, ticket = course[100:105]
+    by_original = {item.original_number: item for item in course}
+    valuation, scenarios, funding, events, ticket = (
+        by_original[number] for number in range(101, 106)
+    )
     msft = valuation.result.set_index("Ticker").loc["MSFT"]
     base = scenarios.result.set_index("Case").loc["Base"]
     latest = funding.result.sort_values("Fiscal end").iloc[-1]
@@ -769,7 +780,7 @@ def trading_ticket(lab):
     )
     if "Stress equity USD" in r:
         summary += f'<p>With the same allocations but 15 bp per side, ending equity is ${r["Stress equity USD"].iloc[-1]:,.2f}.</p>'
-    if lab.number == 147:
+    if lab.original_number == 147:
         from examples.strategy_replay import crossover_evidence
 
         _, tickets = crossover_evidence(r)
@@ -789,7 +800,7 @@ def trading_ticket(lab):
             + "<h3>Follow one result row</h3><p>No order filled in this replay. Compare Requested and Shares to distinguish staying in cash from a missed opening limit.</p>"
         )
     t = filled.iloc[0]
-    if lab.number == 136:
+    if lab.original_number == 136:
         first_z = mathml(
             rf"z=\frac{{{t['Adjusted close']:.3f}-{t['Prior mean']:.3f}}}{{{t['Prior SD']:.3f}}}\approx {t['Price z']:.3f}"
         )
@@ -865,7 +876,7 @@ def research_section(results, stamp):
 
 def lesson_page(lab, course, sector_rows=None, research_html=None):
     why, interpretation = FINANCIAL_MEANING[lab.path.stem]
-    if lab.number == 107 and research_html is None:
+    if lab.original_number == 107 and research_html is None:
         from examples import ml_research
 
         panel, stamp = ml_research.load_panel()
@@ -935,7 +946,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
         )
     else:
         notes = READINGS[lab.path.stem]
-    if lab.number in (101, 102):
+    if lab.original_number in (101, 102):
         from equity_input import snapshot
 
         download_detail = (
@@ -956,10 +967,10 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
         if lab.decision_code
         else ""
     )
-    paper = {76: 9, 78: 8, 84: 10, 99: 10}.get(lab.number)
-    if 205 <= lab.number <= 209:
+    paper = {76: 9, 78: 8, 84: 10, 99: 10}.get(lab.original_number)
+    if 205 <= lab.original_number <= 209:
         paper = 8
-    elif lab.number == 215:
+    elif lab.original_number == 215:
         paper = 32
     background = (
         f"<p>Method background: {ref(paper)}. The paper motivates the concept, not the exact ETF rule or settings shown here.</p>"
@@ -967,8 +978,8 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
         else ""
     )
     if lab.ledger_group == "strategy":
-        background = f"<p>Research context: {ref(14) if lab.number < 146 else ref(15)}. These historical studies motivate reversal or trend hypotheses; they do not validate this SPY rule, horizon, threshold or cost assumption.</p>"
-    if lab.number == 150:
+        background = f"<p>Research context: {ref(14) if lab.original_number < 146 else ref(15)}. These historical studies motivate reversal or trend hypotheses; they do not validate this SPY rule, horizon, threshold or cost assumption.</p>"
+    if lab.original_number == 150:
         branch = (
             lab.result.assign(Fills=lab.result.Shares.gt(0))
             .groupby("Branch")[["Fills", "Gross USD", "Costs USD", "Net USD"]]
@@ -1004,13 +1015,13 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
             )
             + "</section>"
         )
-    if lab.number == 104:
+    if lab.original_number == 104:
         background = f"<p>Check the reporting basis: {ref(11)} reports both GAAP and adjusted diluted EPS. Match the basis before calling a surprise a beat.</p>"
-    if 106 <= lab.number <= 111:
+    if 106 <= lab.original_number <= 111:
         import ml_input
 
         helpers = [ml_input.dataset, ml_input.split]
-        if lab.number in (108, 111):
+        if lab.original_number in (108, 111):
             helpers.append(ml_input.up_probability)
         helper_source = "\n\n".join(inspect.getsource(fn).rstrip() for fn in helpers)
         accounting_detail = (
@@ -1019,14 +1030,14 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
             f'{python_block(helper_source, "ml_input.py")}</details>'
         )
         background = f"<p>Method guide: {ref(12)}. The examples use chronological data splits, not random folds.</p>"
-        if lab.number != 107:
+        if lab.original_number != 107:
             background += link(
-                "107_ridge_returns.html#paper-lab",
+                "132_ridge_returns.html#paper-lab",
                 "Apply these ideas: a paper-based sector forecasting experiment →",
             )
-        if lab.number == 109:
+        if lab.original_number == 109:
             background += f"<p>{ref(13)} introduces the estimator, not a claim that it forecasts SPY moves.</p>"
-        if lab.number == 111:
+        if lab.original_number == 111:
             folds = lab.result.loc[lab.result["Fold"].ne("Pooled")]
             n = folds["Test N"]
             model_loss = (n * folds["Model Brier"]).sum() / n.sum()
@@ -1064,17 +1075,17 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
             ("result", "Read the result"),
         ]
     )
-    if lab.number == 105:
+    if lab.original_number == 105:
         sections.append(("desk-memo", "Worked research note"))
     if research_html:
         sections.append(("paper-lab", "Sector experiment"))
     sections.append(("practice", "Try it yourself"))
     sections.append(("limits", "Limits of the result"))
-    if lab.number == 150:
+    if lab.original_number == 150:
         sections.append(("strategy-comparison", "Compare the rules"))
     preview_rows = lab.sample.head(3)
     preview_size = f"{len(lab.sample)} rows × {len(lab.sample.columns)} columns"
-    if lab.number == 2:
+    if lab.original_number == 2:
         preview_size = f"{len(preview_rows)} of {len(lab.sample)} rows × {len(lab.sample.columns)} columns"
     body = f"""<section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
 <p>{math_prose(why)}</p><p><strong>How to read this example.</strong> {math_prose(interpretation)}</p>
@@ -1094,11 +1105,11 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <section id="result"><p class="kicker">OUTPUT / {escape(lab.source_mode.upper())}</p><h2>Read the result</h2>
 <p>Collected <time>{escape(lab.captured)}</time>. First {min(6,len(lab.result))} of {len(lab.result)} result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 {table(lab.result.head(6), 'Sample output, horizontally scrollable')}{ledger}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
-{desk_memo(course) if lab.number == 105 else ''}{research_html or ''}
+{desk_memo(course) if lab.original_number == 105 else ''}{research_html or ''}
 <details><summary>Read the working Python source</summary><p>{link('../examples/'+name, name)}</p>{python_block(script, name)}</details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{math_prose(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed.</small></section>
 {caution_section(lab)}</div>
-<p>Reference: {ref(lab.source)} · {ref(27) if lab.number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>"""
+<p>Reference: {ref(lab.source)} · {ref(27) if lab.original_number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>"""
     return shell(lab.title, lab_layout(lab, course, body, sections), "../")
 
 
@@ -1128,7 +1139,7 @@ def shortlist(course):
         ),
         (
             "Test an ML trading model",
-            "Start with the order convention in Lab 152. Fit on earlier outcomes, compare with a simple forecast, then check profits after fees.",
+            "Start with the order convention in Lab 130. Fit on earlier outcomes, compare with a simple forecast, then check profits after fees.",
             [
                 (93, "Purge labels"),
                 (107, "Ridge vs a baseline"),
@@ -1192,14 +1203,15 @@ def shortlist(course):
     cards = []
     for title, goal, items in paths:
         sequence = " → ".join(
-            link(course[n - 1].url, f"{n:02d} {label}") for n, label in items
+            link(course[new_id(n) - 1].url, f"{new_id(n):02d} {label}")
+            for n, label in items
         )
         cards.append(
             f"<div><h3>{escape(title)}</h3><p>{escape(goal)}</p><p>{sequence}</p></div>"
         )
     return (
         '<section id="shortlist" class="goal-paths" aria-labelledby="goals-title"><h2 id="goals-title">Choose labs by goal</h2>'
-        "<p>These are starting routes, not prerequisites for the entire catalog. For one end-to-end SPY example, follow 151 → 152 → 153.</p>"
+        f"<p>These are starting routes, not prerequisites for the entire catalog. For one end-to-end SPY example, follow {new_id(151)} → {new_id(152)} → {new_id(153)}.</p>"
         + '<div class="goal-grid">'
         + "".join(cards)
         + "</div></section>"
@@ -1258,7 +1270,7 @@ def course_directory(course):
         aliases = "".join(
             f'<span id="stage-{number}"></span>'
             for number in legacy_stages
-            if STAGE_OF[number] == stage
+            if STAGE_OF[new_id(number)] == stage
         )
         route.append(
             f"""<li><a href="#stage-{stage.slug}"><span class="route-number">{i:02d}</span>
@@ -1299,8 +1311,8 @@ def home(course):
 <div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
 <dl class="guide-stats"><div><dt>learning stages</dt><dd>{len(STAGES)}</dd></div><div><dt>topic tracks</dt><dd>{len(TRACKS)}</dd></div><div><dt>hands-on labs</dt><dd>{len(course)}</dd></div></dl></div>
 {price_bar_figure(first)}</div>{shortlist(course)}
-<p>{link("docs/institutional-desk.md", "Institutional desk worksheet: reconcile a hedge, manager attribution and funding stress (Labs 166–200)")}</p>
-<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed. Lab IDs stay fixed for scripts, saved inputs and links; the order here and the Next/Previous links follow the learning path, not ID order.</p><ol>{route}</ol></nav>
+<p>{link("docs/institutional-desk.md", "Institutional desk worksheet: reconcile a hedge, manager attribution and funding stress (Labs 186–200)")}</p>
+<nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed. Lab numbers now follow the reading order in scripts, saved inputs, lesson links, and Previous/Next navigation.</p><ol>{route}</ol></nav>
 <section id="course" class="directory"><div class="directory-head"><div><p class="guide-label">Curriculum</p><h2>Lesson index</h2></div>
 <div class="lab-search" hidden><label for="lab-query">Find a lab</label><input id="lab-query" type="search" placeholder="Search by number, topic or API" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section>
@@ -1314,9 +1326,9 @@ def home(course):
 <p>Only if you are building the HTML or student ZIP from the source checkout, also install the build dependencies:</p>{pip_install(manifest['dependency-groups']['dev'])}
 <p>Then use <code>python build_site.py</code> for the guide or <code>python student_edition/build.py</code> for the ZIP. Reading the built pages requires neither installation.</p></details></div></section>
 <section class="research-resources"><h2>Compare strategy replays</h2><p>Each simulation starts with a separate account. Use the results to compare costs, fills and ending balances.</p>
-<ul><li>{link('assets/ml_trading_summary.csv','24 ML trading replays (CSV)')}</li><li>{link('lessons/150_regime_switch.html#strategy-comparison','15 fixed-rule strategies')}</li>
-<li>{link('lessons/107_ridge_returns.html#paper-lab','Research lab: does more accurate sector forecasting improve net returns?')}</li>
-<li>{link('lessons/136_mean_reversion_zscore.html#sector-comparison','One dip-buying rule across 11 sectors')} · {link('assets/sector_trading_summary.csv','All sector results (CSV)')}</li></ul></section>
+<ul><li>{link('assets/ml_trading_summary.csv','24 ML trading replays (CSV)')}</li><li>{link('lessons/176_regime_switch.html#strategy-comparison','15 fixed-rule strategies')}</li>
+<li>{link('lessons/132_ridge_returns.html#paper-lab','Research lab: does more accurate sector forecasting improve net returns?')}</li>
+<li>{link('lessons/162_mean_reversion_zscore.html#sector-comparison','One dip-buying rule across 11 sectors')} · {link('assets/sector_trading_summary.csv','All sector results (CSV)')}</li></ul></section>
 </div><script src="assets/guide.js" defer></script>"""
     return shell("Start here", body, extra_css="assets/guide.css")
 
@@ -1385,11 +1397,11 @@ def capabilities(course):
         (
             "1.8.x",
             9,
-            "Choose GAAP or normalized EPS; fetch multi-ticker calendars (lab 10) with bounded concurrency.",
+            "Choose GAAP or normalized EPS; fetch multi-ticker calendars (lab 23) with bounded concurrency.",
         ),
     ]
     history = "".join(
-        f'<li><b>{v}</b> {escape(s)} {link(course[n-1].url,f"Open lab {n:02d} →")}</li>'
+        f'<li><b>{v}</b> {escape(s)} {link(course[new_id(n)-1].url,f"Open lab {new_id(n):02d} →")}</li>'
         for v, n, s in releases
     )
     body = f"""<p class="kicker">REFERENCE / CAPABILITY MAP</p><h1>What can I build?</h1><p class="lede">Match a task to its Python entry point and the actual output it produces.</p>
@@ -1436,7 +1448,10 @@ if __name__ == "__main__":
             summaries[item.ledger_group].append(trading_summary(item))
         (ROOT / item.url).write_text(
             lesson_page(
-                item, course, sector_rows, research_html if item.number == 107 else None
+                item,
+                course,
+                sector_rows,
+                research_html if item.original_number == 107 else None,
             )
         )
     pd.concat(sector_summaries, ignore_index=True).to_csv(

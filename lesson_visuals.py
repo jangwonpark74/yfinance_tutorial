@@ -14,6 +14,7 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
+from examples.lab_ids import new_id
 from quant_notes import QUANT_VIEWS
 
 
@@ -1131,6 +1132,9 @@ SECOND_VIEWS = {
     ),
 }
 
+VIEWS = {new_id(original): spec for original, spec in VIEWS.items()}
+SECOND_VIEWS = {new_id(original): spec for original, spec in SECOND_VIEWS.items()}
+
 COLORS = ("#126653", "#b04d21", "#495c9c")
 MARKERS = ("o", "s", "^")
 
@@ -1148,7 +1152,10 @@ def straddle_landmarks(result):
 
 
 def saved_straddle(lab):
-    return lab.number == 163 and getattr(lab, "source_mode", "") == "Saved Yahoo sample"
+    return (
+        lab.number == new_id(163)
+        and getattr(lab, "source_mode", "") == "Saved Yahoo sample"
+    )
 
 
 def straddle_sample_explanation(result):

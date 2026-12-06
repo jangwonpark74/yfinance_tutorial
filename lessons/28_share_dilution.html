@@ -1,0 +1,391 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare basic and diluted weighted-average shares · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 28 / 220</span><a class="" href="../index.html#stage-research">Companies, funds and research</a><a class="" href="../index.html#track-24">Financial statements and cash conversion</a></div>
+<h1>Compare basic and diluted weighted-average shares</h1><p class="lede">How many additional weighted-average shares enter diluted EPS?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>get_income_stmt</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Dilutive share increment</h2><table aria-label="Output preview"><thead><tr><th scope="col">Fiscal end</th>
+<th scope="col">Increment %</th></tr></thead><tbody><tr><th scope="row">2023-06-30</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:68.283%"><i class="positive"></i></span><span>0.349</span></div></td></tr><tr><th scope="row">2024-06-30</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:100.000%"><i class="positive"></i></span><span>0.511</span></div></td></tr><tr><th scope="row">2025-06-30</th><td><div class="sample-value"><span class="sample-bar" aria-hidden="true" style="--zero:0.000%;--left:0.000%;--size:84.188%"><i class="positive"></i></span><span>0.431</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 4 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Compare basic and diluted weighted-average shares"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>A share is a slice of a business. If employees or other holders can convert awards or securities into more shares, the same company profit may be spread over more slices. Diluted earnings per share considers that possibility.</p><p><strong>How to read this example.</strong> Compare the basic and diluted average share counts for the same year. A gap shows the extra shares included in the earnings calculation, not necessarily shares issued that year. An annual average is also different from the number outstanding on the last day.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Compare the share-count increment with the fixed-earnings EPS reduction. Different denominators produce different percentages; neither measures how much the company actually issued by year-end.</p></section>
+<section id="theory"><h2>How the example works</h2><p>Imagine sharing the same $100 million of profit among more shares. Divided among 100 million shares it is $1 each; divided among 125 million it is $0.80. A quarter more shares means a fifth less earnings per share (EPS), not a quarter less. The counts here are averages weighted by how long shares were outstanding, not a count taken on the last day of the year.</p><p>In the constant-earnings sensitivity, the EPS reduction fraction is one minus basic divided by diluted, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><msub><mi>N</mi><mrow><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi></mrow></mrow></msub></mrow><mrow><msub><mi>N</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">1-\frac{N_{\mathrm{basic}}}{N_{\mathrm{diluted}}}</annotation></semantics></math>. The reported EPS calculation can use a different earnings numerator. These columns isolate denominator sensitivity; they do not reconstruct actual diluted EPS.</p><p>The separate fictional convertible case holds the added shares at 25 million. Assume one instrument outstanding all year, no other adjustments, and that all earnings are from continuing operations attributable to ordinary shareholders. Let <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math> be those earnings after interest, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math> the after-tax interest saved on assumed conversion, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math> the basic shares and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>Q</mi></mrow><annotation encoding="application/x-tex">Q</annotation></semantics></math> the added shares: <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow><mrow><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>E</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi></mrow><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mtext>&#x000A0;</mtext><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>E</mi><mo>&#x0002B;</mo><mi>I</mi></mrow><mrow><mi>N</mi><mo>&#x0002B;</mo><mi>Q</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow><annotation encoding="application/x-tex">\mathrm{EPS}_{\mathrm{basic}}=\frac{E}{N},\qquad \mathrm{EPS}_{\mathrm{if\ converted}}=\frac{E+I}{N+Q}.</annotation></semantics></math> The candidate is lower than basic EPS exactly when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>I</mi><mi>N</mi><mo>&#x0003C;</mo><mi>E</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">IN&lt;EQ</annotation></semantics></math>. Compare unrounded values before choosing the denominator. At $100 million of earnings, a $10 million add-back reduces EPS to $0.88, but a $30 million add-back raises it to $1.04. The latter candidate stays out of diluted EPS. The $25 million break-even add-back leaves EPS unchanged. With a $100 million loss and a $10 million add-back, conversion would reduce the loss per share from $1.00 to $0.72 and is also excluded. This simplified inclusion test illustrates IAS 33 paragraphs 32–34 and 41–43; it does not infer MSFT’s contract terms, apply its accounting policies or issue any shares.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Basic weighted-average shares</dt><dd>The average ordinary share count used for basic EPS over a reporting period, weighted by time outstanding. It is not necessarily the share count at fiscal year-end.</dd><dt>Diluted weighted-average shares</dt><dd>The EPS denominator after including dilutive potential shares under the reporting rules. The difference from basic average shares measures the additional shares in this denominator.</dd><dt>Dilution gap</dt><dd>Diluted minus basic weighted-average shares, divided by basic shares for the percentage. A 5% gap describes the denominator difference, not a directly observed 5% stock-price loss.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 28</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Extra weighted shares in the diluted count</h3><p>Read these as additional shares in the EPS denominator, not newly issued shares during the year.</p></figcaption>
+<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
+<div class="plot-area" role="region" aria-label="Extra weighted shares in the diluted count, scroll horizontally when enlarged" tabindex="0">
+<img class="chart-img" alt="Extra weighted shares in the diluted count. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIKICAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPHN2ZyB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjQyNC44cHQiIGhlaWdodD0iMTgwcHQiIHZpZXdCb3g9IjAgMCA0MjQuOCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIj4KIDxtZXRhZGF0YT4KICA8cmRmOlJERiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+CiAgIDxjYzpXb3JrPgogICAgPGRjOnR5cGUgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIvPgogICAgPGRjOmZvcm1hdD5pbWFnZS9zdmcreG1sPC9kYzpmb3JtYXQ+CiAgICA8ZGM6Y3JlYXRvcj4KICAgICA8Y2M6QWdlbnQ+CiAgICAgIDxkYzp0aXRsZT5NYXRwbG90bGliIHYzLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvPC9kYzp0aXRsZT4KICAgICA8L2NjOkFnZW50PgogICAgPC9kYzpjcmVhdG9yPgogICA8L2NjOldvcms+CiAgPC9yZGY6UkRGPgogPC9tZXRhZGF0YT4KIDxkZWZzPgogIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+KntzdHJva2UtbGluZWpvaW46IHJvdW5kOyBzdHJva2UtbGluZWNhcDogYnV0dH08L3N0eWxlPgogPC9kZWZzPgogPGcgaWQ9ImZpZ3VyZV8xIj4KICA8ZyBpZD0icGF0Y2hfMSI+CiAgIDxwYXRoIGQ9Ik0gMCAxODAgCkwgNDI0LjggMTgwIApMIDQyNC44IDAgCkwgMCAwIAp6CiIgc3R5bGU9ImZpbGw6ICNmZmZmZmYiLz4KICA8L2c+CiAgPGcgaWQ9ImF4ZXNfMSI+CiAgIDxnIGlkPSJwYXRjaF8yIj4KICAgIDxwYXRoIGQ9Ik0gNzMuOTI3NDI3IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDE0NC45OTg5NzkgCkwgNDIxLjc5OTc2IDMuMDAwMjQgCkwgNzMuOTI3NDI3IDMuMDAwMjQgCnoKIiBzdHlsZT0iZmlsbDogI2ZmZmZmZiIvPgogICA8L2c+CiAgIDxnIGlkPSJsaW5lMmRfMSI+CiAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxNDQuOTk4OTc5IApMIDczLjkyNzQyNyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICM2NTdlNzc7IHN0cm9rZS13aWR0aDogMC45OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9Im1hdHBsb3RsaWIuYXhpc18xIj4KICAgIDxnIGlkPSJ4dGlja18xIj4KICAgICA8ZyBpZD0ibGluZTJkXzIiPgogICAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxNDQuOTk4OTc5IApMIDczLjkyNzQyNyAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMyI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im03ZDk1NDllMTM0IiBkPSJNIDAgMCAKTCAwIDMuNSAKIiBzdHlsZT0ic3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2RlZnM+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTdkOTU0OWUxMzQiIHg9IjczLjkyNzQyNyIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjczLjkyNzQyNyIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNzMuOTI3NDI3IDE2MC4zNTY0MDEpIj4wPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja18yIj4KICAgICA8ZyBpZD0ibGluZTJkXzQiPgogICAgICA8cGF0aCBkPSJNIDExNy41MjA0NTIgMTQ0Ljk5ODk3OSAKTCAxMTcuNTIwNDUyIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AxNzQ2ZjM4OTk0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF81Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2Q5NTQ5ZTEzNCIgeD0iMTE3LjUyMDQ1MiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8yIj4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjExNy41MjA0NTIiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDExNy41MjA0NTIgMTYwLjM1NjQwMSkiPjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfNiI+CiAgICAgIDxwYXRoIGQ9Ik0gMTYxLjExMzQ3NiAxNDQuOTk4OTc5IApMIDE2MS4xMTM0NzYgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDE3NDZmMzg5OTQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzciPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZDk1NDllMTM0IiB4PSIxNjEuMTEzNDc2IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMTYxLjExMzQ3NiIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMTYxLjExMzQ3NiAxNjAuMzU2NDAxKSI+MTA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfOCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjA0LjcwNjUgMTQ0Ljk5ODk3OSAKTCAyMDQuNzA2NSAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfOSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTdkOTU0OWUxMzQiIHg9IjIwNC43MDY1IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzQiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjA0LjcwNjUiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDIwNC43MDY1IDE2MC4zNTY0MDEpIj4xNTwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfNSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xMCI+CiAgICAgIDxwYXRoIGQ9Ik0gMjQ4LjI5OTUyNCAxNDQuOTk4OTc5IApMIDI0OC4yOTk1MjQgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDE3NDZmMzg5OTQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzExIj4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2Q5NTQ5ZTEzNCIgeD0iMjQ4LjI5OTUyNCIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF81Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjI0OC4yOTk1MjQiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDI0OC4yOTk1MjQgMTYwLjM1NjQwMSkiPjIwPC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ4dGlja182Ij4KICAgICA8ZyBpZD0ibGluZTJkXzEyIj4KICAgICAgPHBhdGggZD0iTSAyOTEuODkyNTQ4IDE0NC45OTg5NzkgCkwgMjkxLjg5MjU0OCAzLjAwMDI0IAoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNkY2U2ZGU7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgICAgPC9nPgogICAgIDxnIGlkPSJsaW5lMmRfMTMiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZDk1NDllMTM0IiB4PSIyOTEuODkyNTQ4IiB5PSIxNDQuOTk4OTc5IiBzdHlsZT0iZmlsbDogIzNiNTE0ODsgc3Ryb2tlOiAjM2I1MTQ4OyBzdHJva2Utd2lkdGg6IDAuOCIvPgogICAgICA8L2c+CiAgICAgPC9nPgogICAgIDxnIGlkPSJ0ZXh0XzYiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IG1pZGRsZTsgZmlsbDogIzNiNTE0OCIgeD0iMjkxLjg5MjU0OCIgeT0iMTYwLjM1NjQwMSIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgMjkxLjg5MjU0OCAxNjAuMzU2NDAxKSI+MjU8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inh0aWNrXzciPgogICAgIDxnIGlkPSJsaW5lMmRfMTQiPgogICAgICA8cGF0aCBkPSJNIDMzNS40ODU1NzIgMTQ0Ljk5ODk3OSAKTCAzMzUuNDg1NTcyIDMuMDAwMjQgCiIgY2xpcC1wYXRoPSJ1cmwoI3AxNzQ2ZjM4OTk0KSIgc3R5bGU9ImZpbGw6IG5vbmU7IHN0cm9rZTogI2RjZTZkZTsgc3Ryb2tlLXdpZHRoOiAwLjg7IHN0cm9rZS1saW5lY2FwOiBzcXVhcmUiLz4KICAgICA8L2c+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNSI+CiAgICAgIDxnPgogICAgICAgPHVzZSB4bGluazpocmVmPSIjbTdkOTU0OWUxMzQiIHg9IjMzNS40ODU1NzIiIHk9IjE0NC45OTg5NzkiIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfNyI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjM2I1MTQ4IiB4PSIzMzUuNDg1NTcyIiB5PSIxNjAuMzU2NDAxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAzMzUuNDg1NTcyIDE2MC4zNTY0MDEpIj4zMDwvdGV4dD4KICAgICA8L2c+CiAgICA8L2c+CiAgICA8ZyBpZD0ieHRpY2tfOCI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xNiI+CiAgICAgIDxwYXRoIGQ9Ik0gMzc5LjA3ODU5NiAxNDQuOTk4OTc5IApMIDM3OS4wNzg1OTYgMy4wMDAyNCAKIiBjbGlwLXBhdGg9InVybCgjcDE3NDZmMzg5OTQpIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjZGNlNmRlOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICAgIDwvZz4KICAgICA8ZyBpZD0ibGluZTJkXzE3Ij4KICAgICAgPGc+CiAgICAgICA8dXNlIHhsaW5rOmhyZWY9IiNtN2Q5NTQ5ZTEzNCIgeD0iMzc5LjA3ODU5NiIgeT0iMTQ0Ljk5ODk3OSIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF84Ij4KICAgICAgPHRleHQgc3R5bGU9ImZvbnQtc2l6ZTogMTFweDsgZm9udC1mYW1pbHk6ICdEZWphVnUgU2Fucyc7IHRleHQtYW5jaG9yOiBtaWRkbGU7IGZpbGw6ICMzYjUxNDgiIHg9IjM3OS4wNzg1OTYiIHk9IjE2MC4zNTY0MDEiIHRyYW5zZm9ybT0icm90YXRlKC0wIDM3OS4wNzg1OTYgMTYwLjM1NjQwMSkiPjM1PC90ZXh0PgogICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJ0ZXh0XzkiPgogICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDEwcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogbWlkZGxlOyBmaWxsOiAjMmE0OTNmIiB4PSIyNDcuODYzNTk0IiB5PSIxNzQuNTk3NDE2IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCAyNDcuODYzNTk0IDE3NC41OTc0MTYpIj5EaWx1dGVkIG1pbnVzIGJhc2ljIMK3IG1pbGxpb24gc2hhcmVzPC90ZXh0PgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJtYXRwbG90bGliLmF4aXNfMiI+CiAgICA8ZyBpZD0ieXRpY2tfMSI+CiAgICAgPGcgaWQ9ImxpbmUyZF8xOCI+CiAgICAgIDxkZWZzPgogICAgICAgPHBhdGggaWQ9Im03ZTcyZWI3MWVhIiBkPSJNIDAgMCAKTCAtMy41IDAgCiIgc3R5bGU9InN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9kZWZzPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZTcyZWI3MWVhIiB4PSI3My45Mjc0MjciIHk9IjIwLjczMTU3MiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMCI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9IjI0LjkxMDI4MyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNjYuOTI3NDI3IDI0LjkxMDI4MykiPjIwMjMtMDYtMzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzIiPgogICAgIDxnIGlkPSJsaW5lMmRfMTkiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZTcyZWI3MWVhIiB4PSI3My45Mjc0MjciIHk9IjU2LjI0MzU5NyIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMSI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9IjYwLjQyMjMwOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNjYuOTI3NDI3IDYwLjQyMjMwOCkiPjIwMjQtMDYtMzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzMiPgogICAgIDxnIGlkPSJsaW5lMmRfMjAiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZTcyZWI3MWVhIiB4PSI3My45Mjc0MjciIHk9IjkxLjc1NTYyMiIgc3R5bGU9ImZpbGw6ICMzYjUxNDg7IHN0cm9rZTogIzNiNTE0ODsgc3Ryb2tlLXdpZHRoOiAwLjgiLz4KICAgICAgPC9nPgogICAgIDwvZz4KICAgICA8ZyBpZD0idGV4dF8xMiI+CiAgICAgIDx0ZXh0IHN0eWxlPSJmb250LXNpemU6IDExcHg7IGZvbnQtZmFtaWx5OiAnRGVqYVZ1IFNhbnMnOyB0ZXh0LWFuY2hvcjogZW5kOyBmaWxsOiAjM2I1MTQ4IiB4PSI2Ni45Mjc0MjciIHk9Ijk1LjkzNDMzMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTAgNjYuOTI3NDI3IDk1LjkzNDMzMykiPjIwMjUtMDYtMzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9Inl0aWNrXzQiPgogICAgIDxnIGlkPSJsaW5lMmRfMjEiPgogICAgICA8Zz4KICAgICAgIDx1c2UgeGxpbms6aHJlZj0iI203ZTcyZWI3MWVhIiB4PSI3My45Mjc0MjciIHk9IjEyNy4yNjc2NDciIHN0eWxlPSJmaWxsOiAjM2I1MTQ4OyBzdHJva2U6ICMzYjUxNDg7IHN0cm9rZS13aWR0aDogMC44Ii8+CiAgICAgIDwvZz4KICAgICA8L2c+CiAgICAgPGcgaWQ9InRleHRfMTMiPgogICAgICA8dGV4dCBzdHlsZT0iZm9udC1zaXplOiAxMXB4OyBmb250LWZhbWlseTogJ0RlamFWdSBTYW5zJzsgdGV4dC1hbmNob3I6IGVuZDsgZmlsbDogIzNiNTE0OCIgeD0iNjYuOTI3NDI3IiB5PSIxMzEuNDQ2MzU4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMCA2Ni45Mjc0MjcgMTMxLjQ0NjM1OCkiPjIwMjYtMDYtMzA8L3RleHQ+CiAgICAgPC9nPgogICAgPC9nPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF8zIj4KICAgIDxwYXRoIGQ9Ik0gNzMuOTI3NDI3IDkuNDU0NzI4IApMIDMwMC42MTExNTMgOS40NTQ3MjggCkwgMzAwLjYxMTE1MyAzMi4wMDg0MTUgCkwgNzMuOTI3NDI3IDMyLjAwODQxNSAKegoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF80Ij4KICAgIDxwYXRoIGQ9Ik0gNzMuOTI3NDI3IDQ0Ljk2Njc1MyAKTCA0MDUuMjM0NDExIDQ0Ljk2Njc1MyAKTCA0MDUuMjM0NDExIDY3LjUyMDQ0IApMIDczLjkyNzQyNyA2Ny41MjA0NCAKegoiIGNsaXAtcGF0aD0idXJsKCNwMTc0NmYzODk5NCkiIHN0eWxlPSJmaWxsOiAjMTI2NjUzOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMC4zNTsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlciIvPgogICA8L2c+CiAgIDxnIGlkPSJwYXRjaF81Ij4KICAgIDxwYXRoIGQ9Ik0gNzMuOTI3NDI3IDgwLjQ3ODc3OCAKTCAzNTIuOTIyNzgyIDgwLjQ3ODc3OCAKTCAzNTIuOTIyNzgyIDEwMy4wMzI0NjYgCkwgNzMuOTI3NDI3IDEwMy4wMzI0NjYgCnoKIiBjbGlwLXBhdGg9InVybCgjcDE3NDZmMzg5OTQpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNiI+CiAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxMTUuOTkwODAzIApMIDI4My4xNzM5NDMgMTE1Ljk5MDgwMyAKTCAyODMuMTczOTQzIDEzOC41NDQ0OTEgCkwgNzMuOTI3NDI3IDEzOC41NDQ0OTEgCnoKIiBjbGlwLXBhdGg9InVybCgjcDE3NDZmMzg5OTQpIiBzdHlsZT0iZmlsbDogIzEyNjY1Mzsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDAuMzU7IHN0cm9rZS1saW5lam9pbjogbWl0ZXIiLz4KICAgPC9nPgogICA8ZyBpZD0icGF0Y2hfNyI+CiAgICA8cGF0aCBkPSJNIDczLjkyNzQyNyAxNDQuOTk4OTc5IApMIDczLjkyNzQyNyAzLjAwMDI0IAoiIHN0eWxlPSJmaWxsOiBub25lOyBzdHJva2U6ICNhNmI5YWM7IHN0cm9rZS13aWR0aDogMC44OyBzdHJva2UtbGluZWpvaW46IG1pdGVyOyBzdHJva2UtbGluZWNhcDogc3F1YXJlIi8+CiAgIDwvZz4KICAgPGcgaWQ9InBhdGNoXzgiPgogICAgPHBhdGggZD0iTSA3My45Mjc0MjcgMTQ0Ljk5ODk3OSAKTCA0MjEuNzk5NzYgMTQ0Ljk5ODk3OSAKIiBzdHlsZT0iZmlsbDogbm9uZTsgc3Ryb2tlOiAjYTZiOWFjOyBzdHJva2Utd2lkdGg6IDAuODsgc3Ryb2tlLWxpbmVqb2luOiBtaXRlcjsgc3Ryb2tlLWxpbmVjYXA6IHNxdWFyZSIvPgogICA8L2c+CiAgIDxnIGlkPSJQYXRoQ29sbGVjdGlvbl8xIi8+CiAgPC9nPgogPC9nPgogPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSJwMTc0NmYzODk5NCI+CiAgIDxyZWN0IHg9IjczLjkyNzQyNyIgeT0iMy4wMDAyNCIgd2lkdGg9IjM0Ny44NzIzMzIiIGhlaWdodD0iMTQxLjk5ODczOSIvPgogIDwvY2xpcFBhdGg+CiA8L2RlZnM+Cjwvc3ZnPgo="></div></div>
+<details><summary>Inspect visual data · 4 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Extra weighted shares in the diluted count"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Fiscal end</th>
+      <th>Extra shares mn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-06-30</td>
+      <td>26.000</td>
+    </tr>
+    <tr>
+      <td>2024-06-30</td>
+      <td>38.000</td>
+    </tr>
+    <tr>
+      <td>2025-06-30</td>
+      <td>32.000</td>
+    </tr>
+    <tr>
+      <td>2026-06-30</td>
+      <td>24.000</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p>Read the annual basic and diluted weighted-average share counts from the same income statement. Both count shares used in period EPS calculations. Comparing them within a row avoids mixing a weighted-average count with an end-of-year share count.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>28_share_dilution.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">get_income_stmt</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="s2">"yearly"</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"BasicAverageShares"</span><span class="p">,</span> <span class="s2">"DilutedAverageShares"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">values</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Date"</span><span class="p">:</span> <span class="s2">"Fiscal end"</span><span class="p">})</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 4 rows × 3 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/28_share_dilution.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Fiscal end</th>
+      <th>BasicAverageShares</th>
+      <th>DilutedAverageShares</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-06-30</td>
+      <td>7,446,000,000.000</td>
+      <td>7,472,000,000.000</td>
+    </tr>
+    <tr>
+      <td>2024-06-30</td>
+      <td>7,431,000,000.000</td>
+      <td>7,469,000,000.000</td>
+    </tr>
+    <tr>
+      <td>2025-06-30</td>
+      <td>7,433,000,000.000</td>
+      <td>7,465,000,000.000</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p><code>extra</code> is diluted count minus basic count, not this year’s count minus last year’s. <code>1e6</code> converts counts into millions for display. The share increment divides by basic shares. At fixed earnings, the EPS reduction divides the same share difference by diluted shares. Missing, nonpositive or inconsistent counts leave both comparisons blank.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>28_share_dilution.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="s2">"Date"</span><span class="p">}))</span>
+    <span class="n">basic</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"BasicAverageShares"</span><span class="p">])</span>
+    <span class="n">diluted</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"DilutedAverageShares"</span><span class="p">])</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">basic</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">diluted</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">inverted</span> <span class="o">=</span> <span class="n">available</span> <span class="o">&amp;</span> <span class="n">diluted</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">basic</span><span class="p">)</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="p">(</span><span class="n">diluted</span> <span class="o">-</span> <span class="n">basic</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">available</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">inverted</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Comparable counts"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">available</span><span class="p">,</span> <span class="s2">"Unavailable: missing or invalid count"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">inverted</span><span class="p">,</span> <span class="s2">"Review diluted below basic"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="s2">"Basic shares mn"</span><span class="p">:</span> <span class="n">basic</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Diluted shares mn"</span><span class="p">:</span> <span class="n">diluted</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Extra shares mn"</span><span class="p">:</span> <span class="n">extra</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Increment %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">extra</span> <span class="o">/</span> <span class="n">basic</span><span class="p">,</span>
+                <span class="s2">"Fixed-earnings EPS reduction %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">extra</span> <span class="o">/</span> <span class="n">diluted</span><span class="p">,</span>
+                <span class="s2">"Count status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span></code></pre></div></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-11-27T15:21:49+00:00</time>. First 4 of 4 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Fiscal end</th>
+      <th>Basic shares mn</th>
+      <th>Diluted shares mn</th>
+      <th>Extra shares mn</th>
+      <th>Increment %</th>
+      <th>Fixed-earnings EPS reduction %</th>
+      <th>Count status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2023-06-30</td>
+      <td>7,446.000</td>
+      <td>7,472.000</td>
+      <td>26.000</td>
+      <td>0.349</td>
+      <td>0.348</td>
+      <td>Comparable counts</td>
+    </tr>
+    <tr>
+      <td>2024-06-30</td>
+      <td>7,431.000</td>
+      <td>7,469.000</td>
+      <td>38.000</td>
+      <td>0.511</td>
+      <td>0.509</td>
+      <td>Comparable counts</td>
+    </tr>
+    <tr>
+      <td>2025-06-30</td>
+      <td>7,433.000</td>
+      <td>7,465.000</td>
+      <td>32.000</td>
+      <td>0.431</td>
+      <td>0.429</td>
+      <td>Comparable counts</td>
+    </tr>
+    <tr>
+      <td>2026-06-30</td>
+      <td>7,429.000</td>
+      <td>7,453.000</td>
+      <td>24.000</td>
+      <td>0.323</td>
+      <td>0.322</td>
+      <td>Comparable counts</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For 2023-06-30, 26.000 million extra shares are measured against 7,446.000 million basic shares, an increment of 0.349%. The denominator alone implies 0.348% lower EPS at the same positive earnings; this is not a reconstruction of reported EPS.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/28_share_dilution.py">28_share_dilution.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>28_share_dilution.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"get_income_stmt"</span><span class="p">,</span> <span class="s2">"Dilutive share increment"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Ticker</span><span class="p">(</span><span class="s2">"MSFT"</span><span class="p">)</span><span class="o">.</span><span class="n">get_income_stmt</span><span class="p">(</span><span class="n">freq</span><span class="o">=</span><span class="s2">"yearly"</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">reindex</span><span class="p">([</span><span class="s2">"BasicAverageShares"</span><span class="p">,</span> <span class="s2">"DilutedAverageShares"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">lab</span><span class="o">.</span><span class="n">dated</span><span class="p">(</span><span class="n">lab</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="n">values</span><span class="p">))</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Date"</span><span class="p">:</span> <span class="s2">"Fiscal end"</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">daily_panel</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"Fiscal end"</span><span class="p">:</span> <span class="s2">"Date"</span><span class="p">}))</span>
+    <span class="n">basic</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"BasicAverageShares"</span><span class="p">])</span>
+    <span class="n">diluted</span> <span class="o">=</span> <span class="n">lab</span><span class="o">.</span><span class="n">usable_prices</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"DilutedAverageShares"</span><span class="p">])</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">basic</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">diluted</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
+    <span class="n">inverted</span> <span class="o">=</span> <span class="n">available</span> <span class="o">&amp;</span> <span class="n">diluted</span><span class="o">.</span><span class="n">lt</span><span class="p">(</span><span class="n">basic</span><span class="p">)</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="p">(</span><span class="n">diluted</span> <span class="o">-</span> <span class="n">basic</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">available</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">inverted</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"Comparable counts"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="o">~</span><span class="n">available</span><span class="p">,</span> <span class="s2">"Unavailable: missing or invalid count"</span><span class="p">)</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="n">status</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">inverted</span><span class="p">,</span> <span class="s2">"Review diluted below basic"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Fiscal end"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+            <span class="o">**</span><span class="p">{</span>
+                <span class="s2">"Basic shares mn"</span><span class="p">:</span> <span class="n">basic</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Diluted shares mn"</span><span class="p">:</span> <span class="n">diluted</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Extra shares mn"</span><span class="p">:</span> <span class="n">extra</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span>
+                <span class="s2">"Increment %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">extra</span> <span class="o">/</span> <span class="n">basic</span><span class="p">,</span>
+                <span class="s2">"Fixed-earnings EPS reduction %"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">extra</span> <span class="o">/</span> <span class="n">diluted</span><span class="p">,</span>
+                <span class="s2">"Count status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">convertible_case</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Single-instrument illustration; amounts and share counts are in millions."""</span>
+    <span class="n">shares</span><span class="p">,</span> <span class="n">additional</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">25</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">earnings</span><span class="p">,</span> <span class="n">addback</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Lower add-back"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Break-even add-back"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Higher add-back"</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Loss"</span><span class="p">,</span> <span class="o">-</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">basic</span> <span class="o">=</span> <span class="n">earnings</span> <span class="o">/</span> <span class="n">shares</span>
+        <span class="n">candidate</span> <span class="o">=</span> <span class="p">(</span><span class="n">earnings</span> <span class="o">+</span> <span class="n">addback</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">shares</span> <span class="o">+</span> <span class="n">additional</span><span class="p">)</span>
+        <span class="c1"># Compare exact integer products before dividing or rounding EPS.</span>
+        <span class="n">include</span> <span class="o">=</span> <span class="n">addback</span> <span class="o">*</span> <span class="n">shares</span> <span class="o">&lt;</span> <span class="n">earnings</span> <span class="o">*</span> <span class="n">additional</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">label</span><span class="p">,</span>
+                <span class="n">earnings</span><span class="p">,</span>
+                <span class="n">addback</span><span class="p">,</span>
+                <span class="n">shares</span><span class="p">,</span>
+                <span class="n">additional</span><span class="p">,</span>
+                <span class="n">basic</span><span class="p">,</span>
+                <span class="n">candidate</span><span class="p">,</span>
+                <span class="n">include</span><span class="p">,</span>
+                <span class="n">candidate</span> <span class="k">if</span> <span class="n">include</span> <span class="k">else</span> <span class="n">basic</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">rows</span><span class="p">,</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"Case"</span><span class="p">,</span>
+            <span class="s2">"Earnings USD mn"</span><span class="p">,</span>
+            <span class="s2">"After-tax add-back USD mn"</span><span class="p">,</span>
+            <span class="s2">"Basic shares mn"</span><span class="p">,</span>
+            <span class="s2">"Potential shares mn"</span><span class="p">,</span>
+            <span class="s2">"Basic EPS USD"</span><span class="p">,</span>
+            <span class="s2">"If-converted EPS USD"</span><span class="p">,</span>
+            <span class="s2">"Include?"</span><span class="p">,</span>
+            <span class="s2">"Illustrative diluted EPS USD"</span><span class="p">,</span>
+        <span class="p">],</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="p">[</span><span class="s2">"--convertible-case"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">convertible_case</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Set basic shares to 100 million and diluted shares to 125 million. Reconcile the 25% share increment to the 20% reduction in EPS with fixed earnings. Then run --convertible-case: why do the same extra shares count in one case but not another?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Weighted-average shares are not period-end shares outstanding. Potentially anti-dilutive instruments may be excluded.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/27_free_cash_flow.html">← Rebuild free cash flow from signed capex</a><a class="" href="../lessons/29_cash_conversion.html">Next: Compare operating cash flow with earnings →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

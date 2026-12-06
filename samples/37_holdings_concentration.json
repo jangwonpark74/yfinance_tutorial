@@ -1,0 +1,63 @@
+{
+  "captured_utc": "2026-11-27T15:22:52+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "yfinance_version": "1.8.0",
+  "lesson": "37_holdings_concentration",
+  "columns": [
+    "Ticker",
+    "Name",
+    "Holding Percent"
+  ],
+  "rows": [
+    [
+      "AAPL",
+      "Apple Inc",
+      0.0815917
+    ],
+    [
+      "NVDA",
+      "NVIDIA Corp",
+      0.080005705
+    ],
+    [
+      "MSFT",
+      "Microsoft Corp",
+      0.062867396
+    ],
+    [
+      "MU",
+      "Micron Technology Inc",
+      0.0447466
+    ],
+    [
+      "AMZN",
+      "Amazon.com Inc",
+      0.0420532
+    ],
+    [
+      "AMD",
+      "Advanced Micro Devices Inc",
+      0.0369033
+    ],
+    [
+      "TSLA",
+      "Tesla Inc",
+      0.0340695
+    ],
+    [
+      "META",
+      "Meta Platforms Inc Class A",
+      0.029663898
+    ],
+    [
+      "WMT",
+      "Walmart Inc",
+      0.026898898
+    ],
+    [
+      "GOOGL",
+      "Alphabet Inc Class A",
+      0.026636802
+    ]
+  ]
+}

@@ -1,4 +1,4 @@
-"""Shared market and optimization conventions for Labs 201–220.
+"""Shared market and optimization conventions for Labs 80–83 and 94–109.
 
 Daily simple returns internally; annual decimal moments in the grid. The
 long-only grid includes the simplex vertices, 1/N, and the 50/30/20 policy.

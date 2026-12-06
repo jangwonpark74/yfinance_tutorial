@@ -1,4 +1,4 @@
-# Lab 107 research extension: does a better forecast buy a better portfolio?
+# Lab 132 research extension: does a better forecast buy a better portfolio?
 
 **Better forecasts did not produce the better portfolio in this example.**
 On the same 51 weeks, boosting made smaller forecast errors than ridge, but
@@ -14,7 +14,7 @@ which model will win next year.
 
 From the project root, run `make ml-research`. It uses
 [saved prices](../samples/sectors/us_sector_bars.json), so no live quotes or
-orders are needed. In the [Lab 107 results](../lessons/107_ridge_returns.html#paper-lab),
+orders are needed. In the [Lab 132 results](../lessons/132_ridge_returns.html#paper-lab),
 compare **OOS R²** (how much the forecast reduced squared error) with
 **Net return %** (what the simulated portfolio earned after fees).
 
@@ -66,7 +66,7 @@ this is a single-step classroom audit, not the full Reality Check procedure.
 Run `python examples/ml_research.py --fee-audit --output output/ml_research` to add
 `fee_audit.csv`. Reuse the same dates, forecasts and targets without refitting at
 each cost. Apply 5, 10, 15 and 20 bp to each dollar bought or sold, using
-cash-balanced orders as in the Lab 100 funding audit. The original scorecard
+cash-balanced orders as in the Lab 129 funding audit. The original scorecard
 and its 5 bp turnover approximation remain unchanged.
 
 On this saved path, Stumps leads at **5 bp** (19.31% vs Ridge’s 18.38%). Ridge

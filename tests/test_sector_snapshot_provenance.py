@@ -52,10 +52,10 @@ class SectorSnapshotProvenance(unittest.TestCase):
 
     def test_sector_calendar_rejects_a_spoofed_spy_reference(self):
         panel, _ = sectors.load_panel()
-        reference = ROOT / "samples/112_ridge_cost_hurdle.json"
+        reference = ROOT / "samples/138_ridge_cost_hurdle.json"
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            sample = root / "samples/112_ridge_cost_hurdle.json"
+            sample = root / "samples/138_ridge_cost_hurdle.json"
             sample.parent.mkdir()
             altered = json.loads(reference.read_text())
             altered["provider"] = sectors.lab.PROVIDER
