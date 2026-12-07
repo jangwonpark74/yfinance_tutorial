@@ -31,6 +31,9 @@ from curriculum import (
 from equation_markup import markdown as math_markdown
 from equation_markup import mathml
 from equation_markup import prose as math_prose
+from essential_guides import GUIDES
+from essential_guides import directory as guide_directory
+from essential_guides import render as render_guide
 from examples.lab_ids import new_id, original_id
 from financial_checks import CHECKS
 from financial_meaning import FINANCIAL_MEANING
@@ -1359,7 +1362,7 @@ def course_directory(course):
     directory.append(
         '<section class="research-resources" id="optional-archive">'
         f"<h2>{len(PRUNED_LABS)} optional comparison labs</h2>"
-        "<p>Overlapping estimator and technical-rule variants are outside the guided path. "
+        "<p>Overlapping diagnostics, portfolio-grid and trading-rule variants are outside the guided path. "
         "Their saved inputs, losing accounts and dated evidence remain available for auditing; "
         "they are not independent alpha discoveries.</p>"
         f'<ol class="archive-list">{archived}</ol></section>'
@@ -1380,10 +1383,10 @@ def home(course):
     body = f"""<div class="guide-home">
 <div class="guide-intro"><div class="intro-copy"><p class="guide-label">Python research course <span>/</span> yfinance 1.8.0</p>
 <h1>yfinance quant<br><em>research labs.</em></h1><p class="intro-description">Read your first price bar. Follow the data through Python, from a single trading session to a strategy you can test.</p>
-<div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
+<div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#essential-guides', '22 essential guides')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
 <p>{len(primary_order())} guided labs · {link('#optional-archive', f'{len(PRUNED_LABS)} optional comparison labs')} remain available for specialist review.</p>
 <dl class="guide-stats"><div><dt>learning stages</dt><dd>{len(STAGES)}</dd></div><div><dt>topic tracks</dt><dd>{len(TRACKS)}</dd></div><div><dt>hands-on labs</dt><dd>{len(course)}</dd></div></dl></div>
-{price_bar_figure(first)}</div>{shortlist(course)}
+{price_bar_figure(first)}</div>{shortlist(course)}{guide_directory(course)}
 <p>{link("docs/institutional-desk.md", "Institutional desk worksheet: reconcile a hedge, manager attribution and funding stress (Labs 186–200)")}</p>
 <nav class="route" aria-labelledby="path-title"><h2 id="path-title">Your learning path</h2><p>Start with the {link('student_edition/workbook.html', 'mastery workbook (steps 1–5)')}. Then take the {link('student_edition/trading_path.html', 'quant trading practicum (steps 6–12)')}: challenge the winning rule, price a missed fill and decide when to halt a paper account. Browse the topic stages below as needed. Lab numbers now follow the reading order in scripts, saved inputs, lesson links, and Previous/Next navigation.</p><ol>{route}</ol></nav>
 <section id="course" class="directory"><div class="directory-head"><div><p class="guide-label">Curriculum</p><h2>Lesson index</h2></div>
@@ -1536,8 +1539,12 @@ if __name__ == "__main__":
         )
     (ROOT / "capabilities.html").write_text(capabilities(course))
     (ROOT / "index.html").write_text(home(course))
+    (ROOT / "guides").mkdir(exist_ok=True)
+    for essential in GUIDES:
+        (ROOT / essential.url).write_text(render_guide(essential, course, shell=shell))
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs/financial-lab-review.md").write_text(financial_review(course))
     print(
-        f'Built {len(course) + 2} static pages from saved samples: {ROOT / "index.html"}'
+        f"Built {len(course) + len(GUIDES) + 2} static pages "
+        f'({len(course)} lessons, {len(GUIDES)} essential guides, two indexes): {ROOT / "index.html"}'
     )

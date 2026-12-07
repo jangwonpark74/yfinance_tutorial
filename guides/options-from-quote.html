@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Carry option bid and ask quality into a bounded payoff · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 20 OF 22</p>
+<h1>Carry option bid and ask quality into a bounded payoff</h1><p class="lede">Can a midquote opportunity still exist after entering at the ask and exiting at a realistic bid?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Compare matched expiry and strike, both quote sides, screened IV, earlier realized risk and contract fees.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/177_option_chain.html">Lab 177 · Screen a call option chain for usable quotes</a><p>Inspect <code>Ticker.option_chain</code>, then <a href="../examples/177_option_chain.py">run the Python</a> and <a href="../samples/177_option_chain.json">inspect its saved input</a>. Output: Call quotes &amp; IV; Saved Yahoo sample (2026-11-27T15:11:43+00:00).</p></li><li><a href="../lessons/178_option_spreads.html">Lab 178 · Scale option bid–ask spreads by midpoint</a><p>Inspect <code>option_chain + bid/ask</code>, then <a href="../examples/178_option_spreads.py">run the Python</a> and <a href="../samples/178_option_spreads.json">inspect its saved input</a>. Output: Relative quote spreads; Saved Yahoo sample (2026-11-27T15:24:29+00:00).</p></li><li><a href="../lessons/182_chain_iv_vs_rv.html">Lab 182 · Compare SPY ATM implied and earlier realized volatility</a><p>Inspect <code>option_chain + Ticker.history</code>, then <a href="../examples/182_chain_iv_vs_rv.py">run the Python</a> and <a href="../samples/182_chain_iv_vs_rv.json">inspect its saved input</a>. Output: ATM implied vs trailing realized volatility; Saved Yahoo sample (2026-11-28T00:26:50+00:00).</p></li><li><a href="../lessons/183_long_straddle.html">Lab 183 · Calculate a long straddle’s fee-adjusted break-evens</a><p>Inspect <code>option_chain + paired asks</code>, then <a href="../examples/183_long_straddle.py">run the Python</a> and <a href="../samples/183_long_straddle.json">inspect its saved input</a>. Output: Straddle debit, break-evens and expiration P/L; Saved Yahoo sample (2026-11-28T00:26:51+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/177_option_chain.py
+uv run --offline --no-sync python examples/178_option_spreads.py
+uv run --offline --no-sync python examples/182_chain_iv_vs_rv.py
+uv run --offline --no-sync python examples/183_long_straddle.py</code></pre></div>
+<p>Replay chain quality, spread, IV versus realized volatility and the straddle payoff; reconcile entry cash per contract.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Blank one leg&#x27;s ask in a copied chain and refuse to construct a purchasable straddle from the remaining midpoint.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Hypothetical expiry payoffs omit interim exercise, changing spreads, borrow and liquidity; IV alone is not an order.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/no-fill-account.html">Previous guide · Retain cash-only accounts as controls against selection bias</a><a href="../guides/hedge-liability.html">Next guide · Challenge a duration-matched hedge with a key-rate shock</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

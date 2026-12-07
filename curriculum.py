@@ -155,9 +155,9 @@ def learning_order():
     )
 
 
-# Overlapping estimator and technical-rule variants remain as a documented
-# comparison archive. Public IDs, inputs, and historical results are immutable.
-PRUNED_LABS = (
+# Archive only the guided route. Keep every numbered script, URL, sample and
+# losing or no-fill comparison available for research and independent review.
+PREVIOUS_PRUNED_LABS = (
     139,
     140,
     143,
@@ -181,6 +181,31 @@ PRUNED_LABS = (
     171,
     174,
 )
+ADDITIONAL_PRUNED_LABS = (
+    58,
+    60,
+    63,
+    64,
+    81,
+    83,
+    88,
+    90,
+    94,
+    95,
+    98,
+    101,
+    102,
+    111,
+    112,
+    115,
+    117,
+    202,
+    203,
+    204,
+    213,
+    219,
+)
+PRUNED_LABS = tuple(sorted((*PREVIOUS_PRUNED_LABS, *ADDITIONAL_PRUNED_LABS)))
 
 
 def primary_order():

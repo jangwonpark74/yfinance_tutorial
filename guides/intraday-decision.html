@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Check intraday bar completion before using volume in a decision · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 03 OF 22</p>
+<h1>Check intraday bar completion before using volume in a decision</h1><p class="lede">What changes when a volume spike is known only after the intended decision time?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Distinguish a close-to-open leg from an intraday execution and record the last completed price and volume bucket.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/08_overnight_session.html">Lab 08 · Decompose a close-to-close return into two legs</a><p>Inspect <code>history + return decomposition</code>, then <a href="../examples/08_overnight_session.py">run the Python</a> and <a href="../samples/08_overnight_session.json">inspect its saved input</a>. Output: Dated close-to-open and session legs; Saved Yahoo sample (2026-11-27T15:24:27+00:00).</p></li><li><a href="../lessons/13_intraday_vwap.html">Lab 13 · Estimate a volume-weighted price from intraday bars</a><p>Inspect <code>history(interval=&quot;15m&quot;)</code>, then <a href="../examples/13_intraday_vwap.py">run the Python</a> and <a href="../samples/13_intraday_vwap.json">inspect its saved input</a>. Output: Session-reset VWAP proxy; Saved Yahoo sample (2026-11-27T15:23:01+00:00).</p></li><li><a href="../lessons/16_lagged_volume.html">Lab 16 · Compare volume with a prior-only baseline</a><p>Inspect <code>history + shift + rolling</code>, then <a href="../examples/16_lagged_volume.py">run the Python</a> and <a href="../samples/16_lagged_volume.json">inspect its saved input</a>. Output: Prior-only volume baseline; Saved Yahoo sample (2026-11-27T15:24:36+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/08_overnight_session.py
+uv run --offline --no-sync python examples/13_intraday_vwap.py
+uv run --offline --no-sync python examples/16_lagged_volume.py</code></pre></div>
+<p>Run the intraday price proxy and lagged-volume examples; mark the minute when each observation could have entered the signal.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Remove one interior intraday bar: a zero-volume bar and a missing bar must not have the same availability diagnosis.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Sample bar timestamps and observed sessions do not certify the venue calendar or the final state of a delayed bar.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/coverage-calendar.html">Previous guide · Audit provider coverage against an independent session schedule</a><a href="../guides/currency-cutoff.html">Next guide · Align Korean equity and foreign exchange marks by the desk cutoff</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

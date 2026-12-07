@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Register an adverse test before trusting the selected strategy · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 16 OF 22</p>
+<h1>Register an adverse test before trusting the selected strategy</h1><p class="lede">Would the result remain impressive under a frozen holdout and a placebo that preserves serial structure?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Keep every eligible event, reveal the full trial count and freeze the lookback before looking at final outcomes.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/118_event_study.html">Lab 118 · Retain every eligible spaced selloff event</a><p>Inspect <code>yf.download + event study</code>, then <a href="../examples/118_event_study.py">run the Python</a> and <a href="../samples/118_event_study.json">inspect its saved input</a>. Output: Study non-overlapping selloff events; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/120_forecast_holdout.html">Lab 120 · Compare training fit with a dated holdout</a><p>Inspect <code>yf.download + forecast holdout</code>, then <a href="../examples/120_forecast_holdout.py">run the Python</a> and <a href="../samples/120_forecast_holdout.json">inspect its saved input</a>. Output: Distinguish training fit from holdout skill; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/123_block_placebo.html">Lab 123 · Challenge active timing with a block-sign placebo</a><p>Inspect <code>yf.download + block placebo</code>, then <a href="../examples/123_block_placebo.py">run the Python</a> and <a href="../samples/123_block_placebo.json">inspect its saved input</a>. Output: Compare active timing returns with a block sign placebo; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/124_frozen_selection.html">Lab 124 · Freeze a lookback before reading holdout returns</a><p>Inspect <code>yf.download + frozen selection</code>, then <a href="../examples/124_frozen_selection.py">run the Python</a> and <a href="../samples/124_frozen_selection.json">inspect its saved input</a>. Output: Select a lookback before opening the holdout; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/118_event_study.py
+uv run --offline --no-sync python examples/120_forecast_holdout.py
+uv run --offline --no-sync python examples/123_block_placebo.py
+uv run --offline --no-sync python examples/124_frozen_selection.py</code></pre></div>
+<p>Replay event study, dated holdout, block-sign placebo and frozen selection; record adverse outcomes alongside winners.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Choose a different lookback after reading the holdout and explain why that period no longer serves as an honest test.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A single favorable replay is dependent on the same sample and is not evidence from independent replications.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/factor-diagnostics.html">Previous guide · Distinguish predictive ranking from factor exposure and realized alpha</a><a href="../guides/label-availability.html">Next guide · Purge unavailable outcomes before scoring a tradeable label</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

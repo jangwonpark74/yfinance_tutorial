@@ -11,6 +11,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_site as guide  # noqa: E402 - direct script execution needs the checkout root above
+from essential_guides import GUIDES  # noqa: E402 - import after checkout root
+from essential_guides import directory as guide_directory  # noqa: E402
+from essential_guides import render as render_guide  # noqa: E402
 from examples.practice_data import PROVIDER, SCENARIO  # noqa: E402 - same checkout root
 from student_edition.verify import MANIFEST, verify  # noqa: E402 - same checkout root
 
@@ -214,9 +217,9 @@ def start_page(course):
 <p class="guide-label">Student edition · Python and yfinance</p><h1>yfinance quant<br><em>research labs.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#essential-guides">22 essential guides</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
 <p>{len(guide.primary_order())} guided labs · {guide.link('#optional-archive', f'{len(guide.PRUNED_LABS)} optional comparison labs')} remain available for specialist review.</p>
-{guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
+{guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}{guide_directory(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab numbers follow this reading path in the Python files, sample inputs, and lesson navigation.</p><ol>{route}</ol></nav>
 {case_directory()}
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
@@ -386,12 +389,20 @@ def build(destination=DEST):
                     json.dumps(data, allow_nan=False, indent=1) + "\n",
                 )
                 write(lab.url, lesson_page(lab, course))
+            for essential in GUIDES:
+                write(
+                    essential.url,
+                    render_guide(
+                        essential, course, shell=shell, stylesheet="assets/guide.css"
+                    ),
+                )
             write(
                 "START-HERE.txt",
                 "Open index.html in your browser. Start the mastery workbook for setup and assignments.\n"
                 "After step 5, open student_edition/trading_path.html for the seven-step paper-desk practicum.\n"
                 "Open capabilities.html to explore the stage, track and lab graph.\n"
                 "Open index.html#professional-cases to pick a standalone reporting, research or payoff audit.\n"
+                "Open index.html#essential-guides for 22 cross-lab decision routes and adverse checks.\n"
                 "All examples replay original synthetic data offline after installation. Dataset: classroom-v1.\n"
                 "Source and design: examples/practice_data.py. No market-data subscription is included.\n",
             )

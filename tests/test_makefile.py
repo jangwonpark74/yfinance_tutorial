@@ -109,7 +109,7 @@ class MakeRun(unittest.TestCase):
             timeout=180,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count("Saved Yahoo sample | captured "), 199)
+        self.assertEqual(result.stdout.count("Saved Yahoo sample | captured "), 177)
         for source in ("KRED + Naver", "KRED + Yahoo"):
             self.assertEqual(
                 result.stdout.count(f"Saved {source} sample | captured "), 1

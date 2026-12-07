@@ -23,6 +23,7 @@ from practice_data import PROVIDER, SCENARIO, practice_frame
 from test_course import ROOT, Links
 
 from curriculum import STAGES, TRACKS, learning_order
+from essential_guides import GUIDES
 from student_edition import build, capstone, verify
 
 
@@ -227,6 +228,7 @@ class StudentEdition(unittest.TestCase):
                 )
             ),
         }
+        expected.update(guide.url for guide in GUIDES)
         for n in range(1, 224):
             (path,) = (self.unpacked / "examples").glob(f"{n:02d}_*.py")
             self.assertEqual(
@@ -388,7 +390,7 @@ class StudentEdition(unittest.TestCase):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 238)
+        self.assertEqual(len(pages), 260)
         self.assertIn(
             "fx_hedge_audit.html",
             pages[self.unpacked / "student_edition/fx_performance.html"].targets,

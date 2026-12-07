@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Audit provider coverage against an independent session schedule · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 02 OF 22</p>
+<h1>Audit provider coverage against an independent session schedule</h1><p class="lede">Does a successful multi-ticker download prove that every required market session is present?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>List the expected exchange sessions and returned dates separately; count paired returns only on adjacent observed prices.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/03_batch_returns.html">Lab 03 · Align multi-ticker returns without bridging gaps</a><p>Inspect <code>yf.download</code>, then <a href="../examples/03_batch_returns.py">run the Python</a> and <a href="../samples/03_batch_returns.json">inspect its saved input</a>. Output: Aligned return panel; Saved Yahoo sample (2026-11-27T15:10:49+00:00).</p></li><li><a href="../lessons/09_exchange_sessions.html">Lab 09 · Read exchange-local regular session hours</a><p>Inspect <code>get_history_metadata</code>, then <a href="../examples/09_exchange_sessions.py">run the Python</a> and <a href="../samples/09_exchange_sessions.json">inspect its saved input</a>. Output: Regular session hours; Saved Yahoo sample (2026-11-27T15:11:40+00:00).</p></li><li><a href="../lessons/15_bar_audit.html">Lab 15 · Reject malformed OHLCV bars before analysis</a><p>Inspect <code>history(keepna=True)</code>, then <a href="../examples/15_bar_audit.py">run the Python</a> and <a href="../samples/15_bar_audit.json">inspect its saved input</a>. Output: Row-level bar diagnostics; Saved Yahoo sample (2026-11-27T15:24:34+00:00).</p></li><li><a href="../lessons/18_research_scorecard.html">Lab 18 · Build an ETF scorecard with a coverage gate</a><p>Inspect <code>yf.download + coverage gate</code>, then <a href="../examples/18_research_scorecard.py">run the Python</a> and <a href="../samples/18_research_scorecard.json">inspect its saved input</a>. Output: Benchmark-relative ETF research CSV; Saved Yahoo sample (2026-11-27T15:24:38+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/03_batch_returns.py
+uv run --offline --no-sync python examples/09_exchange_sessions.py
+uv run --offline --no-sync python examples/15_bar_audit.py
+uv run --offline --no-sync python examples/18_research_scorecard.py</code></pre></div>
+<p>Run the batch-return and bar-audit labs, then the coverage-gated scorecard on saved observations; explain every missing ticker or session.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Delete one interior close in a copied input and compare the two affected adjacent return rows with the unaffected symbol.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Weekdays are not an exchange calendar; a provider response alone cannot distinguish a holiday from a missing open session.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/price-basis.html">Previous guide · Choose a price basis before claiming an investable return</a><a href="../guides/intraday-decision.html">Next guide · Check intraday bar completion before using volume in a decision</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

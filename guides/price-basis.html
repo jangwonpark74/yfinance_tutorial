@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Choose a price basis before claiming an investable return · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 01 OF 22</p>
+<h1>Choose a price basis before claiming an investable return</h1><p class="lede">Can an adjusted shareholder return be mistaken for the price an opening buyer actually paid?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Compare Close, adjusted Close, cash distributions and split markers before choosing the overnight or daytime return label.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/02_prices_and_dividends.html">Lab 02 · Reconcile price, dividends and adjusted returns</a><p>Inspect <code>history(actions=True)</code>, then <a href="../examples/02_prices_and_dividends.py">run the Python</a> and <a href="../samples/02_prices_and_dividends.json">inspect its saved input</a>. Output: Dividend &amp; return comparison; Saved Yahoo sample (2026-11-27T15:10:48+00:00).</p></li><li><a href="../lessons/05_split_events.html">Lab 05 · Check split adjustments in price history</a><p>Inspect <code>history(actions=True)</code>, then <a href="../examples/05_split_events.py">run the Python</a> and <a href="../samples/05_split_events.json">inspect its saved input</a>. Output: Split event and price context; Saved Yahoo sample (2026-11-27T15:23:00+00:00).</p></li><li><a href="../lessons/125_execution_labels.html">Lab 125 · Separate overnight return from an open-to-close label</a><p>Inspect <code>yf.download + named Ticker level</code>, then <a href="../examples/125_execution_labels.py">run the Python</a> and <a href="../samples/125_execution_labels.json">inspect its saved input</a>. Output: Dated overnight and tradable-session labels; Saved Yahoo sample (2026-11-27T16:19:53+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/02_prices_and_dividends.py
+uv run --offline --no-sync python examples/05_split_events.py
+uv run --offline --no-sync python examples/125_execution_labels.py</code></pre></div>
+<p>Replay the dividend and split labs, then the tradeable-label lab. Record the signal close, next open and next close in separate columns.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>On an ex-dividend date, try adding the dividend to an already adjusted return; identify exactly where the cash was double-counted.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A later-retrieved adjusted history is not a timestamped record of the share units or data available to a past trader.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/coverage-calendar.html">Next guide · Audit provider coverage against an independent session schedule</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

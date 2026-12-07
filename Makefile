@@ -12,7 +12,7 @@ help:
 	@echo 'make check-style-strict  Report every existing Python style violation'
 	@echo 'make llm-news-practice  Run fictional LLM-to-paper-ticket examples offline'
 	@echo 'make llm-news-live      Fetch MSFT news and call OpenAI (OPENAI_API_KEY required)'
-	@printf '%s\n' 'make install      Install the locked environment (uv)' 'make run          Replay the 201 guided labs offline' 'make run-all      Replay all 223 labs, including archived comparisons' 'make ml-research  Run the paper-based sector ML experiment offline' 'make guide        Rebuild the static HTML guide from saved samples' 'make test         Run offline course checks (3 independent suites in parallel)' 'make test-serial  Run the original single-process unittest discovery' 'make check        Rebuild the guide, then run parallel offline checks'
+	@printf '%s\n' 'make install      Install the locked environment (uv)' 'make run          Replay the 179 guided labs offline' 'make run-all      Replay all 223 labs, including archived comparisons' 'make ml-research  Run the paper-based sector ML experiment offline' 'make guide        Rebuild the static HTML guide and 22 essential guides' 'make test         Run offline course checks (3 independent suites in parallel)' 'make test-serial  Run the original single-process unittest discovery' 'make check        Rebuild the guide, then run parallel offline checks'
 install:
 	uv sync --locked
 run:

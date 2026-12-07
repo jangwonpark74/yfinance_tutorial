@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare gains with volatility, path drawdown and tail loss · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 09 OF 22</p>
+<h1>Compare gains with volatility, path drawdown and tail loss</h1><p class="lede">Can a positive average return coexist with an unacceptable underwater period or single severe loss?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Use matched adjusted-close intervals for compounding and uncertainty, then keep path order and tail severity visible.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/46_realized_volatility.html">Lab 46 · Estimate annualized volatility from full return windows</a><p>Inspect <code>history + rolling.std</code>, then <a href="../examples/46_realized_volatility.py">run the Python</a> and <a href="../samples/46_realized_volatility.json">inspect its saved input</a>. Output: Annualized historical volatility; Saved Yahoo sample (2026-11-27T15:24:22+00:00).</p></li><li><a href="../lessons/47_drawdown.html">Lab 47 · Measure peak-to-trough drawdown along a price path</a><p>Inspect <code>history + cummax</code>, then <a href="../examples/47_drawdown.py">run the Python</a> and <a href="../samples/47_drawdown.json">inspect its saved input</a>. Output: Underwater observations; Saved Yahoo sample (2026-11-27T15:24:23+00:00).</p></li><li><a href="../lessons/51_log_compounding.html">Lab 51 · Reconcile simple and log compounded returns</a><p>Inspect <code>yf.download + log compounding</code>, then <a href="../examples/51_log_compounding.py">run the Python</a> and <a href="../samples/51_log_compounding.json">inspect its saved input</a>. Output: Reconcile log returns with compounded wealth; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/55_tail_losses.html">Lab 55 · Distinguish empirical VaR from tail-average loss</a><p>Inspect <code>yf.download + tail losses</code>, then <a href="../examples/55_tail_losses.py">run the Python</a> and <a href="../samples/55_tail_losses.json">inspect its saved input</a>. Output: Separate historical VaR from expected shortfall; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/46_realized_volatility.py
+uv run --offline --no-sync python examples/47_drawdown.py
+uv run --offline --no-sync python examples/51_log_compounding.py
+uv run --offline --no-sync python examples/55_tail_losses.py</code></pre></div>
+<p>Replay volatility, drawdown, log compounding and tail-loss labs on their saved data; identify which metric ignores ordering.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Construct two paper return sequences with the same observations in different orders; compare volatility with peak-to-trough loss.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A short historical path cannot quantify an unseen crash probability, and descriptive losses are not a forecast.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/valuation-paper-ticket.html">Previous guide · Turn a valuation thesis into a bounded paper decision</a><a href="../guides/variance-forecast.html">Next guide · Validate a frozen risk forecast before interpreting exceptions</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Challenge a fitted hedge when joint losses change by regime · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 12 OF 22</p>
+<h1>Challenge a fitted hedge when joint losses change by regime</h1><p class="lede">Can a hedge look stable in the whole sample while failing on the market&#x27;s worst days?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Keep pairwise sample counts, lower-tail co-occurrence, downside slope and frozen subsequent hedge residual distinct.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/49_return_correlation.html">Lab 49 · Report correlations with paired sample counts</a><p>Inspect <code>yf.download + corr</code>, then <a href="../examples/49_return_correlation.py">run the Python</a> and <a href="../samples/49_return_correlation.json">inspect its saved input</a>. Output: Pairwise correlations with counts; Saved Yahoo sample (2026-11-27T15:24:25+00:00).</p></li><li><a href="../lessons/68_tail_dependence.html">Lab 68 · Count joint lower-tail exceedances</a><p>Inspect <code>yf.download + tail dependence</code>, then <a href="../examples/68_tail_dependence.py">run the Python</a> and <a href="../samples/68_tail_dependence.json">inspect its saved input</a>. Output: Measure co-exceedance in the lower tail; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/69_downside_beta.html">Lab 69 · Estimate beta separately on up and down days</a><p>Inspect <code>yf.download + downside beta</code>, then <a href="../examples/69_downside_beta.py">run the Python</a> and <a href="../samples/69_downside_beta.json">inspect its saved input</a>. Output: Compare benchmark sensitivity on up and down days; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li><li><a href="../lessons/70_hedge_validation.html">Lab 70 · Freeze a hedge ratio and check later residual risk</a><p>Inspect <code>yf.download + hedge validation</code>, then <a href="../examples/70_hedge_validation.py">run the Python</a> and <a href="../samples/70_hedge_validation.json">inspect its saved input</a>. Output: Test a fitted hedge ratio out of sample; Saved Yahoo sample (2026-11-27T15:50:59+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/49_return_correlation.py
+uv run --offline --no-sync python examples/68_tail_dependence.py
+uv run --offline --no-sync python examples/69_downside_beta.py
+uv run --offline --no-sync python examples/70_hedge_validation.py</code></pre></div>
+<p>Replay paired correlations, joint tail counts, conditional beta and frozen hedge validation; compare the dates each uses.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>In a paper return table, flip one asset&#x27;s sign only on stress days and ask whether pooled correlation hides the change.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A same-window fitted hedge cannot be called protective without later matched outcomes and an instrument that can be held.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/tail-attribution.html">Previous guide · Trace a portfolio tail estimate back to holdings and breaches</a><a href="../guides/feasible-portfolio.html">Next guide · Keep constraints and numerical conditioning visible in allocations</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

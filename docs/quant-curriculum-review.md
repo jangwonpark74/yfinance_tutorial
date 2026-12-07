@@ -2,7 +2,7 @@
 
 **Decision:** Keep the course as a measurement and research curriculum, not a catalogue of trading strategies. Replace the main exercise in **62**, repair the evidence exports in **116** and **118**, and keep the **39** trading replays as comparative electives rather than independent discoveries. Preserve their losses and idle accounts. Public lesson URLs now follow the learning-order numbers; [the identity map](../examples/lab_ids.py) retains the original IDs.
 
-**Current editorial cut:** [22 overlapping trading variants](#the-22-lab-pruning-decision) are pruned from the **guided path**, leaving 201 guided labs out of 223 numbered references (about 10%). They remain in a separate audit archive with their original scripts, samples, URLs and failing or no-fill results. `make run` follows the guided path; `make run-all` replays the complete reference library. This avoids silently changing the identity of any historical result. It is a curriculum reduction, not deletion of cited evidence.
+**Earlier editorial cut:** [22 overlapping trading variants](#the-22-lab-pruning-decision) were pruned from the **guided path**. The [whole-course essential-guide review](essential-guides-review.md) documents a second 22-lab archive decision and 22 new cross-lab guides: 179 guided labs and 44 optional references out of 223 numbered labs. All remain accessible with their original scripts, samples, URLs and losing or no-fill results. `make run` follows the guided path; `make run-all` replays the complete reference library. This is a curriculum reduction, not deletion of cited evidence.
 
 ## The 22-lab pruning decision
 
@@ -363,8 +363,8 @@ Historical snapshots are later-retrieved data. The student edition's invented ob
 From the checkout with its locked environment installed:
 
 ```sh
-make run                       # 201 guided labs
-make run-all                   # 223, including 22 archived comparisons
+make run                       # 179 guided labs
+make run-all                   # 223, including 44 archived comparisons
 .venv/bin/python examples/62_vol_clustering.py --csv output/62-variance.csv
 .venv/bin/python examples/116_rank_ic.py --csv output/87-anchors.csv
 .venv/bin/python examples/118_event_study.py --csv output/89-events.csv

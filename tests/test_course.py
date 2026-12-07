@@ -159,8 +159,9 @@ class Course(unittest.TestCase):
             ROOT / "index.html",
             ROOT / "capabilities.html",
             *sorted((ROOT / "lessons").glob("*.html")),
+            *sorted((ROOT / "guides").glob("*.html")),
         ]
-        self.assertEqual(len(docs), 225)
+        self.assertEqual(len(docs), 247)
         pages = {}
         path_page = ROOT / "student_edition/trading_path.html"
         workbook = ROOT / "student_edition/workbook.html"

@@ -15,6 +15,23 @@ from student_edition import build as student
 
 ROOT = Path(__file__).resolve().parents[1]
 PRUNED = (
+    58,
+    60,
+    63,
+    64,
+    81,
+    83,
+    88,
+    90,
+    94,
+    95,
+    98,
+    101,
+    102,
+    111,
+    112,
+    115,
+    117,
     139,
     140,
     143,
@@ -37,13 +54,18 @@ PRUNED = (
     170,
     171,
     174,
+    202,
+    203,
+    204,
+    213,
+    219,
 )
 
 
 class PrimaryCourse(unittest.TestCase):
     def test_pruning_is_exact_and_preserves_full_numbered_references(self):
         self.assertEqual(PRUNED_LABS, PRUNED)
-        self.assertEqual(len(primary_order()), 201)
+        self.assertEqual(len(primary_order()), 179)
         self.assertEqual(learning_order(), tuple(range(1, 224)))
         self.assertEqual(set(primary_order()) | set(PRUNED_LABS), set(learning_order()))
         self.assertFalse(set(primary_order()) & set(PRUNED_LABS))
@@ -74,7 +96,7 @@ class PrimaryCourse(unittest.TestCase):
         call = Mock()
         with redirect_stdout(StringIO()):
             run_primary.run(root=ROOT, python="test-python", call=call)
-        self.assertEqual(call.call_count, 201)
+        self.assertEqual(call.call_count, 179)
         self.assertEqual(call.call_args_list[-1].args[0][1], str(paths[-1]))
         self.assertTrue(
             all(
@@ -104,8 +126,8 @@ class PrimaryCourse(unittest.TestCase):
             self.assertEqual(
                 [int(Path(href).stem.split("_")[0]) for href in archived], list(PRUNED)
             )
-            self.assertIn("201 guided labs", page)
-            self.assertIn("22 optional comparison labs", page)
+            self.assertIn("179 guided labs", page)
+            self.assertIn("44 optional comparison labs", page)
         by_number = {item.number: item for item in course}
         earlier, later = build_site.lesson_neighbors(by_number[138], course)
         self.assertEqual((earlier.number, later.number), (137, 141))

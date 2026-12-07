@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Retain cash-only accounts as controls against selection bias · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 19 OF 22</p>
+<h1>Retain cash-only accounts as controls against selection bias</h1><p class="lede">Would the best-looking strategy still appear attractive if a no-fill policy and losing book remain visible?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Compare absolute ending wealth, matched daily-entry excess and participation for the same instrument and fee rule.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/142_neighbor_vote.html">Lab 142 · Use neighboring Nasdaq sessions to gate entry</a><p>Inspect <code>yf.download + Distance weighting</code>, then <a href="../examples/142_neighbor_vote.py">run the Python</a> and <a href="../samples/142_neighbor_vote.json">inspect its saved input</a>. Output: QQQ dated trade ledger; Saved Yahoo sample (2026-11-27T16:20:00+00:00).</p></li><li><a href="../lessons/155_state_policy.html">Lab 155 · Keep a zero-fill market-state policy in the audit</a><p>Inspect <code>yf.download + State payoff</code>, then <a href="../examples/155_state_policy.py">run the Python</a> and <a href="../samples/155_state_policy.json">inspect its saved input</a>. Output: IWM dated trade ledger; Saved Yahoo sample (2026-11-27T16:21:06+00:00).</p></li><li><a href="../lessons/158_validation_gate.html">Lab 158 · Choose an entry gate before the replay year</a><p>Inspect <code>yf.download + Validation gate</code>, then <a href="../examples/158_validation_gate.py">run the Python</a> and <a href="../samples/158_validation_gate.json">inspect its saved input</a>. Output: SPY dated trade ledger; Saved Yahoo sample (2026-11-27T16:21:12+00:00).</p></li><li><a href="../lessons/161_execution_stress.html">Lab 161 · Replay fixed entries at two fee levels</a><p>Inspect <code>yf.download + Cost stress test</code>, then <a href="../examples/161_execution_stress.py">run the Python</a> and <a href="../samples/161_execution_stress.json">inspect its saved input</a>. Output: SPY dated trade ledger; Saved Yahoo sample (2026-11-27T16:21:17+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/142_neighbor_vote.py
+uv run --offline --no-sync python examples/155_state_policy.py
+uv run --offline --no-sync python examples/158_validation_gate.py
+uv run --offline --no-sync python examples/161_execution_stress.py</code></pre></div>
+<p>Replay the negative neighbor vote, zero-fill state policy, frozen gate and fee stress; do not rank by excess alone.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>In a paper ledger, raise the benchmark&#x27;s loss while the candidate stays in cash: excess rises without a profitable fill.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Multiple correlated strategy replays on one year cannot be read as independent discoveries or a live ranking.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/model-to-orders.html">Previous guide · Carry forecasting evidence through fees into an executable account</a><a href="../guides/options-from-quote.html">Next guide · Carry option bid and ask quality into a bounded payoff</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

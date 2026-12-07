@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Align Korean equity and foreign exchange marks by the desk cutoff · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 04 OF 22</p>
+<h1>Align Korean equity and foreign exchange marks by the desk cutoff</h1><p class="lede">Is the apparent dollar gain knowable when the currency quote arrives after the Korean closing mark?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Keep the instrument, quote currency, exchange-local close, conversion rate and US comparison cutoff in different fields.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/11_korean_listings.html">Lab 11 · Read Korean stock and ETF bars in KRW</a><p>Inspect <code>yf.download</code>, then <a href="../examples/11_korean_listings.py">run the Python</a> and <a href="../samples/11_korean_listings.json">inspect its saved input</a>. Output: KRW close observations; Saved Yahoo sample (2026-11-27T15:22:58+00:00).</p></li><li><a href="../lessons/12_fx_translation.html">Lab 12 · Translate a KRW equity mark with a dated FX quote</a><p>Inspect <code>yf.download + FX cross</code>, then <a href="../examples/12_fx_translation.py">run the Python</a> and <a href="../samples/12_fx_translation.json">inspect its saved input</a>. Output: Indicative USD translation; Saved Yahoo sample (2026-11-27T15:22:59+00:00).</p></li><li><a href="../lessons/79_vix_at_seoul_close.html">Lab 79 · Align VIX observations to a Seoul closing cutoff</a><p>Inspect <code>Ticker.history + backward as-of join</code>, then <a href="../examples/79_vix_at_seoul_close.py">run the Python</a> and <a href="../samples/79_vix_at_seoul_close.json">inspect its saved input</a>. Output: VKOSPI minus the VIX close available in Seoul; Saved KRED + Yahoo sample (2026-11-27T23:31:43+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/11_korean_listings.py
+uv run --offline --no-sync python examples/12_fx_translation.py
+uv run --offline --no-sync python examples/79_vix_at_seoul_close.py</code></pre></div>
+<p>Replay the Korean listing, currency translation and Seoul cutoff examples before labeling a cross-market gain or risk change.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>In a paper timing ledger, move only the FX quote after the declared cutoff; the converted mark then becomes unavailable, not zero.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A same-date join is not a synchronized tradable cross-market quote and a current conversion is not a historical fill.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/intraday-decision.html">Previous guide · Check intraday bar completion before using volume in a decision</a><a href="../guides/holdings-lookthrough.html">Next guide · Bound what incomplete fund holdings reveal about exposure</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Decide whether a headline was actually available to the desk · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 22 OF 22</p>
+<h1>Decide whether a headline was actually available to the desk</h1><p class="lede">Does a publication timestamp prove the headline and its sentiment were known at that earlier market close?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Keep article ID, ticker association, publication time, retrieval time, deduplicated coverage and abstentions together.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/221_ticker_news.html">Lab 221 · Audit ticker-news publication and ticker tags</a><p>Inspect <code>Ticker.get_news</code>, then <a href="../examples/221_ticker_news.py">run the Python</a> and <a href="../samples/221_ticker_news.json">inspect its saved input</a>. Output: Dated article and ticker-tag audit; Saved Yahoo sample (2026-12-06T21:34:47+00:00).</p></li><li><a href="../lessons/222_search_sentiment.html">Lab 222 · Score search-news headlines with explicit abstentions</a><p>Inspect <code>Search.news</code>, then <a href="../examples/222_search_sentiment.py">run the Python</a> and <a href="../samples/222_search_sentiment.json">inspect its saved input</a>. Output: Scoped headline tone with abstentions; Saved Yahoo sample (2026-12-06T21:34:49+00:00).</p></li><li><a href="../lessons/223_news_snapshot.html">Lab 223 · Deduplicate and audit a recent news snapshot</a><p>Inspect <code>Ticker.get_news + headline audit</code>, then <a href="../examples/223_news_snapshot.py">run the Python</a> and <a href="../samples/223_news_snapshot.json">inspect its saved input</a>. Output: Deduplicated 24-hour tone and coverage; Saved Yahoo sample (2026-12-06T21:34:50+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/221_ticker_news.py
+uv run --offline --no-sync python examples/222_search_sentiment.py
+uv run --offline --no-sync python examples/223_news_snapshot.py</code></pre></div>
+<p>Replay ticker-news provenance, search headline tone and snapshot coverage; label every usable time as observation, not prediction.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Move publication after retrieval in a copied input and withhold it rather than manufacturing a past trading signal.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>The current Yahoo feed is partial and cannot reconstruct the historical first-availability time needed for a backtest.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/hedge-liability.html">Previous guide · Challenge a duration-matched hedge with a key-rate shock</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

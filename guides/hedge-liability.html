@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Challenge a duration-matched hedge with a key-rate shock · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 21 OF 22</p>
+<h1>Challenge a duration-matched hedge with a key-rate shock</h1><p class="lede">Can equal dollar sensitivity to a parallel move coexist with a funding deficit after a curve twist?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Match bond and liability cash-flow dates, compute dollar duration, then stress the belly separately from endpoints.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/193_duration_dv01.html">Lab 193 · Convert duration into dollar DV01</a><p>Inspect <code>yf.download + dv01</code>, then <a href="../examples/193_duration_dv01.py">run the Python</a> and <a href="../samples/193_duration_dv01.json">inspect its saved input</a>. Output: DV01 USD; Saved Yahoo sample (2026-12-03T14:15:18+00:00).</p></li><li><a href="../lessons/196_liability_strip.html">Lab 196 · Value two dated liability payments</a><p>Inspect <code>yf.download + liability strip</code>, then <a href="../examples/196_liability_strip.py">run the Python</a> and <a href="../samples/196_liability_strip.json">inspect its saved input</a>. Output: Liability PV USD; Saved Yahoo sample (2026-12-03T14:15:18+00:00).</p></li><li><a href="../lessons/199_barbell_match.html">Lab 199 · Match liabilities with a two-bond hedge</a><p>Inspect <code>yf.download + immunization</code>, then <a href="../examples/199_barbell_match.py">run the Python</a> and <a href="../samples/199_barbell_match.json">inspect its saved input</a>. Output: Short sleeve USD; Saved Yahoo sample (2026-12-03T14:15:18+00:00).</p></li><li><a href="../lessons/200_key_rate_twist.html">Lab 200 · Stress a duration hedge with a key-rate twist</a><p>Inspect <code>yf.download + key-rate shock</code>, then <a href="../examples/200_key_rate_twist.py">run the Python</a> and <a href="../samples/200_key_rate_twist.json">inspect its saved input</a>. Output: After twist surplus USD; Saved Yahoo sample (2026-12-03T14:15:18+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/193_duration_dv01.py
+uv run --offline --no-sync python examples/196_liability_strip.py
+uv run --offline --no-sync python examples/199_barbell_match.py
+uv run --offline --no-sync python examples/200_key_rate_twist.py</code></pre></div>
+<p>Replay DV01, liability valuation, barbell matching and key-rate twist; reconcile asset and liability dollars at the same mark.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Move only the middle tenor in a copied curve: zero parallel DV01 gap should not force a zero surplus change.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Yield-index marks are scenario proxies, not observed zero curves, and a modeled hedge is not a funded trade.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/options-from-quote.html">Previous guide · Carry option bid and ask quality into a bounded payoff</a><a href="../guides/news-availability.html">Next guide · Decide whether a headline was actually available to the desk</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

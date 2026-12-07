@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Separate earnings basis and analyst vintage from event time · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 06 OF 22</p>
+<h1>Separate earnings basis and analyst vintage from event time</h1><p class="lede">Was a purported earnings surprise measurable using an estimate that the desk had before the release?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Compare GAAP and normalized EPS on the same fiscal period, then distinguish estimate capture from release and opening-gap times.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/22_eps_basis.html">Lab 22 · Match GAAP and normalized EPS estimates</a><p>Inspect <code>get_earnings_estimate</code>, then <a href="../examples/22_eps_basis.py">run the Python</a> and <a href="../samples/22_eps_basis.json">inspect its saved input</a>. Output: GAAP vs normalized EPS; Saved Yahoo sample (2026-11-27T15:11:41+00:00).</p></li><li><a href="../lessons/31_eps_vintages.html">Lab 31 · Compare EPS estimate snapshots for one horizon</a><p>Inspect <code>get_eps_trend</code>, then <a href="../examples/31_eps_vintages.py">run the Python</a> and <a href="../samples/31_eps_vintages.json">inspect its saved input</a>. Output: GAAP EPS vintage changes; Saved Yahoo sample (2026-11-27T15:21:53+00:00).</p></li><li><a href="../lessons/33_earnings_surprises.html">Lab 33 · Check a reported earnings surprise against its basis</a><p>Inspect <code>get_earnings_history</code>, then <a href="../examples/33_earnings_surprises.py">run the Python</a> and <a href="../samples/33_earnings_surprises.json">inspect its saved input</a>. Output: EPS surprise in dollars and percent; Saved Yahoo sample (2026-11-27T15:21:55+00:00).</p></li><li><a href="../lessons/44_earnings_reaction.html">Lab 44 · Align an earnings release with the next opening gap</a><p>Inspect <code>get_earnings_dates + yf.download</code>, then <a href="../examples/44_earnings_reaction.py">run the Python</a> and <a href="../samples/44_earnings_reaction.json">inspect its saved input</a>. Output: Reported EPS versus benchmark-relative opening gap; Saved Yahoo sample (2026-11-27T16:06:59+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/22_eps_basis.py
+uv run --offline --no-sync python examples/31_eps_vintages.py
+uv run --offline --no-sync python examples/33_earnings_surprises.py
+uv run --offline --no-sync python examples/44_earnings_reaction.py</code></pre></div>
+<p>Run the EPS basis, trend, surprise and event-gap lessons; write down which timestamp each observation actually establishes.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Push an estimate retrieval after the release in your research memo; do not backfill it into the before-release consensus.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>A current provider estimate snapshot is not an archived point-in-time analyst consensus or evidence of an earnings-trading edge.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/holdings-lookthrough.html">Previous guide · Bound what incomplete fund holdings reveal about exposure</a><a href="../guides/earnings-cash.html">Next guide · Reconcile fiscal earnings growth with the cash actually generated</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

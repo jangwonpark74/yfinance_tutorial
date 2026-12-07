@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Reconcile fiscal earnings growth with the cash actually generated · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"><link rel="stylesheet" href="../assets/guide.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / 07 OF 22</p>
+<h1>Reconcile fiscal earnings growth with the cash actually generated</h1><p class="lede">Does higher revenue or reported profit imply that cash available for distributions improved?</p>
+<p><a href="../index.html#essential-guides">← All essential guides</a></p>
+<section><h2>Evidence to reconcile</h2><p>Match fiscal ends and units before comparing signed capital spending, operating cash flow and shareholder payouts.</p></section>
+<section><h2>Replay the related labs offline</h2><ol><li><a href="../lessons/24_revenue_growth.html">Lab 24 · Compare fiscal-year revenue on matching periods</a><p>Inspect <code>get_income_stmt</code>, then <a href="../examples/24_revenue_growth.py">run the Python</a> and <a href="../samples/24_revenue_growth.json">inspect its saved input</a>. Output: Fiscal sales &amp; YoY growth; Saved Yahoo sample (2026-11-27T15:21:45+00:00).</p></li><li><a href="../lessons/27_free_cash_flow.html">Lab 27 · Rebuild free cash flow from signed capex</a><p>Inspect <code>get_cash_flow</code>, then <a href="../examples/27_free_cash_flow.py">run the Python</a> and <a href="../samples/27_free_cash_flow.json">inspect its saved input</a>. Output: FCF reconstruction &amp; residual; Saved Yahoo sample (2026-11-27T15:21:48+00:00).</p></li><li><a href="../lessons/29_cash_conversion.html">Lab 29 · Compare operating cash flow with earnings</a><p>Inspect <code>income_stmt + cash_flow</code>, then <a href="../examples/29_cash_conversion.py">run the Python</a> and <a href="../samples/29_cash_conversion.json">inspect its saved input</a>. Output: Fiscal cash conversion; Saved Yahoo sample (2026-11-27T15:21:51+00:00).</p></li><li><a href="../lessons/43_payout_funding.html">Lab 43 · Test whether cash flow covers payouts and repurchases</a><p>Inspect <code>get_cash_flow + payout bridge</code>, then <a href="../examples/43_payout_funding.py">run the Python</a> and <a href="../samples/43_payout_funding.json">inspect its saved input</a>. Output: Annual cash remaining after shareholder payouts; Saved Yahoo sample (2026-11-27T16:06:47+00:00).</p></li></ol>
+<div class="terminal-block"><small>From the checkout or extracted ZIP</small>
+<pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/24_revenue_growth.py
+uv run --offline --no-sync python examples/27_free_cash_flow.py
+uv run --offline --no-sync python examples/29_cash_conversion.py
+uv run --offline --no-sync python examples/43_payout_funding.py</code></pre></div>
+<p>Replay revenue growth, free cash flow, cash conversion and payout funding; write a bridge on matched fiscal years.</p>
+<p>Run each command from the source checkout after installing the locked environment. In the
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
+<section><h2>Try to falsify the interpretation</h2><p>Change one capex sign in a copied input and explain why the cash-flow bridge cannot silently treat an outflow as revenue.</p>
+<p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
+Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
+Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>
+<section class="caution"><h2>What this route cannot establish</h2><p>Statements may be restated after publication; a later retrieval does not establish the figures available on each fiscal close.</p></section>
+<nav class="pager" aria-label="Essential guide navigation"><a href="../guides/estimates-vintage.html">Previous guide · Separate earnings basis and analyst vintage from event time</a><a href="../guides/valuation-paper-ticket.html">Next guide · Turn a valuation thesis into a bounded paper decision</a></nav></article></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
