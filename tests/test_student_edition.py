@@ -203,6 +203,7 @@ class StudentEdition(unittest.TestCase):
             "student_edition/universe_audit.py",
             "student_edition/universe_case.json",
             "docs/option-strategy-desk.md",
+            "docs/llm-news-trading.md",
             *(
                 "examples/" + name + ".py"
                 for name in (
@@ -221,10 +222,12 @@ class StudentEdition(unittest.TestCase):
                     "volatility_input",
                     "institutional_desk",
                     "modern_portfolio",
+                    "news_input",
+                    "llm_news_trading",
                 )
             ),
         }
-        for n in range(1, 221):
+        for n in range(1, 224):
             (path,) = (self.unpacked / "examples").glob(f"{n:02d}_*.py")
             self.assertEqual(
                 path.read_bytes(),
@@ -304,7 +307,7 @@ class StudentEdition(unittest.TestCase):
         self.assertIn("Every lab in this edition uses original synthetic data.", graph)
         self.assertIn('href="assets/capability-graph.css"', graph)
         self.assertNotIn("<script", graph)
-        self.assertEqual((len(STAGES), len(TRACKS)), (8, 40))
+        self.assertEqual((len(STAGES), len(TRACKS)), (9, 41))
         # Preserve each hierarchy level when the graph CSS suppresses native markers.
         for markup in (graph, (ROOT / "capabilities.html").read_text()):
             for group, count in (
@@ -332,13 +335,60 @@ class StudentEdition(unittest.TestCase):
             'href="capabilities.html"', (self.unpacked / "index.html").read_text()
         )
 
+    def test_news_labs_run_from_the_extracted_zip_without_market_snapshots(self):
+        for number in (221, 222, 223):
+            with self.subTest(number=number):
+                (path,) = (self.unpacked / "examples").glob(f"{number}_*.py")
+                csv = Path(self.tmp.name) / f"news-{number}.csv"
+                result = subprocess.run(
+                    [sys.executable, str(path), "--csv", str(csv)],
+                    cwd=self.unpacked,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=20,
+                )
+                self.assertIn("Original synthetic teaching data", result.stdout)
+                rows = pd.read_csv(csv)
+                self.assertEqual(rows["Scenario"].unique().tolist(), [SCENARIO])
+                self.assertNotIn("Captured UTC", rows)
+                if number == 222:
+                    self.assertEqual(
+                        rows.loc[:3, "Tone"].tolist(),
+                        ["positive", "negative", "mixed", "ambiguous"],
+                    )
+                if number == 223:
+                    self.assertEqual(rows.loc[0, "Scored coverage %"], 40)
+                    self.assertEqual(rows.loc[0, "Mean tone"], 0)
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(self.unpacked / "examples/llm_news_trading.py"),
+                "--practice",
+            ],
+            cwd=self.unpacked,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=20,
+        )
+        self.assertIn(
+            "Synthetic classroom labels; no LLM or market request", result.stdout
+        )
+        self.assertIn("conditional paper buy", result.stdout)
+        for page in (
+            ROOT / "lessons/223_news_snapshot.html",
+            self.unpacked / "lessons/223_news_snapshot.html",
+        ):
+            self.assertIn("../docs/llm-news-trading.md", page.read_text())
+
     def test_all_packaged_links_and_fragments_resolve_inside_the_archive(self):
         pages = {}
         for page in self.unpacked.rglob("*.html"):
             parser = Links()
             parser.feed(page.read_text())
             pages[page] = parser
-        self.assertEqual(len(pages), 235)
+        self.assertEqual(len(pages), 238)
         self.assertIn(
             "fx_hedge_audit.html",
             pages[self.unpacked / "student_edition/fx_performance.html"].targets,

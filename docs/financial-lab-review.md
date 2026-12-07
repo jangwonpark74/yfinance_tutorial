@@ -2307,3 +2307,37 @@ Would the fund still cover both promises after equities sell off and discount ra
 **Financial cross-check:** A zero cash call in one stress is not evidence that the plan is safe under other shocks.
 
 **Limit:** This is one simultaneous deterministic scenario, not a VaR percentile, an actuarial deficit, or a recommendation to raise cash. ETF returns are assumed separately from liability rate moves.
+
+## News evidence and headline tone
+
+### News retrieval and sentiment audit
+
+#### 221. Audit ticker-news publication and ticker tags
+
+What does `Ticker.get_news()` actually return for a stock?
+
+**Saved evidence:** `Ticker tag` = **tagged** (row 1 of 12; captured 2026-12-06T21:34:47+00:00). [Lesson](../lessons/221_ticker_news.html) · [Calculation](../examples/221_ticker_news.py)
+
+**Financial cross-check:** An article can name several companies; confirm its MSFT tag and UTC publication separately from its later collection time.
+
+**Limit:** Yahoo's latest-news feed is a snapshot, not a complete historical archive. A ticker tag indicates association, not the direction of any effect on Microsoft shares.
+
+#### 222. Score search-news headlines with explicit abstentions
+
+Can a keyword match in a news headline be interpreted as a stock forecast?
+
+**Saved evidence:** `Tone` = **unscored** (row 1 of 11; captured 2026-12-06T21:34:49+00:00). [Lesson](../lessons/222_search_sentiment.html) · [Calculation](../examples/222_search_sentiment.py)
+
+**Financial cross-check:** Change a positive keyword to a negated phrase. Its missing score is not neutral and a headline is not a return forecast.
+
+**Limit:** This small English dictionary is an inspectable teaching baseline, not VADER, a language model, entity-aware NLP, an estimate of market sentiment or evidence of profitable trades. Search results may be incomplete, unrelated or duplicated.
+
+#### 223. Deduplicate and audit a recent news snapshot
+
+What happens to a headline average if the same story appears twice or lacks a publication time?
+
+**Saved evidence:** `Scored coverage %` = **7.143** (row 1 of 1; captured 2026-12-06T21:34:50+00:00). [Lesson](../lessons/223_news_snapshot.html) · [Calculation](../examples/223_news_snapshot.py)
+
+**Financial cross-check:** Reconcile the count of unique, recent, tagged titles with the number that actually received a score.
+
+**Limit:** This is a one-request descriptive snapshot, not a backtest. The feed is not an exhaustive news database; publication time is not proof of earliest availability, and an average of two keywords has neither statistical precision nor predictive validity.

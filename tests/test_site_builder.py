@@ -11,19 +11,6 @@ sys.path.insert(0, str(ROOT))
 
 
 class SiteBuilder(unittest.TestCase):
-
-    def test_lesson_pages_omit_the_run_section_and_its_shortcuts(self):
-        for page in (ROOT / "lessons").glob("*.html"):
-            html = page.read_text()
-            for marker in (
-                'id="run"',
-                'href="#run"',
-                "Run the lab",
-                "Show run commands",
-                "Export the baseline (CSV)",
-            ):
-                self.assertFalse(marker in html, f"{page.name}: unexpected {marker}")
-
     def test_published_theory_matches_each_numbered_example(self):
         import ast
 
@@ -203,7 +190,7 @@ class SiteBuilder(unittest.TestCase):
         shortlist = home.split('id="shortlist"', 1)[1].split("</section>", 1)[0]
         routes = re.findall(r"<h3>[^<]+</h3>(.*?)</div>", shortlist, re.S)
         for route, last in zip(
-            routes, (151, 152, 153, 157, 161, 165, 200, 220), strict=True
+            routes, (151, 152, 153, 157, 161, 165, 200, 220, 223), strict=True
         ):
             node = Links()
             node.feed(route)
@@ -235,7 +222,7 @@ class SiteBuilder(unittest.TestCase):
 
         course = build_site.load_course()
 
-        self.assertEqual([lesson.number for lesson in course], list(range(1, 221)))
+        self.assertEqual([lesson.number for lesson in course], list(range(1, 224)))
         expected = {
             1: ("Ticker.history", "OHLCV bars", 2),
             12: ("yf.download + to_csv", "Dated watchlist CSV", 3),

@@ -44,6 +44,9 @@ FILES = (
     "docs/option-strategy-desk.md",
     "examples/institutional_desk.py",
     "examples/modern_portfolio.py",
+    "examples/news_input.py",
+    "examples/llm_news_trading.py",
+    "docs/llm-news-trading.md",
     "student_edition/workbook.html",
     "student_edition/capstone.py",
     "student_edition/trading_path.html",
@@ -212,6 +215,7 @@ def start_page(course):
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
 All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
 <a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
+<p>{len(guide.primary_order())} guided labs · {guide.link('#optional-archive', f'{len(guide.PRUNED_LABS)} optional comparison labs')} remain available for specialist review.</p>
 {guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab numbers follow this reading path in the Python files, sample inputs, and lesson navigation.</p><ol>{route}</ol></nav>
 {case_directory()}
@@ -271,6 +275,7 @@ def lesson_page(lab, course):
         + guide.option_desk_detail(lab)
         + guide.institutional_detail(lab)
         + guide.mpt_detail(lab)
+        + guide.news_detail(lab)
     )
     if lab.decision_code:
         source += guide.python_block(lab.decision_code, lab.path.name)
@@ -296,6 +301,15 @@ def lesson_page(lab, course):
             "../student_edition/workbook.html#capstone", "Submit the capstone →"
         )
     )
+    next_lab = (
+        "<p>Optional extension: "
+        + guide.link(
+            "../docs/llm-news-trading.md", "LLM headline review to a paper-only ticket"
+        )
+        + ". The classroom example uses invented annotations; live scoring requires an API key.</p>"
+        if lab.original_number == 223
+        else ""
+    )
     sections = [
         ("financial-meaning", "Financial meaning"),
         ("theory", "Theory"),
@@ -316,7 +330,7 @@ def lesson_page(lab, course):
 {guide.visual_section(lab, guide.table)}
 <section id="result"><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
 Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}</section>
-{guide.caution_section(lab)}
+{guide.caution_section(lab)}{next_lab}
 <section class="callout" id="practice"><h2>Try it yourself</h2><p>{guide.math_prose(prompt)}</p>
 <details><summary>Review your interpretation</summary><p>{guide.math_prose(question)}</p></details></section>
 <nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>"""

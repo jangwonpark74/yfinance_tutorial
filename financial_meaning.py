@@ -224,6 +224,18 @@ FINANCIAL_MEANING = {
         "A useful committee memo says which promise is at risk, under which shock and by how much.",
         "Separate the stressed coverage verdict from any forecast about the probability of that event.",
     ),
+    "221_ticker_news": (
+        "A news article that mentions a company can be useful evidence for a research question, but a ticker feed also includes stories about suppliers, rivals and the broad market.",
+        "Read the title, publisher, link and claimed publication time alongside the exact MSFT ticker tag. The saved capture proves later observation, not when the article first reached traders.",
+    ),
+    "222_search_sentiment": (
+        "The same word can describe a company's results, a competitor's results or a quotation. Search terms alone do not identify whose prospects changed.",
+        "Score only explicitly MSFT-tagged headlines with one-sided, unnegated matched language. An unscored or ambiguous title is unknown, not zero expected return.",
+    ),
+    "223_news_snapshot": (
+        "Repeating one syndicated story can make a simple news average look more certain than it is. Old and future-dated articles cannot describe the same collected 24-hour window.",
+        "Read scored coverage and eligible unique titles before the mean. A current, selectively returned snapshot is not a historical news tape or a market-timing signal.",
+    ),
     "01_first_bars": (
         "Two investors can own the same fund on the same day and have different experiences. One "
         "bought at the open and held until the close; the other bought during a brief price "

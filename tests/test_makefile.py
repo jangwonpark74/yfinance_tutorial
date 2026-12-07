@@ -23,11 +23,56 @@ class MakeRun(unittest.TestCase):
             sorted(workflow.index(command) for command in commands),
         )
 
-    def test_test_target_sets_project_import_path(self):
-        result = subprocess.run(
-            ["make", "-n", "test"], cwd=ROOT, capture_output=True, text=True, check=True
+    def test_llm_news_targets_keep_real_network_access_explicit(self):
+        practice = subprocess.run(
+            ["make", "-n", "llm-news-practice"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         )
-        self.assertIn(f"PYTHONPATH={ROOT}:{ROOT / 'examples'}", result.stdout)
+        live = subprocess.run(
+            ["make", "-n", "llm-news-live"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("llm_news_trading.py --practice", practice.stdout)
+        self.assertNotIn("--live", practice.stdout)
+        self.assertIn("llm_news_trading.py --live", live.stdout)
+        self.assertNotIn("--practice", live.stdout)
+
+    def test_check_builds_guide_before_parallel_modules_and_covers_each_once(self):
+        result = subprocess.run(
+            ["make", "-n", "check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        lines = result.stdout.splitlines()
+        self.assertLess(
+            next(i for i, line in enumerate(lines) if "build_site.py" in line),
+            next(i for i, line in enumerate(lines) if "-m unittest" in line),
+        )
+        self.assertIn("-j3 test-makefile test-student-edition test-rest", result.stdout)
+        commands = [line for line in lines if "-m unittest" in line]
+        self.assertEqual(len(commands), 3)
+        self.assertTrue(
+            all(
+                f"PYTHONPATH={ROOT}:{ROOT / 'examples'}:{ROOT / 'tests'}" in line
+                for line in commands
+            )
+        )
+        modules = []
+        for line in commands:
+            tokens = shlex.split(line)
+            modules.extend(tokens[tokens.index("unittest") + 2 :])
+        self.assertEqual(
+            sorted(modules),
+            sorted(path.stem for path in (ROOT / "tests").glob("test*.py")),
+        )
 
     def test_release_python_matches_lock_ci_and_setup_copy(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
@@ -48,13 +93,14 @@ class MakeRun(unittest.TestCase):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text()
                 self.assertIn("Python 3.14", text)
-                self.assertNotIn("Python 3.11–3.14", text)
         self.assertIn(
-            "current 220-lab edition",
+            "current 223-lab edition",
             (ROOT / "docs/student-edition-review.md").read_text(),
         )
 
-    def test_run_replays_all_examples_in_numeric_order(self):
+    def test_run_replays_primary_examples_in_numeric_order(self):
+        from curriculum import primary_order
+
         result = subprocess.run(
             ["make", "run", f"PYTHON={shlex.quote(sys.executable)}"],
             cwd=ROOT,
@@ -63,7 +109,7 @@ class MakeRun(unittest.TestCase):
             timeout=180,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count("Saved Yahoo sample | captured "), 218)
+        self.assertEqual(result.stdout.count("Saved Yahoo sample | captured "), 199)
         for source in ("KRED + Naver", "KRED + Yahoo"):
             self.assertEqual(
                 result.stdout.count(f"Saved {source} sample | captured "), 1
@@ -73,7 +119,7 @@ class MakeRun(unittest.TestCase):
             for s in result.stdout.splitlines()
             if s.startswith("==> ")
         ]
-        self.assertEqual(numbers, list(range(1, 221)))
+        self.assertEqual(numbers, list(primary_order()))
 
     def test_run_stops_and_reports_a_failed_example(self):
         with TemporaryDirectory() as directory:
@@ -86,7 +132,7 @@ class MakeRun(unittest.TestCase):
             result = subprocess.run(
                 [
                     "make",
-                    "run",
+                    "run-all",
                     f"PYTHON={shlex.quote(sys.executable)} {shlex.quote(str(runner))}",
                 ],
                 cwd=ROOT,

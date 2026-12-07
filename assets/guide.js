@@ -3,6 +3,7 @@ const field = document.getElementById('lab-query');
 const count = document.getElementById('lab-count');
 const stages = document.querySelectorAll('.stage');
 const tracks = document.querySelectorAll('.lab-track');
+const archive = document.getElementById('optional-archive');
 let savedOpen = null;
 
 function filterLabs() {
@@ -33,6 +34,16 @@ function filterLabs() {
     stage.hidden = stageMatches === 0;
     matches += stageMatches;
   }
+  let archivedMatches = 0;
+  for (const row of archive.querySelectorAll('li')) {
+    const text = ('lab ' + row.textContent).toLowerCase().replace(/\s+/g, ' ');
+    row.hidden = lessonNumber
+      ? Number(row.textContent.match(/^\s*(\d+)/)?.[1]) !== Number(lessonNumber[1])
+      : !words.every(word => text.includes(word));
+    if (!row.hidden) archivedMatches++;
+  }
+  archive.hidden = words.length > 0 && archivedMatches === 0;
+  matches += archivedMatches;
   if (!words.length) savedOpen = null;
   count.textContent = !words.length ? '' : matches === 0 ? 'No matching labs. Try a different number, topic or API.' :
     matches + (matches === 1 ? ' matching lab' : ' matching labs');
@@ -40,7 +51,7 @@ function filterLabs() {
 
 function revealSection() {
   const target = document.getElementById(location.hash.slice(1));
-  const section = target?.closest('.stage, .lab-track');
+  const section = target?.closest('.stage, .lab-track, #optional-archive');
   if (!section) return;
   if (field.value) {
     field.value = '';

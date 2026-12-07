@@ -225,6 +225,9 @@ ORIGINAL_IDS = (
     198,
     199,
     200,
+    221,
+    222,
+    223,
 )
 NEW_BY_ORIGINAL = {old: new for new, old in enumerate(ORIGINAL_IDS, 1)}
 

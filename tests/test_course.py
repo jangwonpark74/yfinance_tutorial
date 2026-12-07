@@ -53,7 +53,7 @@ class Course(unittest.TestCase):
             EXAMPLES.glob("[0-9]*_*.py"), key=lambda p: int(p.stem.split("_")[0])
         )
         self.assertEqual(
-            [p.stem.split("_")[0] for p in scripts], [f"{n:02d}" for n in range(1, 221)]
+            [p.stem.split("_")[0] for p in scripts], [f"{n:02d}" for n in range(1, 224)]
         )
         for folder, ext in [("lessons", "html"), ("samples", "json")]:
             self.assertEqual(
@@ -112,32 +112,18 @@ class Course(unittest.TestCase):
         self.assertEqual(rows.loc["IWM", "Status"], "missing")
         self.assertTrue(rows.loc[["QQQ", "IWM"], "Latest change %"].isna().all())
 
-    def test_no_midpoint_for_zero_bid_or_crossed_quotes(self):
-        mod = load(EXAMPLES / "177_option_chain.py")
-        frame = pd.DataFrame(
-            {
-                "strike": [100, 101, 102],
-                "bid": [0, 3, 2],
-                "ask": [1, 2, 3],
-                "impliedVolatility": [0.2] * 3,
-            }
-        )
-        rows = mod.explore(frame)
-        self.assertTrue(rows["Mid USD"].iloc[:2].isna().all())
-        self.assertEqual(rows["Mid USD"].iloc[2], 2.5)
-
     def test_option_midpoint_and_iv_ignore_status_flags_independently(self):
         mod = load(EXAMPLES / "177_option_chain.py")
         tape = pd.DataFrame(
             {
-                "strike": [95, 96, 97, 98, 99],
-                "bid": [True, 1, "1.00", 0, pd.NA],
-                "ask": [6, True, "6.00", 6, 6],
-                "impliedVolatility": ["0.20", "0.20", True, 0.2, False],
+                "strike": [95, 96, 97, 98, 99, 100],
+                "bid": [True, 1, "1.00", 0, pd.NA, 3],
+                "ask": [6, True, "6.00", 6, 6, 2],
+                "impliedVolatility": ["0.20", "0.20", True, 0.2, False, 0.2],
             }
         )
         rows = mod.explore(tape)
-        self.assertTrue(rows.loc[[0, 1, 3, 4], "Mid USD"].isna().all())
+        self.assertTrue(rows.loc[[0, 1, 3, 4, 5], "Mid USD"].isna().all())
         self.assertEqual(rows.loc[2, "Mid USD"], 3.5)
         self.assertEqual(rows.loc[[0, 1, 3], "Quoted IV %"].tolist(), [20, 20, 20])
         self.assertTrue(
@@ -174,7 +160,7 @@ class Course(unittest.TestCase):
             ROOT / "capabilities.html",
             *sorted((ROOT / "lessons").glob("*.html")),
         ]
-        self.assertEqual(len(docs), 222)
+        self.assertEqual(len(docs), 225)
         pages = {}
         path_page = ROOT / "student_edition/trading_path.html"
         workbook = ROOT / "student_edition/workbook.html"

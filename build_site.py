@@ -18,6 +18,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
 from curriculum import (
+    PRUNED_LABS,
     STAGE_OF,
     STAGES,
     TITLES,
@@ -25,6 +26,7 @@ from curriculum import (
     TRACK_OF,
     TRACKS,
     ordered_course,
+    primary_order,
 )
 from equation_markup import markdown as math_markdown
 from equation_markup import mathml
@@ -154,6 +156,14 @@ SOURCES = {
     31: (
         "Options Industry Council: Collar (Protective Collar)",
         "https://www.optionseducation.org/strategies/all-strategies/collar-protective-collar",
+    ),
+    33: (
+        "Ticker.get_news API and locale caveat",
+        REF + "api/yfinance.Ticker.get_news.html",
+    ),
+    34: (
+        "Search API and news results",
+        REF + "api/yfinance.Search.html",
     ),
 }
 # Code excerpts come from the examples; walkthroughs.py supplies commentary only.
@@ -439,12 +449,17 @@ def lab_layout(lab, course, content, sections):
     track_start = TRACK_OF[lab.number]
     track = link(f"../index.html#track-{track_start:02d}", lab.track)
     stage = STAGE_OF[lab.number]
+    archive_note = (
+        f'<span>Optional comparison</span>{link("../index.html#optional-archive", "Return to archive")}'
+        if lab.number in PRUNED_LABS
+        else ""
+    )
     items = "".join(
         f'<li>{link("#" + anchor, label)}</li>' for anchor, label in sections
     )
     preview = result_preview(lab, lab.source_mode)
     return f"""<div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{link('../index.html#stage-' + stage.slug, stage.name)}{track}</div>
+<div class="lab-context"><span>Lab {lab.number:02d} / {len(course)}</span>{archive_note}{link('../index.html#stage-' + stage.slug, stage.name)}{track}</div>
 <h1>{escape(lab.title)}</h1><p class="lede">{math_prose(lab.question)}</p>
 <div class="lab-actions">{link('#visual', 'View visualization', 'button')}</div>
 <p class="lab-api"><span>Python API</span> <code>{escape(lab.api)}</code></p></div>{preview}</div>
@@ -455,8 +470,14 @@ def lab_layout(lab, course, content, sections):
 
 
 def lesson_neighbors(lab, course):
-    """Follow the same editorial path in both editions without renumbering labs."""
-    path = ordered_course(course)
+    """Skip archived variants on the guided route; keep old pages accessible."""
+    order = (
+        tuple(item.number for item in ordered_course(course))
+        if lab.number in PRUNED_LABS
+        else primary_order()
+    )
+    by_number = {item.number: item for item in course}
+    path = [by_number[number] for number in order]
     position = next(i for i, item in enumerate(path) if item.number == lab.number)
     return (
         path[position - 1] if position else None,
@@ -559,6 +580,24 @@ def tail_risk_detail(lab):
         + "</p><p>Method: "
         + " · ".join(ref(i) for i in papers)
         + ". These references do not validate this particular portfolio or window.</p>"
+    )
+
+
+def news_detail(lab):
+    """Expose the normalizer and headline baseline in both offline editions."""
+    if lab.original_number not in (221, 222, 223):
+        return ""
+    from examples import news_input as news
+
+    helpers = [news._text, news._published, news.normalize, news.ticker_tag]
+    if lab.original_number != 221:
+        helpers.append(news.score)
+    code = "\n\n".join(inspect.getsource(fn).rstrip() for fn in helpers)
+    return (
+        "<details><summary>Trace news normalization and headline scoring</summary>"
+        + python_block(code, "news_input.py")
+        + link("../examples/news_input.py", "Open the shared news code and word lists")
+        + "</details>"
     )
 
 
@@ -1064,6 +1103,15 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
         if after
         else link("../capabilities.html", "Explore the capability map →")
     )
+    news_extension = (
+        "<p>Optional extension: "
+        + link(
+            "../docs/llm-news-trading.md", "LLM headline review to a paper-only ticket"
+        )
+        + ". Its classroom labels are invented; a real LLM call requires an API key.</p>"
+        if lab.original_number == 223
+        else ""
+    )
     sections = [("financial-meaning", "Financial meaning"), ("theory", "Theory")]
     if sector_html:
         sections.append(("sector-comparison", "Sector comparison"))
@@ -1101,7 +1149,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <p>These are the first {len(preview_rows)} rows of the {link('../samples/'+lab.path.stem+'.json', 'saved input (JSON)')}, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
 {table(preview_rows, 'Saved input preview, horizontally scrollable')}</details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}{tail_risk_detail(lab)}{volatility_detail(lab)}{option_desk_detail(lab)}{institutional_detail(lab)}{mpt_detail(lab)}</section>
+<p>{annotated(notes.explore)}</p>{python_block(lab.explore_code, name)}{accounting_detail}{holding_period_detail(lab)}{tail_risk_detail(lab)}{volatility_detail(lab)}{option_desk_detail(lab)}{institutional_detail(lab)}{mpt_detail(lab)}{news_detail(lab)}</section>
 <section id="result"><p class="kicker">OUTPUT / {escape(lab.source_mode.upper())}</p><h2>Read the result</h2>
 <p>Collected <time>{escape(lab.captured)}</time>. First {min(6,len(lab.result))} of {len(lab.result)} result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
 {table(lab.result.head(6), 'Sample output, horizontally scrollable')}{ledger}{trading_ticket(lab) if lab.decision_code else worked_reading(lab, notes)}</section>
@@ -1109,7 +1157,7 @@ def lesson_page(lab, course, sector_rows=None, research_html=None):
 <details><summary>Read the working Python source</summary><p>{link('../examples/'+name, name)}</p>{python_block(script, name)}</details>
 <div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>{math_prose(lab.exercise)}</p>{worked_solution}<small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>{'decide()' if lab.decision_code else 'explore()'}</code> and keep the input fixed.</small></section>
 {caution_section(lab)}</div>
-<p>Reference: {ref(lab.source)} · {ref(27) if lab.original_number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>"""
+{news_extension}<p>Reference: {ref(lab.source)} · {ref(27) if lab.original_number == 160 else ref(6)}</p>{background}<nav class="pager" aria-label="Lesson navigation">{previous}{nxt}</nav>"""
     return shell(lab.title, lab_layout(lab, course, body, sections), "../")
 
 
@@ -1199,6 +1247,15 @@ def shortlist(course):
                 (220, "Test frozen weights"),
             ],
         ),
+        (
+            "Audit news before using sentiment",
+            "Normalize both Yahoo news payloads, abstain on ambiguous headlines, and audit one observed snapshot rather than inventing a historical news tape.",
+            [
+                (221, "Ticker news"),
+                (222, "Search headlines"),
+                (223, "Coverage and deduplication"),
+            ],
+        ),
     ]
     cards = []
     for title, goal, items in paths:
@@ -1264,9 +1321,12 @@ def course_directory(course):
     route = []
     directory = []
     by_number = {lab.number: lab for lab in ordered_course(course)}
+    guided = set(primary_order())
     legacy_stages = (1, 13, 51, 101, 136, 166, 201)
     for i, stage in enumerate(STAGES, 1):
-        count = sum(len(TRACK_LABS[start]) for start in stage.tracks)
+        count = sum(
+            number in guided for start in stage.tracks for number in TRACK_LABS[start]
+        )
         aliases = "".join(
             f'<span id="stage-{number}"></span>'
             for number in legacy_stages
@@ -1279,7 +1339,7 @@ def course_directory(course):
         tracks = []
         for track_start in stage.tracks:
             track = TRACKS[track_start]
-            labs = [by_number[n] for n in TRACK_LABS[track_start]]
+            labs = [by_number[n] for n in TRACK_LABS[track_start] if n in guided]
             rows = "".join(f"""<li><a class="lab-row" href="{lab.url}">
 <span class="lab-id">{lab.number:02d}</span><span><strong>{escape(lab.title)}</strong><small>{math_prose(lab.question)}</small></span>
 <code>{escape(lab.api)}</code></a></li>""" for lab in labs)
@@ -1292,6 +1352,18 @@ def course_directory(course):
 <h3>{escape(stage.name)}</h3><p>{escape(stage.outcome)}</p></div><div>{''.join(tracks)}</div></section>"""
         )
 
+    archived = "".join(
+        f'<li><a class="archive-row" href="{lab.url}">{lab.number:02d} · {escape(lab.title)}</a></li>'
+        for lab in (by_number[number] for number in PRUNED_LABS)
+    )
+    directory.append(
+        '<section class="research-resources" id="optional-archive">'
+        f"<h2>{len(PRUNED_LABS)} optional comparison labs</h2>"
+        "<p>Overlapping estimator and technical-rule variants are outside the guided path. "
+        "Their saved inputs, losing accounts and dated evidence remain available for auditing; "
+        "they are not independent alpha discoveries.</p>"
+        f'<ol class="archive-list">{archived}</ol></section>'
+    )
     return "".join(route), "".join(directory)
 
 
@@ -1309,6 +1381,7 @@ def home(course):
 <div class="guide-intro"><div class="intro-copy"><p class="guide-label">Python research course <span>/</span> yfinance 1.8.0</p>
 <h1>yfinance quant<br><em>research labs.</em></h1><p class="intro-description">Read your first price bar. Follow the data through Python, from a single trading session to a strategy you can test.</p>
 <div class="intro-actions">{link(first.url, 'Start lesson 01 →', 'button')} {link('#shortlist', 'Choose labs by goal')} {link('#setup', 'Set up Python')}</div>
+<p>{len(primary_order())} guided labs · {link('#optional-archive', f'{len(PRUNED_LABS)} optional comparison labs')} remain available for specialist review.</p>
 <dl class="guide-stats"><div><dt>learning stages</dt><dd>{len(STAGES)}</dd></div><div><dt>topic tracks</dt><dd>{len(TRACKS)}</dd></div><div><dt>hands-on labs</dt><dd>{len(course)}</dd></div></dl></div>
 {price_bar_figure(first)}</div>{shortlist(course)}
 <p>{link("docs/institutional-desk.md", "Institutional desk worksheet: reconcile a hedge, manager attribution and funding stress (Labs 186–200)")}</p>

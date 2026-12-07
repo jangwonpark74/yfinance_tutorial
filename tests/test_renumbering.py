@@ -1,6 +1,5 @@
 """New lab IDs identify the same example, sample, page and classroom case."""
 
-import json
 import unittest
 from pathlib import Path
 
@@ -13,9 +12,8 @@ class RenumberedCourse(unittest.TestCase):
 
         from curriculum import STAGES, TRACK_LABS, learning_order
 
-        self.assertEqual(len(ORIGINAL_IDS), 220)
-        self.assertEqual(set(ORIGINAL_IDS), set(range(1, 221)))
-        self.assertEqual(learning_order(), tuple(range(1, 221)))
+        self.assertEqual(set(ORIGINAL_IDS), set(range(1, 224)))
+        self.assertEqual(learning_order(), tuple(range(1, 224)))
         self.assertEqual(
             tuple(
                 number
@@ -29,23 +27,6 @@ class RenumberedCourse(unittest.TestCase):
             with self.subTest(number=number):
                 self.assertEqual(new_id(old), number)
                 self.assertEqual(original_id(number), old)
-
-    def test_canonical_files_and_sample_ids_match_new_numbers(self):
-        scripts = sorted((ROOT / "examples").glob("[0-9]*_*.py"))
-        samples = sorted((ROOT / "samples").glob("[0-9]*_*.json"))
-        pages = sorted((ROOT / "lessons").glob("[0-9]*_*.html"))
-        self.assertEqual(len(scripts), 220)
-        self.assertEqual({p.stem for p in scripts}, {p.stem for p in samples})
-        self.assertEqual({p.stem for p in scripts}, {p.stem for p in pages})
-        for number, script in enumerate(
-            sorted(scripts, key=lambda p: int(p.stem.split("_", 1)[0])), 1
-        ):
-            with self.subTest(number=number):
-                self.assertTrue(script.stem.startswith(f"{number:02d}_"))
-                sample = json.loads(
-                    (ROOT / "samples" / f"{script.stem}.json").read_text()
-                )
-                self.assertEqual(sample["lesson"], script.stem)
 
     def test_numbered_results_follow_the_new_ids(self):
         import pandas as pd

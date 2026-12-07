@@ -1,0 +1,583 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Score search-news headlines with explicit abstentions · yfinance Quant Research Labs</title>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
+<div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
+<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
+<div class="lab-context"><span>Lab 222 / 223</span><a class="" href="../index.html#stage-news">News evidence and headline tone</a><a class="" href="../index.html#track-221">News retrieval and sentiment audit</a></div>
+<h1>Score search-news headlines with explicit abstentions</h1><p class="lede">Can a keyword match in a news headline be interpreted as a stock forecast?</p>
+<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
+<p class="lab-api"><span>Python API</span> <code>Search.news</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Scoped headline tone with abstentions</h2><table aria-label="Output preview"><thead><tr><th scope="col">Article ID</th>
+<th scope="col">Tone</th></tr></thead><tbody><tr><th scope="row">b5565c5d-44a6-3bc3-b643-e967ef50fd0e</th><td><div class="sample-value"><span>unscored</span></div></td></tr><tr><th scope="row">167896ea-9081-3285-9e5f-df79fecd99d3</th><td><div class="sample-value"><span>unscored</span></div></td></tr><tr><th scope="row">e855a7ef-c973-427a-85ff-1d5a53a3197e</th><td><div class="sample-value"><span>positive</span></div></td></tr></tbody></table>
+<div class="sample-foot"><span>First 3 of 11 rows</span><a class="" href="#result">Read result →</a></div></div></div>
+<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
+<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
+<article class="lab-content" aria-label="Score search-news headlines with explicit abstentions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
+<p>The same word can describe a company&#x27;s results, a competitor&#x27;s results or a quotation. Search terms alone do not identify whose prospects changed.</p><p><strong>How to read this example.</strong> Score only explicitly MSFT-tagged headlines with one-sided, unnegated matched language. An unscored or ambiguous title is unknown, not zero expected return.</p>
+<p class="cross-check"><strong>Financial cross-check.</strong> Change a positive keyword to a negated phrase. Its missing score is not neutral and a headline is not a return forecast.</p></section>
+<section id="theory"><h2>How the example works</h2><p>The Search API offers a query-based discovery route that is not the same as the ticker&#x27;s nested news endpoint. Convert its Unix seconds to an explicit UTC instant, retain the link and publisher, and check returned ticker tags before scoring. An article found by searching “Microsoft” is not necessarily about Microsoft&#x27;s earnings or its share price.</p><p>A word like “beats” is assigned +1, while “misses” is −1. The score is missing when the headline supplies no matched word, contains both signs, negates a keyword, or lacks confirmed MSFT association. Missing is not a neutral zero: only the directly matched one-sided language gets a score. Headlines omit context and can quote competitors, so even a positive keyword is not a positive expected return.</p></section>
+<section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Unix seconds</dt><dd>Seconds since 1970-01-01 00:00 UTC; convert to an aware UTC timestamp before comparing times.</dd><dt>Tone / Score</dt><dd>One-sided matched headline words are +1 or −1; ambiguous, mixed or out-of-scope language gets no score.</dd><dt>Abstention</dt><dd>No inferred polarity where the small rule lacks adequate evidence. Missing is not a neutral zero.</dd></dl></section>
+<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 222</p>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Separate scored and abstained headlines</h3><p>Missing score means the headline was ambiguous, unrelated, or outside the tiny dictionary.</p></figcaption>
+<ul class="visual-tiles"><li class="visual-tile"><b>Why CoreWeave and Nebius shares are sinking after Microsoft earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what’s moving markets</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth</b><span>Tone: positive · Score: 1.0 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft earnings press release available on Investor Relations website</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Stocks Close Higher Ahead of Alphabet and Microsoft Earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Three Things to Watch in Today’s Alphabet and Microsoft Earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft Earnings Prediction Market Preview: What Will Satya Nadella Say?</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>US Stock Futures Mixed Ahead of Alphabet, Microsoft Earnings and Federal Reserve Rate Decision: Dow Jones, S&amp;P, Nasdaq, Wall Street</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft Earnings Could Trigger 5% Move as Options Traders Brace for Impact</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Alphabet &amp; Microsoft Earnings Preview: AI Cloud Growth Takes Center Stage</b><span>Tone: positive · Score: 1.0 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Ahead of Microsoft Earnings, Here&#x27;s What Barchart Data Says Comes Next for MSFT Stock</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li></ul>
+<details><summary>Inspect visual data · 11 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Separate scored and abstained headlines"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Headline</th>
+      <th>Tone</th>
+      <th>Score</th>
+      <th>Ticker tag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Why CoreWeave and Nebius shares are sinking after Microsoft earnings</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what’s moving markets</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth</td>
+      <td>positive</td>
+      <td>1.000</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Microsoft earnings press release available on Investor Relations website</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Stocks Close Higher Ahead of Alphabet and Microsoft Earnings</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Three Things to Watch in Today’s Alphabet and Microsoft Earnings</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Microsoft Earnings Prediction Market Preview: What Will Satya Nadella Say?</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>US Stock Futures Mixed Ahead of Alphabet, Microsoft Earnings and Federal Reserve Rate Decision: Dow Jones, S&amp;P, Nasdaq, Wall Street</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Microsoft Earnings Could Trigger 5% Move as Options Traders Brace for Impact</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Alphabet &amp; Microsoft Earnings Preview: AI Cloud Growth Takes Center Stage</td>
+      <td>positive</td>
+      <td>1.000</td>
+      <td>tagged</td>
+    </tr>
+    <tr>
+      <td>Ahead of Microsoft Earnings, Here's What Barchart Data Says Comes Next for MSFT Stock</td>
+      <td>unscored</td>
+      <td>—</td>
+      <td>tagged</td>
+    </tr>
+  </tbody>
+</table></div></details></figure></section>
+<section id="walkthrough"><h2>Code walkthrough</h2>
+<h3>1. Where the input comes from: <code>fetch()</code></h3>
+<p><code>Search.news</code> returns flat records with Unix <code>providerPublishTime</code>, unlike the ticker&#x27;s nested <code>pubDate</code>. Normalize to the same table, but keep Search&#x27;s query and returned ticker tags visible.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">articles</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Search</span><span class="p">(</span>
+        <span class="s2">"Microsoft earnings"</span><span class="p">,</span>
+        <span class="n">max_results</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">news_count</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+        <span class="n">lists_count</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">include_cb</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">news</span>
+    <span class="k">return</span> <span class="n">normalize</span><span class="p">(</span><span class="n">articles</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"search"</span><span class="p">,</span> <span class="n">observed_at</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span></code></pre></div>
+<details><summary>Preview the input to <code>explore()</code> · 11 rows × 7 columns</summary>
+<p>These are the first 3 rows of the <a class="" href="../samples/222_search_sentiment.json">saved input (JSON)</a>, after the live response was prepared by <code>fetch()</code> and before the calculation.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Saved input preview, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Article ID</th>
+      <th>Headline</th>
+      <th>Publisher</th>
+      <th>Published UTC</th>
+      <th>Link</th>
+      <th>Related tickers</th>
+      <th>Observed UTC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>b5565c5d-44a6-3bc3-b643-e967ef50fd0e</td>
+      <td>Why CoreWeave and Nebius shares are sinking after Microsoft earnings</td>
+      <td>GuruFocus.com</td>
+      <td>2026-10-29T12:46:54+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/articles/why-coreweave-nebius-shares-sinking-124654326.html</td>
+      <td>MSFT, CRWV, NBIS, GOOG, IREN</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+    </tr>
+    <tr>
+      <td>167896ea-9081-3285-9e5f-df79fecd99d3</td>
+      <td>Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what’s moving markets</td>
+      <td>Investing.com</td>
+      <td>2026-10-29T09:28:10+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/articles/alphabet-microsoft-earnings-focus-warsh-092810907.html</td>
+      <td>MSFT, ^IXIC, GOOG, ^GSPC, ORCL, 005930.KS</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+    </tr>
+    <tr>
+      <td>e855a7ef-c973-427a-85ff-1d5a53a3197e</td>
+      <td>Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth</td>
+      <td>Yahoo Finance</td>
+      <td>2026-10-29T08:30:06+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/live/microsoft-earnings-live-microsoft-beats-q1-expectations-on-top-and-bottom-line-on-ai-growth-204510452.html</td>
+      <td>MSFT</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+    </tr>
+  </tbody>
+</table></div></details>
+<h3>2. How <code>explore()</code> turns that input into a result</h3>
+<p>Check for an explicit MSFT tag, then match whole headline words. Positive and negative words together, negations, or no matches all abstain. The <code>Score</code> column is missing in these cases rather than zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">tags</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Related tickers"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">ticker_tag</span><span class="p">)</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">score</span><span class="p">(</span><span class="n">title</span><span class="p">)</span> <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"tagged"</span> <span class="k">else</span> <span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Headline"</span><span class="p">],</span> <span class="n">tags</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Ticker tag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Tone"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Score"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rows</span></code></pre></div><details><summary>Trace news normalization and headline scoring</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>news_input.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">_text</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="kc">None</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_published</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">epoch</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Leave an absent or invalid provider time missing; never substitute fetch time."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">epoch</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">stamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">stamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="s2">"+00:00"</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">stamp</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">stamp</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">articles</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">observed_at</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Keep every provider item, its UTC publication and the later retrieval instant."""</span>
+    <span class="k">if</span> <span class="n">source</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"ticker"</span><span class="p">,</span> <span class="s2">"search"</span><span class="p">}:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unknown news source"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">observed_at</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">observed_at</span><span class="o">.</span><span class="n">utcoffset</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"need a UTC observation time"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">articles</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"no news items returned; an empty result is not a neutral tone"</span>
+        <span class="p">)</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="n">observed_at</span><span class="o">.</span><span class="n">astimezone</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">article</span> <span class="ow">in</span> <span class="n">articles</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">article</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"news item must be an object"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"ticker"</span><span class="p">:</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"news content must be an object"</span><span class="p">)</span>
+            <span class="n">provider</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provider"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+            <span class="n">url</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"canonicalUrl"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"clickThroughUrl"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+            <span class="n">finance</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"finance"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+            <span class="n">tags</span> <span class="o">=</span> <span class="n">finance</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stockTickers"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">finance</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="p">[</span><span class="n">tag</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"symbol"</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">tags</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)]</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tags</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span>
+                <span class="k">else</span> <span class="kc">None</span>
+            <span class="p">)</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
+                <span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
+                <span class="n">provider</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"displayName"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">provider</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">_published</span><span class="p">(</span><span class="n">content</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pubDate"</span><span class="p">)),</span>
+                <span class="n">url</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">names</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"uuid"</span><span class="p">),</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publisher"</span><span class="p">),</span>
+                <span class="n">_published</span><span class="p">(</span><span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"providerPublishTime"</span><span class="p">),</span> <span class="n">epoch</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"link"</span><span class="p">),</span>
+                <span class="n">article</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"relatedTickers"</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="n">identity</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">publisher</span><span class="p">,</span> <span class="n">published</span><span class="p">,</span> <span class="n">link</span><span class="p">,</span> <span class="n">tags</span> <span class="o">=</span> <span class="n">values</span>
+        <span class="k">if</span> <span class="n">tags</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tags</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">tags</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"Article ID"</span><span class="p">:</span> <span class="n">_text</span><span class="p">(</span><span class="n">identity</span><span class="p">),</span>
+                <span class="s2">"Headline"</span><span class="p">:</span> <span class="n">_text</span><span class="p">(</span><span class="n">title</span><span class="p">),</span>
+                <span class="s2">"Publisher"</span><span class="p">:</span> <span class="n">_text</span><span class="p">(</span><span class="n">publisher</span><span class="p">),</span>
+                <span class="s2">"Published UTC"</span><span class="p">:</span> <span class="n">published</span><span class="p">,</span>
+                <span class="s2">"Link"</span><span class="p">:</span> <span class="n">_text</span><span class="p">(</span><span class="n">link</span><span class="p">),</span>
+                <span class="s2">"Related tickers"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                        <span class="n">tag</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">tags</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">tag</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+                    <span class="p">)</span>
+                    <span class="k">if</span> <span class="n">tags</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                    <span class="k">else</span> <span class="kc">None</span>
+                <span class="p">),</span>
+                <span class="s2">"Observed UTC"</span><span class="p">:</span> <span class="n">observed</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ticker_tag</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">ticker</span><span class="o">=</span><span class="s2">"MSFT"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A search match is not proof that the article is about the stock."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"unverified ticker"</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="s2">"tagged"</span>
+        <span class="k">if</span> <span class="n">ticker</span> <span class="ow">in</span> <span class="p">{</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)}</span>
+        <span class="k">else</span> <span class="s2">"other ticker"</span>
+    <span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">headline</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A transparent headline-word baseline, not a sentiment model or forecast."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">headline</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">headline</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s2">"unscored"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="n">words</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z]+(?:'[a-z]+)?"</span><span class="p">,</span> <span class="n">headline</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="n">signals</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">word</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">words</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">POSITIVE</span> <span class="ow">or</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">NEGATIVE</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">neg</span> <span class="ow">in</span> <span class="n">NEGATIONS</span> <span class="ow">or</span> <span class="n">neg</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"n't"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">neg</span> <span class="ow">in</span> <span class="n">words</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">index</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span> <span class="p">:</span> <span class="n">index</span><span class="p">]</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="s2">"ambiguous"</span><span class="p">,</span> <span class="kc">None</span>
+            <span class="n">signals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">POSITIVE</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">signals</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"unscored"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">max</span><span class="p">(</span><span class="n">signals</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"mixed"</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="p">(</span><span class="s2">"positive"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">signals</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"negative"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span></code></pre></div><a class="" href="../examples/news_input.py">Open the shared news code and word lists</a></details></section>
+<section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
+<p>Collected <time>2026-12-06T21:34:49+00:00</time>. First 6 of 11 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Article ID</th>
+      <th>Headline</th>
+      <th>Publisher</th>
+      <th>Published UTC</th>
+      <th>Link</th>
+      <th>Related tickers</th>
+      <th>Observed UTC</th>
+      <th>Ticker tag</th>
+      <th>Tone</th>
+      <th>Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>b5565c5d-44a6-3bc3-b643-e967ef50fd0e</td>
+      <td>Why CoreWeave and Nebius shares are sinking after Microsoft earnings</td>
+      <td>GuruFocus.com</td>
+      <td>2026-10-29T12:46:54+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/articles/why-coreweave-nebius-shares-sinking-124654326.html</td>
+      <td>MSFT, CRWV, NBIS, GOOG, IREN</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>unscored</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>167896ea-9081-3285-9e5f-df79fecd99d3</td>
+      <td>Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what’s moving markets</td>
+      <td>Investing.com</td>
+      <td>2026-10-29T09:28:10+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/articles/alphabet-microsoft-earnings-focus-warsh-092810907.html</td>
+      <td>MSFT, ^IXIC, GOOG, ^GSPC, ORCL, 005930.KS</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>unscored</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>e855a7ef-c973-427a-85ff-1d5a53a3197e</td>
+      <td>Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth</td>
+      <td>Yahoo Finance</td>
+      <td>2026-10-29T08:30:06+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/live/microsoft-earnings-live-microsoft-beats-q1-expectations-on-top-and-bottom-line-on-ai-growth-204510452.html</td>
+      <td>MSFT</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>positive</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <td>abdd1def-a178-3f39-9682-04cceb1bda7e</td>
+      <td>Microsoft earnings press release available on Investor Relations website</td>
+      <td>PR Newswire</td>
+      <td>2026-10-28T20:06:00+00:00</td>
+      <td>https://finance.yahoo.com/markets/stocks/articles/microsoft-earnings-press-release-available-200600910.html</td>
+      <td>MSFT</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>unscored</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>dcae184c-ef43-3c80-96a3-48c579f1b590</td>
+      <td>Stocks Close Higher Ahead of Alphabet and Microsoft Earnings</td>
+      <td>Barrons.com</td>
+      <td>2026-10-28T20:00:58+00:00</td>
+      <td>https://finance.yahoo.com/m/dcae184c-ef43-3c80-96a3-48c579f1b590/stocks-close-higher-ahead-of.html</td>
+      <td>GOOG, MSFT, ^DJI, ^GSPC, ORCL, ^IXIC</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>unscored</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>c92fde49-1e85-3ef5-8a77-df0a5aa0c018</td>
+      <td>Three Things to Watch in Today’s Alphabet and Microsoft Earnings</td>
+      <td>The Wall Street Journal</td>
+      <td>2026-10-28T19:43:44+00:00</td>
+      <td>https://finance.yahoo.com/m/c92fde49-1e85-3ef5-8a77-df0a5aa0c018/three-things-to-watch-in.html</td>
+      <td>GOOG, MSFT</td>
+      <td>2026-12-06T21:34:49.081903+00:00</td>
+      <td>tagged</td>
+      <td>unscored</td>
+      <td>—</td>
+    </tr>
+  </tbody>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> The headline “Why CoreWeave and Nebius shares are sinking after Microsoft earnings” has tone unscored and score —. It was returned by GuruFocus.com at publication time 2026-10-29T12:46:54+00:00; neither its retrieval nor its keyword label proves a return.</p></section>
+
+<details><summary>Read the working Python source</summary><p><a class="" href="../examples/222_search_sentiment.py">222_search_sentiment.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</span><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lab</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">yfinance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">yf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">news_input</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">ticker_tag</span>
+
+<span class="n">CAPABILITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Search.news"</span><span class="p">,</span> <span class="s2">"Scoped headline tone with abstentions"</span><span class="p">,</span> <span class="mi">34</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch</span><span class="p">():</span>
+    <span class="n">articles</span> <span class="o">=</span> <span class="n">yf</span><span class="o">.</span><span class="n">Search</span><span class="p">(</span>
+        <span class="s2">"Microsoft earnings"</span><span class="p">,</span>
+        <span class="n">max_results</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">news_count</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+        <span class="n">lists_count</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">include_cb</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">news</span>
+    <span class="k">return</span> <span class="n">normalize</span><span class="p">(</span><span class="n">articles</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"search"</span><span class="p">,</span> <span class="n">observed_at</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">tags</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Related tickers"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">ticker_tag</span><span class="p">)</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">score</span><span class="p">(</span><span class="n">title</span><span class="p">)</span> <span class="k">if</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"tagged"</span> <span class="k">else</span> <span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">title</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Headline"</span><span class="p">],</span> <span class="n">tags</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Ticker tag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Tone"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
+    <span class="n">rows</span><span class="p">[</span><span class="s2">"Score"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rows</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
+<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Edit a copy of an input headline from “beats estimates” to “does not beat estimates.” Why should the +1 disappear rather than become an automatic −1?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This small English dictionary is an inspectable teaching baseline, not VADER, a language model, entity-aware NLP, an estimate of market sentiment or evidence of profitable trades. Search results may be incomplete, unrelated or duplicated.</p></section></div>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Search.html">[34] Search API and news results</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/221_ticker_news.html">← Audit ticker-news publication and ticker tags</a><a class="" href="../lessons/223_news_snapshot.html">Next: Deduplicate and audit a recent news snapshot →</a></nav></article></div></div>
+<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

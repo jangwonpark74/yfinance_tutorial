@@ -292,6 +292,21 @@ READINGS = {
         "Stress the marked buy-and-hold book: SPY −20%, TLT +5%, both liability rates −50 bp. Reprice both promises, then report the shortfall against 100% stressed coverage.",
         "The stress leaves {Stressed assets USD} dollars of assets against {Stressed liability USD} of promises. The full-funding cash call is {Cash call USD}: {Memo}.",
     ),
+    "221_ticker_news": Reading(
+        "`Ticker.get_news(count=12, tab='news')` returns nested articles. The shared normalizer extracts the article ID, content title, publisher, canonical URL and tagged tickers, converting `pubDate` to UTC while recording the later retrieval instant.",
+        "Map each normalized `Related tickers` cell to tagged, other ticker, or unverified ticker. Keep all articles and missing metadata; do not turn an absent tag into a negative match.",
+        "{Publisher} published “{Headline}” at {Published UTC}. This request observed it at {Observed UTC}; its MSFT association is {Ticker tag}, not a price-direction label.",
+    ),
+    "222_search_sentiment": Reading(
+        "`Search.news` returns flat records with Unix `providerPublishTime`, unlike the ticker's nested `pubDate`. Normalize to the same table, but keep Search's query and returned ticker tags visible.",
+        "Check for an explicit MSFT tag, then match whole headline words. Positive and negative words together, negations, or no matches all abstain. The `Score` column is missing in these cases rather than zero.",
+        "The headline “{Headline}” has tone {Tone} and score {Score}. It was returned by {Publisher} at publication time {Published UTC}; neither its retrieval nor its keyword label proves a return.",
+    ),
+    "223_news_snapshot": Reading(
+        "Ask the ticker feed for up to thirty recent items, then record the response time. Do not request historical sentiment from a current feed or invent an availability timestamp earlier than collection.",
+        "Keep only publication times within the 24 hours ending at collection and explicit MSFT tags. Collapse case/space-equivalent titles, count scored versus unscored unique titles, then average only the ±1 scores.",
+        "Of {Items} retrieved items, {Recent tagged} are recent and MSFT-tagged; {Unique headlines} distinct titles remain. Scored coverage is {Scored coverage %}% and mean tone is {Mean tone}, a description of this one snapshot.",
+    ),
     "01_first_bars": Reading(
         '`yf.Ticker("SPY")` identifies the fund; `.history()` asks for observations. Read `period` as how far back and `interval` as how much time one row represents. The double brackets select five columns, not five rows. `lab.dated()` moves the session date out of the index and into a named column so it survives the trip to JSON.',
         "Subtract Low from High on each row, not from yesterday’s price. Use only positive, finite prices and leave the range blank when High is below Low. If the two prices are equal, the range is zero. `assign()` keeps the original columns beside the result.",

@@ -2,6 +2,39 @@
 
 **Decision:** Keep the course as a measurement and research curriculum, not a catalogue of trading strategies. Replace the main exercise in **62**, repair the evidence exports in **116** and **118**, and keep the **39** trading replays as comparative electives rather than independent discoveries. Preserve their losses and idle accounts. Public lesson URLs now follow the learning-order numbers; [the identity map](../examples/lab_ids.py) retains the original IDs.
 
+**Current editorial cut:** [22 overlapping trading variants](#the-22-lab-pruning-decision) are pruned from the **guided path**, leaving 201 guided labs out of 223 numbered references (about 10%). They remain in a separate audit archive with their original scripts, samples, URLs and failing or no-fill results. `make run` follows the guided path; `make run-all` replays the complete reference library. This avoids silently changing the identity of any historical result. It is a curriculum reduction, not deletion of cited evidence.
+
+## The 22-lab pruning decision
+
+Selection rule: retain an API/timing foundation, a distinct economic question, or an adverse control; move a model-implementation variant or closely related entry pattern out of the main route when a surviving lab demonstrates the inference boundary. These comparisons are **optional**, not evidence that the omitted method is inferior or that a retained method is profitable. The prior 165-lab table below still describes what each script teaches; its “Keep · elective” classification does not imply every elective belongs in the guided path.
+
+| Moved to the optional archive | Why it is not a prerequisite | Main-path substitute or control |
+|---|---|---|
+| [139 · sparse entry](../lessons/139_sparse_entry.html) | One more fitted regression variant. | [132](../lessons/132_ridge_returns.html) for forecast versus baseline, [138](../lessons/138_ridge_cost_hurdle.html) for an order. |
+| [140 · robust entry](../lessons/140_robust_entry.html) | Outlier-resistant fit is an advanced estimator choice, not a new execution contract. | [138](../lessons/138_ridge_cost_hurdle.html) and the risk forecast check in [62](../lessons/62_vol_clustering.html). |
+| [143 · randomized splits](../lessons/143_random_splits.html) | Forest averaging extends a tree without changing the funded comparison. | [141 · tree leaf](../lessons/141_tree_leaf.html). |
+| [144 · boosted residuals](../lessons/144_boosted_residuals.html) | Another ensemble mechanism on the same fee and calendar. | [141](../lessons/141_tree_leaf.html) and [138](../lessons/138_ridge_cost_hurdle.html). |
+| [145 · consensus entry](../lessons/145_consensus_entry.html) | Agreement between two correlated forecasts is not independent validation. | [149 · calibration](../lessons/149_calibrated_margin.html) and [158 · frozen gate](../lessons/158_validation_gate.html). |
+| [146 · logistic budget](../lessons/146_logistic_budget.html) | Probability-to-size mapping requires payoff and risk assumptions taught elsewhere. | [150 · payoff](../lessons/150_payoff_asymmetry.html) and [151 · tail sizing](../lessons/151_quantile_sizing.html). |
+| [147 · Bayes evidence](../lessons/147_bayes_evidence.html) | Conditional-independence modeling is a specialist classification exercise. | [149](../lessons/149_calibrated_margin.html) keeps the probability audit. |
+| [148 · covariance boundary](../lessons/148_covariance_boundary.html) | A second classification geometry without a new return target. | [149](../lessons/149_calibrated_margin.html). |
+| [152 · residual buffer](../lessons/152_residual_buffer.html) | A second adverse-move sizing estimator. | [151](../lessons/151_quantile_sizing.html) keeps the loss-budget caveat. |
+| [153 · neighbor tail](../lessons/153_neighbor_tail.html) | Local tail sizing combines already separated questions. | [142 · neighbor vote](../lessons/142_neighbor_vote.html) and [151](../lessons/151_quantile_sizing.html). |
+| [154 · novelty veto](../lessons/154_novelty_veto.html) | Distance from training data is not a return sign. | [155 · zero-fill control](../lessons/155_state_policy.html) and [158](../lessons/158_validation_gate.html). |
+| [156 · component forecast](../lessons/156_component_forecast.html) | PCA is another feature representation, not independent market evidence. | [132](../lessons/132_ridge_returns.html) and [89 · covariance conditioning](../lessons/89_covariance_shrinkage.html). |
+| [157 · rolling refresh](../lessons/157_rolling_refresh.html) | A refit schedule is a specialist policy choice. | [136 · chronological scores](../lessons/136_walkforward_probabilities.html). |
+| [159 · decay weighting](../lessons/159_decay_weighted.html) | A recency half-life is an additional modeling hypothesis. | [136](../lessons/136_walkforward_probabilities.html) and [158](../lessons/158_validation_gate.html). |
+| [160 · two-model budget](../lessons/160_two_model_budget.html) | Direction/risk separation can follow after payoff and tail sizing, not before. | [150](../lessons/150_payoff_asymmetry.html) and [151](../lessons/151_quantile_sizing.html). |
+| [164 · three down closes](../lessons/164_three_down_closes.html) | Another adjacent-session dip pattern. | [162 · prior z-score](../lessons/162_mean_reversion_zscore.html) and [163 · RSI](../lessons/163_rsi2_reversal.html). |
+| [166 · weak range close](../lessons/166_weak_range_close.html) | Closing-location variation of a next-open reversal. | [165 · band re-entry](../lessons/165_lower_band_reentry.html). |
+| [168 · volume-weighted anchor](../lessons/168_volume_weighted_anchor.html) | A weighted daily-close anchor is easily mistaken for transaction VWAP. | [13 · intraday VWAP proxy](../lessons/13_intraday_vwap.html) and [162](../lessons/162_mean_reversion_zscore.html). |
+| [169 · failed breakdown](../lessons/169_failed_breakdown.html) | Another rejection/re-entry pattern. | [165](../lessons/165_lower_band_reentry.html) and [172 · breakout](../lessons/172_channel_breakout.html). |
+| [170 · uptrend pullback](../lessons/170_uptrend_pullback.html) | Trend-gated dip is a composite of two retained families. | [162](../lessons/162_mean_reversion_zscore.html) and [175](../lessons/175_dual_horizon_momentum.html). |
+| [171 · volume flush](../lessons/171_volume_flush.html) | An abnormal-volume dip combines prior-volume and reversal checks. | [16 · lagged volume](../lessons/16_lagged_volume.html) and [162](../lessons/162_mean_reversion_zscore.html). |
+| [174 · narrow range release](../lessons/174_narrow_range_release.html) | A second breakout confirmation on the same historical tape. | [172](../lessons/172_channel_breakout.html) and [173 · crossover event](../lessons/173_ema_cross_event.html). |
+
+The guided trading electives deliberately **retain** the cash-only/no-fill counterexample [155](../lessons/155_state_policy.html), the negative neighbor-vote account [142](../lessons/142_neighbor_vote.html), the calibrated-but-losing [149](../lessons/149_calibrated_margin.html), validation gate [158](../lessons/158_validation_gate.html), and fee stress [161](../lessons/161_execution_stress.html). Selecting only profitable replays would be a biased prune. The 20 modern-portfolio, 35 institutional and three news labs address distinct data/API, optimization, liability, attribution or timestamp questions; none was deleted to reach a numerical target. No new numbered lab is justified without a new, point-in-time historical news source: the current yfinance feed cannot support a defensible historical sentiment trading backtest. The optional [LLM paper worksheet](llm-news-trading.md) remains explicitly prospective and non-executing.
+
 ## Findings that changed the curriculum
 
 | Lab | What was wrong | What the revised lab establishes |
@@ -330,7 +363,8 @@ Historical snapshots are later-retrieved data. The student edition's invented ob
 From the checkout with its locked environment installed:
 
 ```sh
-make run
+make run                       # 201 guided labs
+make run-all                   # 223, including 22 archived comparisons
 .venv/bin/python examples/62_vol_clustering.py --csv output/62-variance.csv
 .venv/bin/python examples/116_rank_ic.py --csv output/87-anchors.csv
 .venv/bin/python examples/118_event_study.py --csv output/89-events.csv

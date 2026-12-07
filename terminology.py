@@ -552,6 +552,48 @@ TERMINOLOGY = {
             "The party responsible for meeting the future dollar payments, distinct from the asset manager.",
         ),
     ),
+    "221_ticker_news": (
+        (
+            "Article ID",
+            "The identifier returned with one provider news item; it does not establish a unique underlying event.",
+        ),
+        (
+            "Published UTC / Observed UTC",
+            "The article's claimed publication time and the later time this request observed the result, each with a UTC offset.",
+        ),
+        (
+            "Ticker tag",
+            "An exact provider association with MSFT, distinct from a search match or the article's impact.",
+        ),
+    ),
+    "222_search_sentiment": (
+        (
+            "Unix seconds",
+            "Seconds since 1970-01-01 00:00 UTC; convert to an aware UTC timestamp before comparing times.",
+        ),
+        (
+            "Tone / Score",
+            "One-sided matched headline words are +1 or −1; ambiguous, mixed or out-of-scope language gets no score.",
+        ),
+        (
+            "Abstention",
+            "No inferred polarity where the small rule lacks adequate evidence. Missing is not a neutral zero.",
+        ),
+    ),
+    "223_news_snapshot": (
+        (
+            "Exact-title deduplication",
+            "Collapses case- and whitespace-equivalent headlines in this snapshot; it does not detect rewritten syndicated stories.",
+        ),
+        (
+            "Scored coverage %",
+            "The scored unique recent MSFT-tagged headlines divided by all eligible unique headlines, times 100.",
+        ),
+        (
+            "Mean tone",
+            "The average of available +1 and −1 keyword labels, not a calibrated sentiment probability or return forecast.",
+        ),
+    ),
     "01_first_bars": (
         (
             "Ticker / ETF",

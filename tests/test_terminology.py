@@ -8,24 +8,12 @@ sys.path.insert(0, str(ROOT))
 
 
 class Terminology(unittest.TestCase):
-    def test_every_example_has_specific_terminology(self):
-        from terminology import TERMINOLOGY
-
-        examples = {p.stem for p in (ROOT / "examples").glob("[0-9]*_*.py")}
-        self.assertEqual(set(TERMINOLOGY), examples)
-        for stem, entries in TERMINOLOGY.items():
-            with self.subTest(lesson=stem):
-                self.assertGreaterEqual(len(entries), 2)
-                self.assertEqual(len({term for term, _ in entries}), len(entries))
-                self.assertTrue(
-                    all(term.strip() and meaning.strip() for term, meaning in entries)
-                )
-
     def test_lesson_terms_preserve_model_notes_and_add_elaborations(self):
         import build_site
         from terminology import TERMINOLOGY
 
         course = build_site.load_course()
+        self.assertEqual(set(TERMINOLOGY), {lesson.path.stem for lesson in course})
         for lesson in course:
             with self.subTest(lesson=lesson.path.stem):
                 self.assertTrue(

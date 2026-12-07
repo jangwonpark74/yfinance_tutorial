@@ -63,6 +63,12 @@ _ORIGINAL_STAGES = (
         "Price and hedge liabilities, explain active results, then defend a funding memo.",
         (166, 171, 176, 181, 186, 191, 196),
     ),
+    Stage(
+        "news",
+        "News evidence and headline tone",
+        "Normalize ticker and search news, then audit tone and snapshot coverage.",
+        (221,),
+    ),
 )
 
 # The original topic groupings determine the sequence of the new contiguous IDs.
@@ -107,6 +113,7 @@ _ORIGINAL_TRACK_SPEC = {
     186: ("Allocation, selection and linked attribution", tuple(range(186, 191))),
     191: ("Spending and sequence risk", tuple(range(191, 196))),
     196: ("Funding-committee stress decision", tuple(range(196, 201))),
+    221: ("News retrieval and sentiment audit", (221, 222, 223)),
 }
 
 
@@ -146,6 +153,40 @@ def learning_order():
         for start in stage.tracks
         for number in TRACK_LABS[start]
     )
+
+
+# Overlapping estimator and technical-rule variants remain as a documented
+# comparison archive. Public IDs, inputs, and historical results are immutable.
+PRUNED_LABS = (
+    139,
+    140,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    152,
+    153,
+    154,
+    156,
+    157,
+    159,
+    160,
+    164,
+    166,
+    168,
+    169,
+    170,
+    171,
+    174,
+)
+
+
+def primary_order():
+    """Course path, excluding audited variants rather than renumbering them."""
+    archived = set(PRUNED_LABS)
+    return tuple(number for number in learning_order() if number not in archived)
 
 
 def ordered_course(course):
@@ -385,6 +426,9 @@ TITLES = dict(
             "Vary the estimation window with a fixed decision date",
             "Test frozen covariance on later outcomes",
             "Compare optimized weights with equal weight after fees",
+            "Audit ticker-news publication and ticker tags",
+            "Score search-news headlines with explicit abstentions",
+            "Deduplicate and audit a recent news snapshot",
         ),
         1,
     )

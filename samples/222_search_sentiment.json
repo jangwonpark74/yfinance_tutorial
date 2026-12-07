@@ -1,0 +1,116 @@
+{
+  "captured_utc": "2026-12-06T21:34:49+00:00",
+  "provider": "Yahoo Finance via yfinance",
+  "lesson": "222_search_sentiment",
+  "columns": [
+    "Article ID",
+    "Headline",
+    "Publisher",
+    "Published UTC",
+    "Link",
+    "Related tickers",
+    "Observed UTC"
+  ],
+  "rows": [
+    [
+      "b5565c5d-44a6-3bc3-b643-e967ef50fd0e",
+      "Why CoreWeave and Nebius shares are sinking after Microsoft earnings",
+      "GuruFocus.com",
+      "2026-10-29T12:46:54+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/why-coreweave-nebius-shares-sinking-124654326.html",
+      "MSFT, CRWV, NBIS, GOOG, IREN",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "167896ea-9081-3285-9e5f-df79fecd99d3",
+      "Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what\u2019s moving markets",
+      "Investing.com",
+      "2026-10-29T09:28:10+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/alphabet-microsoft-earnings-focus-warsh-092810907.html",
+      "MSFT, ^IXIC, GOOG, ^GSPC, ORCL, 005930.KS",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "e855a7ef-c973-427a-85ff-1d5a53a3197e",
+      "Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth",
+      "Yahoo Finance",
+      "2026-10-29T08:30:06+00:00",
+      "https://finance.yahoo.com/markets/stocks/live/microsoft-earnings-live-microsoft-beats-q1-expectations-on-top-and-bottom-line-on-ai-growth-204510452.html",
+      "MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "abdd1def-a178-3f39-9682-04cceb1bda7e",
+      "Microsoft earnings press release available on Investor Relations website",
+      "PR Newswire",
+      "2026-10-28T20:06:00+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/microsoft-earnings-press-release-available-200600910.html",
+      "MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "dcae184c-ef43-3c80-96a3-48c579f1b590",
+      "Stocks Close Higher Ahead of Alphabet and Microsoft Earnings",
+      "Barrons.com",
+      "2026-10-28T20:00:58+00:00",
+      "https://finance.yahoo.com/m/dcae184c-ef43-3c80-96a3-48c579f1b590/stocks-close-higher-ahead-of.html",
+      "GOOG, MSFT, ^DJI, ^GSPC, ORCL, ^IXIC",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "c92fde49-1e85-3ef5-8a77-df0a5aa0c018",
+      "Three Things to Watch in Today\u2019s Alphabet and Microsoft Earnings",
+      "The Wall Street Journal",
+      "2026-10-28T19:43:44+00:00",
+      "https://finance.yahoo.com/m/c92fde49-1e85-3ef5-8a77-df0a5aa0c018/three-things-to-watch-in.html",
+      "GOOG, MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "ac3f0e68-aeae-37ca-a0ac-8af9632084f0",
+      "Microsoft Earnings Prediction Market Preview: What Will Satya Nadella Say?",
+      "Benzinga Prediction Markets",
+      "2026-10-28T14:31:59+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/microsoft-earnings-prediction-market-preview-143159320.html",
+      "MSFT, OPAI.PVT, KLSH.PVT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "08c00139-496f-334e-af5d-6ea8452dfd02",
+      "US Stock Futures Mixed Ahead of Alphabet, Microsoft Earnings and Federal Reserve Rate Decision: Dow Jones, S&P, Nasdaq, Wall Street",
+      "InvestorsHub",
+      "2026-10-28T10:49:43+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-mixed-ahead-104943066.html",
+      "GOOG, MSFT, ^NDX, SKHY, ^DJI, ^GSPC",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "8f977b5e-75f3-3991-802b-c0cdca174e24",
+      "Microsoft Earnings Could Trigger 5% Move as Options Traders Brace for Impact",
+      "GuruFocus.com",
+      "2026-10-27T18:28:00+00:00",
+      "https://finance.yahoo.com/markets/options/articles/microsoft-earnings-could-trigger-5-182800380.html",
+      "MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "5a3a6c6b-31be-3963-8008-69f91b1f1e81",
+      "Alphabet & Microsoft Earnings Preview: AI Cloud Growth Takes Center Stage",
+      "Zacks",
+      "2026-10-27T17:55:00+00:00",
+      "https://finance.yahoo.com/technology/ai/articles/alphabet-microsoft-earnings-preview-ai-175500425.html",
+      "GOOG, MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ],
+    [
+      "8fdec673-717e-3de3-8274-6a51054ef1a1",
+      "Ahead of Microsoft Earnings, Here's What Barchart Data Says Comes Next for MSFT Stock",
+      "Barchart",
+      "2026-10-27T17:05:32+00:00",
+      "https://finance.yahoo.com/markets/stocks/articles/ahead-microsoft-earnings-heres-barchart-170532033.html",
+      "MSFT",
+      "2026-12-06T21:34:49.081903+00:00"
+    ]
+  ],
+  "yfinance_version": "1.8.0"
+}

@@ -221,6 +221,18 @@ CHECKS = {
         "Cash call USD",
         "A zero cash call in one stress is not evidence that the plan is safe under other shocks.",
     ),
+    "221_ticker_news": (
+        "Ticker tag",
+        "An article can name several companies; confirm its MSFT tag and UTC publication separately from its later collection time.",
+    ),
+    "222_search_sentiment": (
+        "Tone",
+        "Change a positive keyword to a negated phrase. Its missing score is not neutral and a headline is not a return forecast.",
+    ),
+    "223_news_snapshot": (
+        "Scored coverage %",
+        "Reconcile the count of unique, recent, tagged titles with the number that actually received a score.",
+    ),
     "01_first_bars": (
         "Range USD",
         "Recalculate high minus low, then compare close minus open. A wide range with an unchanged close is consistent with substantial intraday risk and no price gain for an opening buyer.",

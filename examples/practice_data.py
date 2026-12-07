@@ -415,6 +415,49 @@ def practice_frame(number):
     from lab_ids import original_id
 
     number = original_id(number)
+    if number in (221, 222, 223):
+        fields = "Article ID|Headline|Publisher|Published UTC|Link|Related tickers|Observed UTC"
+        observed = "2025-03-07T22:00:00+00:00"
+
+        def story(
+            identity, headline, published, tickers="MSFT", publisher="Classroom wire"
+        ):
+            return (
+                identity,
+                headline,
+                publisher,
+                published,
+                f"https://example.invalid/{identity}",
+                tickers,
+                observed,
+            )
+
+        stories = [
+            story("demo-a", "Microsoft beats estimates", "2025-03-07T21:00:00Z"),
+            story("demo-b", "Microsoft misses estimates", "2025-03-07T20:00:00Z"),
+            story(
+                "demo-c", "Microsoft beats but cuts forecast", "2025-03-07T19:00:00Z"
+            ),
+            story(
+                "demo-d", "Microsoft does not beat estimates", "2025-03-07T18:00:00Z"
+            ),
+            story("demo-e", "Microsoft updates product", "2025-03-07T17:00:00Z"),
+            story("demo-f", "Apple surges", "2025-03-07T16:00:00Z", "AAPL"),
+            story("demo-g", "Microsoft plans expansion", None, None),
+        ]
+        if number == 223:
+            stories.extend(
+                [
+                    story(
+                        "demo-h",
+                        "  MICROSOFT beats estimates ",
+                        "2025-03-07T21:01:00Z",
+                        publisher="Second wire",
+                    ),
+                    story("demo-i", "Microsoft shares gain", "2025-03-06T20:00:00Z"),
+                ]
+            )
+        return _table(fields, *stories)
     if 201 <= number <= 220:
         return _panel("SPY", "TLT", "GLD")
     if 166 <= number <= 200:
