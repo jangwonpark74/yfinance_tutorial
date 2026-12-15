@@ -11,11 +11,12 @@ Daily rebalancing is frictionless in this comparison. Any difference is path-dep
 
 Theory
 ------
-Imagine $50 in each of two assets. One doubles while the other stays flat, leaving $150. If the
-winner then halves, doing nothing takes you back to $100. But if you reset to $75 in each just
-before that fall, only $75 faces the loss and you finish with $112.50 before costs. Rebalancing
-changed which dollars were exposed on the second day. If the winner had kept rising instead, selling
-it early would have hurt.
+**Follow the money through a reversal.** Start with $50 in each of two assets. One doubles and
+the other stays flat. If the winner then halves, leaving the holdings alone brings the account
+back to $100.
+
+Rebalancing to $75 in each before the decline leaves $112.50 before costs. If the winner had
+continued rising, selling part of it would have reduced the gain.
 
 For the audit, first apply the difference in the period's portfolio returns to buy-and-hold opening
 wealth. This is the allocation effect on a common capital base. Then apply the mix return to the

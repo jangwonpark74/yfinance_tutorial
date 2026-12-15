@@ -12,11 +12,12 @@ Yahoo’s historical dividend event date is generally the ex-date, not the cash 
 
 Theory
 ------
-For a share you held through every qualifying date, add the cash payments. Quarterly distributions
-of $0, $0.50 and $0.25 total $0.75 per share, or $7.50 on ten shares before tax. A reported zero
-says nothing was paid on that row. A blank means you don't know; you can count the payments you did
-see without pretending their sum is the full total. Negative amounts, nonfinite values, invalid text
-and true/false flags aren't valid cash distributions in this feed.
+**Add distributions per share.** A holder eligible for payments of $0, $0.50 and $0.25 earns
+$0.75 per share, or $7.50 on ten shares before tax. Group the entries by ex-dividend quarter.
+
+A reported zero contributes zero. A blank leaves the total uncertain. Keep the count of known
+payments, but withhold the full total if any amount is missing, negative, nonfinite, invalid
+text or a true/false flag.
 
 These field checks cannot count absent trading sessions without a separate exchange calendar. A
 yield would also need a price denominator, and a reinvested return would need a reinvestment
@@ -25,7 +26,9 @@ convention.
 Do not use the provider's ex-date as a substitute for the payment date in a cash budget.
 The optional case uses a separate fictional ledger with both dates and a continuously
 eligible share. A $0.60 distribution goes ex in March and pays in April. The first quarter
-ends with a $0.60 receivable and has no cash receipt. In the second quarter the holder
+ends with a $0.60 receivable and has no cash receipt.
+
+In the second quarter the holder
 earns $0.40 more but receives $0.80 in cash, leaving $0.20 for July. The quarterly identity
 is \(R_{\mathrm{open}}+D_{\mathrm{accrued}}-C_{\mathrm{received}}=R_{\mathrm{close}}\).
 This case uses complete toy payment dates, not dates inferred from Yahoo.
@@ -34,7 +37,9 @@ This case uses complete toy payment dates, not dates inferred from Yahoo.
 In a fictional three-session reporting quarter, two supplied bars have usable
 dividend fields: $0 and $0.50. The default calculation totals the supplied rows
 to $0.50. The independently declared schedule expects a third bar, so it keeps
-the one known event but withholds the quarter total. A missing row is different
+the one known event but withholds the quarter total.
+
+A missing row is different
 from a supplied row with a blank field. If the third bar arrives and reports
 zero, the complete total is $0.50. Supply a schedule for the entire reporting
 window from an independent source; the exercise does not infer one from prices.

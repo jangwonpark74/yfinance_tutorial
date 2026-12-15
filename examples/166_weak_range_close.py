@@ -11,11 +11,12 @@ A very narrow range can produce an extreme ratio. A zero range is undefined and 
 
 Theory
 ------
-Where did the price finish between today's extremes? If the low is $100, the high $110 and the close
-$101, the finish is $1 up a $10 range: 0.10 of the way from bottom to top. That is inside the bottom
-quarter, so it qualifies whether the open was $100 or $109. “Weak close” means near the day's low,
-not necessarily a losing day. If high and low are identical, there's no range against which to
-locate the close.
+**Locate the close between the low and high.** Subtract the low from the close and divide by
+the full range. With a $100 low, a $110 high and a $101 close, the result is 0.10. That
+qualifies under the 0.25 cutoff.
+
+The opening price plays no role. A session can finish near its low and still post a gain. If
+high and low coincide, the ratio is undefined.
 """
 
 import lab

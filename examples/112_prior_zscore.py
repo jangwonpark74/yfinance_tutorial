@@ -14,11 +14,10 @@ not before it.
 
 Theory
 ------
-How unusual was today's move by yesterday's standards? If the preceding 20 daily returns averaged
-zero and their standard deviation was 1.5%, a −3% return was two usual units below average: its
-z-score is −2. Put today into the reference first and the fall can both lower the average and widen
-the yardstick. That makes today's fall look less exceptional, but it no longer measures surprise
-against what you knew beforehand.
+**Fix the reference window before measuring surprise.** Suppose the previous 20 daily returns
+averaged zero with a 1.5% standard deviation. A −3% return today gives a z-score of −2.
+Including that loss in the window could lower the mean and widen the spread, making the same
+move look less unusual.
 
 Both windows use 20 observed returns and sample standard deviation (ddof=1). The self-included
 comparison drops the oldest prior return, not an extra observation, so the difference is not a

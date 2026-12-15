@@ -12,17 +12,19 @@ The scaling rule is a teaching assumption, not a calibrated utility optimum. A s
 
 Theory
 ------
-A 60% probability is not an instruction to invest 60% of your money. First the model estimates how
-likely the next session is to beat fees. Then a separate rule decides what fraction of cash to
-offer: none at 50%, half at 60%, all at 70% or higher, with a straight line between the endpoints.
-This schedule is a design choice, not an optimal bet calculated from win and loss sizes. Whole-share
-rounding or an open above the limit can leave actual exposure below the request. Sometimes no shares
-are bought.
+**Translate probability into a cash budget.** The rule allocates nothing at or below 50%
+probability of covering costs, half the cash at 60%, and all of it at 70% or above. Between
+those thresholds the budget rises linearly.
+
+This schedule is a design choice. Whole-share rounding and the opening limit determine how
+much of the budget actually trades.
 
 Run python examples/146_logistic_budget.py --budget-case. At a 55% forecast a 10,000 USD
 account budgets 2,500 USD. A 102 USD opening limit plus the entry fee permits 24
 shares, reserving 2,449.224 USD. If the open is 100 USD, the fill spends 2,401.20 USD
-including the entry fee, or 24.012% of starting cash. The unspent budget is the
+including the entry fee, or 24.012% of starting cash.
+
+The unspent budget is the
 50.776 USD left by rounding plus 48.024 USD released because the fill was cheaper.
 An above-limit open releases the whole reservation; very small positive budgets
 may fail to reserve even one share. Each synthetic ticket starts with the same cash.

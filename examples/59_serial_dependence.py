@@ -11,11 +11,12 @@ Scanning many lags increases the chance of finding an apparently interesting coe
 
 Theory
 ------
-Does a return resemble an earlier one? At lag one, pair today's return with yesterday's. At lag two,
-look two observations back. Larger lags leave fewer pairs because the early dates have no partner.
-Positive correlation means returns above their average tend to be paired with earlier returns above
-their average, and likewise for below-average returns. It doesn't count how often the market rose
-twice in a row. Looking at many lags makes a striking result by chance more likely.
+**Pair each return with an earlier one.** Lag one uses the preceding observation. Lag two
+looks back two observations and leaves one fewer pair. Positive correlation means the paired
+returns tend to lie on the same side of their respective averages.
+
+A return can be positive yet below average. Counting consecutive gains therefore answers a
+different question. Searching many lags also increases the chance of a striking result.
 
 Taking absolute values ignores direction. Positive magnitude correlation means large
 moves tend to be paired with large moves and small with small at that lag. The signs

@@ -11,9 +11,10 @@ A crossover is not a fill. If the next open exceeds the buy limit, the order exp
 
 Theory
 ------
-A moving average is a slower-moving reference for price. An exponential moving average (EMA) starts
-here at the first adjusted close. With span N, move the old average by \(\frac{2}{N+1}\) of the gap
-from it to the new close. A span of 10 follows prices more quickly than a span of 30.
+**Update each average from its previous value.** Initialize the exponential moving average
+(EMA) at the first adjusted close. For span N, add \(\frac{2}{N+1}\) of the gap between the
+new close and the old average. The 10-session average responds faster than the 30-session
+average.
 
 The signal is the moment the fast line crosses above the slow line, not every day it stays above.
 Yesterday's lines may have been equal, but today's fast line must be strictly higher. Each line is

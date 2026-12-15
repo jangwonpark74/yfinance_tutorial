@@ -82,6 +82,19 @@ class Equations(unittest.TestCase):
             r"\tfrac12(0.25-0.50)^2+\tfrac12(0.75-0.50)^2",
         )
 
+    def test_hand_calculations_cover_each_chapter_with_typeset_steps(self):
+        from curriculum import STAGE_OF, STAGES
+        from reading_notes import CALCULATIONS
+
+        self.assertEqual({STAGE_OF[n] for n in CALCULATIONS}, set(STAGES))
+        for number, (_, formula, reading) in CALCULATIONS.items():
+            path = next((ROOT / "lessons").glob(f"{number:02d}_*.html"))
+            page = path.read_text().split('class="hand-calculation"')[1]
+            example = page.split("</aside>")[0]
+            (node,) = equations(example)
+            self.assertEqual(node.find(".//" + Q("annotation")).text, formula)
+            self.assertIn(reading, unescape(example))
+
     def test_literal_and_code_are_escaped(self):
         t = "Plain <tag>. " + chr(96) + r"\(x\)" + chr(96)
         self.assertEqual(prose(t, code=True), r"Plain &lt;tag&gt;. <code>\(x\)</code>")

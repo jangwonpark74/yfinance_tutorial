@@ -11,17 +11,18 @@ Zero cash return, no fees and no leverage in the base rule. Trailing volatility 
 
 Theory
 ------
-If half your account is in SPY and the other half is in cash earning zero, a given SPY move has half
-the effect on the account. At an estimated 20% annual volatility, half exposure targets 10%. At an
-estimated 5%, reaching 10% would require borrowing to buy twice the account value. This rule won't
-borrow: it stops at 100% invested.
+**Divide the target by forecast volatility.** A 10% target with 20% forecast volatility calls
+for 50% in SPY and the rest in zero-return cash. A 5% forecast would call for 200% exposure.
+The rule caps the investment at 100%, so it cannot reach the target in that case.
 
 The rule sizes from an earlier volatility estimate, not from future returns. A sudden jump or a long
 quiet stretch can therefore leave actual risk above or below target.
 
 Estimated post-sizing volatility is exposure times the delayed asset estimate, not the standard
 deviation of the realized strategy returns. Count strictly positive estimates below target as
-leverage-needed days. A zero estimate is reported separately: no finite exposure reaches a positive
+leverage-needed days.
+
+A zero estimate is reported separately: no finite exposure reaches a positive
 target in that model; this classroom policy holds 100% SPY as its explicit fallback, not a risk
 guarantee. If all returns in the estimation window are identical, treat the scale as zero even when
 that common return is nonzero. Do not call it a leverage-needed day.
@@ -36,7 +37,9 @@ returns and lagging positions. Without it, the calculation uses observed rows.
 In the optional synthetic case, 21 identical positive returns lead to a zero
 estimate. After the execution lag, the next scored return is a 12% loss. A
 full-exposure fallback takes the loss; an alternative cash fallback has zero
-return for that interval. Both policies use the same earlier information and
+return for that interval.
+
+Both policies use the same earlier information and
 both estimate zero managed volatility; neither can hit a positive target by
 scaling zero. The loss is not used to choose the policy. Cash would also forgo
 a gain on the same interval if the surprise had gone the other way.

@@ -12,16 +12,17 @@ This is a three-company comparison, not a sector percentile or a Seeking Alpha g
 
 Theory
 ------
-When asking whether a share looks expensive next to its peers, don't let it set its own yardstick.
-Two other companies at 18 and 22 times next fiscal year's expected earnings have a median multiple
-of 20. A company at 30 times earnings costs 50% more per expected earnings dollar than that
-benchmark. Use prices from matching sessions and positive earnings estimates for the same horizon.
-The premium can reflect different growth prospects or risk; it is not proof of overpricing.
+**Exclude the company from its own benchmark.** Match the price dates and earnings horizons,
+using positive forecasts. Two peers at 18 and 22 times expected earnings give a median of 20.
+A company at 30 times earnings trades at a 50% premium. Growth and risk differences may
+explain some of it.
 
 With only two peers, their median is their midpoint. At peer multiples of 18× and
 30×, a 27× stock is 12.5% above the midpoint of 24× while still within the peer
 range. The reported span exposes that distinction and is withheld if either peer
-lacks a meaningful multiple. The input check matches the stated normalized USD
+lacks a meaningful multiple.
+
+The input check matches the stated normalized USD
 basis and FY+1 horizon label. That label does not make the firms' fiscal
 year-ends identical or turn a recent estimate into a point-in-time observation.
 An input flag such as True is not a one-dollar price or EPS. Leave that

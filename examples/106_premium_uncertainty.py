@@ -10,7 +10,10 @@ The interval assumes independent, identically distributed daily returns and a no
 
 Theory
 ------
-Volatility describes one draw; the standard error describes uncertainty in an average. More independent observations narrow the latter even if daily fluctuations stay just as large. A large annualized sample premium can still be very imprecise.
+**Separate daily variation from estimation error.** Volatility measures the spread of daily
+returns. The standard error measures how precisely those returns estimate a mean. Under
+independence, quadrupling the observation count halves the standard error if volatility stays
+constant.
 
 The estimated annual mean premium is \(252\bar r-r_f\); its standard error is \(252s/\sqrt{n}\), not annual volatility divided by the square root of the daily count. Subtracting fixed cash changes the center, not the sampling uncertainty. The interval shown is the center plus or minus 1.96 standard errors.
 

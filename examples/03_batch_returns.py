@@ -16,11 +16,10 @@ calculating returns.
 
 Theory
 ------
-A daily return needs two prices: today's adjusted close and the preceding session's adjusted close
-for the same fund. Suppose Monday, Tuesday and Wednesday are trading sessions. You have all three
-closes for fund A but no Tuesday close for fund B. You can measure B's Monday-to-Wednesday change,
-but you cannot tell how much happened on Tuesday or Wednesday. Keep Tuesday's row. Both daily
-returns for B are unknown; fund A can still have two perfectly good returns.
+**Keep the trading dates in place.** Divide each fund’s adjusted close by its own previous
+close and subtract one. If Tuesday is missing for fund B, Monday to Wednesday gives you a
+two-session return. Keeping Tuesday’s row prevents that figure from slipping into a column of
+daily returns.
 
 The download groups columns by price field and then ticker. Selecting
 `panel["Adj Close"]` leaves the ticker columns; `reindex(columns=SYMBOLS)`
@@ -34,7 +33,9 @@ calendar. The Tuesday price is missing for B only. Differencing first
 preserves A’s +5% Tuesday and 0% Wednesday observations; B’s Wednesday
 one-session change is unknown. An inner join on price availability before
 differencing discards Tuesday for both. It then labels the Monday-to-Wednesday
-moves of +5% and +21% as Wednesday changes. Those two-session returns are
+moves of +5% and +21% as Wednesday changes.
+
+Those two-session returns are
 valid only with their longer horizon stated, for example:
 \[
 \frac{P_{\mathrm{B,Wed}}}{P_{\mathrm{B,Mon}}}-1
@@ -47,7 +48,6 @@ row; use an independently specified calendar to detect it.
 
 Run `uv run --offline --no-sync python examples/03_batch_returns.py --alignment-case`
 and compare the dates and prior-price labels before using the paired sample.
-
 """
 
 import sys

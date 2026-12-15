@@ -11,10 +11,9 @@ Adjacent folds sample adjacent market regimes and are not independent experiment
 
 Theory
 ------
-Imagine forecasting each morning, then adding the result to your notebook only after the session
-ends. Today's result can help tomorrow's forecast but cannot help today's. That's how the expanding
-average works even within a group of test days (a fold). Compare it with a forecast of zero by
-measuring the absolute size of both misses on each of the same dates.
+**Update the average after each outcome.** Predict the next return using the mean of returns
+already observed. Once that return arrives, include it in the next forecast, even within a
+test block. Compare the absolute error with the error from predicting zero on that same day.
 
 The tail of the tape can contain a shorter fold. Keep it and add absolute errors across all scored
 sessions before dividing by their total count. An equal-weight average of fold MAEs answers a
@@ -23,7 +22,9 @@ different question and can overemphasize the tail.
 **Worked case: one day is not one full fold.** After a synthetic warm-up, the
 first 63 scored days return +0.6% each. Both forecasts then face one final
 day with a −10% return. Averaging the two fold MAEs equally says forecast
-zero wins: 530.00 versus 559.60 basis points. Giving each of the 64 scored days
+zero wins: 530.00 versus 559.60 basis points.
+
+Giving each of the 64 scored days
 equal weight instead says the expanding mean wins: 49.01 versus 74.69.
 The one-day fold is half the first comparison but only one sixty-fourth
 of the second. Set the unit of evaluation before comparing forecasts.

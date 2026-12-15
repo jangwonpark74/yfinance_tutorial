@@ -10,7 +10,9 @@ Selection is a return attribution label, not evidence of stock-picking skill: gr
 
 Theory
 ------
-Compare like roles before combining them. Within equity, the alternative is SPY; within Treasury, it is IEF. Applying policy weights isolates the substitution decision without also crediting the manager for allocating additional capital to it.
+**Change the funds while keeping policy weights.** Compare QQQ with SPY for stocks and TLT
+with IEF for Treasuries. Multiply each return difference by the policy weight for that asset
+class. Their sum measures the effect of fund selection at the original allocation.
 
 A +2 point equity selection spread and a −1 point Treasury spread at 60/40 yield +0.8 points, not the unweighted +1 point sum.
 """

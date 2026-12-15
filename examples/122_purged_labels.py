@@ -11,10 +11,9 @@ This is a boundary audit, not a model performance estimate. Additional embargo r
 
 Theory
 ------
-Put two dates on each training example: when the inputs were visible and when the answer was known.
-A signal three sessions before a test begins may look safely old. But if its answer is the return
-over the next five sessions, you need a price two sessions into the test to calculate it. Training
-on that row would let you peek.
+**Date the outcome as well as the signal.** A signal observed three sessions before testing
+begins may depend on a five-session future return. Its label requires a price two sessions
+into the test period. Including that row in training would reveal part of the test history.
 
 Remove, or purge, training rows whose answers end on or after the boundary. Purging fixes that
 timing error. It does not stop neighboring rows inside the training set from sharing several of the
@@ -29,7 +28,9 @@ Run python examples/122_purged_labels.py --first-touch-case for an invented exam
 With an entry at 100, a target at 102 and a stop at 98, two tapes go through
 103 and 97 in opposite order. Both bars have the same open, high, low and close.
 An OHLC-only audit must mark the first crossing ambiguous, even after the bar
-closes. A later bar cannot resolve the earlier order. A single touch is identifiable;
+closes.
+
+A later bar cannot resolve the earlier order. A single touch is identifiable;
 a complete no-touch horizon expires, while a truncated horizon is pending.
 A blank high is not evidence that the target was missed: if the same bar
 reached the stop, the target might still have been hit first. Reject an

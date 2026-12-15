@@ -14,14 +14,14 @@ A cluster is a geometric grouping, not an observed economic regime. A state name
 
 Theory
 ------
-Imagine sorting past days on a map with two axes: stock volatility and bond momentum. Put both on
-comparable scales using earlier data. K-means finds two centers and groups days by closeness to
-them. The numbers assigned to the groups are arbitrary, so name them by the centers' training
-volatility. If that is effectively tied, use bond momentum rather than calling identical volatility
-values “high” and “low.”
+**Define the groups from training data.** Standardize stock volatility and bond momentum, then
+use k-means to find two centers. Each day belongs to the nearer center. Name the groups by
+their training volatility, using bond momentum to distinguish them if their volatility levels
+effectively tie.
 
 Every later day gets the name of its nearer frozen center, even a day that looks like nothing in
 training. Suppose the centers sit at −1 and +1 and the members near +1 were at most 0.4 units away.
+
 A new point at +6 is assigned to +1, but at five units away it falls outside that group's past
 range. The lab flags this weak match; it doesn't declare a new state or attach a confidence level.
 The later return is used to summarize outcomes, never to assign the day.
@@ -31,7 +31,9 @@ probabilistic assignments. Give two components equal prior weights, means of −
 and unit variance. The probability of the right component conditional on the observation
 rises from 88.08% at \(x=1\) to almost 100% at \(x=8\), but the mixture log-density falls from
 −1.485 to −26.112. The assignment is more decisive even though both components explain
-the latter observation poorly. In scikit-learn, predict_proba gives the conditional
+the latter observation poorly.
+
+In scikit-learn, predict_proba gives the conditional
 component probabilities and score_samples gives the mixture log-density. In a rolling
 model, compare the score to earlier calibration observations scored with that same fit
 and feature transform. Density depends on units and dimension; a low score is a model-fit

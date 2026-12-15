@@ -12,10 +12,10 @@ The IV is a two-contract proxy, not VIX. Trailing SPY price volatility is not th
 
 Theory
 ------
-Think of two ways to arrive at a volatility number. One looks at what people are paying for options
-and works backward through a pricing model. That is implied volatility (IV). The other measures how
-much the underlying actually moved over a past window. That is realized volatility (RV). Even in the
-same annual percentage units they answer different questions.
+**Put the two volatility windows on a timeline.** Implied volatility (IV) comes from option
+prices for a future expiry. Realized volatility (RV) comes from observed changes in the
+underlying over an earlier window. Annualizing both makes their units comparable while keeping
+their dates distinct.
 
 For IV, use the provider's decimal readings from the call and put at the same selected
 near-the-money strike and expiry. Average the two and express the result in percent. If one is
@@ -28,7 +28,9 @@ Realized volatility looks backward. For n adjacent log price returns, \(\mathrm{
 The default uses observed dates: a fully omitted close row cannot be detected from prices alone.
 An independent schedule passed as expected_sessions tells the replay which prior sessions should
 exist. Reindexing to it turns an omitted row into a missing close, so neither adjacent return is
-counted. A scheduled closure creates no row or missing return. A gap can withhold the 20-return
+counted.
+
+A scheduled closure creates no row or missing return. A gap can withhold the 20-return
 comparison while leaving the last 10 returns, option IV and straddle debit intact. Supply the
 complete prior-session span through the session before the spot quote; never infer it from the
 observed rows or substitute a weekday rule for an exchange calendar.

@@ -11,9 +11,9 @@ Uses daily observations around zero; it is not intraday realized semivariance.
 
 Theory
 ------
-Did losses account for much of the size of daily moves, or were there simply many losing days? With
-two +1% days and one −2% day, squaring the moves gives 1, 1 and 4 in squared percentage points. The
-one loss supplied four of six units, or two thirds of the total movement by this measure.
+**Square the moves before separating gains and losses.** Returns of +1%, +1% and −2%
+contribute 1, 1 and 4 squared percentage points. The single losing day accounts for four of
+six units, or two thirds of the total.
 
 The lab squares returns relative to zero; it doesn't subtract an average as sample variance does.
 The up and down shares sum to 100% if there is any movement to divide. They describe intensity, not

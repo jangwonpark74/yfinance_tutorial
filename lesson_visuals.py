@@ -26,6 +26,8 @@ class View:
     fields: tuple[str, ...]
     unit: str
     guide: str
+    skip_first: bool = False
+    tab: str = ""
 
 
 # Specify what to compare, not just which columns happen to be numeric. Each
@@ -37,7 +39,7 @@ VIEWS = {
         "Date",
         ("Portfolio %",),
         "Daily return (%)",
-        "Look for a day when a positive stock contribution is offset by bonds or gold.",
+        "Each point is one day’s weighted return. Switch to contributions to see when bonds or gold offset stocks.",
     ),
     202: View(
         "bars",
@@ -64,7 +66,7 @@ VIEWS = {
         "The lockstep case is an upper bound for a long-only weighted mix with these marginal risks.",
     ),
     205: View(
-        "lines",
+        "numeric",
         "Trace the stock–bond opportunity set",
         "SPY %",
         ("Vol %",),
@@ -760,7 +762,7 @@ VIEWS = {
         "A labelled diamond marks a positive split factor. The line uses the supplied closes as they are; it does not divide the pre-event price again.",
     ),
     34: View(
-        "bars",
+        "paired",
         "Session-edge close versus volume-weighted price",
         "Bar start",
         ("Close", "VWAP proxy"),
@@ -848,7 +850,7 @@ VIEWS = {
         "Compare turnover with the outstanding stock of contracts separately for calls and puts. One can exceed the other without implying net buying.",
     ),
     45: View(
-        "lines",
+        "numeric",
         "Which strikes have a comparable put–call IV gap?",
         "strike",
         ("Put minus call pp",),
@@ -1066,6 +1068,24 @@ VIEWS = {
 }
 
 SECOND_VIEWS = {
+    201: View(
+        "lines",
+        "Contributions by holding",
+        "Date",
+        ("SPY contribution pp", "TLT contribution pp", "GLD contribution pp"),
+        "Contribution · percentage points",
+        "Add the three contributions on the same date to recover the portfolio return. Opposite signs offset each other.",
+    ),
+    95: View(
+        "lines",
+        "Rebalancing after the initial purchase",
+        "Date",
+        ("Drift-aware traded %", "Target-change proxy %"),
+        "Risky notional traded / wealth · %",
+        "This scale excludes only the opening purchase. A fixed target can still require trading when holdings drift.",
+        skip_first=True,
+        tab="After purchase",
+    ),
     162: View(
         "bars",
         "Would an RV-sized terminal move pay for the straddle?",
@@ -1203,7 +1223,7 @@ def straddle_sample_explanation(result):
 
 def visual_data(lab, spec):
     """Return the actual chart data, also offered as an accessible table."""
-    frame = lab.result
+    frame = lab.result.iloc[1:] if spec.skip_first else lab.result
     if spec.kind == "listings":
         frame = frame.pivot(
             index="Date", columns="Yahoo symbol", values="Close KRW"
@@ -1246,50 +1266,56 @@ def _number_column(frame, name):
     return np.where(np.isfinite(values), values, np.nan)
 
 
-def _bars(ax, frame, spec, labels):
-    positions = np.arange(len(frame))
-    width = 0.73 / len(spec.fields)
-    for i, field in enumerate(spec.fields):
-        y = positions + (i - (len(spec.fields) - 1) / 2) * width
-        values = _number_column(frame, field)
-        valid = np.isfinite(values)
-        ax.barh(
-            y[valid],
-            values[valid],
-            height=width * 0.87,
-            color=COLORS[i],
-            hatch=("", "//", "..")[i],
-            edgecolor="white",
-            linewidth=0.35,
-        )
-        # Distinguish measured zero from a missing observation at the baseline.
-        zero = values == 0
-        ax.scatter(np.zeros(zero.sum()), y[zero], s=16, color=COLORS[i], zorder=3)
-        for pos in y[~valid]:
-            ax.annotate(
-                "n/a",
-                (0, pos),
-                xytext=(4, 0),
-                textcoords="offset points",
-                va="center",
-                fontsize=9,
-            )
-    ax.set_yticks(positions, labels)
-    ax.invert_yaxis()
-    ax.axvline(0, color="#657e77", lw=0.9, zorder=0)
-    ax.set_xlabel(spec.unit)
-    ax.set_ylabel(spec.key if spec.key in ("Days", "strike") else "")
+def _bars(frame, spec):
+    """Signed, responsive tracks share one scale, including when a series is isolated."""
+    values = np.column_stack([_number_column(frame, f) for f in spec.fields])
+    valid = values[np.isfinite(values)]
+    lo, hi = valid.min(initial=0), valid.max(initial=0)
     if spec.kind == "pairs":
-        ax.set_xlim(-1, 1)
-    elif spec.unit.endswith("count"):
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=5))
-    ax.grid(axis="x")
+        lo, hi = -1, 1
+    scale = 100 / (hi - lo or 1)
+    origin = abs(lo) * scale
+    rows = []
+    for label, row in zip(_axis_labels(spec, frame), values):
+        tracks = []
+        for i, value in enumerate(row):
+            mark, text = "", "n/a"
+            if isfinite(value):
+                if value == 0:
+                    mark = '<i class="bar-zero"></i>'
+                else:
+                    left = origin + min(value, 0) * scale
+                    mark = f'<i style="left:{left:.3f}%;width:{abs(value)*scale:.3f}%"></i>'
+                text = f"{value:,.3f}".rstrip("0").rstrip(".")
+                if value and abs(value) < 0.001:
+                    text = f"{value:.2g}"
+            name = escape(spec.fields[i])
+            tracks.append(
+                f'<div class="bar-line" data-series="{i}"><span>{name}</span>'
+                f'<div class="bar-track series-{i}">{mark}</div><b>{text}</b></div>'
+            )
+        rows.append(
+            f'<li><strong>{escape(label)}</strong><div>{"".join(tracks)}</div></li>'
+        )
+    return (
+        f'<div class="bar-panel" style="--origin:{origin:.3f}%">'
+        f"<p>{escape(spec.key)} · {escape(spec.unit)} · Shared scale</p>"
+        f'<ol>{"".join(rows)}</ol></div>'
+    )
 
 
 def _series(ax, frame, spec, labels):
-    x = np.arange(len(frame))
+    x = (
+        _number_column(frame, spec.key)
+        if spec.kind == "numeric"
+        else np.arange(len(frame))
+    )
     fields = spec.fields
-    if spec.kind == "ohlc":
+    if spec.kind == "events":
+        values = _number_column(frame, fields[0])
+        ax.bar(x, values, color=np.where(values < 0, COLORS[1], COLORS[0]))
+        ax.axhline(0, color="#657e77", lw=1)
+    elif spec.kind == "ohlc":
         low, high, opening, close = (_number_column(frame, f) for f in fields)
         ax.vlines(x, low, high, lw=2, color=COLORS[0])
         ax.hlines(opening, x - 0.22, x, lw=2.5, color=COLORS[0])
@@ -1338,6 +1364,13 @@ def _series(ax, frame, spec, labels):
                         textcoords="offset points",
                         fontsize=9,
                     )
+    if spec.kind == "numeric":
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
+        ax.set(xlabel=spec.key, ylabel=spec.unit)
+        ax.grid(axis="y")
+        return
+    # Known half-step margins let the reader map the SVG plot area to rows.
+    ax.set_xlim(-0.5, len(frame) - 0.5)
     ticks = np.unique(np.linspace(0, len(x) - 1, min(4, len(x)), dtype=int))
     ax.set_xticks(x[ticks], [labels[i] for i in ticks], fontsize=9)
     ax.set_xlabel(f"{spec.key} · observation order")
@@ -1409,7 +1442,7 @@ def _scatter(ax, lab, frame, spec):
 
 
 def _image(lab, frame, spec):
-    horizontal = spec.kind in ("bars", "exchange_counts", "pairs", "quotes")
+    horizontal = spec.kind in ("paired", "quotes")
     height = max(2.5, 0.39 * len(frame) + 0.9) if horizontal else 3.1
     labels = _axis_labels(spec, frame)
     style = {
@@ -1432,10 +1465,16 @@ def _image(lab, frame, spec):
     with mpl.rc_context(style):
         fig = Figure(figsize=(5.9, height), layout="constrained")
         ax = fig.subplots()
-        if spec.kind in ("bars", "exchange_counts", "pairs"):
-            _bars(ax, frame, spec, labels)
-            if lab.number in QUANT_VIEWS:
-                ax.set_ylabel(spec.key)
+        if spec.kind == "paired":
+            y = np.arange(len(frame))
+            a, b = (_number_column(frame, f) for f in spec.fields)
+            ax.hlines(y, a, b, color="#91a49c", lw=2)
+            ax.scatter(a, y, color=COLORS[0], s=55, zorder=3)
+            ax.scatter(b, y, color=COLORS[1], marker="D", s=21, zorder=4)
+            ax.set_yticks(y, labels)
+            ax.invert_yaxis()
+            ax.set_xlabel(spec.unit)
+            ax.grid(axis="x")
         elif spec.kind == "quotes":
             _quotes(ax, frame, spec, labels)
         elif spec.kind == "interval":
@@ -1488,20 +1527,21 @@ def _image(lab, frame, spec):
             ax.grid(axis="y")
         else:
             _series(ax, frame, spec, labels)
-        if spec.unit == "Shares traded":
+        if spec.unit in ("Shares traded", "Closing account value · USD"):
             ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
         buffer = BytesIO()
         fig.savefig(buffer, format="svg", metadata={"Date": None})
     encoded = b64encode(buffer.getvalue()).decode("ascii")
     title = escape(spec.title)
-    return f"""<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"> Enlarge chart</label>
-<div class="plot-area" role="region" aria-label="{title}, scroll horizontally when enlarged" tabindex="0">
-<img class="chart-img" alt="{title}. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,{encoded}"></div></div>"""
+    return f"""<div class="plot-shell"><label class="zoom-control"><input type="checkbox" class="plot-zoom"><span class="zoom-label">Enlarge chart</span><span class="fit-label">Fit whole chart</span></label>
+<span class="plot-hint">Scroll sideways for the full chart</span>
+<div class="plot-area" role="region" aria-label="{title}, scroll horizontally for the full chart" tabindex="0">
+<div class="plot-canvas"><img class="chart-img" alt="{title}. Values are listed under Inspect visual data." src="data:image/svg+xml;base64,{encoded}"></div></div></div>"""
 
 
 def _legend(spec):
     if (
-        spec.kind not in ("lines", "listings", "bars", "ema_cross", "payoff")
+        spec.kind not in ("lines", "listings", "paired", "ema_cross", "payoff")
         or len(spec.fields) < 2
     ):
         return ""
@@ -1534,7 +1574,12 @@ def _cards(frame, spec):
 
 def lesson_visual(lab, spec, table):
     frame = visual_data(lab, spec)
-    drawing = _cards(frame, spec) if spec.kind == "cards" else _image(lab, frame, spec)
+    if spec.kind == "cards":
+        drawing = _cards(frame, spec)
+    elif spec.kind in ("bars", "pairs", "exchange_counts"):
+        drawing = _bars(frame, spec)
+    else:
+        drawing = _image(lab, frame, spec)
     tickets = (
         '<p><a href="#crossover-tickets">Match each signal to its next-session order →</a></p>'
         if spec.kind == "ema_cross"
@@ -1546,13 +1591,15 @@ def lesson_visual(lab, spec, table):
             "<p><strong>Saved chain, not the fictional $100 strike.</strong> "
             f"{escape(straddle_sample_explanation(lab.result))}</p>"
         )
-    return f"""<figure class="case-chart"><figcaption><h3>{escape(spec.title)}</h3><p>{escape(spec.guide)}</p>{reference}</figcaption>
+    tab = spec.tab or spec.unit.split(" · ")[0]
+    return f"""<figure class="case-chart" data-kind="{spec.kind}" data-tab="{escape(tab)}"><figcaption><h3>{escape(spec.title)}</h3><p>{escape(spec.guide)}</p>{reference}</figcaption>
 {_legend(spec)}{drawing}{tickets}
-<details><summary>Inspect visual data · {len(frame)} rows</summary>{table(frame, spec.title)}</details></figure>"""
+<details><summary>Inspect visual data · {len(frame)} {"row" if len(frame) == 1 else "rows"}</summary>{table(frame, spec.title)}</details></figure>"""
 
 
 def visual_section(lab, table):
     other = SECOND_VIEWS.get(lab.number)
+    views = []
     if lab.decision_code:
         fields = ("Equity USD", "Benchmark USD")
         if "Stress equity USD" in lab.result:
@@ -1563,7 +1610,19 @@ def visual_section(lab, table):
             "Trade date",
             fields,
             "Closing account value · USD",
-            "Compare equity after costs with an opening order every session. A flat stretch can mean the signal stayed in cash or the opening price exceeded its limit. Compare Requested with Shares in the ledger to tell which.",
+            "Compare equity after costs with an opening order every session. A flat stretch can mean the signal stayed in cash or the opening price exceeded its limit. Switch to Orders and fills to distinguish them.",
+            tab="Account value",
+        )
+        views.append(
+            View(
+                "lines",
+                "Orders and fills",
+                "Trade date",
+                ("Requested", "Shares"),
+                "Shares per session",
+                "Requested is the order size. Shares is the quantity filled. A positive request with zero shares means the order did not fill; two zeros mean no order. Matching lines overlap.",
+                tab="Orders and fills",
+            )
         )
         if lab.number in VIEWS:
             spec, other = (
@@ -1577,13 +1636,12 @@ def visual_section(lab, table):
             else VIEWS[lab.number]
         )
     primary = lesson_visual(lab, spec, table)
-    extra = (
-        (
-            f'<details class="second-view"><summary>Another view: {escape(other.title)}</summary>'
-            f"{lesson_visual(lab, other, table)}</details>"
-        )
-        if other
-        else ""
+    if other:
+        views.insert(0, other)
+    extra = "".join(
+        f'<details class="second-view"><summary>Another view: {escape(view.title)}</summary>'
+        f"{lesson_visual(lab, view, table)}</details>"
+        for view in views
     )
     return f"""<section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB {lab.number:02d}</p>
 <h2 id="visual-heading">See the saved sample</h2>{primary}{extra}</section>"""

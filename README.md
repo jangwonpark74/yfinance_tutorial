@@ -4,6 +4,18 @@ A local, executable course with **179 guided labs, 22 essential decision guides 
 
 Equations are authored in LaTeX and compiled to native MathML for both HTML editions, with no external scripts or fonts. See [authoring equations](docs/equation-authoring.md) for syntax and rebuilding.
 
+## Reading a lab
+
+Start with a brief introduction and a visible example. **Understand** introduces the financial idea and vocabulary. **Trace** follows the chart, Python code and result, with a note about what the result cannot establish. Use the arrow keys or page links to move at your own pace. No quiz or written response is required.
+
+On **Interpret the result**, use **Find in table** to locate the highlighted value, including in wide ledgers. Where **Rebuild this value** appears, the letters map to columns of the same row. The site builder verifies the calculation before rounding, separately for each edition. **By hand** examples in the theory section use illustrative numbers instead. The last guided lab of each chapter closes with a short synthesis on **Audit the data**.
+
+**Follow the code** links to the relevant line in the displayed Python excerpt. A return step may call a helper; it is not necessarily the full estimator. **Glossary** searches terms, definitions and linked lab numbers. Different uses of the same term retain their own definitions.
+
+**Bookmark** saves the current reading section. The course cover offers **Resume** and a list of saved sections. This uses browser storage scoped to the course directory, not a server. Storage on `file://` varies by browser; use a consistent local web origin if your browser isolates files. To reset, open Bookmarks and clear local reading history. Moving the course or extracting it to a new folder starts a separate reading history.
+
+The [data audit](lessons/01_first_bars.html#evidence) shows how to reproduce the full output after setup. The checkout uses historical inputs; the student ZIP uses synthetic ones. For separate assignments, open the [optional workbook](student_edition/workbook.html).
+
 ## Which labs should I take?
 
 | Goal | Recommended order | What you should be able to show |
@@ -140,7 +152,7 @@ Next, **How the example works** explains the calculation itself. For example, [L
 
 **New terminology** expands acronyms and explains the concepts and units used in that lab’s calculation. The definitions live in [terminology.py](terminology.py) or alongside the trading model in the lesson’s `TERMS` dictionary.
 
-Choose **Visualization** in any lesson to see its saved observations as a chart, coverage grid, or listing/audit display. **Inspect visual data** reveals the values used. Some lessons offer a second view for quantities that need a different scale: the scorecard, for example, shows excess return separately from the number of usable closes.
+Choose **Read the chart** in any lab. On time series, point, tap or move the slider with the arrow keys to inspect one observation. On grouped bars, **Show** isolates one measure without changing the scale. **View** switches between related charts, such as account value and order fills. **Inspect visual data** opens the underlying table. Without JavaScript, alternate charts remain available under **Another view**.
 
 Finish with **What this result cannot establish**. For example, [Lab 44’s limit](lessons/44_earnings_reaction.html#limits) explains why a next-open gap relative to QQQ does not isolate the effect of earnings. The student edition carries the same lesson-specific limit beside results calculated from its own invented data.
 

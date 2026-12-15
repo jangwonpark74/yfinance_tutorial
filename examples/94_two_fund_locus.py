@@ -10,7 +10,9 @@ These are gross sample estimates for daily-reset weights; the points include ine
 
 Theory
 ------
-Swapping a dollar of bonds for stocks changes expected return by the same amount at every step. The variance change depends on how much of each asset you already own.
+**Move one dollar at a time.** A fixed shift from bonds to stocks always changes the portfolio
+mean by the same amount. Its effect on variance depends on how much you already hold in each
+asset and how their returns move together.
 
 With stock fraction x, \(\mu_p=x\mu_s+(1-x)\mu_b\), but \(\sigma_p^2=x^2\sigma_s^2+(1-x)^2\sigma_b^2+2x(1-x)\sigma_{sb}\). The table traces the entire two-fund set, not just its efficient branch.
 

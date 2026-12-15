@@ -11,10 +11,10 @@ A robust estimate describes central dispersion and can understate the size of ge
 
 Theory
 ------
-Would one extraordinary day change what you call a typical day? Standard deviation can move sharply
-because it squares each distance from the average. Median absolute deviation (MAD) takes the middle
-return, measures how far each day was from it, then takes the middle of those distances. The lab
-multiplies MAD by 1.4826 so its scale matches standard deviation for normally distributed returns.
+**Find a typical distance from the middle.** First find the median return. Take each return’s
+absolute distance from that median, then find the median of those distances. Multiplying this
+median absolute deviation (MAD) by 1.4826 puts it on the standard deviation scale for a normal
+distribution.
 
 This measure is designed to resist an outlier, not to measure its damage. If most returns are
 exactly zero, MAD can be zero even when one investor suffered a crash. Read the worst loss alongside

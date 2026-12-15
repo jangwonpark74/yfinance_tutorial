@@ -849,7 +849,7 @@ QUANT_VIEWS = {
         "The bars use identical dates but each model defines its own states. Use the table to check denominators.",
     ),
     89: (
-        "bars",
+        "events",
         "Study non-overlapping selloff events",
         "Event",
         ("Forward %",),
@@ -899,7 +899,7 @@ QUANT_VIEWS = {
         "returns.",
     ),
     95: (
-        "bars",
+        "lines",
         "Measure trading against drifted holdings",
         "Date",
         ("Drift-aware traded %", "Target-change proxy %"),

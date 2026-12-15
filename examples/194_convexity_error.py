@@ -10,7 +10,9 @@ Fixed cash flows give positive convexity here. Callable bonds can respond differ
 
 Theory
 ------
-Duration draws a tangent to a curved price–yield relation. Convexity adds half the second derivative times the squared move. Define error as estimated price less exact price so a negative number is an underestimate.
+**Check the estimate against a repriced bond.** Duration uses the slope of the price curve at
+the starting yield. Convexity adjusts for the curve’s bend. Subtract the fully repriced value
+from each estimate. A negative error means the estimate was too low.
 
 With decimal yield shock h, modified duration D and convexity C, the estimated price change is \(\Delta P \approx P(-Dh+Ch^2/2)\). The first term flips sign when the shock reverses; the second does not.
 

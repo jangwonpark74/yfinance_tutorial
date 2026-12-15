@@ -12,10 +12,9 @@ A contract can have stale or missing quotes. Its midpoint is not an execution pr
 
 Theory
 ------
-Would you pay the same price in these two markets? With a $1 bid and $3 ask, the midpoint is $2.
-With a $1.90 bid and $2.10 ask, it is also $2. But an immediate buyer looking at the displayed
-offers sees $3 in the first market and $2.10 in the second. The midpoint is a reference, not a
-promised fill.
+**Inspect both sides of the quote.** A $1 bid and $3 ask have the same $2 midpoint as a $1.90
+bid and $2.10 ask. An immediate buyer sees an offer of $3 in the first market and $2.10 in the
+second. The midpoint alone conceals that difference.
 
 Implied volatility (IV) works backward: what level of price variability would make a pricing model
 reproduce an option premium? Checking the bid and ask doesn't independently verify the provider's
@@ -37,7 +36,9 @@ I_{\mathrm{call}}=\max(S-K,0),\qquad
 
 Pairing the same option quote with a stale $104 spot instead suggests $9 of
 intrinsic value, an apparent $3 shortfall at the ask. The check withholds that
-diagnostic because the two marks are not synchronized. For comparison, a
+diagnostic because the two marks are not synchronized.
+
+For comparison, a
 synchronized $4 ask is flagged as $1 below intrinsic, which warrants checking
 the quote, exercise terms and timestamps, not calling the difference a tradable
 profit. Underlying execution, fees, quote depth and access are not modeled.

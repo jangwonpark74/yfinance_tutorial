@@ -11,12 +11,9 @@ These are binary research states, not order fills. False breakouts and execution
 
 Theory
 ------
-Ask someone whether they own the fund, not just where it closed today. A close above the previous
-20-close high tells this rule to get in. A close below the previous 10-close low tells it to get
-out. Between those levels it does nothing: an investor who was in stays in, and one who was out
-stays out. That memory is the difference between a position and a one-day signal. The held column
-applies the earlier decision on the lesson's delayed trade schedule; a new signal can't earn a move
-that already happened.
+**Carry the last decision forward.** Enter after a close above the previous 20-close high.
+Exit after a close below the previous 10-close low. Between the two boundaries, keep the
+previous position. Apply the execution delay before assigning that position to a return.
 
 The one-shot control holds only when the delayed date had an entry-channel break,
 not on later carry days. It uses the same delay, so any difference is due to memory,

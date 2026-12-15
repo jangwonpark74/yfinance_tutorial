@@ -10,7 +10,9 @@ These are reverse-optimized premia under a model, not observed equilibrium retur
 
 Theory
 ------
-An optimizer usually starts with returns and produces weights. Reverse optimization asks what rewards would compensate investors for the incremental risk of the weights they already hold. A volatile asset can have a small implied premium if it moves against the policy.
+**Work backward from the policy weights.** Reverse optimization asks how much extra return
+each asset would need to justify the risk it adds to the current portfolio. A volatile asset
+that offsets other holdings can require only a small premium.
 
 With cash as the funding asset the first-order condition gives \(\pi=A\Sigma w\). The units are annual decimal excess return. These numbers are one coherent prior for the reference policy; an investor can disagree about the policy or the risk aversion.
 

@@ -12,10 +12,9 @@ Target distance is not an expected return or a probability. A changing summary m
 
 Theory
 ------
-A target is measured from today's price. If a share trades at $100, a $120 target sits 20% above it.
-If the share then reaches $120, that gap vanishes even if no analyst changes an estimate. The low,
-median, mean and high describe the targets on file. They are neither odds of reaching those prices
-nor estimates of return including dividends.
+**Use one reference price for every target.** Divide each target by the quoted price and
+subtract one. A $120 target stands 20% above a $100 quote. At a $120 quote, the distance falls
+to zero. The calculation leaves out dividends and assigns no probability to the target.
 
 The mean and median can be in either order, but both must lie inside the reported low and high for
 the same snapshot. Reject contradictions rather than swapping labels. If one bound is missing, still
@@ -25,6 +24,7 @@ For two snapshots, use a price-first bridge. Hold the old target fixed and move
 the price to its new level: the difference in distance is the quote effect.
 Then change the target at the new price: that is the target-summary effect.
 The two components add to the total distance change, in percentage points.
+
 Order matters for attributing the interaction, so state the convention.
 In the fictional median example, $120 on $100 becomes $126 on $110:
 a higher target, but distance falls from 20% to about 14.55%. The quote

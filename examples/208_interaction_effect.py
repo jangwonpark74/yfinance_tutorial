@@ -10,7 +10,10 @@ Interaction depends on the attribution convention. It does not represent an addi
 
 Theory
 ------
-Selection at policy weights prices the substitution on the original capital. Interaction prices it on the incremental overweight or underweight. Underweighting a poor substitute contributes positively even though its selection contribution is negative.
+**Measure the effect of the extra capital.** Multiply the difference in weights by the
+difference in fund returns within each asset class. A negative weight difference times a
+negative return difference gives a positive interaction. The manager held less of the weaker
+fund.
 
 A 10-point underweight paired with a −3 point within-bucket miss contributes +0.30 points of interaction: the manager exposed less capital to the miss.
 """

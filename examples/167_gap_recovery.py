@@ -11,10 +11,9 @@ A price-only gap may reflect a dividend. This rule buys the next session, not th
 
 Theory
 ------
-A recovery need not get the investor back to yesterday's price. After a $100 close, a $96 open
-leaves a $4 gap. A $98 close recovers $2, half the gap, so it meets the recovery test despite still
-being $2 below the previous close. The rule first requires an opening drop of at least 1%, then
-checks how much of it was recovered.
+**Test the gap and the recovery separately.** First require an opening price at least 1% below
+the previous close. Then find the midpoint between those prices. A finish at or above the
+midpoint recovers at least half the gap, even if the share remains below yesterday’s close.
 
 The rebound used to recognize the pattern is not the strategy's profit. The closing price first
 tells the rule that the recovery happened; its earliest possible purchase is in the following
@@ -30,7 +29,9 @@ gap and recovery rather than rounding them to pass the rule.
 **Worked case: a 2% price gap need not be a 2% economic loss.** The prior
 close is $100, the next open $98 and the next close $99. The price-only
 rule enters in both cases. Without a dividend, a previous holder is down
-$2 per share at the open. With a $2 cash dividend, an entitled holder has
+$2 per share at the open.
+
+With a $2 cash dividend, an entitled holder has
 $98 of stock and a $2 receivable, so the combined opening value is still
 $100 before tax or other adjustments. This is an accounting comparison,
 not proof the dividend caused the entire price change.

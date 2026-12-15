@@ -12,26 +12,31 @@ A margin bridge is descriptive. Different business mixes and accounting policies
 
 Theory
 ------
-Follow one sales dollar down the income statement. If $100 of sales leaves $40 after the cost of
-goods sold and $25 in operating income, the gross margin is 40% and the operating margin is 25%. The
-business used another 15 cents per sales dollar between those two lines. That difference is 15
-percentage points; it is not a 15% fall in profit. Interest and income tax come later, so they do
-not explain this gap.
+**Express both profits per dollar of sales.** Suppose $100 of sales leaves $40 in gross profit
+and $25 in operating income. Dividing each amount by sales gives margins of 40% and 25%. The
+15 percentage point gap represents 15 cents per sales dollar. Interest and income tax come
+later.
 
 To explain the dollar change between two fiscal years, first change sales
 while holding the previous operating margin constant. Then apply the margin
-change to the new sales base. For sales \(S\), operating margin \(m\), and
+change to the new sales base.
+
+For sales \(S\), operating margin \(m\), and
 operating income \(O\), subscripts 0 and 1 denote the prior and current year:
 \[
 O_1-O_0=(S_1-S_0)m_0+S_1(m_1-m_0).
 \] At $100 billion in sales and 25% margin, a move
 to $120 billion and 20% margin adds $5 billion from higher sales and loses
-$6 billion from lower margin, for a $1 billion decline. This is a sales-first
+$6 billion from lower margin, for a $1 billion decline.
+
+This is a sales-first
 accounting bridge, not an estimate of unit volume or a causal claim. Reversing
 the order would assign $4 billion to higher sales and negative $5 billion to
 lower margin, with the same total change. Pair only
 the same fiscal month and day one year earlier; a missing year or date change
-does not create a two-year “annual” bridge. When revenue is missing or
+does not create a two-year “annual” bridge.
+
+When revenue is missing or
 nonpositive, report the difference of the two finite operating-income lines if
 available, but leave the sales and margin effects blank. A missing bridge does
 not make a reported profit change zero or unknown.

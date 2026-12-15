@@ -12,11 +12,9 @@ These are KRW price levels for two known listings, not USD returns. Suffixes and
 
 Theory
 ------
-A Korean stock price is won per share of a particular listing on a particular trading day. Keep the
-whole symbol, including leading zeros and the exchange suffix; a company name alone doesn't identify
-that price. A fund trading at fewer won per unit isn't necessarily cheaper: splitting every unit in
-two would halve the price without changing anyone's investment. Compare changes in the same listing
-over time, not the sticker prices of different units.
+**Keep the listing code intact.** Store the full symbol as text, including its leading zeros
+and exchange suffix. A closing price belongs to one listing on one trading date. Compare that
+listing with its own earlier prices to measure the change in won per share.
 
 Require one price row per real session date and one column per exact symbol before reshaping.
 Otherwise the long table could give two closes for one listing on one date. Do not resolve a
@@ -26,10 +24,13 @@ The optional synthetic case turns the long table into a close-of-session
 position report. On the requested date, two shares with a valid 100,000 KRW
 close contribute 200,000 KRW. The fund has no usable close that day. Its three
 units have a last observed mark of 40,000 KRW each from the prior session.
+
 A mixed-date reference adds to 320,000 KRW, but the same-session portfolio
 value is unknown, not 200,000 KRW or 320,000 KRW. Report quote dates and
 coverage alongside the reference, and never take a later close to repair an
-earlier report. The position input must have one quantity per listing. If a book
+earlier report.
+
+The position input must have one quantity per listing. If a book
 keeps several lots, reconcile their quantities upstream and pass the total for that
 listing; a duplicated row may be a copying error, not another lot. Count only
 nonzero positions in the valuation coverage. Zero units contribute zero even
@@ -39,7 +40,6 @@ whether it was executable.
 
 Run `uv run --offline --no-sync python examples/11_korean_listings.py --mark-case`
 and reconcile the known subtotal, strict total and mixed-date reference.
-
 """
 
 import sys

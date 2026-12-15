@@ -12,11 +12,12 @@ An absent quote may mean a holiday or a provider gap. Equal local date labels do
 
 Theory
 ------
-Imagine making a decision just as the Korean market closes. The US closing price printed beside the
-same date hasn't happened yet. A row shared by the two markets isn't necessarily information you
-could have used together. If only one market has a price, the other might have been closed or its
-price might be missing. Copying its previous close into the blank invents a flat return and can
-distort both measured risk and which market appears to move first.
+**Separate a shared date from a shared decision time.** Keep the dates from both exchanges,
+including dates with a quote on just one side. A blank may mean a holiday or a missing
+observation. Carrying the last price forward would create an artificial zero return.
+
+At the Seoul close, check the timestamp of the latest available US price. New York’s close for
+that same calendar date is still ahead.
 
 Require unique, real dates in YYYY-MM-DD format before counting coverage.
 Duplicate rows can otherwise count the same date twice, and invalid dates
@@ -33,6 +34,7 @@ of the available prior close of 101. At the February 5 decision, yesterday's
 112 has already closed, but this fictional feed delivers it one minute after
 the decision. Joining on the close timestamp leaks 112 anyway; joining on the
 record's first usable timestamp still returns 101 and shows its age since close.
+
 Next day the decision can use 112. UTC timestamps, availability and prices are
 fictional, and no correction or replacement of an earlier observation occurs
 in this tape. The lab's downloaded daily bars cannot supply these arrival times.
@@ -43,10 +45,14 @@ The separate synthetic revision case distinguishes when a close occurred from
 when each version of it became usable. Choose the most recent close among rows
 visible by the cutoff, then the latest visible version of that close. At the
 February 5 Korean decision, a late correction makes 99 the last arrival, but it
-revises an older close. The newer February 4 close remains 112 at that decision;
+revises an older close.
+
+The newer February 4 close remains 112 at that decision;
 its own correction to 110 is available only after the cutoff. Replaying February 4
 from the fully corrected archive would also replace the 101 actually known then
-with 99. The toy feed has no later closes or retractions. In a production tape,
+with 99.
+
+The toy feed has no later closes or retractions. In a production tape,
 keep original versions and availability timestamps rather than overwriting them.
 A malformed correction that first becomes usable after every requested
 decision must not block the earlier replay. Check arrival times first, then

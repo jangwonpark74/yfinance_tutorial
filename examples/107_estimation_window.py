@@ -10,7 +10,9 @@ Window sensitivity is not a contest to select the better window after looking at
 
 Theory
 ------
-Two analysts can have the same information cutoff but choose different lookbacks. A shorter lookback reacts more to recent moves and discards older observations. A longer one has more data but may mix regimes.
+**Change only the starting date.** End both estimation windows on the same day. The shorter
+window gives recent events more influence. The longer one includes more observations, some of
+which may come from quite different market conditions.
 
 Hold the ETF universe, objective and weight grid fixed. The only intentional change is the set of returns used to estimate mean and covariance. Read both the first and last fit dates before interpreting a large change in capital weights.
 

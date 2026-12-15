@@ -11,15 +11,15 @@ This gap describes observed variability; it is not a separate cost to subtract f
 
 Theory
 ------
-After a 10% gain and a 10% loss, $100 has become $99. The arithmetic average of the two daily
-returns is zero. But a constant rate that actually took $100 to $99 over two days would have to be
-negative: \(\sqrt{0.99}-1\), about −0.50% a day. That constant rate is the geometric average. The
-gap between the two averages is a consequence of applying gains and losses to changing amounts of
-money. No fee was deducted.
+**Find the daily rate that reproduces the balance.** A 10% gain and a 10% loss average zero,
+yet they reduce $100 to $99. The constant daily rate that produces the same result is
+\(\sqrt{0.99}-1\), about −0.50%. This geometric mean reflects compounding even when fees are
+zero.
 
 For small fluctuations around the arithmetic mean a, expand \(\log(1+r)\) around a.
 The linear term averages to zero and the quadratic term lowers mean log growth by
 \(\frac{v}{2(1+a)^2}\), with v the mean squared deviation over the observed path (ddof=0).
+
 Transforming back to simple returns gives an approximate daily gap \(\frac{v}{2(1+a)}\),
 close to \(\frac v2\) when a is near zero. For +50% and −50%, the exact gap is about
 1,339.75 bp, versus 1,250 bp from the approximation. Use the exact gap for observed

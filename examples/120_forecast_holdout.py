@@ -11,10 +11,9 @@ This prediction uses a prior close to forecast a later return. It does not model
 
 Theory
 ------
-Before giving a forecasting model credit, ask what it beat. Here a simple rival predicts the average
-return seen in training and keeps using it on later days. Both forecasts face the same later
-outcomes. Square their errors so large misses count more, add them up, then calculate one minus the
-model total divided by the rival total. This is relative \(R^2\).
+**Score the model against a forecast you could have made.** Freeze the training mean and use
+it as the benchmark on every later date. Sum the squared errors for each forecast. Divide the
+model total by the benchmark total and subtract the ratio from one to obtain relative \(R^2\).
 
 If the model scores 12 units of squared error and the rival scores 10, relative skill is −0.20: the
 model made 20% more squared error. A negative result is useful evidence. Letting the rival know the
@@ -22,7 +21,9 @@ later average would change the question.
 
 For comparison, the hindsight column computes the usual centered \(R^2\) denominator
 from each split’s realized mean. It is a valid descriptive normalization, not a
-forecast benchmark when that mean is unknown at prediction time. If every test
+forecast benchmark when that mean is unknown at prediction time.
+
+If every test
 return is the same, this denominator is zero and its score is blank, while the
 frozen-mean comparison can still be defined if the frozen mean differs from that
 constant outcome. Inspect the fit cutoff and outcome
@@ -33,7 +34,9 @@ In the optional fictional case, the first three outcomes are all zero. Their
 predictor values are 0, 1 and 2; on the fourth session the predictor is 10 and
 its outcome is 100 bp. The forecast fitted before the last outcome is known
 is zero, so the actual-minus-forecast error is 100 bp. If you wrongly refit
-using that outcome, the fitted residual shrinks to about 2.39 bp. The extreme
+using that outcome, the fitted residual shrinks to about 2.39 bp.
+
+The extreme
 predictor has leverage \(h_{ii}=245/251\): the outcome can pull the fit toward
 itself. For this full-rank ordinary least-squares fit, the error from deleting
 that row is \(e_i/(1-h_{ii})\), again 100 bp. This equals the chronological

@@ -73,10 +73,10 @@
 .cap-id {
   display: block;
   color: var(--accent);
-  font: 700 .73rem/1.35 ui-monospace, monospace;
+  font: 600 var(--label)/1.45 var(--mono);
   letter-spacing: .04em;
 }
-.cap-outcome { margin: .45rem 0 .2rem .6rem; color: var(--muted); font-size: .91rem }
+.cap-outcome { margin: .45rem 0 .2rem .6rem; color: var(--muted); font-size: var(--ui) }
 .cap-leaf {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -89,7 +89,7 @@
   overflow-wrap: anywhere;
 }
 .cap-leaf .cap-id { margin-top: .21rem }
-.cap-leaf code, .cap-leaf small { display: block; color: var(--muted); font-size: .81rem }
+.cap-leaf code, .cap-leaf small { display: block; color: var(--muted); font-size: var(--small) }
 .cap-leaf:hover strong { text-decoration: underline }
 @media (max-width: 560px) {
   .cap-tree summary { grid-template-columns: minmax(0, 1fr); }

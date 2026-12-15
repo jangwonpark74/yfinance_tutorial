@@ -11,11 +11,10 @@ Run --pin-case to trace the separate stock position that can remain after assign
 
 Theory
 ------
-Think of an iron condor as getting paid upfront for accepting losses outside a middle price range,
-with another option on each side to limit the damage. If the share finishes between the two strikes
-you sold, none of the options pays at expiry and you keep the opening credit after fees. Far below
-that range the put pair loses the distance between its strikes; far above it the call pair loses the
-distance between its strikes.
+**Read the payoff one region at a time.** Between the two short strikes, all four options
+expire without a payout and the seller keeps the net credit. Below the outer put strike, the
+put spread costs its full width per share. Above the outer call strike, the call spread costs
+its full width.
 
 There is only one price at expiry. It can't finish both below the left wing and above the right
 wing. For the largest modeled loss per share, use the wider wing and subtract the net credit, not
@@ -30,7 +29,9 @@ and wing widths \(W_P,W_C\), expiry P/L in dollars is
 100\left[c-\min\{\max(K_P-S,0),W_P\}-\min\{\max(S-K_C,0),W_C\}\right].
 \]
 A wing narrower than the credit can never create a loss at expiry. In the fictional wing case,
-keep the $3 put wing and $2 call wing fixed. At a $2.00 net credit all settlements at or above
+keep the $3 put wing and $2 call wing fixed.
+
+At a $2.00 net credit all settlements at or above
 the long call break even; there is no unique upper crossing. At a $2.40 credit the call side is
 always profitable and the far upper tail still gains $40, while the far lower tail loses $60.
 Only the lower zero at $95.60 remains. These are hypothetical package credits, not quotes or
@@ -39,7 +40,9 @@ executable opportunities. The default chain exercise still requires two distinct
 In the separate pin-risk case, keep the worksheet strikes at $95/$98
 for the puts and $102/$104 for the calls, with a $112.40 net entry credit.
 At a $98 regular-session reference close the intact payoff is +$112.40.
-An after-hours print of $96.50 does not determine assignment. If the
+An after-hours print of $96.50 does not determine assignment.
+
+If the
 short $98 put is assigned and the $95 long put and both calls expire,
 the account must buy 100 shares at $98 with no remaining put protection.
 In the other assumed branch there is no assignment, so no shares remain.

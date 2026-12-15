@@ -11,10 +11,10 @@ Searching three thresholds still creates selection risk even when the test year 
 
 Theory
 ------
-Making a forecast and deciding when to act on it are separate jobs. Train the model on the earliest
-dates. Then try different entry thresholds on a later validation account using the actual simulated
-fees, whole shares and unfilled orders. Pick the threshold there, before inspecting the evaluation
-period, and leave it fixed. A threshold may win simply because it avoided one costly trade.
+**Select the threshold in a separate period.** Train the model on the earliest dates. Compare
+candidate thresholds on later validation dates using whole shares, fees and the opening limit.
+Freeze the chosen threshold before evaluating it. Even a single avoided loss can affect which
+threshold wins.
 
 Read the score as distance from that chosen threshold: +0.02 means the estimated probability is two
 percentage points above it. It does not mean the expected return is 2%.
@@ -28,7 +28,9 @@ fees and \(g\) is the selected gate.
 In the fictional audit the three thresholds accept three, two and one validation
 signals, respectively. Every validation open is above the limit, so no orders
 fill and all three books end at $10,000. The rule selects 48% by candidate order
-alone. Only after selection, a separate fictional 50% forecast with an eligible
+alone.
+
+Only after selection, a separate fictional 50% forecast with an eligible
 open illustrates why the tie still matters: 48% would enter, while 52% and 56%
 would not. The holdout example does not choose the gate or provide evidence of
 profitability. Report fill counts along with equity when evaluating a threshold.

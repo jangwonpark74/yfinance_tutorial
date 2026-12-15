@@ -12,11 +12,12 @@ A ranked search hit is not proof of identity, liquidity, market-data coverage or
 
 Theory
 ------
-Finding the right company is only the first step to finding a price. The same business can have
-listings on different exchanges, quoted in different currencies or representing different numbers of
-underlying shares. An EQUITY label tells you that a result is stock, not that it is the listing you
-want. Check the symbol and exchange before attaching a price to the company's earnings. A high
-search rank is no substitute for that match.
+**Match the security before using its price.** Start with the symbol, exchange and security
+type. An EQUITY result narrows the search, but the same business can have several listings,
+currencies and share classes.
+
+Before comparing price with earnings per share, confirm how many underlying shares each quoted
+unit represents. Search rank alone cannot establish that match.
 """
 
 import lab

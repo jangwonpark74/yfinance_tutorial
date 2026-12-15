@@ -11,10 +11,10 @@ The unconstrained solution can short or lever; it is a comparison, not a suggest
 
 Theory
 ------
-Which stock–bond mix gave the smallest swings in this sample? A bond can help even if its own price
-moves around, because what matters is how it moves with stocks. Call the stock weight w; the rest
-goes into bonds. Their separate variances are a and b, and c measures how their returns move
-together. The variance of the mix is \(w^2a+(1-w)^2b+2w(1-w)c\).
+**Write risk as a function of the stock weight.** Let w be the stock weight and put the
+remaining fraction in bonds. Write a and b for their respective variances and c for their
+covariance. Portfolio variance is \(w^2a+(1-w)^2b+2w(1-w)c\). The final term captures how the
+two holdings move together.
 
 At the bottom of that curve, shifting a little money either way no longer reduces variance. The
 unconstrained stock weight there is \(w=\frac{b-c}{a+b-2c}\). The denominator measures variation in
@@ -26,7 +26,9 @@ Use the same labeled asset order for the weights and the covariance matrix; othe
 can be correct while the reported risk is wrong. A common change of return units rescales every
 covariance but cannot change the optimal weights. Test curvature relative to the covariance scale,
 not against a fixed cutoff in the original units. Reject an invalid covariance rather than calling a
-materially negative quadratic form zero risk. With two fully invested assets and a 70% cap on each,
+materially negative quadratic form zero risk.
+
+With two fully invested assets and a 70% cap on each,
 the feasible stock weight is 30% to 70%. A floor at 30% stock therefore means the bond cap is
 binding. Compare the constrained volatility with the long-only minimum under identical inputs. A cap
 can raise that in-sample minimum or leave it unchanged; it cannot improve this particular objective

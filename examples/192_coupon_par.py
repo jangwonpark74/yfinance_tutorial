@@ -10,7 +10,9 @@ These are model prices immediately after a coupon date. Real Treasury coupon con
 
 Theory
 ------
-A coupon bond is two promises: interest along the way and principal at maturity. Price both, using the same discount convention. If the annual coupon rate equals the annual discount rate, the combined price equals par.
+**Value the coupons and principal separately.** Discount each coupon to today, then add the
+discounted principal due at maturity. When the annual coupon rate equals the annual discount
+rate under this convention, the payments together are worth exactly the face value.
 
 At a 4% yield a ten-year $4 coupon bond with $100 redemption is worth $100. A move to 5% does not reduce any promised payment; it reduces what a buyer pays for those payments today.
 """

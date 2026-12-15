@@ -12,9 +12,9 @@ The close-to-open leg is an overnight return only if the two bars are consecutiv
 
 Theory
 ------
-Who owned the share when the price moved? If a dollar invested at yesterday's close gains 10%
-overnight, it's worth $1.10 at the open. A 10% drop during the session then leaves
-\(1.10\times0.90=0.99\) dollars. Someone buying at the open experienced only the drop.
+**Carry the opening balance into the day.** A dollar that gains 10% overnight is worth $1.10
+at the open. A 10% decline then costs 11 cents, leaving \(1.10\times0.90=0.99\). An investor
+who buys at the open experiences only the decline.
 
 Multiply the overnight factor \(\frac O{C_{t-1}}\) by the session factor \(\frac{C_t}O\). Today's
 open appears once above and once below the line and cancels, leaving today's close divided by the
@@ -23,6 +23,7 @@ prior close. This reconciles price changes; it does not include cash dividends.
 The optional example uses fictional calendar labels. The same Tuesday close at $100
 and Thursday open at $105 give a 5% move across two calendar days. If Wednesday was
 closed, these are consecutive scheduled sessions and the overnight gap is 5%.
+
 If Wednesday was a session whose bar is missing, keep the observed 5% multi-session
 bridge but withhold a Thursday overnight return. The Thursday open-to-close return
 still uses only Thursday prices. Supply a complete schedule from an independent source;
@@ -31,7 +32,9 @@ the bars themselves cannot distinguish these calendars.
 In the separate synthetic stop-order replay, hold 100 shares bought at the prior
 $100 close. A $98 sell stop implies a $200 loss only if all shares fill at $98;
 that is not a loss cap. The $95 opening trade triggers both orders and marks
-the position down $500, but is not a fill. The first subsequent bid is $94.80
+the position down $500, but is not a fill.
+
+The first subsequent bid is $94.80
 for 150 shares. The stop-market fills 100 shares there for a $520 realized loss.
 The stop-limit will not sell below its $97 limit. No later bid in this replay
 meets that floor, so it retains 100 shares and has a $600 unrealized loss at

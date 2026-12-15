@@ -11,10 +11,10 @@ This empirical residual buffer has no guaranteed coverage under dependent, shift
 
 Theory
 ------
-How much room should you allow for a return forecast being too optimistic? Fit ridge on early dates,
-then compare its forecasts with actual returns on different, later training dates. Forecast minus
-actual is the amount of overprediction. Take a high percentile of those errors as a cushion; if it
-is negative, use zero instead. The cushion can lower a forecast but never raise it.
+**Measure past overprediction on separate dates.** Fit ridge regression on early observations.
+On later training dates, subtract each actual return from its forecast. Use a high percentile
+of these errors as a buffer and set any negative buffer to zero. Subtracting it can only lower
+the forecast or leave it unchanged.
 
 A +15 basis-point forecast with a 50 basis-point cushion becomes −35 before allowing for fees and
 the position cap. One cushion is shared across dates, so it may be too small when the market becomes

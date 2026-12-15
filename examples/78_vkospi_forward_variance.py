@@ -11,11 +11,10 @@ An ex-post implied-minus-realized variance gap is neither a directly tradable pr
 
 Theory
 ------
-What did Korean option prices imply about the size of future swings, and how much did the KOSPI 200
-actually move afterward? Start at the date of the VKOSPI quote. The quote expresses volatility as an
-annual percentage. Squaring the quoted number gives annual variance in squared percentage points.
-Compare it with subsequent realized variance for the same underlying and horizon, not with the level
-of the KOSPI Composite or with volatility in different units.
+**Compare variance in matching units.** Square the annual percentage quoted by VKOSPI to get
+implied variance in squared percentage points. Use the subsequent KOSPI 200 returns over the
+same 30-day horizon to estimate realized variance. The broader KOSPI Composite covers a
+different set of stocks.
 
 For the 30 calendar days after the quote, square and add each close-to-close log return expressed in
 percent, then put the sum on a yearly scale:
@@ -29,7 +28,9 @@ The student tape contains separate `session` and `observation` rows. A
 scheduled session still exists if both price sources omit it. The fictional
 calendar excludes June 6; the intact 30-day path has 21 returns, including
 a jump from 100 to 110 and a reversal to 100. Deleting the June 4 close
-can hide both moves if you difference only observed rows. Reindexing to
+can hide both moves if you difference only observed rows.
+
+Reindexing to
 the supplied calendar preserves the gap and withholds realized variance
 rather than treating it as zero. An exact expiry that falls on a scheduled closure
 is a design exclusion, not a missing quote. If the date is a session but no close

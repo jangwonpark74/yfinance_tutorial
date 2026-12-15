@@ -11,11 +11,9 @@ An efficient historical path is not evidence that the trend will continue.
 
 Theory
 ------
-Compare how far a walker ended from home with how far they walked in all. Here each step is a daily
-log price change: add the signed steps for the net move, take its absolute size, and divide by the
-sum of the absolute step sizes. An uninterrupted fall scores one just like an uninterrupted rise.
-Equal steps out and back score zero however large the swings were. Use the signed move for
-direction. If the price never changed, there was no distance to divide by, so efficiency is
+**Divide net movement by total movement.** Add the signed daily log returns and take the
+absolute value. Divide by the sum of their absolute values. A complete round trip scores zero
+if prices moved. A perfectly flat series has no movement to divide by, so leave its score
 undefined.
 
 Write U for the sum of positive log moves and D for the absolute sum of negative

@@ -10,7 +10,9 @@ These are changes between observed marks, not bond returns or proof that every e
 
 Theory
 ------
-A yield is an annual rate quoted in percent. Subtract levels to measure a rate move; do not divide one quote by another. One percentage point contains 100 basis points. A higher yield discounts the same future dollars more heavily.
+**Subtract yields in the same units.** The quotes are annual percentages. Subtract the earlier
+quote from the later one, then multiply by 100 to convert percentage points to basis points. A
+higher discount rate reduces the present value of the same future payment.
 
 A move from 4.00% to 4.10% is +10 bp. The relative change in the quoted number is +2.5%, but neither figure measures the return from owning a bond.
 """

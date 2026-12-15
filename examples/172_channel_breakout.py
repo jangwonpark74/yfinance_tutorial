@@ -11,10 +11,9 @@ This is a one-session breakout test, not the original multi-day Turtle system. A
 
 Theory
 ------
-Draw the ceiling before today's trading: it is the highest high in the previous 20 sessions. The
-rule asks whether today's close finished strictly above that ceiling. A brief trade above it isn't
-enough if the price falls back by the close. Including today's high in the ceiling would make the
-test impossible on a valid bar, because today's close can't be above today's high.
+**Exclude today from the breakout level.** Take the highest high of the preceding 20 sessions.
+Today’s close must strictly exceed it. Including today’s high would make the condition
+impossible because a valid close cannot exceed its own session high.
 
 Only the close confirms the signal. The test is whether strength continues from the next open to the
 next close, not whether a buyer could have captured the breakout that first drew attention to it.

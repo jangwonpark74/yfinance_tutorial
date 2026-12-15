@@ -10,7 +10,9 @@ This is the nondominated boundary of a finite grid under historical estimates, n
 
 Theory
 ------
-A portfolio is dominated if another feasible portfolio offers at least as much expected return with no more volatility, with one strict improvement. A higher-return portfolio is not automatically better: it may require taking more risk.
+**Eliminate dominated portfolios.** Look for another feasible mix with at least as much
+estimated return and no more volatility. If it improves either measure strictly, it dominates
+the original mix. Remove those dominated points to reveal the frontier.
 
 Read the frontier from its minimum-risk end toward its maximum-mean end. A mix returning 6% at 10% volatility dominates one returning 5% at 10%; it need not dominate one returning 5% at 8%. Plot volatility on a numerical horizontal axis and return on the vertical axis.
 

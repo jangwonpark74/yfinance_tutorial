@@ -11,10 +11,10 @@ Circular wrapping joins the end to the beginning. The interval assumes the windo
 
 Theory
 ------
-If a loss on Monday is often followed by another on Tuesday, shuffling single days breaks a real
-feature of the sample. The block bootstrap draws consecutive stretches of returns instead, assembles
-a new history and records its average. At the end of the original series a block wraps to the
-beginning, so even the last day can be a starting point.
+**Resample consecutive days.** Draw a block of returns, append more blocks until you have a
+new history and record its mean. Repeat to see how much those means vary. A block that reaches
+the last observation continues from the beginning, so every date can serve as a starting
+point.
 
 Longer blocks retain more of the original order but give fewer pieces to draw in each new history.
 The percentiles summarize uncertainty about the mean daily return under that resampling scheme. They

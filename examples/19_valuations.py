@@ -13,10 +13,9 @@ Quarter-end labels are not publication timestamps. A table retrieved today is no
 
 Theory
 ------
-What would you pay for one dollar of annual earnings? At a share price of $120 and earnings per
-share (EPS) of $6 over the past year, the answer is $20: a trailing price-to-earnings ratio of 20.
-Use analysts' expected $8 instead and the forward ratio is 15. The share hasn't become cheaper to
-buy; the earnings in the comparison have changed.
+**Hold the share price fixed.** Divide a $120 price by $6 of trailing earnings per share to
+get a trailing P/E of 20. Substitute an $8 earnings forecast and the forward P/E falls to 15.
+The investor still pays $120, and the lower multiple depends on the forecast.
 
 Small positive earnings can make the ratio enormous. A loss makes the usual cheaper-versus-dearer
 ranking meaningless. Compare positive earnings measured on the same basis and check when the
@@ -26,7 +25,9 @@ Run python examples/19_valuations.py --multiple-case. Keep the earnings horizon 
 basis fixed in this invented comparison. A price change from 120 to 132 USD alone
 would lift P/E from 20× to 22×. Increasing EPS from 6 to 8 USD alone would lower
 P/E to 15×. Together the new multiple is 16.5×: the price rose 10% but P/E fell
-17.5%. The exact change factor is the price growth factor divided by the EPS
+17.5%.
+
+The exact change factor is the price growth factor divided by the EPS
 growth factor. The two one-input revaluations do not generally add up to the combined
 change. If new EPS is zero or negative, keep the observed price move but withhold
 the new multiple and its change; do not rank the firm on that basis.
@@ -34,7 +35,9 @@ the new multiple and its change; do not rank the firm on that basis.
 In the separate --fiscal-roll-case, a fictional label selects the earliest fiscal
 year whose annual report has not yet arrived. The label moves from December 2030
 to December 2031. Its P/E drops from 20× to 12.5× even though the multiple for
-December 2031 was 12.5× at both observations. Update price first, then substitute
+December 2031 was 12.5× at both observations.
+
+Update price first, then substitute
 the new fiscal end using only its earlier known forecast, then apply the later
 forecast revision. The three changes are +2.00×, −8.25× and −1.25×. This ordered
 bridge is withheld if the overlapping earlier forecast was not available. This

@@ -10,7 +10,10 @@ This is one hypothetical year per quote, not one year of subsequently observed b
 
 Theory
 ------
-Holding return includes both cash paid and the change in the ex-coupon price. Holding yield constant makes the one-period total return equal that yield under this flat-rate convention. Coupon divided by price alone omits pull to par.
+**Include the coupon and the price change.** Add the coupon to the bond’s value just after
+payment, then compare that total with the purchase price. With an unchanged flat yield, the
+one-year return equals that yield. The coupon alone misses the price movement toward face
+value.
 
 A one-year bond paying a $10 coupon and $100 principal costs $104 at a yield of about 5.77%. At maturity the investor collects $10 but loses $4 on redemption relative to the purchase price. The $6 net gain on $104, not the coupon alone, is the holding return.
 """

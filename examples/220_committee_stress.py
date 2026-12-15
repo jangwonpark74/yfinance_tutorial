@@ -10,7 +10,9 @@ This is one simultaneous deterministic scenario, not a VaR percentile, an actuar
 
 Theory
 ------
-Stress both sides of the balance sheet before issuing a verdict. A Treasury ETF rally can cushion an equity selloff while falling discount rates raise the value of what is owed. Report the dollar deficit and its assumptions; a pass means only that this particular scenario is funded.
+**Apply the shocks to both sides of the account.** Revalue stocks and Treasuries under their
+assumed returns. Then discount both promised payments at the lower rates. Compare the new
+totals in dollars. A positive surplus shows that the fund covers this particular scenario.
 
 Let E and B be the marked equity and bond sleeves. The stress uses \(A_s=0.80E+1.05B\) and \(L_s=40/(1+y_5-0.005)^5+80/(1+y_{10}-0.005)^{10}\), with yields in decimal units. The full-coverage cash call is \(\max(0,L_s-A_s)\).
 

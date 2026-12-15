@@ -2,6 +2,7 @@
 
 import ast
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -21,9 +22,11 @@ import pandas as pd
 from lab_ids import new_id
 from practice_data import PROVIDER, SCENARIO, practice_frame
 from test_course import ROOT, Links
+from test_mpt_walkthrough import VisiblePython
 
 from curriculum import STAGES, TRACKS, learning_order
 from essential_guides import GUIDES
+from examples import equity_input, quant_input, trade_replay
 from student_edition import build, capstone, verify
 
 
@@ -159,6 +162,7 @@ class StudentEdition(unittest.TestCase):
             "assets/guide.css",
             "assets/guide.js",
             "assets/lab.js",
+            "assets/reading.js",
             "assets/capability-graph.css",
             "assets/fonts/dm-sans-latin.woff2",
             "assets/fonts/stix-two-text-latin.woff2",
@@ -260,6 +264,59 @@ class StudentEdition(unittest.TestCase):
                 .split("</section>", 1)[0]
             )
             shipped = (self.unpacked / lesson).read_text()
+            article = shipped.split('id="financial-meaning"', 1)[1].split(
+                "</section>", 1
+            )[0]
+            question, example, reading = build.guide.FINANCIAL_MEANING[path.stem]
+            self.assertIn(f"{escape(question)}</h2>", article)
+            for paragraph in (example, reading):
+                self.assertIn(f"<p>{escape(paragraph)}</p>", article)
+            self.assertNotIn('class="cross-check"', article)
+            for edition in (shipped, (ROOT / lesson).read_text()):
+                contents = edition.split('class="lab-index"')[1].split("</nav>")[0]
+                anchors = re.findall(r'href="#([\w-]+)"', contents)
+                self.assertEqual(
+                    anchors[:8],
+                    [
+                        "overview",
+                        "financial-meaning",
+                        "terminology",
+                        "theory",
+                        "visual",
+                        "walkthrough",
+                        "result",
+                        "evidence",
+                    ],
+                )
+                self.assertEqual(
+                    re.findall(r'data-phase="([^"]+)"', contents),
+                    ["Understand", "Trace"]
+                    + (["Further reading"] if len(anchors) > 8 else []),
+                )
+                intro = edition.split('id="overview"')[1].split("</section>")[0]
+                self.assertIn('class="sample-panel"', intro)
+                self.assertNotIn(
+                    "?", re.sub("<[^>]+>", "", intro.split('class="sample-panel"')[0])
+                )
+                self.assertEqual(len(set(anchors)), len(anchors))
+                for anchor in anchors:
+                    self.assertEqual(edition.count(f'id="{anchor}"'), 1, path.name)
+                self.assertIn('class="page-turn"', edition)
+
+            fetch = path.read_text().split("def fetch():")[1].split("\ndef ")[0]
+            for call, helper in (
+                ("q.adjusted(", quant_input.adjusted),
+                ("tr.bars(", trade_replay.bars),
+                ("snapshot(", equity_input.snapshot),
+            ):
+                if call in fetch:
+                    for page in (shipped, (ROOT / lesson).read_text()):
+                        reader = VisiblePython()
+                        reader.feed(
+                            page.split('id="walkthrough"')[1].split("</section>")[0]
+                        )
+                        source = inspect.getsource(helper).rstrip()
+                        self.assertIn(source, "".join(reader.chunks), path.name)
             self.assertIn('<section id="theory"' + historical + "</section>", shipped)
             self.assertTrue(
                 historical.startswith("><h2>How the example works</h2>"), path.name

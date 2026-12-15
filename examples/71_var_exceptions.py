@@ -11,9 +11,9 @@ Adjacent-transition rates are descriptive, not a test of independence or loss se
 
 Theory
 ------
-Mark a breach only when today's loss is strictly greater than the loss threshold you set beforehand.
-That threshold, value at risk (VaR), comes from the preceding 126 losses. If today's loss could
-raise its own threshold, you'd be grading the forecast with the answer already in hand.
+**Set the threshold before observing the loss.** Estimate value at risk (VaR) from the
+preceding 126 losses. Record a breach only if today’s loss strictly exceeds that threshold.
+Including today in the estimate would let an unusually large loss raise its own threshold.
 
 A nominal 5% breach rate is a long-run target, not a requirement that every window contain exactly
 5%. A tiny miss and a catastrophic miss each count once. Frequency alone says nothing about the
@@ -27,7 +27,9 @@ of pairs is weak evidence, not a formal independence result.
 
 In the optional case, the prior 126 observations include seven 50% losses and 119 zero losses.
 Linear interpolation places the historical 95% threshold at 37.5%. The next loss is exactly
-50%, so it exceeds that threshold. Replacing the oldest zero with the scored loss gives eight
+50%, so it exceeds that threshold.
+
+Replacing the oldest zero with the scored loss gives eight
 50% losses and a 50% threshold; the same loss now ties its own limit. Neither window shrank,
 but only the first was available before the loss. The repeated losses are synthetic and chosen
 to make the strict equality boundary visible, not to model a plausible daily return history.

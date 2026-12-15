@@ -12,10 +12,10 @@ The starting share mark is not a purchase fill or the investor’s tax basis. P/
 
 Theory
 ------
-Picture an investor who owns the shares and wants a floor under their expiry value. Buying a put
-gives the investor the right to sell at the lower strike even if the market falls farther. To help
-pay for it, the investor sells a call and gives up gains above the higher strike. Between those two
-strikes, the shares still rise or fall dollar for dollar.
+**Identify the floor and ceiling on share value.** The purchased put gives the shareholder the
+right to sell at the lower strike. The written call helps pay for the put and caps gains above
+the higher strike. Between those strikes the position changes dollar for dollar with each
+share at expiry.
 
 That floor and ceiling describe the ending value, not profit. For profit per share, subtract the
 starting share price and the net cost of the options: put ask paid minus call bid received plus
@@ -27,14 +27,18 @@ A put can show a higher implied volatility than the call yet have a smaller doll
 Against the put-only hedge, the collar differs by the short call's bid less its
 opening fee, minus call intrinsic value at expiry. If that net credit is positive,
 both alternatives have the same P/L when settlement equals the call strike plus
-the net credit per share. Below that settlement the collar leads; above it the
+the net credit per share.
+
+Below that settlement the collar leads; above it the
 put-only hedge leads. This crossing is not either strategy's zero-P/L break-even.
 If the call bid exactly covers its fee, the strategies tie at or below the call
 strike; if the fee exceeds the bid, the collar never leads or ties.
 
 In a separate fictional case, start with 100 shares marked at $100, buy
 a $95 put and write a $105 call. The two $2 premiums offset, but opening
-fees still cost $1.30. The shares finish at $106 in both paths. If assigned
+fees still cost $1.30. The shares finish at $106 in both paths.
+
+If assigned
 before the ex-dividend date, you deliver the shares at $105 and do not
 earn the $1.20-per-share dividend. If assigned at expiry after holding
 through the ex-date, you deliver at the same $105 and keep the $120

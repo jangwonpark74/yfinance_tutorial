@@ -12,10 +12,9 @@ A zero coefficient is conditional on this penalty and the other predictors, not 
 
 Theory
 ------
-What if two indicators say much the same thing about tomorrow's session? Lasso fits a return
-forecast but charges for the sum of the absolute sizes of its weights after the inputs are put on
-comparable scales. The penalty can push a weight all the way to zero. The forecast then stops using
-that input, rather than merely giving it a smaller role.
+**Penalize the absolute size of the coefficients.** Put the predictors on comparable scales.
+Lasso balances the fit to earlier returns against the sum of the absolute coefficients. The
+penalty can shrink a coefficient to exactly zero, removing that input from the forecast.
 
 With two similar momentum indicators, one may survive and the other vanish. That does not prove the
 excluded indicator is economically irrelevant. It says this fit could do without it when estimating
@@ -25,7 +24,9 @@ Run python examples/139_sparse_entry.py --duplicate-case. On the invented traini
 two standardized predictors are identical. Splitting a positive slope between them
 leaves both the fitted values and the sum of absolute slopes unchanged, so the solution
 need not identify a unique feature. The solver in this example gives the weight to the
-first column. Both fits forecast 20 bp when the inputs agree at +1. When the inputs
+first column.
+
+Both fits forecast 20 bp when the inputs agree at +1. When the inputs
 are +1 and −1, outside the training relationship, one still forecasts 20 bp and the
 other forecasts 4 bp, on opposite sides of the same fee hurdle. No trade is filled in
 this comparison; it audits the decision and shows why a zero coefficient is not an

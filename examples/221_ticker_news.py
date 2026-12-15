@@ -11,7 +11,10 @@ Yahoo's latest-news feed is a snapshot, not a complete historical archive. A tic
 
 Theory
 ------
-A news feed is a list of articles, not a price series. The 1.8.0 ticker endpoint nests useful fields under `content`, including `pubDate` and `finance.stockTickers`. Keep both the article's claimed publication time and the instant when your own request observed it. Publishing at 21:00 UTC and collecting at 22:00 UTC does not establish that you could have traded at 21:00 UTC.
+**Keep publication and retrieval times separate.** In the lab’s yfinance 1.8.0 ticker
+response, look inside `content` for `pubDate` and `finance.stockTickers`. Record when the
+program retrieved the article too. A story stamped 21:00 UTC and collected at 22:00 UTC leaves
+its earlier availability unverified.
 
 A ticker query may return a story about several companies. Mark an article “tagged” only if its returned ticker list contains the exact instrument. If no list was supplied, say “unverified ticker”; if a supplied list excludes it, say “other ticker.” Neither the count nor its order measures investor opinion.
 """

@@ -11,10 +11,9 @@ Historical tail estimates are sensitive to the window, quantile convention and s
 
 Theory
 ------
-Imagine sorting the days from worst loss to best. Value at risk (VaR) marks where the bad end of the
-list begins. Expected shortfall (ES) asks how large the losses in that part of the list average.
-Making the very worst day twice as bad can change the average without changing the boundary. Neither
-number is a maximum possible loss.
+**Sort the observations by loss.** The 95th percentile sets the value at risk (VaR). Expected
+shortfall (ES) averages the losses in the worst 5% of the distribution. Doubling the worst
+loss can raise ES while leaving VaR unchanged. Losses can exceed either estimate.
 
 This lab shows two ways to average near the boundary. One includes every loss at or above the
 interpolated cutoff; ties can give more than 5% of days a full vote. Exact historical ES instead
@@ -29,7 +28,9 @@ or evidence that the tail estimate is precise.
 Run the optional synthetic case with the same two worst losses, 12% and 4%, and zero losses
 on the other days. At 95% confidence, \(n\) observed losses provide tail mass \(m=0.05n\).
 With 10 days, only half of the worst day is admitted, but it gets all the normalized
-tail weight. With 20 days, one full day is admitted and ES still equals the worst loss.
+tail weight.
+
+With 20 days, one full day is admitted and ES still equals the worst loss.
 With 40 days, both losses contribute:
 \[
 \mathrm{ES}_{5\%}=\frac{12\%+4\%}{2}=8\%.

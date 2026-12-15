@@ -11,11 +11,9 @@ A four-ETF cross-section is for demonstration. Lookbacks are trading-session app
 
 Theory
 ------
-Did the fund have a strong year, or just a strong last month? Start both measurements at the same
-adjusted price 252 observed sessions ago. One ends today; the skip-month measure stops 21 sessions
-earlier. For example, a price path of 100, then 120, then 108 gained 20% before the last stretch but
-only 8% overall. The last stretch multiplied 120 by 0.90; it didn't subtract ten percentage points
-from the earlier gain. Here a “month” means a fixed count of sessions, not a calendar month.
+**Move the end date back 21 sessions.** Start both returns 252 observed sessions ago. Measure
+one through today and end the other 21 sessions earlier. A price path from 100 to 120 to 108
+gains 20% before the last stretch and 8% overall. The final 10% decline applies to 120.
 
 The two ranks use the same assets and average tied positions. A positive rank
 improvement means skipping the latest 21 intervals moves an asset closer to rank one.
@@ -27,6 +25,7 @@ The separate synthetic case, python examples/110_skip_month.py --canary-case, au
 absolute-momentum gate at exact calendar month labels rather than a relative rank.
 Keller's Bold Asset Allocation working paper (2022, footnote 7, SSRN 4166845) uses
 1-, 3-, 6- and 12-month net returns weighted 12:4:2:1 for its fast momentum score.
+
 Subtracting one from each price ratio changes the weighted gross sum by exactly 19.
 Thus the gross cutoff is 19, not zero, even though the same weights give the same
 cross-sectional ordering. In the case, the 18.83 gross sum means −0.895% normalized

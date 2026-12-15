@@ -10,7 +10,9 @@ This tests one later period and three fixed books, not independent trials. Reali
 
 Theory
 ------
-A covariance estimate can explain its own data without forecasting new conditions. To test it, keep the estimate and allocation fixed before inspecting later outcomes. Equal weighting provides a forecast comparison that does not require choosing the best in-sample mix.
+**Freeze the weights before measuring later risk.** Estimate covariance and choose the
+portfolio on the earlier dates. Carry those weights into the holdout period. Compare the
+result with equal weights evaluated over the same sessions.
 
 Compare \(\hat\sigma_{fit}=\sqrt{w^\top\hat\Sigma_{fit}w}\) with \(\hat\sigma_{later}=\sqrt{252}\,s(r_{later}w)\). Apply target weights to every later interval, including the first interval from the final observed 2023 close. Cash flows and fees are not part of this volatility comparison.
 

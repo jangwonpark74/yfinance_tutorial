@@ -3,24 +3,35 @@
 <link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
-<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab 221 / 223</span><a class="" href="../index.html#stage-news">News evidence and headline tone</a><a class="" href="../index.html#track-221">News retrieval and sentiment audit</a></div>
-<h1>Audit ticker-news publication and ticker tags</h1><p class="lede">What does `Ticker.get_news()` actually return for a stock?</p>
-<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
-<p class="lab-api"><span>Python API</span> <code>Ticker.get_news</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
-<h2>Dated article and ticker-tag audit</h2><table aria-label="Output preview"><thead><tr><th scope="col">Article ID</th>
+<main id="main"><div class="lab-reader"><div class="lab-layout">
+<aside class="lab-rail">
+<div class="lab-context"><a class="" href="../index.html#track-221">← Chapter 09</a><span>Lab 221 / 223</span></div>
+<h1>Audit ticker-news publication and ticker tags</h1>
+<nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/220_committee_stress.html">← Lab 220</a><a class="" href="../lessons/222_search_sentiment.html">Lab 222 →</a></nav>
+<nav class="lab-index" aria-label="Lab contents"><ol><li data-phase="Understand"><span>Understand</span><ol><li><a class="" href="#overview">Start here</a></li><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#terminology">Terms and units</a></li><li><a class="" href="#theory">How it works</a></li></ol></li><li data-phase="Trace"><span>Trace</span><ol><li><a class="" href="#visual">Read the chart</a></li><li><a class="" href="#walkthrough">Follow the code</a></li><li><a class="" href="#result">Interpret the result</a></li><li><a class="" href="#evidence">Audit the data</a></li></ol></li><li data-phase="Further reading"><span>Further reading</span><ol><li><a class="" href="#sources">Source and references</a></li></ol></li></ol></nav>
+</aside>
+<article class="lab-content" aria-label="Audit ticker-news publication and ticker tags">
+<nav class="page-turn" aria-label="Page navigation" hidden><a>← Previous</a>
+<span aria-live="polite"></span><a>Next →</a></nav>
+<section id="overview"><p class="kicker">News retrieval and sentiment audit · Step 1 of 3</p>
+<h2 class="opening">A news item contains more than a headline. We’ll look at its publisher, company tags and publication time.</h2>
+<div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Dated article and ticker-tag audit · Preview</h2><table aria-label="Output preview"><thead><tr><th scope="col">Article ID</th>
 <th scope="col">Ticker tag</th></tr></thead><tbody><tr><th scope="row">6cf5c329-0e27-3742-8dd4-72f2bb317319</th><td><div class="sample-value"><span>tagged</span></div></td></tr><tr><th scope="row">60bbbc6b-940d-357a-86ac-b39ac8a77fae</th><td><div class="sample-value"><span>tagged</span></div></td></tr><tr><th scope="row">7a0e8ee8-bc1c-3e3e-b29d-22d32241b7b4</th><td><div class="sample-value"><span>tagged</span></div></td></tr></tbody></table>
-<div class="sample-foot"><span>First 3 of 12 rows</span><a class="" href="#result">Read result →</a></div></div></div>
-<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
-<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
-<article class="lab-content" aria-label="Audit ticker-news publication and ticker tags"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>A news article that mentions a company can be useful evidence for a research question, but a ticker feed also includes stories about suppliers, rivals and the broad market.</p><p><strong>How to read this example.</strong> Read the title, publisher, link and claimed publication time alongside the exact MSFT ticker tag. The saved capture proves later observation, not when the article first reached traders.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> An article can name several companies; confirm its MSFT tag and UTC publication separately from its later collection time.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A news feed is a list of articles, not a price series. The 1.8.0 ticker endpoint nests useful fields under <code>content</code>, including <code>pubDate</code> and <code>finance.stockTickers</code>. Keep both the article&#x27;s claimed publication time and the instant when your own request observed it. Publishing at 21:00 UTC and collecting at 22:00 UTC does not establish that you could have traded at 21:00 UTC.</p><p>A ticker query may return a story about several companies. Mark an article “tagged” only if its returned ticker list contains the exact instrument. If no list was supplied, say “unverified ticker”; if a supplied list excludes it, say “other ticker.” Neither the count nor its order measures investor opinion.</p></section>
+<div class="sample-foot"><span>First 3 of 12 rows</span><a class="" href="#result">Read result →</a></div></div>
+<p class="lab-api"><span>Python API</span> <code>Ticker.get_news</code></p>
+</section>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title">
+<p class="kicker">Financial meaning</p>
+<h2 id="financial-meaning-title">What did the news feed actually tell you?</h2>
+<p>A story returned for Microsoft may discuss several companies. A ticker tag shows an explicit association, while a missing list leaves the association uncertain.</p>
+<p>Read the publisher, headline and tags together. Keep publication time separate from the later moment when your program retrieved the story.</p><details class="cross-check"><summary>Check your reasoning</summary>
+<p>An article can name several companies; confirm its MSFT tag and UTC publication separately from its later collection time.</p></details></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
-<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Article ID</dt><dd>The identifier returned with one provider news item; it does not establish a unique underlying event.</dd><dt>Published UTC / Observed UTC</dt><dd>The article&#x27;s claimed publication time and the later time this request observed the result, each with a UTC offset.</dd><dt>Ticker tag</dt><dd>An exact provider association with MSFT, distinct from a search match or the article&#x27;s impact.</dd></dl></section>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Article ID</dt><dd>The identifier returned with one provider news item; it does not establish a unique underlying event.</dd><dt>Published UTC / Observed UTC</dt><dd>The article&#x27;s claimed publication time and the later time this request observed the result, each with a UTC offset.</dd><dt>Ticker tag</dt><dd>An exact provider association with MSFT, distinct from a search match or the article&#x27;s impact.</dd></dl><p><a href="../index.html#glossary">Browse the course glossary →</a></p></section>
+<section id="theory"><h2>How the example works</h2><p><strong>Keep publication and retrieval times separate.</strong> In the lab’s yfinance 1.8.0 ticker response, look inside <code>content</code> for <code>pubDate</code> and <code>finance.stockTickers</code>. Record when the program retrieved the article too. A story stamped 21:00 UTC and collected at 22:00 UTC leaves its earlier availability unverified.</p><p>A ticker query may return a story about several companies. Mark an article “tagged” only if its returned ticker list contains the exact instrument. If no list was supplied, say “unverified ticker”; if a supplied list excludes it, say “other ticker.” Neither the count nor its order measures investor opinion.</p></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 221</p>
-<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Inspect the news item, not a supposed sentiment score</h3><p>A tag means association. Compare publication with the later observed time in the output table.</p></figcaption>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart" data-kind="cards" data-tab="Article metadata"><figcaption><h3>Inspect the news item, not a supposed sentiment score</h3><p>A tag means association. Compare publication with the later observed time in the output table.</p></figcaption>
 <ul class="visual-tiles"><li class="visual-tile"><b>Musk Says Anthropic’s Founders Left OpenAI Because They “Didn’t Trust Sam Altman for Good Reason.” Microsoft Backs OpenAI</b><span>Publisher: TIKR · Published UTC: 2026-12-06T21:05:18+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Haleon And 2 British AI Healthcare Stocks To Watch</b><span>Publisher: Simply Wall St. · Published UTC: 2026-12-06T18:07:10+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Billionaire Louis Bacon’s Moore Capital Opened a $206 Million Meta Stake and Raised Its Microsoft Shares 710.9%</b><span>Publisher: 24/7 Wall St. · Published UTC: 2026-12-06T17:33:59+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Satya Nadella Says Copilot Fusion Leads Coding Agents at “Up to 67% Lower Cost per Task.” A Warning for Anthropic’s Claude Code</b><span>Publisher: TIKR · Published UTC: 2026-12-06T16:51:49+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Hyperscalers Are “Most Likely to Be Surprised on the Upside,” per Paul Kedrosky. OpenAI Isn’t.</b><span>Publisher: TIKR · Published UTC: 2026-12-06T16:51:09+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft Trades at 18x and Apple at 33x. Bloomberg Intelligence Says “the Delta Is Just Too Wide”</b><span>Publisher: TIKR · Published UTC: 2026-12-06T16:36:52+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>OpenAI’s CFO Annualized Its Ad Revenue Off “One Day.” That’s a Problem for Microsoft’s Biggest AI Stake</b><span>Publisher: TIKR · Published UTC: 2026-12-06T08:54:50+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Kevin O’Leary Says He ‘Got Slaughtered’ Before He Capped Every Stock at 5%. A 66-Year-Old With $1 Million in an S&amp;P 500 Index Fund Is Over That Line 3 Times</b><span>Publisher: 24/7 Wall St. · Published UTC: 2026-12-06T04:23:00+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>I Wouldn&#x27;t Sell Vanguard&#x27;s Tech ETF Now. Here&#x27;s What Would Change My Mind.</b><span>Publisher: Motley Fool · Published UTC: 2026-12-06T03:27:02+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Bill Gates Just Warned AI Will Erase Jobs. His Foundation Sold Its Last Microsoft Share, and Garbage Trucks Now Pay Him and the Foundation About $1 Million a Day</b><span>Publisher: 24/7 Wall St. · Published UTC: 2026-12-06T02:47:00+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Apple, Google and Microsoft issue a rare warning on encryption</b><span>Publisher: TheStreet · Published UTC: 2026-12-06T02:03:00+00:00 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Prediction: The AI Trade Will Do This by the End of 2027</b><span>Publisher: Motley Fool · Published UTC: 2026-12-06T00:20:02+00:00 · Ticker tag: tagged</span></li></ul>
 <details><summary>Inspect visual data · 12 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Inspect the news item, not a supposed sentiment score"><table class="dataframe data">
   <thead>
@@ -106,7 +117,8 @@
     </tr>
   </tbody>
 </table></div></details></figure></section>
-<section id="walkthrough"><h2>Code walkthrough</h2>
+<section id="walkthrough"><h2>Code walkthrough</h2><div class="calc-path" data-line="3"><p><b>Ticker tag</b> · Open the article metadata and inspect the related ticker list. Keep an absent list distinct from a supplied list without the requested ticker.</p><p><b>Output expression</b> · <code>explore()</code> · line 3 in this excerpt</p>
+<pre tabindex="0"><code>rows[&quot;Related tickers&quot;].map(ticker_tag)</code></pre><p><a href="#calculation-source">See the Python step ↓</a> · <a href="#result">Read Ticker tag →</a></p></div>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p><code>Ticker.get_news(count=12, tab=&#x27;news&#x27;)</code> returns nested articles. The shared normalizer extracts the article ID, content title, publisher, canonical URL and tagged tickers, converting <code>pubDate</code> to UTC while recording the later retrieval instant.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>221_ticker_news.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -159,14 +171,14 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Map each normalized <code>Related tickers</code> cell to tagged, other ticker, or unverified ticker. Keep all articles and missing metadata; do not turn an absent tag into a negative match.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>221_ticker_news.py</span></div>
+<p>Map each normalized <code>Related tickers</code> cell to tagged, other ticker, or unverified ticker. Keep all articles and missing metadata; do not turn an absent tag into a negative match.</p><div id="calculation-source"><div class="source-panel"><div class="source-label"><b>Python</b><span>221_ticker_news.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
 4</span><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Ticker tag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"Related tickers"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">ticker_tag</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">rows</span></code></pre></div><details><summary>Trace news normalization and headline scoring</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>news_input.py</span></div>
+    <span class="k">return</span> <span class="n">rows</span></code></pre></div></div><details><summary>Trace news normalization and headline scoring</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>news_input.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -356,6 +368,9 @@
     <span class="p">)</span></code></pre></div><a class="" href="../examples/news_input.py">Open the shared news code and word lists</a></details></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-12-06T21:34:47+00:00</time>. First 6 of 12 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="result-focus" data-column="8" data-row="1">
+<span>Row 1 · Ticker tag</span><strong>tagged</strong>
+</div>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
   <thead>
     <tr style="text-align: right;">
@@ -431,9 +446,33 @@
       <td>tagged</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> TIKR published “Musk Says Anthropic’s Founders Left OpenAI Because They “Didn’t Trust Sam Altman for Good Reason.” Microsoft Backs OpenAI” at 2026-12-06T21:05:18+00:00. This request observed it at 2026-12-06T21:34:47.161277+00:00; its MSFT association is tagged, not a price-direction label.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> TIKR published “Musk Says Anthropic’s Founders Left OpenAI Because They “Didn’t Trust Sam Altman for Good Reason.” Microsoft Backs OpenAI” at 2026-12-06T21:05:18+00:00. This request observed it at 2026-12-06T21:34:47.161277+00:00; its MSFT association is tagged, not a price-direction label.</p>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Yahoo&#x27;s latest-news feed is a snapshot, not a complete historical archive. A ticker tag indicates association, not the direction of any effect on Microsoft shares.</p></section></section>
+<section id="evidence"><h2>Audit the data</h2>
+<p>The CSV contains the complete result, including <code>Ticker tag</code>. The command below exports it from the project directory after setup and replaces the named CSV.</p>
+<div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/221_ticker_news.py --csv output/221_ticker_news.csv</code></pre></div>
+<details><summary>Compare with this edition’s replay</summary>
+<p>Run this in Python from the same directory. Treat empty cells as missing without turning text labels such as NA into missing values.</p>
+<div class="source-panel"><div class="source-label"><b>Python</b><span>Check the exported CSV</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<details><summary>Read the working Python source</summary><p><a class="" href="../examples/221_ticker_news.py">221_ticker_news.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>221_ticker_news.py</span></div>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"output/221_ticker_news.csv"</span><span class="p">,</span> <span class="n">keep_default_na</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_values</span><span class="o">=</span><span class="p">[</span><span class="s2">""</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Source mode"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s1">'Ticker tag'</span><span class="p">]</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span></code></pre></div>
+<p><strong>Saved Yahoo sample</strong> · 2026-12-06T21:34:47+00:00</p>
+<p>Normalized input: 12 rows. Columns: <code>Article ID, Headline, Publisher, Published UTC, Link, Related tickers, Observed UTC</code>.
+Missing cells by column: none.</p>
+<p>Output: <strong>12 of 12</strong> rows contain a value for <code>Ticker tag</code>.
+This counts non-null cells, not independent observations or valid trades. An absent session leaves no cell to count.</p>
+</details><nav aria-label="Related guides"><h3>Connect this lab</h3><ul><li><a class="" href="../guides/news-availability.html">Decide whether a headline was actually available to the desk</a></li></ul></nav></section>
+
+<section id="sources"><h2>Source and references</h2>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Ticker.get_news.html">[33] Ticker.get_news API and locale caveat</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p>
+<p><a class="" href="../examples/221_ticker_news.py">221_ticker_news.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>221_ticker_news.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -476,8 +515,5 @@
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>On a copied input, remove one article&#x27;s `Related tickers` cell. Does its ticker status become “other ticker,” or “unverified ticker”?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>Yahoo&#x27;s latest-news feed is a snapshot, not a complete historical archive. A ticker tag indicates association, not the direction of any effect on Microsoft shares.</p></section></div>
-<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Ticker.get_news.html">[33] Ticker.get_news API and locale caveat</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/220_committee_stress.html">← Write a funding-committee stress memo</a><a class="" href="../lessons/222_search_sentiment.html">Next: Score search-news headlines with explicit abstentions →</a></nav></article></div></div>
-<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></section></article></div></div>
+<script src="../assets/lab.js" defer></script><script src="../assets/reading.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

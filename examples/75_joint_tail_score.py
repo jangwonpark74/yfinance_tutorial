@@ -11,10 +11,10 @@ The score is not a return and the interval is not a probability of future victor
 
 Theory
 ------
-A desk forecasts two things: where the worst losses begin (value at risk, or VaR) and how bad they
-average beyond that point (expected shortfall, or ES). Count breaches alone and a tiny miss looks
-the same as a disaster. This score grades the two forecasts together on the same realized losses; a
-lower average score is better.
+**Score the threshold and severity together.** Value at risk (VaR) marks where the loss tail
+begins. Expected shortfall (ES) estimates the average loss in that tail. A breach count treats
+a small excess and a severe loss alike. The joint score uses the actual losses to assess both
+forecasts. Lower average scores are better.
 
 Write L for realized loss, v for forecast VaR, e for positive forecast ES and α for the fraction of
 outcomes in the tail. The score is \(\frac{\max(L-v,0)}{\alpha e}+\frac ve+\log(e)-1\). The first
@@ -36,6 +36,7 @@ Use every date as the denominator so the contributions add back to the full scor
 In the fictional attribution case, there are 19 zero losses and one 6% loss. Model A
 reports 2% VaR and 3% ES; model B reports 1% VaR and 2% ES. Both breach once. The 19
 quiet dates contribute −0.544 to B minus A, but the shared breach contributes +1.138.
+
 The overall difference is +0.595, so B scores worse despite winning on 19 dates.
 The groups are known only after the outcomes. They explain the result but do not
 replace the score on all dates or its paired uncertainty interval.
@@ -43,7 +44,9 @@ replace the score on all dates or its paired uncertainty interval.
 A shorter replay can still report the same paired mean even when one block
 length is too long for an interval. For each block length, require at least
 two complete blocks of paired dates. With 20 outcomes, the 1- and 5-session
-intervals are computed and the 20-session interval is blank. Keep all 20
+intervals are computed and the 20-session interval is blank.
+
+Keep all 20
 dates in each point estimate; do not shorten the block or silently change
 the dates to get a result. Two blocks is this helper's minimum, not evidence
 that an interval is reliable in a short sample.

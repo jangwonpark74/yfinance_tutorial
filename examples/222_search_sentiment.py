@@ -11,7 +11,10 @@ This small English dictionary is an inspectable teaching baseline, not VADER, a 
 
 Theory
 ------
-The Search API offers a query-based discovery route that is not the same as the ticker's nested news endpoint. Convert its Unix seconds to an explicit UTC instant, retain the link and publisher, and check returned ticker tags before scoring. An article found by searching “Microsoft” is not necessarily about Microsoft's earnings or its share price.
+**Check the company before scoring words.** Search returns a flat article record. Convert its
+Unix timestamp to UTC, retain the publisher and link, then check the ticker tags. A headline
+found by searching for Microsoft can be about a competitor. Only explicitly tagged stories
+enter the scoring step.
 
 A word like “beats” is assigned +1, while “misses” is −1. The score is missing when the headline supplies no matched word, contains both signs, negates a keyword, or lacks confirmed MSFT association. Missing is not a neutral zero: only the directly matched one-sided language gets a score. Headlines omit context and can quote competitors, so even a positive keyword is not a positive expected return.
 """

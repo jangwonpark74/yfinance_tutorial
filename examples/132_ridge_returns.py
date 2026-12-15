@@ -10,10 +10,10 @@ These scores measure forecast errors. They do not tell you how much a trade woul
 
 Theory
 ------
-When two signals usually move together, a model can give one a large positive weight and the
-other a large negative weight. They nearly cancel on the training dates, but a small gap between
-them later can produce a big forecast. Ridge penalizes large squared weights, accepting a less
-exact fit to the past to make the forecast less sensitive to that gap.
+**Limit the effect of nearly identical predictors.** When two signals usually move together,
+large opposite coefficients can almost cancel in training. A small divergence later can then
+produce an extreme forecast. Ridge regression penalizes squared coefficients to reduce that
+sensitivity.
 
 Here the model predicts SPY’s return from one adjusted close to the next. A lower root mean
 squared error (RMSE) means smaller misses on that measure, not a trading profit: someone buying

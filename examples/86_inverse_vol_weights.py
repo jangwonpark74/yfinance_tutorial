@@ -11,11 +11,9 @@ Full-window calibration is retrospective. The weights are not an out-of-sample p
 
 Theory
 ------
-If one fund swings twice as much as another, holding half as many dollars of it offsets that
-difference when each is viewed alone. With annual volatilities of 10% and 20%, inverse-volatility
-weights put two thirds of the money in the quieter fund and one third in the other. Each weight
-times its own volatility is then the same. Using daily instead of annual volatility changes neither
-weight if both use the same conversion.
+**Turn reciprocal volatilities into weights.** Take one divided by each volatility, then
+divide each result by their sum. Volatilities of 10% and 20% give weights of two thirds and
+one third. Annualizing both by the same factor leaves those weights unchanged.
 
 That rule ignores which holdings swing together. In a larger portfolio two nearly identical funds
 can dominate the risk even when every position has the same weight-times-volatility. To see what

@@ -10,7 +10,9 @@ These are hypothetical daily rebalanced returns before fees. Adjusted closes are
 
 Theory
 ------
-One dollar starts each interval as fifty cents of US equity, thirty cents of long Treasuries and twenty cents of gold. You buy exposure, not equal numbers of shares. If stocks rise 2%, bonds fall 1% and gold is flat, the dollar gains 0.7 cents.
+**Start with a dollar of exposure.** At the start of each interval, allocate 50 cents to US
+stocks, 30 to long Treasuries and 20 to gold. A 2% stock gain adds one cent. A 1% bond loss
+costs 0.3 cents. With gold flat, the dollar earns 0.7 cents.
 
 For an adjusted price series, \(r_{i,t}=P_{i,t}/P_{i,t-1}-1\). Each sleeve contributes \(w_i r_{i,t}\) to the portfolio return. Return percentages describe the whole account; contribution columns are percentage points of that same return.
 

@@ -10,7 +10,9 @@ The Yahoo index is a yield proxy, not a ten-year zero-coupon spot quote or an ex
 
 Theory
 ------
-Discounting runs compound interest backwards: \(PV=F/(1+y)^T\). Here the face amount F is dollars, T is years and y is a decimal annual rate. The investor gives up money today for a fixed, later amount.
+**Work backward from the promised payment.** To find what a future payment is worth today,
+divide it by the growth factor for the full term. In \(PV=F/(1+y)^T\), F is the payment in
+dollars, y is the annual rate written as a decimal and T is the number of years.
 
 At 5%, $100 in one year is about $95.24 today. Discounting twice divides by 1.05 twice; simply subtracting $5 for each year would miss compounding.
 """

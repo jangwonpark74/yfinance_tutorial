@@ -10,7 +10,10 @@ Contributions are in squared basis points per observed interval, not annualized 
 
 Theory
 ------
-Active return adds across sleeves. Covariance with that sum therefore allocates its variance exactly, including the cross term. A volatile sleeve can have a negative contribution if it offsets another sleeve’s active moves.
+**Allocate active variance through covariance.** Add the equity and bond contributions to get
+total active return. Take the covariance of each contribution with that total. The two
+covariances add to total active variance, including the effect of the holdings moving
+together. An offsetting holding can have a negative contribution.
 
 If equity and bonds contribute +2 and −2 points on one date and reverse the next, both fluctuate but total active return is zero. Adding their standalone variances would invent tracking risk.
 """

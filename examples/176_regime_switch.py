@@ -11,10 +11,9 @@ Branch choices and thresholds are teaching assumptions. Comparing them on the sa
 
 Theory
 ------
-Think of this rule as a switch, not an average of two signals. Compare the 100-session average with
-where it stood 20 sessions earlier. If it rose, look for a close above the previous 20-session high.
-If it was flat or fell, look instead for a close at least 1.5 standard deviations below the previous
-20-close average. Only the selected test can trigger an order.
+**Select one rule at each close.** Compare the 100-session average with its level 20 sessions
+earlier. If it rose, require a close above the prior 20-session high. If it stayed flat or
+fell, require a close at least 1.5 standard deviations below the preceding 20-close mean.
 
 Don't average the displayed readings: a percentage above a ceiling and a number of standard
 deviations below a mean have different units. To understand the combined outcome, look at which
@@ -33,7 +32,9 @@ In the fictional case, a reversion ticket nets $959.815 on 97 shares.
 That increases the funded quantity on the next, losing breakout to 107
 shares. Combined equity ends at $9,879.650. Subtracting the booked
 reversion gain leaves $8,919.835, but rerunning breakout alone from
-$10,000 ends at $9,020.785 because it buys only 97 shares. The $100.950
+$10,000 ends at $9,020.785 because it buys only 97 shares.
+
+The $100.950
 difference reflects the size of the remaining loss, not a changed signal.
 The branch labels are assigned for this accounting exercise. No counterfactual
 refits the regime rule, and the example does not rank the live branches.

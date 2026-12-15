@@ -12,10 +12,9 @@ This is a short-window regression slope of raw returns, not a CAPM estimate with
 
 Theory
 ------
-Correlation asks whether QQQ and SPY move together. Beta asks how big QQQ's move tends to be for a
-given change in SPY's return. If QQQ's returns were always twice SPY's varying returns, correlation
-would be one, but beta would be two. That is sensitivity, not evidence that QQQ earns more on
-average.
+**Distinguish direction from sensitivity.** If QQQ always returned twice SPY’s varying daily
+return, the funds would move together perfectly. Their correlation would be 1, while QQQ’s
+beta against SPY would be 2. Beta records the size of the fitted response.
 
 The fitted slope is
 \(\beta=\operatorname{Cov}(r_{\mathrm{QQQ}},r_{\mathrm{SPY}})/\operatorname{Var}(r_{\mathrm{SPY}})\).
@@ -27,7 +26,9 @@ The reverse regression divides the same covariance by the asset's variance. When
 variances are positive and the return pairs are identical, multiplying the two slopes gives
 the squared correlation, not generally one. In the fictional case, adding a component
 uncorrelated with the benchmark leaves the forward slope at 2 but lowers the reverse slope
-from 0.50 to 0.25. Inverting the forward slope would wrongly give 0.50 in both cases.
+from 0.50 to 0.25.
+
+Inverting the forward slope would wrongly give 0.50 in both cases.
 If the benchmark is constant, the forward slope and correlation are undefined; the
 reverse slope of that constant response is still zero if its predictor varies.
 This also holds for constant nonzero returns: a tiny positive variance

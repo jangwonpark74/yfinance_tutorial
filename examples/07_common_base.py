@@ -12,17 +12,17 @@ A rebased price path is not a portfolio simulation. The chosen base date materia
 
 Theory
 ------
-Start both chart lines at 100 as if you had invested $100 in each fund on the same day. A share
-rising from $50 to $60 takes its line to 120. A more expensive share rising from $100 to $110
-reaches only 110: the dollar gain per share is identical, but the gain per dollar invested is not.
-Start at the first usable positive price shared by both funds. Changing the chart's scale can't
-change either fund's return between two given dates; changing the starting date can change the
-comparison.
+**Give both funds the same starting value.** Find the first date with a valid positive
+adjusted close for both funds. Divide each later price by that fund’s starting price and
+multiply by 100. A move from $50 to $60 reaches 120. A move from $100 to $110 reaches 110
+despite the identical dollar gain.
 
 **Worked case: same end date, different winner.** Fund A moves from $100 to
 $125 to $120. Fund B moves from $50 to $50 to $55. Start on the first date
 and A leads, up 20% versus B’s 10%. Start one date later and B leads, up
-10% while A is down 4%. The price paths did not change. The later report
+10% while A is down 4%.
+
+The price paths did not change. The later report
 simply excludes A’s early gain. Choose and disclose the common start date
 before comparing results; picking a start after looking at the winner can
 make either fund look better.

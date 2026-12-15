@@ -13,10 +13,9 @@ The neighbors need not be independent; consecutive dates share lookback windows.
 
 Theory
 ------
-To find a past day that looks like today, first decide how to measure “looks like.” Compare each
-input in units of its own earlier standard deviation, so a normally wide-ranging input does not
-dominate just because its numbers are larger. A mismatch of one unit on each of two inputs gives a
-distance of \(\sqrt2\), closer than a mismatch of two units on one input.
+**Compare distances in standard units.** Scale each feature by its earlier standard deviation.
+A difference of one unit on each of two features gives a distance of \(\sqrt2\). That pair is
+closer than a difference of two units on one feature alone.
 
 Select the five nearest past days before looking at what the market did next. Their average next
 return describes those five outcomes; they can disagree sharply. Including two measurements of
@@ -34,18 +33,21 @@ signal. The first two features have equal training scales. The four closest
 dates are unchanged, but the fifth is chosen between A (one unit away on
 feature \(x\)) and B (1.2 units away on feature \(z\)). For comparison,
 the distances below omit the common training standard deviation; the script
-displays the standardized distances. Copying \(x\) adds no information but changes the square
+displays the standardized distances.
+
+Copying \(x\) adds no information but changes the square
 of Euclidean distance from \(d^2=\Delta x^2+\Delta z^2\) to
 \[
 d_{\mathrm{copy}}^2=2\Delta x^2+\Delta z^2.
 \]
 A's distance becomes \(\sqrt{2}\), while B remains at 1.2. The five-neighbor
-mean flips from +0.5% to −0.5% solely because the fifth date changes. All
+mean flips from +0.5% to −0.5% solely because the fifth date changes.
+
+All
 candidate outcomes precede the query and are used only after ranking.
 Run `uv run --offline --no-sync python examples/131_market_neighbors.py --duplicate-case`
 to inspect both sets of neighbors. In research, test whether feature families
 receive the intended weight before judging an apparent change in forecasts.
-
 """
 
 import sys

@@ -11,11 +11,12 @@ The uncentered recursion assumes negligible daily mean. The seed and chosen deca
 
 Theory
 ------
-After a large move in either direction, should tomorrow's risk estimate rise? This rule blends the
-previous estimate of daily variance with the square of today's return:
-\[\sigma_{t+1}^{2}=0.94\,\sigma_t^{2}+0.06\,r_t^{2}\]. Squaring removes the sign, so a 3% rise and a
-3% fall have the same effect. Starting from 1% daily volatility, the new variance is 1.48 in
-percent-squared units; taking its square root gives about 1.22% daily volatility.
+**Update variance before taking the square root.** The next forecast keeps 94% of the previous
+variance estimate and gives 6% to today’s squared return.
+\[\sigma_{t+1}^{2}=0.94\,\sigma_t^{2}+0.06\,r_t^{2}\]
+
+Starting from 1% daily volatility, a 3% gain or loss gives a new variance of 1.48 in squared
+percentage points. Taking its square root gives about 1.22% daily volatility.
 
 The updated number belongs to the next day, not the day whose move just went into it. One subsequent
 move can be large or small even under a good risk forecast: its absolute size isn't the day's true
@@ -24,7 +25,9 @@ volatility.
 Compare \(\lambda=0.94\) with \(\lambda=0.98\). The larger value puts 2% rather than 6% weight on
 the newest squared return, so the immediate response is smaller and older shocks
 decay more slowly. A shock’s weight halves after \(\frac{\log(0.5)}{\log(\lambda)}\) updates, about
-11.2 and 34.3 observations respectively. Both series seed with the first squared
+11.2 and 34.3 observations respectively.
+
+Both series seed with the first squared
 return and wait for 20 prior observations before printing a forecast. The dates are
 observed bars, not a check against an exchange calendar. This is a fixed-parameter
 comparison, not selection of the best forecast from the displayed outcomes.
@@ -38,7 +41,9 @@ gives
 v_k=1+99\lambda^{k-1}.
 \]
 Alternatively, start with the mean of the first 20 squared returns, 5.95,
-and apply the same updates from input 21 onward. This alternative uses all
+and apply the same updates from input 21 onward.
+
+This alternative uses all
 first 20 observations before issuing its first forecast; it does not backfill
 earlier forecasts. With decay 0.94, the two first reported volatilities are
 5.62% and 2.44%; after 40 inputs they are still 3.14% and 1.56%. The slower
@@ -48,7 +53,6 @@ before testing and check how much it affects early risk decisions.
 
 Run `uv run --offline --no-sync python examples/61_ewma_forecast.py --seed-case`
 to compare both starts on the same information sets.
-
 """
 
 import sys

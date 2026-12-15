@@ -12,16 +12,16 @@ This is a simple 14-session average in price units, not Wilder’s smoothed ATR.
 
 Theory
 ------
-Yesterday's $100 close matters even if today's first trades are far above it. Suppose today's low is
-$105 and its high is $108. The session covered $3 between its trades, but the interval containing
-both those prices and yesterday's close is $8 wide. That wider measure is true range. It includes
-the overnight gap; it does not imply you could have bought at $100 today. Averaging these ranges
-gives dollars per share, not a percentage return.
+**Include the previous close in the range.** Take the largest and smallest of today’s high,
+today’s low and yesterday’s close. With prices of $108, $105 and $100, true range is $8 even
+though today’s trades span only $3. The average remains in dollars per share.
 
 Use a close as tomorrow’s anchor only if it is finite, positive, and does not
 contradict either available bound from its own bar. If a $120 close is printed
 on a $99–$101 bar, do not turn the next day’s $99–$101 range into an apparent
-$21 shock. Keep that close visible as raw input but withhold the next day’s true
+$21 shock.
+
+Keep that close visible as raw input but withhold the next day’s true
 range. Today's range can still be calculated from its valid high and low and
 yesterday's usable close; today's close is not one of those inputs. A missing
 high or low does not by itself invalidate an otherwise usable close.
@@ -34,7 +34,9 @@ close is present again. Omit exchange closures from that calendar.
 
 The optional comparison seeds Wilder's 14-bar average with the same first 14 complete
 true ranges as the simple mean. Each later value is \(\frac{13\,\mathrm{ATR}_{t-1}+\mathrm{TR}_t}{14}\). After fourteen quiet $2 ranges, one $16 range raises both averages to $3.
-Thirteen quiet bars later the simple average is still $3. The next quiet bar removes the
+Thirteen quiet bars later the simple average is still $3.
+
+The next quiet bar removes the
 shock from that window, returning the mean to $2, while Wilder smoothing retains about
 $0.35 of the shock. These are distinct indicators, not alternative names for the same
 size estimate. This comparison reseeds after a missing range rather than bridging it.

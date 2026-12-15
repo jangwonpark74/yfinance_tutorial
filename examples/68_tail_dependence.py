@@ -11,10 +11,9 @@ Finite-threshold co-exceedance is not the limiting copula tail-dependence coeffi
 
 Theory
 ------
-Take 100 dates. Suppose an asset has ten unusually bad days, SPY has ten, and three dates appear on
-both lists. There are three different answers: the asset had a bad day on 10% of all dates, both had
-one on 3% of all dates, and the asset had one on 30% of SPY's bad days. The last answer uses only
-SPY's ten bad days as its denominator.
+**Choose the dates in the denominator.** Across 100 dates, suppose SPY and a second fund each
+have ten bad days. Three dates appear on both lists. The fund’s own rate is 10%, the joint
+rate is 3%, and the rate conditional on SPY having a bad day is three out of ten, or 30%.
 
 Each asset is judged against its own low-return cutoff. This counts co-occurrences at those specific
 boundaries; it isn't a correlation or a forecast of what happens in a once-in-a-century crash.

@@ -10,7 +10,9 @@ Utility is a model of preferences, not a dollar profit or a guarantee. The calcu
 
 Theory
 ------
-A higher mean is attractive, but the investor charges the portfolio for uncertainty. Suppose the mean is 8%, volatility is 20% and aversion is 2. The variance charge is four percentage points of annual return, leaving a score of 4%.
+**Express the risk penalty in return units.** For a portfolio with 20% volatility, variance is
+0.04 in decimal units. A risk aversion coefficient of 2 gives a penalty of four percentage
+points. Subtract that from an 8% estimated return to get a score of 4%.
 
 The score is \(U=\mu_p-A\sigma_p^2/2\). As A rises, the relative penalty grows faster for higher-variance candidates. Different portfolios can tie, and a small change of preference need not move a discrete grid solution.
 

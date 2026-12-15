@@ -10,7 +10,9 @@ Annualized estimates describe this sample, not a promised next-year return. The 
 
 Theory
 ------
-Suppose an asset gains 10% and then loses 10%. The average move is zero, yet $100 becomes $99. The optimizer needs an estimate of a one-period mean; the saver also wants to know what compounded.
+**Match the average to the question.** For a single period, take the arithmetic mean of
+returns. To describe the growth of an investment over many periods, compound the returns
+first. A 10% gain and a 10% loss average zero but leave only $99 of an initial $100.
 
 For n daily returns compare \(252\bar r\) with \(\exp((252/n)\sum_t\log(1+r_t))-1\). Averaging before compounding answers a different question from following one dollar through the tape.
 

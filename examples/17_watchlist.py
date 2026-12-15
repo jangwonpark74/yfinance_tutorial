@@ -12,10 +12,12 @@ At panel end means aligned within this response, not guaranteed current by an ex
 
 Theory
 ------
-There are two questions on a watchlist: “What's the last price I know?” and “How much did it change
-over the latest session?” A Friday price answers the first. Without Thursday's price it cannot
-answer the second. Conversely, a valid Thursday price is stale when the rest of the list has reached
-Friday. Read the date and status beside the price before comparing the changes.
+**Check the date before calculating the change.** Find the latest valid price for each symbol
+and compare its date with the latest date in the watchlist. A Thursday quote is stale if the
+list already extends to Friday.
+
+A valid Friday quote can still lack a daily return. You need Thursday’s price as well when
+Thursday was the preceding session.
 """
 
 import lab

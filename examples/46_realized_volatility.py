@@ -12,10 +12,9 @@ Annualization assumes a trading-day convention and stable return variance; it is
 
 Theory
 ------
-Could an investment lose money every day and still have zero measured volatility? Yes, if its daily
-percentage loss is identical every time. Standard deviation measures how much returns differ from
-their own average, not how much wealth you lost. Each rolling estimate needs 10 or 20 complete daily
-returns, not merely that many closing prices.
+**Measure variation around the mean.** A fund that loses exactly 1% every day has zero return
+volatility while its value keeps falling. For each rolling estimate, calculate the standard
+deviation of 10 or 20 complete daily returns. You need one more closing price than returns.
 
 Multiplying daily standard deviation by \(\sqrt{252}\) expresses it on a yearly scale. That
 conversion assumes stable daily variance and no correlation between daily returns. It doesn't tell
@@ -24,6 +23,7 @@ you what next year's losses will be.
 An explicit missing close breaks both adjacent one-session returns. In the fictional
 schedule, a missing close separates an observed $100 from the next observed $110.
 These marks show a 10% span, but not a 10% one-session return.
+
 Dropping the missing row first would manufacture a dated one-session shock and an
 annualized estimate of about 50.2%. Keep the missing row and the estimate stays blank
 until ten complete one-session returns follow. The 20-return estimate recovers later.
@@ -39,7 +39,9 @@ r_{\mathrm{last,up}}=\frac{101}{99}-1,\qquad
 r_{\mathrm{last,down}}=\frac{99}{101}-1.
 \]
 The ten-return window has about 33.47% annualized last-price volatility
-under the lab's convention, but the $100 midpoint never changes. This
+under the lab's convention, but the $100 midpoint never changes.
+
+This
 illustrates bid–ask bounce with synchronized, known quotes; it does not
 mean a midpoint is executable, or that real last-price dispersion can
 always be removed without an independent quote record. The archived daily
@@ -47,7 +49,6 @@ adjusted closes do not identify the side of the last trade.
 
 Run `uv run --offline --no-sync python examples/46_realized_volatility.py --mark-case`
 to compare both price bases on the same dates.
-
 """
 
 import sys

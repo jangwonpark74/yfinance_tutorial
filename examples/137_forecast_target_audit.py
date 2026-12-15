@@ -11,10 +11,10 @@ Reusing a familiar evaluation year is a teaching comparison, not a new market tr
 
 Theory
 ------
-Suppose an indicator predicts a jump between last night's close and this morning's open, but says
-nothing about the rest of today. A model trained to predict close-to-close returns can learn that
-relationship. A trader buying only at the open can't collect the jump. This lab keeps the inputs,
-dates and fitting rule the same and changes the return the model is taught to predict.
+**Change only the return the model learns.** Use identical signals, training dates and fitting
+rules. Teach one model the return between closes and the other the return from open to close.
+A signal that predicts an overnight jump can help the first model even when the opening buyer
+misses the entire jump.
 
 Grade both forecasts against the same daytime return on every test date. Then read net cash
 separately. A forecast error counts on every scored day, but only an order that clears the cost
@@ -37,6 +37,7 @@ over 10 basis points because the exit fee is assessed on the exit notional.
 In the synthetic decision case the same five sessions, size rule, opening limit and fees
 apply to both policies. Forecast A has about 8.9 bp RMSE but buys the session that earns
 4 bp gross. Forecast B has about 45.0 bp RMSE but buys the session that earns 25 bp gross.
+
 The accounts finish at about $9,994.12 and $10,014.54, respectively, with one fill each.
 No retraining, different trade count or missed fill is needed to reverse the ranking.
 This is a constructed example, not evidence of a profitable model. On unseen dates, inspect

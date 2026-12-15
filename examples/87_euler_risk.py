@@ -11,9 +11,9 @@ Risk shares depend on the estimated covariance and may change sharply in a crisi
 
 Theory
 ------
-Which holding accounts for the portfolio's ups and downs? A holding that swings widely on its own
-can reduce total risk if it tends to rise when the rest falls. To allocate today's volatility, look
-at each holding's size and how it moves with the whole account.
+**Measure each holding against the entire portfolio.** A volatile fund can reduce overall risk
+if it tends to rise when the rest of the account falls. Its contribution depends on its weight
+and its covariance with the portfolio return.
 
 Write \(w\) for the capital weights and \(\Sigma\) for the table of covariances, which measures how
 pairs of returns move together. Portfolio volatility is \(\sigma=\sqrt{w^{\mathsf T}\Sigma w}\). For
@@ -25,7 +25,9 @@ each by volatility gives shares that add to 100%.
 A contribution measures existing exposure. A funded weight shift is different: a
 one-percentage-point increase in one sleeve requires reducing all others by one percentage point in
 total. Use the marginal volatility of the growing sleeve minus the weight-averaged marginal
-volatility of the funding sleeves for a first-order estimate. Recompute portfolio volatility at the
+volatility of the funding sleeves for a first-order estimate.
+
+Recompute portfolio volatility at the
 new weights for the exact change at the same covariance. Neither calculation predicts future
 covariance, transaction costs or trading outcomes. Check that the covariance matrix is symmetric and
 cannot imply negative variance for any portfolio. Two different values for the same asset pair can

@@ -11,11 +11,10 @@ Conditional payoff sizes are held constant within each sign; large losses can be
 
 Theory
 ------
-Would you buy if the chance of a gain were 60%? Not if wins averaged only +20 basis points and the
-other 40% of outcomes averaged −60. The weighted average is −12 basis points even before fees. This
-model predicts the chance of a positive open-to-close return, then uses earlier average returns for
-the up and non-up groups to translate chance into a payoff. A flat session belongs to the non-up
-group. “Up” here means above zero, not above fees.
+**Combine the chance of a gain with the size of each payoff.** At a 60% chance of gaining 20
+basis points and a 40% chance of losing 60, the expected return is −12 basis points before
+costs. The model learns the probability of a positive session. Flat sessions join the
+nonpositive group when estimating the two average payoffs.
 
 A missing return is not a flat day: reject an incomplete training tape before fitting rather than
 counting it as non-up in the classifier and skipping it in the payoff average. Both sign groups must
@@ -23,6 +22,7 @@ have observed outcomes.
 
 Let \(p\) be the probability of a strictly positive open-to-close return, \(g\) its
 conditional mean in basis points, and \(m\) the conditional mean of non-up returns.
+
 With \(g>0\), \(m\le 0\), and gross fee hurdle \(h\) in the same units, the score and
 strict probability cutoff are
 \[

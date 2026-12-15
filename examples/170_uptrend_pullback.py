@@ -11,12 +11,10 @@ Long moving averages react slowly at turning points. Filtering losses can also d
 
 Theory
 ------
-Would you interpret the same three-day dip differently in a fund trading above its long-term
-average? This rule tests that idea rather than assuming it's true. First require at least a 2% fall
-over three sessions. Then compare today's adjusted close with its 200-session average. A qualifying
-dip above the average can prompt an order; the same dip below it cannot. The average itself need not
-be rising. To judge the filter, compare with buying the same dips without it on the same eligible
-dates and after the same fees.
+**Test the dip against the longer trend.** Require a three-session decline of at least 2% and
+an adjusted close above the 200-session average. The average itself may be falling. To isolate
+the filter’s effect, compare with buying all qualifying dips on the same eligible dates at the
+same cost.
 
 For adjusted close \(C_t\) and current trailing average \(M_t\), write the
 three-session return as \(r_t=C_t/C_{t-3}-1\). The filtered policy requires
@@ -25,7 +23,9 @@ r_t\le -0.02,\qquad C_t>M_t.
 \]
 The unfiltered comparator removes only the inequality involving \(M_t\).
 It still waits for both indicators to be available so neither policy gets
-earlier opportunities simply because it needs less history. A move from
+earlier opportunities simply because it needs less history.
+
+A move from
 $5.00 to $4.90 is exactly a 2% pullback in decimal prices. The signal
 compares the two price levels with only enough slack for floating-point
 roundoff, not a one-cent tolerance. Both books

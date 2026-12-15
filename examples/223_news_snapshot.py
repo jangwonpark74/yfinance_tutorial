@@ -11,7 +11,10 @@ This is a one-request descriptive snapshot, not a backtest. The feed is not an e
 
 Theory
 ------
-Suppose four recent items include two copies of “beats estimates,” one “misses estimates,” and one headline without a matched word. There are three distinct titles but only two scored observations: +1 and −1. Their mean is zero, and scored coverage is two out of three. The unscored title must stay in the coverage denominator; the duplicate should not vote twice.
+**Use separate counts for coverage and tone.** Suppose four recent items contain two copies of
+“beats estimates,” one “misses estimates” and one title with no matched word. After removing
+the duplicate, two of three titles have scores. Average +1 and −1 to get zero. Keep the
+unscored title in the coverage denominator.
 
 A story's published UTC timestamp must be no later than the instant this snapshot was retrieved and at most 24 hours earlier. This filter avoids counting clearly future or old records in the descriptive window. It does not reconstruct when an earlier researcher first saw the article: a current feed and retrieval timestamp cannot be used to simulate a trade on an earlier publication date.
 """

@@ -11,17 +11,18 @@ More boosting stages can fit noise. Testing repeatedly on 2025 spends the same h
 
 Theory
 ------
-Boosting edits a forecast in stages. Start with a constant estimate, see what it got wrong, and fit
-a small tree to those remaining errors. Use only a fraction of its suggested correction: at a
-learning rate of 0.04, a +5 basis-point correction adds just +0.2 basis points. The next tree works
-on what's still unexplained. Compare only the final sum with trading costs. More stages can improve
-the fit to earlier days without adding any new evidence about later ones.
+**Correct a fraction of the remaining error.** Start with a constant prediction. Fit a small
+tree to the errors it leaves behind. At a learning rate of 0.04, a suggested increase of five
+basis points adds just 0.2 basis points. Repeat with the new errors and compare the final
+forecast with costs.
 
 In the offline stage case, the training outcomes are 3 bp in the low-feature group
 and 11 bp in the high-feature group, 50 observations each. The starting prediction
 is the overall mean, 7 bp. Each tree can recover the same group structure; it closes
 4% of the remaining error at each stage. The high-group prediction after stage
-\(k\) is \(11-4(0.96)^k\) bp. It is about 9.82 bp at stage 30, below the fee
+\(k\) is \(11-4(0.96)^k\) bp.
+
+It is about 9.82 bp at stage 30, below the fee
 hurdle, and 10.65 bp at stage 60, above it. The first order appears at stage 35.
 The low-group forecast stays below the hurdle. Score the same two queries from the
 same fit, before looking at any outcomes. This deliberately clean example is not

@@ -13,10 +13,10 @@ Reliability is not profitability or proof of discrimination. The exercise descri
 
 Theory
 ------
-If a forecaster repeatedly says “about a 60% chance of an up day,” do roughly six in ten of those
-days finish up? That's calibration: judge a group of similar probabilities against how often the
-event happened, not whether one prediction came true. Compare the observed fraction with the actual
-average forecast in that group, not the midpoint of its label.
+**Use the forecasts inside each probability band.** Average the predicted probabilities in the
+band and compare that average with the fraction of sessions that finished up. A band labeled
+50–60% might contain mostly forecasts near 51%. Using its midpoint would overstate what the
+model predicted.
 
 A model that repeats the market's long-run up frequency could be well calibrated yet never
 distinguish one day from another. And an up day here means a strictly positive return, not
@@ -26,7 +26,9 @@ The calibration gap is mean forecast minus observed frequency, in percentage poi
 It can be zero even when the pairing between forecasts and outcomes matters. Two forecasts,
 46% and 54%, with one up outcome have a zero gap in the middle band. If the 54% forecast
 precedes the up outcome, mean squared probability error (Brier loss) is 0.2116; if it
-precedes the non-up outcome, the loss is 0.2916. The average gap cannot tell them apart.
+precedes the non-up outcome, the loss is 0.2916.
+
+The average gap cannot tell them apart.
 Each band's contribution to overall holdout Brier loss is its share of dates times its
 mean loss. Sum contributions, not band means. An empty band has no estimated loss and
 contributes zero to the overall sum. The first band includes 0% and 45%;
@@ -36,7 +38,9 @@ In the separate synthetic resolution case, both methods are scored on the same e
 outcomes. A constant 50% forecast matches the overall up frequency but cannot
 distinguish any dates. A second set assigns 25% to four dates with one up and
 75% to four dates with three ups. Every occupied band is still perfectly
-calibrated in the example. Yet Brier loss is 0.2500 for the constant forecast
+calibrated in the example.
+
+Yet Brier loss is 0.2500 for the constant forecast
 and 0.1875 for the separated forecast. The improvement of 0.0625 equals the
 weighted spread of the two observed group frequencies around 0.50:
 \(\tfrac12(0.25-0.50)^2+\tfrac12(0.75-0.50)^2\). This is resolution on an

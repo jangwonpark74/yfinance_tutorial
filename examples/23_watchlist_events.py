@@ -12,11 +12,12 @@ Calendars are vendor estimates and can move. Repeated parallel metadata fetches 
 
 Theory
 ------
-Think of the watchlist as a form with boxes to fill, not a count of upcoming announcements. An
-earnings window with two possible dates fills one box because the date is uncertain. A single
-dividend can fill two boxes: the ex-dividend date tells you which buyers qualify, and the payment
-date tells you when the cash is due. More filled boxes mean more information, not necessarily more
-events.
+**Count populated calendar fields.** A range of two possible earnings dates fills one field.
+It represents a single expected release whose date is uncertain.
+
+One dividend can fill two fields. The ex-dividend date determines which buyers qualify, while
+the payment date tells holders when the cash is due. The count measures the information
+supplied.
 """
 
 import lab

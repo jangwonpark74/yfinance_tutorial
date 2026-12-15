@@ -11,18 +11,19 @@ A negative cushion means these two uses exceeded that year's free cash flow, not
 
 Theory
 ------
-Could this year's free cash flow cover both kinds of shareholder payout? Start with $12 billion, pay
-$4 billion in dividends, and $8 billion remains. If the company also spends $9 billion buying back
-shares, the two payouts together exceed the year's free cash flow by $1 billion. That is a funding
-question, not proof of new borrowing: the company could have spent cash it already held. Buyback
-spending alone also can't tell you whether shares outstanding fell; the company may have issued
-shares too.
+**Deduct the payouts in order.** From $12 billion of free cash flow, subtract $4 billion in
+dividends. That leaves $8 billion. Spending $9 billion on repurchases then creates a $1
+billion funding gap.
+
+Existing cash could cover the gap. To establish whether debt rose or the share count fell,
+check borrowing and share issuance separately.
 
 A blank, unreadable or nonfinite statement amount is unknown, not zero.
 A true/false flag is not an amount, share count or execution price. For example,
 a 40 million USD buyback at 20 USD retires two million shares. Replacing
 the price with a true/false flag leaves the cash spent known but the share
 change unknown; interpreting True as 1 USD would falsely retire 40 million shares.
+
 Negative free cash flow is legitimate. The selected Yahoo payout rows record
 cash paid with a negative sign, so a positive payout entry is withheld rather
 than flipped. If buybacks are unknown but free cash flow and dividends are
@@ -32,7 +33,9 @@ Run python examples/43_payout_funding.py --share-count-case to compare identical
 cash amounts with different issue and repurchase prices. Issuing 100 million USD
 at 20 USD per share adds five million shares. Spending the same amount buying
 shares at 25 USD removes four million, so the outstanding count rises by one
-million despite zero net cash buyback. A higher issue price can reverse the
+million despite zero net cash buyback.
+
+A higher issue price can reverse the
 share-count effect. These invented transactions ignore fees, employee equity,
 conversions and other changes. Never infer dilution solely from a cash-flow line;
 use the actual outstanding share reconciliation for the same share class.
@@ -62,7 +65,9 @@ value is an assumption, not an observable execution price.
 Run python examples/43_payout_funding.py --eps-timing-case to replace
 that full-period proxy with a dated basic EPS denominator. In a fictional
 365-day year, start with 100 million ordinary shares and 200 million USD of
-earnings attributable to ordinary holders. Each path issues 10 million
+earnings attributable to ordinary holders.
+
+Each path issues 10 million
 shares, repurchases 15 million and ends with 95 million. April 1 and October 1
 divide the year into 90, 183 and 92 days. Count the changed shares beginning
 on the supplied effective date. If segment \(j\) has \(N_j\) shares for

@@ -12,9 +12,9 @@ Small return forecasts are sensitive to even modest execution costs. A simulated
 
 Theory
 ------
-A correct forecast of a small rise can still lose money: you pay once to buy and again to sell. If
-the open is O, the close is C and the one-way fee rate is f, one share costs \(O(1+f)\) and brings
-back \(C(1-f)\). Set those amounts equal and the break-even price ratio is \(\frac
+**Balance the purchase cost against the sale proceeds.** Let O be the open, C the close and f
+the fee rate on each trade. Buying one share costs \(O(1+f)\). Selling it brings in
+\(C(1-f)\). Equating those amounts gives the break-even price ratio \(\frac
 CO=\frac{1+f}{1-f}\).
 
 At 5 basis points per side (0.05%), the daytime price gain must exceed about 10.005 basis points for
@@ -25,7 +25,9 @@ lose.
 Run python examples/138_ridge_cost_hurdle.py --fee-case. Keep the forecast at 20 bp
 and the synthetic session at 100 to 100.20. At 5 bp per side the order passes and earns
 about 9.69 USD after fees. Replaying that same order at 15 bp per side instead loses about
-9.73 USD. If 15 bp per side is known before ordering, the hurdle is about 30.045 bp and
+9.73 USD.
+
+If 15 bp per side is known before ordering, the hurdle is about 30.045 bp and
 there is no order. The first stress holds the decision fixed and changes the settlement
 cost; the second changes the decision rule before the session. Neither needs the realized
 close to decide.

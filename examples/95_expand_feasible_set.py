@@ -10,7 +10,9 @@ Minimum means minimum on this long-only grid for this sample. Estimated risk may
 
 Theory
 ------
-Adding an optional asset cannot make the best attainable objective worse: the old solution still exists with zero gold. Requiring a positive gold holding would change that argument. The new solution may use no gold at all.
+**Keep zero gold available.** Every stock and bond allocation remains feasible when gold is
+optional. Searching the expanded set can therefore lower the minimum estimated variance or
+leave it unchanged. A mandatory gold allocation would remove the old choices.
 
 Minimize \(w^\top\Sigma w\) subject to nonnegative weights summing to one. We enumerate integer units summing to 30; one unit is one thirtieth of the budget. The best grid point is an approximation to the continuous global minimum.
 

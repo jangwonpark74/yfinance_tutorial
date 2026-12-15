@@ -12,10 +12,9 @@ Absolute daily return is a noisy observed move, not implied volatility, a confid
 
 Theory
 ------
-A 2% gain and a 2% loss give this model the same answer to learn: a move of size 2%. Each tree
-groups similar past observations and predicts the average absolute next return in that group; the
-forest combines those estimates. It can learn which days tend to be bumpy without learning whether
-to buy or sell.
+**Train on the absolute return.** A 2% rise and a 2% fall both give a target of 2%. Each tree
+groups similar observations and predicts the average size of the next move in that group. The
+forest averages those predictions, leaving direction open.
 
 To grade size forecasts, a signed average error shows whether the model usually aims too high or too
 low, but opposite errors can cancel. Mean absolute error (MAE) counts both misses by size. Neither
@@ -24,7 +23,9 @@ statistic is an option premium or an annualized volatility.
 Before testing, freeze the 90th percentile of absolute training outcomes. Mark a test
 move as large only if it exceeds that cutoff. Ties stay out; if there are no exceedances,
 the conditional errors stay blank. Show the cutoff, its last available training outcome,
-and the number of exceedances next to the error. For instance, forecasting 2% on two days
+and the number of exceedances next to the error.
+
+For instance, forecasting 2% on two days
 that realize 0% and 4% gives zero overall bias but −2 percentage points of bias on the
 4% move if the training cutoff was 2%. The large-move slice uses realized outcomes and
 can be read only afterward. It is a diagnostic for shock misses, not a live signal or
@@ -40,10 +41,13 @@ observed move \(a\), use pinball loss, with \(u=a-q\):
 L_{\tau}(u)=\max\{\tau u,(\tau-1)u\},\qquad \tau=0.95.
 \]
 Underprediction costs 19 times as much per percentage point as overprediction.
+
 On this distribution, the mean wins under squared error (1.44 versus 14.40
 squared percentage points), while the 95th percentile wins under pinball loss
 (0.18 versus 0.36 percentage points). This is a comparison of forecast targets,
-not two fitted models. The distribution puts mass at exactly 5%, so the
+not two fitted models.
+
+The distribution puts mass at exactly 5%, so the
 quantile can have zero strict exceedances even though its nominal tail is 5%.
 That is not evidence of calibration on real data. The main forest still
 forecasts an average move; its frozen training cutoff selects a retrospective
@@ -51,7 +55,6 @@ diagnostic slice and is not a conditional quantile forecast.
 
 Run `uv run --offline --no-sync python examples/134_forest_move_size.py --quantile-case`
 to compare both losses and the probability of a strictly larger move.
-
 """
 
 import sys

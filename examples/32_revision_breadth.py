@@ -12,17 +12,20 @@ Counts capture direction, not revision size. Do not add the overlapping 7-day an
 
 Theory
 ------
-A revision count gives each change one vote, regardless of size. Three increases and one cut give a
-net two upward votes out of four changes: \(\frac{3-1}{3+1}=50\%\). Thirty increases and ten cuts
-give the same breadth with much more activity. One large cut can still pull average expected
-earnings down despite a majority of increases. With no revisions there are no votes to divide by;
-leave breadth unknown rather than calling it zero.
+**Give each revision one vote.** Subtract cuts from increases and divide by the total number
+of changes. Three increases and one cut give \(\frac{3-1}{3+1}=50\%\). Thirty increases and
+ten cuts give the same breadth. With no revisions, the percentage is undefined.
+
+The count ignores size. One large cut can outweigh several small increases in the average
+earnings forecast.
 
 In the fictional replay, both histories show three up and one down on January 30
 and again on January 31. One has no new revisions; the other loses a January 1
 upward revision at the window boundary and adds an upward revision on January 31.
 Net 30-day breadth is 50% throughout, but breadth of the new revisions is undefined
-in the first history and +100% in the second. The replay defines a window of 30
+in the first history and +100% in the second.
+
+The replay defines a window of 30
 calendar dates ending on and including the observation date. It does not assume
 the provider uses those exact boundary rules. Use separately dated revision events
 to measure arrivals; snapshot counts identify only what is in the rolling window.

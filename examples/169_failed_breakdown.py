@@ -11,11 +11,10 @@ The daily bar does not reveal a feasible fill at the floor or the time spent bel
 
 Theory
 ------
-Mark the lowest low from the ten sessions before today. That is the floor the rule already knew. To
-count as a failed breakdown, today's low must go below it, then today's close must be back at or
-above it. Just touching the old low doesn't qualify. The two dollar distances in the output tell you
-how far below the floor trading went and where it finished relative to the floor. Daily bars don't
-tell you how long it stayed below or whether an order at the floor would have filled.
+**Fix the floor before the session begins.** Find the lowest low of the previous ten sessions.
+Today’s low must fall strictly below that floor and the close must recover to at least the
+floor. The two distances show how deep the break went and where the day ended. The bar leaves
+the time spent below the floor unknown.
 
 For today’s low \(L_t\), close \(C_t\), and prior floor
 \(F_t=\min(L_{t-10},\ldots,L_{t-1})\), the rule requires both
@@ -28,7 +27,9 @@ a close at the floor qualifies after a genuine breach.
 In four independent fictional replays, the prior floor is $100. A $100 low
 and $101 close is only a touch. A $98 low followed by a $99 close breaks
 the floor but does not reclaim it. A $98 low and $100 close does qualify,
-with the opening limit fixed at $102. An opening price of $101 fills
+with the opening limit fixed at $102.
+
+An opening price of $101 fills
 in the assumed model; $103 expires the same requested order. Thus a valid
 signal can exist without a fill. No policy buys at the intraday low or
 makes use of the following open to decide whether the prior close qualified.

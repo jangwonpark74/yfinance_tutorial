@@ -11,11 +11,12 @@ These are fixed one-session exposures before costs, not the drifted weights of a
 
 Theory
 ------
-To find which holding hurt in the portfolio's worst periods, sort days by the loss of the whole
-portfolio, not by each holding's separate worst day. Expected shortfall (ES) averages the portfolio
-losses in the chosen tail. With 125 equally weighted days, 5% amounts to 6.25 days of probability
-weight: six full observations and a quarter of the next if there are no ties. If dates tie at the
-boundary, split the remaining weight equally between them.
+**Select the worst portfolio days first.** Rank dates by the loss on the entire portfolio. For
+125 equally weighted days, the worst 5% carry 6.25 days of weight. With no ties, count six
+full days and a quarter of the next. At a tie, divide the remaining weight equally among the
+tied dates.
+
+The weighted average loss on those dates is portfolio expected shortfall (ES).
 
 Now use those same tail dates and weights for stocks and bonds, including a gain if a holding helped
 on a bad portfolio day. Multiply each holding's average loss there by its capital weight. The pieces
@@ -30,13 +31,17 @@ A component describes the current portfolio under a chosen tie convention. It is
 change in ES from reallocating capital. For a fictional tape of 20 equally likely sessions,
 let one session lose 10% in SPY only and another lose 15% in TLT only; the other losses are
 zero. At 60/40 both scenarios lose 6% and half of each enters the one-session tail.
-The component contributions are 3 percentage points each. Near these weights, with
+The component contributions are 3 percentage points each.
+
+Near these weights, with
 SPY capital fraction \(w\), one full observation fits in the tail, so
 \[
 \operatorname{ES}_{5\%}(w)=\max\{10w,15(1-w)\}\quad\text{in percentage points}.
 \]
 Shift one percentage point of capital to SPY and ES rises to 6.10%; shift it to TLT
-and ES rises to 6.15%. The worst scenario switches, and there is no single derivative
+and ES rises to 6.15%.
+
+The worst scenario switches, and there is no single derivative
 at the tie. Re-rank losses at proposed allocations instead of carrying over the baseline
 tail weights. Equal sharing at the cutoff gives a reproducible attribution, not a unique
 way to assign risk when scenarios tie.

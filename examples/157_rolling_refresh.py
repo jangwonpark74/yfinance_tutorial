@@ -11,10 +11,10 @@ Refreshing more often increases estimation noise and does not guarantee a faster
 
 Theory
 ------
-New prices arrive more often than this model goes back to school. At a refit, take the most recent
-252 eligible sessions whose outcomes are known. Train the model and leave its weights unchanged for
-the next 21 evaluation observations. Tomorrow's inputs can change tomorrow's forecast even though
-the model hasn't been fitted again.
+**Distinguish a new observation from a new fit.** Use the latest 252 sessions with known
+outcomes to train the classifier. Hold its coefficients fixed for the next 21 observations.
+During that block, new prices can change the inputs and the forecast without changing the
+model.
 
 At the next refit some old outcomes drop out as newer ones enter. That may help if the market
 relationship changes, but it also throws away observations. Today's loss can inform a later fit; it
@@ -24,7 +24,9 @@ Suppose the only fee-clearing outcome rolls out of the 252-row window.
 The window is still full, but it now has only one label: did not clear fees.
 A return exactly at the hurdle belongs to that group, too. At 5 basis
 points per side, a $19.99 open and $20.01 close earn two cents per share
-before fees and pay exactly two cents in fees. The classifier treats
+before fees and pay exactly two cents in fees.
+
+The classifier treats
 machine rounding at that boundary as a tie, not a win. A $20.02 close
 still clears fees. This replay stops rather than presenting an unfitted classifier as a zero probability
 or silently carrying forward last block's model. Check both the date range
@@ -33,7 +35,9 @@ and the two outcome counts before interpreting a fitted probability.
 By default, 21 means 21 observed evaluation bars. The data alone do not show whether
 an absent date was an exchange closure or a missing observation. Shifting across a
 missing scheduled bar would link the current signal to a later open and misstate the
-one-session design. For research on local inputs, pass expected_sessions to explore
+one-session design.
+
+For research on local inputs, pass expected_sessions to explore
 (or to the shared trade_replay.replay function): provide the complete independent list
 of ISO session dates for the full input period, including the training window. The
 guard refuses missing or unexpected bars before building features, labels or model fits.

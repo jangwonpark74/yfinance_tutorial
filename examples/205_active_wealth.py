@@ -10,7 +10,9 @@ This gap compares two hypothetical funded accounts; it is not a tradable long–
 
 Theory
 ------
-Today’s dollar lead is yesterday’s lead grown at the benchmark rate plus yesterday’s manager capital times today’s active return. The second term applies the new difference to the manager’s actual starting base.
+**Separate the old lead from the new one.** Grow yesterday’s dollar gap at the benchmark
+return. Then multiply the manager’s opening wealth by today’s active return. Adding those
+amounts gives the closing gap between the two accounts.
 
 Write G for the manager-minus-benchmark dollar gap and M for manager wealth. The identity is \(G_t=G_{t-1}(1+b_t)+M_{t-1}(p_t-b_t)\), where p and b are manager and benchmark decimal returns. Using ending manager wealth would count part of today’s move twice.
 

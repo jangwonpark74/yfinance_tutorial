@@ -11,11 +11,9 @@ This is conditional descriptive exposure, not a hedge you could select using tom
 
 Theory
 ------
-Does the asset respond differently on days the market falls? Keep only the dates when SPY fell and
-fit a line to the two returns on those dates. Downside beta is its slope: how much the asset return
-tends to change for a change in the benchmark return within that group. Use the group's own
-benchmark variance, not the variance across all days. A handful of down days with almost identical
-SPY returns provides little evidence about that slope.
+**Fit the slope within each group.** For downside beta, keep only dates when SPY fell. Divide
+the covariance of the paired returns by SPY’s variance on those dates. Repeat for rising days.
+A narrow range of SPY returns in either group makes its slope hard to estimate.
 
 Beta is not the ratio of mean returns. For example, if QQQ consistently earns two times the SPY
 return minus one percentage point in the down subset, beta is 2 but the ratio of means exceeds 2 on
@@ -32,7 +30,9 @@ using the population convention for this identity, shows why:
 \mathbb{E}[\operatorname{Cov}(X,Y\mid G)]+
 \operatorname{Cov}(\mathbb{E}[X\mid G],\mathbb{E}[Y\mid G]).
 \]
-Here \(G\) is the observed market sign. The within-group term is positive,
+Here \(G\) is the observed market sign.
+
+The within-group term is positive,
 but the between-group term is negative and larger in magnitude. The two
 conditional slopes answer how the asset varies with market moves within
 each subset, not whether the asset paid off on the average down date.
@@ -41,7 +41,6 @@ a market sign that was knowable in advance.
 
 Run `uv run --offline --no-sync python examples/69_downside_beta.py --pooling-case`
 to compare the same paired returns under the conditional and pooled fits.
-
 """
 
 import sys

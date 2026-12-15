@@ -12,11 +12,10 @@ A better condition number is numerical evidence, not proof of better future allo
 
 Theory
 ------
-Historical relationships between assets are estimates. Suppose two funds moved almost identically in
-a short sample. A calculation that tries to distinguish them by inverting their covariance matrix
-may magnify a small measurement error. Shrinkage here keeps the estimated variance of each fund but
-pulls the estimated relationships between funds toward zero. At 75% shrinkage a pair retains only a
-quarter of its original covariance.
+**Shrink the covariance between funds.** When two funds move almost identically, inverting
+their covariance matrix can magnify small estimation errors. Leave each fund’s variance intact
+and pull the off-diagonal entries toward zero. At 75% shrinkage each pair retains one quarter
+of its original covariance.
 
 The condition number compares the largest and smallest directions of variance (the largest and
 smallest eigenvalues). A better-conditioned matrix is less sensitive to numerical error. That
@@ -25,7 +24,9 @@ doesn't mean the weaker correlations it assumes will be correct in the next cris
 The first two numeric result columns describe the original price replay. The synthetic
 columns use a separate four-return training sample and compare two preselected fits:
 raw covariance and 50% diagonal shrinkage. Fit long-only, fully invested two-asset
-minimum-variance weights in training. Then apply the same fixed weights to each of two
+minimum-variance weights in training.
+
+Then apply the same fixed weights to each of two
 fictional later paths, as if rebalanced daily without costs, and score sample standard
 deviation in daily %. The four-observation paths illustrate a counterexample, not
 confidence in a model. Selecting shrinkage from either later path would reuse test data.
@@ -36,7 +37,9 @@ covariance. Cutting the off-diagonal entries in half gives eigenvalues \(0.5\)
 and \(1.5\), hence a condition number of 3. This regularizes the matrix, not
 the underlying evidence: the second series still contains no independent
 observations. An asset that never moves instead has a zero diagonal and zero
-covariances. Blending with its own diagonal leaves it that way, so the
+covariances.
+
+Blending with its own diagonal leaves it that way, so the
 matrix remains singular even at full shrinkage. Before forming a ratio,
 count eigenvalues above \(n\epsilon\lambda_{\max}\), for matrix dimension n
 and machine epsilon \(\epsilon\). A numerically rank-deficient matrix has a

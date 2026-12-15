@@ -10,7 +10,10 @@ Zero and perfect correlations are scenarios. Neither is a forecast inferred from
 
 Theory
 ------
-Diversification depends on how surprises line up, not only on the number of tickers. Two equally volatile assets moving together offer no volatility reduction at equal weight. If they move independently, their variances add after weighting.
+**Hold individual volatilities fixed.** Split the account equally between two equally volatile
+funds. With perfect positive correlation, their swings reinforce each other and volatility
+stays unchanged. With zero correlation, each contributes one quarter of its variance, halving
+total variance.
 
 Write \(\Sigma=D\rho D\), where D contains the individual volatilities. Replacing only the correlation matrix leaves its diagonal variances unchanged. Under perfect positive correlation, portfolio volatility equals the weighted average of the individual volatilities.
 

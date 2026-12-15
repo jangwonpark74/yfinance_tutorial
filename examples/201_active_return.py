@@ -10,7 +10,9 @@ Adjusted closes approximate reinvested returns. Daily resets are frictionless as
 
 Theory
 ------
-Active return subtracts returns in percentage points. Relative return instead divides ending wealth factors: \((1+r_P)/(1+r_B)-1\). Use the first to attribute a single period; use the second to say how far ahead one investor finished per benchmark dollar.
+**Choose the base for the comparison.** Subtract benchmark return from manager return to get
+active return in percentage points. To measure the lead per dollar of ending benchmark wealth,
+calculate \((1+r_P)/(1+r_B)-1\), where P denotes the portfolio and B the benchmark.
 
 Losing 10% while the benchmark loses 20% is +10 percentage points of active return and +12.5% relative growth. The manager still lost money.
 """

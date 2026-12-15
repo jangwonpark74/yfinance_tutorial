@@ -11,9 +11,9 @@ All three columns use the same observations; the sum of simple returns is not a 
 
 Theory
 ------
-Start with $100, gain 10%, then lose 10%. The gain is $10 but the loss is $11 because it comes out
-of $110. You finish at $99, down 1%, even though the two quoted returns add to zero. Multiply the
-two growth factors to follow the money.
+**Update wealth after each return.** A 10% gain on $100 adds $10. A 10% loss on the new $110
+balance costs $11. Multiply the growth factors, 1.10 and 0.90, to get 0.99. The account ends
+at $99.
 
 Log returns are a convenient way to do the same accounting by addition: \(\log(1+r_1)+\log(1+r_2)\)
 is the log of the combined growth factor. Undo the log by exponentiating, then subtract one. Only
@@ -23,7 +23,9 @@ For a portfolio, first add the constituent simple returns weighted by their actu
 beginning-of-interval weights, then take the log of the portfolio growth factor.
 The weighted logs instead describe a weighted geometric mean of the asset growth factors,
 not the account's weighted arithmetic growth factor. In the synthetic two-interval case,
-the assets alternate +100% and −50%. Each asset's own wealth factor ends at 1. A frictionless
+the assets alternate +100% and −50%.
+
+Each asset's own wealth factor ends at 1. A frictionless
 portfolio reset to 50/50 before each interval earns 25% each time, taking $100 to $156.25.
 A 50/50 buy-and-hold portfolio starts with the same weights but ends at $100 because it does
 not restore the weights after the first interval. These deliberately large returns expose

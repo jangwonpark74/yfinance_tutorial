@@ -12,10 +12,9 @@ This is a replay of historical forecasts on revised adjusted closes, not a live 
 
 Theory
 ------
-How much should a confident wrong call count against a forecaster? The Brier score compares the
-quoted probability with one for an up day or zero otherwise and squares the difference. An 80%
-forecast scores 0.04 if the market rises but 0.64 if it doesn't. Lower is better. Two forecasters
-can pick the same direction and earn different scores.
+**Square the probability error.** Record an up day as 1 and any other day as 0. Subtract that
+outcome from the predicted probability and square the result. An 80% forecast scores 0.04 on
+an up day and 0.64 otherwise. A lower average Brier score means smaller errors.
 
 Each test block has a simple rival: always quote the fraction of up days in the preceding training
 sample. Add model errors across all test days, do the same for the rival, then compare the totals.
@@ -30,7 +29,9 @@ or base rate. Skill is blank if the pooled baseline never makes a squared error.
 
 Complete price rows are not proof that all scheduled dates are present. If
 a price moves from 100 to 99 on the next session and then to 102, omitting
-the 99 row changes a down label into an up label. For local research, pass
+the 99 row changes a down label into an up label.
+
+For local research, pass
 an independent exchange-session list as expected_sessions to explore; it
 checks the dates before computing features or outcomes. Include the lookback,
 test and final outcome dates, but not exchange closures. Without that list,

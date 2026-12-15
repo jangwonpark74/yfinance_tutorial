@@ -11,10 +11,10 @@ A small calibration set or changing market regime can make apparently precise pr
 
 Theory
 ------
-A support-vector classifier gives a score saying which side of its boundary a day falls on and how
-strongly it leans that way. A score of 0.8 does not mean an 80% chance. To give scores a probability
-scale, take a later slice of training days and fit an S-shaped curve linking their scores to how
-often the session actually covered fees.
+**Calibrate the classifier on later data.** A support vector classifier’s score measures which
+side of a boundary a day falls on and how far it leans that way. A score of 0.8 has no direct
+percentage interpretation. Fit an S-shaped curve on later training dates to relate scores to
+the frequency of covering fees.
 
 The entry rule uses that estimated probability. Calibrating on the same examples that taught the
 classifier its boundary would reward it for separating cases it had already seen. Using held-back
@@ -28,7 +28,9 @@ as half. Brier loss instead compares each probability \(p_i\) to its binary outc
 In the synthetic case, a one means the fictional session cleared fees. Rescaling every
 forecast to \(q_i=0.60p_i\) preserves all pairwise ranks, giving the same AUC of \(6/9\).
 Brier loss rises from 0.2242 to 0.2607, and the same strict 50% cutoff selects only session 6
-instead of sessions 4, 5 and 6. A strict 30% cutoff on the rescaled values restores the
+instead of sessions 4, 5 and 6.
+
+A strict 30% cutoff on the rescaled values restores the
 original selections because \(0.60p_i>0.30\) exactly when \(p_i>0.50\).
 This cutoff conversion is arithmetic, not a cutoff chosen by looking at outcomes.
 The rescaling is illustrative, not the fitted sigmoid above. Rank preservation for that

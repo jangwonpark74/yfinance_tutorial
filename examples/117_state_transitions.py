@@ -11,9 +11,10 @@ Adjacent rolling windows share observations; apparent state persistence need not
 
 Theory
 ------
-After a high-volatility day, how often was the next reading also high? Start with the days labeled
-high that have a next observation; divide the number followed by high by that starting count. Repeat
-separately for days labeled low. If no transition started in a group, there's no rate to estimate.
+**Count transitions from each starting state.** Among high-volatility observations with a
+successor, count how many lead to another high reading. Divide by the number of eligible high
+observations. Repeat for low observations. A state with no outgoing transitions has no
+estimated rate.
 
 Two adjacent 20-day readings use 19 of the same returns. A single big move can keep the label high
 on both dates without a new economic regime having begun. Set the high/low cutoff on earlier data

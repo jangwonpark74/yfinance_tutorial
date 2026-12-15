@@ -10,7 +10,9 @@ The shape label describes a change, not the sign of the spread or the cause of t
 
 Theory
 ------
-Steepening means the long yield minus the short yield increased. It can happen in a rally or a selloff. Read the two signed moves before giving the shape change an economic interpretation.
+**Trace the change in slope to both endpoints.** Subtract the short yield’s change from the
+long yield’s change. A positive result means the curve steepened. Check the signs of both
+moves to see whether yields rose, fell or moved in opposite directions.
 
 If five-year yields fall 20 bp while thirty-year yields fall 5 bp, the curve steepens 15 bp. A 15 bp rise at the long end with the short end unchanged produces exactly the same shape change.
 """

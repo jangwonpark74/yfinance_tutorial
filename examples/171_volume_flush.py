@@ -11,11 +11,9 @@ High volume is not proof of seller exhaustion; important news can attract volume
 
 Theory
 ------
-A price drop tells you direction; share volume tells you how busy trading was. This rule requires
-both an adjusted-close fall of at least 1.5% and volume at least 1.5 times the middle volume of the
-previous 20 sessions. The same loss on an ordinary-volume day doesn't qualify. High volume doesn't
-tell you that sellers were forced out: every share sold was bought by someone. Even if price later
-rebounds, you'd need other evidence to explain who traded and why.
+**Test price and volume independently.** The adjusted close must fall at least 1.5%. Volume
+must reach at least 1.5 times the median of the previous 20 sessions. Both conditions must
+hold on the same day. High volume alone cannot identify who sold or why.
 
 If a $22.00 close becomes $21.67, the loss is exactly 1.5% in decimal
 prices. It qualifies when volume also reaches 1.5 times the median.

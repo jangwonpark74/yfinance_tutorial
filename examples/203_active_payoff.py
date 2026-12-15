@@ -10,7 +10,10 @@ This is a descriptive tally; overlapping exposures and time dependence prevent i
 
 Theory
 ------
-Batting average counts dates, not dollars. The sample mean is the win frequency times mean win plus the loss frequency times mean signed loss. Ties enter the denominator and contribute zero. Differences within 1e-12 in decimal return are treated as ties so that roundoff in the two weighted sums cannot manufacture a win.
+**Give wins and losses their actual size.** Multiply the mean win by the frequency of wins.
+Add the mean signed loss times the frequency of losses. Ties count in the denominator and add
+zero. The lab treats decimal return differences within 1e-12 as ties to prevent rounding
+errors from creating wins.
 
 A manager ahead twice by 1 point and behind once by 4 points wins two thirds of dates but averages −0.67 points. A hit-rate target alone rewards the wrong behavior here.
 """

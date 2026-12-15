@@ -11,10 +11,9 @@ A one-factor residual can still contain omitted-factor, sector and estimation ri
 
 Theory
 ------
-How much of QQQ's move would its old relationship with SPY have led you to expect? Suppose that
-earlier fit predicted a base 0.1% per day plus 1.5 times SPY's return. On a day SPY gains 1%, it
-predicts 1.6% for QQQ. If QQQ actually gains 2%, the unexplained part, or residual, is +0.4
-percentage points.
+**Calculate the return left unexplained.** Suppose the earlier fit predicts a daily base of
+0.1% plus 1.5 times SPY’s return. When SPY gains 1%, the fitted QQQ return is 1.6%. Subtract
+that from an actual 2% gain to get a residual of +0.4 percentage points.
 
 Add those later residuals to measure a run of moves the old relationship didn't explain. The sum
 isn't the compounded return on a hedge. A run of positive surprises could mean QQQ's sensitivity
@@ -27,7 +26,9 @@ number of observations.
 The same-window column is a counterexample, not an alternative signal. An ordinary
 least-squares fit with an intercept forces its own residuals to sum to zero, so
 fitting on the scoring rows erases the final residual sum even if the frozen model
-detects a large change. Do not use intermediate values from that column either:
+detects a large change.
+
+Do not use intermediate values from that column either:
 their fitted coefficients already saw the end of the score window. The audit
 withholds that diagnostic if the market return is constant during scoring.
 A constant nonzero market return cannot identify a slope either, even if a
@@ -37,7 +38,9 @@ In the optional synthetic replay, the true daily intercept stays at 5 bp. The
 market sensitivity changes from 1.2 in calibration to 1.8 in the 21 scored
 returns. With a 1% mean market return during scoring, the frozen model's residual
 sum is \(21\times(1.8-1.2)\times1\%=12.6\%\), reported as 12.6 percentage
-points of daily residuals added together. This is not compounded performance.
+points of daily residuals added together.
+
+This is not compounded performance.
 Here the entire residual comes from a change in exposure, not from a change in
 the intercept. The data-generating parameters are known only in this synthetic
 case; a positive residual in real data does not identify why the model missed.

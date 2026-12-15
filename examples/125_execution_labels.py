@@ -11,10 +11,10 @@ An adjusted open is a comparison value, not a quoted fill. The opening buyer doe
 
 Theory
 ------
-Suppose a fund closes at $100 and next opens and closes at $105, with no change in the adjustment
-for distributions or splits. An overnight holder gained 5% (500 basis points); a buyer at $105 made
-nothing before fees. A close-to-close forecast and an open-to-close trade therefore need different
-return labels.
+**Match the label to the time in the market.** Suppose the fund closes at $100, then opens and
+closes at $105 with no change in price adjustments. The overnight holder gains 500 basis
+points. The opening buyer earns zero before fees. Only the second return measures the daytime
+opportunity.
 
 To split the holder's return on a consistent basis, multiply the next ordinary open by that day's
 adjusted close divided by its ordinary close. This puts the opening value on the adjusted scale.
@@ -28,7 +28,9 @@ On the trade date \(t\), use \(O_t^{\mathrm{adj}}=O_t A_t/C_t\). The factors rec
 \frac{O_t^{\mathrm{adj}}}{A_{t-1}}\frac{C_t}{O_t}=\frac{A_t}{A_{t-1}}.
 \]
 Multiplying every adjusted close by the same positive constant changes the adjusted
-price scale but cancels out of both adjusted ratios. It cannot change the ordinary
+price scale but cancels out of both adjusted ratios.
+
+It cannot change the ordinary
 prices or the intraday buyer's return. The synthetic basis case shows the same
 408.163 bp adjusted overnight move and −196.078 bp session move under both scales.
 The shortcut \(O_t/A_{t-1}\) mixes bases and changes from 408.163 to 3010.204 bp

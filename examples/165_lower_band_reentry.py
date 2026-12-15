@@ -11,11 +11,12 @@ A moving band can fall toward price. A re-entry does not necessarily mean the pr
 
 Theory
 ------
-Picture a price line and a boundary that also moves. Yesterday the share had to close below
-yesterday's lower band. Today it must close back on or above today's band. Each band is that day's
-rolling average minus two rolling standard deviations, with that day's close included. A flat price
-can cross back inside simply because the band fell below it. Re-entry therefore isn't proof of a
-price rebound, and the bands don't guarantee that 95% of future prices will lie inside them.
+**Recalculate the band on each date.** Subtract two rolling standard deviations from the
+20-session mean, including that day’s close. Yesterday’s close must lie below yesterday’s
+band. Today’s close must reach or exceed today’s band.
+
+A falling band can produce reentry even at an unchanged price. The two-standard-deviation rule
+gives no guaranteed coverage for future prices.
 
 Start with 20 fictional closes at $100, then four closes at $97. By the
 third $97 close the band is about $97.352, so price is still below it.

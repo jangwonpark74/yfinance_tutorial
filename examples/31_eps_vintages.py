@@ -12,18 +12,18 @@ An estimate labelled “30 days ago” describes what the source reports at coll
 
 Theory
 ------
-Follow one forecast through time, not different years' earnings. Suppose the estimate for the same
-fiscal year was $2.00 per share thirty days ago, $2.20 a week ago and $2.10 today. Compared with
-last month, analysts raised the estimate by $0.10. Compared with last week, they cut it by $0.10.
-Both statements are true. Don't add those changes: the longer comparison already includes the last
-week. Neither number is a change in reported profit.
+**Keep the fiscal year fixed.** Suppose the same annual EPS forecast rose from $2.00 a month
+ago to $2.20 a week ago, then fell to $2.10 today. The monthly revision is +$0.10 and the
+weekly revision is −$0.10. Adding them would count the last week twice.
 
 Run python examples/31_eps_vintages.py --contributor-case for a separate synthetic
 audit. The two full panels each contain three contributors for the same issuer, fiscal
 quarter, EPS basis and currency. The mean rises from 4.00 to 5.00 USD per share while
 both continuing contributors cut by 0.20. Removing the earlier contributor first
 lowers the mean by 1.00, updating the matched contributors lowers it by another 0.20,
-and adding the later entrant raises it by 2.20. The components depend on that order;
+and adding the later entrant raises it by 2.20.
+
+The components depend on that order;
 they reconcile exactly before rounding. Summary EPS trends and counts cannot recover
 this bridge. The case supplies an eligible roster for each cutoff, ignores releases
 that are not yet available, and withholds the bridge when no IDs match.

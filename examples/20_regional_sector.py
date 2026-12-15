@@ -12,10 +12,10 @@ A region-scoped sector listing is a current provider view, not a historical memb
 
 Theory
 ------
-Read a company's regional sector weight as its slice of the whole sector in that region. A weight of
-0.06 means six cents in every sector dollar, not six cents in every dollar held in the eight names
-shown. Scaling just those eight to 100% changes the question. A company's slice can grow even if its
-own value stands still, simply because the others shrink.
+**Keep the whole regional sector as the denominator.** A weight of 0.06 represents six cents
+per dollar of the sector’s value. Rescaling the eight displayed names to 100% would measure
+their shares of a much smaller group. A weight can also rise simply because other companies
+lose value.
 
 A fractional weight must be between 0 and 1, inclusive. A reported zero is 0%; missing values,
 booleans, and out-of-range values are not weights. A numeric string such as 0.06 is read as a

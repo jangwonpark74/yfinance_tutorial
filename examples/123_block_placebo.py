@@ -11,9 +11,9 @@ The null is conditional and approximate. Selecting the rule after viewing the re
 
 Theory
 ------
-Did moving between cash and the market help relative to always keeping half the account invested?
-Subtract 0.5 from the invested fraction, then multiply by the market return. Being fully invested on
-an up day helps relative to half exposure; being in cash on the same day hurts.
+**Compare each position with half exposure.** Subtract 0.5 from the fraction invested and
+multiply by the market return. On a day when the market gains 2%, full exposure adds one
+percentage point relative to the benchmark. Staying in cash costs one point relative to it.
 
 Add those differences within ten-day blocks. The placebo test asks what totals we'd see if each
 block's advantage could just as plausibly have had the opposite sign. Flipping a whole block keeps
@@ -26,6 +26,7 @@ For two positive block totals of 4% and 6%, the four signed totals are
 observed +10%, so the exact two-sided probability is 50% under independent,
 equally likely block signs. The script samples sign assignments instead of
 enumerating them and adds one to both the exceedance count and draw count.
+
 Compute the observed and simulated totals from the same block sums, before
 converting to mean basis points. Otherwise roundoff from two different
 summation paths can make even the all-positive assignment appear smaller

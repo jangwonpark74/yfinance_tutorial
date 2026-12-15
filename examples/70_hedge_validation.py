@@ -11,10 +11,10 @@ The diagnostic omits financing, borrowing constraints, trading costs and basis r
 
 Theory
 ------
-Imagine owning $1 of QQQ and selling short b dollars of SPY to offset some market swings. For a
-single interval the combined return per dollar of QQQ is \(r_{\mathrm{QQQ}}-b\,r_{\mathrm{SPY}}\),
-before costs. From the earlier data, divide the funds' covariance by SPY's variance to find the
-hedge size that made those past combined returns least variable.
+**Size the hedge using earlier returns.** For each dollar of QQQ held, sell b dollars of SPY
+short. Before costs, the combined return per dollar of QQQ is
+\(r_{\mathrm{QQQ}}-b\,r_{\mathrm{SPY}}\). Dividing the earlier covariance by SPY’s earlier
+variance gives the value of b that minimized variance over that period.
 
 Now freeze that size and try it on later dates. A hedge can have fit the past very well and still
 leave substantial risk later. Fitting it again on the later dates would tell you which hedge you
@@ -24,6 +24,7 @@ Observed beta and residual beta are retrospective diagnostics. Residual beta
 is observed beta minus the frozen beta, provided the benchmark actually
 varied in that period. Variance removed is \(100\left(1-\frac{\operatorname{Var}(r_{\mathrm{res}})}{\operatorname{Var}(r_{\mathrm{QQQ}})}\right)\). Negative means the hedge increased variance; it is
 not a negative volatility. When raw variance is zero, the ratio is undefined.
+
 An identical return on every date provides no variation even if the price
 changes every day. For example, \(27\to18\to12\to8\) gives three identical
 returns of \(-\tfrac13\). Floating-point rounding can leave a tiny reported variance

@@ -11,10 +11,9 @@ Two years of four US-listed ETFs is a teaching sample, not evidence of robust al
 
 Theory
 ------
-Follow a single rebalance before judging the final balance. For the return labeled row i, the risk
-estimates use 63 returns ending at \(i-2\). The most recent row, \(i-1\), is deliberately left out
-so the allocation is decided before it earns the return. After the rebalance, prices move the
-weights away from their targets until the next trade.
+**Trace one decision through time.** For the return on row i, use 63 returns ending at \(i-2\)
+to estimate risk. Leave out row \(i-1\) so the weights are chosen in advance. Once the trade
+is complete, subsequent price moves cause the weights to drift until the next rebalance.
 
 Equal weight is a fairer comparison when it trades on the same dates at the same fee per dollar. It
 need not pay the same total fees because its orders can be larger or smaller. Compare what remains
@@ -23,7 +22,9 @@ after fees and measure declines from a wealth history that includes the starting
 In the saved replay, the first 63-return window ends on April 4, 2023. The return
 ending April 5 is skipped, and the target applies to the return ending April 6.
 The inverse-volatility target is 27.52% SPY, 20.70% QQQ, 24.23% TLT and 27.55%
-GLD, rounded. Both books start in cash, so each trades 100 per 100 starting
+GLD, rounded.
+
+Both books start in cash, so each trades 100 per 100 starting
 wealth and pays 0.10 at the default 10 bp. Equal weight uses the same schedule
 but does not estimate volatility. The return-end date is not a claimed fill
 date or price. The ledger includes scheduled rebalances only, not every daily
@@ -38,10 +39,14 @@ two-row scorecard when the ledger flag is absent.
 to compare the usual fee approximation with a cash-balanced replay of the
 same policies. At a 100 bp fee, starting with $100 in cash and buying a
 fully invested book cannot mean both a $100 order and a separately funded
-$1 fee. The funded purchase is about $99.0099 and the fee is about $0.9901.
+$1 fee.
+
+The funded purchase is about $99.0099 and the fee is about $0.9901.
 Let \(w\) be the risky weights before the trade, \(t\) the target weights
 after paying fees, \(c\) the fee rate, and \(k\) the fraction of opening
-wealth left after fees. The cash-balanced replay solves
+wealth left after fees.
+
+The cash-balanced replay solves
 \[
 k+c\sum_j\left|k t_j-w_j\right|=1.
 \]
@@ -56,6 +61,7 @@ A missing close can hide both a price jump and its reversal. It can also move th
 one ETF makes it look calmer. Its first target rises from 41.60% to 74.82%,
 and the first effective return end moves from April 2 to April 3. Equal
 weight is still 50% per ETF, but it trades on the shifted schedule too.
+
 For local research, pass an independent exchange-session list as expected_sessions
 to explore or rebalance_ledger. Include the full input span and the warm-up closes.
 The check rejects missing or unexpected dates before forming returns. The default
@@ -63,7 +69,9 @@ CLI uses observed closes and cannot identify a row absent from its input.
 
 The sum of traded fractions uses a different wealth base on each trade date; it is
 not the amount traded per 100 starting wealth. Multiply each fraction by the net
-account’s opening wealth before that trade’s fee, then add those notionals. Selling
+account’s opening wealth before that trade’s fee, then add those notionals.
+
+Selling
 100% of a 150-unit book trades 150 units; selling 100% of a 50-unit book trades 50.
 At 10 bp the fees on those exits are 0.15 and 0.05, respectively. The sum of paid
 fees is not the terminal return drag: that difference also includes the return
@@ -73,7 +81,9 @@ The scorecard ends at the last close with holdings marked to market. It does not
 them or charge a liquidation fee. Run the optional fictional case to audit an alternative
 endpoint: start with 100, allocate half to one risky asset, and let that asset gain 50%.
 A 100 bp fee on the initial risky purchase costs 0.50. After the gain, wealth is 124.375,
-of which 74.625 is risky. A hypothetical liquidation at the final mark charges the same
+of which 74.625 is risky.
+
+A hypothetical liquidation at the final mark charges the same
 rate on the risky value, not on the original allocation or on the cash already held:
 \[
 W_{\mathrm{cash}}=W_{\mathrm{mark}}-c\,V_{\mathrm{risky}}

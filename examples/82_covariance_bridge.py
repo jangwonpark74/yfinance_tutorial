@@ -10,7 +10,9 @@ A negative covariance term offsets variance; it is not a negative standalone var
 
 Theory
 ------
-For three assets there are three own-risk terms and three distinct pairs. The SPY–TLT pair occurs in both the upper and lower triangle of the matrix. Dropping one side undercounts its effect.
+**Count every pair twice.** Three assets give three individual variance terms and three
+distinct pairs. Each pair appears on both sides of the covariance matrix’s diagonal. If you
+list SPY and TLT together only once, double their weighted covariance to include both entries.
 
 The identity is \(\sigma_p^2=\sum_i w_i^2\sigma_i^2+2\sum_{i<j}w_iw_j\sigma_{ij}\). Multiplying annual decimal variance by 10,000 expresses it in squared percentage points. Take the square root only after summing.
 

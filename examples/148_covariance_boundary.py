@@ -11,10 +11,10 @@ A common covariance matrix for winners and losers is a simplifying assumption, n
 
 Theory
 ------
-Suppose two indicators usually rise together. Seeing both rise is less surprising than seeing one
-rise while the other falls. Linear discriminant analysis uses that pattern when it compares today
-with two groups of past days: sessions that beat fees and sessions that didn't. It compares each
-group's center using a shared estimate of how the indicators vary together.
+**Account for how indicators move together.** Linear discriminant analysis finds a center for
+sessions that covered fees and another for those that fell short. It compares today with both
+centers using one shared covariance estimate. Two indicators that usually rise together
+provide different evidence when they move apart.
 
 Shrinkage stabilizes that estimate so tiny differences between nearly duplicate inputs don't
 dominate the comparison. The model uses a straight decision boundary and the rule requests a trade

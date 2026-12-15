@@ -10,7 +10,9 @@ Quoted benchmark yields stand in for effective annual spot rates. The result is 
 
 Theory
 ------
-A liability has a price even when no security trades for it. Value each promised cash flow at its own horizon. Adding face values is useful for a payment calendar; it does not answer how much must be set aside today.
+**Bring both obligations to today’s date.** Discount the five-year payment at its own rate and
+the ten-year payment at its rate. Add the present values to find the reserve needed today. The
+sum of the promised amounts belongs on the future payment calendar.
 
 At zero rates the two claims cost $120 together. At positive rates their PV is lower; changing only the ten-year rate does not change the amount of cash owed in either year.
 """

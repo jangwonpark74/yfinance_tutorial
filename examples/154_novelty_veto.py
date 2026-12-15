@@ -11,10 +11,9 @@ Unusual is not synonymous with bearish. The filter may remove some of the best d
 
 Theory
 ------
-Imagine repeatedly splitting a group of past market days by their characteristics. An isolated day
-can often be separated from the rest with just a few questions; a day surrounded by similar ones
-usually takes more. An isolation forest uses that difference to flag unusual inputs. The cutoff is
-set from the training data, not from what happened to returns afterward.
+**Count how quickly a day stands apart.** An isolation forest repeatedly splits the training
+data by feature values. A day with unusual readings often separates from its neighbors in
+fewer splits. Set the cutoff from these training inputs without using subsequent returns.
 
 A negative score tells the rule to stay out because the day looks unfamiliar. It does not predict a
 loss. The cutoff is not a quota either: if market conditions change, more than 10% of new days can
@@ -28,7 +27,9 @@ w_t=\begin{cases}0 & d_t<0,\\1 & d_t\ge 0.\end{cases}
 The 10% setting is a training calibration choice, not a quota for new sessions.
 The offline case supplies fictional signed scores, not a second fitted forest.
 One of ten training scores is negative, but six of ten later scores are
-negative with the same frozen cutoff. A score of zero is still admitted.
+negative with the same frozen cutoff.
+
+A score of zero is still admitted.
 For comparison, forcing a single veto by taking the lowest-scored day in the
 entire later block would admit five days that crossed the frozen boundary.
 That retrospective rule uses future scores to set each day's decision;

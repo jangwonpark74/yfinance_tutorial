@@ -12,10 +12,10 @@ A large ratio can reflect temporary working-capital movements. It is not proof o
 
 Theory
 ------
-A customer buys on credit in December and pays in January. The sale can add to this year's earnings,
-but its cash arrives next year. The cash-conversion ratio asks how many dollars of operating cash
-arrived per dollar of positive net income in the period. It does not measure how profitable the sale
-was.
+**Match cash and earnings to one period.** A December credit sale can add to this year’s
+earnings even if the customer pays in January. Divide operating cash flow by positive net
+income to measure how many dollars of operating cash arrived per dollar of profit during the
+period.
 
 The ratio can swing wildly near zero profit. With $1 billion of operating cash and $10 million of
 earnings, it is 100, while cash minus earnings is $990 million. Change earnings to a $10 million

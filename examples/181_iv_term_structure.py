@@ -12,11 +12,10 @@ Snapshots across expiries are not simultaneous. This compares observed listed ma
 
 Theory
 ------
-Would the same annual volatility imply the same amount of movement over a week and a month? No. At a
-constant annual rate, cumulative variance grows with time: \(\mathrm{IV}^2 T\), where T is time in
-years and IV is expressed as an annual rate. The longer expiry covers more time. Conversely, one
-anticipated earnings announcement can concentrate uncertainty in a short option and make its annual
-rate look high. Check both the time remaining and the strikes before interpreting the difference.
+**Allow for time to expiry.** At constant annual implied volatility, cumulative variance is
+\(\mathrm{IV}^2 T\), with T measured in years. Equal annual rates imply more total variance
+over a month than a week. A single anticipated announcement can also concentrate uncertainty
+in the shorter contract and raise its annualized rate.
 
 Choose the nearest listed call using strike and spot only, with ties going to the lower strike. If
 its IV is unusable, keep the chosen contract and leave the comparison blank. Replacing it after
@@ -30,7 +29,9 @@ ordered pair of positive listed day counts. Minimize
 \lvert d_s-7\rvert+\lvert d_l-30\rvert,\qquad 0<d_s<d_l.
 \]
 Break ties by the smaller error to the seven-day target, then by the earlier
-expiry pair. With only 1- and 8-day expiries, selecting the nearest match to
+expiry pair.
+
+With only 1- and 8-day expiries, selecting the nearest match to
 seven days first would leave 1 day for the 30-day target. The joint rule assigns
 1 day to the short target and 8 days to the long target. Neither is close to a
 month; use the actual day counts, not the target labels, to interpret the result.
@@ -46,7 +47,9 @@ The optional fictional comparison uses 7 calendar days at 30% annualized IV
 and 30 days at 20%. With an illustrative 365-day year and annualized volatility
 \(\sigma\) in decimal units, cumulative variance is \(w=\sigma^2 d/365\)
 and the move scale is \(\sqrt{w}\). The seven-day move scale is 4.15%;
-the 30-day scale is 5.73% despite the lower annualized quote. These are
+the 30-day scale is 5.73% despite the lower annualized quote.
+
+These are
 directionless scales, not probability bounds. The live snapshots can use
 different strikes and observation times, so do not subtract their individual
 call variances to infer a forward variance rate. Lab 76 separately applies

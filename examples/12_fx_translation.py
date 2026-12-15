@@ -12,9 +12,9 @@ The equity and FX daily closes are not simultaneous. This translation is illustr
 
 Theory
 ------
-How many dollars would buy one Korean share? If it costs ₩70,000 and one dollar buys ₩1,400, divide
-to get $50 per share. If a dollar later buys only ₩1,250, the same share is worth $56 even with no
-local price change. The units show why you divide:
+**Let the currency units guide the calculation.** At ₩1,400 per dollar, a ₩70,000 share costs
+$50. At ₩1,250 per dollar, the same share costs $56. Divide by the exchange rate so the won
+units cancel, leaving
 \(\frac{\mathrm{KRW}/\mathrm{share}}{\mathrm{KRW}/\mathrm{USD}}=\mathrm{USD}/\mathrm{share}\).
 
 Across dates, divide the share's local growth factor by the growth factor of the won-per-dollar
@@ -24,6 +24,7 @@ exchange rate labeled with the same date need not have been available at the sam
 The separate fictional dividend case keeps a 1,400 KRW per-share entitlement fixed.
 It is worth $1.00 at the ex-date translation rate of 1,400 KRW/USD. If the payment
 rate is 1,250, the same cash translates to $1.12; at 1,600 it translates to $0.875.
+
 The difference is currency revaluation of the receivable, not a second dividend.
 Without a payment-date FX mark, the KRW entitlement and ex-date valuation are still
 known, but the USD payment valuation and revaluation are withheld. These are reporting
@@ -49,7 +50,9 @@ conversion costs; it is a price return, not the result of an executed conversion
 **Worked case: the same date is not the same information.** Run `--cutoff-case`.
 At a fictional 15:30 Seoul reporting cutoff, the latest FX quote received by the
 reporting desk is 1,400 KRW/USD, so a 70,000 KRW close is marked at $50. The
-15:29 quote of 1,500 only arrives at 15:31 and cannot be used. A later quote
+15:29 quote of 1,500 only arrives at 15:31 and cannot be used.
+
+A later quote
 of 1,250 shares the same date but would mark the same equity close at $56.
 Pick the latest quote time among quotes received by the cutoff, and show both
 times. With no eligible FX quote, withhold the USD mark. The case uses a

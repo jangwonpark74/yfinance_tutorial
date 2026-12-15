@@ -12,10 +12,9 @@ Close with auto_adjust=False is Yahoo’s ordinary close, not proof of as-traded
 
 Theory
 ------
-Did the shareholder lose $2, or did $2 move from one pocket to another? Imagine owning a $100 share
-before it goes ex-dividend, the day new buyers no longer qualify for the payment. If it closes at
-$98 and you are owed $2, you still have $100 before tax. The share price fell 2%; your holding did
-not.
+**Count the dividend once.** On the ex-dividend date, a new buyer no longer qualifies for the
+payment. If a $100 share closes at $98 and the existing holder earns a $2 dividend, the price
+falls 2% while the holder still has $100 of value before tax.
 
 For this interval the gross return factor is \(\frac{P_1+D}{P_0}\): divide the ending share price
 plus the dividend by the starting share price. A factor of one means you broke even. Over many
@@ -26,7 +25,9 @@ The reconstruction treats dividend cash as earned on the ex-date by an
 eligible holder; it is not a same-day cash payment or a reinvestment model.
 A reported zero dividend contributes zero. A missing cash or split field
 leaves the reconstruction unknown, while the price-only calculation can
-remain available. The comparison with Adj Close is diagnostic, not an
+remain available.
+
+The comparison with Adj Close is diagnostic, not an
 identity: price adjustment and reinvestment conventions can differ. Do
 not add the distribution to the adjusted return a second time. Returns compare adjacent
 observed rows. A blank close breaks both adjacent comparisons, but a completely absent
@@ -47,7 +48,9 @@ Here \(n\) is the fixed share count, \(P_t\) is the ordinary close, \(C_t\)
 is cash and \(A_t\) is the outstanding dividend receivable. At payment, the
 receivable becomes cash without adding to NAV again. The price is $101 both
 immediately before and on the payment session, so NAV stays at $206 and the
-payment-session return is zero. On the last session the price is back at $100,
+payment-session return is zero.
+
+On the last session the price is back at $100,
 but ending wealth is $204, a 2% holding-period return without reinvestment.
 The case assumes a fully entitled holder, no taxes or fees, and a known payment
 schedule. The default yfinance replay does not infer that schedule.

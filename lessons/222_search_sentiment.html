@@ -3,24 +3,35 @@
 <link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
-<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab 222 / 223</span><a class="" href="../index.html#stage-news">News evidence and headline tone</a><a class="" href="../index.html#track-221">News retrieval and sentiment audit</a></div>
-<h1>Score search-news headlines with explicit abstentions</h1><p class="lede">Can a keyword match in a news headline be interpreted as a stock forecast?</p>
-<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
-<p class="lab-api"><span>Python API</span> <code>Search.news</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
-<h2>Scoped headline tone with abstentions</h2><table aria-label="Output preview"><thead><tr><th scope="col">Article ID</th>
+<main id="main"><div class="lab-reader"><div class="lab-layout">
+<aside class="lab-rail">
+<div class="lab-context"><a class="" href="../index.html#track-221">← Chapter 09</a><span>Lab 222 / 223</span></div>
+<h1>Score search-news headlines with explicit abstentions</h1>
+<nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/221_ticker_news.html">← Lab 221</a><a class="" href="../lessons/223_news_snapshot.html">Lab 223 →</a></nav>
+<nav class="lab-index" aria-label="Lab contents"><ol><li data-phase="Understand"><span>Understand</span><ol><li><a class="" href="#overview">Start here</a></li><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#terminology">Terms and units</a></li><li><a class="" href="#theory">How it works</a></li></ol></li><li data-phase="Trace"><span>Trace</span><ol><li><a class="" href="#visual">Read the chart</a></li><li><a class="" href="#walkthrough">Follow the code</a></li><li><a class="" href="#result">Interpret the result</a></li><li><a class="" href="#evidence">Audit the data</a></li></ol></li><li data-phase="Further reading"><span>Further reading</span><ol><li><a class="" href="#sources">Source and references</a></li></ol></li></ol></nav>
+</aside>
+<article class="lab-content" aria-label="Score search-news headlines with explicit abstentions">
+<nav class="page-turn" aria-label="Page navigation" hidden><a>← Previous</a>
+<span aria-live="polite"></span><a>Next →</a></nav>
+<section id="overview"><p class="kicker">News retrieval and sentiment audit · Step 2 of 3</p>
+<h2 class="opening">A positive word in a headline may describe a different company. We’ll see when a simple scoring rule can safely stay silent.</h2>
+<div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Scoped headline tone with abstentions · Preview</h2><table aria-label="Output preview"><thead><tr><th scope="col">Article ID</th>
 <th scope="col">Tone</th></tr></thead><tbody><tr><th scope="row">b5565c5d-44a6-3bc3-b643-e967ef50fd0e</th><td><div class="sample-value"><span>unscored</span></div></td></tr><tr><th scope="row">167896ea-9081-3285-9e5f-df79fecd99d3</th><td><div class="sample-value"><span>unscored</span></div></td></tr><tr><th scope="row">e855a7ef-c973-427a-85ff-1d5a53a3197e</th><td><div class="sample-value"><span>positive</span></div></td></tr></tbody></table>
-<div class="sample-foot"><span>First 3 of 11 rows</span><a class="" href="#result">Read result →</a></div></div></div>
-<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
-<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
-<article class="lab-content" aria-label="Score search-news headlines with explicit abstentions"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>The same word can describe a company&#x27;s results, a competitor&#x27;s results or a quotation. Search terms alone do not identify whose prospects changed.</p><p><strong>How to read this example.</strong> Score only explicitly MSFT-tagged headlines with one-sided, unnegated matched language. An unscored or ambiguous title is unknown, not zero expected return.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Change a positive keyword to a negated phrase. Its missing score is not neutral and a headline is not a return forecast.</p></section>
-<section id="theory"><h2>How the example works</h2><p>The Search API offers a query-based discovery route that is not the same as the ticker&#x27;s nested news endpoint. Convert its Unix seconds to an explicit UTC instant, retain the link and publisher, and check returned ticker tags before scoring. An article found by searching “Microsoft” is not necessarily about Microsoft&#x27;s earnings or its share price.</p><p>A word like “beats” is assigned +1, while “misses” is −1. The score is missing when the headline supplies no matched word, contains both signs, negates a keyword, or lacks confirmed MSFT association. Missing is not a neutral zero: only the directly matched one-sided language gets a score. Headlines omit context and can quote competitors, so even a positive keyword is not a positive expected return.</p></section>
+<div class="sample-foot"><span>First 3 of 11 rows</span><a class="" href="#result">Read result →</a></div></div>
+<p class="lab-api"><span>Python API</span> <code>Search.news</code></p>
+</section>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title">
+<p class="kicker">Financial meaning</p>
+<h2 id="financial-meaning-title">Can a positive word give the wrong impression?</h2>
+<p>“Profit failed to rise” gets a positive score here. The rule recognizes “profit” but misses what “failed to rise” does to its meaning.</p>
+<p>Compare that with “Earnings did not beat estimates.” The rule spots “not” before “beat” and leaves the score blank. Check the wording before drawing conclusions from either label.</p><details class="cross-check"><summary>Check your reasoning</summary>
+<p>Change a positive keyword to a negated phrase. Its missing score is not neutral and a headline is not a return forecast.</p></details></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
-<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Unix seconds</dt><dd>Seconds since 1970-01-01 00:00 UTC; convert to an aware UTC timestamp before comparing times.</dd><dt>Tone / Score</dt><dd>One-sided matched headline words are +1 or −1; ambiguous, mixed or out-of-scope language gets no score.</dd><dt>Abstention</dt><dd>No inferred polarity where the small rule lacks adequate evidence. Missing is not a neutral zero.</dd></dl></section>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Unix seconds</dt><dd>Seconds since 1970-01-01 00:00 UTC; convert to an aware UTC timestamp before comparing times.</dd><dt>Tone / Score</dt><dd>One-sided matched headline words are +1 or −1; ambiguous, mixed or out-of-scope language gets no score.</dd><dt>Abstention</dt><dd>No inferred polarity where the small rule lacks adequate evidence. Missing is not a neutral zero.</dd></dl><p><a href="../index.html#glossary">Browse the course glossary →</a></p></section>
+<section id="theory"><h2>How the example works</h2><p><strong>Check the company before scoring words.</strong> Search returns a flat article record. Convert its Unix timestamp to UTC, retain the publisher and link, then check the ticker tags. A headline found by searching for Microsoft can be about a competitor. Only explicitly tagged stories enter the scoring step.</p><p>A word like “beats” is assigned +1, while “misses” is −1. The score is missing when the headline supplies no matched word, contains both signs, negates a keyword, or lacks confirmed MSFT association. Missing is not a neutral zero: only the directly matched one-sided language gets a score. Headlines omit context and can quote competitors, so even a positive keyword is not a positive expected return.</p></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 222</p>
-<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Separate scored and abstained headlines</h3><p>Missing score means the headline was ambiguous, unrelated, or outside the tiny dictionary.</p></figcaption>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart" data-kind="cards" data-tab="Keyword label, not expected return"><figcaption><h3>Separate scored and abstained headlines</h3><p>Missing score means the headline was ambiguous, unrelated, or outside the tiny dictionary.</p></figcaption>
 <ul class="visual-tiles"><li class="visual-tile"><b>Why CoreWeave and Nebius shares are sinking after Microsoft earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Alphabet, Microsoft earnings in focus; Warsh on AI, rates - what’s moving markets</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft earnings live: Microsoft beats Q1 expectations on top and bottom line on AI growth</b><span>Tone: positive · Score: 1.0 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft earnings press release available on Investor Relations website</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Stocks Close Higher Ahead of Alphabet and Microsoft Earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Three Things to Watch in Today’s Alphabet and Microsoft Earnings</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft Earnings Prediction Market Preview: What Will Satya Nadella Say?</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>US Stock Futures Mixed Ahead of Alphabet, Microsoft Earnings and Federal Reserve Rate Decision: Dow Jones, S&amp;P, Nasdaq, Wall Street</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Microsoft Earnings Could Trigger 5% Move as Options Traders Brace for Impact</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li><li class="visual-tile"><b>Alphabet &amp; Microsoft Earnings Preview: AI Cloud Growth Takes Center Stage</b><span>Tone: positive · Score: 1.0 · Ticker tag: tagged</span></li><li class="visual-tile"><b>Ahead of Microsoft Earnings, Here&#x27;s What Barchart Data Says Comes Next for MSFT Stock</b><span>Tone: unscored · Score: — · Ticker tag: tagged</span></li></ul>
 <details><summary>Inspect visual data · 11 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Separate scored and abstained headlines"><table class="dataframe data">
   <thead>
@@ -100,7 +111,8 @@
     </tr>
   </tbody>
 </table></div></details></figure></section>
-<section id="walkthrough"><h2>Code walkthrough</h2>
+<section id="walkthrough"><h2>Code walkthrough</h2><div class="calc-path" data-line="9"><p><b>Tone</b> · Read the headline against the lab’s scoring rules. Check whether a score exists before averaging; the label describes text, not the company’s future earnings.</p><p><b>Output expression</b> · <code>explore()</code> · line 9 in this excerpt</p>
+<pre tabindex="0"><code>[label for label, _ in labels]</code></pre><p><a href="#calculation-source">See the Python step ↓</a> · <a href="#result">Read Tone →</a></p></div>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p><code>Search.news</code> returns flat records with Unix <code>providerPublishTime</code>, unlike the ticker&#x27;s nested <code>pubDate</code>. Normalize to the same table, but keep Search&#x27;s query and returned ticker tags visible.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -165,7 +177,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>Check for an explicit MSFT tag, then match whole headline words. Positive and negative words together, negations, or no matches all abstain. The <code>Score</code> column is missing in these cases rather than zero.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
+<p>Check for an explicit MSFT tag, then match whole headline words. Positive and negative words together, negations, or no matches all abstain. The <code>Score</code> column is missing in these cases rather than zero.</p><div id="calculation-source"><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -186,7 +198,7 @@
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Ticker tag"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tags</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Tone"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
     <span class="n">rows</span><span class="p">[</span><span class="s2">"Score"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">value</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">rows</span></code></pre></div><details><summary>Trace news normalization and headline scoring</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>news_input.py</span></div>
+    <span class="k">return</span> <span class="n">rows</span></code></pre></div></div><details><summary>Trace news normalization and headline scoring</summary><div class="source-panel"><div class="source-label"><b>Python</b><span>news_input.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -416,6 +428,9 @@
     <span class="k">return</span> <span class="p">(</span><span class="s2">"positive"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">signals</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"negative"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span></code></pre></div><a class="" href="../examples/news_input.py">Open the shared news code and word lists</a></details></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-12-06T21:34:49+00:00</time>. First 6 of 11 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="result-focus" data-column="9" data-row="1">
+<span>Row 1 · Tone</span><strong>unscored</strong>
+</div>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
   <thead>
     <tr style="text-align: right;">
@@ -505,9 +520,33 @@
       <td>—</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> The headline “Why CoreWeave and Nebius shares are sinking after Microsoft earnings” has tone unscored and score —. It was returned by GuruFocus.com at publication time 2026-10-29T12:46:54+00:00; neither its retrieval nor its keyword label proves a return.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> The headline “Why CoreWeave and Nebius shares are sinking after Microsoft earnings” has tone unscored and score —. It was returned by GuruFocus.com at publication time 2026-10-29T12:46:54+00:00; neither its retrieval nor its keyword label proves a return.</p>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This small English dictionary is an inspectable teaching baseline, not VADER, a language model, entity-aware NLP, an estimate of market sentiment or evidence of profitable trades. Search results may be incomplete, unrelated or duplicated.</p></section></section>
+<section id="evidence"><h2>Audit the data</h2>
+<p>The CSV contains the complete result, including <code>Tone</code>. The command below exports it from the project directory after setup and replaces the named CSV.</p>
+<div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/222_search_sentiment.py --csv output/222_search_sentiment.csv</code></pre></div>
+<details><summary>Compare with this edition’s replay</summary>
+<p>Run this in Python from the same directory. Treat empty cells as missing without turning text labels such as NA into missing values.</p>
+<div class="source-panel"><div class="source-label"><b>Python</b><span>Check the exported CSV</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<details><summary>Read the working Python source</summary><p><a class="" href="../examples/222_search_sentiment.py">222_search_sentiment.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"output/222_search_sentiment.csv"</span><span class="p">,</span> <span class="n">keep_default_na</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_values</span><span class="o">=</span><span class="p">[</span><span class="s2">""</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Source mode"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s1">'Tone'</span><span class="p">]</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span></code></pre></div>
+<p><strong>Saved Yahoo sample</strong> · 2026-12-06T21:34:49+00:00</p>
+<p>Normalized input: 11 rows. Columns: <code>Article ID, Headline, Publisher, Published UTC, Link, Related tickers, Observed UTC</code>.
+Missing cells by column: none.</p>
+<p>Output: <strong>11 of 11</strong> rows contain a value for <code>Tone</code>.
+This counts non-null cells, not independent observations or valid trades. An absent session leaves no cell to count.</p>
+</details><nav aria-label="Related guides"><h3>Connect this lab</h3><ul><li><a class="" href="../guides/news-availability.html">Decide whether a headline was actually available to the desk</a></li></ul></nav></section>
+
+<section id="sources"><h2>Source and references</h2>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Search.html">[34] Search API and news results</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p>
+<p><a class="" href="../examples/222_search_sentiment.py">222_search_sentiment.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>222_search_sentiment.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -576,8 +615,5 @@
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Edit a copy of an input headline from “beats estimates” to “does not beat estimates.” Why should the +1 disappear rather than become an automatic −1?</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>This small English dictionary is an inspectable teaching baseline, not VADER, a language model, entity-aware NLP, an estimate of market sentiment or evidence of profitable trades. Search results may be incomplete, unrelated or duplicated.</p></section></div>
-<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/api/yfinance.Search.html">[34] Search API and news results</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/221_ticker_news.html">← Audit ticker-news publication and ticker tags</a><a class="" href="../lessons/223_news_snapshot.html">Next: Deduplicate and audit a recent news snapshot →</a></nav></article></div></div>
-<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
+    <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></section></article></div></div>
+<script src="../assets/lab.js" defer></script><script src="../assets/reading.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

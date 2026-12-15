@@ -12,9 +12,10 @@ Consecutive neighbors share history and their votes are not independent evidence
 
 Theory
 ------
-Ask the 35 most similar earlier days a specific yes-or-no question: did the next open-to-close gain
-cover both trading fees? Inputs are put on comparable scales before measuring similarity. A closer
-day gets more weight, so the model's vote need not equal the fraction of all 35 that said yes.
+**Weight each vote by similarity.** Standardize the inputs and find the 35 nearest training
+observations. Give a positive vote to each whose next session covered both fees. Closer
+observations carry more weight, so the weighted result can differ from the simple fraction of
+winners.
 
 The rule asks for a weighted vote above 55% before ordering. A majority of small gains can be
 outweighed by a minority of large losses. The vote controls whether to participate; it measures
@@ -23,7 +24,9 @@ neither expected dollar profit nor confidence that the rule works.
 Run python examples/142_neighbor_vote.py --vote-case. In this invented case, five of
 35 neighbors have the same standardized features as the query and all five beat the
 fee hurdle; the other 30 did not. With the usual inverse-distance weighting, a computed
-zero distance gives weight only to the zero-distance neighbors. The resulting vote of
+zero distance gives weight only to the zero-distance neighbors.
+
+The resulting vote of
 100% comes from five contributing outcomes. Equal weights give \(\tfrac5{35}\), or about 14.29%,
 on those same 35 rows. This is not a calibrated 100% chance. If training only observed
 one outcome class, the weighted vote still works: all failures give zero and all
@@ -32,7 +35,9 @@ successes give one.
 When several neighbors share a computed distance, sort those neighbors by earlier
 signal date before taking the first 35. Decide this tie rule without looking at
 outcomes, not by whichever rows happen to come first in the file. In the optional
-tie case all 36 distances are equal and nonzero. Omitting a failure gives 20 wins
+tie case all 36 distances are equal and nonzero.
+
+Omitting a failure gives 20 wins
 in 35 (57.14%); omitting a win gives 19 in 35 (54.29%). That difference flips the
 55% order decision. Take the 35 earliest dated observations, so reordering the
 same records cannot deliberately or accidentally change the result.

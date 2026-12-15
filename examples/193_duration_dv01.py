@@ -10,7 +10,9 @@ DV01 here is a positive loss magnitude for rising yields. It is local and assume
 
 Theory
 ------
-Modified duration converts a small decimal yield move into a fractional price move with the opposite sign. DV01 applies that slope to a price and to 0.0001 of yield. Years, percent and dollars are not interchangeable.
+**Convert a small yield change into dollars.** Modified duration estimates the fractional
+price change for a small yield move in the opposite direction. Multiply it by the bond price
+and 0.0001 to express the approximate loss from a one basis point rise in dollars.
 
 Let P denote price and D modified duration. The estimated dollar loss for a 1 bp rise is \(P D\times 10^{-4}\); the exact model loss is \(P(y)-P(y+10^{-4})\). Their difference measures local curvature, not an extra fee.
 

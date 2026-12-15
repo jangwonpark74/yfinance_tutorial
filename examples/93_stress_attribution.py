@@ -11,11 +11,10 @@ Historical worst day is selected after the fact, not a future loss bound. This i
 
 Theory
 ------
-First find the day the whole portfolio did worst. Then ask what each holding did on that same day. A
-holding that began at 25% of the account and fell 4% cost the account one percentage point. Another
-25% holding that gained 2% offset half a point. Adding these signed contributions explains the day's
-return. Combining each holding's worst loss from a different date would answer a different question:
-what if those losses had all happened together?
+**Reconstruct the worst day from starting weights.** Find the lowest portfolio return and keep
+that date fixed. A holding that starts at 25% and loses 4% subtracts one percentage point.
+Another 25% holding that gains 2% offsets half a point. Add all signed contributions to
+recover the day’s return.
 
 In the student tape, columns named Weight plus the asset label record assumed
 weights at that close. Shift them one row before multiplying by each next

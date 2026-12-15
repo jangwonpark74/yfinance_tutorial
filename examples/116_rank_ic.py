@@ -11,10 +11,10 @@ Four names yield a coarse, noisy IC; cross-asset ranks are not an investable lon
 
 Theory
 ------
-A ranking can be perfect even when every fund loses money. If the top pick loses least and the
-bottom pick loses most, the order was right, not profitable. Rank information coefficient (rank IC)
-compares the signal order across funds on one date with the order of their later returns. A strictly
-increasing transformation changes the numbers on the signals but not their order or this score.
+**Compare two rankings on the same funds.** Rank each fund by its signal, then by the return
+earned over the later interval. The rank information coefficient (IC) is the correlation of
+those ranks. Any strictly increasing transformation of the signals preserves the ordering and
+the score.
 
 The later return starts at the next observed close, when the comparison assumes entry. A signal gets
 no credit for correctly ordering a move that had already happened before then.
@@ -28,7 +28,9 @@ three paired names and withhold IC when all scores or all outcomes are tied.
 For a separate sector case, run python examples/116_rank_ic.py --sector-case.
 The six fictional names and sector labels are frozen at one signal close; every
 name uses the same five-interval return after delayed entry. One sector has higher
-scores and returns across the board, producing pooled IC +0.542857. But within
+scores and returns across the board, producing pooled IC +0.542857.
+
+But within
 each sector IC is −1 and high-minus-low return is −2 percentage points. These
 are two descriptions of the same names, not separate trading simulations. An
 undersized group or one with entirely tied scores or outcomes has no reported IC.

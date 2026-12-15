@@ -12,10 +12,9 @@ Volume is turnover and open interest is a stock of contracts, often on a differe
 
 Theory
 ------
-Imagine one existing option contract changing hands several times. Each transfer adds to trading
-volume, but if an existing owner sells to a new owner, the number of contracts outstanding needn't
-rise. That outstanding count is open interest. Volume can therefore exceed open interest without an
-error.
+**Separate trading activity from outstanding positions.** Volume counts contracts traded over
+an interval. Open interest counts contracts still outstanding at a point in time. When an
+existing holder sells to a new holder, volume rises while open interest can stay unchanged.
 
 To compare the whole group, add its contract volumes and divide by its total open interest.
 Averaging the individual ratios would give a tiny strike as much weight as a busy one. Neither total
@@ -34,6 +33,7 @@ Trades with two opening sides add one, trades with two closing sides remove one,
 and mixed trades do neither. Both 10 opening, 0 closing, 30 mixed and 25 opening,
 15 closing, 0 mixed reconcile to the same observations. Here the opening counts
 refer to trades with both sides opening, not buyer-initiated order flow.
+
 Let \(V\) be volume, \(\Delta I\) the open-interest change and \(B\) the
 number of both-open trades. Since both-close trades number \(B-\Delta I\)
 and mixed trades number \(V-2B+\Delta I\), the feasible integer bounds are

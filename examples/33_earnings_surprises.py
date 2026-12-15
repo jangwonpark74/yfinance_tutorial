@@ -12,10 +12,9 @@ The quarter label is not the release timestamp. Live and saved Yahoo rows lack a
 
 Theory
 ------
-Can a company lose money and still beat expectations? Yes: if analysts expected a $1.00 loss per
-share and the actual loss is $0.80, the company earned $0.20 per share more than expected. Divide by
-the size of the expected loss, $1.00, to get a positive 20% surprise. An estimate of exactly zero
-still lets you calculate the dollar difference, but not the percentage.
+**Keep the sign of the surprise.** Subtract the estimate from reported earnings per share. If
+analysts expected −$1.00 and the company reported −$0.80, the difference is +$0.20. Divide by
+the absolute estimate to get +20%. A zero estimate still permits the dollar comparison.
 
 If the feed omits actuals or estimates entirely, keep any finite EPS it did supply and leave both
 surprise fields blank on incomplete quarters, including when replaying local inputs. An invalid EPS
@@ -25,7 +24,9 @@ The fictional archive separates when the consensus describes the market
 (Consensus observed) from when the researcher could obtain it (Consensus
 available). The decision must precede the earnings release. Among records
 available by the decision, use the latest observation; if it was corrected
-before the cutoff, use its latest eligible version. Do not substitute a
+before the cutoff, use its latest eligible version.
+
+Do not substitute a
 later estimate for a quarter without an eligible record. If the latest
 eligible estimate is missing, leave the surprise blank. These rules assume
 a common GAAP USD-per-share basis; the exercise cannot audit an actual feed.
@@ -34,7 +35,9 @@ The actual EPS is a separate outcome. It only needs to appear once for a
 quarter, even if it is attached to a consensus row too late for the decision.
 For example, if $1.00 is the last eligible estimate and the later row pairs
 a $1.30 estimate with the $1.20 actual, use $1.00 and $1.20: a $0.20 beat,
-or 20%. Do not use the late $1.30 estimate. If no finite actual is supplied,
+or 20%.
+
+Do not use the late $1.30 estimate. If no finite actual is supplied,
 keep the eligible estimate and leave both surprises blank. Conflicting finite
 actuals require reconciliation before scoring.
 """

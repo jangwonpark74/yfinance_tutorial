@@ -11,11 +11,10 @@ These are hypothetical expiry settlements, not realized SPY returns. The two ask
 
 Theory
 ------
-A long straddle pairs a call with a put at the same strike and expiry. Either a rise or a fall can
-pay off, but you must cover the price of both options. If SPY finishes at the strike, neither option
-pays anything: you lose both premiums and the entry fees. Above the strike the call pays the
-distance above it; below, the put pays the distance below. It is the distance from the strike at
-expiry, not the direction or the distance traveled along the way, that determines the payout.
+**Measure the distance from the strike at expiry.** A long straddle buys a call and a put with
+the same strike and expiry. Above the strike the call pays the difference. Below it the put
+pays the difference. Exactly at the strike both expire worthless and the buyer loses both
+premiums and entry fees.
 
 With S the expiry price and K the strike, the per-share payoffs are \(\max(S-K,0)\) and
 \(\max(K-S,0)\). They sum to \(\lvert S-K\rvert\). Subtract both asks and both fees converted to
@@ -27,7 +26,9 @@ price cannot fall below zero.
 **Worked case: same expiry price, different stock trades.** Both synthetic paths
 start and end at $100, so both unhedged straddles lose $411.30. In a separate
 hedged version, check the option delta once, before expiry. On the flat path,
-assume the combined delta is zero and do nothing. On the path that reaches $110,
+assume the combined delta is zero and do nothing.
+
+On the path that reaches $110,
 assume the combined delta then is +0.50 per share. Short 50 shares against the
 one-pair position, then buy them back at the $100 expiry price. At one cent per
 share per stock fill, the hedge makes $499 net. The options still lose $411.30,
@@ -42,7 +43,9 @@ borrow, dividends, interest and slippage; it is not a backtest of a hedge rule.
 Let \(D\) be the all-in debit per share. The two algebraic roots are \(K-D\) and \(K+D\),
 but only nonnegative settlement prices are possible. If \(D=K\), the lower break-even
 is exactly zero. If \(D>K\), there is no attainable lower break-even: even at zero,
-the put returns only the strike. In this case the replay shows zero as a boundary
+the put returns only the strike.
+
+In this case the replay shows zero as a boundary
 scenario, not as a break-even. For a hypothetical 100 strike and 110 debit, the pair
 still loses $1,000 at zero, loses $11,000 at the strike, and only breaks even at 210.
 This extreme debit illustrates the payoff domain, not a normal SPY quote.

@@ -12,10 +12,9 @@ The default window has no knowledge of preceding peaks. This is sample drawdown,
 
 Theory
 ------
-Imagine watching your account climb to 100 and then fall to 80. You're 20% below the best value
-you've seen. Recovering needs a 25% gain because you're now starting from 80. Drawdown makes that
-comparison at every date: \(P_t/H_t-1\), where \(P_t\) is today's adjusted close and \(H_t\) is the
-highest adjusted close seen so far.
+**Update the peak as you go.** On each date calculate \(P_t/H_t-1\), where \(P_t\) is today’s
+adjusted close and \(H_t\) is the highest adjusted close observed through today. A new high
+gives zero. A fall from 100 to 80 gives −20%.
 
 Several deeply negative rows may all describe one long fall, not several crashes. If the chart
 starts after your actual peak, it can understate how far underwater you are.
@@ -23,7 +22,9 @@ starts after your actual peak, it can understate how far underwater you are.
 A report can begin while a position is already underwater. In the optional case the same
 visible path starts at $100 and falls to $90. Starting the high-water mark at the first
 visible close gives a 10% drawdown at $90; carrying in a documented earlier $120 peak
-gives 25%. Both reset to zero when $125 becomes a new high. Use the carry-in only if
+gives 25%.
+
+Both reset to zero when $125 becomes a new high. Use the carry-in only if
 it was known before the first displayed observation and uses the same price basis.
 The final $125 is never used to revise earlier drawdowns. If no prior mark is available,
 describe the calculation as window-relative.

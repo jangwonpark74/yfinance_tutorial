@@ -10,7 +10,9 @@ Cash is modeled as constant. No borrowing, changing cash yields, fees or inflati
 
 Theory
 ------
-A dollar in cash has zero modeled volatility here but a nonzero mean. Combining it with a fixed risky fund scales the fund’s surprises and its premium above cash, not its total return.
+**Scale the premium above cash.** Cash earns a fixed rate here. Allocate a fraction of wealth
+to the risky fund and the rest to cash. That same fraction scales both the extra return above
+cash and the fund’s volatility.
 
 For risky fraction y, \(\mu_c=r_f+y(\mu_T-r_f)\) and \(\sigma_c=y\sigma_T\). With a 2% cash rate and a 10% risky mean, the halfway mix earns an estimated 6%, not 5%. If no positive risky slope exists the model stays in cash.
 

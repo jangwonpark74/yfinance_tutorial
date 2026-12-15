@@ -12,11 +12,10 @@ High minus low is not a confidence interval. The contributor set can differ acro
 
 Theory
 ------
-How far apart are analysts' sales estimates for the same period? With a $100 billion average, a low
-of $90 billion and a high of $110 billion span $20 billion, or 20% of the average. A $98–102 billion
-range spans only 4%. Dividing by a positive average lets you compare widths across companies of
-different sizes. One outlying analyst can widen the range; it doesn't tell you how many others
-agree, or the probability that actual sales will land inside it.
+**Scale the range by the average forecast.** Subtract the lowest sales estimate from the
+highest, then divide by the positive average. At a $100 billion average, estimates from $90
+billion to $110 billion span 20%. One outlier can widen that range even if everyone else
+agrees.
 
 A singleton can have identical low and high, but it says nothing about
 disagreement among analysts. Equal endpoints with two or more reported

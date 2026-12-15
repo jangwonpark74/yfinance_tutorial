@@ -11,19 +11,19 @@ This compares two option-implied levels on different equity baskets and at diffe
 
 Theory
 ------
-Imagine sitting at your desk at the Seoul close on Monday. You might know Friday's US VIX close, but
-you cannot know Monday's US close yet. A shared date on two files is not a shared instant. For each
-Seoul date, look back in the US series for the latest close strictly before it. Don't first throw
-away dates unless both markets opened: the most recent available US close could have occurred on a
-Korean holiday. This compares information available at different local closes, not simultaneous
-option prices.
+**Look backward from each Seoul close.** Select the most recent US closing date strictly
+before the Korean date. Keep the full US calendar during the search. A US session on a Korean
+holiday could supply the latest available quote. The resulting pair reflects two different
+closing times.
 
 If Friday’s VIX is 18 and Monday’s VKOSPI is 24, the available comparison at Monday’s Seoul close is +6 volatility points and the US mark is three calendar days old. A Monday US close of 30 would give −6 but was unavailable at that decision time. Four days is a stated classroom staleness policy, not an exchange rule. This daily exercise does not model intraday VIX dissemination or historical data-delivery latency.
 
 In the optional schedule audit, first find the last US session scheduled strictly before
 the Seoul date. If its close is absent, keep the older observed mark and date for diagnosis
 but withhold the spread. A missed US observation and a US market holiday are not interchangeable:
-a closure means there was no newer scheduled mark. This audit requires an independent series
+a closure means there was no newer scheduled mark.
+
+This audit requires an independent series
 of US session dates covering the comparisons and checks coverage, not release times.
 When a local replay contains no US closes at all, keep the observed Seoul
 rows and leave the spread blank. Without a calendar those rows say “no prior

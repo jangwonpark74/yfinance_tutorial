@@ -11,10 +11,9 @@ These are rebalance-event fractions of pre-trade wealth, not annual fund turnove
 
 Theory
 ------
-Suppose you instructed your account to hold two funds 50/50. A month later the winning fund is 60%
-of the account and the other is 40%. Repeating the same 50/50 instruction still requires a trade:
-sell 10% of the account in one fund and buy 10% in the other. The lab counts both legs, so 20% of
-wealth traded. A one-way turnover measure would say 10%.
+**Count both sides of the rebalance.** To bring a 60/40 account back to 50/50, sell 10% of
+wealth in the first fund and buy 10% in the second. The lab counts 20% of wealth traded. A
+one-way turnover measure would report 10%.
 
 Measure orders from what you actually own just before trading, not from last month's target. Buying
 your first holdings out of cash also generates trading volume, even with no sale to match it.
@@ -28,6 +27,7 @@ Synthetic execution case: run python examples/126_drift_turnover.py --execution-
 from the course root. Start at 60/40/0 in A/B/cash and request 40/60/0. A 15%
 cap on half the gross risky notional scales the submitted legs to 15 each. At unchanged
 prices and with no fees or flows, assume the sale fills for 15 and the buy for only 6.
+
 The account is now 45/46/9, not the submitted 45/55/0. Gross traded is 21%, half-gross
 risky turnover is 10.5%, matched notional is 6%, and cash rises by 9%. Half the absolute
 weight change including cash is 15%, a different measure from the order cap. The
@@ -37,7 +37,9 @@ unfilled buy is canceled in this snapshot; do not infer real fills from daily ba
 Start with $60 in A and $40 in B at the close. The target is 50/50. At that
 close the rebalance would sell $10 of A and buy $10 of B. If it waits until
 the open and A rises 10% overnight while B is flat, the unchanged holdings
-are worth $66 and $40. The new target is $53 per holding, so the orders are
+are worth $66 and $40.
+
+The new target is $53 per holding, so the orders are
 $13 on each side. Gross traded is $26, or about 24.53% of the $106 pre-trade
 portfolio, not 26%. Both scenarios assume full fills, fractional shares
 and no costs; they are not executable quotations.

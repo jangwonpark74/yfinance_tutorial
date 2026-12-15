@@ -11,10 +11,10 @@ PCA preserves feature variation, not predictability. A low-variance component ca
 
 Theory
 ------
-Six market indicators can repeat much of the same information. Principal component analysis (PCA)
-combines the standardized inputs into directions, keeping the three with the most variation in
-training. Ridge then predicts returns using only those three summaries. Two days that look identical
-in the summaries get the same prediction, whatever the other three directions say.
+**Compress six inputs into three components.** Principal component analysis (PCA) finds
+directions of variation in the standardized training inputs. Keep the three with the greatest
+variance and fit ridge regression on them. Days with identical scores on those three
+components receive identical predictions.
 
 PCA chose what moves most, not what predicts returns best. A small difference between two otherwise
 similar indicators may be quiet but useful. Once that direction is discarded, the return model can't

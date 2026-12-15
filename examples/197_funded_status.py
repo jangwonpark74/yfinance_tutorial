@@ -10,7 +10,9 @@ These are separate fixed-horizon valuations at a constant asset mark, not the re
 
 Theory
 ------
-Surplus subtracts debt value from assets; funded ratio divides assets by debt value. The two describe scale differently. If discount rates rise, the measured debt can shrink even with no cash contributions and no investment gain.
+**Report the cushion in dollars and as a ratio.** Subtract the present value of obligations
+from assets to find the surplus. Divide assets by that same liability value to find the
+funding ratio. A rise in discount rates can improve both measures even if assets stay flat.
 
 Assets of $100 against a $125 liability give 80% funding and a $25 deficit. If debt PV falls to $100 with assets unchanged, funding reaches 100% without earning a dollar.
 """

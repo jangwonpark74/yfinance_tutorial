@@ -10,7 +10,10 @@ Separation requires the same beliefs, opportunity set and cash rate. A binding n
 
 Theory
 ------
-Fund selection asks which collection of risky assets to own. Sizing asks how much of that collection to own. On a single capital allocation line the best scale before constraints is \(y^*=(\mu_T-r_f)/(A\sigma_T^2)\).
+**Choose the risky mix, then size it.** Once the fund is fixed, the investor chooses a point
+on its capital allocation line. Before applying any borrowing constraint, the preferred
+fraction is \(y^*=(\mu_T-r_f)/(A\sigma_T^2)\). A larger risk aversion coefficient A reduces
+exposure for a positive premium.
 
 A client who would borrow to buy more instead stops at 100% risky. Another may hold mostly cash. They can disagree about size while agreeing about the proportions within the risky sleeve. If there is no positive premium, both stay in cash.
 

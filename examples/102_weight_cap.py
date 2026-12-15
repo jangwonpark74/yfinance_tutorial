@@ -10,7 +10,9 @@ The cap limits capital concentration, not each sleeve’s loss contribution. Any
 
 Theory
 ------
-A portfolio rule can be valuable for reasons the sample Sharpe ratio does not see. But if we hold the objective fixed, a restriction cannot increase the best attainable value: every capped portfolio was already available without the cap.
+**Run the same search with fewer choices.** Keep the returns, risk estimates and objective
+fixed. Remove any portfolio that violates the cap. The remaining set can match the original
+best Sharpe ratio only if at least one winning mix survives.
 
 The extra constraints are \(w_i\leq 0.5\) for all assets. Compare selected weights and slopes. A cap can be nonbinding, so identical rows can be the right answer.
 

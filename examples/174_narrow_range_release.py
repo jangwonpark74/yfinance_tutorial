@@ -11,11 +11,9 @@ This tests an end-of-day confirmation rule. A daily high crossing the level with
 
 Theory
 ------
-Tell the story in two days. Yesterday was quiet: its high minus its low was the smallest width in
-the seven sessions ending yesterday, with ties allowed. Today supplied the direction: its close had
-to finish above yesterday's high. A narrow day on its own says nothing about which way price will
-break. Using today's width to label the setup, or today's high instead of its close to confirm it,
-would count a different pattern.
+**Confirm the break one session later.** Yesterday’s high minus low must be the smallest range
+in the seven sessions ending yesterday. Ties count. Today’s close must exceed yesterday’s
+high. A brief move above it followed by a lower close fails the confirmation test.
 
 Write the daily width as \(W_t=H_t-L_t\). The setup condition is
 \(W_{t-1}=\min(W_{t-7},\ldots,W_{t-1})\); the confirmation condition
@@ -29,7 +27,9 @@ In the fictional case, two bars tie for the narrowest width. The setup
 high is $101 and the confirmation bar's high is $104 in both branches.
 A $101 close touches the level without a signal; a $103 close confirms.
 The previous close was $100, but the simulated order cannot earn that
-3% advance or the move from $103 to the next $105 open. It enters at
+3% advance or the move from $103 to the next $105 open.
+
+It enters at
 $105, below the $105.06 limit, and exits at $104. The gross return on
 entry notional is \(104/105-1\), about −0.95% before fees. A rising
 confirmation and positive opening gap can precede a losing fill. These

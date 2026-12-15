@@ -12,10 +12,10 @@ Fiscal year-end is not the filing date. These historical figures may incorporate
 
 Theory
 ------
-If annual sales rise from $100 billion to $110 billion, the business sold $10 billion more, or 10%
-more than the year before. The earlier year is the base. In symbols, growth is
-\(\frac{S_t-S_{t-1}}{S_{t-1}}\), where each S is a full year's sales. If the earlier year had zero
-sales, you can still report the dollar increase but not a percentage.
+**Use the earlier year as the base.** Write annual sales as S. The growth rate is
+\(\frac{S_t-S_{t-1}}{S_{t-1}}\). An increase from $100 billion to $110 billion adds $10
+billion, or 10% of the starting amount. If starting sales were zero, only the dollar change is
+defined.
 
 The lab requires a fiscal year ending on the same month and day one year earlier. It won't call a
 two-year increase one year's growth just because a row is missing. A changed fiscal year-end or a

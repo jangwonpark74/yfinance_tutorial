@@ -11,12 +11,9 @@ Depths are positive magnitudes and use peaks seen within this sample only.
 
 Theory
 ------
-Imagine two investors who each see a 10% drawdown. One is back at the peak by the next observation.
-The other stays 10% below for three observations. The worst loss looks the same, but their
-experience differs. The Ulcer Index squares each observed drawdown, averages over all dates
-(including dates at the peak), then takes the square root. Across four dates, depths of 0%, 10%, 0%,
-0% give 5%; depths of 0%, 10%, 10%, 10% give about 8.66%. A long wait or a deep fall lifts the
-index; daily return volatility measures something else.
+**Count time at the peak as well as below it.** The Ulcer Index is the square root of the
+average squared drawdown across all dates. Depths of 0%, 10%, 0% and 0% give 5%. Depths of 0%,
+10%, 10% and 10% give about 8.66%. The worst loss is identical, but the second lasts longer.
 
 The overall root-mean-square drawdown equals the underwater-only RMS depth times the square root of
 the fraction of observed dates underwater. The two sample paths both have a 10% RMS depth on

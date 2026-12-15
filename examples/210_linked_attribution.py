@@ -10,7 +10,10 @@ The terminal link uses later benchmark returns on purpose. It is end-of-window r
 
 Theory
 ------
-Replace benchmark returns with manager returns one interval at a time in the compounded product. Each replacement contributes prior manager growth times today’s return difference times remaining benchmark growth. The intermediate products cancel when added.
+**Link each day’s contribution to ending wealth.** Replace benchmark returns with manager
+returns in date order. Each substitution changes the final balance by the manager’s growth up
+to that point, multiplied by the day’s return difference and the benchmark’s remaining growth.
+The intermediate differences cancel when added.
 
 For interval t, let p be the manager return and b the policy return. Its contribution per initial dollar is \(\left[\prod_{j<t}(1+p_j)\right](p_t-b_t)\left[\prod_{j>t}(1+b_j)\right]\). The first interval has no prior growth and the last has no remaining growth, so each empty product is one.
 

@@ -12,17 +12,18 @@ This estimates VWAP (volume-weighted average price) from bars, not individual tr
 
 Theory
 ------
-If 100 shares trade at $10 and 300 at $20, the average share traded for $17.50, not $15. More shares
-changed hands at the higher price. That is the idea behind a volume-weighted average price (VWAP).
-This lab has bars rather than individual trades: it uses \(\frac{H+L+C}{3}\), the average of each
-bar's high, low and close, as the price for all of that bar's shares. Weighting that estimate by
-volume is useful, but cannot recover the actual prices of trades inside the bar.
+**Estimate the value traded in each bar.** Use \(\frac{H+L+C}{3}\), the average of the high,
+low and close, as a representative price. Give that price a weight equal to the number of
+shares traded in the bar. This approximates VWAP because individual trade prices are
+unavailable.
 
 For each bar, the estimated traded value is \(P_i V_i\): its estimated price
 times the number of shares traded. Divide the sum of those values by the
 total shares traded so far that day. The timestamp marks the start of each
 bar. Before reporting a value, check for missing 15-minute bars from 09:30 ET
-through the current bar. A reported zero-volume bar adds no shares or value;
+through the current bar.
+
+A reported zero-volume bar adds no shares or value;
 a missing bar is not proof of zero trading. This feed reports volume in whole
 shares. A fractional or missing count makes the proxy unknown for the rest of
 that session, even when all bar timestamps are present. The next session starts
@@ -32,15 +33,21 @@ exchange holiday or halt calendar.
 **Worked case: identical bars, different trade VWAPs.** Run `--trade-case` to compare two
 fictional trade tapes. Both open and close at $100, touch $98 and
 $102, and trade 100 shares. If 97 shares trade at the high, trade VWAP is $101.92.
-If those shares trade at the low instead, it is $98.08. The bar proxy is exactly $100
+If those shares trade at the low instead, it is $98.08.
+
+The bar proxy is exactly $100
 for both tapes. A hypothetical $100 buy is below the first trade benchmark and above
 the second. Even a full, gap-free bar cannot identify trade-level execution quality.
 The optional synthetic availability case asks what the desk could calculate at
-a decision time. The interval starting at 09:30 ends at 09:45, and the
+a decision time.
+
+The interval starting at 09:30 ends at 09:45, and the
 completed record in this fixture arrives at 09:45:05. At 09:45:03 the
 interval has ended but the bar is not available, so the observable proxy is
 blank. At 10:00:03 only the first completed bar is visible and the proxy is
-$100. The next bar arrives at 10:00:06 and moves it to $107.50. A join by bar
+$100. The next bar arrives at 10:00:06 and moves it to $107.50.
+
+A join by bar
 start alone would use that second bar even at 09:45:03. Equal arrival and
 decision timestamps are included by convention in this fixture; a real feed
 needs sufficiently precise ordering. The archived bars do not establish
@@ -53,7 +60,9 @@ The optional synthetic closing case holds fourteen completed bars fixed, from
 09:30 through 12:45 ET. If the independently supplied close is 13:00, the
 last scheduled bar has arrived and the closing bar proxy is $100. If the
 declared close is 16:00, the same $100 is only a session-to-date proxy:
-the 15:45 bar is missing, so the closing proxy is withheld. Likewise,
+the 15:45 bar is missing, so the closing proxy is withheld.
+
+Likewise,
 an expected final bar cannot compensate for a missing interval earlier
 in the session. The two close times are alternative schedules for the
 same fictional tape, not claims about the actual exchange calendar.
@@ -61,7 +70,6 @@ This exercise assumes completed bars and does not infer receipt times.
 
 Run `uv run --offline --no-sync python examples/13_intraday_vwap.py --closing-case`
 to check the difference between the last observed proxy and the closing proxy.
-
 """
 
 import sys

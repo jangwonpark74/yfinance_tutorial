@@ -10,7 +10,10 @@ This matches first-order parallel risk, not individual payment dates. Short and 
 
 Theory
 ------
-With total asset PV fixed, moving one dollar from the short wing to the long wing increases dollar duration by the difference between their modified durations. Divide the missing dollar duration by that difference to size the long wing.
+**Start with all the money in the shorter bond.** Moving one dollar to the longer bond adds
+the difference between the two modified durations to dollar duration. Divide the remaining
+dollar duration needed by that difference to find the amount to move. Total market value stays
+fixed.
 
 Let L be liability PV and let D denote modified duration. Long-wing market value is \(x=L(D_L-D_5)/(D_{30}-D_5)\); put the remaining \(L-x\) in the short wing. The subscript L denotes the liability, not the long bond. Equal wing durations make the denominator zero.
 

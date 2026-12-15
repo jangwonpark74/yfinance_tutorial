@@ -11,12 +11,13 @@ Daily closes are coarse observations. The positive gap is illustrative, not a st
 
 Theory
 ------
-Was a large move isolated or surrounded by other large moves? The first measure (quadratic
-variation) adds squared log returns, so one big day counts heavily on its own. The second (bipower
-variation) multiplies neighboring absolute moves and adds the scaled products. A big day next to
-small days then counts less than two big days next to one another. The reported jump proxy keeps
-only the positive part of the difference. A positive gap on daily data is a reason to inspect the
-path, not proof of an intraday jump.
+**Compare isolated moves with consecutive ones.** Quadratic variation adds squared log
+returns. Bipower variation adds scaled products of neighboring absolute log returns. A single
+large move between quiet days contributes heavily to the first measure and relatively little
+to the second.
+
+The jump estimate keeps only the positive part of the difference. Daily prices cannot
+establish whether a sudden jump occurred within a session.
 
 Keep the signed gap before flooring so a negative result is not mistaken for exact
 agreement. In the synthetic practice tape, two paths contain the same three large
@@ -30,7 +31,9 @@ scheduled sessions with closes of $100, $110, $110 and $121, the two
 10% gains are separated by a flat session. The adjacent products are zero.
 Remove the third close and the same two gains appear consecutive: quadratic
 variation is unchanged, but the signed gap share falls from 100% to about
-−57.1%. The second gain now spans two sessions, so that is not a valid
+−57.1%.
+
+The second gain now spans two sessions, so that is not a valid
 one-session bipower comparison. Pass an independent list of ISO session dates
 as `expected_sessions` to `explore` to reject the incomplete panel before
 computing any returns. The saved replay without a calendar checks observed

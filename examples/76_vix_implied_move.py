@@ -11,11 +11,10 @@ The result is neither a price target nor a guaranteed trading range. These are c
 
 Theory
 ------
-A VIX reading of 20 does not mean traders expect the S&P 500 to fall 20% next month. VIX uses prices
-of S&P 500 index options at many strikes to measure the variance priced for the next 30 calendar
-days. It quotes the square root of that variance on an annualized percentage scale. The number
-describes the size of uncertainty reflected in option prices, not its direction. It isn't the
-variability of VIX's own past readings or the quote for a single option.
+**Separate the horizon from the quoted units.** VIX draws on S&P 500 options across many
+strikes. The options price variance over the next 30 calendar days. The index expresses the
+square root of annualized variance as a percentage. A reading of 20 therefore gives a scale
+for uncertainty in either direction.
 
 Variance scales with time in this conversion; standard deviation scales with its square root. For a hypothetical VIX of 20, the 30-day scale is \(20\%\sqrt{\frac{30}{365}}\approx5.734\%\). At an SPX level of 5,000 that corresponds to about 286.691 index points in either direction. This is a first-order move scale, not a claim that 68% of real-world outcomes will land inside those bounds. Option prices also reflect what investors pay to transfer risk.
 

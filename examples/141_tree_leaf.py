@@ -12,10 +12,9 @@ A price just across a learned split can produce a different order even if condit
 
 Theory
 ------
-Think of the tree as a short series of yes-or-no questions about a day. At the end of a branch, it
-forecasts the average next-session return of the training days that reached the same endpoint,
-called a leaf. Two different-looking days in one leaf get exactly the same forecast; a small change
-that crosses a split can change the order decision abruptly.
+**Follow a day to the end of a branch.** Each split asks a yes-or-no question about one input.
+At the final group, or leaf, the tree predicts the mean next-session return of its training
+members. All days in the same leaf receive the same forecast.
 
 Requiring at least 40 training days per leaf stops one spectacular day from becoming a rule of its
 own. The leaf value is an average return, not a success probability or a promised payoff.
@@ -23,7 +22,9 @@ own. The leaf value is an average return, not a success probability or a promise
 Run python examples/141_tree_leaf.py --leaf-case. The invented tree splits on relative
 volume at 1.00, with 40 training observations per leaf. At 0.99 it forecasts 6 bp and
 at 1.01 it forecasts 18 bp, so a small input change flips the order around the same
-10.005 bp hurdle. Two otherwise independent tickets above the split each start with
+10.005 bp hurdle.
+
+Two otherwise independent tickets above the split each start with
 the same cash and signal close. One opens at 100 and fills; the other opens at 103,
 above its 102 limit, and expires. The predicted leaf mean controls the order, not the fill.
 The training count is support for the leaf, not a prediction interval.

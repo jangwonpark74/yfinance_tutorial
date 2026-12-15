@@ -3,24 +3,35 @@
 <link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/lab.css"></head><body><a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Global"><a class="brand" href="../index.html"><b>yf</b> Quant Research Labs</a>
 <div><a class="" href="../index.html#course">Lessons</a> <a class="" href="../capabilities.html">Capability map</a></div></nav></header>
-<main id="main"><div class="lab-reader"><div class="lab-intro"><div class="lab-brief">
-<div class="lab-context"><span>Lab 15 / 223</span><a class="" href="../index.html#stage-data">Market data and timing</a><a class="" href="../index.html#track-15">Bar quality and prior-only inputs</a></div>
-<h1>Reject malformed OHLCV bars before analysis</h1><p class="lede">Which daily rows should be investigated before computing returns?</p>
-<div class="lab-actions"><a class="button" href="#visual">View visualization</a></div>
-<p class="lab-api"><span>Python API</span> <code>history(keepna=True)</code></p></div><div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
-<h2>Row-level bar diagnostics</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
+<main id="main"><div class="lab-reader"><div class="lab-layout">
+<aside class="lab-rail">
+<div class="lab-context"><a class="" href="../index.html#track-15">← Chapter 01</a><span>Lab 15 / 223</span></div>
+<h1>Reject malformed OHLCV bars before analysis</h1>
+<nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/14_calendar_alignment.html">← Lab 14</a><a class="" href="../lessons/16_lagged_volume.html">Lab 16 →</a></nav>
+<nav class="lab-index" aria-label="Lab contents"><ol><li data-phase="Understand"><span>Understand</span><ol><li><a class="" href="#overview">Start here</a></li><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#terminology">Terms and units</a></li><li><a class="" href="#theory">How it works</a></li></ol></li><li data-phase="Trace"><span>Trace</span><ol><li><a class="" href="#visual">Read the chart</a></li><li><a class="" href="#walkthrough">Follow the code</a></li><li><a class="" href="#result">Interpret the result</a></li><li><a class="" href="#evidence">Audit the data</a></li></ol></li><li data-phase="Further reading"><span>Further reading</span><ol><li><a class="" href="#sources">Source and references</a></li></ol></li></ol></nav>
+</aside>
+<article class="lab-content" aria-label="Reject malformed OHLCV bars before analysis">
+<nav class="page-turn" aria-label="Page navigation" hidden><a>← Previous</a>
+<span aria-live="polite"></span><a>Next →</a></nav>
+<section id="overview"><p class="kicker">Bar quality and prior-only inputs · Step 1 of 2</p>
+<h2 class="opening">A quick look at the daily prices can reveal gaps or a high below the low before they affect a calculation.</h2>
+<div class="sample-panel"><p class="sample-source">Saved Yahoo sample</p>
+<h2>Row-level bar diagnostics · Preview</h2><table aria-label="Output preview"><thead><tr><th scope="col">Date</th>
 <th scope="col">Audit</th></tr></thead><tbody><tr><th scope="row">2026-11-20</th><td><div class="sample-value"><span>OK</span></div></td></tr><tr><th scope="row">2026-11-23</th><td><div class="sample-value"><span>OK</span></div></td></tr><tr><th scope="row">2026-11-24</th><td><div class="sample-value"><span>OK</span></div></td></tr></tbody></table>
-<div class="sample-foot"><span>First 3 of 5 rows</span><a class="" href="#result">Read result →</a></div></div></div>
-<div class="lab-layout"><nav class="lab-index" aria-label="On this page"><details open>
-<summary>On this page</summary><ul><li><a class="" href="#financial-meaning">Financial meaning</a></li><li><a class="" href="#theory">Theory</a></li><li><a class="" href="#terminology">New terminology</a></li><li><a class="" href="#visual">Visualization</a></li><li><a class="" href="#walkthrough">Code walkthrough</a></li><li><a class="" href="#result">Read the result</a></li><li><a class="" href="#practice">Try it yourself</a></li><li><a class="" href="#limits">Limits of the result</a></li></ul></details></nav>
-<article class="lab-content" aria-label="Reject malformed OHLCV bars before analysis"><section id="financial-meaning" aria-labelledby="financial-meaning-title"><h2 id="financial-meaning-title">Financial meaning</h2>
-<p>One bad price can look like a crash, a spectacular gain or an attractive trading opportunity. A data check should come before any financial story: a reported close above the day’s high, for example, is inconsistent with a normal summary of that session.</p><p><strong>How to read this example.</strong> Treat a flag as a request to inspect the source, not permission to replace a number with zero or delete an inconvenient loss. Passing these checks establishes basic consistency; it cannot prove that every recorded price was correct.</p>
-<p class="cross-check"><strong>Financial cross-check.</strong> Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.</p></section>
-<section id="theory"><h2>How the example works</h2><p>A bar can pass a sanity check and still report the wrong price. A close above the high is impossible, and two rows for one session could count its volume twice. But if every price were accidentally doubled, their order would still look right. A flag tells you what to investigate, not how to fix it. Keep the suspect row visible and check another record. A blank stays unknown whether the software labels it NaN or pd.NA.</p><p>To calculate a price move, require one dated bar whose open, high, low and close are all positive and consistent. A volume-only problem still fails the row audit but does not withhold a price move. This SPY feed measures volume in whole shares: 100.5 is flagged, not rounded, while a reported zero passes the volume check. Other feeds may report different units. Mark a quarantined date as missing on the observed date grid instead of dropping it and computing a multi-observation move. This grid does not detect an exchange session wholly absent from the tape.</p><p>Run python examples/15_bar_audit.py --calendar-case. The fictional tape has a Monday close of 100, a Wednesday close of 110 and a Thursday close of 112. On the observed grid, Wednesday shows 10%, a move across two scheduled sessions. Supply the independently declared Monday–Thursday grid and the missing Tuesday is visible. The audit withholds Tuesday and Wednesday moves; it still reports Thursday’s move of about 1.82%. It does not insert a price or assume Tuesday was a holiday. The supplied calendar must already cover the relevant exchange and instrument.</p></section>
+<div class="sample-foot"><span>First 3 of 5 rows</span><a class="" href="#result">Read result →</a></div></div>
+<p class="lab-api"><span>Python API</span> <code>history(keepna=True)</code></p>
+</section>
+<section id="financial-meaning" aria-labelledby="financial-meaning-title">
+<p class="kicker">Financial meaning</p>
+<h2 id="financial-meaning-title">Which prices deserve a second look?</h2>
+<p>A bad close can invent a crash today and a rebound tomorrow. A missing volume figure raises a different problem for a strategy that tracks trading activity.</p>
+<p>Read the reason beside each flagged row. Check both return intervals that touch a suspect close before you interpret either move.</p><details class="cross-check"><summary>Check your reasoning</summary>
+<p>Verify that a quarantined price bar blocks moves on both sides of its date. A volume-only issue is distinct. This observed-date audit cannot detect an exchange session wholly absent from the feed.</p></details></section>
 <section id="terminology" aria-labelledby="terminology-title"><h2 id="terminology-title">New terminology</h2>
-<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Data-quality flag</dt><dd>A recorded reason an observation may be unusable. The lab retains rows with missing fields, invalid prices, negative volume or duplicate dates so problems remain inspectable.</dd><dt>Finite value</dt><dd>A number that is neither missing nor positive or negative infinity. Merely having a numeric type does not make a price or volume usable.</dd><dt>OHLC geometry</dt><dd>The consistency relationship that Low cannot exceed High and Open and Close must lie within that range. Passing these checks does not independently verify the provider’s prices.</dd></dl></section>
+<p>Read these terms before the chart and calculation. Each explanation uses this lab’s conventions.</p><dl class="terminology"><dt>Data-quality flag</dt><dd>A recorded reason an observation may be unusable. The lab retains rows with missing fields, invalid prices, negative volume or duplicate dates so problems remain inspectable.</dd><dt>Finite value</dt><dd>A number that is neither missing nor positive or negative infinity. Merely having a numeric type does not make a price or volume usable.</dd><dt>OHLC geometry</dt><dd>The consistency relationship that Low cannot exceed High and Open and Close must lie within that range. Passing these checks does not independently verify the provider’s prices.</dd></dl><p><a href="../index.html#glossary">Browse the course glossary →</a></p></section>
+<section id="theory"><h2>How the example works</h2><p><strong>Test what the bar can tell you.</strong> A close above the high violates the definition of a daily bar. Two rows for one session can double its volume. Yet doubling every price would preserve their order and pass a range check.</p><p>Keep flagged rows visible for comparison with another source. Treat both NaN and pd.NA as missing values.</p><p>To calculate a price move, require one dated bar whose open, high, low and close are all positive and consistent. A volume-only problem still fails the row audit but does not withhold a price move. This SPY feed measures volume in whole shares: 100.5 is flagged, not rounded, while a reported zero passes the volume check.</p><p>Other feeds may report different units. Mark a quarantined date as missing on the observed date grid instead of dropping it and computing a multi-observation move. This grid does not detect an exchange session wholly absent from the tape.</p><p>Run python examples/15_bar_audit.py --calendar-case. The fictional tape has a Monday close of 100, a Wednesday close of 110 and a Thursday close of 112. On the observed grid, Wednesday shows 10%, a move across two scheduled sessions. Supply the independently declared Monday–Thursday grid and the missing Tuesday is visible.</p><p>The audit withholds Tuesday and Wednesday moves; it still reports Thursday’s move of about 1.82%. It does not insert a price or assume Tuesday was a holiday. The supplied calendar must already cover the relevant exchange and instrument.</p></section>
 <section id="visual" aria-labelledby="visual-heading"><p class="kicker">VISUAL FIELD NOTE / LAB 15</p>
-<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart"><figcaption><h3>Which bars need inspection?</h3><p>Each tile is one returned bar with all its audit reasons. OK means the implemented checks passed, not that a missing session or an incorrect quote was ruled out.</p></figcaption>
+<h2 id="visual-heading">See the saved sample</h2><figure class="case-chart" data-kind="cards" data-tab=""><figcaption><h3>Which bars need inspection?</h3><p>Each tile is one returned bar with all its audit reasons. OK means the implemented checks passed, not that a missing session or an incorrect quote was ruled out.</p></figcaption>
 <ul class="visual-tiles"><li class="visual-tile"><b>2026-11-20</b><span>Audit: OK</span></li><li class="visual-tile"><b>2026-11-23</b><span>Audit: OK</span></li><li class="visual-tile"><b>2026-11-24</b><span>Audit: OK</span></li><li class="visual-tile"><b>2026-11-25</b><span>Audit: OK</span></li><li class="visual-tile"><b>2026-11-27</b><span>Audit: OK</span></li></ul>
 <details><summary>Inspect visual data · 5 rows</summary><div class="scroll" tabindex="0" role="region" aria-label="Which bars need inspection?"><table class="dataframe data">
   <thead>
@@ -52,7 +63,8 @@
     </tr>
   </tbody>
 </table></div></details></figure></section>
-<section id="walkthrough"><h2>Code walkthrough</h2>
+<section id="walkthrough"><h2>Code walkthrough</h2><div class="calc-path" data-line="40"><p><b>Audit</b> · Check timestamps before prices. Inspect the audit flags together: a duplicate date and an invalid price can affect the same row.</p><p><b>Output expression</b> · <code>explore()</code> · line 40 in this excerpt</p>
+<pre tabindex="0"><code>flags.apply(lambda row: &quot;; &quot;.join(row.index[row]) or &quot;OK&quot;, axis=1)</code></pre><p><a href="#calculation-source">See the Python step ↓</a> · <a href="#result">Read Audit →</a></p></div>
 <h3>1. Where the input comes from: <code>fetch()</code></h3>
 <p><code>keepna=True</code> asks history to retain missing rows supplied by the provider. Keeping all five OHLCV fields is essential: a plausible close alone cannot reveal a high below the open, a missing low or a negative volume.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>15_bar_audit.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
@@ -101,7 +113,7 @@
   </tbody>
 </table></div></details>
 <h3>2. How <code>explore()</code> turns that input into a result</h3>
-<p>The numeric copy lets bad text become missing without rewriting the original evidence. Check the date as well: 2024-02-29 is real; 2025-02-29 is not. <code>duplicated(keep=False)</code> marks every occurrence of a repeated label. Unlike a return calculation, the audit keeps each bad row and joins all its reasons. “OK” is an internal consistency check, not an exchange-calendar certification.</p><div class="source-panel"><div class="source-label"><b>Python</b><span>15_bar_audit.py</span></div>
+<p>The numeric copy lets bad text become missing without rewriting the original evidence. Check the date as well: 2024-02-29 is real; 2025-02-29 is not. <code>duplicated(keep=False)</code> marks every occurrence of a repeated label. Unlike a return calculation, the audit keeps each bad row and joins all its reasons. “OK” is an internal consistency check, not an exchange-calendar certification.</p><div id="calculation-source"><div class="source-panel"><div class="source-label"><b>Python</b><span>15_bar_audit.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -230,9 +242,12 @@
             <span class="p">[</span><span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Date"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">),</span> <span class="n">frame</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">valid</span><span class="p">]],</span>
             <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
-    <span class="k">return</span> <span class="n">frame</span></code></pre></div></section>
+    <span class="k">return</span> <span class="n">frame</span></code></pre></div></div></section>
 <section id="result"><p class="kicker">OUTPUT / SAVED YAHOO SAMPLE</p><h2>Read the result</h2>
 <p>Collected <time>2026-11-27T15:24:34+00:00</time>. First 5 of 5 result rows. Calculations use unrounded values. A dash means missing, not zero. Scroll wide tables horizontally.</p>
+<div class="result-focus" data-column="7" data-row="1">
+<span>Row 1 · Audit</span><strong>OK</strong>
+</div>
 <div class="scroll" tabindex="0" role="region" aria-label="Sample output, horizontally scrollable"><table class="dataframe data">
   <thead>
     <tr style="text-align: right;">
@@ -304,9 +319,33 @@
       <td>0.908</td>
     </tr>
   </tbody>
-</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For 2026-11-20, check whether open 713.560 and close 689.810 sit between low 686.750 and high 718.290. The combined audit reads “OK”. The price move status is No previous observed date. Keep a quarantined date in the grid so the calculation does not jump over it.</p></section>
+</table></div><h3>Follow one result row</h3><p><b>Row 1.</b> For 2026-11-20, check whether open 713.560 and close 689.810 sit between low 686.750 and high 718.290. The combined audit reads “OK”. The price move status is No previous observed date. Keep a quarantined date in the grid so the calculation does not jump over it.</p>
+<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>By default the audit checks only dates in the response. Use an independent session calendar to find wholly missing rows. Plausible but incorrect prices can still pass.</p></section></section>
+<section id="evidence"><h2>Audit the data</h2>
+<p>The CSV contains the complete result, including <code>Audit</code>. The command below exports it from the project directory after setup and replaces the named CSV.</p>
+<div class="terminal-block"><small>Terminal</small><pre tabindex="0"><code class="language-shell">uv run --offline --no-sync python examples/15_bar_audit.py --csv output/15_bar_audit.csv</code></pre></div>
+<details><summary>Compare with this edition’s replay</summary>
+<p>Run this in Python from the same directory. Treat empty cells as missing without turning text labels such as NA into missing values.</p>
+<div class="source-panel"><div class="source-label"><b>Python</b><span>Check the exported CSV</span></div>
+<pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
+2
+3
+4
+5</span><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<details><summary>Read the working Python source</summary><p><a class="" href="../examples/15_bar_audit.py">15_bar_audit.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>15_bar_audit.py</span></div>
+<span class="n">rows</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"output/15_bar_audit.csv"</span><span class="p">,</span> <span class="n">keep_default_na</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">na_values</span><span class="o">=</span><span class="p">[</span><span class="s2">""</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">"Source mode"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s1">'Audit'</span><span class="p">]</span><span class="o">.</span><span class="n">count</span><span class="p">(),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span></code></pre></div>
+<p><strong>Saved Yahoo sample</strong> · 2026-11-27T15:24:34+00:00</p>
+<p>Normalized input: 5 rows. Columns: <code>Date, Open, High, Low, Close, Volume</code>.
+Missing cells by column: none.</p>
+<p>Output: <strong>5 of 5</strong> rows contain a value for <code>Audit</code>.
+This counts non-null cells, not independent observations or valid trades. An absent session leaves no cell to count.</p>
+</details><nav aria-label="Related guides"><h3>Connect this lab</h3><ul><li><a class="" href="../guides/coverage-calendar.html">Audit provider coverage against an independent session schedule</a></li></ul></nav></section>
+
+<section id="sources"><h2>Source and references</h2>
+<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p>
+<p><a class="" href="../examples/15_bar_audit.py">15_bar_audit.py</a></p><div class="source-panel"><div class="source-label"><b>Python</b><span>15_bar_audit.py</span></div>
 <pre tabindex="0" aria-label="Python source, horizontally scrollable"><span class="line-numbers" aria-hidden="true">1
 2
 3
@@ -523,8 +562,5 @@
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Supplied schedule"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">scheduled</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">float_format</span><span class="o">=</span><span class="s2">"</span><span class="si">{:.4f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></details>
-<div class="spread"><section class="callout" id="practice"><h2>Try it yourself</h2><p>Damage a price bar in the middle of a copy. Check that both adjacent moves disappear and that a volume-only error is handled differently.</p><small>To change observations, replay a copy with <code>--input</code>. To change the calculation, edit <code>explore()</code> and keep the input fixed.</small></section>
-<section class="caution" id="limits"><h2>What this result cannot establish</h2><p>By default the audit checks only dates in the response. Use an independent session calendar to find wholly missing rows. Plausible but incorrect prices can still pass.</p></section></div>
-<p>Reference: <a class="" href="https://ranaroussi.github.io/yfinance/reference/yfinance.ticker_tickers.html">[2] Ticker and Tickers API</a> · <a class="" href="https://github.com/ranaroussi/yfinance/blob/1.8.0/CHANGELOG.rst">[6] Versioned upstream changelog</a></p><nav class="pager" aria-label="Lesson navigation"><a class="" href="../lessons/14_calendar_alignment.html">← Expose missing dates in a cross-market join</a><a class="" href="../lessons/16_lagged_volume.html">Next: Compare volume with a prior-only baseline →</a></nav></article></div></div>
-<script src="../assets/lab.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>
+        <span class="n">lab</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="vm">__file__</span><span class="p">,</span> <span class="n">fetch</span><span class="p">,</span> <span class="n">explore</span><span class="p">)</span></code></pre></div></section></article></div></div>
+<script src="../assets/lab.js" defer></script><script src="../assets/reading.js" defer></script></main><footer><span>Quant Research Labs / Python / yfinance 1.8.0</span><span>Personal research · Saved outputs are not live quotes. <a class="" href="https://ranaroussi.github.io/yfinance">[1] yfinance documentation and data-use notice</a></span></footer></body></html>

@@ -12,12 +12,12 @@ This is a balance-sheet snapshot, not a cash-flow forecast or a guarantee that a
 
 Theory
 ------
-**Start with one balance sheet.** Could a company have a bigger cushion in dollars but less cover
-for each dollar of bills? With $120 in current assets and $100 in current liabilities, it has $20
-left over and $1.20 of assets per dollar owed. With $160 and $135, it has $25 left over but only
-about $1.185 per dollar owed. The dollar cushion is working capital; the coverage multiple is the
-current ratio, which needs a positive liability balance. Neither tells you whether customers will
-pay before the bills fall due.
+**Subtract for dollars and divide for coverage.** With $120 of current assets and $100 of
+current liabilities, working capital is $20 and the current ratio is 1.20. At $160 and $135,
+working capital rises to $25 while the ratio slips to about 1.185.
+
+The ratio requires positive current liabilities. To judge whether bills can be paid on time,
+you also need collection and payment dates.
 
 To explain the dollar change, add the change in current assets and subtract the change in current
 liabilities. Match only the same fiscal month and day one year earlier in this fixed-year-end
@@ -30,7 +30,9 @@ and $100 of current liabilities: working capital is $20 and the current ratio
 is 1.20 for both. A $70 bill comes due on day 7 and another $30 on day 30.
 With collection on day 5, the first firm never runs short. With collection on
 day 20, the second has a $50 funding gap at day 7 even though both finish with
-$20 on day 30. A negative balance here is a projected shortfall before financing,
+$20 on day 30.
+
+A negative balance here is a projected shortfall before financing,
 not an assumed overdraft or completed payment. This scenario excludes all other
 flows and assumes full collection on the stated day. It uses a separate payment
 schedule, not payment dates inferred from Yahoo's balance sheet.

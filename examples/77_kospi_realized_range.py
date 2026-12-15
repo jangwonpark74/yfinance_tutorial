@@ -11,19 +11,21 @@ Intraday ranges do not observe a jump between yesterday’s close and today’s 
 
 Theory
 ------
-An index can swing widely during the day and finish almost where it started. A measure that uses
-closing prices won't see that daytime journey. Here we first measure the daily change from one KOSPI
-Composite close to the next as a log return, \(r_t=\log\!\left(\frac{P_t}{P_{t-1}}\right)\). Twenty
-such changes need twenty-one closes. Their standard deviation, put on an annual percentage scale, is
-\(100\sqrt{252}\,\operatorname{sd}(r)\). Compare it with a measure based on each day's high and low:
-that sees movement within the session but not the gap from yesterday's close to today's open.
+**Start with 21 closing prices.** For each pair of consecutive KOSPI Composite closes,
+calculate the log return \(r_t=\log\!\left(\frac{P_t}{P_{t-1}}\right)\). Twenty such returns
+give an annualized volatility estimate of \(100\sqrt{252}\,\operatorname{sd}(r)\).
+
+Compare this with the high–low estimate. Closing prices can miss a large intraday reversal.
+Daily ranges can miss a large opening gap.
 
 Parkinson’s diffusion model relates the expected squared log high/low ratio to 4 log(2) times the session variance. Average the squared log ranges before taking a square root. An overnight jump with no subsequent trading range contributes zero to this estimator but still changes the holder’s close-to-close return. Its efficiency argument assumes a continuously observed, driftless diffusion: holidays, discrete index marks and overnight news are reasons to compare the two estimates, not to declare the smaller one correct.
 
 In the fictional path comparison, one tape alternates closes at 100 and 101 with
 no intraday range. The other closes at 100 every day but ranges from 99.5 to 100.5.
 The close-based estimate is positive only in the first tape. The range-based estimate
-is positive only in the second. For \(n=20\) ranges its full expression is
+is positive only in the second.
+
+For \(n=20\) ranges its full expression is
 \[
 100\sqrt{\frac{252}{4n\log(2)}
           \sum_{t=1}^n \left[\log\!\left(H_t/L_t\right)\right]^2}.
@@ -37,7 +39,9 @@ Without an independent trading calendar, the replay uses observed dates. A bar
 omitted entirely can make a two-session price change look like a one-session return.
 In the fictional calendar case the observations are identical. If the omitted date
 was a scheduled session, keep the blank row: two adjacent close returns and one
-high–low range are unavailable. If the market was scheduled to be closed, no bar
+high–low range are unavailable.
+
+If the market was scheduled to be closed, no bar
 was due; the next available close is the next session's close. For an audit, supply
 all exchange session dates for the analysis span, including the preceding close.
 Do not build that list from the received bars.

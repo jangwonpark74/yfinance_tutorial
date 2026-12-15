@@ -10,7 +10,9 @@ Cash rates are assumptions, not Treasury quotes. A zero-volatility positive exce
 
 Theory
 ------
-Draw a line from the cash return on the vertical axis to a risky portfolio. Its rise is the expected return above cash and its run is risky volatility. The steepest positive line gives the best risky fund among the grid points for that cash assumption.
+**Measure the slope from cash.** Plot volatility horizontally and expected return vertically.
+Start at zero volatility and the cash rate. The line to each portfolio rises by its return
+above cash. The steepest positive slope identifies the highest Sharpe ratio on the grid.
 
 Maximize \(S=(\mu_p-r_f)/\sigma_p\). Subtracting a different cash rate changes the numerator, but different portfolios have different denominators. If all estimated excess means are nonpositive, a lender has no reason to leave cash for this trade-off.
 

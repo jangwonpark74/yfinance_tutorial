@@ -12,10 +12,10 @@ Conditional independence is a strong approximation for overlapping market indica
 
 Theory
 ------
-Start with how often past sessions cleared fees. Now ask whether today's indicators looked more
-common before past successes or before failures. Bayes' rule uses that evidence to update the
-starting odds. Here each indicator gets a bell-shaped distribution in each group, and the model
-multiplies the evidence from the individual indicators.
+**Update the starting odds with today’s evidence.** Begin with the historical frequency of
+covering costs. Fit a bell-shaped distribution for each indicator in each outcome group.
+For each indicator, compare how likely today’s reading is in the two groups. Multiply
+the starting odds by each of those likelihood ratios to get the updated odds.
 
 That multiplication assumes the indicators are independent once the outcome group is known.
 Yesterday's move is also part of the five-day move. Treating the two as separate confirmations can

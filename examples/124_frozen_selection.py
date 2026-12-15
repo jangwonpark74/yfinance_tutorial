@@ -11,11 +11,10 @@ This is one illustrative split with frictionless execution and zero cash yield. 
 
 Theory
 ------
-If you try three trading rules on the same history, one can finish first by luck. Let all three
-compete only after even the slowest has enough history to make a decision. Use the earlier period to
-pick one rule, then lock in its lookback. The later period asks how that particular choice did
-against simply holding the asset. Changing the rule after seeing the later result spends the test
-period on selection a second time.
+**Select once and evaluate later.** Wait until all three rules have enough history, then
+compare them over the same training dates. Freeze the winning lookback. Compare it with
+holding the asset on later dates. Choosing again after seeing those results would use the test
+period for selection.
 
 The cutoff is a fixed classroom calendar choice, not a function of the file length. Compare the
 compounded wealth of each rule using the original price ratios. A round trip that returns to its

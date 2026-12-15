@@ -10,7 +10,10 @@ An interval is an observed return step, not a year. The exaggerated draw rate is
 
 Theory
 ------
-With a fixed dollar schedule the account absorbs the variability until it cannot pay. With a fixed fraction of opening wealth, a market loss feeds into the next budget. Compare dollars distributed as well as residual assets; a larger ending balance may simply mean less was paid.
+**Track the income as well as the balance.** A fixed dollar request stays level while the
+account can afford it. A fixed percentage of opening wealth passes the effect of a loss into
+the next payment. A higher ending balance can mean that the beneficiary received less along
+the way.
 
 On $80 of opening capital a 1% authorization is $0.80, not $1. When compared with the fixed check, twenty cents stays invested at the beneficiary’s expense.
 """

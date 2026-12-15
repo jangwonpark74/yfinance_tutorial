@@ -10,7 +10,9 @@ A feasible estimated floor is not a promised realized return. An absent allocati
 
 Theory
 ------
-The floor is an inequality, not a requirement to hit a number exactly. If the minimum-risk portfolio already clears it, the investor need not take more risk. Raising a binding floor can only leave the same eligible set or shrink it.
+**Filter by return before comparing risk.** Keep every mix whose estimated return meets or
+exceeds the floor. If the lowest-risk portfolio already qualifies, it remains the answer.
+Raising the floor can remove choices but cannot add any.
 
 Solve \(\min_w w^\top\Sigma w\) subject to \(w^\top\mu\geq m\). A fully invested long-only average cannot exceed its largest constituent mean. Returning missing weights for an impossible floor is more informative than publishing the nearest miss as a solution.
 

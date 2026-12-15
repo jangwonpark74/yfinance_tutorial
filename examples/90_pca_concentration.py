@@ -11,12 +11,10 @@ Principal components are statistical directions, not identified economic factors
 
 Theory
 ------
-Are four funds really showing four different patterns? Principal component analysis (PCA) looks for
-combinations of returns that capture common movement. Here the correlation version first puts each
-fund on the same volatility scale. If all four move identically, one pattern accounts for 100% of
-their variation. If all four are uncorrelated, each direction accounts for 25% and there is no
-unique leading pattern. The share explained describes the return data, not how much money anyone
-invested.
+**Put every fund on the same volatility scale.** Principal component analysis (PCA) on the
+correlation matrix gives each standardized fund equal variance. If all four move identically,
+one component explains 100% of variation. If they are uncorrelated, each explains 25% and
+there is no unique leading direction.
 
 Covariance PCA skips standardization, so more volatile assets can exert more influence. Each method
 divides by its own total variance; the two scales are different. Report the largest absolute PC1
@@ -28,7 +26,9 @@ In the synthetic near-tie case, four unit-variance sleeves form two independent
 pairs. Each pair has a sum and a difference direction with eigenvalues
 \(1+\rho\) and \(1-\rho\), where \(\rho\) is that pair's correlation.
 Giving pair A/B a correlation of 0.601 and C/D 0.600 puts A and B at
-the top. Swap the two correlations and C and D lead instead. At either
+the top.
+
+Swap the two correlations and C and D lead instead. At either
 endpoint, PC1 explains 40.025% and the first two together explain 80.025%.
 At the exact tie both pairs have correlation 0.600. PC1 has no unique
 direction, but the first two collectively still explain 80%.

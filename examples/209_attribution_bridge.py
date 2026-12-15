@@ -10,7 +10,10 @@ The identity holds for the specified start weights, common dates and exhaustive 
 
 Theory
 ------
-Expand each manager weight into benchmark weight plus active weight, and each manager sleeve return into benchmark return plus within-sleeve difference. Three terms remain after subtracting policy return. Combining the last two changes the labels, not the total.
+**Reconcile the two attribution conventions.** Write each manager weight as the policy weight
+plus the change in weight. Do the same for returns. Multiply the terms and subtract the policy
+result. The three remaining effects are allocation, selection and interaction. Some reports
+group interaction with selection.
 
 If allocation is +1 point, selection −0.5 and interaction +0.2, the three-effect total is +0.7. The two-effect report shows +1 and −0.3. Adding interaction again would double-count it.
 """

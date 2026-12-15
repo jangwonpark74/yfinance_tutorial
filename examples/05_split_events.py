@@ -12,11 +12,9 @@ Yahoo ordinary closes can already reflect splits. The absence of an event inside
 
 Theory
 ------
-A split changes how many pieces you own, not how much of the business you own. One $100 share
-becoming two $50 shares leaves you with $100. Some price histories have already rewritten
-yesterday's $100 price as $50 per new share so you can compare like with like. In that history the
-split can be real even if the two displayed closes are identical. Dividing yesterday's price by two
-again would invent a gain.
+**Check the share basis first.** In a two-for-one split, one $100 share becomes two $50
+shares. A provider may already express yesterday’s price as $50 per new share. Two consecutive
+$50 closes can therefore be consistent with a real split.
 
 If both supplied closes are $50 and the factor is 2-for-1, that mistake reports
 \(\frac{50}{25}-1=+100\%\), not the observed 0%. The counterfactual is not a way to infer the
@@ -26,7 +24,9 @@ split.
 The optional case keeps the same original holding of one share and the same 2-for-1 split
 in three rows. With as-traded closes of $100 and $50 the position is worth $100 both times.
 The same unchanged position can be recorded as $50 and $50 if the prior price and share
-count are both stated in post-split units. But if $100 and $50 are already in post-split
+count are both stated in post-split units.
+
+But if $100 and $50 are already in post-split
 units, the original one share was worth $200 and the two new shares are now worth $100.
 The same visible $100-to-$50 price pair and ratio then imply a genuine 50% loss. Consult
 the source's price-basis documentation; do not infer it from the size of the price move.
@@ -42,6 +42,7 @@ R_{\mathrm{holder}}=
 \]
 The same result follows on a split-restated basis, with the previous close
 quoted at $50 and the previous value measured in two new-share equivalents.
+
 The share-price leg alone is −2%. Counting only one dividend entitlement
 would instead report 0% and miss $2. The exercise values the gross cash
 receivable at face value without reinvestment, tax or fees. It does not
@@ -50,7 +51,6 @@ returns already include that distribution.
 
 Run `uv run --offline --no-sync python examples/05_split_events.py --cash-basis-case`
 to reconcile the ledger under both price bases.
-
 """
 
 import sys

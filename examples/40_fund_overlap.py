@@ -12,17 +12,18 @@ These bounds are conditional on exact whole-fund weights for the same date and c
 
 Theory
 ------
-Do two fund names actually buy different investments? Put one dollar in each fund and pair the cents
-invested in the same security. If SPY puts eight cents into one company and QQQ puts three there,
-only three cents match. Add the smaller weight for each shared holding, not both weights. With only
-the top holdings disclosed, this counts overlap you can see. For long-only funds measured on the
-same date, the true overlap can be larger, because undisclosed holdings may also match.
+**Match each security dollar for dollar.** For every shared name, keep the smaller of the two
+weights. If SPY holds eight cents per dollar and QQQ holds three, three cents match. Sum those
+amounts across names. For long-only funds on the same date, partial disclosures give a lower
+bound.
 
 To find the largest possible overlap, let each fund's undisclosed weight
 first match names shown only by the other fund. Then match whatever unknown
 weight remains on both sides. This is an upper bound because matching a
 disclosed holding uses unknown weight from only one side; matching two
-unknown holdings consumes it on both sides. A missing weight is never a
+unknown holdings consumes it on both sides.
+
+A missing weight is never a
 confirmed zero. A Boolean is not a disclosed holding weight, and an unnamed row
 cannot identify a shared security. Reject either instead of reporting a misleading
 bound. The classroom lists cover 85% of SPY and 65% of QQQ: 30%
@@ -31,7 +32,9 @@ is documented, and at most 80% can overlap under these assumptions.
 Zero jointly disclosed names does not prove zero portfolio overlap. If
 one list reports 60% in X and the other 70% in Z, the undocumented 40% and
 30% can match the other fund’s known holdings: documented overlap is 0%,
-but the conditional maximum is 70%. If both lists instead account for 100%
+but the conditional maximum is 70%.
+
+If both lists instead account for 100%
 and share no names, both bounds are zero. With no common rows the output is
 a summary, not a security. If either side supplies no usable weight at all,
 stop instead of interpreting a failed disclosure as a zero-match result.

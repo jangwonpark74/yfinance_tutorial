@@ -12,10 +12,12 @@ These are snapshots of a changing analyst population; a change in the mix does n
 
 Theory
 ------
-The mix counts opinions on file, not changes of mind. Four favorable ratings out of five are 80%. If
-five neutral analysts start coverage, the same four favorable ratings now make up only 40%. Nobody
-had to downgrade the stock. To distinguish an actual downgrade from a change in who covers the
-company, follow individual analysts rather than comparing totals alone.
+**Read the numerator and denominator together.** Add buys and strong buys, then divide by all
+reported recommendations. Four favorable ratings out of five give 80%. Five new neutral
+ratings bring that share down to 40%.
+
+To identify an actual downgrade, follow the same analyst across dates. Aggregate counts alone
+cannot tell you who changed an opinion.
 """
 
 import lab

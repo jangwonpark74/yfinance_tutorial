@@ -11,12 +11,12 @@ This daily-bar anchor weights entire days at their closing price. It is not intr
 
 Theory
 ------
-Use each day's share volume to decide how much its closing price counts in a 20-session average. A
-low close on a busy day pulls the reference down more than the same close on a quiet day. Because
-today is included, a busy selloff can make today's discount to the reference smaller than you might
-expect. The rule requires the ordinary close to be at least 2% below that reference. Most shares
-needn't have traded at their day's closing price: this is a weighted average of closes, not the
-average price investors actually paid.
+**Weight the last 20 closes by volume.** Multiply each close by its session’s share volume.
+Add those products and divide by the total shares traded. Today counts too, so a heavy selloff
+can pull the reference down and shrink the apparent discount.
+
+The ordinary close must fall at least 2% below that reference. Daily bars cannot tell you how
+many shares actually traded at each closing price.
 """
 
 import lab

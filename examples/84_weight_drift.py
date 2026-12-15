@@ -11,11 +11,10 @@ Treats adjusted prices as reinvested wealth proxies. No taxes, flows or executio
 
 Theory
 ------
-Suppose you put equal dollars in two funds and make no trades. If one fund doubles and the other
-stays flat, you now own two dollars of the winner for every dollar of the other: weights of two
-thirds and one third. This change in the mix is called drift. With equal starting dollars, divide
-each holding's growth factor by the sum of all the growth factors to get its new weight. The drift
-tells you what share faces the next price move. It isn't a fee or a measure of past profit.
+**Recalculate each holding’s share of wealth.** Multiply its starting value by its growth
+factor, then divide by the new portfolio value. If one of two equal holdings doubles while the
+other stays flat, the new weights are two thirds and one third. These weights determine
+exposure to the next move.
 
 For the tilted case assign relative starting dollars of two to TLT and one to each
 other asset, then divide by their sum. Four equal weights of 25% therefore become

@@ -12,19 +12,21 @@ Only a published subset is visible. Do not treat this list as the fund’s compl
 
 Theory
 ------
-How much of a fund dollar rests on just a few names? If its two largest disclosed holdings weigh 8%
-and 5%, they account for 13 cents of each dollar invested in the whole fund. The first holding
-represents \(\frac{8}{13}\) of that two-name slice, but only 8% of the fund. Read down the
-cumulative column to see how quickly the disclosed names add up; don't change the denominator as you
-go.
+**Add weights against the whole fund.** Positions of 8% and 5% account for 13 cents of every
+fund dollar. The largest position represents \(\frac{8}{13}\) of those two holdings together,
+yet its fund weight remains 8%. Keep the fund as the denominator down the cumulative column.
 
 In the synthetic replay, A is 8%, B is 5%, and C is unreported. A and B still
 account for 13% of fund weight. That is the sum of two named positions, not
 proof that 13% is the weight of the largest two disclosed positions: C may be
-above either. The table shows the running total of known positions, withholds
+above either.
+
+The table shows the running total of known positions, withholds
 the ranked total whenever any disclosed weight is unknown, and never treats
 missing weight as a zero-weight position. An explicit zero is still a known
-weight. For this long-only example, reject booleans, impossible fractions and duplicate
+weight.
+
+For this long-only example, reject booleans, impossible fractions and duplicate
 ticker labels rather than choosing one row or double-counting a position.
 Also check the total: two individually plausible weights of 60% and 50%
 cannot describe distinct holdings in this unlevered long-only fund. A missing

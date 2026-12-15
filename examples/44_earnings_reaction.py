@@ -11,17 +11,19 @@ These are retrospective associations. Without explicit calendar fields, the fixe
 
 Theory
 ------
-When earnings arrive after trading closes, compare the last close before the announcement with the
-next session's open. Comparing quarter-end prices instead would mix the news with months of
-unrelated trading. If the stock opens 2% lower while QQQ opens 3% lower, shareholders lost money
-even though the stock did one percentage point better than the benchmark. This simple subtraction
-assumes one-for-one benchmark sensitivity. It can't tell you how much of the move came from the EPS
-surprise, guidance, or other overnight news.
+**Align prices with the release.** For earnings announced after the close, measure the move
+from that close to the next open. If the stock falls 2% and QQQ falls 3%, the stock leads by
+one percentage point despite the loss.
+
+This subtraction assumes equal sensitivity to the market. Guidance and unrelated overnight
+news can also affect the gap.
 
 The optional offline case separates benchmark subtraction from a fitted market
 model. On four earlier sessions, pair the fictional stock and benchmark
 close-to-next-open returns for the same overnight windows. Let \(x\) be the
-benchmark gap and \(y\) the stock gap, both in percent. Fit only those earlier
+benchmark gap and \(y\) the stock gap, both in percent.
+
+Fit only those earlier
 pairs, never the event itself:
 \[
 \hat\beta=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},
@@ -30,14 +32,18 @@ pairs, never the event itself:
 \]
 The case gives an intercept of zero and a slope of 1.5. If the event stock
 gap is −4% and the benchmark gap is −3%, one-for-one subtraction gives −1
-percentage point. The model instead expects −4.5%, giving a residual of
+percentage point.
+
+The model instead expects −4.5%, giving a residual of
 +0.5 percentage points:
 \[
 y_0-x_0=-1,\qquad
 y_0-(\hat\alpha+\hat\beta x_0)=+0.5.
 \]
 Run `uv run --offline --no-sync python examples/44_earnings_reaction.py --market-model-case`
-and reconcile both signs. The stock still fell in absolute terms. Neither
+and reconcile both signs. The stock still fell in absolute terms.
+
+Neither
 calculation isolates the earnings effect; the residual depends on the model
 and benchmark. Four pairs make the arithmetic checkable, not the estimate
 reliable. The −3% benchmark move is also outside the four-pair training
@@ -47,16 +53,22 @@ pre-event window, benchmark and uncertainty before interpreting the residual.
 The synthetic edition supplies `Session close` (an offset-aware timestamp) and
 `Next scheduled session` (a New York date). The invented November 28 report at
 13:05 follows the 13:00 Thanksgiving-week close. The next scheduled open is on
-December 1, not the next row with a usable price. See Nasdaq's November 2025
+December 1, not the next row with a usable price.
+
+See Nasdaq's November 2025
 holiday notice: https://m.nasdaqtrader.com/TraderNews.aspx?id=ETA2025-92
 In an input copy, change the report to 12:55 and confirm it drops out. Then
 restore 13:05, remove the entire December 1 price row, and confirm the report
-remains visible with no gap rather than using the December 2 bar. With
+remains visible with no gap rather than using the December 2 bar.
+
+With
 December 1 present, entering December 2 as the next scheduled date is
 rejected because it skips an observed session. Try 13:00
 exactly with the December 1 prices restored. The EPS surprise stays visible,
 but equal reported timestamps do not tell you whether the closing mark saw
-the release. The gap is withheld even with both price legs. A finer timestamp
+the release.
+
+The gap is withheld even with both price legs. A finer timestamp
 or an independent sequence of events would be needed to resolve the order.
 This exact-timestamp rule uses the supplied schedule; the legacy 16:00 screen
 remains an approximation.

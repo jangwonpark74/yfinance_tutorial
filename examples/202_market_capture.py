@@ -10,7 +10,10 @@ This is arithmetic capture per observed interval, not a geometric monthly vendor
 
 Theory
 ------
-Capture asks about size within a subset, not the probability of a win. On down days the denominator is negative. A positive capture below 100% can mean the manager lost money but lost less; a negative value means the manager gained on average in that subset.
+**Group periods by the benchmark’s direction.** Within each group, divide the manager’s mean
+return by the policy portfolio’s mean return. On down days the denominator is negative. A
+ratio between 0% and 100% means the manager lost less on average. A negative ratio means the
+manager gained.
 
 For policy moves of −1% and −3%, the mean is −2%. Manager moves of +2% and −4% average −1%, giving 50% downside capture. The manager still did worse on the second date: the ratio describes the group, not every loss.
 """

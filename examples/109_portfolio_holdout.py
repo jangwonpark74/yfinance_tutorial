@@ -10,7 +10,9 @@ Gross and net are simulated total-return wealth. Trading at adjusted-close retur
 
 Theory
 ------
-A high fitted Sharpe ratio does not pay bills. A fair comparison puts every book on the same dates, starts from the same cash, and charges the same fee on both sides of each rebalance. Even equal weight trades after prices drift.
+**Give both strategies the same starting conditions.** Use the same initial cash, trading
+dates and fee rate on purchases and sales. Apply the same rebalancing schedule. Even a
+constant equal-weight target requires trades when prices change the proportions.
 
 If a trade leaves fraction h of opening wealth after fees, the next wealth multiplier is \(h(1+w^\top r_t)\). Solve for h so the cash left after paying fees really funds the target positions. Compound each book separately. Subtract the equal-weight ending balance only at the end: dollars can be compared directly because all books started with $100.
 

@@ -12,10 +12,9 @@ A trailing payment is not a promise of a future dividend. A missing response is 
 
 Theory
 ------
-A dividend screen asks “Did it pay?” A yield calculation asks “How much did it pay for each dollar
-the shares cost?” A $10 share that paid $0.50 and a $100 share that paid $1 both pass the screen.
-The first paid less per share but more per dollar invested: 5% versus 1%. The first five matches
-need not have the highest yields, and neither past payment promises another.
+**Separate eligibility from yield.** A $10 share that paid $0.50 and a $100 share that paid $1
+both qualify as dividend payers. Divide each payment by its share price and the yields are 5%
+and 1%. Taking the first five matches gives no assurance of finding the five highest yields.
 
 **Worked case: rank before limiting.** Run `--ranking-case` with seven synthetic quotes
 from a declared universe, all in USD at the same observation cutoff. Six pass the

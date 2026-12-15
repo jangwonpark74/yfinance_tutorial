@@ -10,7 +10,9 @@ The $90 threshold is an assumed policy on nominal remaining capital. Withdrawals
 
 Theory
 ------
-A rule is implementable only if its input exists when the decision is made. Freeze authorization from the opening balance, then apply the return and pay from available assets. Do not retroactively cut the promised check just because the close was poor.
+**Authorize spending before applying the return.** Use opening wealth to set the check amount.
+Apply the day’s return, pay what the account can afford and record any unpaid balance. A poor
+close can limit payment without changing the amount authorized that morning.
 
 An account opening at $92 authorizes $1. A fall to $80 before payment does not change that authorization. If it closes at $79, the following interval starts below the threshold and authorizes $0.50.
 """

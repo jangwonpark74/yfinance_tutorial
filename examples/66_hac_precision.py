@@ -11,10 +11,10 @@ Both nonzero bandwidths are illustrative. HAC addresses certain dependence, not 
 
 Theory
 ------
-An average based on a streak of similar days can be less precise than one based on independent days.
-The standard error measures uncertainty about that average, not the likely size of tomorrow's move.
-For independent returns with common variance, divide daily variance by the number of days and take
-the square root.
+**Estimate uncertainty in the average.** Start with independent daily returns of equal
+variance. Divide daily variance by the number of observations, then take the square root. The
+result is the standard error of the daily mean. A run of similar returns can make that
+estimate too small.
 
 The five-lag calculation also counts how returns move together up to five observations apart, giving
 nearer pairs more weight. Positive persistence can widen the error bar; alternation can narrow it.
@@ -28,7 +28,9 @@ Having a single pair at that lag makes the calculation possible, not the inferen
 **Worked case: same returns, different order.** Each path has six +1% days
 and six −1% days, so both have a zero mean and the same zero-lag standard
 error of 28.87 basis points. Put all gains before all losses and the
-one-lag HAC estimate rises to 38.19 basis points. Alternate gains and losses
+one-lag HAC estimate rises to 38.19 basis points.
+
+Alternate gains and losses
 and it drops to 8.33. What changed is the order of the returns, not the
 average or the spread of the individual days. These short synthetic paths
 demonstrate the calculation, not reliable confidence intervals.

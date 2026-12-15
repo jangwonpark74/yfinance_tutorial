@@ -12,9 +12,9 @@ An in-progress session can change. The range is not a return, and volume is not 
 
 Theory
 ------
-Suppose you buy a share at the open for $100 and sell it at the close for $100. You break even
-before costs. Yet if the lowest trade was $95 and the highest was $105, the day's range was $10 per
-share. The range measures how far apart the extremes were, not how much you earned.
+**Measure the full trading range.** Subtract the low from the high to get the range in dollars
+per share. If the day runs from $95 to $105, the range is $10. An opening buyer who enters and
+exits at $100 earns $0 before costs.
 
 Could you have sold at your profit target before hitting your stop? The bar doesn't say. A fall to
 $95 followed by a rally to $105 leaves exactly the same daily record as a rally followed by a fall.

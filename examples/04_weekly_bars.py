@@ -13,9 +13,9 @@ Week ending is a bucket label, not necessarily a trading date. Boundary weeks an
 
 Theory
 ------
-To make one weekly bar, imagine assembling the week's trading diary. Use the first open and last
-close for the endpoints, the highest high and lowest low for the extremes, and add the shares traded
-for volume. Averaging the closes would give neither the week's closing price nor its high.
+**Build the week from its sessions.** Take the first session’s open and the last session’s
+close. Find the highest high and lowest low across all sessions, then add the share volumes.
+Each field answers a different question, so each needs its own calculation.
 
 Suppose 100 shares trade each session. A four-session holiday week totals 400 shares: less volume
 than a five-session week, but the same pace per session. The Friday date labels the week even if the
@@ -31,7 +31,9 @@ not zero. A missing price by itself withholds only its own weekly field.
 **Optional: check which sessions should be present.** Run `python examples/04_weekly_bars.py --coverage-case`. The fictional schedule has
 four planned sessions in one week and five in the next. Four bars complete the first
 week. A missing Wednesday in the second leaves its aggregate fields blank, even though
-it also has four bars. Reindex to separately supplied expected dates before aggregation
+it also has four bars.
+
+Reindex to separately supplied expected dates before aggregation
 so a vanished row cannot look like a holiday. The default example uses only observed
 rows and cannot verify schedule completeness. This synthetic calendar is not an exchange
 holiday source. If no bars arrive at all, the schedule still identifies the missing
@@ -50,7 +52,9 @@ t_{\mathrm{ready}}=\max\!\left(t_{\mathrm{last\ scheduled\ close}},
 Here \(D_w\) is the set of scheduled sessions in the week. The rule assumes each
 session delivers a completed bar with valid fields. If a required bar has no arrival,
 the weekly OHLCV remains withheld. At 17:59 the week is still open; at 18:00 the
-session has closed but the last bar is still missing from the desk's view. At
+session has closed but the last bar is still missing from the desk's view.
+
+At
 18:04 the completed week reports a close of 104 and volume of 450, still under
 Friday's label. Real backtests need timestamps from the actual feed or an explicit
 availability assumption. Date labels alone cannot recover arrival times.

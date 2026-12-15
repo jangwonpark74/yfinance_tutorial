@@ -10,7 +10,9 @@ The spread is neither a forecast of short rates nor the expected excess return o
 
 Theory
 ------
-The slope here is an endpoint spread, not a regression slope per year of maturity. A positive spread means the long quote exceeds the short quote. Either endpoint can move without the other.
+**Compare two maturities on one date.** Subtract the five-year yield from the thirty-year
+yield. A positive spread means the longer maturity offers the higher yield. The result
+measures the full gap across maturities without dividing by the years between them.
 
 Five years at 4.00% and thirty at 4.50% give +50 bp. If both rise by 25 bp, discounting changes at both ends while the spread stays +50 bp.
 """

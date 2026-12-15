@@ -12,11 +12,9 @@ Correlation of price levels is not return correlation. Different pairwise sample
 
 Theory
 ------
-Do the funds tend to have unusually good days together and unusually bad days together? Pair their
-returns by date and compare each with its own average. Covariance measures that joint movement;
-dividing by both funds' standard deviations gives correlation, which describes the pattern without
-depending on the size of the swings. Doubling every return of one fund leaves the correlation
-unchanged.
+**Put the two return series on a common scale.** Pair returns by date. Divide their covariance
+by the product of their standard deviations to get correlation. Doubling every return of one
+fund doubles both its standard deviation and the covariance, leaving correlation unchanged.
 
 If one fund never moves, there's no variation to compare and correlation is undefined, not zero.
 Check the number of paired returns: two squares in the same table may describe different sets of
@@ -25,7 +23,9 @@ dates.
 In the fictional case, A moves exactly with B on one set of dates and exactly with C on
 another. B moves exactly against C on a third. Each individual Pearson coefficient is
 valid on its four dates, but no date contains all three returns. Putting those coefficients
-in one matrix produces a smallest eigenvalue of −1. With exposures (−1, 1, 1) to three
+in one matrix produces a smallest eigenvalue of −1.
+
+With exposures (−1, 1, 1) to three
 unit-variance assets, that matrix would imply variance of −3, which is impossible.
 Equal sample counts do not align the samples. Withhold the covariance input rather than
 quietly filling missing returns with zero or clipping eigenvalues without a model.

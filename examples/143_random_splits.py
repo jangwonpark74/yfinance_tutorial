@@ -11,11 +11,12 @@ Averaging reduces variation between trees but cannot remove bias common to all o
 
 Theory
 ------
-One decision tree can change its answer sharply at a single dividing line. Here 64 trees try
-different input combinations and randomly proposed dividing lines, then average their predicted
-next-session returns. If their mistakes differ, one tree's odd choice matters less. The rule
-compares that one average return with the cost hurdle. A fixed random seed lets another reader
-reproduce the calculation; it doesn't turn the same market history into 64 independent tests.
+**Average the predictions of 64 trees.** Each tree tries different input combinations and
+randomly chosen cutoffs. Averaging can reduce the influence of an unusual split when the trees
+make different errors. Compare the average predicted return with trading costs.
+
+The fixed random seed makes the calculation reproducible. All 64 trees still depend on the
+same market history.
 """
 
 import lab

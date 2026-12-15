@@ -1,1574 +1,1627 @@
-"""Lesson-specific financial intuition for beginners, independent of the code walkthrough.
-
-Each pair gives economic context, then an interpretation with its limits.
+"""Financial meaning for both editions. Each entry contains a question,
+a concrete example and guidance for interpreting the calculation.
+All illustrative amounts are hypothetical.
 """
 
 FINANCIAL_MEANING = {
-    "80_weighted_returns": (
-        "A $300 bond share does not make a portfolio safer than a $100 bond share. What matters here is the fraction of the account exposed to each return.",
-        "Read the contributions across a single date: their signed sum is the change in the whole account.",
-    ),
-    "81_mean_vs_growth": (
-        "A spending plan and a one-period optimizer need not ask the same question about a return history.",
-        "Use arithmetic means for the mean–variance trade-off and compounded growth to describe the path of a dollar.",
-    ),
-    "82_covariance_bridge": (
-        "A hedge works through its relationship with the rest of the account.",
-        "Pairs that offset one another can reduce total variance even if both assets have positive individual variances.",
-    ),
-    "83_correlation_worlds": (
-        "An apparent hedge can weaken without either ETF becoming more volatile on its own.",
-        "Changing only co-movement isolates the part of portfolio risk that standalone risk reports miss.",
-    ),
-    "94_two_fund_locus": (
-        "Replacing a little equity with bonds can initially lower risk. Past a certain point, adding still more bonds can raise it.",
-        "Trace the whole path rather than assuming the bond-only endpoint is always the safest.",
-    ),
-    "95_expand_feasible_set": (
-        "Permission to hold an asset is different from a mandate to buy it.",
-        "The risk comparison measures the value of the option to use gold, not a forecast of gold returns.",
-    ),
-    "96_efficient_frontier": (
-        "An investor need not decide how much risk to take before ruling out plainly inferior combinations.",
-        "Every point shown survives the comparison, but choosing among them still requires an investor preference.",
-    ),
-    "97_return_floor": (
-        "A required return can be too ambitious for the available assets.",
-        "Count the eligible mixes before interpreting the lowest risk; no solution is a valid finding.",
-    ),
-    "98_variance_utility": (
-        "Two savers can agree on the data and disagree about how costly a volatile year would be.",
-        "The preferred book maximizes a score. It need not have either the largest mean or the smallest variance.",
-    ),
-    "99_tangency_rate": (
-        "A cash alternative sets the hurdle a risky investment must clear.",
-        "Compare the return above that hurdle per unit of estimated volatility, not the largest raw mean.",
-    ),
-    "100_capital_allocation_line": (
-        "Holding cash changes the size of exposure without changing what the risky fund owns.",
-        "Total return has a cash intercept, while risky volatility starts at zero.",
-    ),
-    "101_two_fund_separation": (
-        "Designing the risky sleeve and deciding how much of the client account to put in it are separate decisions.",
-        "Look inside the risky sleeve before concluding that clients hold different investment strategies.",
-    ),
-    "102_weight_cap": (
-        "An investor can prefer a concentration limit even when it gives up some estimated reward per unit of risk.",
-        "Compare the same objective before and after the rule. The loss of flexibility is distinct from its potential governance benefit.",
-    ),
-    "103_implied_premia": (
-        "A policy portfolio embeds a view about which risks deserve compensation.",
-        "Reverse optimization makes that view visible without claiming that the sample average is the true premium.",
-    ),
-    "104_security_market_line": (
-        "A market-sensitive risk and a standalone risk are not the same exposure.",
-        "Read the model gap only relative to the chosen SPY proxy and the stated cash assumption.",
-    ),
-    "105_mean_shrinkage": (
-        "An apparently superior ETF may get too much capital because its estimated mean is noisy.",
-        "Shrinking the means tests how much the allocation relies on believing their differences.",
-    ),
-    "106_premium_uncertainty": (
-        "The return number with the most decimal places may still be the least certain input.",
-        "Compare the estimated premium with uncertainty about its mean, not with the size of a typical daily move.",
-    ),
-    "107_estimation_window": (
-        "Two identical mandates can hold different assets if their researchers choose different lookbacks.",
-        "A large shift calls for investigating estimate stability before treating small weight differences as precise.",
-    ),
-    "108_frozen_risk": (
-        "The easiest period in which to look low risk is the one used to select the weights.",
-        "The later sample can overturn the fitted risk ranking without any arithmetic error.",
-    ),
-    "109_portfolio_holdout": (
-        "A simple benchmark can be a serious competitor once both accounts have to fund their trades.",
-        "The net dollar difference is a historical comparison. It does not tell you which rule will win the next holdout.",
-    ),
-    "186_yield_changes": (
-        "A rates blotter and a performance report answer different questions.",
-        "Keep the move in basis points until you have specified the cash flows it reprices.",
-    ),
-    "187_curve_slope": (
-        "A dealer can change both quotes without changing the long-end yield pickup.",
-        "Look at both endpoints before calling a higher long yield a steeper curve.",
-    ),
-    "188_curve_belly": (
-        "A relative-value screen needs a comparison maturity as well as two wings.",
-        "Weight by distance in years; a ten-year bond is much closer to five than to thirty.",
-    ),
-    "189_curve_twist": (
-        "A fixed-income briefing should distinguish direction from shape.",
-        "Read the short and long columns before calling a steepening a selloff.",
-    ),
-    "190_parallel_residual": (
-        "A single rate shock is convenient for a risk meeting, but it can hide a large local move.",
-        "Compare the common shift with the biggest residual, not the sum of signed residuals.",
-    ),
-    "191_discount_dollar": (
-        "The face amount tells a treasurer what will be paid, not what it costs to fund today.",
-        "Keep the modeled zero-coupon price separate from the observed index quote.",
-    ),
-    "192_coupon_par": (
-        "Investors buy a stream of dollars rather than a coupon percentage.",
-        "Compare the discounted coupon stream with redemption before interpreting a premium.",
-    ),
-    "193_duration_dv01": (
-        "A hedge order needs dollars of rate sensitivity rather than just years to maturity.",
-        "Compare the local estimate with the cash loss on an actual model reprice.",
-    ),
-    "194_convexity_error": (
-        "A large stress is a test of the approximation as well as the position.",
-        "Judge the estimates by their signed errors against the fully repriced bond.",
-    ),
-    "195_bond_carry": (
-        "A holder can collect income and still see the bond mark decline.",
-        "Add the coupon and price components before comparing the total with the starting yield.",
-    ),
-    "196_liability_strip": (
-        "A sponsor owes dollars at two different dates.",
-        "Discounting the sum at an average maturity would value a different promise.",
-    ),
-    "197_funded_status": (
-        "An investment team and an actuary can both explain a change in funding.",
-        "Here assets never move, so all variation in coverage comes from the liability mark.",
-    ),
-    "198_surplus_dv01": (
-        "Surplus has rate exposure on both sides of the balance sheet.",
-        "A rate move that hurts the asset position can help the plan if its debt loses more value.",
-    ),
-    "199_barbell_match": (
-        "One asset can match today’s liability value without matching its slope.",
-        "Two distinct maturity exposures can meet both conditions, but still leave other risks.",
-    ),
-    "200_key_rate_twist": (
-        "A committee should challenge even a perfectly balanced duration report.",
-        "Choose a stress the hedge was not designed to match and keep its original holdings fixed.",
-    ),
-    "201_active_return": (
-        "A manager can beat policy and disappoint the client in dollars.",
-        "Read the manager and benchmark returns before interpreting their difference.",
-    ),
-    "202_market_capture": (
-        "A defensive manager can participate in rallies and selloffs by very different amounts.",
-        "Small groups or a denominator close to zero make capture hard to interpret.",
-    ),
-    "203_active_payoff": (
-        "A scorecard that pays for win rate alone ignores the cost of infrequent misses.",
-        "Read the contributions of all wins and losses on the same denominator.",
-    ),
-    "204_tracking_variance": (
-        "A sleeve can be volatile without causing the account to diverge from policy.",
-        "Attribute the variation of the difference rather than the variation of the asset alone.",
-    ),
-    "205_active_wealth": (
-        "The sponsor ultimately spends dollars, not isolated performance points.",
-        "A zero-active-return day can change the size of an existing dollar lead.",
-    ),
-    "206_allocation_effect": (
-        "An overweight has a funding source as well as a destination.",
-        "The relevant equity move is its advantage over the Treasury sleeve it displaces.",
-    ),
-    "207_selection_effect": (
-        "A fair fund-choice comparison first fixes how much capital each role receives.",
-        "Compare the substitutions within equity and Treasury before combining them.",
-    ),
-    "208_interaction_effect": (
-        "Tilting toward a substitute changes the amount exposed to its relative result.",
-        "Compare the signs of the weight difference and the return difference in each sleeve.",
-    ),
-    "209_attribution_bridge": (
-        "Two competent reporting desks can use different labels for the same performance.",
-        "Check the nonoverlapping effects against the observed total before comparing manager narratives.",
-    ),
-    "210_linked_attribution": (
-        "The sponsor needs one attribution for the whole reporting window.",
-        "Earlier decisions should carry the wealth base and subsequent market growth that affected their terminal value.",
-    ),
-    "211_draw_timing": (
-        "The same distribution instruction has a different market exposure depending on its settlement convention.",
-        "Compare funded dollars after each check, not just the size of the checks.",
-    ),
-    "212_sequence_risk": (
-        "Spending can turn an early drawdown into a permanent loss of units.",
-        "Hold cash requests fixed when reversing returns so the experiment changes only their sequence.",
-    ),
-    "213_variable_spending": (
-        "An apparently resilient spending account may have passed the loss on to its beneficiaries.",
-        "Read the payment columns before celebrating a larger terminal balance.",
-    ),
-    "214_cash_runway": (
-        "A cash bucket buys time before equity must be liquidated.",
-        "Read the first forced-sale row alongside the last positive reserve balance.",
-    ),
-    "215_spending_guardrail": (
-        "A budget authorized before the close cannot depend on the closing mark.",
-        "Trace one loss through today’s payment and the following interval’s smaller authorization.",
-    ),
-    "216_reserve_first": (
-        "Cash committed to a near liability cannot also finance the growth portfolio.",
-        "Reserve cost is what a full match would take. Only the amount actually invested plus the risk budget must add back to the original $100.",
-    ),
-    "217_funding_hurdle": (
-        "A funding gap can be expressed as a required return, but that does not make the return achievable.",
-        "Compare the hurdle with the rate proxy before proposing more risk.",
-    ),
-    "218_surplus_bridge": (
-        "A sponsor can lose ground even in a profitable investment quarter.",
-        "Read the asset and liability changes with the same sign convention and in the same currency.",
-    ),
-    "219_funding_buffer": (
-        "Full funding is a different mandate from maintaining a cushion.",
-        "Compute the dollar gap against the specified target, not an arbitrary percentage of assets.",
-    ),
-    "220_committee_stress": (
-        "A useful committee memo says which promise is at risk, under which shock and by how much.",
-        "Separate the stressed coverage verdict from any forecast about the probability of that event.",
-    ),
-    "221_ticker_news": (
-        "A news article that mentions a company can be useful evidence for a research question, but a ticker feed also includes stories about suppliers, rivals and the broad market.",
-        "Read the title, publisher, link and claimed publication time alongside the exact MSFT ticker tag. The saved capture proves later observation, not when the article first reached traders.",
-    ),
-    "222_search_sentiment": (
-        "The same word can describe a company's results, a competitor's results or a quotation. Search terms alone do not identify whose prospects changed.",
-        "Score only explicitly MSFT-tagged headlines with one-sided, unnegated matched language. An unscored or ambiguous title is unknown, not zero expected return.",
-    ),
-    "223_news_snapshot": (
-        "Repeating one syndicated story can make a simple news average look more certain than it is. Old and future-dated articles cannot describe the same collected 24-hour window.",
-        "Read scored coverage and eligible unique titles before the mean. A current, selectively returned snapshot is not a historical news tape or a market-timing signal.",
-    ),
     "01_first_bars": (
-        "Two investors can own the same fund on the same day and have different experiences. One "
-        "bought at the open and held until the close; the other bought during a brief price "
-        "spike. A daily bar records the opening and closing prices and the extremes in between.",
-        "Compare the high and low to see how far apart traded prices were. A wide range can occur "
-        "even if the fund ends where it started. It does not mean anyone earned that range, and "
-        "the bar does not tell you whether the high or the low came first.",
+        "Can a volatile day leave you exactly even?",
+        "Imagine a share that opens and closes at $50. Someone who held it all day broke even "
+        "before costs, even if it traded as low as $47 and as high as $52.",
+        "The $5 range measures the distance between those extremes. Which price came first? "
+        "The daily bar leaves that question open.",
     ),
     "02_prices_and_dividends": (
-        "Owning a share gives you two ways to receive value: the share can become more valuable, "
-        "and it can pay you cash. Imagine a $100 fund share trading at $99 after it goes "
-        "ex-dividend: new buyers are no longer entitled to the $1 payment. An eligible holder "
-        "has a $99 share plus $1 coming, still $100 before taxes.",
-        "The ordinary close is Yahoo’s reported share price and may already be split-restated; "
-        "it is not proof of an original historical quote. Use the change in adjusted close to "
-        "study returns with distributions accounted for. Adding the "
-        "dividend again would give the same cash payment credit twice.",
+        "Where did the dividend go?",
+        "Suppose a fund closes at $100 and goes ex-dividend the next day. A $99 close and a "
+        "$1 dividend leave the holder with $100 of value before tax.",
+        "Compare the cash and price changes with the adjusted return. Adding the dividend "
+        "again to an already adjusted return would count the same income twice.",
     ),
     "03_batch_returns": (
-        "A bigger dollar move need not mean a better investment. A one-dollar gain matters much "
-        "more on a low-priced share than on an expensive one. A percentage return asks what "
-        "happened to the same starting amount invested in each fund.",
-        "Read across a date to compare SPY with QQQ over the same interval. A blank means there "
-        "is no valid comparison for that fund on that row. Calling it a flat day would invent a "
-        "price and could make the fund look safer than it was.",
+        "How many returns depend on Tuesday’s price?",
+        "Monday to Tuesday needs Tuesday’s close as the ending price. Tuesday to Wednesday "
+        "needs it as the starting price.",
+        "If one fund lacks that quote, both daily returns for that fund are unknown. The "
+        "other fund may still have two perfectly usable returns.",
     ),
     "04_weekly_bars": (
-        "A weekly price bar is a summary of a journey. A shareholder might end Friday close to "
-        "Monday’s opening price yet have seen a sharp fall on Wednesday. Keeping only Friday’s "
-        "closing price hides that experience.",
-        "Read the opening and closing prices for the week’s endpoints, then the high and low for "
-        "the extremes. Check how many sessions contributed before comparing trading volume: a "
-        "holiday week had fewer opportunities to trade, even if interest in the stock was "
-        "unchanged.",
-    ),
-    "19_valuations": (
-        "Buying a share means buying a claim on part of a business. The price-to-earnings ratio "
-        "asks how much the market charges today for a dollar of annual profit per share. This "
-        "gives you a common unit: for example, a $120 share with $6 in annual earnings per "
-        "share costs 20 times earnings. That is not a promise to pay the buyer $6 each year.",
-        "If the forward ratio is lower than the trailing ratio at the same price, expected "
-        "earnings are higher than past earnings, assuming both are positive. That is an "
-        "expectation, not a discount you can lock in: profit estimates can be cut.",
-    ),
-    "20_regional_sector": (
-        "A sector list answers “Which companies am I comparing?” before it answers “Which company "
-        "is attractive?” A UK technology company competes in a different group from a US "
-        "technology company, even when the industry labels sound alike.",
-        "A large market weight means a company represents a large part of the provider’s regional "
-        "sector measure. It does not mean the company has the best products or growth prospects. "
-        "Changing the region changes the comparison group and the meaning of the weight.",
-    ),
-    "21_dividend_screen": (
-        "An investor looking for cash income might first remove companies with no recent "
-        "dividend. That makes a long research list manageable, but the screen asks only whether a "
-        "payment occurred, not whether the income is large or dependable.",
-        "A company that paid one small dividend can pass alongside a regular payer. Look at the "
-        "payment history, the share price and the company’s ability to fund the next payment "
-        "before drawing an income conclusion. The first results are matches, not a ranking of the "
-        "best yields.",
-    ),
-    "09_exchange_sessions": (
-        "The time on a clock matters when you compare prices or plan an order. A regular closing "
-        "price ends the exchange’s main trading session; a quote from later in the evening can "
-        "come from a thinner market with different prices.",
-        "Read the start and end in the exchange’s local time. A short session can have less total "
-        "volume simply because there were fewer trading hours. A published schedule tells you "
-        "when trading was scheduled, not whether your order would have filled.",
-    ),
-    "22_eps_basis": (
-        "Earnings per share is the portion of a company’s profit attributed to one share. "
-        "Standard accounting earnings include items that analysts may leave out when estimating "
-        "ongoing earnings. Two forecasts for the same quarter can therefore disagree without "
-        "either analyst predicting different sales.",
-        "Compare the two estimates for the same fiscal period. A higher normalized figure invites "
-        "a question: which expenses were excluded, and might they recur? It is not automatically "
-        "the more accurate figure, and it should not be compared to a later result prepared on a "
-        "different basis.",
-    ),
-    "23_watchlist_events": (
-        "A company can release earnings between one day’s close and the next day’s open. Someone "
-        "holding the shares overnight may see a different price before there is a chance to "
-        "react. A watchlist calendar helps identify when that risk deserves attention.",
-        "Read a date range as a window to monitor, not a confirmed appointment. If one company’s "
-        "field is blank, check its investor-relations calendar before assuming the week is quiet. "
-        "A count of available fields measures information coverage, not the importance of the "
-        "events.",
-    ),
-    "177_option_chain": (
-        "A call option gives its buyer the right, but not the obligation, to buy at a stated "
-        "price by expiration. Two calls on the same fund can have different prices because their "
-        "purchase prices, called strikes, differ. This lab looks near the fund’s quoted price to "
-        "make the comparison concrete.",
-        "The bid is what a buyer is quoting; the ask is what a seller is quoting. The midpoint is "
-        "a reference between them, not a price someone has agreed to give you. A missing or "
-        "contradictory quote is a reason to withhold that reference.",
-    ),
-    "17_watchlist": (
-        "A watchlist can look complete even when its prices come from different days. Comparing "
-        "today’s stock move with a price left over from yesterday can make a quiet-looking "
-        "investment appear to be holding up in a falling market.",
-        "Check the date of each price before reading the change column. The time the report was "
-        "collected is not the time every instrument traded. A stale or missing price means “we "
-        "cannot compare this move yet,” not “the investor broke even.”",
-    ),
-    "24_revenue_growth": (
-        "Revenue is the money a business records from selling goods or services, before paying "
-        "its expenses. Rising revenue can suggest stronger demand, higher prices or an "
-        "acquisition. It does not by itself say what shareholders kept.",
-        "Read the sales amount alongside the change from the same fiscal end a year earlier. A "
-        "large growth rate on a small starting business can add fewer dollars than modest growth "
-        "on a large one. To see whether growth helped profits, compare margins next.",
-    ),
-    "25_profit_margins": (
-        "Think of one dollar paid by a customer. Some pays for making or delivering the product. "
-        "More goes toward running the business, such as sales staff and research. Gross and "
-        "operating margins show how much of that same dollar remains at two different points.",
-        "If gross margin holds up but operating margin falls, look first at spending between "
-        "those stages rather than blaming production costs. The gap is a difference in shares of "
-        "revenue. It is not a cash balance, and neither margin tells you when customers paid.",
-    ),
-    "26_liquidity": (
-        "A profitable company can still have bills due before customers pay. Current assets and "
-        "current liabilities compare resources expected in the near term with obligations due "
-        "soon. Their difference describes a dollar cushion; their ratio describes the cushion "
-        "relative to the bills.",
-        "A growing business can have more spare dollars and less coverage per dollar owed at the "
-        "same time. Also ask what those assets consist of: cash can pay a supplier now, while "
-        "inventory must usually be sold first.",
-    ),
-    "27_free_cash_flow": (
-        "Cash collected by running a business is not all available to distribute to shareholders. "
-        "Replacing machines or building data centers uses some of it. Free cash flow estimates "
-        "what remains after that investment, before deciding whether to repay debt, buy back "
-        "shares or pay a dividend.",
-        "Look at the sign on investment spending. If the statement already records it as a cash "
-        "outflow, subtracting the negative figure would turn spending into imaginary cash. A "
-        "mismatch with the reported total is a reason to check definitions rather than force the "
-        "numbers to agree.",
-    ),
-    "28_share_dilution": (
-        "A share is a slice of a business. If employees or other holders can convert awards or "
-        "securities into more shares, the same company profit may be spread over more slices. "
-        "Diluted earnings per share considers that possibility.",
-        "Compare the basic and diluted average share counts for the same year. A gap shows the "
-        "extra shares included in the earnings calculation, not necessarily shares issued that "
-        "year. An annual average is also different from the number outstanding on the last day.",
-    ),
-    "29_cash_conversion": (
-        "Recording a sale and receiving its cash are different events. A company can report "
-        "profit while waiting for customers to pay, or collect cash for work it has not finished. "
-        "That is why investors compare earnings with cash from operations.",
-        "More than one dollar of operating cash per dollar of profit means cash exceeded "
-        "accounting profit in that period. It does not make every sale high quality: collecting "
-        "old invoices or postponing supplier payments can temporarily lift the ratio.",
-    ),
-    "30_sales_estimates": (
-        "Analysts may agree that sales will grow and still disagree sharply about how much. A "
-        "wide gap between low and high estimates means that relying on the average alone could "
-        "hide very different business outcomes.",
-        "Compare the spread with the size of expected sales and read the analyst count beside it. "
-        "Extreme estimates from a handful of people do not have the same meaning as a large "
-        "survey. The range describes submitted opinions, not guaranteed bounds on revenue.",
-    ),
-    "31_eps_vintages": (
-        "An investor hears “earnings are expected to rise,” but that can mean two things: next "
-        "year may be better than this year, or analysts have raised their estimate for the very "
-        "same year. This lab isolates the second question.",
-        "Follow one fiscal horizon from the earlier snapshot to the current estimate. A positive "
-        "change means the consensus became more optimistic about that period. It is a change in "
-        "expected profit per share, not profit already earned or a prediction that the share "
-        "price will follow.",
-    ),
-    "32_revision_breadth": (
-        "A consensus forecast can climb because one analyst made a large upgrade or because many "
-        "analysts made small upgrades. Revision breadth gives each change a vote and asks how "
-        "widely the change in outlook is shared.",
-        "Read the number of revisions as well as their balance. One upgrade and no downgrades is "
-        "unanimous among revisers, but it is thin evidence. No revisions is different from an "
-        "equal number of upgrades and downgrades: only the latter shows opposing opinions.",
-    ),
-    "33_earnings_surprises": (
-        "Markets often react to the difference between what was expected and what happened, not "
-        "just to whether a company made money. Reporting a smaller loss than analysts forecast "
-        "can be an earnings beat even though the business remains unprofitable.",
-        "Read actual and expected earnings per share on the same accounting basis before reading "
-        "the surprise percentage. A forecast close to zero makes the percentage unusually "
-        "sensitive. A beat describes the report relative to expectations, not the direction of "
-        "the next price move.",
-    ),
-    "34_rating_mix": (
-        "Recommendations summarize analysts’ opinions, not the dollars they invested. Two "
-        "companies might each have one “buy,” but that means something different if one has two "
-        "analysts covering it and the other has twenty.",
-        "Read the fraction of positive recommendations with its total count. A large fraction "
-        "indicates agreement among the analysts represented, not the probability of making money. "
-        "Analysts can share assumptions, and a rating can remain in place while its supporting "
-        "forecast grows old.",
-    ),
-    "35_target_range": (
-        "A price target is an analyst’s estimate of what a share might be worth, not an offer to "
-        "buy it from you. Comparing low, middle and high targets with the same current quote "
-        "shows how differently analysts value the business.",
-        "Read the distance to each target as a conditional change from the quote. The high target "
-        "is an optimistic case, not the expected return; the middle target is not a guaranteed "
-        "floor. A wide range is a prompt to inspect the assumptions behind it.",
-    ),
-    "36_asset_mix": (
-        "A fund’s name describes its aim, not exactly what it owned on a particular date. Even an "
-        "equity fund may hold cash for redemptions or for small timing differences between "
-        "receiving money and buying shares.",
-        "Read each weight as a share of the whole fund. If the disclosed categories do not sum "
-        "exactly to the whole, do not silently stretch them to fit. A small cash holding is not "
-        "proof the manager expects a crash.",
-    ),
-    "37_holdings_concentration": (
-        "A fund can hold many names while relying heavily on a few large companies. If one large "
-        "holding drops, its effect on the fund can outweigh price changes in many small holdings. "
-        "Counting names alone hides that concentration.",
-        "Add the disclosed weights of the largest positions to see how much of the fund they "
-        "represent. Do not treat the displayed list as the entire portfolio: the other holdings "
-        "still have weight even when they do not appear in this table.",
-    ),
-    "38_sector_tilts": (
-        "Owning two stock funds need not mean owning the same mix of businesses. If QQQ allocates "
-        "more to technology than SPY, a technology selloff can affect the two differently even "
-        "when many of their company names overlap.",
-        "Read a positive difference as more of each invested dollar going to that sector in QQQ "
-        "than in SPY. It is a difference between two portfolio weights, not a forecast that the "
-        "sector will outperform. An undisclosed weight is not necessarily zero.",
-    ),
-    "10_symbol_search": (
-        "A company name is not a unique investment. A search may return its home-market shares, a "
-        "foreign-listed receipt or an unrelated instrument. Choosing the wrong listing can change "
-        "the trading currency, hours and price series you study.",
-        "Before comparing any returns, match the company, security type and exchange to the "
-        "investment you meant. The first search result reflects the provider’s ranking; it does "
-        "not establish that two symbols are interchangeable claims on the same number of shares.",
-    ),
-    "39_industry_peers": (
-        "An industry benchmark can be dominated by a handful of giants. A semiconductor firm may "
-        "have important technology yet carry much less weight than the largest producer. Industry "
-        "performance can therefore differ from the experience of the typical member.",
-        "Compare a peer’s weight with the largest visible peer’s weight. Being half as large on "
-        "that measure does not mean the firm sells half as many chips, earns half as much profit, "
-        "or has half the investment risk.",
-    ),
-    "40_fund_overlap": (
-        "Buying a second fund does not necessarily add a different investment. If both funds hold "
-        "the same large company, part of each invested dollar depends on the same business. That "
-        "shared exposure is easy to miss when fund names differ.",
-        "For a shared company, only the smaller of the two weights is present in both funds. Add "
-        "those common portions across the disclosed holdings. This is a documented minimum: names "
-        "outside the published top lists can increase the true overlap.",
-    ),
-    "11_korean_listings": (
-        "A Korean stock price and a Korean fund price are quoted in won per share, but they buy "
-        "different claims. One may represent ownership of a single company; the other can "
-        "represent a basket. A lower unit price does not make the basket cheaper in a valuation "
-        "sense.",
-        "Read the full identifier, exchange suffix, currency and date together. Leading zeros are "
-        "part of the identifier. Comparing only the displayed numbers can quietly turn a "
-        "comparison of two investments into a comparison of arbitrary share sizes.",
-    ),
-    "12_fx_translation": (
-        "A dollar-based investor in Korean shares has two sources of change: the share price in "
-        "won and the value of each won in dollars. Even if the company’s local price stays flat, "
-        "the investment’s dollar value can move.",
-        "The quote here is won needed to buy one US dollar. When that number rises, a fixed pile "
-        "of won buys fewer dollars. Matching the date labels makes the conversion informative, "
-        "but the equity and currency prices need not be simultaneous tradable quotes.",
+        "What does a weekly bar keep?",
+        "A fund can reach its weekly high on Tuesday and give back the entire gain by Friday. "
+        "A chart of Friday closes alone would miss the rally.",
+        "Read the first open and last close alongside the week’s extremes. The session count "
+        "tells you how many dated rows went into the summary.",
     ),
     "05_split_events": (
-        "A stock split is like cutting the same cake into more slices. A shareholder receives "
-        "more shares, each representing a smaller part of the company; the split alone does not "
-        "create a windfall or wipe out wealth.",
-        "Check the split event beside the historical prices. A data provider may already restate "
-        "earlier prices in today’s share units, even in its ordinary close column. Applying the "
-        "split again would manufacture a jump that shareholders never experienced.",
-    ),
-    "13_intraday_vwap": (
-        "Someone buying shares throughout a session wants a reference that gives busy periods "
-        "more importance than quiet periods. A volume-weighted average does that. A single last "
-        "trade might be far from where most of the day’s activity occurred.",
-        "This estimate uses prices and volumes summarized in short intervals, not every "
-        "individual trade. Compare it with a fill from the same session and reset it the next "
-        "morning. Trading below the average describes a relative price; it does not prove the "
-        "investment was profitable.",
+        "Did the split change your wealth?",
+        "In a ten-for-one split, one $500 share becomes ten $50 shares if nothing else moves. "
+        "You still own $500 of stock.",
+        "Check whether the provider has already put earlier prices on the new share basis. "
+        "Adjusting those prices again would manufacture a return.",
     ),
     "06_cash_distributions": (
-        "An investor studying fund income needs to distinguish recorded distributions from price "
-        "gains. This ledger groups distributions by their ex-dividend dates, when a new buyer "
-        "loses entitlement to the payment, rather than when cash arrives in the account.",
-        "Read known positive events beside total cash per share and counts of missing or invalid dividend fields. An "
-        "unusable field leaves the quarterly total unknown; an absent trading date "
-        "cannot be detected here. Without a purchase price the total is not a yield, and "
-        "without price changes it is not the investor’s total return.",
+        "When can you spend a distribution?",
+        "A fund may go ex-dividend in March and pay in April. A holder entitled to the "
+        "distribution can record it in one quarter and receive cash in the next.",
+        "Use the quarterly total to track distributions per share. A cash budget also needs "
+        "the payment dates and the number of eligible shares.",
     ),
     "07_common_base": (
-        "Two funds can start at very different share prices even if the same dollar investment in "
-        "each grows equally fast. Starting both lines at the same reference level removes that "
-        "distraction and lets you follow relative growth.",
-        "A line above the other means more cumulative growth since the common starting date, not "
-        "a more expensive share today. Changing the starting date can change the comparison. A "
-        "gap in one series is missing evidence, not a day of zero growth.",
-    ),
-    "46_realized_volatility": (
-        "Two funds can finish with similar gains while one gave its owner a much bumpier ride. "
-        "Volatility measures the size of typical fluctuations around the average return, counting "
-        "good surprises as well as bad ones.",
-        "A short window reacts quickly to a turbulent week; a longer one also remembers quieter "
-        "days. The annualized number puts them on a common scale. It is not a prediction of the "
-        "amount the investor will lose over the next year.",
-    ),
-    "47_drawdown": (
-        "Someone who bought at a recent peak may still be losing money while a longer-standing "
-        "shareholder is ahead. Drawdown asks the first investor’s question: how far below the "
-        "best level reached so far was the fund on a particular day?",
-        "A negative reading measures the drop from the earlier peak, not the change from "
-        "yesterday or from the start of the report. Reaching the old high ends that drawdown. A "
-        "sample starting after a historic peak can understate the longer experience.",
-    ),
-    "48_true_range": (
-        "A fund can open far below yesterday’s closing price and barely move for the rest of the "
-        "day. Its high-to-low range looks small, but the person who held it overnight experienced "
-        "a large price change.",
-        "True range includes the distance to the previous close, so that opening jump is not "
-        "ignored. A larger average range means prices have been travelling farther in dollars per "
-        "share. It says nothing about whether the next move will be up or down.",
-    ),
-    "49_return_correlation": (
-        "Diversification depends partly on whether investments move together, not just on how "
-        "many you own. A Treasury fund and a stock fund can each fluctuate, yet their combination "
-        "can be steadier if their bad days do not regularly coincide.",
-        "Positive correlation means returns tended to move in the same direction relative to "
-        "their averages; negative means they tended to move oppositely. It does not say how large "
-        "either move was. Check how many shared days support the estimate before relying on it.",
-    ),
-    "50_benchmark_beta": (
-        "An investor holding QQQ may want to know how much of its day-to-day movement usually "
-        "accompanies a broad US stock-market move. Beta describes the size of that historical "
-        "relationship, whereas correlation mainly describes how closely the moves line up.",
-        "A beta above one suggests a larger fitted response to a market move in this sample. It "
-        "does not mean QQQ rose on every rising-market day or earned a higher total return. News "
-        "specific to its holdings can move it independently.",
+        "Which fund made the same dollar grow more?",
+        "Two funds can trade at $40 and $400 on the same morning. A 5% gain turns $100 "
+        "invested in either fund into $105.",
+        "Start both lines at 100 on the first shared usable date. At 112 the investment has "
+        "gained 12% since that date, regardless of the fund’s share price.",
     ),
     "08_overnight_session": (
-        "Holding a fund from one close to the next includes two different bets: what happens "
-        "while the exchange is closed and what happens after it reopens. A trader who buys at the "
-        "open cannot earn a jump that already happened overnight.",
-        "Start with the two dates. If a trading day is absent, the opening gap includes more "
-        "than one session break. The daytime leg starts at the stated open either way; it "
-        "does not include anything that happened before that price.",
+        "Who earned the opening gap?",
+        "A share closes at $100, opens at $110 and finishes at $105. The overnight holder who "
+        "stays through the close gains 5%. The opening buyer loses about 4.55%.",
+        "The daytime loss starts from $110. Multiply the two growth factors to put both moves "
+        "on the same starting balance.",
     ),
-    "178_option_spreads": (
-        "An option buyer can lose money immediately without any change in the underlying stock: "
-        "buying at the ask and selling back at the bid crosses the spread. The same few cents "
-        "matter much more on a low-priced contract than on an expensive one.",
-        "Compare each spread with the middle of its own two quotes. A wide percentage spread "
-        "warns that entering and leaving could consume a meaningful part of a gain. A midpoint on "
-        "the screen is not a promise that either order would fill there.",
+    "09_exchange_sessions": (
+        "Was trading slow or was the session short?",
+        "Three million shares in three hours and six million in six hours imply the same "
+        "average pace of trading.",
+        "Read the regular hours in exchange time before comparing daily volume. A shortened "
+        "session gives traders less time to transact.",
     ),
-    "179_option_activity": (
-        "Option volume counts contracts traded today. Open interest counts outstanding contracts "
-        "at the reporting point. A contract position can change hands repeatedly, much as a used "
-        "share can be traded many times without the company issuing new shares.",
-        "Volume larger than open interest is possible. It does not mean every trade opened a new "
-        "position, and active calls do not automatically signal optimism: each transaction has "
-        "both a buyer and a seller, with motives this table cannot reveal.",
+    "10_symbol_search": (
+        "Which security would you actually own?",
+        "A search for one business can return its ordinary shares, another share class and a "
+        "receipt traded abroad. Each may represent a different claim.",
+        "Use the candidate flag to narrow the list. Confirm the exchange and security type "
+        "before you attach a price history to a name.",
     ),
-    "180_paired_iv": (
-        "Option prices contain a market price for uncertainty. Implied volatility translates a "
-        "quoted option price into the amount of variability a pricing model would need to explain "
-        "it. A call and a put can display different readings even on the same underlying share.",
-        "Compare only the same strike and expiry. The gap is measured in volatility percentage "
-        "points, not dollars of option profit. Stale quotes and pricing assumptions can create an "
-        "apparent difference; it is not automatically a trade available at those prices.",
+    "11_korean_listings": (
+        "What gets lost when a ticker becomes a number?",
+        "A spreadsheet may turn 005930 into 5930. That small change removes part of the "
+        "listing identifier before the first price comparison.",
+        "Keep the code and exchange suffix together as text. Read the close in won per share "
+        "and check the share class before comparing listings.",
     ),
-    "181_iv_term_structure": (
-        "Uncertainty can have a calendar. A nearby event may matter greatly to a one-week option "
-        "and less to an annualized reading over a longer interval. Comparing maturities asks when "
-        "uncertainty is being priced, not which direction the stock will move.",
-        "Read the actual days to expiry and the selected strikes before comparing the figures. A "
-        "higher short-term annualized volatility does not by itself mean a larger total price "
-        "move over the short contract’s life. The two contracts cover different lengths of time.",
+    "12_fx_translation": (
+        "Can a flat won price hide a dollar loss?",
+        "Suppose a share stays at ₩120,000. At ₩1,200 per dollar it is worth $100. At ₩1,500 "
+        "per dollar it is worth $80.",
+        "Divide the local price by the number of won each dollar buys. The translated value "
+        "depends on both quotes and when each was observed.",
     ),
-    "15_bar_audit": (
-        "One bad price can look like a crash, a spectacular gain or an attractive trading "
-        "opportunity. A data check should come before any financial story: a reported close above "
-        "the day’s high, for example, is inconsistent with a normal summary of that session.",
-        "Treat a flag as a request to inspect the source, not permission to replace a number with "
-        "zero or delete an inconvenient loss. Passing these checks establishes basic consistency; "
-        "it cannot prove that every recorded price was correct.",
+    "13_intraday_vwap": (
+        "Which price represents most of the trading?",
+        "Imagine equal stretches of time near $10 and $20. If three quarters of the shares "
+        "trade near $20, the volume-weighted average is about $17.50.",
+        "The lab estimates a representative price for each bar. Trades within a bar can "
+        "cluster near either extreme, so the estimate can differ from a trade-by-trade "
+        "average.",
     ),
     "14_calendar_alignment": (
-        "A US holiday need not be a Korean holiday. One market can react to news while the other "
-        "is closed. Repeating the old price simply to fill a table would make the closed market "
-        "look as though investors traded it at an unchanged price.",
-        "Separate dates when both markets reported from dates when only one did. Even shared "
-        "calendar dates do not mean the exchanges closed at the same instant. That matters "
-        "particularly when asking which market reacted first to news.",
+        "Could you have seen both closes at once?",
+        "Seoul can finish trading on Monday before New York opens for Monday. A table can "
+        "still place both closing prices on the same line.",
+        "Use the coverage column to find shared dates. For a decision at the Seoul close, "
+        "also check which US observation was already available.",
+    ),
+    "15_bar_audit": (
+        "Which prices deserve a second look?",
+        "A bad close can invent a crash today and a rebound tomorrow. A missing volume figure "
+        "raises a different problem for a strategy that tracks trading activity.",
+        "Read the reason beside each flagged row. Check both return intervals that touch a "
+        "suspect close before you interpret either move.",
     ),
     "16_lagged_volume": (
-        "A high share count means little without a reference: yesterday’s busiest fund might "
-        "normally trade even more. Comparing today with a typical recent day asks whether "
-        "participation was unusual for this instrument.",
-        "Use earlier days for the reference so an exceptionally busy day cannot raise its own "
-        "hurdle. Heavy trading means many shares changed hands, not that there were more buyers "
-        "than sellers or that the price must rise.",
+        "How unusual was today’s volume?",
+        "Suppose the previous five sessions traded 1, 2, 2, 3 and 12 million shares. "
+        "The middle value is 2 million. At 6 million shares today, volume is three times "
+        "that median.",
+        "The unusually busy day lifts the mean to 4 million. Using that mean would give "
+        "a very different reading of just 1.5 times normal volume.",
+    ),
+    "17_watchlist": (
+        "How fresh is the last quote?",
+        "A Friday report might show a stock last priced on Wednesday. Treating that price as "
+        "Friday’s would hide two days of uncertainty.",
+        "Compare each symbol’s last observation with the latest date in the table. Then check "
+        "the date on the report itself. Every symbol can be equally stale.",
     ),
     "18_research_scorecard": (
-        "A scorecard should put funds on the same starting line. A strong return over a different "
-        "set of dates is not a fair comparison, and an asset with missing prices can look "
-        "artificially calm if the missing moves are counted as zeros.",
-        "Check coverage first, then compare return and variability. Beating SPY means doing "
-        "better than SPY over the shared window; both funds could still have lost money. A blank "
-        "with a coverage reason is more useful than a precise but unsupported ranking.",
+        "Can two funds tie and still take different risks?",
+        "One fund can track SPY closely while another lags for months and catches up on the "
+        "last day. Both may finish level with SPY.",
+        "Excess return tells you the finishing gap in percentage points. Tracking error "
+        "measures how much the daily differences varied along the way.",
     ),
-    "51_log_compounding": (
-        "Imagine starting with $100. A 10% gain takes you to $110. A 10% loss the next day "
-        "costs $11, leaving $99, not the $100 you started with. The two percentages look "
-        "equal and opposite, but they applied to different amounts of money.",
-        "Ordinary returns describe the change in wealth over one interval. Log returns express "
-        "that same growth in units that add across time. Convert the total back to ordinary "
-        "growth before describing what happened to the investor’s money.",
+    "19_valuations": (
+        "Why can a stock have two P/E ratios?",
+        "At $60 a share, $3 of past earnings gives a trailing multiple of 20. A forecast of "
+        "$4 gives a forward multiple of 15 at the very same price.",
+        "The smaller multiple depends on earnings that have yet to arrive. Check the earnings "
+        "period and accounting basis before interpreting the gap.",
     ),
-    "52_growth_drag": (
-        "A fund’s average daily return is not necessarily the steady rate that would have "
-        "produced its ending balance. A deep drop leaves less money participating in the "
-        "recovery. Two series with the same average daily change can produce different compounded "
-        "growth.",
-        "Compare the ordinary average with the equivalent constant growth rate. The gap "
-        "represents the effect of uneven returns in this sample. It is not a management fee or an "
-        "extra amount you should subtract again from the final balance.",
+    "20_regional_sector": (
+        "What does a large sector weight mean?",
+        "A company can dominate a regional technology list while representing only a small "
+        "part of global technology stocks.",
+        "Read each weight against the provider’s UK technology list. Estimating a company’s "
+        "share of industry sales would require revenue data.",
     ),
-    "53_payoff_expectancy": (
-        "Ask a trader not only how often they won, but how much they usually won and lost. Many "
-        "small gains can be erased by a few large losses. The same reasoning applies to a fund’s "
-        "daily returns even when there is no trading strategy involved.",
-        "Read winning-day frequency beside the positive and negative contribution columns. Each "
-        "contribution already includes its frequency across all observed days; together they "
-        "explain the historical average daily return. This differs from compounded "
-        "wealth, and frequent positive days alone are not a reason to buy.",
+    "21_dividend_screen": (
+        "What did the dividend screen select?",
+        "A high yield can appear when a share price falls, even if the company pays exactly "
+        "the same dividend. A screen can surface that company alongside growing payers.",
+        "Treat the returned symbols as candidates. Check the cash paid per share and the "
+        "price behind each yield before comparing income.",
     ),
-    "54_downside_deviation": (
-        "A retiree worried about days when savings shrink may not regard an unexpectedly large "
-        "gain as a problem. Ordinary volatility counts a surprise in either direction. Downside "
-        "deviation in this example asks how much returns fell short of zero.",
-        "Large negative days count more heavily than mild ones, while positive days contribute no "
-        "shortfall. All days still count in the average. This is not the average loss conditional "
-        "on losing, nor the worst loss a future investor can suffer.",
+    "22_eps_basis": (
+        "Are analysts measuring the same profit?",
+        "Two forecasts for the same quarter can differ because one excludes a charge that the "
+        "other includes. Both can reflect the same view of sales.",
+        "Subtract GAAP earnings per share from normalized earnings per share. A positive gap "
+        "tells you how much higher the adjusted estimate is on that basis.",
     ),
-    "55_tail_losses": (
-        "A loss threshold and the pain beyond that threshold answer different questions. One "
-        "tells you where unusually bad days began in the historical sample. The other asks what "
-        "the average loss looked like once you were already in that bad group.",
-        "Read the 95% loss threshold beside the average loss in its tail. A fund with a similar "
-        "threshold but a worse tail average had more severe losses beyond the cutoff. Neither "
-        "figure is a ceiling: a future day can be worse than every day observed.",
+    "23_watchlist_events": (
+        "How certain is the next event date?",
+        "A company expected to report between Tuesday and Thursday leaves three possible "
+        "release days. A calendar may store that whole window in a single field.",
+        "The count measures how many date fields the provider populated. Open each field to "
+        "distinguish a range from a confirmed event.",
     ),
-    "56_multiday_loss": (
-        "A bad week does not have to contain a dramatic crash. Several modest down days can "
-        "compound into a loss that matters to someone who needs their money at the end of the "
-        "week. One unusually bad day may also be partly reversed before then.",
-        "Compare the worst measured five-session outcome with the worst single day. They answer "
-        "different holding-period questions. Nearby five-session windows share most of their "
-        "days, so several bad windows can be different views of the same selloff.",
+    "24_revenue_growth": (
+        "Which year supplies the growth rate’s denominator?",
+        "An extra $10 billion in sales means 10% growth from $100 billion and only 5% from "
+        "$200 billion.",
+        "Find the previous fiscal year’s sales before dividing. Check the two period ends so "
+        "that a gap in reporting cannot pass for one year of growth.",
     ),
-    "57_underwater_duration": (
-        "Imagine needing to withdraw savings before a fund recovers its previous high. A shallow "
-        "loss lasting months can be harder to live with than a deeper loss repaired quickly. "
-        "Duration measures that waiting experience separately from the size of the drop.",
-        "Read the count as observed trading sessions below a prior high, not calendar days or the "
-        "number of consecutive down days. There can be rallies while the fund is still "
-        "underwater. A recovery after the sample ends is not yet observed here.",
+    "25_profit_margins": (
+        "Where does each dollar of sales go?",
+        "At a gross margin of 60%, a company retains 60 cents after direct costs. An "
+        "operating margin of 35% leaves 35 cents after operating expenses.",
+        "The 25 percentage point gap represents 25 cents per sales dollar. For changes in "
+        "total profit, also ask how many sales dollars the business earned.",
     ),
-    "58_ulcer_index": (
-        "Two funds can have the same worst drop. One might touch bottom briefly; the other might "
-        "spend many sessions far below its previous high. The second experience is harder to see "
-        "if you report only the largest loss.",
-        "The ulcer index summarizes the depth of those below-peak readings across the whole path "
-        "and gives deeper losses more weight. A larger figure describes a more painful history by "
-        "that measure. It is neither a typical daily price move nor a recovery timetable.",
+    "26_liquidity": (
+        "Can working capital rise while liquidity ratios fall?",
+        "With $100 of current assets and $50 of current liabilities, working capital is $50 "
+        "and the current ratio is 2. At $180 and $120, the surplus rises to $60 while the "
+        "ratio falls to 1.5.",
+        "The surplus measures dollars left over. The ratio measures assets available per "
+        "dollar due. Payment dates determine when the company needs cash.",
     ),
-    "59_serial_dependence": (
-        "If a strong day tended to be followed by another strong day, recent returns might "
-        "contain information about later ones. If strength tended to reverse, the relationship "
-        "might point the other way. This is about the ordering of returns, not whether the market "
-        "generally rose.",
-        "Read each relationship at its stated delay. A reading near zero means little "
-        "straight-line association at that delay, not complete unpredictability. Even a visible "
-        "relationship may be too small or unstable to earn money after trading costs.",
+    "27_free_cash_flow": (
+        "Have you subtracted investment spending twice?",
+        "A company generates $80 of operating cash and spends $30 on equipment. If the "
+        "statement records that outflow as −$30, adding the signed amount leaves $50.",
+        "Compare that calculation with reported free cash flow. If the figures disagree, "
+        "inspect the sign and the kinds of spending included in each definition.",
     ),
-    "60_variance_ratio": (
-        "A common shortcut treats a week’s uncertainty as the accumulation of independent daily "
-        "surprises. That shortcut can mislead if price moves tend to reinforce or undo one "
-        "another. This comparison asks whether actual five-session swings matched the daily-based "
-        "expectation.",
-        "A ratio above one means the longer moves varied more than the shortcut suggested; below "
-        "one means less. It is a clue about the path in this sample, not proof of a profitable "
-        "trend or of an inevitable reversal.",
+    "28_share_dilution": (
+        "How much does a larger share count reduce EPS?",
+        "Spread $110 of earnings over 100 shares and each gets $1.10. Spread the same "
+        "earnings over 110 shares and each gets $1.00.",
+        "The share count rose 10% while earnings per share fell about 9.1%. The lab isolates "
+        "that denominator effect using weighted-average shares.",
     ),
-    "61_ewma_forecast": (
-        "After a large market move, last year’s typical day may feel like a poor guide to "
-        "tomorrow’s risk. This estimate gives recent moves more influence while letting older "
-        "shocks fade gradually instead of disappearing on a single cutoff date.",
-        "A sharp gain can raise the forecast just as a sharp loss can: the estimate concerns "
-        "size, not direction. Match the forecast made before a session with the outcome of that "
-        "session. Including the shock before “predicting” it would flatter the method.",
+    "29_cash_conversion": (
+        "How much profit arrived as cash?",
+        "A company can book a sale today and collect next quarter. Profit rises now while the "
+        "unpaid invoice sits in receivables.",
+        "With positive net income, a ratio of 0.80 means 80 cents of operating cash per "
+        "dollar of earnings. Check the dollar gap too, especially when earnings are close to "
+        "zero.",
     ),
-    "62_vol_clustering": (
-        "After a turbulent week, should a risk manager put more weight on recent moves? "
-        "A pattern in move sizes is not enough to choose a forecast. Ask both rules to predict "
-        "the next session before either sees its return, then score them against the same outcomes.",
-        "Read the loss difference and its interval together. A negative difference means recent "
-        "weighting scored better on this history. If the interval spans zero, the data do not "
-        "clearly distinguish the two rules. Neither score says whether to buy or sell.",
+    "30_sales_estimates": (
+        "How much disagreement sits behind the average?",
+        "Two groups of analysts can both expect $100 million of sales on average. One group "
+        "might span $99–101 million and the other $80–120 million.",
+        "Divide each range by its average to get 2% and 40%. Check how many analysts "
+        "contributed before interpreting a narrow range as agreement.",
     ),
-    "63_robust_scale": (
-        "One exceptional day can dominate a measure of everyday risk. Imagine trying to describe "
-        "an ordinary commute after one trip took all day: the exceptional trip matters, but it "
-        "does not describe most mornings. The two risk estimates emphasize different parts of the "
-        "record.",
-        "If the usual volatility measure is much larger than the one based on the middle of the "
-        "distribution, inspect extreme days. Do not discard them just because they are unusual; "
-        "those may be precisely the losses that matter to a shareholder.",
+    "31_eps_vintages": (
+        "Did the forecast change or did the quarter change?",
+        "A forecast of $2.10 today versus $2.00 a month ago implies a ten-cent increase only "
+        "if both refer to the same fiscal period and earnings definition.",
+        "Follow one horizon across snapshots. The change is in dollars per share, which stays "
+        "meaningful even if the earlier estimate was zero.",
     ),
-    "64_partial_variance": (
-        "Some assets do much of their moving on days when investors lose money; others have "
-        "unusually large up days too. Counting up and down days misses that distinction because a "
-        "tiny loss gets the same vote as a large one.",
-        "The downside share in this lab measures how much of the total squared movement came from "
-        "negative days. It is not the fraction of days that were losses. A few severe falls can "
-        "account for a large share even if most days were positive.",
+    "32_revision_breadth": (
+        "How much support is behind a positive reading?",
+        "One upward revision and no cuts gives the same net breadth as twenty increases and "
+        "no cuts. The second reading rests on much more activity.",
+        "Read the counts alongside the percentage. With no revisions at all, there is no "
+        "direction to measure.",
     ),
-    "65_bipower_proxy": (
-        "A single abrupt repricing and a run of repeatedly turbulent days can produce similar "
-        "total movement. Comparing each day’s move with the sizes of its neighbors helps "
-        "distinguish an isolated surge from turbulence that persisted.",
-        "The part not matched by neighboring moves is a clue to inspect the price history. Daily "
-        "closes cannot reveal the exact time, cause or even existence of a sudden intraday jump. "
-        "Do not label the difference as a confirmed news event.",
+    "33_earnings_surprises": (
+        "Can a loss beat expectations?",
+        "Suppose analysts expected a loss of 50 cents per share and the company lost 40 "
+        "cents. The result beat the estimate by 10 cents, or 20% of the expected loss.",
+        "Use the absolute size of the estimate in the denominator. To reconstruct a decision, "
+        "you also need evidence that investors could see that estimate before the release.",
     ),
-    "66_hac_precision": (
-        "Suppose a fund’s average daily gain looks positive. Is it estimated precisely, or could "
-        "one prolonged market spell account for it? Neighboring days can share the same "
-        "influences, so a long list of returns is not necessarily a long list of independent "
-        "pieces of evidence.",
-        "This comparison adjusts uncertainty about the estimated average for short-lived "
-        "relationships between days. A larger standard error means less precision about the mean. "
-        "It does not mean investors experienced bigger daily moves; the price history has not "
-        "changed.",
+    "34_rating_mix": (
+        "Did anyone actually upgrade the stock?",
+        "Four buys among ten recommendations give a 40% buy share. If two neutral analysts "
+        "stop reporting, the share rises to 50% with the same four buys.",
+        "Compare the count of buys and strong buys with total coverage at each date. A change "
+        "in the mix can explain the entire increase.",
     ),
-    "67_block_bootstrap": (
-        "There is only one observed SPY history. Rearranging short runs of consecutive days asks "
-        "how different the measured average might look if quiet and turbulent stretches had "
-        "occurred in a different mix. Keeping runs together preserves some of the market’s "
-        "rhythm.",
-        "A wide range of resampled averages is a warning against placing too much weight on the "
-        "original average. These are alternative arrangements of observed returns, not "
-        "independent market histories. They cannot create a crisis more novel than the data "
-        "supplied.",
+    "35_target_range": (
+        "Did the target move or did the price catch up?",
+        "A $120 target stands 20% above a $100 quote. If the stock rises to $110, the "
+        "remaining distance falls to about 9.1% even though the target never changed.",
+        "Compare all targets with the same quote. The distances describe possible price "
+        "changes and give no probability of reaching any target.",
     ),
-    "68_tail_dependence": (
-        "An investment can diversify a portfolio in an ordinary month yet fall alongside stocks "
-        "on the days protection matters most. Instead of asking how assets moved on average, this "
-        "lab looks specifically at SPY’s unusually weak days.",
-        "Read the fraction as “on SPY’s bad days, how often was this other fund also unusually "
-        "weak by its own standards?” It is not the probability of a market crash on any day. A "
-        "small number of bad days leaves considerable uncertainty.",
+    "36_asset_mix": (
+        "Where is the rest of the fund?",
+        "Suppose the reported categories add to 99.6%. The difference could come from "
+        "rounding or an omitted category. Assigning it all to cash would create a holding "
+        "without evidence.",
+        "Keep the weights as reported. Translate each percentage into dollars per $100 "
+        "invested and flag any amount you still cannot explain.",
     ),
-    "69_downside_beta": (
-        "A fund that rises briskly in rallies may respond quite differently in market declines. "
-        "One average market sensitivity can hide that asymmetry. For someone concerned about "
-        "losses, the behavior during falling-market sessions deserves its own look.",
-        "Compare QQQ’s estimated response to SPY on up-market and down-market days, alongside the "
-        "number of observations behind each. A larger downside sensitivity describes a steeper "
-        "historical relationship; it does not mean QQQ lost money on every down-market day.",
+    "37_holdings_concentration": (
+        "How much do the largest holdings matter?",
+        "If three companies account for 30% of a fund and each falls 10%, they subtract 3 "
+        "percentage points from its return, assuming fixed starting weights and no other "
+        "moves.",
+        "Read the cumulative weight at the third position. Its denominator is the entire "
+        "fund, even when the disclosure lists only a handful of names.",
     ),
-    "70_hedge_validation": (
-        "To hedge means to offset part of one investment’s risk with another position. A QQQ "
-        "investor might use broad-market exposure to offset the portion linked to SPY. The hard "
-        "part is that the relationship used to choose the hedge can change.",
-        "Compare the variability before and after the earlier hedge estimate is applied to later "
-        "returns. Less variability means a steadier historical path by this measure. It does not "
-        "mean higher profit, protection against every loss, or a costless hedge a broker would "
-        "supply.",
+    "38_sector_tilts": (
+        "What exposure changes when you switch funds?",
+        "Suppose a sector makes up 30% of QQQ and 20% of SPY. Moving $1,000 from SPY to QQQ "
+        "adds $100 of exposure to that sector.",
+        "The tilt is 10 percentage points. Whether the switch helps performance depends on "
+        "subsequent returns and the stocks each fund owns.",
     ),
-    "84_weight_drift": (
-        "Splitting your money equally at purchase does not keep it equally split. When one fund "
-        "outgrows the others, its holding becomes a bigger part of your wealth without you buying "
-        "another share. Your future exposure has changed even though your trades have not.",
-        "Read a rising portfolio weight as the holding’s value growing relative to the rest. It "
-        "can rise even when that fund loses money if the others lose more. The weight is a share "
-        "of the portfolio, not the fund’s own return.",
+    "39_industry_peers": (
+        "What does a score of one mean?",
+        "If the largest disclosed company has a 12% weight and a peer has 6%, their relative "
+        "scores are 1 and 0.5.",
+        "The score compares each weight with the leader in this list. To measure industry "
+        "market share, you would need a separate measure such as sales.",
     ),
-    "85_rebalance_paths": (
-        "Two savers can buy the same four funds in equal amounts and end up with different "
-        "balances. One leaves the holdings alone. The other repeatedly sells a little of what has "
-        "grown and buys what has fallen behind to restore equal shares.",
-        "Compare the paths as two different policies, not two ways of writing the same "
-        "arithmetic. Rebalancing can benefit from reversals but can lag persistent winners. "
-        "Repeated trading also has costs in a real account; a gross comparison does not settle "
-        "which policy is better.",
-    ),
-    "86_inverse_vol_weights": (
-        "Equal dollars can buy very unequal exposure to price swings. A volatile fund may "
-        "dominate the ride even if it receives the same starting dollars as a quiet one. An "
-        "inverse-volatility allocation gives a smaller dollar share to the asset that has moved "
-        "around more.",
-        "A larger weight here means lower measured standalone variability, not higher expected "
-        "return or guaranteed safety. The rule also does not ask whether two funds tend to fall "
-        "together. That relationship matters to the risk of holding both.",
-    ),
-    "87_euler_risk": (
-        "Ask which holding made the whole portfolio bumpier, not simply which holding was "
-        "bumpiest on its own. A volatile investment can soften portfolio swings if it often moves "
-        "against the others. A calmer investment may add risk if it moves with everything else.",
-        "Each contribution combines the money invested with how the holding moves alongside the "
-        "whole portfolio. The contributions add up to portfolio volatility under this "
-        "calculation. They do not divide up investment profits or losses on one particular day.",
-    ),
-    "88_diversification_ratio": (
-        "If stocks and bonds do not move in lockstep, holding both can soften their combined "
-        "swings. This ratio compares the risk you might expect by adding their standalone risks "
-        "with the smaller or equal risk actually estimated for the mix.",
-        "A ratio closer to one means little reduction by this measure; a larger ratio means the "
-        "assets offset more of one another’s movement. It does not tell you the expected return "
-        "or guarantee bonds will cushion the next stock-market fall.",
-    ),
-    "89_covariance_shrinkage": (
-        "Historical relationships between funds are estimates. When two funds have moved almost "
-        "identically, a small revision to their measured relationship can lead to a large change "
-        "in a portfolio calculation. Precise-looking weights can rest on surprisingly fragile "
-        "inputs.",
-        "This lab pulls estimated relationships partway toward zero while retaining each fund’s "
-        "own measured variability. A better-behaved calculation is less sensitive to small input "
-        "errors. That improvement does not prove that the revised relationships are the true "
-        "ones.",
-    ),
-    "90_pca_concentration": (
-        "Four fund names do not necessarily give an investor four independent bets. If several "
-        "funds rise and fall together, a single shared pattern can explain much of their "
-        "movement. This lab counts patterns rather than counting ticker symbols.",
-        "Compare the first share with and without scaling on the same dates. A larger share "
-        "without scaling can reflect one unusually volatile fund, not tighter co-movement. "
-        "Neither method identifies the economic cause of a pattern.",
-    ),
-    "91_min_variance": (
-        "Suppose your only goal is the steadiest historical combination of stocks and bonds, and "
-        "you cannot borrow or sell short. Sometimes the best fit for that narrow goal uses only "
-        "one of the two assets. That is a meaningful outcome, not necessarily a software error.",
-        "Compare the estimated risk of the permitted mix with its endpoints. A zero weight means "
-        "the asset was unnecessary for minimizing this sample’s volatility under these "
-        "constraints. It does not mean the asset is worthless or that profit was maximized.",
-    ),
-    "92_equal_risk_budget": (
-        "Equal-risk investing starts with a different idea of fairness: let each holding account "
-        "for a similar share of portfolio swings, even if they receive very different dollar "
-        "amounts. Both the asset’s own variability and its relationship to other holdings matter.",
-        "Compare the capital weights with the estimated risk shares. A quiet fund can require "
-        "more money to contribute similar risk. Equal risk shares are not equal expected gains, "
-        "and the balance can change when markets start moving together differently.",
-    ),
-    "93_stress_attribution": (
-        "After a bad portfolio day, looking up each fund’s worst loss of the year gives the wrong "
-        "explanation: those losses may have happened on different days. The question is which "
-        "holdings actually hurt or helped when the combined portfolio was at its worst.",
-        "Read all contributions on the same selected date. A positive contribution means that "
-        "holding cushioned the loss; a negative one deepened it. Their sum explains the portfolio "
-        "move on that date, not which holding is permanently a good hedge.",
-    ),
-    "110_skip_month": (
-        "A fund could lead over the past year mainly because it surged in the last few weeks. "
-        "Another could have a longer record of strength despite a recent wobble. Leaving out the "
-        "most recent month asks whether the ranking depends on that final burst.",
-        "Compare the order of the funds with and without the last month. A ranking change tells "
-        "you something about when performance occurred. It does not show that the recent move was "
-        "a mistake, or that ignoring it will improve the next investment.",
-    ),
-    "111_residual_momentum": (
-        "If the broad market rallied, some of QQQ’s gain might have been ordinary for a fund that "
-        "usually moves with it. An investor looking for unusual strength wants to separate that "
-        "familiar market response from what was left over.",
-        "The leftover return is relative to a relationship estimated on earlier days. A positive "
-        "remainder means QQQ did better than that model expected, not necessarily that it rose in "
-        "absolute terms. An omitted influence can also explain the remainder.",
-    ),
-    "112_prior_zscore": (
-        "A move that feels dramatic in a quiet market may be routine during a turbulent one. This "
-        "reading puts today’s return on a scale set by the previous twenty returns, so the same "
-        "percentage move can tell a different story at different times.",
-        "A negative reading means today was below that earlier average; a large absolute reading "
-        "means far away relative to recent variation. It is a description of surprise, not a "
-        "countdown to a rebound. The day being assessed must not set its own reference level.",
-    ),
-    "113_trend_delay": (
-        "A trading idea can appear to work if it earns a price change that was already over when "
-        "its signal became known. You cannot wait to learn the final closing price and then "
-        "quietly assume you already owned the fund during the move that produced it.",
-        "Compare the two timing conventions on the same dates. If a delay changes the result "
-        "sharply, execution timing is central to the story. Even the delayed illustration is not "
-        "evidence of a real order filled at the assumed price.",
-    ),
-    "114_breakout_state": (
-        "Buying after a new high is an entry decision. It does not answer whether someone who "
-        "bought yesterday should sell today. A strategy with a separate exit level needs a "
-        "memory: already invested and waiting to enter are financially different states.",
-        "Follow a day between the entry and exit boundaries. The investor may still have exposure "
-        "even though there is no new buy signal. Treating every quiet day as a sale invents extra "
-        "trades; this lab tracks states, not actual broker fills.",
-    ),
-    "115_path_efficiency": (
-        "Two investments can finish equally far from their starting prices after very different "
-        "journeys. One can travel almost straight there, while the other repeatedly retraces its "
-        "steps. Path efficiency compares the net distance with the total distance travelled.",
-        "A high value means a more direct path, not necessarily a gain: a steady decline can be "
-        "very efficient as well. Use the direction of the underlying return alongside the ratio "
-        "before describing the path as favorable to a shareholder.",
-    ),
-    "116_rank_ic": (
-        "A stock picker might be better at ordering choices than at predicting exact returns. If "
-        "funds ranked strongest today also tend to rank strongest later, the ordering could carry "
-        "information even when the size of future gains is unknown.",
-        "Compare the ranking with the later ranking, not with returns already used to make it. "
-        "Getting the winner right when every fund falls is still a relative success and an "
-        "absolute loss. A few funds per comparison also give a noisy score.",
-    ),
-    "117_state_transitions": (
-        "Traders sometimes call markets quiet or turbulent to decide how much exposure they can "
-        "tolerate. Such a label is useful only if it has a clear meaning and some tendency to "
-        "last. Here the dividing line comes from an earlier period rather than hindsight.",
-        "In the transition counts, start from today’s state and ask where the next observation "
-        "landed. Frequent high-to-high transitions describe persistence of large swings in this "
-        "sample. They say nothing about whether the following price change will be positive.",
-    ),
-    "118_event_study": (
-        "After a sharp selloff, it is tempting to point to the rally that followed as proof that "
-        "buying dips works. During a prolonged decline, several signals may all lead into the "
-        "very same rebound. Counting each as independent evidence would exaggerate the case.",
-        "Read the number of distinct events and the distribution of subsequent outcomes, not just "
-        "the average. The non-overlapping windows avoid counting the same recovery repeatedly. "
-        "They cannot prove that the initial fall caused what happened next.",
-    ),
-    "119_factor_attribution": (
-        "A fund’s performance can reflect broad movements in stocks, bonds or gold rather than a "
-        "story unique to its holdings. Comparing all three influences together asks what portion "
-        "of the average return can be associated with each, given the others.",
-        "The unexplained portion is what this particular model leaves over. It is not "
-        "automatically investing skill. The funds used as stand-ins are imperfect, and historical "
-        "associations do not show what caused a given day’s return.",
-    ),
-    "120_forecast_holdout": (
-        "A forecast should have to beat a simple alternative. If yesterday’s return is useful for "
-        "predicting tomorrow, a rule using it should do better on later data than a plain "
-        "estimate based on earlier average returns. Looking clever on the data used to build it "
-        "is not enough.",
-        "Compare errors on the later dates first; a smaller error means closer forecasts by that "
-        "measure. It does not automatically mean a tradable profit, because the test scores "
-        "predictions rather than buying shares and paying costs.",
-    ),
-    "121_rolling_origin": (
-        "An investor learns about markets in sequence. A forecast that worked in one quiet "
-        "stretch may fail in a selloff. Testing on one block at a time lets you see whether a "
-        "reassuring overall average hides a run of poor forecasts.",
-        "Compare the historical-average forecast with the zero-change forecast inside each later "
-        "block. A win in one block does not undo a large miss elsewhere. The historical mean "
-        "updates before every forecast using earlier observations, including within a block. "
-        "The blocks group the scores; they do not freeze the forecasts.",
-    ),
-    "122_purged_labels": (
-        "Imagine making a training card on Monday that says what happened over the following "
-        "week. The date on the front says Monday, but the answer on the back is not known until "
-        "later. Using it for a Wednesday practice test would give the model information from the "
-        "future.",
-        "Check the ending date of the outcome as well as the date of the signal. Removing "
-        "training cards whose answers overlap the test keeps that information out. Fewer usable "
-        "examples can be more honest than a larger, contaminated training set.",
-    ),
-    "123_block_placebo": (
-        "A strategy may appear to beat a simple half-invested alternative because a few whole "
-        "market spells favored it. The comparison here asks what that advantage would look like "
-        "if those blocks could just as plausibly have helped the other side.",
-        "The rearranged advantages form a reference for judging the observed one. They are not "
-        "alternative trades anyone actually made. If the result looks ordinary under this "
-        "exercise, a positive historical average alone is weak evidence of a repeatable "
-        "advantage.",
-    ),
-    "126_drift_turnover": (
-        "Even a portfolio manager who never changes the target mix has work to do. When stocks "
-        "outgrow bonds, returning to the original mix means selling part of the larger holding "
-        "and buying the smaller one. A constant target is not a no-trade policy.",
-        "Compare the desired weights with the weights just before rebalancing, after prices "
-        "moved. The difference determines the trading needed. Comparing today’s target only with "
-        "last month’s target would miss those trades and understate costs.",
-    ),
-    "127_cost_sensitivity": (
-        "A strategy earns its gross result from price changes, but the investor keeps what "
-        "remains after paying to trade. When holdings are repeatedly brought back to target, even "
-        "small costs on each exchange of assets can build up.",
-        "Read each cost assumption as a charge on the amount traded, not a charge on the entire "
-        "portfolio every day. Compare ending balances while keeping the underlying rule fixed. "
-        "The assumed cost levels are scenarios, not quotes from a broker.",
-    ),
-    "128_capped_vol_target": (
-        "A risk target is a speed limit for exposure, not a promised outcome. After large swings "
-        "the rule holds less of the fund; after quiet periods it can hold more, but it never "
-        "invests more than the available capital in this example.",
-        "Compare the risk actually experienced with the target. Sudden shocks can arrive before "
-        "the estimate responds, and the cash limit can prevent reaching the target in very quiet "
-        "periods. Missing the target does not necessarily mean the rule was calculated "
-        "incorrectly.",
-    ),
-    "71_var_exceptions": (
-        "A risk forecast can be checked against what happened next. Before each day, this lab "
-        "draws a loss threshold using only earlier observations. A worse loss is called an "
-        "exception: it tests how often the forecast left the investor outside its stated range.",
-        "Read the number of exceptions alongside the number of forecasts. A 95% threshold is not "
-        "supposed to prevent every breach. Counting breaches alone also misses severity: barely "
-        "crossing the line and suffering a much deeper loss each count once.",
-    ),
-    "124_frozen_selection": (
-        "Choosing the most successful rule after looking at the whole price chart is like grading "
-        "an exam with the answer key open. The selection itself uses information. A fairer "
-        "question is what happened after the choice was fixed and the answer was still unknown.",
-        "Separate the dates used to choose the lookback from the dates used to judge it. If the "
-        "winning training rule disappoints later, that is a useful result. Choosing a different "
-        "winner after inspecting the test would turn the test into another training round.",
-    ),
-    "129_walkforward_audit": (
-        "To judge a portfolio rule, compare it with an alternative that faced the same market "
-        "days, trading opportunities and costs. Otherwise an apparent advantage may come from "
-        "starting earlier, taking different fees or using a price the investor could not yet "
-        "know.",
-        "Follow the sequence from historical risk estimates to target holdings, trades and later "
-        "balances. Compare the after-cost result with equal weights. A higher balance in this "
-        "replay is evidence about these dates and assumptions, not a guarantee the allocation "
-        "rule will beat equal weights again.",
+    "40_fund_overlap": (
+        "How much exposure do both funds share?",
+        "If a company weighs 8% in one fund and 5% in another, five cents of each invested "
+        "dollar can be matched across the two portfolios.",
+        "Add the smaller weight for each shared name. This gives the overlap you can "
+        "document. Partial disclosures leave room for more.",
     ),
     "41_peer_valuation": (
-        "Saying that one share costs more than another tells you little about which business is "
-        "more expensive. The companies can divide ownership into different numbers of shares. A "
-        "more meaningful comparison asks what buyers pay for one dollar of each company’s "
-        "expected profit.",
-        "Read Microsoft’s multiple beside those of its peers. A premium means investors pay more "
-        "for the same estimated earnings dollar. It could reflect expected growth or lower risk, "
-        "or simply optimistic pricing; it does not by itself prove the shares are overpriced.",
+        "Why can a stock’s premium change while its price stands still?",
+        "Suppose a stock trades at 30 times forecast earnings and its peers at 25 times. That "
+        "puts the stock at a 20% premium. If the peer multiple rises to 30, the premium "
+        "disappears.",
+        "Check both the company and its comparison group before attributing a change in "
+        "relative valuation to the company.",
     ),
     "42_price_scenarios": (
-        "A shareholder can be right that a company’s profits will grow and still lose money. "
-        "There are two moving parts: how much the company earns per share, and how much other "
-        "investors will pay for each dollar it earns.",
-        "Read each scenario as an “if,” not a prediction. Keeping the earnings estimate fixed "
-        "while lowering the price paid per earnings dollar isolates a change in valuation. The "
-        "earnings needed to justify today’s price gives you a concrete assumption to question.",
+        "What earnings would justify today’s price?",
+        "At $120 a share and an assumed multiple of 20, the company needs $6 of earnings per "
+        "share to support the price. At 15 times earnings it needs $8.",
+        "Read across the scenarios to see how much stronger earnings must be if investors "
+        "become willing to pay less per dollar of profit.",
     ),
     "43_payout_funding": (
-        "Dividends send cash to shareholders; buybacks use company cash to purchase shares. Both "
-        "compete for the money left after maintaining or expanding the business. A payout can "
-        "continue temporarily even if operations do not fully pay for it that year.",
-        "Deduct dividends first, then look at what remains for repurchases. If the remainder is "
-        "negative, those payouts exceeded that year’s free cash flow. That raises a funding "
-        "question; it does not establish insolvency or prove that a dividend cut is imminent.",
+        "Which payout used up the cash?",
+        "Imagine $100 of free cash flow, $60 of dividends and $50 of buybacks. Dividends "
+        "leave $40 available. Repurchases then put the company $10 short.",
+        "Check the balance after each payout. The final shortfall tells you how much "
+        "financing or existing cash the combined payments required.",
     ),
     "44_earnings_reaction": (
-        "A company can beat the published earnings estimate and still open lower. Investors may "
-        "already have expected the beat, disliked the outlook, or seen the whole market fall. The "
-        "earnings result and the shareholder’s overnight price change are separate observations.",
-        "Compare Microsoft’s change from the pre-report close to the next open with QQQ’s change "
-        "across the same interval. The difference helps put the reaction in context. It cannot "
-        "isolate the announcement’s exact effect, and a closing-time signal cannot earn an "
-        "earlier move.",
+        "Did the stock beat the market after earnings?",
+        "A stock can open 2% higher after a positive surprise while QQQ opens 3% higher. "
+        "Shareholders gained overnight, yet the stock lagged by one percentage point.",
+        "Match the release to the first opening price that could reflect it. The relative "
+        "move can also reflect guidance or other news released that night.",
     ),
     "45_paper_trade_ticket": (
-        "Choosing how many shares to buy is different from deciding whether a company looks "
-        "promising. An investor can afford an order and still face too much loss if the trade "
-        "goes wrong. This paper ticket considers both available cash and a planned loss budget.",
-        "Compare the modeled exit at the stop price with an opening gap below it. A stop is a "
-        "plan to exit, not insurance at an exact price. A smaller position reduces the dollar "
-        "risk but cannot make the assumed execution price certain.",
+        "What if the stock opens below the stop?",
+        "A plan to sell 100 shares at $48 after buying at $50 budgets a $200 loss before "
+        "fees. An exit at $45 turns that into $500.",
+        "Compare the two exits at the same position size. The cash budget limits what you can "
+        "buy. The actual sale price determines the loss.",
     ),
-    "131_market_neighbors": (
-        "Before trusting a forecast that says “markets like this usually rose,” ask what happened "
-        "across the individual examples. Similar stock and bond conditions can precede both gains "
-        "and losses. Averaging those outcomes can hide how different the experiences were.",
-        "Read each earlier date as an analogy, then compare its next return with the others. "
-        "“Nearest” means closest on the selected measurements, not the same news, economy or "
-        "market participants. The spread of outcomes matters as much as their average.",
+    "46_realized_volatility": (
+        "Why do two volatility estimates disagree?",
+        "A large move twelve sessions ago still affects a twenty-session estimate. It has "
+        "already dropped out of the ten-session estimate.",
+        "Compare the two windows on the same date. A change in volatility can come from an "
+        "old return leaving the calculation as well as a new one arriving.",
     ),
-    "132_ridge_returns": (
-        "It is easy to produce a precise-looking number for tomorrow’s return. The harder "
-        "question is whether information about stocks and bonds improves it enough to beat "
-        "guessing no change. This model limits how strongly it can react to any one historical "
-        "pattern.",
-        "Compare its typical miss with the misses of the simple alternatives on exactly the same "
-        "later dates. A smaller miss is a forecasting improvement by that measure. It does not "
-        "say the predicted moves were large enough to cover trading costs.",
+    "47_drawdown": (
+        "How far are you from the previous peak?",
+        "A fund that falls from $100 to $80 has a 20% drawdown. From $80 it needs a 25% gain "
+        "to recover.",
+        "Follow the highest value reached so far. Each drawdown uses that peak as its "
+        "reference, so a positive day can still end well below the peak.",
     ),
-    "133_direction_calibration": (
-        "A forecast of an up day is a statement of uncertainty, not a promise. If a model "
-        "routinely assigns a particular chance of a rise, days given similar chances should rise "
-        "roughly that often over many observations. That agreement is called calibration.",
-        "Compare the average forecast in each group with the fraction that actually rose, and "
-        "check the group’s size. A good match in a tiny group is weak evidence. Even a "
-        "well-calibrated chance of rising says nothing about how large the losses might be.",
+    "48_true_range": (
+        "What did the overnight holder experience?",
+        "A stock closes at $50 and trades between $44 and $45 the next day. The session spans "
+        "just $1, yet a shareholder saw a price $6 below the previous close.",
+        "True range includes the previous close when measuring the full span. That makes the "
+        "opening gap visible even on a quiet trading day.",
     ),
-    "134_forest_move_size": (
-        "An investor deciding how much risk to carry may care more about a large move than about "
-        "which direction it takes. A sharp rise and an equally sharp fall count alike in this "
-        "lesson because the target is movement size, not the change in wealth from owning shares.",
-        "Compare the model with a simple estimate based on recent typical moves. A closer size "
-        "forecast can inform a risk discussion. It cannot tell the investor whether a long "
-        "position would have earned money on the session being predicted.",
+    "49_return_correlation": (
+        "Do the funds tend to move together?",
+        "Stocks and bonds can both finish the year higher while often moving in opposite "
+        "directions from day to day.",
+        "Read the correlation of paired daily returns. Check how many pairs support it before "
+        "comparing two estimates based on different histories.",
     ),
-    "135_frozen_market_states": (
-        "Calling a market “calm” or “turbulent” can be useful shorthand, but the label must mean "
-        "the same thing when a new day arrives. This method groups earlier observations by stock "
-        "volatility and bond momentum, then keeps those group definitions fixed.",
-        "Compare the later move sizes of days assigned to each group. The group with greater "
-        "historical volatility is not necessarily the one with worse returns; volatility includes "
-        "rallies. The two labels describe similarities in measurements, not two proven economic "
-        "regimes.",
+    "50_benchmark_beta": (
+        "What would a beta of 1.2 tell you?",
+        "In a fitted relationship with beta 1.2, a one percentage point increase in SPY’s "
+        "return corresponds to a 1.2 percentage point increase in QQQ’s fitted return.",
+        "The slope describes an average relationship over these dates. The actual QQQ return "
+        "on any one day can lie far from the fitted line.",
     ),
-    "136_walkforward_probabilities": (
-        "A market that rises frequently already gives a forecaster an easy starting guess: use "
-        "the fraction of earlier days that rose. A more elaborate model should earn its "
-        "complexity by assigning better probabilities on days it has not yet seen.",
-        "A confident forecast in the wrong direction receives a larger penalty than a cautious "
-        "miss. Compare the model with the baseline on each time block and then across all "
-        "observations. Beating the baseline in one short block need not improve the overall "
-        "score.",
+    "51_log_compounding": (
+        "Which returns can you add across days?",
+        "A gain of 25% takes $80 to $100. A loss of 20% brings it back to $80. Adding the "
+        "percentages would suggest a gain of 5%.",
+        "Multiply the daily growth factors to recover the ending balance. Log returns turn "
+        "that multiplication into addition, so their sum here is zero.",
     ),
-    "138_ridge_cost_hurdle": (
-        "Predicting a small rise and making money from it are different things. An investor pays "
-        "to enter and again to exit. A forecast can point in the right direction yet imply a move "
-        "too small to justify placing an order.",
-        "Look for a positive SPY forecast beside a zero allocation: it may simply have failed to "
-        "clear the estimated costs. When an order does qualify, compare the forecast with the "
-        "later open-to-close move. Only that later move and the assumed fills determine the "
-        "simulated profit.",
+    "52_growth_drag": (
+        "What steady rate would leave you equally wealthy?",
+        "A smooth path and a bumpy path can have the same average daily return. A loss on a "
+        "larger balance can erase more dollars than an earlier gain earned.",
+        "Compare the daily arithmetic average with the constant daily rate that reproduces "
+        "final wealth. One basis point of difference is 0.01 percentage points.",
     ),
-    "139_sparse_entry": (
-        "Several indicators may describe much the same Apple price move. Giving all of them a "
-        "vote can make ordinary noise look like strong evidence. This model is allowed to ignore "
-        "some indicators rather than building an entry on every available number.",
-        "A coefficient reduced to zero means that input did not contribute under this particular "
-        "fit and penalty. It does not mean volume or momentum never matters to investors. Judge "
-        "the resulting entries by their later net outcomes, not by how short the list of inputs "
-        "looks.",
+    "53_payoff_expectancy": (
+        "Can you win most days and still lose money?",
+        "Nine daily gains of 1% and one loss of 12% produce an average daily return of −0.3%. "
+        "The losing day outweighs all nine wins.",
+        "Multiply each group’s average return by its frequency. Add the signed contributions "
+        "to recover the daily mean, then compound to measure wealth.",
     ),
-    "140_robust_entry": (
-        "An exceptional NVIDIA session can pull a forecast toward an event that ordinary days "
-        "rarely resemble. This model lets unusual misses influence the fit less. It asks whether "
-        "a forecast aimed at more typical conditions makes better entry decisions.",
-        "Distinguish training from owning the trade: the model can downweight an extreme "
-        "historical observation, but the account cannot downweight a real dollar loss after the "
-        "fact. Large moves still count in full if the replay held shares that day.",
+    "54_downside_deviation": (
+        "Which moves count as downside risk?",
+        "An investor with a zero return target treats a 3% gain as no shortfall and a 3% loss "
+        "as a three-point shortfall.",
+        "Square the shortfalls, average across all sessions and take the square root. Days "
+        "above the target enter with zero shortfall, so the measure reflects how often losses "
+        "occur.",
     ),
-    "141_tree_leaf": (
-        "Imagine sorting past IWM sessions with a few yes-or-no questions about their market "
-        "conditions. A new session lands in one of those groups. Its forecast is the average "
-        "outcome that followed earlier sessions in that group, not a personalized prediction for "
-        "that day.",
-        "Two signals can receive exactly the same forecast yet lead to very different profits or "
-        "losses. The market need not repeat the group average, and the price of a share helps "
-        "determine how many whole shares the account can request.",
+    "55_tail_losses": (
+        "How bad were the losses beyond the cutoff?",
+        "Value at risk marks the threshold for unusually large losses. Expected shortfall "
+        "measures the average loss in the worst fraction of outcomes.",
+        "In 30 equally weighted days, 5% represents one and a half days of weight. Giving "
+        "every observation tied at the cutoff full weight can change the average.",
     ),
-    "142_neighbor_vote": (
-        "A simple question for Nasdaq exposure is how often earlier sessions with similar "
-        "conditions earned enough to cover costs. This method gives more influence to close "
-        "matches than to distant ones. A high vote is evidence from the chosen comparisons, not "
-        "an order from the market.",
-        "Read the vote as a forecast about clearing the cost hurdle, not the percentage return on "
-        "QQQ. Several similar days may come from the same market episode, so a crowd of agreeing "
-        "neighbors need not be independent confirmation.",
+    "56_multiday_loss": (
+        "Can several ordinary losses make an exceptional week?",
+        "Five consecutive 2% losses turn $100 into about $90.39. No individual day reveals "
+        "the full decline.",
+        "Read the start and end of the worst five-session window. Two neighboring windows can "
+        "share four returns, so several bad rows may describe one selloff.",
     ),
-    "143_random_splits": (
-        "A single decision tree can turn a small change in an indicator into a very different "
-        "forecast for Microsoft. Averaging many trees with different dividing lines makes the "
-        "result less dependent on one arbitrary split. That is the economic reason for consulting "
-        "the group.",
-        "Read the group’s prediction as an estimated return, not the share of trees voting to "
-        "buy. Averaging can reduce instability, but all the trees learned from the same history. "
-        "They can still make the same mistake when conditions change.",
+    "57_underwater_duration": (
+        "How long was your money below its peak?",
+        "A 10% fall followed by a quick recovery can be easier to live through than a 5% "
+        "decline that lasts a year.",
+        "Compare the current spell with completed recoveries. If the sample ends below the "
+        "peak, you know how long the wait has lasted so far.",
     ),
-    "144_boosted_residuals": (
-        "Suppose a first estimate routinely understates moves on volatile days. A second, small "
-        "correction might help, followed by another for errors that remain. Boosting builds a "
-        "forecast this way instead of asking one large set of rules to explain everything at "
-        "once.",
-        "The corrections adjust predicted returns; they are not a sequence of purchases or a plan "
-        "to buy more after a loss. Compare the final forecast with the cost hurdle. Fitting past "
-        "mistakes ever more closely can also teach the model patterns that do not recur.",
+    "58_ulcer_index": (
+        "Did the fund spend much time near its low?",
+        "Imagine two funds that both fall 15%. One rebounds immediately. The other stays near "
+        "the bottom for months.",
+        "The Ulcer Index squares each drawdown before averaging and taking the square root. "
+        "Deep losses weigh heavily, and every extra day below the peak contributes again.",
     ),
-    "145_consensus_entry": (
-        "Two models can disagree about whether Apple offers enough potential reward for the cost "
-        "of trading. Here either one can veto the purchase. The practical effect is selective "
-        "participation: the account may avoid some losses, but it may also sit out some gains.",
-        "The displayed score is the more cautious of the two forecasts. If it misses the hurdle, "
-        "a strong opinion from the other model does not trigger an order. Fewer trades or lower "
-        "fees alone do not show that the remaining entries were better chosen.",
+    "59_serial_dependence": (
+        "Does a big move predict direction or size?",
+        "A sharp fall followed by a sharp rally reverses direction while keeping the size of "
+        "the moves large.",
+        "Compare the correlations of signed and absolute returns at the same lag. Large moves "
+        "can cluster even when yesterday’s sign tells you little about today’s.",
     ),
-    "146_logistic_budget": (
-        "A trading decision need not be an all-or-nothing bet. A Microsoft signal just above "
-        "neutral can set aside only part of the available cash, while a stronger one can allow a "
-        "larger position. This separates confidence in the forecast from dollars actually put at "
-        "risk.",
-        "Compare probability, allocation and filled shares as three different quantities. A "
-        "probability is not a portfolio weight, and the weight is only a spending limit. "
-        "Whole-share sizing and a price gap can leave more cash unused than the chosen fraction "
-        "suggests.",
+    "60_variance_ratio": (
+        "How quickly does risk build over time?",
+        "If daily log returns have stable variance and zero correlation across days, five "
+        "days of returns have five times the daily variance.",
+        "The variance ratio compares measured variation with that benchmark. A value above "
+        "one means more variation over the longer horizon than proportional scaling suggests.",
     ),
-    "147_bayes_evidence": (
-        "Nasdaq momentum, volatility and volume may each resemble conditions seen before "
-        "profitable sessions. Combining those clues can raise an estimated chance of covering "
-        "costs. The danger is counting the same piece of market news several times through "
-        "closely related indicators.",
-        "Read a high probability as the model’s assessment under its simplifying assumptions. It "
-        "is not three independent confirmations simply because three measurements favor entry. "
-        "Check what the simulated trades actually earned after costs rather than treating "
-        "confidence as profit.",
+    "61_ewma_forecast": (
+        "When should a shock enter the forecast?",
+        "A large move on Tuesday can change Wednesday’s risk estimate. Letting it change "
+        "Tuesday’s opening forecast would give the model advance knowledge.",
+        "Follow the first forecast after the shock. The model that puts more weight on recent "
+        "squared moves reacts faster and forgets the shock sooner.",
     ),
-    "148_covariance_boundary": (
-        "Two indicators that usually rise together should not always count as two separate "
-        "reasons to buy. This classifier compares today with earlier winning and nonwinning "
-        "small-cap sessions while allowing for the way indicators tend to move together.",
-        "A high score means the current combination looks more like the group that beat costs, "
-        "under the model’s assumptions. It does not say how much the trade will make. The same "
-        "probability can be followed by a small gain or a much larger loss.",
+    "62_vol_clustering": (
+        "Did a faster response improve the forecast?",
+        "A model can react sharply to yesterday’s selloff just as the market calms down. "
+        "Speed alone tells you little about tomorrow’s accuracy.",
+        "Compare the two losses on each shared date. A negative average difference favors the "
+        "exponentially weighted forecast. Check whether the uncertainty interval also "
+        "includes zero.",
     ),
-    "149_calibrated_margin": (
-        "A model can rank one NVIDIA day as more promising than another without knowing whether "
-        "either has a good chance of success. Turning that ranking into a probability needs a "
-        "separate check against what actually happened on earlier dates not used to learn the "
-        "ranking.",
-        "A raw score of 0.6 is not itself a 60% chance. Read the calibrated probability as an "
-        "estimate based on that separate check. If the market changes, even a carefully "
-        "calibrated probability can become unreliable.",
+    "63_robust_scale": (
+        "How much influence does one extreme day have?",
+        "One crash can raise the standard deviation substantially while leaving the middle of "
+        "the return distribution almost unchanged.",
+        "Compare ordinary volatility with the estimate based on the median absolute "
+        "deviation. A large gap invites a closer look at extreme days before deciding which "
+        "risk you want to measure.",
     ),
-    "150_payoff_asymmetry": (
-        "Imagine ten trades: eight earn $1 each and two lose $5 each. You were right eight "
-        "times, yet you lost $2 before fees. The size of the gains and losses matters just as "
-        "much as how often each occurs.",
-        "Here the probability of a positive Apple session weights the historical sizes of up and "
-        "non-up sessions. The result is an estimated return, not another probability. If a future "
-        "loss is much larger than the historical average loss, the forecast can be too "
-        "optimistic.",
+    "64_partial_variance": (
+        "Did most of the variation come from losses?",
+        "A 4% loss contributes as much squared movement as four separate 2% gains. Counting "
+        "up and down days would give a very different impression.",
+        "Compare the fraction of down days with their share of squared returns. The "
+        "difference tells you whether size amplified or muted their influence.",
     ),
-    "151_quantile_sizing": (
-        "Two SPY sessions can offer similar upside but very different downside. To choose a "
-        "position size, this lab asks what a relatively bad outcome looked like under similar "
-        "conditions. More estimated downside means fewer dollars committed under the same account "
-        "risk budget.",
-        "The tenth percentile estimates a return that roughly one session in ten would fall "
-        "below under similar conditions. It is not the worst possible loss. Using it to size "
-        "a position can reduce exposure, but a sharp selloff can still take the account past "
-        "its intended loss budget.",
+    "65_bipower_proxy": (
+        "Was the largest move isolated?",
+        "A single large return surrounded by quiet days looks different from a sequence of "
+        "large returns. The sum of squared returns misses that ordering.",
+        "The bipower calculation pairs neighboring absolute moves. A positive gap flags "
+        "variation those pairs leave unexplained. Daily data alone cannot identify its cause.",
     ),
-    "152_residual_buffer": (
-        "A forecast of a small Nasdaq gain may be less useful than knowing how badly such "
-        "forecasts have missed. Look at cases where the model was too optimistic, then leave room "
-        "for a similar miss before deciding how much of the account to expose.",
-        "The buffered return is the point estimate after allowing for past overprediction. It is "
-        "not a guaranteed minimum return or a stop order. If future misses are worse than those "
-        "in the calibration period, the buffer can prove too small.",
+    "66_hac_precision": (
+        "How precise is the estimated daily mean?",
+        "When adjacent returns tend to move together, a hundred observations may contain less "
+        "information about the mean than a hundred independent draws.",
+        "Compare standard errors as you allow more lags. The mean stays fixed. Positive or "
+        "negative dependence can change the uncertainty around it in either direction.",
     ),
-    "153_neighbor_tail": (
-        "To size a Microsoft position, a cautious investor might ask a different question from "
-        "“What usually happened?”: “Among days like this one, how bad were the bad outcomes?” "
-        "This method focuses on a handful of the worst historical comparisons.",
-        "The tail average helps choose the fraction of cash to expose. It is not the single worst "
-        "analogue, nor a bound on tomorrow’s loss. Closely spaced historical examples can all "
-        "reflect one selloff, making the estimate less dependable than the neighbor count "
-        "suggests.",
+    "67_block_bootstrap": (
+        "Why resample runs of days together?",
+        "Drawing days one at a time can scatter a turbulent week across an artificial year. "
+        "Drawing consecutive blocks preserves some of that local dependence.",
+        "Compare the intervals for the mean across block lengths. Longer blocks preserve more "
+        "neighbors but leave fewer distinct stretches of history to work with.",
     ),
-    "154_novelty_veto": (
-        "Sometimes the issue is not whether the forecast is bullish, but whether today resembles "
-        "anything the model has seen. This NVIDIA rule stays out when the combination of inputs "
-        "looks unusually unfamiliar. Cash is an explicit decision rather than a missing "
-        "prediction.",
-        "Compare a skipped session with what the same-day benchmark actually experienced. Being "
-        "unusual is not another way to say bearish. A filter that avoids unfamiliar conditions "
-        "can miss a sharp rally just as easily as it can avoid a loss.",
+    "68_tail_dependence": (
+        "What happened elsewhere on SPY’s worst days?",
+        "Suppose another fund falls into its own lower tail on three of ten SPY tail days. "
+        "That makes the conditional frequency 30%.",
+        "Compare 30% with the fund’s usual tail frequency. Count how many SPY tail days "
+        "support the estimate, since one extra shared loss can move it sharply.",
     ),
-    "155_state_policy": (
-        "A small-cap fund can trade quietly on normal volume or swing widely amid heavy activity. "
-        "This rule groups similar settings, then asks whether owning the next session "
-        "historically paid enough to cover costs in each group. The group alone is not a buy "
-        "signal.",
-        "Read the payoff attached to the group rather than its arbitrary number. If no group "
-        "clears costs, holding cash throughout is a valid result. Avoiding the losses of a "
-        "trading benchmark can look good without the account earning a dollar.",
+    "69_downside_beta": (
+        "Does market sensitivity change on down days?",
+        "A single slope can conceal a fund that follows modest rallies but falls sharply when "
+        "the market sells off.",
+        "Fit the relationship separately on rising and falling SPY days. Check how widely SPY "
+        "moved in each group, since a narrow range makes a slope harder to estimate.",
     ),
-    "156_component_forecast": (
-        "Many market indicators can move together because they describe the same underlying "
-        "change. This model compresses them into a few broad patterns before forecasting QQQ. The "
-        "idea is to avoid treating six related readings as six separate sources of useful "
-        "information.",
-        "The most prominent patterns explain variation in the inputs, not necessarily tomorrow’s "
-        "return. A quiet but useful clue can be discarded. Judge whether the retained patterns "
-        "helped by looking at later entries and net outcomes, not just how well they summarized "
-        "the past.",
+    "70_hedge_validation": (
+        "Did the hedge keep working?",
+        "A hedge sized during a calm period can leave a large exposure when the relationship "
+        "between the two funds changes.",
+        "Freeze the hedge ratio and measure the remaining volatility on later dates. If the "
+        "fraction of variance removed is negative, adding the hedge increased variation.",
     ),
-    "157_rolling_refresh": (
-        "A rule learned in an old market can grow stale. This Microsoft classifier refreshes "
-        "after a fixed number of sessions and lets older observations expire. Updating less often "
-        "gives a steadier rule; updating more often may make it respond to temporary noise.",
-        "The last training outcome should precede the signal that uses it. Inside a block, "
-        "probabilities can change because new market inputs arrive even though the model has not "
-        "been refitted. A fresh score is not the same thing as a newly trained rule.",
-    ),
-    "158_validation_gate": (
-        "Even a model that estimates probabilities reasonably well needs a decision about when to "
-        "spend money. A stricter entry threshold can save costs but pass up gains. Choosing that "
-        "threshold by looking at the final trading year would give the rule an unfair advantage.",
-        "Here alternative thresholds compete on an earlier practice period. A positive displayed "
-        "margin means the later forecast exceeded the chosen threshold; it is not a predicted "
-        "return. Doing best among a few earlier choices still leaves room for luck.",
-    ),
-    "159_decay_weighted": (
-        "Yesterday’s market may be more relevant to Apple than a market several years ago, but "
-        "erasing old observations entirely also discards useful history. This forecast fades "
-        "their influence gradually. The weighting affects what the model learns, not how much an "
-        "old gain was worth.",
-        "A shorter half-life makes the model react more strongly to recent sessions. It does not "
-        "give the account earlier knowledge of the next move. Check whether changed entry "
-        "decisions actually helped after costs rather than assuming quicker adaptation is always "
-        "better.",
-    ),
-    "160_two_model_budget": (
-        "“Is the trade worth considering?” and “How much can I afford to expose?” are different "
-        "questions. One model decides whether to buy NVIDIA shares. Another estimates how "
-        "large a typical move might be so that a more volatile session receives a smaller budget.",
-        "A large predicted move can shrink an otherwise favorable trade; it need not mean the "
-        "direction forecast turned bearish. The sizing estimate counts up and down moves alike. "
-        "It does not measure the worst loss the position could suffer.",
-    ),
-    "161_execution_stress": (
-        "A backtest can look appealing until small execution charges accumulate. This lab keeps "
-        "SPY entry decisions fixed and charges more for each purchase and sale. That isolates a "
-        "question an investor can use: does the result depend on unusually cheap trading?",
-        "Compare the two ending balances, not just the fee on the first order. Higher costs leave "
-        "less cash for later trades and may reduce the number of whole shares bought. Both "
-        "balances are simulations on observed prices, not broker statements.",
-    ),
-    "162_mean_reversion_zscore": (
-        "Mean reversion is the idea that a price unusually far below its recent norm might move "
-        "back toward it. Think of a temporary wave of selling. The hard part is distinguishing "
-        "that wave from news that the fund’s holdings really are worth less.",
-        "A negative z-score tells you how far SPY’s adjusted price is below its earlier average "
-        "relative to its recent variability. It is not the percentage the fund owes you in a "
-        "rebound. The signal forms at the close; only the next session’s move after a simulated "
-        "entry counts.",
-    ),
-    "163_rsi2_reversal": (
-        "Two recent sessions dominated by losses can suggest short-lived selling pressure. This "
-        "quick version of the relative strength index asks what share of recent price movement "
-        "was upward. It compares SPY with its own changes, not with another fund.",
-        "A low reading can trigger a simulated purchase, but it does not mean shares are cheap "
-        "relative to the profits of the companies inside SPY. A flat two-day period is different "
-        "from two losing days: when nothing moved, there is no direction to measure.",
-    ),
-    "164_three_down_closes": (
-        "After three down closes, a buyer might suspect sellers are tiring. But three small "
-        "declines and three severe declines both count as a streak of three. This rule "
-        "deliberately tests the sequence of losses rather than their size.",
-        "One more down close can trigger a new order because the account exits every session. A "
-        "streak is a reason to test a bounce, not a reason the market must reverse. Independent "
-        "coin tosses do not become more favorable after a run of tails, either.",
-    ),
-    "165_lower_band_reentry": (
-        "Some dip buyers prefer to see selling ease before they enter. This rule waits for SPY to "
-        "return inside a lower price band after closing below it. Waiting can avoid buying during "
-        "part of a decline, but it can also give up the first part of a recovery.",
-        "Read the two days against their own bands, since the reference moves too. Price can be "
-        "back inside partly because the boundary fell. A re-entry is an observed change of "
-        "position relative to the band, not proof that buyers have taken control.",
-    ),
-    "166_weak_range_close": (
-        "A fund can close up from yesterday and still finish near the bottom of today’s trading "
-        "range. The first observation says owners gained overnight and through the day combined; "
-        "the second says the finishing price was weak relative to prices available that session.",
-        "Read range position as a location between the day’s low and high, not a daily return. "
-        "The rule tests whether a weak finish is followed by a bounce. If high and low coincide "
-        "there is no range to locate the close within, so no trade is justified by this measure.",
-    ),
-    "167_gap_recovery": (
-        "A large overnight drop followed by a recovery during trading suggests that buyers "
-        "absorbed at least some selling. The lesson asks whether that recovery continues into the "
-        "following session. It does not pretend that the later investor bought at the already "
-        "observed gap low.",
-        "Compare the signal-day close with the halfway point between the preceding close and the "
-        "gap open. Reclaiming half describes how far the recovery went. Some gaps reflect "
-        "dividend payments or lasting news, so the pattern alone does not identify why the price "
-        "fell.",
-    ),
-    "168_volume_weighted_anchor": (
-        "Imagine choosing a reference price that gives more weight to days when many shares "
-        "traded. A close below that reference may look like a discount relative to recent "
-        "activity. It does not establish that the fund is inexpensive relative to its assets or "
-        "earnings.",
-        "Compare the close with the weighted average, remembering that each day’s trading is "
-        "represented by its closing price. This is not the average price actually paid by all "
-        "buyers. A high-volume day with important new information can move the reference itself.",
-    ),
-    "169_failed_breakdown": (
-        "If a fund trades below a level where earlier selloffs stopped but regains it before the "
-        "close, sellers did not hold that ground. A buyer might treat that as a different "
-        "situation from a fund that breaks the same level and stays below it.",
-        "Look for both pieces of evidence: today’s low breached the earlier floor and today’s "
-        "close recovered it. The simulated entry is on the next session, not a bargain purchase "
-        "at the floor. What looked like a failed breakdown can still resume tomorrow.",
-    ),
-    "170_uptrend_pullback": (
-        "A short decline in a long rise can mean something different from a short decline in an "
-        "extended slump. This rule buys weakness only while SPY remains above its long-term "
-        "average. It is testing whether context helps distinguish a pullback from a persistent "
-        "fall.",
-        "Read the short return and the distance above the long average separately. A large "
-        "pullback alone is insufficient. The long average is deliberately slow, so it may still "
-        "signal an uptrend after conditions have started to deteriorate.",
-    ),
-    "171_volume_flush": (
-        "A sharp fall on heavy volume might be a final rush of selling, or it might be many "
-        "investors reacting rationally to bad news. Both stories can produce the same price and "
-        "volume record. This lab tests the bounce hypothesis without claiming to know sellers’ "
-        "motives.",
-        "Compare the loss with the volume relative to typical earlier days. Neither high activity "
-        "nor a down day alone qualifies. Heavy volume tells you many shares changed hands, not "
-        "that more shares were sold than bought: every completed sale also had a buyer.",
-    ),
-    "172_channel_breakout": (
-        "Instead of assuming a sharp move will reverse, a breakout buyer asks whether strength "
-        "will continue. A close above every high in the earlier window means buying interest "
-        "carried the price beyond a previously observed ceiling. The ceiling is a reference, not "
-        "a physical barrier.",
-        "Compare today’s close with highs known before today. Including today’s own high makes "
-        "the test impossible for a valid price bar. Even a genuine breakout may reverse, and a "
-        "trader entering tomorrow cannot earn the move that established today’s signal.",
-    ),
-    "173_ema_cross_event": (
-        "A short average reacts more quickly to new prices than a long average. When the short "
-        "one overtakes the long one, recent strength has changed their relative order. This rule "
-        "tests that moment of change, not the entire period in which prices remain strong.",
-        "The triangle on the EMA chart marks a signal close, not a purchase. Read the two spreads on "
-        "its ticket: yesterday’s was zero or negative and today’s is positive. The account can earn "
-        "only the next session’s open-to-close move, less fees, and only if the opening order fills.",
-    ),
-    "174_narrow_range_release": (
-        "A quiet day can tempt traders to expect a large move, but quietness alone does not "
-        "indicate direction. This rule waits for a later close above that quiet day’s high before "
-        "it considers buying. Waiting distinguishes a confirmed upward move from a guess about "
-        "where the range will break.",
-        "Keep three sessions straight: the narrow day, the day that confirms the break, and the "
-        "next day when the order can fill. The profit from a rise on the confirmation day was not "
-        "available to someone who needed its closing price as evidence.",
-    ),
-    "175_dual_horizon_momentum": (
-        "A strong recent month can be just a bounce inside a weak quarter. Requiring gains over "
-        "two horizons tests for more persistent strength. The two measurements share some of the "
-        "same days, so agreement is not two independent pieces of evidence.",
-        "A positive signal gives permission to hold the next session only. The account sells at "
-        "the close and pays again if it re-enters. Even if the closing-price trend is strong, "
-        "overnight gains are missed and repeated costs can erase the daytime gains.",
-    ),
-    "176_regime_switch": (
-        "A dip buyer and a breakout buyer can interpret the same sharp price move in opposite "
-        "ways. This strategy first uses the direction of a long-term average to choose which "
-        "question to ask: buy new strength in a rising regime, or look for an unusually deep dip "
-        "otherwise.",
-        "Read the branch name before the active reading. A breakout margin is a percentage beyond "
-        "a prior high; a reversal reading counts standard deviations below a mean. Those numbers "
-        "cannot be averaged as if they had the same units. Compare each branch’s actual "
-        "contribution to simulated net profit instead.",
-    ),
-    "125_execution_labels": (
-        "Suppose a fund jumps overnight, then falls from the open to the close. Yesterday’s shareholder and this morning’s buyer can honestly report opposite returns. Before forecasting a return, specify which of those people the model is supposed to help.",
-        "Use the adjusted series to compare ownership across dates. Use the ordinary open and close to measure a same-session trade before fees. Multiplying the overnight and session factors should recover the adjusted holding return; it does not turn the overnight gain into money the opening buyer received.",
-    ),
-    "130_trend_tickets": (
-        "A positive week is observable after the fifth price change. It does not entitle a trend follower to that week’s profit. The first question is what happens to the money put at risk in the following session.",
-        "Follow one signal through requested shares, filled shares and closing cash. Compare the ending balance with doing nothing and with entering every session. Losing less than a busy trader is different from making money.",
-    ),
-    "137_forecast_target_audit": (
-        "Changing both the market and the model makes it hard to tell why two backtests differ. Here the same ridge regression answers two questions about SPY: where does the fund finish relative to yesterday’s close, and where does it finish relative to today’s open?",
-        "The opening buyer can capture only the second move. Compare both forecasts against that move on all evaluation dates, not just fills. Then compare the accounts: a small error on many days can matter less to profit than a large miss on one day the forecast actually triggered a trade.",
+    "71_var_exceptions": (
+        "How often did losses exceed the forecast?",
+        "A 95% loss threshold aims to leave about one day in twenty beyond it under a "
+        "continuous, well-calibrated model. Short samples can look quite different.",
+        "Match each loss with the forecast available beforehand. Divide breaches by days with "
+        "a forecast and an outcome, then inspect whether breaches arrived in runs.",
     ),
     "72_tail_contributions": (
-        "Putting 40 cents of each dollar into bonds does not mean bonds account for 40 cents of every bad-day loss. To find out what hurt this portfolio, first identify its bad days. Only then look at what each holding did on those dates.",
-        "The component column is in percentage points of portfolio value. Its two entries add to the average loss in the portfolio tail. The standalone column asks a different question: how bad was each holding when that holding itself was in trouble? Those days need not coincide.",
+        "Did bonds cushion the portfolio’s worst days?",
+        "On a day when stocks lose 5% and bonds gain 1%, a 60/40 portfolio loses 2.6%. The "
+        "bond position offsets 0.4 percentage points of the stock loss.",
+        "Select the portfolio’s worst days first. Average each holding’s weighted loss on "
+        "those same dates. A negative contribution means the holding softened the loss.",
     ),
     "73_filtered_tail": (
-        "A one-percent loss in a quiet market may be more unusual than a two-percent loss in a turbulent one. Yesterday’s percentages and yesterday’s surprises are two different libraries of scenarios. Which should set tomorrow’s risk limit?",
-        "The raw model reuses actual percentage losses. The filtered model replays surprises in units of forecast volatility. Compare the two limits on the same outcome date. A limit can change even when no new worst observation enters the window.",
+        "How severe would an old shock be today?",
+        "Suppose a 2% loss occurred when forecast daily volatility was 1%. The loss was twice "
+        "that day’s risk estimate. At 1.5% volatility, a shock of the same relative size "
+        "would cost 3%.",
+        "The filtered method rescales past surprises this way. Compare its tail estimate with "
+        "one that reuses the original losses unchanged.",
     ),
     "74_breach_clusters": (
-        "Four limit breaches spread through a quarter give a desk time to recover. Four in one week put pressure on liquidity precisely when a risk limit should be useful. Counting four in each case misses the difference.",
-        "Compare how often a breach follows a quiet day with how often it follows another breach. Read the denominators in the transition table: no observed consecutive breaches is different from having no prior breach on which to condition.",
+        "Did one breach tend to follow another?",
+        "Four losses beyond the limit can arrive in four separate months or in one trading "
+        "week. The total count treats those histories alike.",
+        "Compare the next-day breach rate after a breach with the rate after a quiet day. A "
+        "blank rate means there were no eligible starting days for that comparison.",
     ),
     "75_joint_tail_score": (
-        "Two desks can set the same loss limit but reserve very different amounts for the days it breaks. Counting breaches gives them identical marks. A joint score also asks what each desk forecast about the severity of the loss.",
-        "Lower average FZ0 is better. A negative paired difference favors the filtered forecast, not the portfolio’s return. If plausible mean differences lie on both sides of zero, the sample does not settle which forecast to adopt.",
+        "How do you compare forecasts that predict the same breaches?",
+        "Two models can agree on the loss threshold but forecast average tail losses of 3% "
+        "and 6%. Counting breaches gives them the same result.",
+        "The joint score evaluates both forecasts together. Lower is better. Subtract the raw "
+        "model’s score from the filtered model’s score on each date before averaging.",
     ),
     "76_vix_implied_move": (
-        "If a headline says VIX is up, it tells you that the size of S&P 500 fluctuations priced by options has changed. It does not tell you whether to subtract that number from the stock index. An options desk first asks: how big a move, over what period, and in what units?",
-        "Read the 30-day percentage as a scale and the last column as that scale expressed in S&P 500 points. The same VIX reading implies more points at a higher stock-index level. Neither column is a promised maximum loss.",
+        "How big a move does a VIX of 20 imply?",
+        "VIX quotes a 30-day volatility estimate at an annual rate. Scaling 20% by the square "
+        "root of 30 over 365 gives a move of about 5.7% over the month.",
+        "Multiply that scale by the S&P 500 level to express it in index points. The "
+        "calculation leaves the direction open, and larger moves remain possible.",
     ),
     "77_kospi_realized_range": (
-        "A Seoul investor can finish the day where they started after a large intraday swing. The opposite is possible too: a market can open far below yesterday’s close and then barely trade outside its opening level. A single volatility number can hide either experience.",
-        "Compare the two annualized percentages on the same date. A positive gap means the close-based estimate was larger; it does not prove that overnight news caused the whole difference. This is the broad KOSPI Composite, not a measurement of what KOSPI 200 options cost.",
+        "Can a quiet session still leave you with a loss?",
+        "Imagine the index closes at 100, opens at 95 and stays there all day. The day’s high "
+        "and low coincide, yet an overnight holder lost 5%.",
+        "Compare the close-based and range-based estimates for the same KOSPI window. "
+        "Overnight moves can help explain a gap, though the two methods also weight intraday "
+        "information differently.",
     ),
     "78_vkospi_forward_variance": (
-        "An investor buying protection pays a price set before the coming month has happened. To judge how much movement was priced, keep the Korean option-market quote from that date and watch what the matching KOSPI 200 cash index actually does afterward.",
-        "A positive variance gap means the option-implied variance exceeded this later close-based proxy; a negative gap means the path was rougher than the quote implied. A market can return to its starting level after large swings. The gap is not the profit on an option trade.",
+        "How much movement did Korean options price in?",
+        "Freeze the VKOSPI quote before watching the next 30 calendar days. The KOSPI 200 can "
+        "end near its starting level after a series of large daily moves.",
+        "Compare annualized variances in squared percentage points. A positive gap means the "
+        "initial implied variance exceeded the subsequent estimate from closing prices.",
     ),
     "79_vix_at_seoul_close": (
-        "Suppose you write the Seoul closing note. You can compare the locally published VKOSPI with a US VIX close already on record. You cannot quote the US closing mark that will arrive while Korea sleeps, even if a spreadsheet puts it on the same row.",
-        "Read the Korean date, US source date and age together. A positive gap means Korean options priced higher annualized volatility than that earlier US mark. It is a comparison of two countries’ index options, not a simultaneous quote or a tradeable price difference.",
+        "Which US close was available in Seoul?",
+        "A Monday afternoon report in Seoul cannot use Monday’s closing VIX from New York. A "
+        "US holiday can push the latest available observation even further back.",
+        "Read the US date and the age of the quote beside the gap. Part of the difference may "
+        "reflect news that arrived between the two closes.",
+    ),
+    "80_weighted_returns": (
+        "Which holding moved the account most?",
+        "A 4% gain on a $10 holding adds 40 cents. A 1% gain on a $90 holding adds 90 cents. "
+        "The smaller percentage move has the larger effect.",
+        "Multiply each starting weight by its return. Add the contributions in percentage "
+        "points to get the return on the whole account.",
+    ),
+    "81_mean_vs_growth": (
+        "Which average describes the investor’s experience?",
+        "An investor planning for one period wants an estimate of the next return. An "
+        "investor looking back over years wants the steady growth rate that reproduces ending "
+        "wealth.",
+        "Use the arithmetic mean for the first calculation and compound the actual path for "
+        "the second. Wider swings can pull the growth rate further below the arithmetic mean.",
+    ),
+    "82_covariance_bridge": (
+        "Why can adding a volatile fund reduce risk?",
+        "A fund that tends to rise when your other holdings fall can soften swings in the "
+        "combined account. Its own volatility tells only part of that story.",
+        "Add the weighted variance and covariance terms before taking the square root. "
+        "Negative pair terms offset some of the risk from individual positions.",
+    ),
+    "83_correlation_worlds": (
+        "What if every fund moved together?",
+        "Keep the weights and each fund’s volatility fixed. Now imagine that every "
+        "standardized daily move is identical across funds.",
+        "With perfect positive correlation, the long-only portfolio’s volatility reaches the "
+        "weighted average of the individual volatilities. Compare that figure with the "
+        "estimate using observed correlations.",
+    ),
+    "84_weight_drift": (
+        "Why did the stock weight rise without a purchase?",
+        "Start with $50 in stocks and $50 in bonds. If stocks rise to $60 and bonds stay put, "
+        "stocks now represent about 54.5% of the $110 account.",
+        "Subtract the initial 50% to get drift of about 4.5 percentage points. The position "
+        "changed because the two investments grew at different rates.",
+    ),
+    "85_rebalance_paths": (
+        "What does rebalancing change tomorrow?",
+        "After a stock rally, a buy-and-hold account owns a larger fraction in stocks. A "
+        "rebalanced account sells some stock to restore the target.",
+        "Follow the next return. A reversal can favor the rebalanced account while a "
+        "continuing rally can favor the drifting one. Each difference changes the balance "
+        "that compounds next.",
+    ),
+    "86_inverse_vol_weights": (
+        "What does weighting by inverse volatility equalize?",
+        "If one fund is twice as volatile as another, inverse weighting assigns it half as "
+        "much capital. Each weight times its own volatility then gives the same number.",
+        "Compare the resulting risk shares. Each fund’s relationship with the rest of the "
+        "portfolio can still make those shares unequal.",
+    ),
+    "87_euler_risk": (
+        "Does equal money mean equal risk?",
+        "A quarter of the capital can account for most of the portfolio’s volatility if that "
+        "holding is volatile and tends to move with the others.",
+        "Read each contribution as a share of current risk. To estimate the effect of buying "
+        "more, specify which holdings would fund the purchase.",
+    ),
+    "88_diversification_ratio": (
+        "How much risk did diversification remove?",
+        "Suppose the weighted average of individual volatilities is 15% and the portfolio’s "
+        "volatility is 10%. The diversification ratio is 1.5.",
+        "The combined volatility is two thirds of the weighted average. A ratio of one would "
+        "mean that combining the holdings provided no reduction by this measure.",
+    ),
+    "89_covariance_shrinkage": (
+        "Why can a small change in returns produce very different weights?",
+        "Two funds that move almost identically can make it hard to distinguish their "
+        "separate effects. An optimizer may switch heavily between them after a tiny change "
+        "in the estimates.",
+        "Shrinking correlations toward zero can make the calculation less sensitive. Check "
+        "the condition number first, then judge risk on later observations.",
+    ),
+    "90_pca_concentration": (
+        "How many distinct patterns drive the funds?",
+        "Several tickers can respond to the same broad market move. Principal components "
+        "summarize their variation along directions that are uncorrelated in the fitted "
+        "sample.",
+        "Read the share explained by the first component, then add successive shares. "
+        "Standardizing returns gives each fund equal starting variance before the comparison.",
+    ),
+    "91_min_variance": (
+        "Why would the safest mix leave a fund out?",
+        "A fund can be available to buy yet add risk to every feasible alternative near the "
+        "minimum. With short sales ruled out, its optimal weight can stop at zero.",
+        "Look for zero weights and weights at the cap. Compare the fitted volatility with the "
+        "less restricted solution to see what the limit costs in this sample.",
+    ),
+    "92_equal_risk_budget": (
+        "How much capital buys one quarter of the risk?",
+        "Four equal risk targets give each fund a quarter of portfolio risk. A relatively "
+        "stable fund may need substantially more than a quarter of the money to reach that "
+        "target.",
+        "Compare the target shares with the fitted contributions. When one target changes, "
+        "the other weights can move too because each holding affects total risk.",
+    ),
+    "93_stress_attribution": (
+        "Who helped on the portfolio’s worst day?",
+        "The worst day for stocks may be a good day for bonds. Adding up each fund’s worst "
+        "loss would combine events that may never have happened together.",
+        "Find the worst date for the chosen mix. Multiply each return on that date by its "
+        "weight going into the session and add the signed contributions.",
+    ),
+    "94_two_fund_locus": (
+        "Why does the risk curve bend?",
+        "Moving another 10% of an account from stocks to bonds changes the estimated mean by "
+        "the same amount at every step. The change in risk depends on the mix you already "
+        "own.",
+        "Follow volatility across the full range of weights. Once you pass the lowest point, "
+        "adding more of the quieter asset can increase portfolio risk.",
+    ),
+    "95_expand_feasible_set": (
+        "What is the value of allowing gold?",
+        "A portfolio manager given permission to hold gold can keep the old stock and bond "
+        "mix. Every previous choice remains available.",
+        "Compare the lowest volatility in each set. The difference measures how much the "
+        "extra choice helped under these estimates, even if the best gold weight turns out to "
+        "be zero.",
+    ),
+    "96_efficient_frontier": (
+        "Which portfolios can you rule out?",
+        "Suppose two portfolios both have 10% volatility. One has an estimated return of 5%, "
+        "the other 6%. At the same risk, the second offers more return.",
+        "Now lower the first portfolio’s volatility to 8%. Would you give up a point of "
+        "return for two points less risk? The frontier keeps the mixes where improving one "
+        "measure requires giving up something on the other.",
+    ),
+    "97_return_floor": (
+        "Can any available mix meet the target?",
+        "If the best estimated return among the funds is 7%, a fully invested mix with no "
+        "borrowing or short sales cannot reach 8%.",
+        "Check how many portfolios clear the floor before looking for the least volatile one. "
+        "An empty set tells you the target and constraints are incompatible.",
+    ),
+    "98_variance_utility": (
+        "Why might two investors choose different portfolios?",
+        "One investor may accept wider swings for another percentage point of expected "
+        "return. Another may put a higher price on those swings.",
+        "The score subtracts a penalty for variance from estimated return. Increase the "
+        "penalty and watch which weights become attractive even though the return estimates "
+        "stay fixed.",
+    ),
+    "99_tangency_rate": (
+        "How does the cash rate change the best risky mix?",
+        "A fund expected to earn 7% offers four extra percentage points when cash pays 3%. "
+        "When cash pays 5%, the extra return falls to two points.",
+        "Divide that excess return by volatility. Compare Sharpe ratios using the same cash "
+        "rate and time period for every candidate.",
+    ),
+    "100_capital_allocation_line": (
+        "Does putting half in cash halve your return?",
+        "Suppose cash earns 2% and the risky fund is expected to earn 8%. A half-and-half "
+        "allocation has an expected return of 5%.",
+        "The premium above cash falls from six percentage points to three. With a fixed cash "
+        "return, the portfolio’s volatility also falls by half.",
+    ),
+    "101_two_fund_separation": (
+        "Can two different accounts hold the same risky fund?",
+        "One client puts $30 of every $100 into a stock and bond fund. Another puts in $80. "
+        "Both hold the rest in cash.",
+        "Compare the stock and bond proportions inside the fund first. The clients can share "
+        "that mix while taking very different amounts of overall risk.",
+    ),
+    "102_weight_cap": (
+        "What does a concentration limit cost?",
+        "A rule limiting each fund to half the account removes some portfolios from "
+        "consideration. It has no effect if the preferred mix already meets the rule.",
+        "Compare the best Sharpe ratio before and after the cap. The difference measures the "
+        "estimated trade-off for limiting exposure to any one fund.",
+    ),
+    "103_implied_premia": (
+        "What return assumptions would explain these weights?",
+        "Start with the portfolio a committee already holds. Given its risk and the "
+        "committee’s assumed tolerance for uncertainty, what reward would make each holding "
+        "worthwhile?",
+        "The implied premiums are the model’s answers. Change risk aversion to see how much "
+        "those answers depend on a judgment about preferences.",
+    ),
+    "104_security_market_line": (
+        "Can a volatile fund have a low beta?",
+        "A fund may swing sharply on news specific to its holdings while barely responding to "
+        "market moves. Those swings raise its volatility without necessarily raising its "
+        "beta.",
+        "Compare its average return with the return implied by its sensitivity to SPY. The "
+        "gap depends on the market proxy and the chosen cash rate.",
+    ),
+    "105_mean_shrinkage": (
+        "How much do the weights depend on small differences in returns?",
+        "A fund can look unusually attractive because a few strong days lifted its sample "
+        "mean. Pulling each estimate toward a common mean reduces that advantage.",
+        "Watch what happens to the allocation as the means converge. Once every estimated "
+        "return is identical, risk becomes the deciding factor.",
+    ),
+    "106_premium_uncertainty": (
+        "How precise is the estimated premium over cash?",
+        "A daily mean of two basis points annualizes to 5.04% over 252 sessions. Subtract "
+        "the assumed 2% cash rate and the estimated annual premium is 3.04%.",
+        "If the daily mean has a standard error of three basis points, its annualized "
+        "standard error is 7.56 percentage points. That uncertainty dwarfs the premium.",
+    ),
+    "107_estimation_window": (
+        "Which years shaped the allocation?",
+        "Two managers can use the same funds and the same final date yet choose different "
+        "portfolios because one included an earlier period of market stress.",
+        "Hold the fitting method fixed and compare weights across starting dates. Large "
+        "changes tell you how strongly the chosen history influences the decision.",
+    ),
+    "108_frozen_risk": (
+        "Did the lowest estimated risk survive the test?",
+        "A portfolio selected for low volatility has an advantage on the dates used to choose "
+        "it. Later returns give it a fresh test.",
+        "Freeze the weights at the cutoff and compare realized volatility over the same later "
+        "sessions. Look for changes in the ranking as well as changes in risk.",
+    ),
+    "109_portfolio_holdout": (
+        "Was optimization worth the trading cost?",
+        "Suppose an optimized account ends at $108 for every $100 invested. If equal weights "
+        "finish at $110 after the same fees, optimization leaves the investor $2 behind.",
+        "Read the signed difference in ending wealth. Both strategies can make money while "
+        "the simpler one wins the comparison.",
+    ),
+    "110_skip_month": (
+        "Did the latest rally decide the ranking?",
+        "A fund that lagged for months can jump to the top after one strong week. A momentum "
+        "score that skips recent observations leaves that rally out.",
+        "Compare the ranks with and without the recent interval. Rebuild the full return by "
+        "multiplying the growth factors for the two parts.",
+    ),
+    "111_residual_momentum": (
+        "How much of the move did the market explain?",
+        "Suppose a market model fitted last quarter predicts a 1% rise in QQQ today. A 1.4% "
+        "gain leaves a residual of 0.4 percentage points.",
+        "Sum the daily residuals with the earlier coefficients fixed. Fitting an intercept "
+        "again on those same days would force the residuals to sum to nearly zero.",
+    ),
+    "112_prior_zscore": (
+        "When is a 1% move unusual?",
+        "After a quiet month, a 1% move might be several standard deviations from the recent "
+        "mean. In a turbulent month it might be routine.",
+        "Subtract the mean of the previous 20 returns and divide by their standard deviation. "
+        "The score measures distance from that baseline. A probability would require further "
+        "assumptions.",
+    ),
+    "113_trend_delay": (
+        "What does one session of delay cost?",
+        "A trend signal may become clear only when the market closes. A rally before the "
+        "first feasible entry can account for much of the apparent gain.",
+        "Find an interval where the two timing rules hold different positions. Follow each "
+        "decision back to the close that supplied its information.",
+    ),
+    "114_breakout_state": (
+        "What keeps a breakout trade open?",
+        "A price can break above its recent high on Monday and drift sideways on Tuesday. "
+        "Tuesday brings no fresh breakout, yet the rule may still hold the position.",
+        "Trace the latest entry or exit decision through the trading delay. Counting only "
+        "breakout days would drop the sessions spent waiting for an exit.",
+    ),
+    "115_path_efficiency": (
+        "How much of the movement canceled out?",
+        "Suppose a fund records daily log returns of +2% and −1%. Its net log return "
+        "is +1%, while the absolute moves add up to 3%. Only a third of that movement "
+        "survives the reversal.",
+        "Divide the absolute net log return by the sum of the absolute daily log returns. "
+        "A steady decline scores just as highly as a steady rise. Both score 1.",
+    ),
+    "116_rank_ic": (
+        "Did the leaders stay ahead?",
+        "A ranking can put every fund in the right order even when every fund loses money. It "
+        "can also fail in a rising market.",
+        "Compare the signal ranks with subsequent return ranks after the entry delay. A "
+        "positive rank correlation means the ordering tended to persist.",
+    ),
+    "117_state_transitions": (
+        "How often did high volatility persist?",
+        "If eight of ten transitions that start in a high-volatility state also end there, "
+        "the estimated persistence is 80%.",
+        "Use only transitions that start in the state you are studying. Check how many such "
+        "transitions occurred before comparing the two windows.",
+    ),
+    "118_event_study": (
+        "How many separate recoveries did you observe?",
+        "Three steep down days in one week may all be followed by the same rebound. Averaging "
+        "overlapping windows can give that rebound several votes.",
+        "Follow each trigger to its entry and exit. Compare completed events with those "
+        "retained after removing overlaps, and set unfinished windows aside.",
+    ),
+    "119_factor_attribution": (
+        "Which exposure gets credit for the return?",
+        "Stock, bond and gold returns can share some of the same movements. Changing how you "
+        "represent those shared movements can shift credit from one factor to another.",
+        "Add the contributions and intercept, then compare the fitted values across models. "
+        "The explanation can change even when the predictions barely move.",
+    ),
+    "120_forecast_holdout": (
+        "Did yesterday’s return improve the forecast?",
+        "A model that uses yesterday’s return must compete with a simple forecast available "
+        "at the same time, such as the average from the training period.",
+        "A negative relative R² means the model made larger total squared errors than that "
+        "benchmark. Check both forecasts against exactly the same later returns.",
+    ),
+    "121_rolling_origin": (
+        "Is the historical average more useful than zero?",
+        "A small positive average can help in one test period and hurt in the next. A zero "
+        "forecast gives you a stable point of comparison.",
+        "Read each test block in date order. When pooling errors, give each prediction equal "
+        "weight so a short final block has proportionally less influence.",
+    ),
+    "122_purged_labels": (
+        "When is a training example really complete?",
+        "A signal observed on Friday may describe a return ending next Wednesday. If testing "
+        "begins on Monday, that Friday row already reaches into the test period.",
+        "Check the end date of every outcome. Keep a training row only when its outcome was "
+        "available strictly before the boundary.",
+    ),
+    "123_block_placebo": (
+        "Could a few market episodes explain the advantage?",
+        "Imagine reversing the sign of every active return in a month together. The sequence "
+        "of large and small moves within that month stays intact.",
+        "Compare the observed mean with the results of repeated block sign changes. The "
+        "resulting frequency depends on that specific assumption about how returns could "
+        "vary.",
+    ),
+    "124_frozen_selection": (
+        "When did you choose the lookback period?",
+        "Trying several windows and keeping the strongest one gives the winner a head start "
+        "on the data used for selection.",
+        "Record the winning window and the cutoff before measuring later performance. If "
+        "later results influence the choice, you need fresh observations for another "
+        "independent test.",
+    ),
+    "125_execution_labels": (
+        "Which return could the opening buyer earn?",
+        "Imagine a share closes at $100, opens at $106 and finishes at $103. The previous "
+        "shareholder gains 3% over the full interval. The new buyer loses about 2.83% before "
+        "fees.",
+        "Train a daytime strategy on the move from the ordinary open to the ordinary close. "
+        "The opening gap occurred before the buyer owned the shares.",
+    ),
+    "126_drift_turnover": (
+        "Why trade if the target never changes?",
+        "A 50/50 account can drift to 55/45 as prices move. Restoring the target requires "
+        "selling $5 and buying $5 for every $100 held.",
+        "The two trades total $10 of gross activity. Compare the target with the holdings "
+        "just before the trade, including the effect of any orders that went unfilled.",
+    ),
+    "127_cost_sensitivity": (
+        "Why can the final shortfall differ from the fees paid?",
+        "A dollar spent on fees early in the year can no longer earn a later gain. It also "
+        "avoids any later loss.",
+        "Compare ending wealth across cost assumptions. Separate the fees charged from the "
+        "gains or losses those dollars would have experienced had they stayed invested.",
+    ),
+    "128_capped_vol_target": (
+        "Why might a 10% risk target be out of reach?",
+        "If a fund’s forecast volatility is 20%, investing half the account targets 10% under "
+        "a fixed cash return. At 5% volatility the same target would require twice the "
+        "account value.",
+        "Check where the exposure cap binds. Even when the requested weight fits, subsequent "
+        "volatility can differ from the forecast.",
+    ),
+    "129_walkforward_audit": (
+        "Did the forecast earn enough to pay for rebalancing?",
+        "A strategy that changes weights frequently can look attractive before fees. Each "
+        "adjustment uses actual dollars, and the account balance changes as returns "
+        "accumulate.",
+        "Compare the two policies over identical dates. Convert every traded fraction into "
+        "dollars using that day’s starting wealth before adding up costs.",
+    ),
+    "130_trend_tickets": (
+        "What happened after the winning week?",
+        "Five rising sessions can trigger an order, but the account was still in cash during "
+        "the move that prompted it.",
+        "Find the next open and compare it with the order limit. Only filled shares "
+        "participate in that session’s return and incur the two fees.",
+    ),
+    "131_market_neighbors": (
+        "How much did similar days have in common afterward?",
+        "Two past sessions can look almost identical in stocks and bonds yet lead to opposite "
+        "outcomes the next day.",
+        "Read the five subsequent returns alongside their dates. A cluster of close matches "
+        "from the same week offers a narrower range of experience than five separate "
+        "episodes.",
+    ),
+    "132_ridge_returns": (
+        "Can three signals beat a forecast of zero?",
+        "A forecast of zero sounds unambitious, yet a noisy prediction can do worse by "
+        "introducing errors of its own. Ridge regression limits how strongly the fitted model "
+        "can respond to each input.",
+        "Compare errors on the same future dates. A lower root mean squared error means "
+        "better accuracy on that sample, with large misses carrying extra weight.",
+    ),
+    "133_direction_calibration": (
+        "What would a reliable 60% forecast look like?",
+        "Across many sessions assigned a probability near 60%, a well-calibrated model should "
+        "see roughly six rises in ten. A single down day tells you very little.",
+        "Compare the average forecast with the observed frequency in each band. Read the "
+        "count beside the gap to see how much evidence supports it.",
+    ),
+    "134_forest_move_size": (
+        "How large was the move in either direction?",
+        "For a model predicting size, a 2% rally and a 2% selloff have the same outcome. Both "
+        "matter to someone deciding how much risk to take.",
+        "Compare predicted and actual absolute returns. Check daily errors alongside average "
+        "bias because equally large overestimates and underestimates can cancel.",
+    ),
+    "135_frozen_market_states": (
+        "Can you recognize a market state before seeing the outcome?",
+        "The model groups earlier sessions using stock volatility and bond momentum. A later "
+        "session joins a group based on the characteristics visible that day.",
+        "Inspect the training group centers first. Then compare how often the groups appeared "
+        "later and what happened next, keeping the original definitions fixed.",
+    ),
+    "136_walkforward_probabilities": (
+        "Was the probability forecast useful across time?",
+        "A logistic model might beat the historical frequency of up days during one rally and "
+        "lose its advantage elsewhere.",
+        "Compare Brier scores in each test period. Lower scores mean smaller squared "
+        "probability errors. Pool those errors across predictions before calculating overall "
+        "skill.",
+    ),
+    "137_forecast_target_audit": (
+        "Does forecasting the right interval change the trade?",
+        "Two models see the same signals. One learns the full move between closes. The other "
+        "learns only the part an opening buyer could earn.",
+        "Score both against the same daytime outcome on every test date. Then compare fills "
+        "and fees to see which forecast errors actually affected the account.",
+    ),
+    "138_ridge_cost_hurdle": (
+        "Is a positive forecast enough to cover fees?",
+        "Suppose the forecast is a gain of eight basis points. Entry and exit each cost five "
+        "basis points of the amount traded, so even a correct forecast would leave a small "
+        "loss.",
+        "Compare the forecast with the break-even move first. If it clears that threshold, "
+        "check whether the next open allows the order to fill.",
+    ),
+    "139_sparse_entry": (
+        "Why did a predictor disappear?",
+        "Two momentum signals may carry much the same information. Lasso penalizes the size "
+        "of the coefficients and can set one of them to zero.",
+        "Inspect which inputs remain in the forecast. A discarded signal might still be "
+        "informative on its own, especially if another input already captures its pattern.",
+    ),
+    "140_robust_entry": (
+        "How much should one exceptional day influence the model?",
+        "A large forecasting error can pull an ordinary regression toward a single unusual "
+        "observation. Huber regression reduces that influence as the error grows.",
+        "Check the forecast against the actual trade. The account still absorbs the full gain "
+        "or loss on every filled position, however lightly the model weighted similar days.",
+    ),
+    "141_tree_leaf": (
+        "Why can a tiny change flip the decision?",
+        "A decision tree sorts earlier sessions into groups. Two nearly identical "
+        "observations can fall on opposite sides of a cutoff and inherit different group "
+        "averages.",
+        "Trace the path to the final group, called a leaf. Compare its average subsequent "
+        "return with the fee threshold before following the order.",
+    ),
+    "142_neighbor_vote": (
+        "What does a strong vote from nearby sessions mean?",
+        "The model finds 35 earlier sessions with similar inputs. Closer matches get more "
+        "weight when it counts how often the following trade would have covered costs.",
+        "A vote above 55% qualifies for entry. Check whether a few very close days dominate "
+        "the vote and how large the losing trades were.",
+    ),
+    "143_random_splits": (
+        "Why average many different trees?",
+        "A single tree may rely heavily on one split in the training data. Randomizing the "
+        "candidate splits gives the trees different ways to group the same sessions.",
+        "Compare their average return forecast with costs. Because the trees share a history, "
+        "they can still make the same mistake when conditions change.",
+    ),
+    "144_boosted_residuals": (
+        "What does the next tree learn?",
+        "Suppose the first model predicts a gain of four basis points on a training day that "
+        "gained ten. The next tree sees a residual of six basis points for that day.",
+        "Each stage adds a fraction of its correction. Look at later sessions to see whether "
+        "fitting the earlier mistakes improved decisions after fees.",
+    ),
+    "145_consensus_entry": (
+        "Which forecast can block the order?",
+        "Suppose one model predicts a gain of 18 basis points and the other predicts six. The "
+        "rule uses six, which falls short of the round-trip cost.",
+        "Track the lower forecast on each date. Requiring agreement can reduce trading costs, "
+        "but it can also leave the account in cash on profitable days.",
+    ),
+    "146_logistic_budget": (
+        "How does a probability become a position size?",
+        "Under this rule, a 55% estimated chance of covering fees permits a quarter of the "
+        "account. At 70% the rule permits the full budget.",
+        "Follow the dollar allowance through whole-share rounding and the opening limit. The "
+        "amount invested reflects a sizing choice as well as the probability estimate.",
+    ),
+    "147_bayes_evidence": (
+        "Can two indicators repeat the same evidence?",
+        "Momentum and volume may both respond to one sharp rally. A model that treats them as "
+        "independent within each outcome group can give that rally too much influence.",
+        "Compare the estimated probability of covering costs with what happened on later "
+        "dates. Check whether the most confident forecasts held up.",
+    ),
+    "148_covariance_boundary": (
+        "How does correlation change the classification?",
+        "Imagine two indicators that usually rise together. A day when one rises and the "
+        "other falls can be unusual even if each reading looks ordinary by itself.",
+        "The classifier uses a shared estimate of how the inputs vary together. Check how "
+        "that assumption shapes the estimated chance of a profitable trade.",
+    ),
+    "149_calibrated_margin": (
+        "How does a model score become a probability?",
+        "A larger distance from the classifier’s boundary indicates a stronger score. To give "
+        "the score a probability interpretation, the lab measures how often similar scores "
+        "succeeded on later calibration dates.",
+        "Trace the dates used to fit the classifier, calibrate the scores and evaluate the "
+        "trades. Each stage needs its own evidence.",
+    ),
+    "150_payoff_asymmetry": (
+        "Can a 60% win rate lose money?",
+        "Suppose six trades earn $1 each and four lose $2 each. The ten trades lose $2 in "
+        "total, even before fees.",
+        "Weight the average gain and signed loss by their estimated probabilities. Compare "
+        "the expected gross payoff with costs before interpreting a high chance of winning.",
+    ),
+    "151_quantile_sizing": (
+        "How much can you invest within a loss budget?",
+        "Suppose the estimated bad-day loss including fees is 4% of the position. Investing a "
+        "quarter of the account would cost 1% of account value in that scenario.",
+        "The model uses a lower percentile to describe a bad day. More severe losses remain "
+        "possible, even when the estimate is well calibrated.",
+    ),
+    "152_residual_buffer": (
+        "How much room should you leave for forecast error?",
+        "A forecast of a 20 basis point gain becomes a 30 basis point loss scenario after "
+        "subtracting a 50 basis point allowance for overprediction.",
+        "Compare the original forecast with the buffered estimate used for sizing. The "
+        "allowance comes from earlier errors and can fall short if conditions change.",
+    ),
+    "153_neighbor_tail": (
+        "What happened on the worst of the similar days?",
+        "The model finds 60 earlier sessions that resemble today. It uses the six worst "
+        "following returns to estimate how painful a repeat might be.",
+        "Read the average of those six outcomes alongside the allocation. One extreme loss "
+        "can move the average enough to change the position materially.",
+    ),
+    "154_novelty_veto": (
+        "What does the model know when it skips a trade?",
+        "An unusual combination of price and volume can be easy to isolate from the training "
+        "sample. That tells you the situation is unfamiliar. Either a rally or a decline "
+        "could follow.",
+        "Compare the sessions the rule skipped with those it admitted. Look for missed gains "
+        "as well as losses avoided.",
+    ),
+    "155_state_policy": (
+        "Why did the account stay in cash?",
+        "The model groups sessions by risk and volume. Each group inherits an average "
+        "next-session return from the training period.",
+        "Find the assigned group and compare its payoff with trading costs. If no group "
+        "qualifies, a flat balance simply records that the account never entered.",
+    ),
+    "156_component_forecast": (
+        "Can a compact summary throw away a useful signal?",
+        "The first three principal components capture broad patterns across six inputs. A "
+        "quieter combination could still carry information about tomorrow’s return.",
+        "Judge the reduced model by its forecasts and subsequent trades. The share of input "
+        "variation it preserves answers a separate question.",
+    ),
+    "157_rolling_refresh": (
+        "How old is the model behind today’s forecast?",
+        "At the start of each 21-observation block the classifier learns from the latest 252 "
+        "eligible outcomes. Its coefficients stay fixed until the next update.",
+        "Follow the last training outcome date across a block. Probabilities can change each "
+        "day because the inputs change even when the fitted model stays the same.",
+    ),
+    "158_validation_gate": (
+        "Which dates chose the entry threshold?",
+        "Three thresholds compete on a calibration period. A low threshold may admit more "
+        "winners while also generating enough extra fees to erase their gains.",
+        "Find the winning threshold and freeze it. Only the later evaluation period can show "
+        "how that choice performed on dates that played no part in selecting it.",
+    ),
+    "159_decay_weighted": (
+        "How quickly does the model forget?",
+        "With a half-life of 126 sessions, an observation 126 sessions older than another "
+        "gets half its weight. A difference of 252 sessions leaves one quarter.",
+        "Trace the forecast across a refit. A recent shock can have more influence than an "
+        "older one of the same size, even if the latest conditions prove temporary.",
+    ),
+    "160_two_model_budget": (
+        "Why buy less when the entry signal is favorable?",
+        "One model decides whether to trade. A second estimates how far the stock might move "
+        "in either direction and uses that estimate to size the position.",
+        "Before the cash cap applies, doubling the expected move from 1% to 2% halves the "
+        "allocation. The account can still lose more than the forecast suggests.",
+    ),
+    "161_execution_stress": (
+        "How much of the result survives higher fees?",
+        "Keep the entry decisions fixed and raise fees from five to fifteen basis points per "
+        "side. Each completed round trip now costs roughly twenty extra basis points on the "
+        "position.",
+        "Compare the two balances through time. Earlier fees reduce the cash available for "
+        "later orders, so even the number of shares can change.",
+    ),
+    "162_mean_reversion_zscore": (
+        "How deep is the dip relative to recent prices?",
+        "Suppose the previous 20 adjusted closes average $100 with a standard deviation of "
+        "$2. A close at $97 sits 1.5 standard deviations below that average.",
+        "That reading qualifies for the next opening order. A continuing decline can satisfy "
+        "the rule just as easily as a temporary dip.",
+    ),
+    "163_rsi2_reversal": (
+        "How can a small gain leave RSI near zero?",
+        "A $9 fall followed by a $1 gain gives the gain only one tenth of the total movement. "
+        "The simple two-session RSI is 10.",
+        "That value just meets the entry rule. Two flat days leave no movement to divide by, "
+        "so they provide no comparable signal.",
+    ),
+    "164_three_down_closes": (
+        "How much does the losing streak tell you?",
+        "Three declines of one cent qualify just as three declines of one dollar do. One much "
+        "larger loss followed by two flat closes fails the test.",
+        "Read the count over the latest three changes. A fourth consecutive decline creates "
+        "another qualifying window and can prompt another order.",
+    ),
+    "165_lower_band_reentry": (
+        "Did the price recover or did the band move?",
+        "Suppose yesterday’s close was $99 against a lower band of $100. Today the price "
+        "stays at $99 while the band drops to $98. The price is back inside.",
+        "Compare each close with its own day’s band. Reentry can occur without a price gain, "
+        "and the simulated purchase comes at the following open.",
+    ),
+    "166_weak_range_close": (
+        "How close was the finish to the day’s low?",
+        "A stock trades between $40 and $44 and closes at $41. It finishes one quarter of the "
+        "way from the low to the high, just inside the rule’s entry zone.",
+        "The ratio describes location within the range. Check the range in dollars too. If "
+        "high and low coincide, the ratio is undefined.",
+    ),
+    "167_gap_recovery": (
+        "How much of the opening drop did buyers recover?",
+        "A stock closes at $100 and opens at $96. A close at $98 recovers half of the $4 gap "
+        "and satisfies the recovery condition.",
+        "The rebound establishes the signal. The account can participate only from the "
+        "following open, provided its order fills.",
+    ),
+    "168_volume_weighted_anchor": (
+        "Which days pull the reference price toward them?",
+        "A session with three million shares traded gives its close three times the weight of "
+        "a session with one million shares. That changes the level used to identify a dip.",
+        "Compare today’s close with the weighted average of 20 closes. Daily volume tells you "
+        "how much traded during the day, while the exact prices of those trades remain "
+        "unknown.",
+    ),
+    "169_failed_breakdown": (
+        "Did the break below support last until the close?",
+        "Suppose the lowest low of the previous ten sessions was $50. Today’s low is $49 and "
+        "the close is $50.20. The market crossed the floor and recovered.",
+        "Both observations matter. The recovery becomes visible at the close, long after the "
+        "opportunity to buy at $49 may have passed.",
+    ),
+    "170_uptrend_pullback": (
+        "Can a short decline fit inside a longer uptrend?",
+        "A fund can lose 2% in three sessions and still finish above its 200-session average. "
+        "The rule requires both the recent setback and the longer-term strength.",
+        "Compare the dips that qualify with those the trend filter excludes. Spending more "
+        "days in cash changes both exposure and trading costs.",
+    ),
+    "171_volume_flush": (
+        "Was unusually heavy trading behind the decline?",
+        "If the previous 20 sessions had median volume of two million shares, three million "
+        "meets the volume threshold. The adjusted close must also fall at least 1.5%.",
+        "Check both conditions before looking at the next day. Heavy trading shows that many "
+        "shares changed hands but leaves open whether selling pressure will continue.",
+    ),
+    "172_channel_breakout": (
+        "Did the market close above the old high?",
+        "A stock can trade above its previous 20-session high at midday and finish below it. "
+        "This rule waits for a close strictly above the earlier high.",
+        "Follow the next opening price. A further jump can carry it beyond the limit and "
+        "leave a strong signal with no trade.",
+    ),
+    "173_ema_cross_event": (
+        "When does a positive spread become a new signal?",
+        "Suppose the fast average moves from ten cents below the slow average to five cents "
+        "above it. That is one crossover. Staying above for a week adds no new crossings.",
+        "Compare consecutive unrounded spreads. Then follow the signal to the next opening "
+        "order and check the filled shares before counting a trade.",
+    ),
+    "174_narrow_range_release": (
+        "Which of the three sessions earns the return?",
+        "The first day has the smallest range in seven sessions, allowing ties. The second "
+        "must close above the first day’s high. Only the third offers an opening entry.",
+        "Keep those dates separate. The confirming rally helps select the trade, while only "
+        "the third day’s move after a fill affects the account.",
+    ),
+    "175_dual_horizon_momentum": (
+        "Are the two momentum signals independent?",
+        "The latest 21 sessions also form part of the 63-session return. A strong month can "
+        "therefore lift both readings above zero.",
+        "Compare the closing-price trend with the daytime returns actually earned. The rule "
+        "misses overnight moves and pays fresh fees each time it reenters.",
+    ),
+    "176_regime_switch": (
+        "Which rule made the decision today?",
+        "When the 100-session average has risen over the past 20 sessions, the strategy looks "
+        "for a breakout. Otherwise it looks for an unusually deep dip.",
+        "Read the branch first. One measures a percentage above a high and the other measures "
+        "distance in standard deviations. Compare their net dollar contributions to the same "
+        "account.",
+    ),
+    "177_option_chain": (
+        "Which price could you actually trade at?",
+        "A call quoted at $1.80 bid and $2.20 ask has a midpoint of $2.00. A buyer willing to "
+        "pay the displayed ask would budget $2.20 per share before fees.",
+        "Start with the strikes closest to the underlying price. Check both sides of each "
+        "quote before using a midpoint as a reference.",
+    ),
+    "178_option_spreads": (
+        "Why does the same ten-cent spread matter more on a cheap option?",
+        "A ten-cent spread is 20% of a 50-cent midpoint and only 2% of a $5 midpoint. The "
+        "same dollar gap takes a larger share of the cheaper premium.",
+        "Compare spreads as a percentage of midpoint after checking the quotes. A blank "
+        "percentage means the comparison lacks a usable input.",
+    ),
+    "179_option_activity": (
+        "Can a contract trade more than once in a day?",
+        "An option position can change hands several times. Each transaction adds to volume, "
+        "while the number of outstanding contracts depends on whether positions open or "
+        "close.",
+        "A volume-to-open-interest ratio above one is possible. Check coverage and the date "
+        "of the open-interest figure before interpreting a high ratio.",
+    ),
+    "180_paired_iv": (
+        "Why might a call and put show different implied volatilities?",
+        "A stale quote on one side can create an apparent gap even when the contracts share a "
+        "strike and expiration.",
+        "Match both identifiers first, then inspect each volatility estimate. If a value is "
+        "missing or suspiciously close to zero, the lab withholds the comparison.",
+    ),
+    "181_iv_term_structure": (
+        "Are you comparing a week with a month?",
+        "A listed expiry may be eight days away even when the target is seven. The closest "
+        "strike can also differ across expiries.",
+        "Read the actual days and strikes beside each annualized volatility. A difference "
+        "between the quotes can reflect the contracts selected as well as the time horizon.",
     ),
     "182_chain_iv_vs_rv": (
-        "Is protection expensive, or has the market simply had a quiet fortnight? You can change the answer by changing the slice of past prices without changing the price of either option. Start with the same underlying and write down which dates each measure sees.",
-        "A positive gap means the option-implied annualized volatility exceeds measured trailing volatility. The two dollar cases ask what one long straddle would earn if SPY finished one illustrative RV-sized move up or down. Neither case is a forecast. The option debit comes from asks, not from subtracting volatility percentages.",
+        "Did options get dearer or did the market get quieter?",
+        "Keep today’s option quotes fixed. A recent calm spell can lower ten-day realized "
+        "volatility while an older shock still affects the twenty-day estimate.",
+        "Compare both gaps in percentage points. To estimate what the straddle costs in "
+        "dollars, use the two ask prices, the contract size and the entry fees.",
     ),
     "183_long_straddle": (
-        "Being right that a market will move is not enough when you buy both directions. The winning option has to make back the premium on the losing option as well as its own. The question is how far SPY finishes from the strike, not how exciting the journey was.",
-        "Read the bottom of the V as the entire debit at risk on one call and one put. The two zero crossings are terminal share prices in dollars; the vertical scale is dollar P/L for the complete position, including entry fees.",
+        "How far must the price move to cover both premiums?",
+        "Suppose a call and put share a $100 strike and cost $411.30 together, including "
+        "fees. At a $104 expiry price, the call pays $400 for 100 shares and the put pays "
+        "nothing. The pair still loses $11.30.",
+        "Divide the full cost by 100 shares. A move of $4.113 in either direction from "
+        "the strike covers the cost. The two break-even prices are $95.887 and $104.113.",
     ),
     "184_credit_iron_condor": (
-        "A trader sells a range but does not want an uncapped obligation if the market jumps. Buying a more distant option on either side sets a limit on the expiry loss. It also consumes part of the premium that made the sale attractive.",
-        "The center plateau is the credit the trader keeps if SPY finishes between the short strikes. Read both tails: on an uneven strike grid one can lose more than the other. A bounded loss is not the same thing as a likely profit.",
+        "Which side of the condor carries more risk?",
+        "Selling the inner options brings in cash. Buying the outer options spends some of it "
+        "to limit losses. Between the two short strikes the position keeps its net credit at "
+        "expiry.",
+        "Measure each side’s strike width separately. Multiply by the contract size and "
+        "subtract the net credit to find the loss beyond that side’s outer strike.",
     ),
     "185_protective_collar": (
-        "Someone who owns shares can pay cash for a put or sell away some possible gains to help cover its price. The choice is easiest to see in the same rally and selloff, starting with the same 100 shares in each case.",
-        "Read the difference between the three dollar outcomes at one expiry price. The put alone preserves the rally after its cost. The collar reduces that cost but stops gaining above the call strike. A difference in the two legs’ IVs is not the dollar cost of the hedge.",
+        "What do you give up to help pay for protection?",
+        "A shareholder buys a put to set a floor at expiry. Selling a call helps pay for the "
+        "put but gives up share gains above the call strike.",
+        "Compare the three positions at the same low and high settlement prices. The "
+        "difference in dollars shows both the savings on protection and the upside "
+        "surrendered.",
+    ),
+    "186_yield_changes": (
+        "What changed when the ten-year yield rose?",
+        "A move from 4.00% to 4.15% is an increase of 15 basis points. That figure measures a "
+        "change in the discount rate.",
+        "To find what a bondholder earned, you also need the purchase price, ending value and "
+        "any payments received during the holding period.",
+    ),
+    "187_curve_slope": (
+        "How much extra yield comes with the longer maturity?",
+        "If the thirty-year yield is 4.6% and the five-year yield is 4.1%, the spread is 50 "
+        "basis points.",
+        "Subtract the shorter yield on the same date. A negative result means the longer "
+        "maturity offers a lower quoted yield, even though the money is committed for longer.",
+    ),
+    "188_curve_belly": (
+        "Where would the ten-year yield sit on a straight line?",
+        "Ten years is only one fifth of the way from five to thirty years. The straight-line "
+        "estimate therefore gives four fifths of the weight to the five-year yield.",
+        "Subtract that estimate from the observed ten-year quote. A positive residual places "
+        "the middle point above the line joining the two endpoints.",
+    ),
+    "189_curve_twist": (
+        "Why did the yield curve steepen?",
+        "The spread can widen by 20 basis points if the long yield rises by 20 or if the "
+        "short yield falls by 20, with the other yield unchanged.",
+        "Read both endpoint changes before interpreting the slope. The two scenarios can have "
+        "very different effects on a portfolio of long bonds.",
+    ),
+    "190_parallel_residual": (
+        "Would one rate shock capture the whole move?",
+        "Suppose the three yields rise by 5, 10 and 15 basis points. A common increase of 10 "
+        "captures the average but misses both ends by five.",
+        "Subtract the average change from each maturity’s change. The largest absolute miss "
+        "shows how much a single parallel shift leaves out.",
+    ),
+    "191_discount_dollar": (
+        "How much would you set aside today for $100 in ten years?",
+        "At an assumed annual rate of 4%, about $67.56 grows to $100 in ten years with annual "
+        "compounding.",
+        "The lab uses the ten-year quote as a discount rate for one payment. A higher rate "
+        "lets a smaller amount today grow to the same promised sum.",
+    ),
+    "192_coupon_par": (
+        "Why might a $100 bond sell for less than $100?",
+        "A bond pays $4 each year. If investors require 5%, paying face value would leave the "
+        "coupon too small to deliver that yield.",
+        "Discount every coupon and the final repayment. A purchase below face value adds a "
+        "gain at redemption if the issuer pays as promised.",
+    ),
+    "193_duration_dv01": (
+        "How many dollars does one basis point put at risk?",
+        "A $1,000 position with modified duration of seven years loses about 70 cents when "
+        "its yield rises by 0.01 percentage points.",
+        "Multiply price by modified duration and 0.0001. The resulting DV01 gives the "
+        "approximate size of the price change for a small yield move.",
+    ),
+    "194_convexity_error": (
+        "Why does duration miss part of a large price move?",
+        "Duration follows the slope of the price curve at today’s yield. A rise of a full "
+        "percentage point takes the bond far enough along the curve for its bend to matter.",
+        "Reprice every payment at the new yield. Compare the straight-line estimate and the "
+        "estimate with convexity against that same repriced bond.",
+    ),
+    "195_bond_carry": (
+        "Can a bond lose value and still earn a positive return?",
+        "Imagine paying $105 for a bond, collecting a $4 coupon and ending the year with a "
+        "bond worth $104. The $1 decline leaves a $3 gain overall.",
+        "Divide the combined gain by the purchase price. Even with an unchanged yield, one "
+        "fewer year remains to collect above-market coupons.",
+    ),
+    "196_liability_strip": (
+        "How much would fund both promised payments today?",
+        "A $40 payment in five years and an $80 payment in ten years total $120 in future "
+        "cash. The later payment has twice as long to earn interest.",
+        "Discount each amount at its own maturity’s assumed rate. Once both values refer to "
+        "today, you can add them to estimate the required reserve.",
+    ),
+    "197_funded_status": (
+        "Can funding improve without an investment gain?",
+        "Suppose assets stay at $100 while the present value of promised payments falls from "
+        "$100 to $90. The funding ratio rises from 100% to about 111%.",
+        "Check the liability value alongside the ratio. A higher discount rate can improve "
+        "reported coverage while the cash amounts promised to beneficiaries stay fixed.",
+    ),
+    "198_surplus_dv01": (
+        "Does matching values today protect tomorrow’s surplus?",
+        "A five-year investment can match the present value of two obligations due in five "
+        "and ten years. The later obligation makes the payment schedule respond differently "
+        "to changes in yield.",
+        "Compare asset and liability DV01. A gap means even a small parallel rate move can "
+        "push the plan away from full funding.",
+    ),
+    "199_barbell_match": (
+        "How can two bonds match two funding targets?",
+        "A five-year bond and a thirty-year bond respond differently to the same small rate "
+        "move. Adjusting the split changes sensitivity while keeping the total investment "
+        "fixed.",
+        "Check that the two market values add to the liability value and their dollar "
+        "sensitivities add to the liability DV01. Both tests apply at today’s curve.",
+    ),
+    "200_key_rate_twist": (
+        "What if only the ten-year yield falls?",
+        "The hedge owns five-year and thirty-year payments. Hold both of those yields fixed "
+        "and lower the ten-year yield by half a percentage point.",
+        "The ten-year obligation becomes more expensive while the modeled hedge stays "
+        "unchanged. The resulting deficit shows the risk left after matching a parallel move.",
+    ),
+    "201_active_return": (
+        "How much more wealth did the manager create?",
+        "Suppose $100 grows to $110 under the manager and $105 under the benchmark. The "
+        "manager leads by five percentage points of return and $5 of wealth.",
+        "Divide that $5 by the benchmark’s ending $105 to get about 4.76% more wealth. The "
+        "starting balance and ending benchmark answer different questions.",
+    ),
+    "202_market_capture": (
+        "What does 80% downside capture mean?",
+        "Suppose the policy portfolio loses 2% on average during its down periods and the "
+        "manager loses 1.6%. Dividing two negative returns gives a positive capture ratio of "
+        "80%.",
+        "Read the two averages and the number of observations in each group. Here a lower "
+        "downside ratio means a smaller average loss.",
+    ),
+    "203_active_payoff": (
+        "Can a manager win often and still lag?",
+        "A manager who beats the benchmark by one point on three dates and trails by four on "
+        "the fourth has a 75% win rate. The average active return is still −0.25 percentage "
+        "points.",
+        "Add the positive and negative contributions using all dates in the denominator. Ties "
+        "add zero but still count as observations.",
+    ),
+    "204_tracking_variance": (
+        "Which holding drives tracking risk?",
+        "An equity position can stray from the benchmark on the same days that the bond "
+        "position offsets the difference. Looking at each in isolation misses that offset.",
+        "Compare each contribution’s covariance with total active return. A negative "
+        "contribution offsets some tracking variance. The contributions sum to the variance "
+        "before taking the square root.",
+    ),
+    "205_active_wealth": (
+        "Can the manager’s dollar lead grow on a tied day?",
+        "Suppose the manager starts a day with $110 and the benchmark with $100. Both earn "
+        "5%. The $10 lead grows to $10.50 even though the daily returns match.",
+        "Separate the effect of today’s return difference from growth on yesterday’s lead. "
+        "Together they explain the change in the dollar gap.",
+    ),
+    "206_allocation_effect": (
+        "How much did the extra equity weight help?",
+        "Suppose policy stocks gain 3% while policy bonds gain 1%. Moving ten percentage "
+        "points from bonds to stocks adds 0.2 percentage points of return.",
+        "Use the policy funds on both sides of the comparison. That isolates the effect of "
+        "changing weights before introducing the manager’s fund choices.",
+    ),
+    "207_selection_effect": (
+        "What did fund selection contribute at the policy weights?",
+        "Keep the account at 60% stocks and 40% bonds. Replace the stock fund and bond fund "
+        "with the manager’s choices while leaving those proportions intact.",
+        "Multiply each fund’s advantage over its policy counterpart by the policy weight. The "
+        "sum estimates what selection alone contributed that period.",
+    ),
+    "208_interaction_effect": (
+        "What happens when the manager puts more behind a winner?",
+        "Suppose the manager’s stock fund beats the policy stock fund by two percentage "
+        "points. An extra ten percentage points invested there adds another 0.2 points of "
+        "return.",
+        "This extra effect is the interaction between selection and weighting. Calculate the "
+        "bond side too, keeping the sign of the underweight.",
+    ),
+    "209_attribution_bridge": (
+        "Why do two reports give different credit to selection?",
+        "One report lists the effect of overweighting a winning fund separately. Another "
+        "includes that effect in the selection figure.",
+        "Move the interaction amount into selection and add the effects again. The reported "
+        "breakdown changes while the total advantage over policy stays the same.",
+    ),
+    "210_linked_attribution": (
+        "What became of an early lead by the reporting date?",
+        "An extra dollar earned in January can grow or shrink before year-end. Adding daily "
+        "percentage point differences ignores that later growth and the capital available on "
+        "each date.",
+        "Weight each effect by the manager’s starting wealth for that day and subsequent "
+        "benchmark growth. Sum the linked effects to reconcile the ending wealth gap.",
+    ),
+    "211_draw_timing": (
+        "What does paying one dollar earlier cost?",
+        "Start with $100 and earn 10%. Paying $1 first leaves $99 to grow to $108.90. Paying "
+        "after the gain leaves $109.",
+        "The ten-cent difference is the return on the dollar withdrawn early. A losing period "
+        "reverses the advantage because the early payment escapes that loss.",
+    ),
+    "212_sequence_risk": (
+        "Why does a retiree care which return comes first?",
+        "A withdrawal after a steep decline removes money before it can participate in a "
+        "recovery. Reversing the same returns can leave more capital available when gains "
+        "arrive.",
+        "Compare the balances after each payment in the two paths. Without withdrawals, "
+        "multiplying the same growth factors in reverse order gives identical ending wealth.",
+    ),
+    "213_variable_spending": (
+        "Who bears the risk when spending adjusts?",
+        "A fixed $1 request buys the same nominal amount while funds last. A draw of 1% of "
+        "opening wealth falls to 80 cents when the account starts at $80.",
+        "Compare payments as well as ending assets. A rule can leave more money invested by "
+        "asking the beneficiary to accept a lower income.",
+    ),
+    "214_cash_runway": (
+        "When does the reserve force the first stock sale?",
+        "A $10 cash reserve can cover ten $1 payments if cash earns nothing and no other "
+        "withdrawals occur. The tenth check uses the final dollar of cash.",
+        "Look for the first positive amount of equity sold. An empty reserve at the end of a "
+        "period can still mean the entire payment came from cash.",
+    ),
+    "215_spending_guardrail": (
+        "Which balance sets today’s spending limit?",
+        "An account opens at $91 and falls to $88 before payment. Under the opening-balance "
+        "rule, the full $1 was already authorized when the day began.",
+        "Compare the authorized amount with what the closing balance can fund. Any shortfall "
+        "remains unpaid because the account cannot borrow.",
+    ),
+    "216_reserve_first": (
+        "How much of the grant fund is free to invest?",
+        "A fund with $100 owes $40 in five years. Buying a matching payment today reserves "
+        "the amount needed for that promise at the modeled yield.",
+        "Subtract the purchase cost from available assets. Only the remainder can pursue the "
+        "ten-year goal without relying on the first reserve.",
+    ),
+    "217_funding_hurdle": (
+        "What growth rate does the second promise require?",
+        "Suppose the first reserve leaves $60 to fund $80 in ten years. The remaining assets "
+        "need to grow by one third overall, or about 2.92% a year compounded.",
+        "Compare the required rate with the ten-year yield proxy. A gap tells you how much "
+        "extra growth the plan requires. It says little about the likelihood of earning it.",
+    ),
+    "218_surplus_bridge": (
+        "Did investments improve the surplus or did obligations get cheaper?",
+        "Suppose assets rise by $4 while the value of promised payments rises by $6. The "
+        "portfolio gained money, yet the surplus fell by $2.",
+        "Subtract the change in liabilities from the change in assets. This comparison "
+        "revalues fixed horizons at each date, so the payment dates move forward with the "
+        "valuation.",
+    ),
+    "219_funding_buffer": (
+        "How much cash restores the funding cushion?",
+        "With obligations worth $100 and assets of $104, the fund covers its promises but "
+        "falls $6 short of a 110% target.",
+        "Calculate each date’s hypothetical contribution from the original investment path. "
+        "Earlier estimates never enter the account, so adding them can count the same "
+        "shortfall repeatedly.",
+    ),
+    "220_committee_stress": (
+        "What happens when assets fall and obligations rise together?",
+        "A stock selloff cuts asset value. A bond rally offsets some of the loss, while lower "
+        "discount rates raise the present cost of future payments.",
+        "Reprice both sides under the same scenario. The cash call covers any remaining gap "
+        "to full funding under those assumptions, without assigning the scenario a "
+        "probability.",
+    ),
+    "221_ticker_news": (
+        "What did the news feed actually tell you?",
+        "A story returned for Microsoft may discuss several companies. A ticker tag shows an "
+        "explicit association, while a missing list leaves the association uncertain.",
+        "Read the publisher, headline and tags together. Keep publication time separate from "
+        "the later moment when your program retrieved the story.",
+    ),
+    "222_search_sentiment": (
+        "Can a positive word give the wrong impression?",
+        "“Profit failed to rise” gets a positive score here. The rule recognizes “profit” but "
+        "misses what “failed to rise” does to its meaning.",
+        "Compare that with “Earnings did not beat estimates.” The rule spots “not” before "
+        "“beat” and leaves the score blank. Check the wording before drawing conclusions from "
+        "either label.",
+    ),
+    "223_news_snapshot": (
+        "How many headlines shaped the average?",
+        "Imagine three distinct eligible headlines. One scores +1, one scores −1 and one "
+        "cannot be classified. The average is zero across two scored titles, with coverage of "
+        "about 67%.",
+        "Check timestamps and ticker tags before removing duplicate titles. Report the scored "
+        "count beside the average so readers can distinguish opposing views from missing "
+        "evidence.",
     ),
 }

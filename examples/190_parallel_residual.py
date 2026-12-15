@@ -10,7 +10,9 @@ Equal maturity weights are descriptive, not a portfolio hedge or an estimated pr
 
 Theory
 ------
-Subtracting the mean leaves deviations that sum to zero by construction. A zero sum is a reconciliation, not evidence that the individual residuals are small. The largest absolute residual is the largest single-tenor miss.
+**Measure the error at each maturity.** Use the mean yield change as the common shift.
+Subtract it from each actual change and find the largest absolute difference. The signed
+differences always sum to zero, even when the common shift misses individual maturities badly.
 
 For moves of 0, 0 and +30 bp, a +10 bp parallel move leaves deviations of −10, −10 and +20 bp. A portfolio concentrated at thirty years sees the largest miss.
 """

@@ -11,10 +11,9 @@ This is a full-window illustration with a positive definite symmetric covariance
 
 Theory
 ------
-Suppose you want four holdings to account for equal portions of the portfolio's swings. Putting a
-quarter of the cash in each won't generally do it: one might swing twice as much, or two might move
-almost in lockstep. A risk budget is a target share of total portfolio risk, not a spending
-allowance or a maximum loss.
+**Set the risk shares before solving for dollar amounts.** With four equal targets, each
+holding should contribute 25% of total portfolio variance. The capital required depends on how
+volatile each holding is and how it moves with the other three.
 
 For holding i, the risk share is \(\frac{w_i(\Sigma w)_i}{w^{\mathsf T}\Sigma w}\): its weight times
 its covariance with the whole mix, divided by portfolio variance. The solver finds positive position
@@ -32,7 +31,9 @@ variance and correlation 0.5 between every pair. It isolates the ordered bisecti
 used by PyPortfolioOpt, rather than asking a clustering library to break the tie. An
 equal-weight pair has variance \(\tfrac34\), versus 1 for a singleton. Allocate \(\tfrac37\) to the
 singleton and \(\tfrac47\) to the pair by inverse block variance; split that pair evenly.
-Switch the singleton from A to C. Both portfolios have variance \(\frac{33}{49}\), but trading
+Switch the singleton from A to C.
+
+Both portfolios have variance \(\frac{33}{49}\), but trading
 from one target to the other would turn over \(\tfrac17\) (14.29%) of NAV one way, measured as
 half the sum of absolute weight changes with no intervening price moves. Risk shares
 are \(\tfrac5{11}\) for the singleton and \(\tfrac3{11}\) each for the paired names, not equal thirds.
@@ -42,7 +43,9 @@ control, and the case does not predict which tied order a specific library will 
 The separate synthetic cap case gives A and B volatilities of 10% and 30%, with
 correlation 0.25. For two assets the cross term is the same in both risk
 contributions and cancels when they are set equal. Equal contributions therefore
-require \(w_A\sigma_A=w_B\sigma_B\), giving 75% in A and 25% in B. With both
+require \(w_A\sigma_A=w_B\sigma_B\), giving 75% in A and 25% in B.
+
+With both
 weights capped at 60%, A can hold only 40% to 60%, so exact equal-risk budgeting
 is infeasible. At the nearest feasible A weight of 60%, the achieved risk shares
 are 25% and 75%, not 50% each. Recalculate risk from implemented capital weights

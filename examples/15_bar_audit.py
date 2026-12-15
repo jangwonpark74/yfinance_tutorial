@@ -12,16 +12,19 @@ By default the audit checks only dates in the response. Use an independent sessi
 
 Theory
 ------
-A bar can pass a sanity check and still report the wrong price. A close above the high is
-impossible, and two rows for one session could count its volume twice. But if every price were
-accidentally doubled, their order would still look right. A flag tells you what to investigate, not
-how to fix it. Keep the suspect row visible and check another record. A blank stays unknown whether
-the software labels it NaN or pd.NA.
+**Test what the bar can tell you.** A close above the high violates the definition of a daily
+bar. Two rows for one session can double its volume. Yet doubling every price would preserve
+their order and pass a range check.
+
+Keep flagged rows visible for comparison with another source. Treat both NaN and pd.NA as
+missing values.
 
 To calculate a price move, require one dated bar whose open, high, low and close are all positive
 and consistent. A volume-only problem still fails the row audit but does not withhold a price move.
 This SPY feed measures volume in whole shares: 100.5 is flagged, not rounded, while a reported zero
-passes the volume check. Other feeds may report different units. Mark a quarantined date as missing
+passes the volume check.
+
+Other feeds may report different units. Mark a quarantined date as missing
 on the observed date grid instead of dropping it and computing a multi-observation move. This grid
 does not detect an exchange session wholly absent from the tape.
 
@@ -29,7 +32,9 @@ Run python examples/15_bar_audit.py --calendar-case. The fictional tape
 has a Monday close of 100, a Wednesday close of 110 and a Thursday close
 of 112. On the observed grid, Wednesday shows 10%, a move across two
 scheduled sessions. Supply the independently declared Monday–Thursday grid
-and the missing Tuesday is visible. The audit withholds Tuesday and
+and the missing Tuesday is visible.
+
+The audit withholds Tuesday and
 Wednesday moves; it still reports Thursday’s move of about 1.82%. It
 does not insert a price or assume Tuesday was a holiday. The supplied
 calendar must already cover the relevant exchange and instrument.

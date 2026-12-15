@@ -11,10 +11,10 @@ Recent regimes can reverse; weighting recent labels more heavily sacrifices effe
 
 Theory
 ------
-How quickly should old evidence fade? At each fit the newest known outcome carries full weight. One
-126-observation half-life back, an outcome counts half as much; another half-life back it counts a
-quarter as much. There's no cliff at which a past day suddenly stops counting. Use the same weights
-to measure the usual scale of the inputs and to fit the return forecast.
+**Apply the same decay to scaling and fitting.** Give the newest eligible observation full
+weight. An observation 126 sessions older receives half that weight, and one 252 sessions
+older receives a quarter. Use these weights both to standardize the inputs and to fit the
+return model.
 
 Do not confuse fading memory with a daily refit. The half-life says how to weigh observations when
 fitting; the separate 63-session schedule says when the model actually learns new weights.

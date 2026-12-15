@@ -11,10 +11,9 @@ ETF proxies overlap and are not independent economic risk factors. The intercept
 
 Theory
 ------
-Which market moves help account for QQQ's average daily return? Fit the historical returns against
-the three ETF proxies. A factor's contribution to the average is its fitted slope (QQQ's sensitivity
-to that factor with the others held fixed) times the factor's average return. A factor can explain
-large daily swings but contribute little to the average if it ended up and down about equally.
+**Translate a slope into a contribution.** Fit QQQ returns against the three ETF proxies.
+Multiply each fitted slope by that proxy’s average return. A factor can explain wide swings
+yet contribute little to the mean if gains and losses largely cancel.
 
 With an intercept, least squares makes the fitted errors average to zero on the data used to fit it.
 That is why the pieces add back: \(\bar r=\alpha+\sum_j\beta_j\bar f_j\). The intercept is what
@@ -24,7 +23,9 @@ expect next year.
 The alternate basis replaces SPY with SPY minus TLT and keeps TLT and GLD. This
 invertible change spans exactly the same return patterns, so fitted returns and
 their mean are unchanged, up to numerical rounding. The SPY slope now multiplies
-the spread; the TLT slope absorbs that same SPY slope. Individual contributions
+the spread; the TLT slope absorbs that same SPY slope.
+
+Individual contributions
 can move even when fit quality is identical. This is an accounting identity, not
 an investable spread or a way to identify economic shocks. An exactly duplicated
 proxy still makes individual coefficients nonunique and is rejected.

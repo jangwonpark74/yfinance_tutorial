@@ -11,6 +11,98 @@ sys.path.insert(0, str(ROOT))
 
 
 class SiteBuilder(unittest.TestCase):
+    def test_result_trace_reconciles_before_rounding_and_skips_missing_rows(self):
+        from types import SimpleNamespace
+
+        import pandas as pd
+
+        from build_site import result_trace
+
+        rows = pd.DataFrame(
+            {"High": [None, 3.0004], "Low": [1, 2.9996], "Range USD": [None, 0.0008]}
+        )
+        lab = SimpleNamespace(number=1, path=Path("01_first_bars.py"), result=rows)
+        trace = result_trace(lab, 2)
+        self.assertIn("Row 2", trace)
+        self.assertIn("3.0004", trace)
+        self.assertIn("2.9996", trace)
+        self.assertIn("No reported value", result_trace(lab, 1))
+        rows.loc[1, "Range USD"] = 1.0
+        with self.assertRaisesRegex(ValueError, "Range USD"):
+            result_trace(lab, 2)
+
+    def test_result_position_ignores_pivot_axis_and_preserves_integer_counts(self):
+        from types import SimpleNamespace
+
+        import pandas as pd
+
+        from build_site import result_trace, table
+
+        rows = pd.DataFrame({"Correlation": [0.2], "Pairs": [10200]}).rename_axis(
+            columns="Measure"
+        )
+        lab = SimpleNamespace(
+            number=59, path=Path("59_serial_dependence.py"), result=rows
+        )
+        self.assertIn("<strong>10200</strong>", result_trace(lab, 1))
+        self.assertIn("<td>10200</td>", table(rows, "Result"))
+        self.assertEqual(table(rows, "Result").count("<th>"), 2)
+
+    def test_reader_tools_cover_both_editions_without_losing_term_context(self):
+        import build_site as site
+        from curriculum import STAGES
+        from student_edition import build
+
+        course = site.load_course()
+        for home in (site.home(course), build.start_page(course)):
+            self.assertEqual(home.count('class="chapter-flow"'), len(STAGES))
+            self.assertIn('id="glossary"', home)
+            for lab in course:
+                self.assertIn(f'href="{lab.url}#terminology"', home)
+        for lab in course:
+            trace = site.calculation_path(lab)
+            self.assertIn(escape(site.CHECKS[lab.path.stem][0]), trace)
+            self.assertIn('href="#calculation-source"', trace)
+
+    def test_topic_briefs_and_reading_position_follow_the_guided_route(self):
+        from build_site import topic_position
+        from curriculum import TRACKS
+        from reading_notes import TOPIC_BRIEFS
+
+        self.assertEqual(set(TOPIC_BRIEFS), set(TRACKS))
+        self.assertEqual(topic_position(80), "Step 1 of 2")
+        self.assertEqual(topic_position(81), "Optional comparison")
+        self.assertEqual(topic_position(82), "Step 2 of 2")
+        self.assertEqual(topic_position(96), "Step 1 of 3")
+
+    def test_cover_pairs_one_saved_bar_with_chapter_links(self):
+        import json
+
+        from curriculum import STAGES
+
+        home = (ROOT / "index.html").read_text()
+        self.assertEqual(home.count('class="feature"'), 1)
+        toc = home.split('id="chapter-list"')[1].split("</ol>")[0]
+        self.assertEqual(
+            re.findall(r'href="#stage-([^"]+)"', toc), [s.slug for s in STAGES]
+        )
+        pages = [start for stage in STAGES for start in stage.tracks]
+        self.assertEqual(
+            re.findall(r'rel="next" href="#track-(\d+)"', home),
+            [f"{start:02d}" for start in pages[1:]],
+        )
+        self.assertEqual(
+            re.findall(r'rel="prev" href="#track-(\d+)"', home),
+            [f"{start:02d}" for start in pages[:-1]],
+        )
+        feature = home.split('class="feature"')[1].split("</article>")[0]
+        self.assertIn('href="lessons/01_first_bars.html"', feature)
+        sample = json.loads((ROOT / "samples/01_first_bars.json").read_text())
+        row = dict(zip(sample["columns"], sample["rows"][0], strict=True))
+        for field in ("Open", "High", "Low", "Close"):
+            self.assertIn(f"{field}  ${row[field]:.2f}", feature)
+        self.assertIn(f"Range ${row['High'] - row['Low']:.2f}", feature)
+
     def test_published_theory_matches_each_numbered_example(self):
         import ast
 
@@ -21,6 +113,7 @@ class SiteBuilder(unittest.TestCase):
             doc = ast.get_docstring(ast.parse(path.read_text())) or ""
             theory = doc.partition("\n\nTheory\n------\n")[2].strip()
             self.assertTrue(theory, f"{path.name}: missing Theory section")
+            self.assertRegex(theory, r"^\*\*[^*]+\*\*\s", path.name)
             self.assertNotIn(theory, seen, f"{path.name}: reused theory")
             seen.add(theory)
             page = (ROOT / "lessons" / f"{path.stem}.html").read_text()
@@ -250,6 +343,8 @@ class SiteBuilder(unittest.TestCase):
             set(FINANCIAL_MEANING), {lesson.path.stem for lesson in course}
         )
         self.assertEqual(len(set(FINANCIAL_MEANING.values())), len(course))
+        questions = [entry[0] for entry in FINANCIAL_MEANING.values()]
+        self.assertEqual(len(set(questions)), len(course))
         for lesson in course:
             with self.subTest(lesson=lesson.path.stem):
                 page = build_site.lesson_page(lesson, course)
@@ -262,6 +357,15 @@ class SiteBuilder(unittest.TestCase):
                     "</section>", 1
                 )[0]
                 self.assertIn("Financial meaning", meaning)
+                question = FINANCIAL_MEANING[lesson.path.stem][0]
+                self.assertTrue(question.endswith("?"))
+                self.assertIn(
+                    f'<h2 id="financial-meaning-title">{escape(question)}</h2>', meaning
+                )
+                self.assertIn("<summary>Check your reasoning</summary>", meaning)
+                if lesson.number == 16:
+                    self.assertIn("median", build_site.OPENINGS[lesson.path.stem])
+                    self.assertIn("median", meaning)
                 for paragraph in FINANCIAL_MEANING[lesson.path.stem]:
                     self.assertTrue(paragraph.strip())
                     self.assertIn(escape(paragraph), meaning)
@@ -308,7 +412,9 @@ class SiteBuilder(unittest.TestCase):
 
         course = build_site.load_course()
         first = course[0]
-        first.result.loc[first.result.index[0], "Range USD"] = 12.345
+        row = first.result.index[0]
+        first.result.loc[row, "High"] = first.result.loc[row, "Low"] + 12.345
+        first.result.loc[row, "Range USD"] = 12.345
         page = build_site.lesson_page(first, course)
         reading = page.split("Follow one result row", 1)[1].split("</section>", 1)[0]
         self.assertIn("12.345", reading)
@@ -379,16 +485,16 @@ class SiteBuilder(unittest.TestCase):
         assert markers is not None, "Missing signal markers"
         self.assertEqual(len(markers.findall(".//{*}use")), 1)
         self.assertIn("Benchmark USD", visual.split("</figure>", 1)[1])
+        self.assertIn("Requested", visual.split("</figure>")[2])
+        self.assertIn("Shares", visual.split("</figure>")[2])
         ticket = guide.trading_ticket(lab)
         self.assertIn('id="crossover-tickets"', ticket)
         self.assertIn(bars.Date.iloc[31], ticket)
         self.assertIn(bars.Date.iloc[32], ticket)
         self.assertIn("No order filled", ticket)
 
-    def test_missing_and_zero_are_distinct_in_the_embedded_scorecard_chart(self):
-        import base64
+    def test_scorecard_uses_signed_bars_and_distinguishes_missing_from_zero(self):
         from types import SimpleNamespace
-        from xml.etree import ElementTree
 
         import pandas as pd
 
@@ -399,20 +505,29 @@ class SiteBuilder(unittest.TestCase):
             {"Ticker": ["SPY", "QQQ"], "Excess vs SPY pp": [0.0, None]}
         )
 
-        def labels():
-            page = lesson_visual(
-                SimpleNamespace(number=new_id(50), result=frame),
-                VIEWS[new_id(50)],
-                table,
-            )
-            image = re.search(r'data:image/svg\+xml;base64,([^" ]+)', page)
-            assert image is not None, "Expected an embedded SVG chart"
-            svg = ElementTree.fromstring(base64.b64decode(image.group(1)))
-            return [node.text for node in svg.findall(".//{*}text")]
+        lab = SimpleNamespace(number=new_id(50), result=frame)
+        chart = lesson_visual(lab, VIEWS[lab.number], table).split("<details>")[0]
+        self.assertEqual(chart.count('class="bar-zero"'), 1)
+        self.assertEqual(chart.count("n/a"), 1)
+        frame["Excess vs SPY pp"] = [-3.0, 1.0]
+        chart = lesson_visual(lab, VIEWS[lab.number], table).split("<details>")[0]
+        self.assertIn("--origin:75.000%", chart)
+        self.assertIn("width:25.000%", chart)
+        self.assertNotIn("n/a", chart)
 
-        self.assertEqual(labels().count("n/a"), 1)
-        frame.loc[1, "Excess vs SPY pp"] = 0.0
-        self.assertNotIn("n/a", labels())
+    def test_rebalance_detail_excludes_only_the_initial_purchase(self):
+        from types import SimpleNamespace
+
+        import pandas as pd
+
+        from lesson_visuals import SECOND_VIEWS, visual_data
+
+        spec = SECOND_VIEWS[126]
+        trades = pd.DataFrame(
+            {"Date": ["a", "b", "c"], **{f: [100, 0, 2] for f in spec.fields}}
+        )
+        detail = visual_data(SimpleNamespace(result=trades), spec)
+        pd.testing.assert_frame_equal(detail, trades.iloc[1:])
 
     def test_output_preview_scales_signed_bars_from_zero_and_leaves_missing_values_blank(
         self,

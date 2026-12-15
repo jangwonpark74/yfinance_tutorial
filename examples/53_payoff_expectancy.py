@@ -11,11 +11,9 @@ These are contributions per observed day, not average gains conditional on a win
 
 Theory
 ------
-How can a rule win on three days out of four and still lose on average? Imagine three gains of 10
-basis points and one loss of 50 (one basis point is 0.01%). Across all four days, wins contributed
-+7.5 basis points per day and losses contributed −12.5. The average was −5. To estimate a payoff per
-opportunity, weight the average win and average loss by how often each occurred. Flat days
-contribute nothing to the total but still belong in the count.
+**Weight each outcome by its frequency.** Three gains of 10 basis points and one loss of 50
+contribute +7.5 and −12.5 basis points per day across four days. Their sum is −5 basis points
+per day. Include flat days in the denominator. One basis point equals 0.01 percentage points.
 
 Let W be the average gain on winning days and L the positive magnitude of the average
 loss on losing days. If p is the win fraction among nonflat days, their average
@@ -27,7 +25,9 @@ description of sample payoffs, not a forecast or a break-even estimate after cos
 The optional fee case has ten opportunities, four completed trades and six idle
 observations. Gross trade outcomes are +12, +12, −10 and 0 basis points on equal notional.
 A 4 bp round-trip fee applies to every completed trade, including the flat one, but
-not to idle capital. The aggregate changes from +14 to −2 bp, or from +1.4 to −0.2 bp
+not to idle capital.
+
+The aggregate changes from +14 to −2 bp, or from +1.4 to −0.2 bp
 per opportunity. The gross nonflat hit rate is two out of three; after costs it is two
 out of four. A 3.5 bp fee per completed trade would exactly exhaust gross expectancy in
 this sample. These are fixed-notional arithmetic contributions, not compounded account returns.

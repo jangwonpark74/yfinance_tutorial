@@ -11,10 +11,9 @@ Exports all completed events retained by the spacing rule, or a counts-only row 
 
 Theory
 ------
-First decide what counts as a selloff without looking ahead. A weak day relative to recent history
-isn't necessarily a loss: if the earlier 10th percentile was +1%, a +0.5% day is below it but the
-investor still made money. This lab requires an actual negative return that is also strictly below
-the earlier cutoff.
+**Require both a loss and an unusually weak return.** Suppose the earlier 10th percentile was
++1%. A +0.5% day falls below that cutoff while still making money. The event rule requires a
+return strictly below both zero and the cutoff estimated from earlier observations.
 
 Start measuring the outcome at the close of the session after the selloff, not at the close that
 triggered the signal. That leaves out both the drop that selected the event and any bounce before
@@ -31,7 +30,9 @@ the number of dated rows must reconcile to the retained count, not to the size o
 In the offline completion case, a flat tape produces no trigger. A separate tape
 ends on a drop from 100 to 90: one trigger, no exit, and no reported forward
 return. Extend that same tape with six observed closes. The first is 99, which is
-the delayed entry mark; the exit is 103.95, leaving a 5% outcome. The preceding
+the delayed entry mark; the exit is 103.95, leaving a 5% outcome.
+
+The preceding
 bounce from 90 to 99 is not earned. A counts-only row leaves dates and returns
 blank; it is not an event with zero return. These are changes to the observation
 cutoff of a fictional tape, not a claim that incomplete outcomes resolve favorably.

@@ -12,11 +12,12 @@ FCF definitions vary. A mismatch is a reason to inspect the statement; do not si
 
 Theory
 ------
-How much operating cash remains after spending on long-lived assets? Suppose operations bring in $12
-billion and the capital spending line already shows a $5 billion outflow as −$5 billion. Add the
-signed amounts: $7 billion remains. Subtracting the negative number would turn spending into income.
-Compare the $7 billion with reported free cash flow (FCF). Matching totals confirm this arithmetic,
-not that the whole amount is free to pay shareholders after debt repayments or acquisitions.
+**Read the sign on capital spending.** If operations generate $12 billion and the statement
+records capital spending as −$5 billion, add the two entries to get $7 billion of free cash
+flow. Subtracting the negative amount would turn an outflow into an inflow.
+
+Compare the result with reported free cash flow. Debt payments and acquisitions can still
+reduce the amount available to shareholders.
 
 The sign audit is separate from the residual: a positive capex line merits a convention review even
 if reported FCF matches the arithmetic. Do not flip the sign silently. Capex burden, the outflow

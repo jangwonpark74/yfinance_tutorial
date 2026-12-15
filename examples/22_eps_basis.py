@@ -12,10 +12,10 @@ These are changing analyst estimates, not reported earnings. Missing coverage is
 
 Theory
 ------
-Imagine two estimates of the same company's profit for the same quarter. One uses standard
-accounting rules (GAAP); the other adjusts earnings to remove items considered unusual. If
-normalized earnings per share are $1.20 and GAAP earnings per share are $1.00, the difference is
-$0.20 per share. It is not a change in sales margin.
+**Compare two definitions of quarterly profit.** For one fiscal quarter, compare earnings
+under standard accounting rules (GAAP) with earnings adjusted for selected items. Subtract
+$1.00 of GAAP earnings per share from $1.20 of normalized earnings per share. The adjustment
+is $0.20 per share.
 
 Match the company, period and currency first. The gap alone cannot tell you which expense was
 removed or whether it will recur. For that you need the earnings reconciliation, and it matters

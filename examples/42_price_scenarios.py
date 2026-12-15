@@ -12,17 +12,18 @@ The multiples are teaching assumptions, not analyst targets. The cases have no a
 
 Theory
 ------
-A scenario price answers a conditional question: if the company earned this much per share, and
-investors paid this much for each earnings dollar, what would a share cost? At a $100 market price
-and an assumed multiple of 25, it takes $4 of earnings per share to justify that price. At $5 the
-same multiple gives $125, a 25% price gain before dividends. The bull case changes both assumptions
-together. It tells you what combination would produce that outcome, not how likely the outcome is.
+**Price each set of assumptions.** Multiply forecast earnings per share by the assumed
+multiple. At 25 times earnings, $4 supports a $100 price and $5 supports $125. The latter
+implies a 25% price gain from $100 before dividends. The optimistic scenario changes both
+earnings and the multiple.
 
 Use the base EPS and 25× as references. The EPS effect changes only EPS, the multiple
 effect changes only P/E, and the interaction is the change in EPS times the change in
 P/E. For a 4 USD base EPS, moving to 5 USD and 30× lifts scenario value from 100
 to 150 USD: 25 USD from earnings, 20 USD from the multiple and 5 USD from the
-interaction. The terms are measured against the base scenario, not the market close.
+interaction.
+
+The terms are measured against the base scenario, not the market close.
 Without usable base earnings there is no bridge; valid joint scenario prices can
 still be reported independently.
 
@@ -30,7 +31,9 @@ Check the ordering before naming the cases. Among usable positive estimates,
 the reported low, average and high must be in ascending order; equal values
 are allowed. For instance, a field labeled low containing $10 and a field
 labeled high containing $2 would give a $200 “bear” value and a $60 “bull”
-value under the assumed multiples. Reject that inconsistent input rather
+value under the assumed multiples.
+
+Reject that inconsistent input rather
 than sorting or relabeling the source fields. An unavailable estimate stays
 blank in the calculations; it does not invalidate the other cases or excuse
 reversed endpoints. A status flag is not a dollar amount. If the close is a
@@ -48,7 +51,9 @@ fictional valuation. EPS is either 4 or 6 USD with equal probability, and
 the multiple is either 20 or 30, also with equal probability. Pair low
 with low and high with high to get a weighted mean price of 130 USD;
 pair them oppositely to get 120 USD; make all four pairs equally likely
-to get 125 USD. The average EPS and multiple never change. If \(E\) is
+to get 125 USD.
+
+The average EPS and multiple never change. If \(E\) is
 EPS and \(M\) the multiple, \(\mathbb{E}[EM]=\mathbb{E}[E]\mathbb{E}[M]+\operatorname{Cov}(E,M)\).
 The product of the means is 125 USD in every row, and the covariance
 adds 5 USD, subtracts 5 USD, or adds nothing, respectively.

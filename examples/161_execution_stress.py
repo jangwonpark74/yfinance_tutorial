@@ -11,10 +11,10 @@ The stress test holds the signal fixed, not the number of shares. Neither cost l
 
 Theory
 ------
-What if exactly the same trading instructions faced higher fees? Give two accounts the same averaged
-forecasts, the same base-fee entry decision and the same requested fraction of cash. Charge one 5
-basis points per side and the other 15. This asks how the existing rule survives more expensive
-trading, not which rule you would have chosen had you designed it for the higher fee.
+**Hold the instructions fixed while changing fees.** Give both accounts the same averaged
+forecasts, entry decisions and requested fractions of cash. Charge one account five basis
+points per side and the other 15. This tests the existing rule under higher costs without
+selecting a new rule to suit them.
 
 The instructions match, but the share counts needn't. A larger fee can put the next whole share out
 of reach today. The resulting cash balance also changes what the account can buy tomorrow. Tripling
@@ -30,7 +30,9 @@ session's loss by $1.2985.
 To reconcile the dollars, use base shares \(q_b\), intermediate shares
 \(q_*\) (stressed fee but base starting cash), and actual stressed shares
 \(q_s\). With open \(O\), close \(C\) and decimal fees per side \(f_b,f_s\),
-let \(v_s=C-O-f_s(O+C)\) be stressed net P/L per share. The daily
+let \(v_s=C-O-f_s(O+C)\) be stressed net P/L per share.
+
+The daily
 stress-minus-base P/L is
 \[
 -q_b(f_s-f_b)(O+C) + (q_*-q_b)v_s + (q_s-q_*)v_s.
@@ -52,6 +54,7 @@ from the course root. Model one full fill with $1 million average daily dollar v
 2% daily volatility, a coefficient of 0.5, 20 bp gross edge and a 5 bp linear charge.
 For notional Q, charge a modeled impact rate of \(0.5\times2\%\times\sqrt{\frac{Q}{1{,}000{,}000\ \mathrm{USD}}}\).
 Q divided by daily volume is a size-to-ADV proxy, not realized intraday participation.
+
 The $10,000 order nets +$5 and the $40,000 order nets −$20. Quadrupling size doubles the
 impact rate but multiplies dollar impact by eight. Break-even is $22,500, where impact
 uses the 15 bp left after the linear charge. This prespecified shape and coefficient
@@ -61,7 +64,9 @@ model, spread, opportunity cost or proof of a tradable capacity limit.
 **Execution-price audit.** Run `--slippage-audit` to separate worse execution
 prices from higher fees. Keep forecasts, requested cash fractions, and the
 5 bp fee per side fixed. For each assumed adverse rate \(s\), stress the
-buy mark to \(O(1+s)\) and the sell mark to \(C(1-s)\). For positive
+buy mark to \(O(1+s)\) and the sell mark to \(C(1-s)\).
+
+For positive
 stress, round the buy up and the sale down to a cent. Leave the submitted
 limit unchanged; if the stressed buy exceeds it, there is no fill. Each
 account funds its own next order. Apply the same scenario to daily entry.

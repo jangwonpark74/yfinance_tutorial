@@ -11,12 +11,10 @@ Momentum on closing prices includes overnight moves, but this ledger earns only 
 
 Theory
 ------
-Are two positive momentum readings two pieces of independent evidence? Not here. The past 63
-sessions include all of the past 21. The longer growth factor equals the growth factor over the
-earlier 42 sessions times the factor over the latest 21. A strong recent rally can lift both
-readings above zero even if prices fell during the earlier stretch. The rule requires two positive
-endpoint returns, not 63 days of uninterrupted gains. Neither past gain can be earned by the order
-placed for the next open.
+**Separate the two parts of the longer return.** Multiply the growth factor for the earlier 42
+sessions by the factor for the latest 21 to recover the 63-session factor. A strong recent
+rally can leave both measured returns positive despite losses in the first 42 sessions. The
+order comes after those gains.
 
 Writing \(R_{42,\mathrm{early}}\) for the adjusted return from session
 \(t-63\) to \(t-21\), and \(R_{21}\) for the return from \(t-21\) to \(t\),
@@ -25,7 +23,9 @@ the endpoint identity is
 1+R_{63}=(1+R_{42,\mathrm{early}})(1+R_{21}).
 \]
 A 10% earlier loss and a 20% recent gain compound to +8%, so the
-overlapping rule approves even though the earlier segment fell. A 20%
+overlapping rule approves even though the earlier segment fell.
+
+A 20%
 earlier loss and a 20% recent gain leave −4%, so the same recent gain
 does not pass. A move from 100 to 80 then back to 100 leaves the long
 horizon exactly flat, which is also not an entry. Read the earlier

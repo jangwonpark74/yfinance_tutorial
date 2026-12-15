@@ -10,7 +10,9 @@ There are no replenishments, fees or settlement delays. The cash balance is not 
 
 Theory
 ------
-A dedicated reserve funds checks without depending on the current equity price. It does not create wealth: reserving one dollar reduces equity exposure by one dollar. Separate the cash spent from securities sold to see when the reserve stops insulating the account.
+**Separate cash payments from share sales.** Every dollar reserved in cash reduces the initial
+equity investment by a dollar. Use cash first for each check. Record only the unpaid remainder
+as the amount that requires selling shares.
 
 A $10 reserve facing $1 per interval funds ten full checks. On the eleventh interval the reserve is zero; paying the next dollar requires a sale or an outside contribution.
 """

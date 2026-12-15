@@ -11,11 +11,10 @@ This is a descriptive non-overlapping variance ratio, not a heteroskedasticity-r
 
 Theory
 ------
-A week's return depends on whether daily moves reinforce or offset each other. Five daily log
-returns add exactly. If each has the same variance and the days are uncorrelated, the variance of
-their sum is five times daily variance. The variance ratio compares the measured five-session
-variance with that benchmark. Moves that persist tend to raise it; moves that reverse tend to lower
-it, because cross-day relationships also enter the variance of the sum.
+**Compare observed variance with a five-day benchmark.** Five daily log returns add exactly.
+If daily variance is stable and the returns are uncorrelated, their sum has five times the
+daily variance. Divide the observed five-session variance by that benchmark. Persistent moves
+tend to lift the ratio and reversals tend to lower it.
 
 Using nonoverlapping weeks avoids counting the same day twice, but leaves fewer weeks to measure. A
 ratio different from one is an observation, not a test proving that returns are predictable.
@@ -35,6 +34,7 @@ months the standard deviation of the 12-month sum is 6.93%. With a 75% chance of
 in the same state, correlation at lag k is \(0.5^k\), and the standard deviation of
 the sum rises to 11.31%. Aggregate variance is monthly variance times
 \(12+2\sum_{k=1}^{11}(12-k)\rho_k\).
+
 The conventional square-root-of-12 scaling assigns both a Sharpe of 1.73, although the
 persistent strategy's 12-month ratio is only 1.06. An independent strategy with monthly
 Sharpe of 0.40 scores 1.39 over 12 months, reversing the shortcut's ranking.

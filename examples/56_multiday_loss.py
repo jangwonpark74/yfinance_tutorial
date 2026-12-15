@@ -11,10 +11,9 @@ Adjacent five-day windows overlap. Do not count them as independent stress event
 
 Theory
 ------
-If you held for five sessions, what loss would you actually have lived through? Compare the price at
-the end of each five-session stretch with its starting price. A plunge followed by a rebound can
-lose less over the full stretch than five small declines. Neither five times the worst daily loss
-nor the worst daily loss times \(\sqrt5\) answers that question.
+**Use the actual five-session path.** Divide the ending price by the starting price five
+sessions earlier and subtract one. A plunge followed by a rebound can cost less than five
+small declines. Scaling the worst daily loss by five or by \(\sqrt5\) misses that sequence.
 
 Move the starting date by just one session and four daily moves stay in the window. Several terrible
 five-session results can all trace back to one selloff. Use the two endpoint dates in the output to
@@ -23,7 +22,9 @@ locate it.
 For the disjoint comparison, fix the first observed close as the anchor before
 looking at outcomes. Compare closes 0 to 5, 5 to 10, and so on; the shared
 endpoint does not duplicate a return. Discard any incomplete final block. A
-stress episode can straddle two blocks and look less severe in this subset. Choosing
+stress episode can straddle two blocks and look less severe in this subset.
+
+Choosing
 the anchor after seeing the worst loss defeats the comparison, and disjoint windows
 are not necessarily statistically independent. Without an external calendar, the
 code counts observed close-to-close intervals, not independently verified sessions.

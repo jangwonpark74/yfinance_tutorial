@@ -11,11 +11,10 @@ An average absolute move is not a loss quantile. The 100 bp budget is a sizing s
 
 Theory
 ------
-Ask two questions in order: “Is the next session likely enough to cover fees?” and, only if yes,
-“How much cash should be exposed?” A classifier answers the first. A second model estimates the size
-of the move, ignoring its direction. For an estimated move of 200 basis points, the rule uses half
-the cash budget under its 100 basis-point sizing scale. If the first model says no, that same size
-estimate leads to no order. A size forecast is not a stop or a limit on what the investor can lose.
+**Decide whether to enter before sizing the trade.** The classifier estimates the chance of
+covering fees. If it approves entry, a second model predicts the absolute move. A 200 basis
+point estimate uses half the cash budget under the 100 basis point sizing rule. A rejected
+entry always receives zero.
 
 Write the classifier's probability of clearing fees as \(p_t\) and the expected
 absolute move in basis points as \(m_t\). Compare the two policies at a common
@@ -26,7 +25,9 @@ w_t^{\mathrm{sized}}=a_t\min\!\left(1,\frac{100}{\max(1,m_t)}\right),
 \qquad w_t^{\mathrm{full}}=a_t.
 \]
 The comparator is not the daily-entry benchmark: it accepts exactly the same
-signals as the sized book. Each policy compounds from its own cash and rounds
+signals as the sized book.
+
+Each policy compounds from its own cash and rounds
 to whole shares at the same opening limit. A matching signal does not guarantee
 a matching fill: an opening gap can block both, and a small budget can round to
 zero shares in just one book.

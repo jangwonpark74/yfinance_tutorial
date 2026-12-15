@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 from html import escape
 
+from financial_checks import CHECKS
+from lab_openings import OPENINGS
+
 
 @dataclass(frozen=True)
 class Guide:
@@ -257,8 +260,8 @@ def directory(course):
     return (
         '<section class="research-resources essential-guides" id="essential-guides">'
         f"<h2>{len(GUIDES)} essential guides</h2>"
-        "<p>These are new decision routes through existing runnable labs, not new market captures or "
-        "another set of fitted strategies. Each route has a falsification check and a stated limit.</p>"
+        "<p>Choose a decision, then follow the labs in order. Each guide shows what to compare, "
+        "what could change your interpretation and where the evidence stops.</p>"
         f'<ol class="essential-grid">{rows}</ol></section>'
     )
 
@@ -272,14 +275,19 @@ def render(guide, course, *, shell, stylesheet="../assets/guide.css"):
 
     if set(guide.labs) & set(PRUNED_LABS):
         raise ValueError("an essential route cannot require archived variants")
+    labs = [by_number[number] for number in guide.labs]
     items = "".join(
         f'<li><a href="../{lab.url}">Lab {lab.number:02d} · {escape(lab.title)}</a>'
-        f"<p>Inspect <code>{escape(lab.api)}</code>, then "
-        f'<a href="../examples/{lab.path.name}">run the Python</a> and '
-        f'<a href="../samples/{lab.path.stem}.json">inspect its saved input</a>. '
-        f"Output: {escape(lab.output)}; {escape(lab.source_mode)} "
-        f"({escape(lab.captured)}).</p></li>"
-        for lab in (by_number[number] for number in guide.labs)
+        f"<p>{escape(OPENINGS[lab.path.stem])}</p>"
+        f'<a class="result-link" href="../{lab.url}#result">Read the result: '
+        f"{escape(CHECKS[lab.path.stem][0])} →</a></li>"
+        for lab in labs
+    )
+    inputs = "".join(
+        f'<li>Lab {lab.number:02d} · <a href="../examples/{lab.path.name}">Python source</a> · '
+        f'<a href="../samples/{lab.path.stem}.json">Saved input</a><br>'
+        f"{escape(lab.source_mode)} ({escape(lab.captured)})</li>"
+        for lab in labs
     )
     commands = "\n".join(
         "uv run --offline --no-sync python examples/" + by_number[number].path.name
@@ -295,16 +303,16 @@ def render(guide, course, *, shell, stylesheet="../assets/guide.css"):
         if 0 <= index < len(GUIDES)
     )
     body = f"""<article class="essential-page"><p class="kicker">ESSENTIAL GUIDE / {position + 1:02d} OF {len(GUIDES)}</p>
-<h1>{escape(guide.title)}</h1><p class="lede">{escape(guide.question)}</p>
+<h1>{escape(guide.title)}</h1><p class="lede">{escape(guide.evidence)}</p>
 <p><a href="../index.html#essential-guides">← All essential guides</a></p>
-<section><h2>Evidence to reconcile</h2><p>{escape(guide.evidence)}</p></section>
-<section><h2>Replay the related labs offline</h2><ol>{items}</ol>
+<section><h2>Follow the evidence</h2><ol class="guide-steps">{items}</ol></section>
+<section><h2>Bring the results together</h2><p>{escape(guide.question)}</p><p>{escape(guide.exercise)}</p>
+<details><summary>Replay offline · sources and commands</summary><ul>{inputs}</ul>
 <div class="terminal-block"><small>From the checkout or extracted ZIP</small>
 <pre tabindex="0"><code class="language-shell">{escape(commands)}</code></pre></div>
-<p>{escape(guide.exercise)}</p>
 <p>Run each command from the source checkout after installing the locked environment. In the
-student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></section>
-<section><h2>Try to falsify the interpretation</h2><p>{escape(guide.countercheck)}</p>
+student ZIP, use the same numbered scripts on its separately labeled synthetic inputs.</p></details></section>
+<section><h2>Check an alternative interpretation</h2><p>{escape(guide.countercheck)}</p>
 <p>When the input contains the field under test, use <code>--input</code> on an edited JSON copy.
 Otherwise use the linked lab's named classroom case or a clearly hypothetical paper counterexample.
 Never overwrite the saved input or present a thought experiment as a provider capture.</p></section>

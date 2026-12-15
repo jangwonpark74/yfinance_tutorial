@@ -10,7 +10,10 @@ Each row is a separate what-if on the same unaltered holdings. The contribution 
 
 Theory
 ------
-A sponsor can choose a buffer over full funding. Target assets are the coverage multiple times liability PV; the cash call is the positive part of target assets minus actual assets. A plan just above 100% can still miss a 110% policy.
+**Calculate the target asset value first.** Multiply the present value of obligations by the
+desired coverage ratio. If assets fall short, the difference is the required contribution.
+Otherwise the contribution is zero. A plan can cover its promises today and still fall short
+of a 110% target.
 
 With $102 of assets and $100 of liabilities, full funding needs no cash. A 110% target requires $8 more. A fund already holding $115 is not instructed to withdraw its $5 cushion.
 """

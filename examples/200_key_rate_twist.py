@@ -10,7 +10,10 @@ This is a hypothetical isolated key-rate shock. It assumes five- and thirty-year
 
 Theory
 ------
-A parallel hedge neutralizes one direction of movement. A change confined to the ten-year point is a different direction: neither model asset reprices, but the ten-year payment does. Reprice the same positions rather than choosing a fresh hedge after the shock.
+**Keep the original hedge in place.** Lower only the ten-year yield. The five-year and
+thirty-year assets retain their values under this model, but the ten-year obligation grows
+more expensive. Reprice the original holdings to measure how much exposure the parallel hedge
+left behind.
 
 A promise of $100 in ten years has a higher PV at 3.5% than at 4%. A five/thirty-year barbell can start with zero parallel DV01 gap and still lose surplus when the middle rate falls.
 """

@@ -14,10 +14,9 @@ Do not hard-code New York offsets: daylight saving rules and shortened sessions 
 
 Theory
 ------
-Compare trading pace, not just the number of shares. If 600 shares trade in six hours on one day and
-300 in three on another, the total halves but the hourly pace is unchanged. To measure the hours
-correctly, put both the opening and closing instants on the same clock (UTC) and subtract. Use the
-exchange's local clock to identify which trading day those hours belong to.
+**Use two clocks for two purposes.** Identify the trading date in the exchange’s local time.
+Convert both endpoints to UTC before subtracting them to measure elapsed hours. Dividing
+session volume by those hours gives an hourly average.
 
 Convert the instant to Asia/Seoul rather than adding a fixed number of hours to
 the New York clock. An example 09:30–16:00 New York session at UTC−05:00 is

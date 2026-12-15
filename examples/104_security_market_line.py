@@ -10,7 +10,9 @@ SPY is an equity proxy, not the entire market portfolio. The in-sample gap is no
 
 Theory
 ------
-Total volatility measures all fluctuations. Beta measures the part that co-moves with the market proxy. A gold fund can swing sharply without its swings consistently lining up with equity returns.
+**Measure sensitivity to the market proxy.** A gold fund might fluctuate widely while moving
+very little in response to SPY. Its own standard deviation captures the full variation. Beta
+measures the slope of its fitted relationship with SPY.
 
 Use \(\beta_i=\mathrm{Cov}(r_i,r_m)/\mathrm{Var}(r_m)\) and \(\mu_i^{CAPM}=r_f+\beta_i(\mu_m-r_f)\). SPY compared to itself has beta one, so its fitted mean matches its sample mean by construction. A flat market has no identifiable beta.
 

@@ -11,17 +11,18 @@ A single year contains few breaches. An unavailable transition probability is no
 
 Theory
 ------
-Two risk forecasts can miss equally often but fail in different ways. Call a breach a day when loss
-exceeds the forecast cutoff, and mark it 1; mark other days 0. The sequences 01010 and 01100 each
-have two breaches in five sessions. Only the second includes a breach immediately after a breach.
-Counting misses tests coverage; comparing what happened after a breach with what happened after a
-quiet day asks whether misses cluster. The total alone can't answer both questions.
+**Keep breaches in date order.** Write 1 when loss exceeds the forecast threshold and 0
+otherwise. Both 01010 and 01100 have two breaches in five sessions. Only 01100 contains
+consecutive breaches. Comparing the next day after a 1 with the next day after a 0 reveals
+that difference.
 
 Two breaches on Tuesday and Thursday are not consecutive if Wednesday was a trading
 session. In the synthetic missing-session case, removing a flat Wednesday close
 turns zero adjacent pairs into one, for both models. The Thursday loss still looks
 like 5%, but now spans two sessions, and the forecast is stamped Tuesday rather
-than Wednesday. Pass an independent expected_sessions calendar to explore to stop
+than Wednesday.
+
+Pass an independent expected_sessions calendar to explore to stop
 before computing returns if any scheduled close is absent. Include the warm-up
 dates, not just the scored dates. The default run uses observed closes and cannot
 detect an entirely missing row on its own.
@@ -47,6 +48,7 @@ With four hits in 20 sessions, zero adjacent pairs occurs in 49.12% of
 random placements, while three pairs occur in just 0.35%. Both fictional
 paths have the same coverage. The saved raw and filtered replays had
 13 and 14 hits in 252 sessions, respectively, with zero adjacent pairs.
+
 The conditional reference gives a 52.19% and 46.68% chance of zero pairs,
 respectively. No observed adjacent pair provides little evidence by
 itself; this reference assumes exchangeable hit positions, does not

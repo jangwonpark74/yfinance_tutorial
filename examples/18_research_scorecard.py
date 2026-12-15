@@ -12,9 +12,9 @@ Panel coverage is not an exchange-calendar audit. Volatility is annualized using
 
 Theory
 ------
-Two funds can start and end at the same prices yet take very different routes. For a fair 20-session
-comparison you need 21 consecutive usable closes: two endpoints and all the steps in between. The
-endpoint prices give the holding-period return; the daily changes show how bumpy the journey was.
+**Count the intervals between prices.** Twenty daily returns require 21 consecutive usable
+closes. The first and last prices determine growth over the full period. The intervening
+prices reveal the daily swings and how closely the fund tracked SPY.
 
 If the fund gained 4% and SPY gained 1%, the fund finished ahead by three percentage points. That
 difference is not the return on a financed long–short trade. Tracking error asks a different
@@ -31,7 +31,9 @@ after warm-up, and requested report start need not be the same. Rebase both
 histories at the first common eligible year-end. The first scored return runs
 from that base to the next year-end, not from an earlier mark. An apparent
 strategy advantage on separate histories becomes a 10.55 percentage point
-shortfall over the same two years. Annualizing the separate series does not
+shortfall over the same two years.
+
+Annualizing the separate series does not
 make their periods comparable. One common mark has no return, and an interior
 gap is not bridged. Use whole calendar years for the year-end marks and
 report cutoffs. A label such as 2023.5 is not a year-end observation; do not
@@ -47,7 +49,9 @@ points:
 \[
 \Delta R=(1.001)^{20}-(1.002)^{20}\approx-0.0206.
 \]
-Fund B alternates between a higher and a lower return. The product of its
+Fund B alternates between a higher and a lower return.
+
+The product of its
 two gross return factors exactly matches the benchmark’s over each pair. Its ending difference is zero,
 but its daily deviations vary. Zero tracking error is not the same as
 matching benchmark performance; report both statistics, their window and
@@ -55,7 +59,6 @@ the benchmark. This is not a model of fees or implementable fund returns.
 
 Run `uv run --offline --no-sync python examples/18_research_scorecard.py --tracking-case`
 to compare the same complete 20-session window for both funds.
-
 """
 
 import sys

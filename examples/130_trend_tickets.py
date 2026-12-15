@@ -11,10 +11,9 @@ Daily bars do not establish that an auction would have filled the requested size
 
 Theory
 ------
-A buy signal isn't a purchase. Before the open, imagine an account with $10,000, yesterday's signal
-close of $100, and an instruction not to pay above $102. Allowing for the 5 basis-point entry fee,
-it can request at most 97 whole shares at its limit. If the fund opens at $103, it buys none,
-whatever happens later that day.
+**Size the order at its limit.** A $10,000 account sets a $102 limit after a $100 signal
+close. Including the five basis point entry fee, it can afford 97 whole shares at the limit.
+If the next open is $103, the order expires and the account stays in cash.
 
 Compare with a daily-entry account facing the same limit and fees to ask whether the timing helped.
 Compare with cash to ask whether the account actually made money. Beating the first comparator does

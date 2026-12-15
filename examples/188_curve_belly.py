@@ -10,7 +10,10 @@ A straight maturity line is a comparison convention, not fair value or a tradabl
 
 Theory
 ------
-The ten-year point lies only one fifth of the way from five to thirty. Interpolation therefore gives four fifths of the weight to the five-year quote. A positive residual means a higher yield, not necessarily a cheap security.
+**Weight the nearer maturity more heavily.** Ten years lies five years into the 25-year
+interval from five to thirty. Give the five-year yield four fifths of the weight and the
+thirty-year yield one fifth. A positive residual puts the ten-year yield above that reference
+line.
 
 The reference is \(y_{5}+(10-5)(y_{30}-y_{5})/(30-5)\). The subscripts are maturities in years. Subtract this reference from the observed belly before converting to basis points.
 

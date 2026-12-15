@@ -12,11 +12,10 @@ Two funds can report their weights on different dates. A difference in sector we
 
 Theory
 ------
-If you put a dollar into the fund rather than the benchmark, where does that dollar go differently?
-A 30% technology weight versus 20% puts ten extra cents into technology. The tilt is +10 percentage
-points, even though the fund's technology position is 50% larger relative to the benchmark's. A tilt
-describes a bet, not its payoff. For that you need to know how the sector and the particular
-holdings performed.
+**Measure a tilt in percentage points.** Subtract the benchmark weight from the fund weight. A
+30% technology allocation against a 20% benchmark gives a tilt of +10 percentage points.
+Relative to the original allocation, the increase is 50%. Measuring its payoff also requires
+returns.
 
 A reported 0% is a real input, but a blank or a malformed weight is not zero. If either side is
 unusable, show the other side if known and leave the tilt blank. These long-only allocation weights
@@ -29,6 +28,7 @@ The fictional attribution case starts with 30% technology in the fund versus
 earn the same return within each sector, so the only difference is allocation.
 If technology earns 10% and the other sector earns 0%, the benchmark earns 2%
 and the fund 3%; if technology earns −10%, those returns are −2% and −3%.
+
 The same +10 pp technology tilt therefore adds or subtracts 1 pp of total active
 return. To break it down by sector, multiply each beginning weight difference
 by that sector's return minus the benchmark's total return. The two sector
@@ -46,7 +46,9 @@ Starting with $100 each and no flows, compound the fund's +16% and +5% and
 the benchmark's +15% and +6% separately. The ending values are $121.80 and
 $121.90. Monthly active returns sum to zero, but the cumulative return gap
 is −0.10 pp, and relative wealth is about −0.0820%. The latter divides
-ending fund wealth by ending benchmark wealth, then subtracts one. Neither
+ending fund wealth by ending benchmark wealth, then subtracts one.
+
+Neither
 number is obtained by summing monthly sector effects; linking those effects
 is a separate method. CFA Institute's Guide for Return Attribution Reporting
 discusses why to present absolute contribution and benchmark-relative

@@ -12,10 +12,9 @@ Robust fitting is not downside protection; it can also downweight informative ju
 
 Theory
 ------
-Should one extreme day determine the line used to forecast all the others? Huber regression still
-counts a big mistake, but limits its influence while fitting the model. Small errors are squared;
-beyond a threshold tied to the estimated error scale, the penalty grows in a straight line. Doubling
-a very large miss no longer costs four times as much in the fit.
+**Change how the model penalizes large misses.** Huber regression squares small errors. Beyond
+a threshold tied to the estimated error scale, the penalty grows linearly. Doubling a very
+large error therefore adds much less to the fitting penalty than ordinary squared error would.
 
 That helps if the day was unrepresentative, but can hide a genuine change in the market. The
 protection is for the fitted line, not the investor: if an actual simulated trade loses heavily, the
@@ -25,6 +24,7 @@ Run python examples/140_robust_entry.py --outlier-case for a controlled comparis
 Both methods see the same feature dates, training-only scaling and fee hurdle.
 Change only one earlier outcome, not its features. Both methods order in the clean
 case; with the outlier, ordinary least squares drops below the hurdle and Huber still orders.
+
 Both cases then replay exactly the same invented losing test day. Any filled order suffers
 the same gross move and both fees. This does not claim robust fitting always preserves the
 right signal, handles high-leverage input outliers, or improves trading performance.

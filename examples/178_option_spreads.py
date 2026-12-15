@@ -12,9 +12,9 @@ Historical and live inputs do not establish when either side was available. Even
 
 Theory
 ------
-A twenty-cent gap between the bid and ask is much more expensive on a cheap option. Around a $2
-midpoint it is 10% of the midpoint; around $0.50 it is 40%. The lab divides the full gap by the
-midpoint: \((a-b)/(b+(a-b)/2)\), where a is the ask and b the bid.
+**Divide the full spread by the midpoint.** With ask a and bid b, the ratio is
+\((a-b)/(b+(a-b)/2)\). Multiply by 100 to express it as a percentage. A twenty-cent spread
+amounts to 10% of a $2 midpoint and 40% of a $0.50 midpoint.
 
 A buyer paying the ask pays half the spread above the midpoint. Selling immediately at the unchanged
 bid would cost the other half. This compares quoted prices; it doesn't guarantee either side has
@@ -29,7 +29,9 @@ The fictional tape supplies the times when each side was visible to the desk;
 the last trade time is not a bid or ask timestamp. The classroom policy keeps
 a quote only if both sides were available by the decision, neither is older
 than 60 seconds, and the timestamps are no more than 10 seconds apart.
-These thresholds are not a venue rule. Report price and time failures
+These thresholds are not a venue rule.
+
+Report price and time failures
 separately: quotes can be recent but crossed. Keep raw prices and failure
 reasons even when the spread is withheld. Equal positive quotes are locked,
 not crossed, and the price arithmetic yields zero. With no side timestamps the historical and
@@ -39,7 +41,9 @@ The optional depth case gives three fictional books the same $4.90 bid and $5.10
 ask. A ten-contract buy could average $5.10 or $5.24 if it can fill from the
 shown offers. When only five contracts are shown within the $5.30 limit, the
 exercise reports five unfilled; it does not assume the rest trade at the last
-known offer. Premium dollars use a 100-share multiplier in this fixture.
+known offer.
+
+Premium dollars use a 100-share multiplier in this fixture.
 This is a displayed-depth replay with no queue or changing quotes, not permission
 to infer available size from a yfinance chain or a guarantee of an actual fill.
 """

@@ -11,10 +11,9 @@ Counts use observed sessions, not calendar days. Peaks before the sample are unk
 
 Theory
 ------
-Depth asks “How far below my peak am I?” Duration asks “How long have I been waiting to get back?”
-On closes of 100, 90, 95, 100, two observations sit below the peak. The rise to 95 helps, but the
-wait doesn't end until 100. If the file ends at 95, you know you have waited at least two
-observations; you don't know the eventual recovery date.
+**Count observations below the peak.** For closes of 100, 90, 95 and 100, two observations lie
+below the peak. The recovery ends the wait at 100. If the record stops at 95, the spell has
+lasted at least two observations and its final duration remains unknown.
 
 Report the longest recovered spell separately: count only the observations below the peak, not the
 recovery date. If more than one recovered spell has the same length, use the earliest recovery. For
@@ -25,7 +24,9 @@ spell was observed.
 **Worked case: starting the reporting window can hide an open spell.** Run `--history-case`.
 Both views report as of the same final close of 97. The reporting window sees only
 95, 92, 97. It treats 95 as the first peak and finds a one-session spell that
-recovers at 97. Three earlier observed closes, 100, 98, 96, change the picture.
+recovers at 97.
+
+Three earlier observed closes, 100, 98, 96, change the picture.
 With that history included, 97 is still below 100, the trough at 92 is 8% down,
 and the same spell has remained open for five observed sessions: two before the
 reporting window and three inside it.
@@ -39,6 +40,7 @@ Initialize from the earliest trusted mark and keep reporting dates separate from
 the history used to establish peak and age. An older peak not present in either
 view remains unknown. Do not use prices after the reporting cutoff to establish
 whether an open spell recovered.
+
 A status flag is not a close. A true flag converted to 1 USD would show a
 fictitious 99% drawdown below a 100 USD peak. This complete-panel example
 rejects an invalid mark before measuring a spell. A genuine 1 USD price

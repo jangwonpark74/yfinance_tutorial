@@ -12,10 +12,9 @@ Keep reported zero distinct from unknown. The provider’s values need not add t
 
 Theory
 ------
-Imagine accounting for a dollar invested in a fund. If the disclosed classes are 70 cents of stocks
-and 20 cents of bonds, you can explain 90 cents. Don't stretch those rows to fill the dollar or call
-the missing ten cents cash. Even a complete class breakdown won't tell you which stock sectors the
-fund owns or how much its bonds would lose if rates rose.
+**Account for each dollar invested.** If stocks explain 70 cents and bonds 20 cents, ten cents
+remain unexplained. Keep that difference visible until the disclosure identifies the balance.
+Even a complete list of asset classes leaves sector exposure and bond sensitivity open.
 
 Convert finite numeric fractions only: booleans and unusable text do not measure an exposure. Keep a
 signed provider value as reported, but check the provider’s definition before treating it as a
@@ -25,7 +24,9 @@ In the fictional look-through case, technology is 30% of each fund's equity
 sleeve, but stocks are 70% of one fund and 40% of another. The two funds
 therefore have 21% and 12% of total NAV in technology equities. These are
 nested weights: multiply a sector share whose denominator is the equity sleeve
-by the equity share of the whole fund. Never multiply a sector weight already
+by the equity share of the whole fund.
+
+Never multiply a sector weight already
 quoted as a share of total NAV. An unknown sleeve or sector share leaves
 the result unknown in this example; no uncovered weight is assigned to cash.
 Use matching dates and consistent treatment of overlapping holdings and

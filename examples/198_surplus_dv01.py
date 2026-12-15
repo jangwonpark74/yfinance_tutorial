@@ -10,7 +10,10 @@ The gap is first order, per parallel basis point, under fixed promised cash flow
 
 Theory
 ------
-Matching value removes today’s deficit, not tomorrow’s rate risk. The ten-year promise reprices more per dollar than the short asset. For positive-loss DV01, the first-order change in surplus on a rate rise is minus the asset-minus-liability DV01 gap.
+**Compare the dollar losses for a one basis point rise.** Start with assets and obligations of
+equal value. If both fall when yields rise, the surplus improves when the liability value
+falls more. With DV01 quoted as a positive loss, subtract asset DV01 from liability DV01 to
+estimate that improvement.
 
 If assets lose $0.04 per bp and liabilities lose $0.07 per bp, a 1 bp rise improves surplus by about $0.03. A negative DV01 gap therefore need not mean a loss when rates rise.
 """

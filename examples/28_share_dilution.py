@@ -12,10 +12,9 @@ Weighted-average shares are not period-end shares outstanding. Potentially anti-
 
 Theory
 ------
-Imagine sharing the same $100 million of profit among more shares. Divided among 100 million shares
-it is $1 each; divided among 125 million it is $0.80. A quarter more shares means a fifth less
-earnings per share (EPS), not a quarter less. The counts here are averages weighted by how long
-shares were outstanding, not a count taken on the last day of the year.
+**Hold total earnings constant.** Divide $100 million by 100 million shares to get $1 per
+share. With 125 million shares, the same earnings give $0.80 per share. A 25% increase in the
+denominator reduces earnings per share by 20%. Use share counts weighted by time outstanding.
 
 In the constant-earnings sensitivity, the EPS reduction fraction is one minus basic divided by
 diluted, \(1-\frac{N_{\mathrm{basic}}}{N_{\mathrm{diluted}}}\). The reported EPS calculation can use
@@ -31,10 +30,14 @@ on assumed conversion, \(N\) the basic shares and \(Q\) the added shares:
 \mathrm{EPS}_{\mathrm{basic}}=\frac{E}{N},\qquad
 \mathrm{EPS}_{\mathrm{if\ converted}}=\frac{E+I}{N+Q}.
 \]
-The candidate is lower than basic EPS exactly when \(IN<EQ\). Compare
+The candidate is lower than basic EPS exactly when \(IN<EQ\).
+
+Compare
 unrounded values before choosing the denominator. At $100 million of earnings, a $10 million add-back reduces EPS to $0.88, but
 a $30 million add-back raises it to $1.04. The latter candidate stays out of
-diluted EPS. The $25 million break-even add-back leaves EPS unchanged. With a
+diluted EPS. The $25 million break-even add-back leaves EPS unchanged.
+
+With a
 $100 million loss and a $10 million add-back, conversion would reduce the loss
 per share from $1.00 to $0.72 and is also excluded. This simplified inclusion
 test illustrates IAS 33 paragraphs 32–34 and 41–43; it does not infer MSFT’s

@@ -12,18 +12,18 @@ A partial session and an early close mechanically reduce volume. The final volum
 
 Theory
 ------
-Was today busy compared with a normal session for this stock? If 300 shares traded today and the
-middle volume among the preceding five sessions was 100, relative volume is three times normal on
-that measure. The reference excludes today so a busy session can't raise its own hurdle. A median is
-less affected than an average by one huge day, but several busy days can lift it. A lower multiple
-need not mean fewer shares traded today.
+**Find the middle of the previous five volumes.** Set today aside, sort the five preceding
+comparable volumes and take the third value. Divide today’s volume by that median if it is
+positive. The multiple can fall even with unchanged trading today if the prior median rises.
 
 If the input supplies an authoritative Session type, only regular completed sessions enter
 the benchmark. Keep early closes and incomplete snapshots visible, but give neither a daily
 multiple. Keep only whole, nonnegative share counts for this feed. A reported zero is
 valid, but a blank or a fractional count is not. For example, a preceding
 100.5-share row invalidates the five-session baseline even when today's 200
-shares are valid. Leave the bad row in place: skipping it would silently
+shares are valid.
+
+Leave the bad row in place: skipping it would silently
 reach back to a sixth session. The baseline recovers after five valid sessions.
 The default price-provider replay has no session labels and remains an observed-bar benchmark.
 Fully absent dates require an external calendar to detect and an intraday ratio needs
@@ -32,6 +32,7 @@ historical cumulative volume measured at the same elapsed session time.
 The optional case evaluates the first completed session after a fictional 2-for-1 split.
 A prior median of 100 old shares is 200 in the new share unit. Comparing today’s 200 new
 shares directly with 100 old shares reports 2×; comparing in the same units reports 1×.
+
 The same displayed 100-to-200 comparison could mean a real doubling if the prior 100
 is already in the new unit. Doubling that already-restated baseline would hide the real
 increase. Confirm the volume basis from the data source before adjusting it. The default
@@ -40,14 +41,18 @@ Yahoo replay uses reported volume and does not assume or infer its split basis.
 The optional synthetic pace case compares the first 30 minutes of the
 current regular session with the first 30 minutes of five earlier regular
 sessions. All counts use the same share units and each snapshot is already
-available when evaluated. Today's 750 shares divided by the prior median
+available when evaluated.
+
+Today's 750 shares divided by the prior median
 of 600 gives 1.25 times the usual pace. Dividing by the prior median
 full-day total of 1,000 instead gives 0.75:
 \[
 \frac{750}{600}=1.25,\qquad \frac{750}{1000}=0.75.
 \]
 The latter is a fraction of a typical full day, not evidence that trading
-is slower than normal by this time. The earlier full-day counts are known
+is slower than normal by this time.
+
+The earlier full-day counts are known
 at the decision, but the current session's final count is not. Neither
 ratio predicts that final count; volume need not accrue evenly. In a real replay
 compare matching elapsed intervals and delivery timestamps, and withhold
@@ -56,7 +61,6 @@ cannot recover their partial-day histories.
 
 Run `uv run --offline --no-sync python examples/16_lagged_volume.py --pace-case`
 to check the two denominators.
-
 """
 
 import sys

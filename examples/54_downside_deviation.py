@@ -11,10 +11,9 @@ Both Sortino ratios use a 252-observation convention. The positive hurdle is a f
 
 Theory
 ------
-How far did returns fall short of the target, counting days when nothing went wrong as well? With a
-zero target, a −2% return misses by two percentage points and a positive or flat return misses by
-zero. Square each miss, average over all days, then take the square root to return to daily
-percentage units. One −2% day and three flat days give 1% downside deviation.
+**Give every day a shortfall.** With a zero target, a −2% return misses by two percentage
+points. A flat day or a gain contributes zero. Square the misses, average over every day and
+take the square root. One −2% day and three flat days give 1% downside deviation.
 
 Measuring only the losing days would discard how often they occurred. If nothing falls short,
 downside deviation is zero. The Sortino ratio divides reward above the target by that measure, so
@@ -42,7 +41,9 @@ A's downside deviation is lower:
 D_A=\sqrt{\frac{4^2}{8}}\%,\qquad
 D_B=\sqrt{\frac{4(3^2)}{8}}\%.
 \]
-They are about 1.41% and 2.12% per session. With the same mean excess at a
+They are about 1.41% and 2.12% per session.
+
+With the same mean excess at a
 zero target, A has the higher zero-target Sortino under the lab's annualization
 convention. This does not make A safer by every measure: its single worst
 loss is larger. The exercise is arithmetic on two short fictional paths,
@@ -50,7 +51,6 @@ not evidence that either path has a stable risk-adjusted return.
 
 Run `uv run --offline --no-sync python examples/54_downside_deviation.py --frequency-case`
 to compare both denominators and the reported Sortino.
-
 """
 
 import sys

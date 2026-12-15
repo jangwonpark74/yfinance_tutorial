@@ -10,7 +10,10 @@ The required return is a break-even rate, not a forecast or an argument for taki
 
 Theory
 ------
-Reverse the usual projection. Instead of entering an expected return to get ending wealth, enter the promised ending wealth and solve for the annual rate: \(h=(F/A)^{1/T}-1\). Higher starting capital lowers the hurdle without changing markets.
+**Solve for the required annual growth rate.** Let A be the capital left after reserving the
+near payment, F the later promise and T the years remaining. For positive starting capital,
+the required rate is \(h=(F/A)^{1/T}-1\). More capital today lowers the return needed to meet
+the same promise.
 
 Turning $50 into $100 in ten years requires about 7.18% compounded annually, not 10% simple growth. A hurdle above the available matching rate identifies a funding problem, not an investment opportunity.
 """

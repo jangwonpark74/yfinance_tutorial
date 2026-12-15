@@ -12,11 +12,10 @@ This is a conditional next-session worksheet, not an order or a backtest. Levels
 
 Theory
 ------
-Being able to afford a trade is not the same as being able to afford its planned loss. With a
-hypothetical $100 entry and a 0.1% fee, one share costs $100.10. Selling at a $96 stop after the
-exit fee brings back $95.904. The planned loss is \(100.10-95.904=4.196\ \mathrm{USD}\) per share. A
-$50 loss budget therefore permits 11 whole shares, not 12, and less if the cash account can't fund
-11.
+**Apply both the cash limit and the loss budget.** With a 0.1% fee on each trade, buying at
+$100 costs $100.10 and selling at $96 returns $95.904. The planned loss per share is
+\(100.10-95.904=4.196\ \mathrm{USD}\). A $50 loss budget permits 11 whole shares, provided the
+account can afford them.
 
 “Planned” matters: if the market opens below the stop, the sale may bring in less than $95.904. The
 share count was fixed beforehand. A stop is not insurance that caps the actual loss at $50.

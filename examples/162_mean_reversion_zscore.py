@@ -11,10 +11,10 @@ A low z-score describes an unusual price, not a probability that it will bounce.
 
 Theory
 ------
-Is a $3 fall a big discount or an ordinary fluctuation? That depends on the recent level and spread
-of prices. If the previous 20 adjusted closes averaged $100 with a standard deviation of $2, today's
-$97 close sits 1.5 standard deviations below that mean and qualifies. This z-score measures a price
-level, not a one-day return. The same $3 gap can fail the rule in a noisier period.
+**Standardize the closing price.** Subtract the mean of the previous 20 adjusted closes from
+today’s adjusted close. Divide by their sample standard deviation. At a mean of $100 and a
+spread of $2, a $97 close scores −1.5 and qualifies. The same $3 gap scores only −1 if the
+spread rises to $3.
 
 Think of the average as a ruler for recent prices, not a claim about fair value. The test is whether
 a rebound is still available after the next open, not whether price will eventually revisit the

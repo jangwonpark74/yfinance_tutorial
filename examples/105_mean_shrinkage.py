@@ -10,7 +10,9 @@ The shrinkage strengths are examples, not fitted hyperparameters. A quieter allo
 
 Theory
 ------
-If two sample means differ, that difference may be signal or sampling noise. Shrinkage asks how strongly the optimizer should act on the difference. Here the common target is the arithmetic average of the three asset means.
+**Move each forecast toward a common estimate.** Take the arithmetic average of the three
+sample means. Blend each fund’s mean with that common value. Increasing the weight on the
+common estimate narrows the gaps that drive the optimizer’s choices.
 
 Use \(\tilde\mu_i=(1-s)\hat\mu_i+s\bar\mu\). At full shrinkage every fully invested mix has the same expected return. Maximizing mean minus a positive variance penalty then reduces to minimizing variance; it does not reduce to assigning equal capital.
 

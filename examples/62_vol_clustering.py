@@ -11,17 +11,19 @@ Squared daily return is a noisy observation of the conditional second moment, no
 
 Theory
 ------
-Following a large move, a risk manager might raise tomorrow's estimate. But would that have
-been more accurate than treating all prior days equally? Lab 59 describes clustering; Lab 61
-shows how EWMA reacts. Here both rules have to make a forecast *before* seeing the answer.
-Square each daily return in percentage-point units. The expanding estimate averages all prior
-squares. EWMA seeds with the first square, then gives each new square 6% weight and the old
-estimate 94%. Both start scoring at the 21st return. Neither is fitted to the evaluation scores.
+**Score both forecasts on the same dates.** Square the daily returns in percentage points. The
+expanding estimate averages all previous squares. The exponentially weighted estimate starts
+with the first square and updates with 6% of each new square and 94% of the previous estimate.
+
+Begin scoring at return 21. Each forecast uses only information available before the return it
+predicts. Keep the weights fixed throughout the evaluation.
 
 For forecast \(h>0\) and subsequent squared return \(y\), use the QLIKE loss
 \(L(h,y)=\log(h)+y/h\) (Patton, Journal of Econometrics, 2011, eq. 6).
 Suppose nineteen successive returns have magnitude 1% and the twentieth is 3%.
-Tomorrow's estimates are 1.48 and 1.40 in squared percentage points. If tomorrow is flat,
+Tomorrow's estimates are 1.48 and 1.40 in squared percentage points.
+
+If tomorrow is flat,
 the smaller forecast scores better; if the next move is large, the larger one can win.
 The realized square is a proxy for variance under the negligible-daily-mean assumption.
 A zero realized move is scoreable. A zero forecast is not: report the usable count but
@@ -36,7 +38,9 @@ it does not refit the rules, test market direction or correct for searching amon
 Compare the same lag-one pairs under each transformation. The optional synthetic
 case replaces one −3% return with −30%, without adding a day or changing the
 11 pairs. The absolute-return correlation drops from about 0.369 to 0.086;
-the squared-return correlation falls from about 0.366 to −0.066. The isolated
+the squared-return correlation falls from about 0.366 to −0.066.
+
+The isolated
 shock dominates the squared scale here. The sign reversal is not a general
 rule or proof that volatility suddenly stops clustering. Withhold correlation
 when either side of the paired sample is flat or fewer than three pairs exist:

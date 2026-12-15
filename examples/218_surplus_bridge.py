@@ -10,7 +10,9 @@ Liability maturities are held constant to isolate repricing. This is a constant-
 
 Theory
 ------
-Change in surplus equals change in assets minus change in the present cost of the promises. Use signed dollar changes on the same pair of dates; do not subtract a percentage yield change from an ETF price return.
+**Measure both changes in dollars.** Use the same two dates for assets and obligations.
+Subtract the change in the present cost of the promises from the change in asset value.
+Convert the yield movement into a change in liability value before combining the two sides.
 
 Assets rising from $100 to $102 add $2. Debt rising from $95 to $100 consumes $5. The fund gained on investments while losing $3 of surplus.
 """

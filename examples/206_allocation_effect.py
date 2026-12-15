@@ -10,7 +10,9 @@ Equity and Treasury are the chosen attribution buckets. Another policy benchmark
 
 Theory
 ------
-Hold fund selection fixed at the benchmark funds. Moving a dollar from bonds to equities earns the equity return instead of the bond return. Multiply this opportunity-cost difference by the fraction of capital moved.
+**Hold the benchmark funds constant.** Every dollar shifted from bonds to stocks earns the
+equity return and gives up the bond return. Multiply the difference between those returns by
+the fraction of the account moved. This isolates the allocation effect.
 
 With SPY up 2% and IEF up 1%, moving 10% of capital from IEF to SPY adds 0.10 percentage points. Positive equity performance alone is insufficient: what the funding sleeve earned matters.
 """

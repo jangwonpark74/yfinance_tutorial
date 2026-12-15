@@ -12,16 +12,17 @@ Agreement can reduce exposure without improving selection. Compare the trade cou
 
 Theory
 ------
-Imagine one model forecasting a 25 basis-point rise and another forecasting only 5. Their average is
-15, but this rule gives either model a veto. It takes the smaller forecast, 5, and compares it with
-the trading costs. An order therefore requires both to clear the hurdle. The smaller number is not a
-statistical lower bound: the models learned from the same outcomes and can be wrong together. A veto
-may avoid a loss or miss a profitable trade.
+**Use the lower of the two forecasts.** Predictions of 25 and five basis points average 15.
+The rule uses five, so the smaller estimate can block the order. Both models learned from the
+same outcomes and can make the same mistake. The lower value provides no statistical
+confidence bound.
 
 Run python examples/145_consensus_entry.py --veto-case to hold forecasts, costs and
 execution assumptions fixed while changing only the decision rule. Three separate
 synthetic tickets each start with the same cash. The average forecast sends all
-three orders. The minimum sends one: it avoids a losing ticket but also misses a
+three orders.
+
+The minimum sends one: it avoids a losing ticket but also misses a
 larger winning ticket. Its win rate rises from two-thirds to 100%, yet total net
 P/L across the tickets falls. This compares two entry rules, not a continuous account
 or a risk-matched comparison; no outcomes are used to decide which tickets to send.

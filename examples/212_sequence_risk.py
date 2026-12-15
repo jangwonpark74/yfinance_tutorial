@@ -10,7 +10,10 @@ The reversed tape is an invented path on the same interval labels, not a second 
 
 Theory
 ------
-Multiplication commutes; cash flows interleaved with multiplication do not. A dollar withdrawn early reduces what remains for all later returns. A bad early sequence can force more units to be sold before recovery.
+**Follow each withdrawal through the remaining returns.** With no withdrawals, reversing the
+order of the growth factors leaves their product unchanged. A payment removes capital from
+every later period. After an early loss, the investor may have to sell more units to fund the
+same check.
 
 A $100 account facing +10% then −10% and a $1 draw after each move finishes at $97.10. Reversing the moves leaves $96.90. Without draws both paths finish at $99.
 """

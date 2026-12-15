@@ -26,6 +26,7 @@ FILES = (
     "assets/guide.css",
     "assets/guide.js",
     "assets/lab.js",
+    "assets/reading.js",
     "assets/capability-graph.css",
     "assets/fonts/dm-sans-latin.woff2",
     "assets/fonts/stix-two-text-latin.woff2",
@@ -164,23 +165,6 @@ CASE_GROUPS = (
     ),
 )
 
-# These API exercises in the historical edition use live queries or a larger snapshot.
-OFFLINE_EXERCISES = {
-    3: "Locate the gap in QQQ. How many adjacent return rows does one missing price affect?",
-    5: "Add a fictional quarter of P/E observations. Which value still represents Current?",
-    6: "Add a third invented constituent with market weight 0.05. What can the three weights establish about omitted companies?",
-    7: "Add a fictional row with an absent shortName. Which fields still identify a listing?",
-    10: "Remove one event date. How does the count change, and why would a filled zero mislead?",
-    20: "Compare the two horizons. Can a seven-day revision reverse the sign of the thirty-day change?",
-    24: "Set the later median target to 120, keeping prices unchanged. Which effect vanishes, and can you reconcile the remaining distance change?",
-    25: "Construct a second fund with 85% bonds and 10% stocks. Which allocations change? Then run --lookthrough-case and reconcile each fund’s technology equity weight to total NAV.",
-    26: "Reconcile the final cumulative percentage to the two holdings. What would normalizing the list to 100% hide?",
-    29: "Double the smaller company’s weight. What happens to the ratio against the leader?",
-    31: "Round-trip the identifiers through a text column. What listing information would an integer discard?",
-    46: "Raise only the far expiry’s call IV by 0.02. By how many percentage points does its reading change?",
-    101: "Replace one peer’s earnings with a loss. Which premium comparisons still have two usable peers?",
-}
-
 
 def shell(title, body, prefix="", home=False, extra_css=""):
     theme = f'<link rel="stylesheet" href="{prefix}assets/guide.css">' if home else ""
@@ -213,19 +197,22 @@ def start_page(course):
     route, directory = guide.course_directory(course)
     return shell(
         "Start here",
-        f"""<div class="guide-home"><div class="guide-intro"><div class="intro-copy">
+        f"""<div class="guide-home"><div class="guide-intro"><div class="intro-copy"><div id="reading-shelf" hidden></div>
 <p class="guide-label">Student edition · Python and yfinance</p><h1>yfinance quant<br><em>research labs.</em></h1>
 <p class="intro-description">Build a price report, test a forecast against a baseline, and defend a trading decision after fees.
-All {len(course)} labs run on original synthetic data.</p><div class="intro-actions">
-<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#essential-guides">22 essential guides</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a><a href="{course[0].url}">Try the first lab</a></div></div>
-<p>{len(guide.primary_order())} guided labs · {guide.link('#optional-archive', f'{len(guide.PRUNED_LABS)} optional comparison labs')} remain available for specialist review.</p>
-{guide.price_bar_figure(course[0])}</div>{guide.shortlist(course)}{guide_directory(course)}
+All {len(course)} labs run on original synthetic data. Each starts with a short introduction and a worked example.</p><div class="intro-actions">
+<a class="button" href="student_edition/workbook.html">Start the workbook →</a><a href="{course[0].url}">Try the first lab</a></div>
+<p class="edition-note">{len(guide.primary_order())} guided labs · {guide.link('#optional-archive', f'{len(guide.PRUNED_LABS)} optional comparison labs')}</p></div>
+{guide.price_bar_figure(course[0])}</div>
+<nav class="edition-links" aria-label="Course resources"><a href="student_edition/trading_path.html">Quant trading practicum (steps 6–12)</a><a href="#essential-guides">22 essential guides</a><a href="#glossary">Glossary</a><a href="#professional-cases">Browse the professional cases</a><a href="capabilities.html">Capability map</a></nav>
+{guide.shortlist(course)}{guide_directory(course)}
+<details class="student-glossary"><summary>Course glossary</summary>{guide.glossary(course)}</details>
 <nav class="route" aria-labelledby="route-title"><h2 id="route-title">Choose a starting point</h2><p>Lab numbers follow this reading path in the Python files, sample inputs, and lesson navigation.</p><ol>{route}</ol></nav>
 {case_directory()}
 <section class="directory"><div class="directory-head"><h2>Lesson index</h2><div class="lab-search" hidden>
 <label for="lab-query">Find a lab</label><input id="lab-query" type="search" aria-controls="lab-directory"></div></div>
 <p id="lab-count" aria-live="polite"></p><div id="lab-directory">{directory}</div></section></div>
-<script src="assets/guide.js" defer></script>""",
+<script src="assets/guide.js" defer></script><script src="assets/reading.js" defer></script>""",
         home=True,
     )
 
@@ -243,25 +230,16 @@ Every lab in this edition uses original synthetic data.</p>
 
 def lesson_page(lab, course):
     stem = lab.path.stem
-    meaning = "".join(
-        f"<p>{guide.math_prose(p)}</p>" for p in guide.FINANCIAL_MEANING[stem]
-    )
     terms = "".join(
         f"<dt>{escape(k)}</dt><dd>{guide.annotated(v)}</dd>" for k, v in lab.model_terms
     )
-    field, question = guide.CHECKS[stem]
-    prompt = OFFLINE_EXERCISES.get(lab.original_number, lab.exercise)
     live_code = guide.python_block(lab.fetch_code, lab.path.name) + guide.ref(
         lab.source
     )
     live_note = "<p>This function illustrates the data interface. The classroom replay uses the supplied synthetic JSON.</p>"
-    if 201 <= lab.original_number <= 220:
-        live_example = (
-            "<h3>Live data interface</h3>"
-            + live_note
-            + live_code
-            + guide.mpt_download(lab)
-        )
+    provider = guide.provider_detail(lab)
+    if provider or 201 <= lab.original_number <= 220:
+        live_example = "<h3>Live data interface</h3>" + live_note + live_code + provider
     else:
         live_example = (
             "<details><summary>Read the live data example</summary>"
@@ -271,7 +249,11 @@ def lesson_page(lab, course):
             + "</details>"
         )
     source = (
-        guide.python_block(lab.explore_code, lab.path.name)
+        (
+            guide.python_block(lab.explore_code, lab.path.name)
+            if lab.decision_code
+            else guide.calculation_source(lab)
+        )
         + guide.holding_period_detail(lab)
         + guide.tail_risk_detail(lab)
         + guide.volatility_detail(lab)
@@ -281,7 +263,7 @@ def lesson_page(lab, course):
         + guide.news_detail(lab)
     )
     if lab.decision_code:
-        source += guide.python_block(lab.decision_code, lab.path.name)
+        source += guide.calculation_source(lab)
         explanation = lab.steps.splitlines()[0]
         worked = guide.trading_ticket(lab)
     else:
@@ -291,19 +273,7 @@ def lesson_page(lab, course):
             notes = guide.READINGS[stem]
         explanation = notes.explore
         worked = guide.worked_reading(lab, notes)
-    previous, following = guide.lesson_neighbors(lab, course)
-    back = (
-        guide.link("../" + previous.url, "← Previous lab")
-        if previous
-        else guide.link("../index.html", "← Lesson index")
-    )
-    onward = (
-        guide.link("../" + following.url, "Next lab →")
-        if following
-        else guide.link(
-            "../student_edition/workbook.html#capstone", "Submit the capstone →"
-        )
-    )
+
     next_lab = (
         "<p>Optional extension: "
         + guide.link(
@@ -313,31 +283,23 @@ def lesson_page(lab, course):
         if lab.original_number == 223
         else ""
     )
-    sections = [
-        ("financial-meaning", "Financial meaning"),
-        ("theory", "Theory"),
-        ("terminology", "Terms and units"),
-        ("walkthrough", "Trace the calculation"),
-        ("visual", "Visualization"),
-        ("result", "Check the result"),
-        ("limits", "Limits of the result"),
-        ("practice", "Try it yourself"),
-    ]
-    content = f"""<section id="financial-meaning"><h2>Financial meaning</h2>{meaning}</section>
+
+    content = f"""{guide.financial_section(lab, student=True)}
+<section id="terminology"><h2>Terms and units</h2><dl class="terminology">{terms}</dl><p><a href="../index.html#glossary">Browse the course glossary →</a></p></section>
 {guide.theory_section(lab)}
-<details id="terminology"><summary>Terms and units</summary><dl class="terminology">{terms}</dl></details>
-<section id="walkthrough"><h2>Trace the calculation</h2><p>Use these rows from the {guide.link('../samples/' + stem + '.json', 'synthetic classroom input (JSON)')} to predict the first output.</p>
+{guide.visual_section(lab, guide.table)}
+<section id="walkthrough"><h2>Trace the calculation</h2>{guide.calculation_path(lab)}<p>These rows from the {guide.link('../samples/' + stem + '.json', 'synthetic classroom input (JSON)')} show the inputs to the calculation.</p>
 {guide.table(lab.sample.head(5), "First synthetic input rows")}
 <p>{guide.annotated(explanation)}</p>{source}<p>{guide.link('../examples/' + lab.path.name, lab.path.name)}</p>
 {live_example}</section>
-{guide.visual_section(lab, guide.table)}
 <section id="result"><h2>Check the result</h2><p>First {min(5, len(lab.result))} of {len(lab.result)} output rows.
-Read <strong>{escape(field)}</strong> alongside its inputs.</p>{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}</section>
-{guide.caution_section(lab)}{next_lab}
-<section class="callout" id="practice"><h2>Try it yourself</h2><p>{guide.math_prose(prompt)}</p>
-<details><summary>Review your interpretation</summary><p>{guide.math_prose(question)}</p></details></section>
-<nav class="pager" aria-label="Lesson navigation">{back}{onward}</nav>"""
-    return shell(lab.title, guide.lab_layout(lab, course, content, sections), "../")
+A dash means missing, not zero.</p>{guide.result_trace(lab, 5)}
+{guide.table(lab.result.head(5), "Synthetic calculation results")}{worked}
+{guide.caution_section(lab)}{next_lab}</section>
+{guide.evidence_check(lab)}"""
+    return shell(
+        lab.title, guide.lab_layout(lab, course, content, (), student=True), "../"
+    )
 
 
 def add(archive, name, data):

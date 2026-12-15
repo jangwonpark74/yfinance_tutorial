@@ -12,9 +12,9 @@ A tenth percentile is not a maximum loss. The position can lose more than the ta
 
 Theory
 ------
-Suppose the model puts the tenth percentile of the next session's return at −2%. That estimates
-where the worst tenth of outcomes begins, not how bad those outcomes average. To learn this boundary
-the model penalizes a lower-tail forecast that is too high more heavily than one that is too low.
+**Locate the lower tenth of returns.** A predicted tenth percentile of −2% places about one
+outcome in ten below that boundary if the forecast is calibrated. The fitting rule penalizes a
+boundary set too high more heavily than one set too low. More severe losses remain possible.
 
 For sizing, −2% is a 200 basis-point loss scenario. Add roughly 10 basis points for fees: risking
 100 basis points of the whole account calls for about 48% exposure, not the whole account. If the

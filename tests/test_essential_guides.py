@@ -90,6 +90,7 @@ class EssentialGuides(unittest.TestCase):
                     self.assertIn("../index.html#essential-guides", page)
                     for number in guide.labs:
                         lab = edition[number - 1]
+                        self.assertIn("../" + lab.url + "#result", page)
                         self.assertIn("../" + lab.url, page)
                         self.assertIn("../examples/" + lab.path.name, page)
                         self.assertIn("../samples/" + lab.path.stem + ".json", page)

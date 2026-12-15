@@ -11,9 +11,9 @@ Flat proportional fees omit spreads that vary with liquidity, market impact, tax
 
 Theory
 ------
-Fees apply to the dollars that change hands. If you trade one fifth of the account at 5 basis points
-per dollar traded, you spend 1 basis point of the whole account. One basis point is one hundredth of
-a percent. The money spent on the fee can't earn the subsequent return.
+**Translate the fee into a fraction of wealth.** A fee of five basis points on a trade worth
+20% of the account costs one basis point of account value. One basis point equals 0.01%. The
+remaining balance earns the subsequent return.
 
 In \(G_{\mathrm{net}}=(1-f)(1+r_{\mathrm{gross}})\), f is the fee as a fraction of opening wealth,
 not the quoted rate per dollar traded. The two factors say “pay first, then invest what's left.”

@@ -11,10 +11,9 @@ This filter changes the scale of past portfolio shocks, not their supply. It doe
 
 Theory
 ------
-Was a 3% loss large for the market conditions at the time? If the daily volatility forecast
-available before that loss was 1.5%, the loss was twice that day's risk scale. To reuse a shock of
-the same size relative to risk when the next session's forecast is 0.5%, make it a 1% loss scenario.
-Do this for each past loss before measuring the tail.
+**Express a loss in units of forecast volatility.** A 3% loss against a prior volatility
+estimate of 1.5% is a shock of two volatility units. At a new forecast of 0.5%, the same shock
+implies a 1% loss. Rescale every historical observation before estimating the tail.
 
 Use the risk estimate made before each historical loss, so a shock can't raise its own yardstick.
 This method assumes old shocks measured in volatility units remain relevant. Rescaling history can't
@@ -29,7 +28,9 @@ ranks and weights, and scales VaR and ES by the same factor.
 In the five-row fictional exercise, use losses of 5%, 4%, 1%, 0%, and −1%, with prior
 volatilities of 2.5%, 0.5%, 1%, 1%, and 1%, respectively. These volatilities are stipulated,
 not estimated from five rows. Use an illustrative 30% tail (1.5 scenario-days), not the
-replay's 5%. Raw history gives 4% VaR and 4.667% ES. At 1% forecast volatility, the
+replay's 5%.
+
+Raw history gives 4% VaR and 4.667% ES. At 1% forecast volatility, the
 4% historical loss becomes the largest scenario at 8%, and the 5% loss becomes the fractional
 cutoff at 2%. VaR falls to 2% while ES rises to 6%. Doubling only the forecast volatility
 raises them to 4% and 12% without changing tail weights.

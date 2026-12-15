@@ -11,10 +11,10 @@ A cluster ID is arbitrary. The payoff attached to a training cluster is not a st
 
 Theory
 ------
-First sort past days by what was visible at the close: volatility, trading range and relative
-volume. Don't use the next session's payoff to decide which days look alike. Only after forming the
-groups does the lab attach a payoff to each one: the average following session return of its
-training members.
+**Form the groups before measuring their payoffs.** Group training days by volatility, trading
+range and relative volume known at the close. Only then attach the average following-session
+return to each group. This keeps the future return out of the decision about which days look
+alike.
 
 A new day takes the payoff estimate of the nearest frozen group center. Renaming the groups doesn't
 change the decision as long as their payoffs travel with them. In a small group, a single big win
@@ -34,7 +34,9 @@ omitting an outcome \(r_j\) while holding assignments fixed yields
 \bar r_{c,-j}=\frac{n_c\bar r_c-r_j}{n_c-1}, \qquad n_c>1.
 \]
 On the fictional tape, one state has observed payoffs of −10, −10, −10 and
-+90 bp. The full mean is +15 bp, higher than the strict fee hurdle of about
++90 bp.
+
+The full mean is +15 bp, higher than the strict fee hurdle of about
 10.005 bp. Omitting one of the −10 bp rows raises the mean to about +23.33 bp.
 Omitting the +90 bp row drops it to −10 bp, rejecting the same candidate.
 A fixed state assignment does not imply a stable estimate of its payoff.
